@@ -8,7 +8,7 @@ local Economy = {
 
 	-- Testing: when playing in Roblox Studio, players are topped up to at least this many
 	-- doubloons and pearls on join. Never used in the real (published) game. Set to 0 to turn off.
-	studioDoubloons = 5000,
+	studioDoubloons = 2000,
 	studioPearls = 20,
 }
 
