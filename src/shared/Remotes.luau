@@ -31,6 +31,7 @@ local EVENT_NAMES: { string } = {
 	"EquipItem", -- client -> server: (itemId: string)
 	"UnequipItem", -- client -> server: (itemId: string)
 	"ScrapItem", -- client -> server: (itemId: string) turn an item back into driftwood
+	"RerollItem", -- client -> server: (itemId: string) spend a pearl to reroll type and grade
 }
 
 local function getFolder(): Folder

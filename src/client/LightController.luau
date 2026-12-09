@@ -10,6 +10,7 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local Lenses = require(ReplicatedStorage.Shared.Config.Lenses)
 local Lighthouse = require(ReplicatedStorage.Shared.Config.Lighthouse)
 local Theme = require(ReplicatedStorage.Shared.Config.Theme)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
@@ -32,6 +33,7 @@ local endPart: Part
 local beam: Beam
 local pools: { Part } = {}
 local displayYaw = 0
+local shownLens: string? = nil
 local lastAimSent = 0
 
 local oilFill: Frame
@@ -161,6 +163,19 @@ local function updateBeam(dt: number)
 	endPart.Position = groundCenter + direction * Lighthouse.beamRange
 	for index, pool in pools do
 		pool.Position = groundCenter + direction * (Lighthouse.beamRange * POOL_DISTANCES[index]) + Vector3.yAxis * POOL_HEIGHT
+	end
+
+	-- Tint the beam with the active lens.
+	local lensType = ReplicatedStorage:GetAttribute(Attr.LensType)
+	local lensKey = if typeof(lensType) == "string" then lensType else ""
+	if lensKey ~= shownLens then
+		shownLens = lensKey
+		local lens = Lenses.list[lensKey]
+		local color = if lens then lens.beamColor else Lighthouse.beamColor
+		beam.Color = ColorSequence.new(color)
+		for _, pool in pools do
+			(pool:FindFirstChildOfClass("PointLight") :: PointLight).Color = color
+		end
 	end
 
 	local on = ReplicatedStorage:GetAttribute(Attr.LightOn) == true

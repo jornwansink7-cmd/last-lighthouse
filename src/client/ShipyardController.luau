@@ -77,7 +77,7 @@ local function refresh()
 	local isDay = ReplicatedStorage:GetAttribute(Attr.Phase) == Phases.Day
 	local driftwood = getDriftwood()
 
-	driftwoodLabel.Text = `Drijfgoed: {driftwood}`
+	driftwoodLabel.Text = `Drijfgoed: {driftwood}   ·   Kans op parel: {math.floor(LootMath.getPearlChance(selectedPieces) * 1000 + 0.5) / 10}%`
 	tideLabel.Text = if highTide then `Vloed! Geluk x{Loot.tideLuckMultiplier}` else ""
 
 	for pieces, b in optionButtons do
@@ -98,7 +98,7 @@ local function refresh()
 	smeltButton.BackgroundColor3 = if canSmelt then Theme.colors.button else Theme.colors.buttonDisabled
 end
 
-local function showResult(success: boolean, payload: any)
+local function showResult(success: boolean, payload: any, gotPearl: boolean?)
 	if not success then
 		resultLabel.Text = tostring(payload)
 		resultLabel.TextColor3 = Theme.colors.danger
@@ -109,7 +109,9 @@ local function showResult(success: boolean, payload: any)
 	local rarity = LootMath.getRarity(item.rarity)
 	resultLabel.Text = `{LootMath.getItemName(item)}  ·  {if rarity then rarity.displayName else item.rarity}  ·  {item.grade}`
 	resultLabel.TextColor3 = if rarity then rarity.color else Theme.colors.text
-	resultDetail.Text = `{LootMath.describeItem(item)}  (rust uit in je inventaris: I)`
+	local kindText = if item.kind == "Lens" then "Lens" else "Mod"
+	local pearlText = if gotPearl then "  ·  +1 parel!" else ""
+	resultDetail.Text = `{kindText}: {LootMath.describeItem(item)}{pearlText}  (inventaris: I)`
 end
 
 local function buildGui()
@@ -143,12 +145,12 @@ local function buildGui()
 
 	driftwoodLabel = text("Driftwood", menu, 18, Theme.fonts.title)
 	driftwoodLabel.Position = UDim2.fromOffset(16, 54)
-	driftwoodLabel.Size = UDim2.fromOffset(240, 24)
+	driftwoodLabel.Size = UDim2.fromOffset(340, 24)
 
 	tideLabel = text("Tide", menu, 18, Theme.fonts.title)
 	tideLabel.AnchorPoint = Vector2.new(1, 0)
 	tideLabel.Position = UDim2.new(1, -16, 0, 54)
-	tideLabel.Size = UDim2.fromOffset(240, 24)
+	tideLabel.Size = UDim2.fromOffset(150, 24)
 	tideLabel.TextXAlignment = Enum.TextXAlignment.Right
 	tideLabel.TextColor3 = Theme.colors.info
 
@@ -156,7 +158,7 @@ local function buildGui()
 	hint.Position = UDim2.fromOffset(16, 84)
 	hint.Size = UDim2.new(1, -32, 0, 18)
 	hint.TextColor3 = Theme.colors.textMuted
-	hint.Text = "Meer stukken in één keer = meer kans op iets zeldzaams."
+	hint.Text = `Meer stukken = meer kans op iets zeldzaams. {math.floor((1 - Loot.lensChance) * 100 + 0.5)}% mod, {math.floor(Loot.lensChance * 100 + 0.5)}% lens.`
 
 	local optionCount = #Loot.smeltOptions
 	local optionWidth = (520 - 32 - (optionCount - 1) * 8) / optionCount

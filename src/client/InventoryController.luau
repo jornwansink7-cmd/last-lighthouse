@@ -18,10 +18,10 @@ local MenuStack = require(script.Parent.MenuStack)
 
 local MENU_NAME = "Inventory"
 local MENU_KEY = Enum.KeyCode.I
-local CARD_SIZE = Vector2.new(200, 118)
+local CARD_SIZE = Vector2.new(200, 150)
 
 type Item = LootMath.Item
-type Snapshot = { items: { Item }, modSlots: { string } }
+type Snapshot = { items: { Item }, modSlots: { string }, lensSlots: { string } }
 
 local player = Players.LocalPlayer
 
@@ -32,7 +32,7 @@ local grid: ScrollingFrame
 local header: TextLabel
 local statsLabel: TextLabel
 local emptyLabel: TextLabel
-local snapshot: Snapshot = { items = {}, modSlots = {} }
+local snapshot: Snapshot = { items = {}, modSlots = {}, lensSlots = {} }
 
 local function corner(parent: Instance, radius: number?)
 	local uiCorner = Instance.new("UICorner")
@@ -66,7 +66,7 @@ local function smallButton(name: string, parent: Instance, label: string, color:
 end
 
 local function isEquipped(id: string): boolean
-	return table.find(snapshot.modSlots, id) ~= nil
+	return table.find(snapshot.modSlots, id) ~= nil or table.find(snapshot.lensSlots or {}, id) ~= nil
 end
 
 local function equippedItems(): { Item }
@@ -139,7 +139,8 @@ local function buildCard(item: Item, order: number)
 	rarityLabel.Position = UDim2.fromOffset(10, 28)
 	rarityLabel.Size = UDim2.new(1, -20, 0, 16)
 	rarityLabel.TextColor3 = rarityColor
-	rarityLabel.Text = if rarity then rarity.displayName else item.rarity
+	local kindText = if item.kind == "Lens" then "Lens" else "Mod"
+	rarityLabel.Text = `{kindText}  ·  {if rarity then rarity.displayName else item.rarity}`
 
 	local effect = text("Effect", card, 15, Theme.fonts.title)
 	effect.Position = UDim2.fromOffset(10, 48)
@@ -152,7 +153,7 @@ local function buildCard(item: Item, order: number)
 		if equipped then "Afdoen" else "Uitrusten",
 		if equipped then Theme.colors.buttonDisabled else Theme.colors.button
 	)
-	equipButton.Position = UDim2.new(0, 10, 1, -38)
+	equipButton.Position = UDim2.new(0, 10, 1, -72)
 	equipButton.Size = UDim2.new(0.5, -14, 0, 28)
 	equipButton.Activated:Connect(function()
 		Remotes.get(if equipped then "UnequipItem" else "EquipItem"):FireServer(item.id)
@@ -160,10 +161,18 @@ local function buildCard(item: Item, order: number)
 
 	local scrapValue = if rarity then rarity.scrapValue else 0
 	local scrapButton = smallButton("Scrap", card, `Omsmelten +{scrapValue}`, Theme.colors.buttonDisabled)
-	scrapButton.Position = UDim2.new(0.5, 4, 1, -38)
+	scrapButton.Position = UDim2.new(0.5, 4, 1, -72)
 	scrapButton.Size = UDim2.new(0.5, -14, 0, 28)
 	scrapButton.Activated:Connect(function()
 		Remotes.get("ScrapItem"):FireServer(item.id)
+	end)
+
+	local rerollButton = smallButton("Reroll", card, `Herrol ({Loot.rerollCost} parel)`, Theme.colors.row)
+	rerollButton.TextColor3 = Theme.colors.pearl
+	rerollButton.Position = UDim2.new(0, 10, 1, -38)
+	rerollButton.Size = UDim2.new(1, -20, 0, 28)
+	rerollButton.Activated:Connect(function()
+		Remotes.get("RerollItem"):FireServer(item.id)
 	end)
 end
 
@@ -193,8 +202,16 @@ local function refresh()
 		buildCard(item, order)
 	end
 
-	local usedSlots = #equippedItems()
-	header.Text = `Items {#snapshot.items}/{Loot.inventoryLimit}   ·   Modsloten {usedSlots}/{Mods.slots}`
+	local usedSlots = 0
+	local lensText = "geen"
+	for _, item in equippedItems() do
+		if item.kind == "Lens" then
+			lensText = `{LootMath.getItemName(item)} ({LootMath.describeItem(item)})`
+		else
+			usedSlots += 1
+		end
+	end
+	header.Text = `Items {#snapshot.items}/{Loot.inventoryLimit}   ·   Modsloten {usedSlots}/{Mods.slots}   ·   Lens: {lensText}`
 	emptyLabel.Visible = #snapshot.items == 0
 	refreshStats()
 end
@@ -233,6 +250,7 @@ local function buildGui()
 	header.Position = UDim2.fromOffset(16, 52)
 	header.Size = UDim2.new(1, -32, 0, 22)
 	header.TextColor3 = Theme.colors.textMuted
+	header.TextTruncate = Enum.TextTruncate.AtEnd
 
 	statsLabel = text("Stats", menu, 14)
 	statsLabel.Position = UDim2.fromOffset(16, 76)
@@ -264,6 +282,14 @@ local function buildGui()
 	emptyLabel.TextXAlignment = Enum.TextXAlignment.Center
 	emptyLabel.TextColor3 = Theme.colors.textMuted
 	emptyLabel.Text = "Nog geen items. Smelt drijfgoed om bij de Wrakkenwerf."
+
+	local note = text("LensNote", menu, 12)
+	note.AnchorPoint = Vector2.new(1, 0)
+	note.Position = UDim2.new(1, -60, 0, 22)
+	note.Size = UDim2.fromOffset(330, 16)
+	note.TextXAlignment = Enum.TextXAlignment.Right
+	note.TextColor3 = Theme.colors.textMuted
+	note.Text = "Lens telt als jij Lichtwachter bent, of als die de sterkste is"
 
 	gui.Parent = player:WaitForChild("PlayerGui")
 end

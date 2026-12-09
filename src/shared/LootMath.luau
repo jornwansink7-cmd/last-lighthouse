@@ -2,6 +2,7 @@
 -- Pure loot calculations shared by server and client: chances, mod values,
 -- descriptions and weapon stats with mods. The server does all random rolls.
 
+local Lenses = require(script.Parent.Config.Lenses)
 local Loot = require(script.Parent.Config.Loot)
 local Mods = require(script.Parent.Config.Mods)
 local Rarities = require(script.Parent.Config.Rarities)
@@ -9,11 +10,11 @@ local Weapons = require(script.Parent.Config.Weapons)
 
 export type Item = {
 	id: string,
-	kind: string, -- "Mod" (lenses follow in Phase 6b)
-	modType: string, -- key in Config/Mods
+	kind: string, -- "Mod" or "Lens"
+	subtype: string, -- key in Config/Mods (Mod) or Config/Lenses (Lens)
 	rarity: string, -- id in Config/Rarities
 	grade: string, -- "D" .. "S"
-	value: number, -- 0.12 = 12%
+	value: number, -- mods: 0.12 = 12%; Burn lens: damage per second; Freeze lens: extra slowdown
 }
 
 local LootMath = {}
@@ -82,25 +83,62 @@ function LootMath.getGrade(id: string): Rarities.GradeConfig?
 	return nil
 end
 
-function LootMath.modValue(modType: string, rarityId: string, gradeId: string): number
-	local mod = Mods.list[modType]
+local function multiplier(rarityId: string, gradeId: string): number?
 	local rarity = LootMath.getRarity(rarityId)
 	local grade = LootMath.getGrade(gradeId)
-	if not mod or not rarity or not grade then
+	if not rarity or not grade then
+		return nil
+	end
+	return rarity.statMultiplier * grade.statMultiplier
+end
+
+-- How strong an item is compared to others of its kind (rarity x grade).
+function LootMath.getStrength(item: Item): number
+	return multiplier(item.rarity, item.grade) or 0
+end
+
+function LootMath.itemValue(kind: string, subtype: string, rarityId: string, gradeId: string): number
+	local mult = multiplier(rarityId, gradeId)
+	if not mult then
 		return 0
 	end
-	local value = mod.baseValue * rarity.statMultiplier * grade.statMultiplier
-	return math.floor(value * 1000 + 0.5) / 1000
+	if kind == "Lens" then
+		local lens = Lenses.list[subtype]
+		if not lens then
+			return 0
+		end
+		return math.floor(math.min(lens.maxValue, lens.baseValue * mult) * 1000 + 0.5) / 1000
+	end
+	local mod = Mods.list[subtype]
+	if not mod then
+		return 0
+	end
+	return math.floor(mod.baseValue * mult * 1000 + 0.5) / 1000
+end
+
+-- Chance (0-1) of getting a pearl when smelting this many pieces.
+function LootMath.getPearlChance(pieces: number): number
+	return math.clamp(Loot.pearlChanceBase + Loot.pearlChancePerPiece * pieces, 0, 1)
 end
 
 function LootMath.getItemName(item: Item): string
-	local mod = Mods.list[item.modType]
-	return if mod then mod.displayName else item.modType
+	if item.kind == "Lens" then
+		local lens = Lenses.list[item.subtype]
+		return if lens then lens.displayName else item.subtype
+	end
+	local mod = Mods.list[item.subtype]
+	return if mod then mod.displayName else item.subtype
 end
 
--- e.g. "+12% schade" or "-8% herlaadtijd"
+-- e.g. "+12% schade", "-8% herlaadtijd", "6 brandschade/s", "+15% extra vertraging"
 function LootMath.describeItem(item: Item): string
-	local mod = Mods.list[item.modType]
+	if item.kind == "Lens" then
+		if item.subtype == "Burn" then
+			return `{math.floor(item.value * 10 + 0.5) / 10} brandschade/s`
+		end
+		return `+{math.floor(item.value * 100 + 0.5)}% extra vertraging`
+	end
+	local mod = Mods.list[item.subtype]
 	if not mod then
 		return ""
 	end
@@ -112,7 +150,7 @@ end
 function LootMath.computeWeaponStats(base: Weapons.WeaponConfig, mods: { Item }): Weapons.WeaponConfig
 	local bonus: { [string]: number } = {}
 	for _, item in mods do
-		local mod = Mods.list[item.modType]
+		local mod = if item.kind == "Mod" then Mods.list[item.subtype] else nil
 		if mod then
 			bonus[mod.stat] = (bonus[mod.stat] or 0) + item.value
 		end

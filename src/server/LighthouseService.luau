@@ -9,8 +9,12 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local Lenses = require(ReplicatedStorage.Shared.Config.Lenses)
 local Lighthouse = require(ReplicatedStorage.Shared.Config.Lighthouse)
+local LootMath = require(ReplicatedStorage.Shared.LootMath)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local CombatService = require(script.Parent.CombatService)
+local DataService = require(script.Parent.DataService)
 
 local Attr = GameState.Attributes
 local EnemyAttr = GameState.EnemyAttributes
@@ -32,6 +36,8 @@ local lightOn = false
 local keeper: Player? = nil
 local keeperTarget: Vector3? = nil
 local lastAimTime: { [Player]: number } = {}
+local activeLens: LootMath.Item? = nil
+local lensOwner: Player? = nil -- gets the kill reward for burn kills
 
 local function setState(name: string, value: any)
 	ReplicatedStorage:SetAttribute(name, value)
@@ -66,6 +72,28 @@ local function isInBeam(position: Vector3): boolean
 	return math.abs(angleDelta(yaw, yawTowards(position))) <= Lighthouse.beamAngle / 2
 end
 
+-- The keeper's lens counts; without a keeper, the strongest equipped lens in the server.
+local function refreshLens()
+	local best: LootMath.Item? = nil
+	local owner: Player? = nil
+	local currentKeeper = keeper
+	if currentKeeper then
+		best = DataService.getEquippedLens(currentKeeper)
+		owner = if best then currentKeeper else nil
+	else
+		for _, player in Players:GetPlayers() do
+			local lens = DataService.getEquippedLens(player)
+			if lens and (not best or LootMath.getStrength(lens) > LootMath.getStrength(best)) then
+				best = lens
+				owner = player
+			end
+		end
+	end
+	activeLens = best
+	lensOwner = owner
+	setState(Attr.LensType, if best then best.subtype else "")
+end
+
 local function setKeeper(player: Player?)
 	if keeper == player then
 		return
@@ -79,6 +107,7 @@ local function setKeeper(player: Player?)
 		player:SetAttribute(PlayerAttr.IsLightKeeper, true)
 	end
 	prompt.Enabled = player == nil
+	refreshLens()
 	publish()
 end
 
@@ -95,7 +124,11 @@ local function isKeeperStillValid(player: Player): boolean
 	return (root.Position - postPosition).Magnitude <= Lighthouse.keeperMaxDistance
 end
 
-local function updateEnemies()
+local function updateEnemies(dt: number)
+	local lens = activeLens
+	local freeze = if lens and lens.subtype == "Freeze" then lens.value else 0
+	local burn = if lens and lens.subtype == "Burn" then lens.value else 0
+
 	for _, model in CollectionService:GetTagged(ENEMY_TAG) do
 		if not model:IsA("Model") then
 			continue
@@ -113,7 +146,14 @@ local function updateEnemies()
 
 		local baseSpeed = model:GetAttribute(EnemyAttr.BaseWalkSpeed)
 		if typeof(baseSpeed) == "number" then
-			humanoid.WalkSpeed = if inLight then baseSpeed * Lighthouse.lightSlowMultiplier else baseSpeed
+			local speedMultiplier = if inLight
+				then math.max(Lenses.minSpeedMultiplier, Lighthouse.lightSlowMultiplier - freeze)
+				else 1
+			humanoid.WalkSpeed = baseSpeed * speedMultiplier
+		end
+
+		if inLight and burn > 0 then
+			CombatService.damageEnemy(model, burn * dt, lensOwner)
 		end
 	end
 end
@@ -143,7 +183,7 @@ local function step(dt: number)
 	end
 	yaw = (yaw + 180) % 360 - 180
 
-	updateEnemies()
+	updateEnemies(dt)
 	publish()
 end
 
@@ -202,6 +242,10 @@ function LighthouseService:Init()
 			setKeeper(nil)
 		end
 	end)
+	-- Equipped lenses can change at any time (and players join or leave).
+	DataService.Changed.Event:Connect(refreshLens)
+	setState(Attr.LensType, "")
+
 	Players.PlayerRemoving:Connect(function(player: Player)
 		lastAimTime[player] = nil
 		if player == keeper then

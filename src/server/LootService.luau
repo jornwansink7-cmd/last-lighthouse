@@ -7,6 +7,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local Lenses = require(ReplicatedStorage.Shared.Config.Lenses)
 local Loot = require(ReplicatedStorage.Shared.Config.Loot)
 local Mods = require(ReplicatedStorage.Shared.Config.Mods)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
@@ -121,24 +122,37 @@ local function onDayStarted()
 	end
 end
 
-local function rollItem(luck: number): LootMath.Item
-	local rarityIndex = LootMath.pickIndex(LootMath.getChances(luck), random:NextNumber())
-	local rarity = Rarities.tiers[rarityIndex]
+export type Traits = { subtype: string, grade: string, value: number }
 
+-- Rolls the type and grade of an item of a given kind and rarity (used by smelting and rerolls).
+function LootService.rollTraits(kind: string, rarityId: string): Traits
 	local gradeWeights: { number } = {}
 	for index, grade in Rarities.grades do
 		gradeWeights[index] = grade.weight
 	end
 	local grade = Rarities.grades[LootMath.pickIndex(gradeWeights, random:NextNumber())]
 
-	local modType = Mods.order[random:NextInteger(1, #Mods.order)]
+	local choices = if kind == "Lens" then Lenses.order else Mods.order
+	local subtype = choices[random:NextInteger(1, #choices)]
+	return {
+		subtype = subtype,
+		grade = grade.id,
+		value = LootMath.itemValue(kind, subtype, rarityId, grade.id),
+	}
+end
+
+local function rollItem(luck: number): LootMath.Item
+	local rarityIndex = LootMath.pickIndex(LootMath.getChances(luck), random:NextNumber())
+	local rarity = Rarities.tiers[rarityIndex]
+	local kind = if random:NextNumber() < Loot.lensChance then "Lens" else "Mod"
+	local traits = LootService.rollTraits(kind, rarity.id)
 	return {
 		id = HttpService:GenerateGUID(false),
-		kind = "Mod",
-		modType = modType,
+		kind = kind,
+		subtype = traits.subtype,
 		rarity = rarity.id,
-		grade = grade.id,
-		value = LootMath.modValue(modType, rarity.id, grade.id),
+		grade = traits.grade,
+		value = traits.value,
 	}
 end
 
@@ -174,7 +188,11 @@ local function onSmelt(player: Player, pieces: any)
 
 	local item = rollItem(LootMath.getLuck(pieces, isHighTide()))
 	DataService.addItem(player, item)
-	Remotes.get("SmeltResult"):FireClient(player, true, item)
+	local gotPearl = random:NextNumber() < LootMath.getPearlChance(pieces)
+	if gotPearl then
+		DataService.addPearls(player, 1)
+	end
+	Remotes.get("SmeltResult"):FireClient(player, true, item, gotPearl)
 end
 
 function LootService:Init()

@@ -32,6 +32,7 @@ type Row = {
 local UpgradeController = {}
 
 local doubloonLabel: TextLabel
+local pearlLabel: TextLabel
 local menu: Frame
 local feedbackLabel: TextLabel
 local dayNotice: TextLabel
@@ -68,6 +69,7 @@ end
 local function refresh()
 	local doubloons = getNumber(player, PlayerAttr.Doubloons)
 	doubloonLabel.Text = `{doubloons} doubloons`
+	pearlLabel.Text = `{getNumber(player, PlayerAttr.Pearls)} parels`
 	dayNotice.Visible = not isDay()
 
 	for _, id in Upgrades.order do
@@ -168,14 +170,22 @@ local function buildGui()
 	doubloonLabel.TextColor3 = Theme.colors.gold
 	doubloonLabel.TextStrokeTransparency = 0.4
 
+	pearlLabel = text("Pearls", gui, 18, Theme.fonts.title)
+	pearlLabel.AnchorPoint = Vector2.new(1, 0)
+	pearlLabel.Position = UDim2.new(1, -24, 0, 38)
+	pearlLabel.Size = UDim2.fromOffset(260, 22)
+	pearlLabel.TextXAlignment = Enum.TextXAlignment.Right
+	pearlLabel.TextColor3 = Theme.colors.pearl
+	pearlLabel.TextStrokeTransparency = 0.4
+
 	local hint = text("MenuHint", gui, 14)
 	hint.AnchorPoint = Vector2.new(1, 0)
-	hint.Position = UDim2.new(1, -24, 0, 38)
+	hint.Position = UDim2.new(1, -24, 0, 62)
 	hint.Size = UDim2.fromOffset(260, 18)
 	hint.TextXAlignment = Enum.TextXAlignment.Right
 	hint.TextColor3 = Theme.colors.textMuted
 	hint.TextStrokeTransparency = 0.6
-	hint.Text = `{MENU_KEY.Name}: upgrades`
+	hint.Text = `{MENU_KEY.Name}: upgrades  ·  I: inventaris`
 
 	local count = #Upgrades.order
 	menu = Instance.new("Frame")
@@ -252,6 +262,7 @@ function UpgradeController:Start()
 	Remotes.get("UpgradeFeedback").OnClientEvent:Connect(showFeedback)
 
 	player:GetAttributeChangedSignal(PlayerAttr.Doubloons):Connect(refresh)
+	player:GetAttributeChangedSignal(PlayerAttr.Pearls):Connect(refresh)
 	ReplicatedStorage:GetAttributeChangedSignal(Attr.Phase):Connect(refresh)
 	for _, id in Upgrades.order do
 		player:GetAttributeChangedSignal(Upgrades.playerAttributePrefix .. id):Connect(refresh)

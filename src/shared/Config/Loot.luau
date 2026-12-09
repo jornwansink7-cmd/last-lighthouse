@@ -29,6 +29,12 @@ local Loot = {
 	} :: { SmeltOption },
 	smeltCooldown = 0.3, -- seconds between two smelts of one player
 	inventoryLimit = 40, -- items a player can own
+	lensChance = 0.3, -- chance that a smelt gives a lens instead of a mod
+
+	-- Pearls: chance per smelt = pearlChanceBase + pearlChancePerPiece x pieces
+	pearlChanceBase = 0.025,
+	pearlChancePerPiece = 0.004,
+	rerollCost = 1, -- pearls to reroll an item's type and grade
 }
 
 return Loot

@@ -21,6 +21,9 @@ local GameState = {
 
 		-- Written by LootService
 		HighTide = "HighTide", -- true on high-tide days
+
+		-- Written by LighthouseService
+		LensType = "LensType", -- active lens in the beam: "" or a key in Config/Lenses
 	},
 	Phases = {
 		Day = "Day",
@@ -37,6 +40,7 @@ local GameState = {
 		Doubloons = "Doubloons",
 		DataLoaded = "DataLoaded", -- true once the player's saved data is loaded
 		Driftwood = "Driftwood",
+		Pearls = "Pearls",
 		FireRate = "FireRate", -- the player's fire rate including mods (for the client cooldown)
 	},
 	AnnouncementKinds = {

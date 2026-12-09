@@ -9,6 +9,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Economy = require(ReplicatedStorage.Shared.Config.Economy)
+local Lenses = require(ReplicatedStorage.Shared.Config.Lenses)
 local Loot = require(ReplicatedStorage.Shared.Config.Loot)
 local Mods = require(ReplicatedStorage.Shared.Config.Mods)
 local LootMath = require(ReplicatedStorage.Shared.LootMath)
@@ -28,14 +29,16 @@ export type PlayerData = {
 	Driftwood: number,
 	Upgrades: { [string]: number },
 	Inventory: { Item },
+	Pearls: number,
 	Equipped: {
 		ModSlots: { string }, -- item ids, "" for an empty slot (no gaps allowed in saved arrays)
+		LensSlots: { string },
 	},
 }
 
-local function emptySlots(): { string }
+local function emptySlots(count: number): { string }
 	local slots: { string } = {}
-	for index = 1, Mods.slots do
+	for index = 1, count do
 		slots[index] = ""
 	end
 	return slots
@@ -49,9 +52,10 @@ local function makeTemplate(): PlayerData
 	return {
 		Doubloons = Economy.startingDoubloons,
 		Driftwood = 0,
+		Pearls = 0,
 		Upgrades = levels,
 		Inventory = {},
-		Equipped = { ModSlots = emptySlots() },
+		Equipped = { ModSlots = emptySlots(Mods.slots), LensSlots = emptySlots(Lenses.slots) },
 	}
 end
 
@@ -66,6 +70,7 @@ local profiles: { [Player]: any } = {}
 local function publish(player: Player, data: PlayerData)
 	player:SetAttribute(PlayerAttr.Doubloons, data.Doubloons)
 	player:SetAttribute(PlayerAttr.Driftwood, data.Driftwood)
+	player:SetAttribute(PlayerAttr.Pearls, data.Pearls)
 	for _, id in Upgrades.order do
 		player:SetAttribute(Upgrades.playerAttributePrefix .. id, data.Upgrades[id] or 0)
 	end
@@ -87,20 +92,32 @@ local function onPlayerAdded(player: Player)
 	profile:AddUserId(player.UserId) -- GDPR compliance
 	profile:Reconcile() -- fill in fields added to the template later
 
-	-- Keep the slot list the size the config says, dropping ids of items that no longer exist.
 	local data: PlayerData = profile.Data
-	local owned: { [string]: boolean } = {}
+
+	-- Items saved before Phase 6b used "modType" instead of "subtype".
+	local owned: { [string]: string } = {} -- item id -> kind
 	for _, item in data.Inventory do
-		owned[item.id] = true
-	end
-	local slots = emptySlots()
-	for index = 1, #slots do
-		local id = data.Equipped.ModSlots[index]
-		if id and owned[id] then
-			slots[index] = id
+		local old = item :: any
+		if old.subtype == nil and old.modType ~= nil then
+			old.subtype = old.modType
+			old.modType = nil
 		end
+		owned[item.id] = item.kind
 	end
-	data.Equipped.ModSlots = slots
+
+	-- Keep slot lists the size the config says, dropping ids of items that are gone.
+	local function cleanSlots(saved: { string }?, count: number, kind: string): { string }
+		local slots = emptySlots(count)
+		for index = 1, count do
+			local id = saved and saved[index]
+			if id and owned[id] == kind then
+				slots[index] = id
+			end
+		end
+		return slots
+	end
+	data.Equipped.ModSlots = cleanSlots(data.Equipped.ModSlots, Mods.slots, "Mod")
+	data.Equipped.LensSlots = cleanSlots(data.Equipped.LensSlots, Lenses.slots, "Lens")
 
 	profile.OnSessionEnd:Connect(function()
 		profiles[player] = nil
@@ -129,6 +146,7 @@ function DataService.pushInventory(player: Player)
 		Remotes.get("InventoryUpdate"):FireClient(player, {
 			items = data.Inventory,
 			modSlots = data.Equipped.ModSlots,
+			lensSlots = data.Equipped.LensSlots,
 		})
 	end
 end
@@ -209,6 +227,24 @@ local function findItem(data: PlayerData, id: string): (Item?, number?)
 	return nil, nil
 end
 
+local function slotsFor(data: PlayerData, kind: string): { string }
+	return if kind == "Lens" then data.Equipped.LensSlots else data.Equipped.ModSlots
+end
+
+-- Clears the id from every slot list. Returns true if it was equipped.
+local function clearFromSlots(data: PlayerData, id: string): boolean
+	local found = false
+	for _, slots in { data.Equipped.ModSlots, data.Equipped.LensSlots } do
+		for slot, equippedId in slots do
+			if equippedId == id then
+				slots[slot] = ""
+				found = true
+			end
+		end
+	end
+	return found
+end
+
 -- Removes an item (unequipping it first). Returns the removed item.
 function DataService.removeItem(player: Player, id: string): Item?
 	local data = DataService.getData(player)
@@ -219,26 +255,40 @@ function DataService.removeItem(player: Player, id: string): Item?
 	if not item or not index then
 		return nil
 	end
-	for slot, equippedId in data.Equipped.ModSlots do
-		if equippedId == id then
-			data.Equipped.ModSlots[slot] = ""
-		end
-	end
+	clearFromSlots(data, id)
 	table.remove(data.Inventory, index)
 	inventoryChanged(player, data)
 	return item
 end
 
-function DataService.getEquippedMods(player: Player): { Item }
+function DataService.getItem(player: Player, id: string): Item?
+	local data = DataService.getData(player)
+	return if data then (findItem(data, id)) else nil
+end
+
+-- Replaces an item's rolled traits (reroll). Rarity, kind and id stay the same.
+function DataService.updateItem(player: Player, id: string, subtype: string, grade: string, value: number)
+	local data = DataService.getData(player)
+	local item = data and findItem(data, id)
+	if not data or not item then
+		return
+	end
+	item.subtype = subtype
+	item.grade = grade
+	item.value = value
+	inventoryChanged(player, data)
+end
+
+local function getEquipped(player: Player, kind: string): { Item }
 	local data = DataService.getData(player)
 	local result: { Item } = {}
 	if not data then
 		return result
 	end
-	for _, id in data.Equipped.ModSlots do
+	for _, id in slotsFor(data, kind) do
 		if id ~= "" then
 			local item = findItem(data, id)
-			if item and item.kind == "Mod" then
+			if item and item.kind == kind then
 				table.insert(result, item)
 			end
 		end
@@ -246,46 +296,68 @@ function DataService.getEquippedMods(player: Player): { Item }
 	return result
 end
 
--- Puts a mod in the first free slot. Returns success and a message for the player.
+function DataService.getEquippedMods(player: Player): { Item }
+	return getEquipped(player, "Mod")
+end
+
+function DataService.getEquippedLens(player: Player): Item?
+	return getEquipped(player, "Lens")[1]
+end
+
+-- Mods go in the first free slot; a lens replaces the lens that is in its slot.
+-- Returns success and a message for the player.
 function DataService.equip(player: Player, id: string): (boolean, string)
 	local data = DataService.getData(player)
 	if not data then
 		return false, "Je gegevens worden nog geladen"
 	end
 	local item = findItem(data, id)
-	if not item or item.kind ~= "Mod" then
+	if not item then
 		return false, "Dit item bestaat niet"
 	end
-	local freeSlot: number? = nil
-	for slot, equippedId in data.Equipped.ModSlots do
-		if equippedId == id then
-			return false, "Al uitgerust"
-		end
-		if equippedId == "" and not freeSlot then
-			freeSlot = slot
-		end
+	local slots = slotsFor(data, item.kind)
+	if table.find(slots, id) then
+		return false, "Al uitgerust"
 	end
+
+	local freeSlot = table.find(slots, "")
 	if not freeSlot then
-		return false, "Alle modsloten zijn vol"
+		if item.kind ~= "Lens" then
+			return false, "Alle modsloten zijn vol"
+		end
+		freeSlot = 1 -- swap out the current lens
 	end
-	data.Equipped.ModSlots[freeSlot] = id
+	slots[freeSlot :: number] = id
 	inventoryChanged(player, data)
 	return true, `{LootMath.getItemName(item)} uitgerust`
 end
 
 function DataService.unequip(player: Player, id: string): boolean
 	local data = DataService.getData(player)
-	if not data then
+	if not data or not clearFromSlots(data, id) then
 		return false
 	end
-	for slot, equippedId in data.Equipped.ModSlots do
-		if equippedId == id then
-			data.Equipped.ModSlots[slot] = ""
-			inventoryChanged(player, data)
-			return true
-		end
+	inventoryChanged(player, data)
+	return true
+end
+
+function DataService.addPearls(player: Player, amount: number)
+	local data = DataService.getData(player)
+	if not data or amount <= 0 then
+		return
 	end
-	return false
+	data.Pearls += amount
+	publish(player, data)
+end
+
+function DataService.trySpendPearls(player: Player, amount: number): boolean
+	local data = DataService.getData(player)
+	if not data or amount < 0 or data.Pearls < amount then
+		return false
+	end
+	data.Pearls -= amount
+	publish(player, data)
+	return true
 end
 
 function DataService.getUpgradeLevel(player: Player, id: string): number

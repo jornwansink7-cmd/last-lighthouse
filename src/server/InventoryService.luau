@@ -8,7 +8,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local LootMath = require(ReplicatedStorage.Shared.LootMath)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Loot = require(ReplicatedStorage.Shared.Config.Loot)
 local DataService = require(script.Parent.DataService)
+local LootService = require(script.Parent.LootService)
 
 local Kinds = GameState.AnnouncementKinds
 
@@ -63,6 +65,27 @@ function InventoryService:Init()
 		if item and rarity then
 			DataService.addDriftwood(player, rarity.scrapValue)
 			toast(player, `{LootMath.getItemName(item)} omgesmolten: +{rarity.scrapValue} drijfgoed`, Kinds.Good)
+		end
+	end)
+
+	-- Spend pearls to reroll an item's type and grade; its rarity stays the same.
+	Remotes.get("RerollItem").OnServerEvent:Connect(function(player: Player, itemId: any)
+		if not accept(player, itemId) then
+			return
+		end
+		local item = DataService.getItem(player, itemId)
+		if not item then
+			return
+		end
+		if not DataService.trySpendPearls(player, Loot.rerollCost) then
+			toast(player, "Niet genoeg parels", Kinds.Bad)
+			return
+		end
+		local traits = LootService.rollTraits(item.kind, item.rarity)
+		DataService.updateItem(player, itemId, traits.subtype, traits.grade, traits.value)
+		local updated = DataService.getItem(player, itemId)
+		if updated then
+			toast(player, `Herrold: {LootMath.getItemName(updated)} {updated.grade} ({LootMath.describeItem(updated)})`, Kinds.Good)
 		end
 	end)
 

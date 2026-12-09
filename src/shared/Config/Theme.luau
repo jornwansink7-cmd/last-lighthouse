@@ -16,6 +16,7 @@ local Theme = {
 		kill = Color3.fromRGB(230, 70, 60),
 		oil = Color3.fromRGB(236, 178, 64),
 		gold = Color3.fromRGB(255, 205, 80),
+		pearl = Color3.fromRGB(225, 235, 255),
 		button = Color3.fromRGB(46, 120, 84),
 		buttonDisabled = Color3.fromRGB(70, 74, 82),
 		row = Color3.fromRGB(32, 40, 54),
