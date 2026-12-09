@@ -1,159 +1,350 @@
-# Last Lighthouse – spelplan
+# Last Lighthouse – Spelplan
 
-## Concept en eigen draai
+> Dit ontwerp vervangt het oude plan (dag/nacht op één kust, doubloons, olie, wrakkenwerf, relikwieën). Alleen de **lichtbundel** blijft zoals hij was.
+> Alle getallen zijn startwaarden en staan in `src/shared/Config/`, zodat ze later bij te stellen zijn.
 
-In **Last Lighthouse** verdedig je de laatste vuurtoren aan de kust tegen wezens die 's nachts uit zee komen. De basis is een golven-verdedigingsshooter (golven tegenhouden, schieten, loot en upgrades), maar het **licht** is je tweede wapen.
+---
 
-| Onderdeel | Last Lighthouse |
+## 1. Het idee
+
+Je bent de laatste vuurtorenwachter. Je eiland is oud en overgroeid en de vuurtoren is kapot. Je verdient coins door zombies en andere wezens te verslaan en gebruikt die om je eiland en de vuurtoren te herstellen. Ondertussen zoek je in de story mode naar overlevenden.
+
+| Onderdeel | Wat |
 | --- | --- |
-| Doel | Vuurtorendeur verdedigen; vijanden komen uit zee én over de kliffen |
-| Wapens | Schieten + een draaiende lichtbundel die monsters vertraagt en verzwakt |
-| Ritme | Dag/nacht: overdag strand afzoeken en bouwen, 's nachts verdedigen |
-| Loot | Wrakkenwerf: drijfgoed omsmelten, met getij-geluk (vloed = meer kans) |
-| Uitrusting | Lenzen voor de lichtbundel (rood = brand, blauw = bevriezen) + mods voor wapens |
-| Zeldzame bonussen | Relikwieën uit de diepte, alleen in de zwaarste stand |
-| Basis | Deur, ramen en pier versterken + harpoengeschut en netten bouwen |
-| Vijanden | Verdronkenen, krabbenlopers, zeewierkruipers, meeuwenzwermen, de Kraken |
+| **Lobby** | Je eigen eiland met de laatste vuurtoren: je base. Hier koop je upgrades en wapens en zet je attachments op. |
+| **Story mode** | 15 stages: je vaart naar eilanden en zoekt naar bevolking. |
+| **Verdedigen** | Losse potjes: je beschermt een andere vuurtoren tegen 7 waves. 10 locaties. |
 
-In co-op krijgt één speler de rol van **Lichtwachter** en stuurt de bundel, terwijl de anderen schieten.
+Solo of co-op met maximaal 4 spelers.
 
-Gebruik eigen namen, modellen en geluiden.
+---
 
-## Gameplay-loop
+## 2. Stijl, sfeer en camera
 
-Een run bestaat uit dagen en nachten op één kust.
+Screenshots in `docs/referenties/` zijn een **stijlvoorbeeld** voor sfeer, bouwstijl en camera. We maken eigen ontwerpen: geen modellen, logo's, namen of UI één-op-één kopiëren.
 
-```
-Dag (drijfgoed zoeken) → Bouwen (werf en upgrades) → Nacht (5 golven, licht aan) → Deur heel?
-   ja  → Beloning (doubloons en loot) → volgende Dag
-   nee → Nacht verloren (upgrades blijven) → kust opnieuw
-Na nacht 5 volgt de boss; versla hem en de volgende kust gaat open.
-```
+| Bestand | Laat zien |
+| --- | --- |
+| `locatiekeuze.webp` | Perkamentpanelen, boss in het midden, drops rechts, ruiten voor de levels, party-slots, moeilijkheid en Start |
+| `hud-water.webp`, `hud-strand.webp` | HUD: wave-ruit bovenin, HP vuurtoren links, vijanden rechts, HP-balk en wapenkaart rechtsonder, groot wapen in beeld |
+| `boss-zwakke-plek.webp` | Enorme boss met gloeiende zwakke plek en melding "schiet nu", kill-melding links |
+| `haven-sfeer.png` | Nachtelijke haven: turquoise water, gele en turquoise lantaarns, wrakken |
 
-Overdag (90 seconden) raap je drijfgoed en olie op, smelt je loot om en koop je upgrades. 's Nachts schiet je en richt de Lichtwachter de bundel.
+Ook gedeeld (nog niet als bestand in de map): een boss met een ketting en de waarschuwing "Pas op voor de ketting", en blokkerige zombies met petjes, gescheurde kleding en gloeiende gele ogen.
 
-## Systemen
+### Bouwstijl: voxel
 
-Bouw ze in deze volgorde; elk systeem leunt op het vorige.
+- Alles (wezens, wapens, gebouwen, rotsen, schepen) is opgebouwd uit **kleine blokjes**: hoekig en gedetailleerd.
+- Wezens zijn blokkerige figuren met grote hoofden: bleekgroene huid, **gloeiende gele ogen**, gescheurde kleding, petten, schedels. Elke rol heeft een eigen silhouet (een reus is 3–4× zo groot, een vlieger heeft vleugels).
+- Bosses zijn **enorm** (5–10× een speler), met **gloeiende zwakke plekken** (Neon) waar je op moet schieten, en een eigen aanval met een korte tekst in beeld.
+- De echte modellen maak jij in Blockbench of MagicaVoxel (import als MeshParts). Tot die tijd bouwt de code **grijze placeholders** van een paar Parts met de juiste grootte, in een vaste map en met een duidelijke naam, zodat ze later één-op-één te vervangen zijn. Geen honderden losse Parts per wezen.
 
-| Systeem | Wat het doet | Belangrijkste waarden |
+### Sfeer en licht
+
+- Vooral **'s nachts**: donkerblauwe/paarse lucht, mist, gloeiend turquoise water.
+- Lantaarns met warm geel of fel turquoise licht (PointLights), met Bloom.
+- Lighting: Technology `Future`, nachttijd, `Atmosphere` met lichte mist, `ColorCorrection` iets koel en verzadigd, `Bloom` voor gloed.
+- Per locatie een eigen kleurstemming in `Config/Themes.luau` (vulkaan rood-oranje, maan grijs-blauw, neon paars-roze, enz.).
+
+### Camera en wapen (first-person)
+
+- Altijd **first-person**. Het wapen staat **groot rechtsonder** (viewmodel vast aan de camera) met blokkerige armen. In het midden een klein wit kruisje.
+- Het viewmodel beweegt mee: sway bij draaien, bob bij lopen, terugslag en mondingsvuur bij schieten, herlaad-animatie.
+- **Richten** (rechtermuisknop): wapen naar het midden, FOV 70 → 50. **Sluipschuttergeweer**: wapen verdwijnt, scope-overlay, FOV 20. Loslaten = terug.
+- Het viewmodel bestaat alleen op de client; andere spelers zien het normale wapen in de hand van je personage.
+
+### UI-stijl
+
+- Donkere panelen met **gouden randen**, fantasy/serif-lettertype: **Grenze Gotisch** voor koppen, **Fondamento** voor tekst (beide in Roblox beschikbaar).
+- **HUD in een gevecht:** bovenin het midden een ruit met het wavenummer, links de HP van de vuurtoren in %, rechts het aantal vijanden (of de levensbalk van de boss). Rechtsonder je HP-balk en een **wapenkaart** (naam, zeldzaamheid als kleurverloop, kogels zoals 19/19). Coins rechtsonder.
+- **Locatiekeuze:** perkamentpanelen. Links de details van het level, midden de boss, rechts de mogelijke drops, onderin een rij ruiten voor de levels, de party-slots en knoppen Normaal/Hard/Nightmare en Start.
+- Een melding links bij een kill-beloning of drop (bijv. "+3, Gewoon").
+
+---
+
+## 3. Coins (de enige valuta)
+
+- Coins krijg je **alleen door kills**, niet voor het halen van een level.
+- Hoe groter en sterker het wezen, hoe meer coins (zie §7).
+- Hoe hoger de moeilijkheid, hoe meer coins per kill.
+- Verlies je een potje, dan houd je wat je al verdiend hebt.
+- In co-op krijgt **iedereen in de groep** de coins van elke kill (geen kill-stealing).
+- Upgrade 9 (Moestuin) geeft +5% coins per kill.
+
+---
+
+## 4. De lobby: het eiland
+
+Een eiland met in het midden de laatste vuurtoren. Aan het begin is alles oud, kapot en overgroeid (klimop, gaten in muren, kapotte steigers, omgevallen hekken, mos). Je herstelt het met **15 upgrades**.
+
+**Hoe het werkt:**
+- Bij elke plek staat een bouwbord met naam, prijs en een ProximityPrompt "Herstellen".
+- Elke upgrade heeft twee modellen: **Kapot** en **Hersteld**. Na aankoop volgt een kort herstel-effect (stof, vonken, geluid) en wordt het herstelde model zichtbaar.
+- De lobby is een gedeelde server, maar **elke speler ziet zijn eigen eiland**: welk model zichtbaar is, regelt de client op basis van de eigen opgeslagen data.
+- Upgrades gaan **in volgorde**; het volgende bord licht op.
+- Aan het begin kun je **story stage 1–5** spelen met een oude roeiboot aan de kapotte haven, en heb je een **pistool**.
+
+| # | Upgrade | Prijs | Wat er verandert | Effect in het spel |
+| --- | --- | --- | --- | --- |
+| 1 | Vuurtoren herstellen | 250 | Gaten gedicht, begroeiing weg, lamp brandt zwak | Lichtbundel werkt in Verdedigen (daarvoor niet) |
+| 2 | Haven herstellen | 500 | Nieuwe steiger en een motorboot | Ontgrendelt de modus Verdedigen |
+| 3 | Wapenwinkel | 800 | Oude schuur wordt een winkel met wapenrek | Opent de wapenwinkel |
+| 4 | Werkbank | 1.200 | Werkplaats naast de winkel | Attachments op wapens zetten en wisselen |
+| 5 | Paden en trappen | 1.700 | Paden vrij, nieuwe trappen | +20% loopsnelheid in de lobby, nieuwe delen bereikbaar |
+| 6 | Wachtershuisje | 2.300 | Huisje van de wachter opgeknapt | +10% max HP in alle modes |
+| 7 | Botenhuis | 3.000 | Grotere boot | Story stages 6–10 bereikbaar |
+| 8 | Lamp oppoetsen | 4.000 | Lamp glanst, sterker licht | Lichtbundel +25% bereik |
+| 9 | Moestuin | 5.200 | Moestuin en kas | +5% coins per kill |
+| 10 | Radiotoren | 6.500 | Radiomast op de heuvel | Story stages 11–15 bereikbaar |
+| 11 | Arsenaal | 8.000 | Wapenkamer in de vuurtoren | Tweede wapenslot (wisselen in een potje) |
+| 12 | Kampvuurplein | 10.000 | Plein met kampvuur en bankjes | Tussen waves 15% HP terug |
+| 13 | Trofeeënhal | 12.500 | Hal met beelden van verslagen bosses | Toont bosses + ranglijst |
+| 14 | Klifkanon | 15.000 | Kanon op de klif | In Verdedigen schiet een kanon bij de vuurtoren zelf |
+| 15 | Gouden lamp | 20.000 | Vuurtoren volledig glorieus, eiland bloeit | Lichtbundel maximaal + titel "Laatste Wachter" |
+
+Totaal ± 91.000 coins.
+
+---
+
+## 5. Wapens: de wapenwinkel
+
+- Te koop in de **wapenwinkel** in de lobby (na upgrade 3).
+- Een wapen komt **pas in de winkel** als je een bepaalde story stage hebt gehaald.
+- Een gekocht wapen houd je voor altijd.
+- Je neemt 1 wapen mee in een potje (2 na upgrade 11).
+
+| Wapen | Prijs | Te koop na | Kenmerk |
+| --- | --- | --- | --- |
+| Pistool | gratis | start | Allround |
+| Revolver | 400 | stage 1 | Veel schade, traag |
+| SMG | 1.000 | stage 2 | Snelvuur, weinig schade |
+| Jachtgeweer | 1.800 | stage 4 | Shotgun, kort bereik |
+| Harpoengeweer | 3.000 | stage 5 | Doorboort meerdere vijanden |
+| Aanvalsgeweer | 4.500 | stage 7 | Allround sterk |
+| Signaalwerper | 6.500 | stage 9 | Vuurpijlen met brandschade |
+| Sluipschuttergeweer | 9.000 | stage 11 | Groot bereik, zwakke plekken, scope |
+| Minigun | 14.000 | stage 13 | Opwarmen, daarna extreem snel |
+| Vuurtorenstraal | 25.000 | stage 15 | Lichtstraal, vertraagt wat het raakt |
+
+Stats per wapen in `Config/Weapons.luau`: schade, vuursnelheid, magazijn, herlaadtijd, spreiding en bereik, plus extra's zoals hagel, doorboren, brand, opwarmtijd, vertraging en zoom.
+
+---
+
+## 6. Attachments: alleen van bosses
+
+- Alleen door een **boss** te verslaan: de wave 7-boss in Verdedigen en de bosses van story stage 5, 10 en 15.
+- Elke speler in de groep krijgt na de boss **1 willekeurig attachment**, met een beloningsscherm (attachment, zeldzaamheidskleur, bonus).
+- Op de **werkbank** (upgrade 4) zet je ze op je wapens; daarvoor blijven ze in je inventaris.
+- Een attachment past op elk wapen, zolang het slot klopt.
+- Inventaris: maximaal 30. Ontmantelen op de werkbank levert coins op (Gewoon 25 … Mythisch 2.000).
+
+**Slots (elk wapen heeft er 4):**
+
+| Slot | Mogelijke bonus |
+| --- | --- |
+| Vizier | + nauwkeurigheid, + bereik |
+| Loop | + schade, – spreiding |
+| Magazijn | + magazijngrootte, – herlaadtijd |
+| Grip | + vuursnelheid, – terugslag |
+
+**Zeldzaamheid en bonus:**
+
+| Zeldzaamheid | Bonus | Ontmantelen |
 | --- | --- | --- |
-| Vuurtoren en deur | De deur heeft levenspunten; valt hij, dan is de nacht verloren | Deur-HP, pantser, reparatie per dag |
-| Wapens | Raycast-geweren in first-person | Schade, vuursnelheid, magazijn, herladen, spreiding |
-| Lichtbundel | Draait rond; monsters in het licht lopen 40% trager en krijgen 25% extra schade | Draaisnelheid, bereik, olieverbruik per seconde |
-| Wrakkenwerf | Drijfgoed omsmelten tot een wapen, mod of lens met een zeldzaamheid | Aantal stukken, getij-geluk, kansen per zeldzaamheid |
-| Upgrades | Deur, ramen en pier versterken; harpoengeschut, netten en kruitvaten bouwen | Kosten in doubloons, niveau 1–10 |
-| Relikwieën | Passieve bonussen (bijv. +10% schade 's nachts), maximaal 3 tegelijk | Alleen te vinden in de stand Orkaan |
+| Gewoon | 2–5% | 25 |
+| Ongewoon | 5–8% | 60 |
+| Zeldzaam | 8–12% | 150 |
+| Episch | 12–17% | 400 |
+| Legendarisch | 17–23% | 900 |
+| Mythisch | 23–30% + tweede bonus | 2.000 |
 
-### Valuta
+(De ontmantelwaarden tussen Gewoon en Mythisch zijn een voorstel.)
 
-- **Doubloons**: hoofdvaluta. Per overleefde nacht en per monster; voor upgrades en skins.
-- **Olie**: alleen tijdens een run. Houdt het licht brandend; vind je overdag of koop je bij.
-- **Parels**: zeldzaam. Om een mod of lens opnieuw te rollen of een slechte bonus te verwijderen.
+**Kansen per moeilijkheid** (story-bosses gebruiken Normaal):
 
-### Zeldzaamheden
+| Zeldzaamheid | Normaal | Hard | Nightmare |
+| --- | --- | --- | --- |
+| Gewoon | 50% | 25% | 0% |
+| Ongewoon | 30% | 35% | 20% |
+| Zeldzaam | 15% | 25% | 35% |
+| Episch | 4,5% | 12% | 30% |
+| Legendarisch | 0,5% | 2,8% | 13% |
+| Mythisch | 0% | 0,2% | 2% |
 
-Gewoon → Ongewoon → Zeldzaam → Episch → Legendarisch → Mythisch. Meer drijfgoed in één keer omsmelten = hoger getij-geluk. Bij vloed (elke derde dag) telt het geluk dubbel. Mods en lenzen krijgen een cijfer van D tot S.
+---
 
-Alle percentages zijn startwaarden om mee te testen.
+## 7. Vijanden: 9 rollen + boss
 
-## Vijanden, bosses en kusten
+Elk thema gebruikt dezelfde **9 rollen**, elk met een eigen uiterlijk en naam per thema. De code heeft dus 9 gedragingen; een thema is alleen een andere skin en naam.
 
-| Vijand | Gedrag | Tegenmiddel |
+| Rol | Gedrag | HP | Coins |
+| --- | --- | --- | --- |
+| Loper | Loopt naar het doel en slaat | 100 | 5 |
+| Renner | Snel, weinig HP | 60 | 6 |
+| Vlieger | Vliegt over obstakels | 80 | 8 |
+| Kruiper | Klimt de vuurtoren op en valt de lamp aan (licht even uit) | 90 | 8 |
+| Spuger | Valt van afstand aan | 110 | 10 |
+| Ontploffer | Rent naar je toe en ontploft | 70 | 10 |
+| Schildrager | Schild aan de voorkant, raak hem van opzij | 250 | 15 |
+| Genezer | Geneest vijanden in de buurt | 150 | 15 |
+| Reus | Traag, veel HP, grote schade | 800 | 40 |
+| Boss | Eigen aanvallen per thema, levensbalk bovenin, zwakke plekken | 15.000 | 500 |
+
+**Moeilijkheid:**
+
+| Stand | HP en schade vijanden | Coins per kill | Ontgrendeld na |
+| --- | --- | --- | --- |
+| Normaal | ×1 | ×1 | – |
+| Hard | ×1,8 | ×2 | Normaal gehaald op die locatie |
+| Nightmare | ×3 | ×4 | Hard gehaald op die locatie |
+
+Maximaal ~30 vijanden tegelijk.
+
+---
+
+## 8. Game mode: Verdedigen
+
+- Je vaart naar een andere vuurtoren en beschermt die. De vuurtoren heeft HP; op 0 heb je verloren.
+- **7 waves**: wave 1–6 hebben elk **12 vijanden**, later met meer zware rollen. Wave 7 is een **grote boss** in het thema van de locatie, met een paar gewone vijanden.
+- Tussen de waves 15 seconden pauze.
+- De volgende locatie gaat open als je de vorige op **Normaal** hebt gehaald.
+
+### Lichtbundel (blijft uit het oude plan)
+
+- Bovenin de vuurtoren draait een lichtbundel. Vijanden in het licht lopen **40% trager** en krijgen **25% meer schade**.
+- Een speler kan de bundel overnemen en met de muis richten (rol: **Lichtwachter**).
+- Werkt alleen na lobby-upgrade 1. Upgrade 8 geeft +25% bereik, upgrade 15 maakt hem maximaal.
+- Een Kruiper die de lamp bereikt, zet het licht even uit.
+- Er is geen olie meer: de bundel brandt zolang hij werkt.
+
+### Wave-opbouw (12 per wave)
+
+| Wave | Samenstelling |
+| --- | --- |
+| 1 | 8 lopers, 4 renners |
+| 2 | 6 lopers, 3 renners, 3 vliegers |
+| 3 | 4 lopers, 2 renners, 2 vliegers, 2 kruipers, 2 spugers |
+| 4 | 3 lopers, 2 vliegers, 2 spugers, 2 ontploffers, 2 schildragers, 1 reus |
+| 5 | 2 renners, 2 kruipers, 2 spugers, 2 schildragers, 2 genezers, 2 reuzen |
+| 6 | 2 vliegers, 2 kruipers, 2 ontploffers, 2 schildragers, 1 genezer, 3 reuzen |
+| 7 | Boss + 6 lopers |
+
+### De 10 locaties
+
+| # | Locatie | Vijanden (voorbeelden) | Boss (wave 7) |
+| --- | --- | --- | --- |
+| 1 | Neon-vuurtoren (futuristisch) | Robotzombies (loper), drones (vlieger), laserspuwers (spuger), mecha-reuzen | Mecha-Kolos |
+| 2 | Vulkaanvuurtoren | Lavazombies, vuurvogels, magmaspuwers, magmareuzen | De Vulkaandraak |
+| 3 | Maanbasis | Hoog springende maanzombies, alien-drones, kraterspuwers, ruimtereuzen | De Kraterwurm |
+| 4 | Poolvuurtoren | IJszombies, sneeuwuilen, ijspinguïns (ontploffer), yeti's (reus) | De IJsmammoet |
+| 5 | Onderwaterkoepel | Viszombies, haaien (renner), kwallen (genezer), krabbenreuzen | De Kraken |
+| 6 | Woestijnvuurtoren | Mummies, gieren, schorpioenen (schildrager), zandreuzen | De Zandfarao |
+| 7 | Spookvuurtoren (kerkhof) | Skeletten, vleermuizen, geesten (kruiper), grafreuzen | De Spookwachter |
+| 8 | Jungletempel | Apenzombies, papegaaien, gifslangen (spuger), gorillareuzen | De Tempelgolem |
+| 9 | Wolkeneiland (zwevend) | Stormzombies, bliksemvogels, wolkengeesten, donderreuzen | De Stormfeniks |
+| 10 | De Afgrond | Schaduwwezens in alle rollen | De Schaduwkoning |
+
+---
+
+## 9. Game mode: Story mode
+
+- **15 stages**, elke stage moeilijker: vijanden krijgen per stage ×1,15 HP en schade (stage 15 ≈ ×7,1 t.o.v. stage 1; bijstellen als het te zwaar is).
+- Je **begint in de haven** van een eiland, loopt een route en **doorzoekt gebouwen** (ProximityPrompt "Doorzoeken", 3 seconden).
+- Onderweg komen groepen vijanden op je af, getriggerd door zones op de route.
+- Stage 1–14: in het **laatste gebouw** vind je geen mensen maar een **aanwijzing** (dagboekpagina, radiobericht, kaart) die naar het volgende eiland wijst.
+- Daarna loop je terug naar de boot; de volgende stage gaat open.
+- Stage 5, 10 en 15 eindigen met een **boss** (geeft een attachment).
+- In **stage 15** red je de overlevenden. Daarna wonen ze als NPC's op je eigen eiland.
+- Stage 6–10 vereisen upgrade 7 (Botenhuis), stage 11–15 upgrade 10 (Radiotoren).
+
+| Stage | Eiland | Vijanden | Bijzonder |
+| --- | --- | --- | --- |
+| 1 | Krabbeneiland | Krabben, schildkrabben, reuzenkrab | Tutorial |
+| 2 | Meeuwenrots | Meeuwen, zombie-vissers | Vliegende vijanden |
+| 3 | Mangrovemoeras | Moeraszombies, bloedzuigers | Smalle paden, water vertraagt |
+| 4 | Scheepswrakbaai | Verdronken matrozen, palingen | Doorzoek de wrakken |
+| 5 | Spookschipkust | Spookmatrozen | Boss: De Spookkapitein |
+| 6 | Mijneneiland | Mijnwerkerzombies, vleermuizen | Donkere tunnels |
+| 7 | IJsschots | IJszombies, zeehonden | Gladde ondergrond |
+| 8 | Pirateneiland | Skeletpiraten, papegaaien | Verborgen schatkamer |
+| 9 | Kwallenlagune | Kwallen, elektrische palingen | Elektrisch water |
+| 10 | Vervallen havenstad | Veel stadszombies | Boss: De Rioolreus |
+| 11 | Paddenstoelenwoud | Sporenzombies | Gifwolken |
+| 12 | Stormklif | Bliksemwezens | Onweer schakelt licht uit |
+| 13 | Lavakust | Lavasalamanders | Lava op de route |
+| 14 | Mistarchipel | Mistgeesten | Alleen zichtbaar met je zaklamp |
+| 15 | De Laatste Haven | Alles door elkaar | Boss: De Leviathan, daarna mensen redden |
+
+---
+
+## 10. Co-op en flow
+
+- Solo of met maximaal 4 spelers. In de lobby maak je een party en kies je bij de haven mode, locatie/stage en moeilijkheid.
+- De groep gaat samen via TeleportService naar een eigen server voor het potje en daarna terug naar de lobby.
+- De groepsleider kiest; iedereen moet de gekozen stage of locatie al ontgrendeld hebben.
+
+---
+
+## 11. Techniek
+
+- Rojo, Luau met `--!strict`, bestanden `.luau`.
+- **Server-authoritative**: schade, kills, coins, aankopen, upgrades en attachment-drops alleen op de server. De client stuurt verzoeken via `shared/Remotes.luau`.
+- Config in `src/shared/Config/`: `Themes`, `Upgrades`, `Weapons`, `Attachments`, `Enemies`, `Difficulty`, `DefenseLocations`, `Waves`, `StoryStages` (plus kleine hulpbestanden zoals `Lighthouse`, `Places` en `UiTheme`).
+- Vijandgedrag: **één module per rol** (`EnemyRoles/Walker.luau`, enz.). Een thema geeft alleen skin en naam.
+- Opslaan met ProfileStore: coins, gekochte upgrades, wapens, attachments (slot, zeldzaamheid, bonus), uitrusting per wapen, story-voortgang, gehaalde moeilijkheden per locatie, geredde overlevenden.
+- Maximaal ~30 vijanden tegelijk.
+
+### Drie places met Rojo
+
+Eén Roblox-experience met drie places, elk met een eigen Rojo-projectbestand:
+
+| Project | Place | Server-code | Client-code |
+| --- | --- | --- | --- |
+| `lobby.project.json` | Lobby (start-place) | `src/lobby/server` | `src/lobby/client` |
+| `defense.project.json` | Verdedigen | `src/match/server` + `src/defense/server` | `src/match/client` |
+| `story.project.json` | Story mode | `src/match/server` + `src/story/server` | `src/match/client` |
+
+- `src/shared` (Config, Remotes, gedeelde modules) en `src/common/server` (DataService, ProfileStore) zitten in alle drie.
+- `src/match` bevat wat Verdedigen en Story delen: schieten, viewmodel, vijanden, HUD.
+- In Studio open je per place een eigen bestand en verbind je Rojo met het juiste project (`rojo serve lobby.project.json`, enz.), elk op een eigen poort.
+- Teleporteren werkt alleen in de gepubliceerde game. In Studio start een match-place met een test-instelling (`Config/Places.luau`), zodat je zonder lobby kunt testen.
+
+### Mappenstructuur (doel)
+
+```
+src/
+├─ shared/          → ReplicatedStorage.Shared   (Config, Remotes, UiKit, …)
+├─ common/server/   → in elke place: DataService, ProfileStore
+├─ lobby/           → lobby-place: eiland, upgrades, winkel, werkbank, party
+├─ match/           → gedeeld door Verdedigen en Story: combat, viewmodel, vijanden, HUD
+├─ defense/         → Verdedigen: waves, vuurtoren-HP, lichtbundel, boss
+├─ story/           → Story: route, doorzoeken, aanwijzingen
+└─ world/           → kaarten (.model.json) met grijze placeholders
+```
+
+---
+
+## 12. Bouwplan per fase
+
+Elke fase eindigt met iets wat je in Studio kunt testen. Test-instellingen (start-coins, ontgrendelingen, start-wave) staan in Config en werken alleen in Studio.
+
+| Fase | Inhoud | Testbaar resultaat |
 | --- | --- | --- |
-| Verdronkene | Loopt langzaam naar de deur en slaat erop | Gewoon schieten |
-| Krabbenloper | Snel, komt zijwaarts over de kliffen | Netten, shotgun |
-| Zeewierkruiper | Klimt de toren op en valt de lamp aan (licht uit) | Bovenin verdedigen, brandlens |
-| Meeuwenzwerm | Vliegend, steelt olie | Snelvuurwapen |
-| Ankerdrager | Tank, gooit een anker tegen de deur | Harpoengeschut, vrieslens |
-| Mistgeest | Alleen zichtbaar in het licht | Lichtbundel erop richten |
+| **0 – Opruimen en nieuwe structuur** | Oude systemen weg (dag/nacht, olie, doubloons, wrakkenwerf, relikwieën, lenzen, mods, kusten). Nieuwe mappen en drie Rojo-projecten. Nieuwe DataService-template (oude testdata wordt gereset). Lettertypen en UiKit naar de nieuwe stijl. | Alle drie de places bouwen en starten zonder fouten |
+| **1 – Lobby-eiland + sfeer + upgrade 1** | Grijs eiland met kapotte vuurtoren, lantaarns, `Themes.luau` (Future, mist, Bloom), coins-teller, upgrade-borden in volgorde, upgrade 1 Kapot → Hersteld per speler met effect | Coins krijgen (Studio-instelling), vuurtoren herstellen; alleen jij ziet hem hersteld |
+| **2 – First-person + viewmodel + pistool** | First-person camera, viewmodel rechtsonder (placeholder), sway, bob, terugslag, mondingsvuur, herladen, richten (FOV 50), crosshair, wapenkaart en HP-balk in de HUD | In de Verdedigen-place rondlopen en op een oefenpop schieten |
+| **3 – Wapenwinkel + alle wapens** | Upgrade 3, winkel-UI, 10 wapens in Config, te koop na een story stage (Studio-instelling), sniper-scope (FOV 20), hagel, doorboren, brand, minigun-opwarmen, vertragende straal | Wapens kopen in de lobby, allemaal testen in de match-place |
+| **4a – Vijanden deel 1** | Rol-modules + placeholders: Loper, Renner, Vlieger (de oude vliegfout goed oplossen), Spuger, Reus. Coins per kill naar de hele groep + kill-melding links | Vijanden spawnen, vallen aan en geven coins |
+| **4b – Vijanden deel 2** | Kruiper (klimt, licht uit), Ontploffer, Schildrager (alleen van opzij), Genezer | Elke rol apart te spawnen en te testen |
+| **5 – Verdedigen: locatie 1** | Neon-vuurtoren-kaart (placeholder), vuurtoren-HP, 6 waves van 12, 15 s pauze, lichtbundel (upgrade 1/8/15), Lichtwachter, HUD met wave-ruit, HP % en vijanden, winnen/verliezen | Een heel potje tot wave 6 spelen |
+| **6 – Boss: Mecha-Kolos** | Bossysteem (levensbalk bovenin, zwakke plekken in Neon, aanvallen met tekst in beeld), wave 7 | Wave 7 halen en de boss verslaan |
+| **7 – Moeilijkheden + locatiekeuze** | Normaal/Hard/Nightmare, ontgrendelen per locatie, perkament-locatiekeuze bij de haven (upgrade 2), voortgang opslaan | Moeilijkheid kiezen; Hard gaat open na Normaal |
+| **8 – Attachments + werkbank** | Drop na de boss, beloningsscherm, inventaris (max 30), werkbank (upgrade 4), 4 slots, ontmantelen, bonussen tellen mee in de wapenstats | Boss verslaan, attachment opzetten, wapen wordt sterker |
+| **9 – Story: stage 1 Krabbeneiland** | Route vanaf de haven, trigger-zones, doorzoeken (3 s), aanwijzing in het laatste gebouw, terug naar de boot, stage-voortgang (ontgrendelt wapens) | Stage 1 uitspelen; de Revolver verschijnt in de winkel |
+| **10 – Party, co-op en teleporteren** | Party maken in de lobby, leider kiest, ontgrendel-check, teleport naar een match-server en terug, coins voor iedereen | Werkt in de gepubliceerde game; in Studio via Test → 2 spelers |
+| **11 – Alle 15 upgrades** | Kapot/hersteld-modellen en effecten van upgrade 2–15 (HP, loopsnelheid, coins, tweede wapenslot, kampvuur, klifkanon, trofeeënhal, titel) | Alles kopen en elk effect zien |
+| **12 – Story 2–15** | In blokken (2–5, 6–10, 11–15) met de bosses Spookkapitein, Rioolreus en Leviathan, speciale regels per stage, overlevenden als NPC's in de lobby | Per blok uitspeelbaar |
+| **13 – Locaties 2–10** | Kaarten, thema's, skins/namen per rol en 9 bosses | Elke locatie speelbaar |
+| **14 – UI en balans** | Alle UI mooi maken (eventueel eerst in Figma), geluid, balans van getallen | Speelt als een af spel |
 
-### Bosses
-
-- **De Spookkapitein** (kust 2): roept golven verdronkenen op vanaf zijn schip.
-- **De Kraken** (kust 4): tentakels grijpen de pier; schiet ze één voor één weg.
-- **De Leviathan** (kust 7): eindbaas, dooft het licht elke 30 seconden.
-
-### Kusten en standen
-
-1. Mistbaai – de tutorial-kust
-2. Scheepskerkhof
-3. IJskust
-4. Vulkaaneiland
-5. Koraalrif
-6. Stormkaap
-7. De Afgrond
-
-Elke kust heeft drie standen: **Kalm**, **Storm** en **Orkaan**. In Orkaan vind je relikwieën. Daarnaast is er **Eindeloze Nacht**: golven tot je deur valt, met een highscore-bord.
-
-## Technische opzet
-
-De server doet alle berekeningen; de client stuurt alleen verzoeken en toont het resultaat. Client en server lezen allebei de Config-bestanden.
-
-```
-last-lighthouse/
-├─ default.project.json
-├─ CLAUDE.md
-├─ docs/spelplan.md
-└─ src/
-   ├─ server/   → ServerScriptService
-   │  ├─ WaveService.luau        dag/nacht en golven
-   │  ├─ EnemyService.luau       spawnen en lopen
-   │  ├─ LighthouseService.luau  lichtbundel en olie
-   │  ├─ CombatService.luau      raycast en schade
-   │  ├─ LootService.luau        drijfgoed en werf
-   │  └─ DataService.luau        ProfileStore-opslag
-   ├─ client/   → StarterPlayerScripts
-   │  ├─ WeaponController.luau   klikken en effecten
-   │  ├─ LightController.luau    bundel richten
-   │  └─ UIController.luau       HUD en menu's
-   └─ shared/   → ReplicatedStorage
-      ├─ Config/  (Enemies, Weapons, Waves, Rarities, Theme)
-      └─ Remotes.luau            client-server events
-```
-
-## Bouwplan per fase
-
-Eén fase per sessie; testen na elke fase in Roblox Studio (Play, of Test → 2 Clients voor co-op).
-
-### Fase 0 – Project opzetten
-Rojo-project met src/server, src/client, src/shared (met shared/Config en shared/Remotes). Luau met --!strict. Git met .gitignore voor Roblox.
-
-### Fase 1 – Vuurtoren en de eerste vijand
-EnemyService spawnt een "Verdronkene" bij de zee. Hij loopt met PathfindingService naar de vuurtorendeur en doet elke 1,5 seconde 10 schade. De deur is een model met attribuut Health (start 1000). Vijandwaarden in shared/Config/Enemies.luau. Deur op 0 → RemoteEvent "NightLost".
-
-### Fase 2 – Schieten
-Client stuurt bij een klik de richting via een RemoteEvent; de server doet de raycast, checkt vuursnelheid en afstand (anti-exploit) en deelt schade uit. Wapenstats in shared/Config/Weapons.luau. Simpele crosshair en munitieteller.
-
-### Fase 3 – Golven en dag/nacht
-WaveService met dag = 90 seconden voorbereiden, nacht = 5 golven. Golven in shared/Config/Waves.luau (welke vijanden, hoeveel, van welke kant). Lighting-tijd schuift mee. Toon "Nacht 3 – Golf 2/5" bovenin.
-
-### Fase 4 – De lichtbundel
-LighthouseService: SpotLight bovenin die rondraait. Vijanden in de lichtkegel (server-check met hoek en afstand): 40% trager, 25% meer schade. Licht verbruikt Olie (start 100, -1 per seconde); op 0 gaat het uit. Eén speler kan de bundel overnemen als Lichtwachter via een ProximityPrompt en met de muis richten.
-
-### Fase 5 – Opslaan en upgrades
-DataService met ProfileStore (of DataStoreService met session locking) voor Doubloons, upgrades en inventaris. Upgrade-menu voor deur, ramen en pier (niveau 1-10, stijgende kosten) en harpoengeschutten op vaste plekken. Alle aankopen server-gecontroleerd.
-
-### Fase 6 – Wrakkenwerf, mods en lenzen
-LootService: overdag spawnt drijfgoed op het strand. Bij de Wrakkenwerf kies je hoeveel stukken je omsmelt; meer = hoger getij-geluk, bij vloed dubbel. Gewogen tabel in shared/Config/Rarities.luau, kansen live in de UI. Output: wapen, mod (D-S) of lens. Parels rollen een mod opnieuw.
-
-### Fase 7 – Bosses, kusten en co-op
-Boss "De Spookkapitein" met levensbalk en twee aanvallen. Kustkeuze-menu met Kalm/Storm/Orkaan (Orkaan: meer HP en schade, relikwieën). Groepen tot 4 spelers samen via TeleportService.
-
-### Fase 8 – UI mooi maken
-Schermen eerst in Figma (HUD, upgrade-menu, Wrakkenwerf, kustkeuze), daarna ScreenGuis nabouwen met één stijl in shared/Config/Theme.luau.
-
-## Valkuilen
-
-- Vertrouw de client nooit: schade, aankopen en loot-rolls op de server.
-- Begin met maximaal 30 vijanden tegelijk; test met de MicroProfiler (Ctrl+F6).
-- Session locking voor data; test opslaan in een aparte test-place.
-- Alle getallen in Config-bestanden.
-
-## Ideeën voor later
-
-- Logboek van de wachter: dagelijkse opdrachten met parels als beloning.
-- Monsterboek: beloning per volle bladzijde verslagen wezens.
-- Weer-events: onweer dooft het licht soms; mist maakt mistgeesten sterker.
-- Vuurtorenskins: andere lampkleuren en torenstijlen.
-- Seizoensevent: winterkust met ijsmonsters in december.
+De echte voxelmodellen kunnen in elke fase de placeholders vervangen.
