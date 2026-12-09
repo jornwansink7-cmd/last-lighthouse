@@ -16,6 +16,7 @@ local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 local LootMath = require(ReplicatedStorage.Shared.LootMath)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local DataService = require(script.Parent.DataService)
+local CoastService = require(script.Parent.CoastService)
 local DifficultyService = require(script.Parent.DifficultyService)
 local RelicService = require(script.Parent.RelicService)
 
@@ -128,7 +129,7 @@ function CombatService.damageEnemy(enemy: Model, baseDamage: number, attacker: P
 
 	local killed = humanoid.Health <= 0
 	if killed and attacker then
-		local reward = Economy.killReward * DifficultyService.get().reward * (1 + RelicService.getBonus("PirateLoot"))
+		local reward = Economy.killReward * DifficultyService.get().reward * CoastService.get().reward * (1 + RelicService.getBonus("PirateLoot"))
 		DataService.addDoubloons(attacker, math.floor(reward + 0.5))
 	end
 	return killed

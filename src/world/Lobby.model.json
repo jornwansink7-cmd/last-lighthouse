@@ -1,0 +1,1062 @@
+{
+  "ClassName": "Folder",
+  "Children": [
+    {
+      "Name": "Ground",
+      "ClassName": "Part",
+      "Properties": {
+        "Anchored": true,
+        "Size": [
+          160,
+          1,
+          80
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              0,
+              0,
+              -30
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.47058823529411764,
+          0.5882352941176471,
+          0.35294117647058826
+        ],
+        "Material": {
+          "Enum": 1280
+        },
+        "Transparency": 0,
+        "CanCollide": true,
+        "TopSurface": {
+          "Enum": 0
+        },
+        "BottomSurface": {
+          "Enum": 0
+        }
+      }
+    },
+    {
+      "Name": "Quay",
+      "ClassName": "Part",
+      "Properties": {
+        "Anchored": true,
+        "Size": [
+          160,
+          1,
+          8
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              0,
+              0.1,
+              6
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.5882352941176471,
+          0.5490196078431373,
+          0.49019607843137253
+        ],
+        "Material": {
+          "Enum": 816
+        },
+        "Transparency": 0,
+        "CanCollide": true,
+        "TopSurface": {
+          "Enum": 0
+        },
+        "BottomSurface": {
+          "Enum": 0
+        }
+      }
+    },
+    {
+      "Name": "Sea",
+      "ClassName": "Part",
+      "Properties": {
+        "Anchored": true,
+        "Size": [
+          200,
+          1,
+          140
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              0,
+              -1.5,
+              60
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.1568627450980392,
+          0.35294117647058826,
+          0.5490196078431373
+        ],
+        "Material": {
+          "Enum": 1568
+        },
+        "Transparency": 0.25,
+        "CanCollide": true,
+        "TopSurface": {
+          "Enum": 0
+        },
+        "BottomSurface": {
+          "Enum": 0
+        }
+      }
+    },
+    {
+      "Name": "Spawn",
+      "ClassName": "SpawnLocation",
+      "Properties": {
+        "Anchored": true,
+        "Size": [
+          10,
+          1,
+          10
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              0,
+              0.6,
+              -30
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.8627450980392157,
+          0.8627450980392157,
+          0.8627450980392157
+        ],
+        "Material": {
+          "Enum": 272
+        },
+        "Transparency": 0,
+        "CanCollide": true,
+        "TopSurface": {
+          "Enum": 0
+        },
+        "BottomSurface": {
+          "Enum": 0
+        },
+        "Neutral": true
+      }
+    },
+    {
+      "Name": "Piers",
+      "ClassName": "Folder",
+      "Children": [
+        {
+          "Name": "Pier_RockyCoast",
+          "ClassName": "Model",
+          "Children": [
+            {
+              "Name": "Deck",
+              "ClassName": "Part",
+              "Properties": {
+                "Anchored": true,
+                "Size": [
+                  12,
+                  1,
+                  26
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      -30,
+                      0.2,
+                      23
+                    ],
+                    "orientation": [
+                      [
+                        1,
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        0,
+                        0,
+                        1
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.5098039215686274,
+                  0.37254901960784315,
+                  0.23529411764705882
+                ],
+                "Material": {
+                  "Enum": 512
+                },
+                "Transparency": 0,
+                "CanCollide": true,
+                "TopSurface": {
+                  "Enum": 0
+                },
+                "BottomSurface": {
+                  "Enum": 0
+                }
+              }
+            },
+            {
+              "Name": "Zone",
+              "ClassName": "Part",
+              "Properties": {
+                "Anchored": true,
+                "Size": [
+                  12,
+                  8,
+                  26
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      -30,
+                      4.7,
+                      23
+                    ],
+                    "orientation": [
+                      [
+                        1,
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        0,
+                        0,
+                        1
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "Material": {
+                  "Enum": 272
+                },
+                "Transparency": 1,
+                "CanCollide": false,
+                "TopSurface": {
+                  "Enum": 0
+                },
+                "BottomSurface": {
+                  "Enum": 0
+                },
+                "CanQuery": false,
+                "CanTouch": false
+              }
+            },
+            {
+              "Name": "Sign",
+              "ClassName": "Part",
+              "Properties": {
+                "Anchored": true,
+                "Size": [
+                  10,
+                  5,
+                  0.5
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      -30,
+                      5,
+                      9.5
+                    ],
+                    "orientation": [
+                      [
+                        1,
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        0,
+                        0,
+                        1
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.23529411764705882,
+                  0.27450980392156865,
+                  0.35294117647058826
+                ],
+                "Material": {
+                  "Enum": 512
+                },
+                "Transparency": 0,
+                "CanCollide": true,
+                "TopSurface": {
+                  "Enum": 0
+                },
+                "BottomSurface": {
+                  "Enum": 0
+                }
+              }
+            },
+            {
+              "Name": "SignPost",
+              "ClassName": "Part",
+              "Properties": {
+                "Anchored": true,
+                "Size": [
+                  0.6,
+                  3,
+                  0.6
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      -30,
+                      1.8,
+                      9.5
+                    ],
+                    "orientation": [
+                      [
+                        1,
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        0,
+                        0,
+                        1
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.35294117647058826,
+                  0.27450980392156865,
+                  0.19607843137254902
+                ],
+                "Material": {
+                  "Enum": 512
+                },
+                "Transparency": 0,
+                "CanCollide": true,
+                "TopSurface": {
+                  "Enum": 0
+                },
+                "BottomSurface": {
+                  "Enum": 0
+                }
+              }
+            },
+            {
+              "Name": "Boat",
+              "ClassName": "Part",
+              "Properties": {
+                "Anchored": true,
+                "Size": [
+                  8,
+                  3,
+                  14
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      -30,
+                      0,
+                      45
+                    ],
+                    "orientation": [
+                      [
+                        1,
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        0,
+                        0,
+                        1
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.43137254901960786,
+                  0.3137254901960784,
+                  0.21568627450980393
+                ],
+                "Material": {
+                  "Enum": 512
+                },
+                "Transparency": 0,
+                "CanCollide": true,
+                "TopSurface": {
+                  "Enum": 0
+                },
+                "BottomSurface": {
+                  "Enum": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "Name": "Pier_FogBay",
+          "ClassName": "Model",
+          "Children": [
+            {
+              "Name": "Deck",
+              "ClassName": "Part",
+              "Properties": {
+                "Anchored": true,
+                "Size": [
+                  12,
+                  1,
+                  26
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      0,
+                      0.2,
+                      23
+                    ],
+                    "orientation": [
+                      [
+                        1,
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        0,
+                        0,
+                        1
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.5098039215686274,
+                  0.37254901960784315,
+                  0.23529411764705882
+                ],
+                "Material": {
+                  "Enum": 512
+                },
+                "Transparency": 0,
+                "CanCollide": true,
+                "TopSurface": {
+                  "Enum": 0
+                },
+                "BottomSurface": {
+                  "Enum": 0
+                }
+              }
+            },
+            {
+              "Name": "Zone",
+              "ClassName": "Part",
+              "Properties": {
+                "Anchored": true,
+                "Size": [
+                  12,
+                  8,
+                  26
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      0,
+                      4.7,
+                      23
+                    ],
+                    "orientation": [
+                      [
+                        1,
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        0,
+                        0,
+                        1
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "Material": {
+                  "Enum": 272
+                },
+                "Transparency": 1,
+                "CanCollide": false,
+                "TopSurface": {
+                  "Enum": 0
+                },
+                "BottomSurface": {
+                  "Enum": 0
+                },
+                "CanQuery": false,
+                "CanTouch": false
+              }
+            },
+            {
+              "Name": "Sign",
+              "ClassName": "Part",
+              "Properties": {
+                "Anchored": true,
+                "Size": [
+                  10,
+                  5,
+                  0.5
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      0,
+                      5,
+                      9.5
+                    ],
+                    "orientation": [
+                      [
+                        1,
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        0,
+                        0,
+                        1
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.23529411764705882,
+                  0.27450980392156865,
+                  0.35294117647058826
+                ],
+                "Material": {
+                  "Enum": 512
+                },
+                "Transparency": 0,
+                "CanCollide": true,
+                "TopSurface": {
+                  "Enum": 0
+                },
+                "BottomSurface": {
+                  "Enum": 0
+                }
+              }
+            },
+            {
+              "Name": "SignPost",
+              "ClassName": "Part",
+              "Properties": {
+                "Anchored": true,
+                "Size": [
+                  0.6,
+                  3,
+                  0.6
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      0,
+                      1.8,
+                      9.5
+                    ],
+                    "orientation": [
+                      [
+                        1,
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        0,
+                        0,
+                        1
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.35294117647058826,
+                  0.27450980392156865,
+                  0.19607843137254902
+                ],
+                "Material": {
+                  "Enum": 512
+                },
+                "Transparency": 0,
+                "CanCollide": true,
+                "TopSurface": {
+                  "Enum": 0
+                },
+                "BottomSurface": {
+                  "Enum": 0
+                }
+              }
+            },
+            {
+              "Name": "Boat",
+              "ClassName": "Part",
+              "Properties": {
+                "Anchored": true,
+                "Size": [
+                  8,
+                  3,
+                  14
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      0,
+                      0,
+                      45
+                    ],
+                    "orientation": [
+                      [
+                        1,
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        0,
+                        0,
+                        1
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.43137254901960786,
+                  0.3137254901960784,
+                  0.21568627450980393
+                ],
+                "Material": {
+                  "Enum": 512
+                },
+                "Transparency": 0,
+                "CanCollide": true,
+                "TopSurface": {
+                  "Enum": 0
+                },
+                "BottomSurface": {
+                  "Enum": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "Name": "Pier_StormCliffs",
+          "ClassName": "Model",
+          "Children": [
+            {
+              "Name": "Deck",
+              "ClassName": "Part",
+              "Properties": {
+                "Anchored": true,
+                "Size": [
+                  12,
+                  1,
+                  26
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      30,
+                      0.2,
+                      23
+                    ],
+                    "orientation": [
+                      [
+                        1,
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        0,
+                        0,
+                        1
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.5098039215686274,
+                  0.37254901960784315,
+                  0.23529411764705882
+                ],
+                "Material": {
+                  "Enum": 512
+                },
+                "Transparency": 0,
+                "CanCollide": true,
+                "TopSurface": {
+                  "Enum": 0
+                },
+                "BottomSurface": {
+                  "Enum": 0
+                }
+              }
+            },
+            {
+              "Name": "Zone",
+              "ClassName": "Part",
+              "Properties": {
+                "Anchored": true,
+                "Size": [
+                  12,
+                  8,
+                  26
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      30,
+                      4.7,
+                      23
+                    ],
+                    "orientation": [
+                      [
+                        1,
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        0,
+                        0,
+                        1
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "Material": {
+                  "Enum": 272
+                },
+                "Transparency": 1,
+                "CanCollide": false,
+                "TopSurface": {
+                  "Enum": 0
+                },
+                "BottomSurface": {
+                  "Enum": 0
+                },
+                "CanQuery": false,
+                "CanTouch": false
+              }
+            },
+            {
+              "Name": "Sign",
+              "ClassName": "Part",
+              "Properties": {
+                "Anchored": true,
+                "Size": [
+                  10,
+                  5,
+                  0.5
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      30,
+                      5,
+                      9.5
+                    ],
+                    "orientation": [
+                      [
+                        1,
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        0,
+                        0,
+                        1
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.23529411764705882,
+                  0.27450980392156865,
+                  0.35294117647058826
+                ],
+                "Material": {
+                  "Enum": 512
+                },
+                "Transparency": 0,
+                "CanCollide": true,
+                "TopSurface": {
+                  "Enum": 0
+                },
+                "BottomSurface": {
+                  "Enum": 0
+                }
+              }
+            },
+            {
+              "Name": "SignPost",
+              "ClassName": "Part",
+              "Properties": {
+                "Anchored": true,
+                "Size": [
+                  0.6,
+                  3,
+                  0.6
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      30,
+                      1.8,
+                      9.5
+                    ],
+                    "orientation": [
+                      [
+                        1,
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        0,
+                        0,
+                        1
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.35294117647058826,
+                  0.27450980392156865,
+                  0.19607843137254902
+                ],
+                "Material": {
+                  "Enum": 512
+                },
+                "Transparency": 0,
+                "CanCollide": true,
+                "TopSurface": {
+                  "Enum": 0
+                },
+                "BottomSurface": {
+                  "Enum": 0
+                }
+              }
+            },
+            {
+              "Name": "Boat",
+              "ClassName": "Part",
+              "Properties": {
+                "Anchored": true,
+                "Size": [
+                  8,
+                  3,
+                  14
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      30,
+                      0,
+                      45
+                    ],
+                    "orientation": [
+                      [
+                        1,
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        0,
+                        0,
+                        1
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.43137254901960786,
+                  0.3137254901960784,
+                  0.21568627450980393
+                ],
+                "Material": {
+                  "Enum": 512
+                },
+                "Transparency": 0,
+                "CanCollide": true,
+                "TopSurface": {
+                  "Enum": 0
+                },
+                "BottomSurface": {
+                  "Enum": 0
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

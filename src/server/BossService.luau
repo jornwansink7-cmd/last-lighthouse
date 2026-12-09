@@ -10,6 +10,7 @@ local TweenService = game:GetService("TweenService")
 
 local Bosses = require(ReplicatedStorage.Shared.Config.Bosses)
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local CoastService = require(script.Parent.CoastService)
 local DifficultyService = require(script.Parent.DifficultyService)
 local DoorService = require(script.Parent.DoorService)
 local EnemyService = require(script.Parent.EnemyService)
@@ -176,6 +177,7 @@ function BossService.run(): boolean
 	local playerCount = math.max(1, #Players:GetPlayers())
 	local maxHealth = config.maxHealth
 		* difficulty.enemyHealth
+		* CoastService.get().bossHealth
 		* (1 + config.healthPerExtraPlayer * (playerCount - 1))
 
 	local ship = buildShip(config.shipPosition)

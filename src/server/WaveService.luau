@@ -27,6 +27,7 @@ local UpgradeService = require(script.Parent.UpgradeService)
 local BossService = require(script.Parent.BossService)
 local DifficultyService = require(script.Parent.DifficultyService)
 local RelicService = require(script.Parent.RelicService)
+local CoastService = require(script.Parent.CoastService)
 
 local Attr = GameState.Attributes
 local Phases = GameState.Phases
@@ -79,6 +80,7 @@ local function runDay(night: number)
 	setState(Attr.Night, night)
 	setState(Attr.Wave, 0)
 	setState(Attr.EnemiesLeft, 0)
+	setState(Attr.RunOver, false)
 	setState(Attr.PhaseEndsAt, workspace:GetServerTimeNow() + Waves.dayLength)
 	setState(Attr.Phase, Phases.Day)
 	announce(`Dag {night}`, Kinds.Info)
@@ -110,23 +112,28 @@ local function runWave(groups: Waves.WaveConfig, healthMultiplier: number, damag
 		return token == nightToken and not DoorService.isDestroyed()
 	end
 
+	-- Later coasts send more enemies per group.
+	local countMultiplier = CoastService.get().enemyCount
+	local counts: { number } = {}
 	local leftToSpawn = 0
-	for _, group in groups do
-		leftToSpawn += group.count
+	for index, group in groups do
+		counts[index] = math.ceil(group.count * countMultiplier)
+		leftToSpawn += counts[index]
 	end
 	local groupsDone = 0
 
-	for _, group in groups do
+	for index, group in groups do
+		local count = counts[index]
 		task.spawn(function()
 			if group.delay and group.delay > 0 then
 				task.wait(group.delay)
 			end
 			local spawned = 0
-			while spawned < group.count and stillRunning() do
+			while spawned < count and stillRunning() do
 				if EnemyService.spawnAtSide(group.enemy, group.side, healthMultiplier, damageMultiplier) then
 					spawned += 1
 					leftToSpawn -= 1
-					if spawned < group.count then
+					if spawned < count then
 						task.wait(group.interval)
 					end
 				else
@@ -172,7 +179,7 @@ local function runNight(night: number): boolean
 			announce(`Golf {index}/{waveCount}`, Kinds.Info)
 		end
 		local difficulty = DifficultyService.get()
-		local healthMultiplier = nightConfig.enemyHealthMultiplier * difficulty.enemyHealth
+		local healthMultiplier = nightConfig.enemyHealthMultiplier * difficulty.enemyHealth * CoastService.get().enemyHealth
 		if not runWave(wave, healthMultiplier, difficulty.enemyDamage) then
 			return false
 		end
@@ -183,7 +190,8 @@ local function runNight(night: number): boolean
 	return true
 end
 
-local function showResult(text: string, kind: string)
+local function showResult(text: string, kind: string, runOver: boolean)
+	setState(Attr.RunOver, runOver)
 	setState(Attr.Phase, Phases.Result)
 	setState(Attr.EnemiesLeft, 0)
 	announce(text, kind)
@@ -191,14 +199,14 @@ local function showResult(text: string, kind: string)
 end
 
 local function rewardNight()
-	local reward = math.floor(Economy.nightReward * DifficultyService.get().reward + 0.5)
+	local reward = math.floor(Economy.nightReward * DifficultyService.get().reward * CoastService.get().reward + 0.5)
 	for _, player in Players:GetPlayers() do
 		DataService.addDoubloons(player, reward)
 	end
 end
 
 local function rewardBoss()
-	local doubloons = math.floor(Bosses.rewardDoubloons * DifficultyService.get().reward + 0.5)
+	local doubloons = math.floor(Bosses.rewardDoubloons * DifficultyService.get().reward * CoastService.get().reward + 0.5)
 	for _, player in Players:GetPlayers() do
 		DataService.addDoubloons(player, doubloons)
 		DataService.addPearls(player, Bosses.rewardPearls)
@@ -261,12 +269,12 @@ function WaveService:Start()
 		nightToken += 1
 
 		if not survived then
-			showResult("Nacht verloren", Kinds.Bad)
+			showResult("Nacht verloren", Kinds.Bad, true)
 			restartRun()
 			night = 1
 		elseif isLastNight then
 			rewardBoss()
-			showResult(`{Bosses.GhostCaptain.displayName} verslagen! Kust voltooid!`, Kinds.Good)
+			showResult(`{Bosses.GhostCaptain.displayName} verslagen! Kust voltooid!`, Kinds.Good, true)
 			restartRun()
 			-- The boss relic is granted after the reset, so it carries into the next run.
 			maybeGrantRelic(Relics.bossDropsRelic)
@@ -274,7 +282,7 @@ function WaveService:Start()
 		else
 			rewardNight()
 			maybeGrantRelic(false)
-			showResult(`Nacht {night} overleefd!`, Kinds.Good)
+			showResult(`Nacht {night} overleefd!`, Kinds.Good, false)
 			local repairLevel = UpgradeService.getEffectiveLevel("DoorRepair")
 			DoorService.repair(Lighthouse.repairPerNight + Upgrades.doorRepairPerLevel * repairLevel)
 			LighthouseService.addOil(Lighthouse.oilPerDay)

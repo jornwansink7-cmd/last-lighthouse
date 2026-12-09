@@ -31,6 +31,10 @@ local GameState = {
 		BossName = "BossName",
 		BossHealth = "BossHealth",
 		BossMaxHealth = "BossMaxHealth", -- 0 when no boss fight is going on
+
+		-- Written by CoastService / WaveService
+		Coast = "Coast", -- key in Config/Coasts
+		RunOver = "RunOver", -- true during the result after the coast was won or lost
 	},
 	Phases = {
 		Day = "Day",
@@ -49,6 +53,13 @@ local GameState = {
 		Driftwood = "Driftwood",
 		Pearls = "Pearls",
 		FireRate = "FireRate", -- the player's fire rate including mods (for the client cooldown)
+		LobbyCoast = "LobbyCoast", -- lobby only: coast id of the pier group the player is in, "" when none
+	},
+	-- Attributes on the lobby piers (Workspace.Lobby.Piers.Pier_<coastId>)
+	PierAttributes = {
+		Members = "Members", -- players in the group
+		EndsAt = "EndsAt", -- workspace:GetServerTimeNow() when the boat leaves, 0 when no countdown
+		Status = "Status", -- extra message, e.g. when teleporting failed
 	},
 	AnnouncementKinds = {
 		Info = "Info",

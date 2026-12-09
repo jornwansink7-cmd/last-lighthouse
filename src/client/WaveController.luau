@@ -9,6 +9,7 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local Coasts = require(ReplicatedStorage.Shared.Config.Coasts)
 local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
 local Theme = require(ReplicatedStorage.Shared.Config.Theme)
 local Waves = require(ReplicatedStorage.Shared.Config.Waves)
@@ -92,6 +93,11 @@ local function refreshStatus()
 		local difficultyId = ReplicatedStorage:GetAttribute(Attr.Difficulty)
 		local difficulty = if typeof(difficultyId) == "string" then Difficulty.list[difficultyId] else nil
 		local mode = if difficulty then `  ·  {difficulty.displayName}` else ""
+		local coastId = ReplicatedStorage:GetAttribute(Attr.Coast)
+		local coast = if typeof(coastId) == "string" then Coasts.list[coastId] else nil
+		if coast then
+			mode = `  ·  {coast.displayName}{mode}`
+		end
 		statusLabel.Text = `Dag {night} – {formatTime(left)}{mode}{tide}`
 	elseif phase == Phases.Night then
 		local wave = getNumber(Attr.Wave)
