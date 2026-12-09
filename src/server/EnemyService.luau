@@ -242,7 +242,10 @@ local function flyToDoor(enemy: Enemy): boolean
 		local step = math.min(offset.Magnitude, speed * dt)
 		local nextPosition = position + offset.Unit * step
 		local look = Vector3.new(enemy.target.X, nextPosition.Y, enemy.target.Z)
-		enemy.model:PivotTo(if (look - nextPosition).Magnitude > 0.1 then CFrame.lookAt(nextPosition, look) else CFrame.new(nextPosition))
+		local rootCFrame = if (look - nextPosition).Magnitude > 0.1 then CFrame.lookAt(nextPosition, look) else CFrame.new(nextPosition)
+		-- Move the model so that its ROOT lands on rootCFrame (the model's pivot may sit elsewhere).
+		local pivotFromRoot = enemy.root.CFrame:ToObjectSpace(enemy.model:GetPivot())
+		enemy.model:PivotTo(rootCFrame * pivotFromRoot)
 	end
 	return inAttackRange(enemy)
 end
@@ -324,6 +327,7 @@ function EnemyService.spawn(id: string, position: Vector3, healthMultiplier: num
 
 	local doorPosition = DoorService.getDoorPosition()
 	local facing = Vector3.new(doorPosition.X, position.Y, doorPosition.Z)
+	model.PrimaryPart = root -- the model's pivot is its root part
 	model.Parent = enemyFolder
 	-- Resize once the model is in the world (resizing a loose template can break its joints).
 	if config.scale ~= 1 then
