@@ -87,7 +87,8 @@ local function refreshStatus()
 
 	if phase == Phases.Day then
 		local left = getNumber(Attr.PhaseEndsAt) - workspace:GetServerTimeNow()
-		statusLabel.Text = `Dag {night} – {formatTime(left)}`
+		local tide = if ReplicatedStorage:GetAttribute(Attr.HighTide) == true then "  ·  Vloed!" else ""
+		statusLabel.Text = `Dag {night} – {formatTime(left)}{tide}`
 	elseif phase == Phases.Night then
 		local wave = getNumber(Attr.Wave)
 		if wave == 0 then

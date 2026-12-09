@@ -23,6 +23,14 @@ local EVENT_NAMES: { string } = {
 	"ReleaseLight", -- client -> server: Light Keeper stops steering the beam
 	"BuyUpgrade", -- client -> server: (upgradeId: string) buy the next level
 	"UpgradeFeedback", -- server -> buyer: (success: boolean, message: string)
+	"Toast", -- server -> one client: (text: string, kind: string) small message, e.g. a pickup
+	"Smelt", -- client -> server: (pieces: number) smelt driftwood at the Wrakkenwerf
+	"SmeltResult", -- server -> smelter: (success: boolean, itemOrMessage: Item | string)
+	"RequestInventory", -- client -> server: please send my inventory
+	"InventoryUpdate", -- server -> owner: ({ items: { Item }, modSlots: { string } })
+	"EquipItem", -- client -> server: (itemId: string)
+	"UnequipItem", -- client -> server: (itemId: string)
+	"ScrapItem", -- client -> server: (itemId: string) turn an item back into driftwood
 }
 
 local function getFolder(): Folder

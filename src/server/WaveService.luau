@@ -70,11 +70,12 @@ end
 local function runDay(night: number)
 	local light = Waves.lighting
 	skipRequested = false
-	setState(Attr.Phase, Phases.Day)
+	-- Set the details first: other services react to the Phase change and read them.
 	setState(Attr.Night, night)
 	setState(Attr.Wave, 0)
 	setState(Attr.EnemiesLeft, 0)
 	setState(Attr.PhaseEndsAt, workspace:GetServerTimeNow() + Waves.dayLength)
+	setState(Attr.Phase, Phases.Day)
 	announce(`Dag {night}`, Kinds.Info)
 
 	-- Sunrise, then the sun travels to sunset over the rest of the day.

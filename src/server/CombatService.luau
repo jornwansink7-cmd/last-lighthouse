@@ -13,6 +13,7 @@ local Economy = require(ReplicatedStorage.Shared.Config.Economy)
 local Lighthouse = require(ReplicatedStorage.Shared.Config.Lighthouse)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
+local LootMath = require(ReplicatedStorage.Shared.LootMath)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local DataService = require(script.Parent.DataService)
 
@@ -20,6 +21,7 @@ local ENEMY_TAG = "Enemy"
 
 type WeaponState = {
 	weaponId: string,
+	stats: Weapons.WeaponConfig, -- the weapon's stats including equipped mods
 	ammo: number,
 	lastShotTime: number,
 	reloading: boolean,
@@ -32,9 +34,13 @@ local states: { [Player]: WeaponState } = {}
 local random = Random.new()
 
 local function getWeapon(state: WeaponState): Weapons.WeaponConfig
-	local weapon = Weapons[state.weaponId]
-	assert(weapon, `Unknown weapon id "{state.weaponId}": add it to Config/Weapons.luau`)
-	return weapon
+	return state.stats
+end
+
+local function computeStats(player: Player, weaponId: string): Weapons.WeaponConfig
+	local base = Weapons[weaponId]
+	assert(base, `Unknown weapon id "{weaponId}": add it to Config/Weapons.luau`)
+	return LootMath.computeWeaponStats(base, DataService.getEquippedMods(player))
 end
 
 local function publish(player: Player, state: WeaponState)
@@ -42,6 +48,7 @@ local function publish(player: Player, state: WeaponState)
 	player:SetAttribute("Ammo", state.ammo)
 	player:SetAttribute("MagazineSize", getWeapon(state).magazineSize)
 	player:SetAttribute("Reloading", state.reloading)
+	player:SetAttribute(GameState.PlayerAttributes.FireRate, getWeapon(state).fireRate)
 end
 
 local function refill(player: Player, state: WeaponState)
@@ -187,6 +194,7 @@ end
 local function onPlayerAdded(player: Player)
 	local state: WeaponState = {
 		weaponId = Combat.starterWeaponId,
+		stats = computeStats(player, Combat.starterWeaponId),
 		ammo = 0,
 		lastShotTime = 0,
 		reloading = false,
@@ -210,6 +218,17 @@ function CombatService:Init()
 		if state then
 			startReload(player, state)
 		end
+	end)
+
+	-- Mods changed (or data loaded): recalculate stats; keep ammo within the new magazine.
+	DataService.Changed.Event:Connect(function(player: Player)
+		local state = states[player]
+		if not state then
+			return
+		end
+		state.stats = computeStats(player, state.weaponId)
+		state.ammo = math.min(state.ammo, state.stats.magazineSize)
+		publish(player, state)
 	end)
 
 	Players.PlayerAdded:Connect(onPlayerAdded)

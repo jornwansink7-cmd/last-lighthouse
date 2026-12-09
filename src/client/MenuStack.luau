@@ -1,0 +1,49 @@
+--!strict
+-- Keeps track of which full-screen menu is open (upgrades, Wrakkenwerf, inventory).
+-- Only one menu is open at a time, and the mouse cursor shows while one is open.
+-- Every menu needs a TextButton with Modal = true to free the mouse in first person.
+
+local UserInputService = game:GetService("UserInputService")
+
+local MenuStack = {}
+
+local menus: { [string]: (boolean) -> () } = {}
+local openName: string? = nil
+
+-- Registers a menu by name with a function that shows or hides it.
+function MenuStack.register(name: string, setVisible: (boolean) -> ())
+	menus[name] = setVisible
+	setVisible(false)
+end
+
+function MenuStack.open(name: string)
+	if openName and openName ~= name then
+		menus[openName](false)
+	end
+	openName = name
+	menus[name](true)
+	UserInputService.MouseIconEnabled = true
+end
+
+function MenuStack.close(name: string)
+	if openName ~= name then
+		return
+	end
+	openName = nil
+	menus[name](false)
+	UserInputService.MouseIconEnabled = false
+end
+
+function MenuStack.toggle(name: string)
+	if openName == name then
+		MenuStack.close(name)
+	else
+		MenuStack.open(name)
+	end
+end
+
+function MenuStack.isOpen(name: string): boolean
+	return openName == name
+end
+
+return MenuStack

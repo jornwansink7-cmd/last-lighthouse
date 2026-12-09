@@ -18,6 +18,9 @@ local GameState = {
 		LightOn = "LightOn",
 		BeamYaw = "BeamYaw", -- degrees; 0 points towards +Z (the sea)
 		LightKeeper = "LightKeeper", -- UserId of the Light Keeper, 0 when nobody
+
+		-- Written by LootService
+		HighTide = "HighTide", -- true on high-tide days
 	},
 	Phases = {
 		Day = "Day",
@@ -33,6 +36,8 @@ local GameState = {
 		IsLightKeeper = "IsLightKeeper",
 		Doubloons = "Doubloons",
 		DataLoaded = "DataLoaded", -- true once the player's saved data is loaded
+		Driftwood = "Driftwood",
+		FireRate = "FireRate", -- the player's fire rate including mods (for the client cooldown)
 	},
 	AnnouncementKinds = {
 		Info = "Info",

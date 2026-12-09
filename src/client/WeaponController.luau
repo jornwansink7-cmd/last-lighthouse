@@ -159,8 +159,10 @@ local function tryFire()
 	if player:GetAttribute(GameState.PlayerAttributes.IsLightKeeper) == true then
 		return -- the Light Keeper steers the beam instead of shooting
 	end
+	local fireRate = player:GetAttribute(GameState.PlayerAttributes.FireRate)
+	local shotsPerSecond = if typeof(fireRate) == "number" and fireRate > 0 then fireRate else weapon.fireRate
 	local now = os.clock()
-	if now - lastShotTime < 1 / weapon.fireRate then
+	if now - lastShotTime < 1 / shotsPerSecond then
 		return
 	end
 	lastShotTime = now

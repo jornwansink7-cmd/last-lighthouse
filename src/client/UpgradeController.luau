@@ -10,12 +10,14 @@ local GameState = require(ReplicatedStorage.Shared.GameState)
 local Theme = require(ReplicatedStorage.Shared.Config.Theme)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local MenuStack = require(script.Parent.MenuStack)
 
 local Attr = GameState.Attributes
 local PlayerAttr = GameState.PlayerAttributes
 local Phases = GameState.Phases
 
 local MENU_KEY = Enum.KeyCode.U
+local MENU_NAME = "Upgrades"
 local FEEDBACK_TIME = 2.5
 local ROW_HEIGHT = 78
 
@@ -207,7 +209,7 @@ local function buildGui()
 	close.Parent = menu
 	corner(close, 6)
 	close.Activated:Connect(function()
-		UpgradeController.setOpen(false)
+		MenuStack.close(MENU_NAME)
 	end)
 
 	for index, id in Upgrades.order do
@@ -230,22 +232,20 @@ local function buildGui()
 	gui.Parent = player:WaitForChild("PlayerGui")
 end
 
-function UpgradeController.setOpen(open: boolean)
-	menu.Visible = open
-	UserInputService.MouseIconEnabled = open
-	if open then
-		refresh()
-	end
-end
-
 function UpgradeController:Init()
 	buildGui()
+	MenuStack.register(MENU_NAME, function(open: boolean)
+		menu.Visible = open
+		if open then
+			refresh()
+		end
+	end)
 end
 
 function UpgradeController:Start()
 	UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
 		if not gameProcessed and input.KeyCode == MENU_KEY then
-			UpgradeController.setOpen(not menu.Visible)
+			MenuStack.toggle(MENU_NAME)
 		end
 	end)
 
