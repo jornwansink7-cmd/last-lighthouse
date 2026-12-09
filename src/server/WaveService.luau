@@ -131,7 +131,13 @@ local function runWave(groups: Waves.WaveConfig, healthMultiplier: number, damag
 			end
 			local spawned = 0
 			while spawned < count and stillRunning() do
-				if EnemyService.spawnAtSide(group.enemy, group.side, healthMultiplier, damageMultiplier) then
+				local ok, result = pcall(EnemyService.spawnAtSide, group.enemy, group.side, healthMultiplier, damageMultiplier)
+				if not ok then
+					-- Never let one broken enemy block the wave: count it as spawned and report it.
+					warn(`[WaveService] Could not spawn {group.enemy}: {result}`)
+					spawned += 1
+					leftToSpawn -= 1
+				elseif result then
 					spawned += 1
 					leftToSpawn -= 1
 					if spawned < count then

@@ -18,6 +18,7 @@ export type EnemyConfig = {
 	projectileSpeed: number, -- "Spit": studs per second of the spit
 	bodyColor: Color3,
 	transparency: number,
+	glow: boolean, -- a soft light around the body, so it is visible at night
 	walkAnimationId: string,
 }
 
@@ -39,6 +40,7 @@ local Enemies: { [string]: EnemyConfig } = {
 		projectileSpeed = 0,
 		bodyColor = Color3.fromRGB(86, 122, 98),
 		transparency = 0,
+		glow = false,
 		walkAnimationId = WALK_ANIMATION,
 	},
 	CrabRunner = {
@@ -56,6 +58,7 @@ local Enemies: { [string]: EnemyConfig } = {
 		projectileSpeed = 0,
 		bodyColor = Color3.fromRGB(205, 92, 62),
 		transparency = 0,
+		glow = false,
 		walkAnimationId = WALK_ANIMATION,
 	},
 	CoralGiant = {
@@ -73,6 +76,7 @@ local Enemies: { [string]: EnemyConfig } = {
 		projectileSpeed = 0,
 		bodyColor = Color3.fromRGB(226, 120, 150),
 		transparency = 0,
+		glow = false,
 		walkAnimationId = WALK_ANIMATION,
 	},
 	GhostGull = {
@@ -86,10 +90,11 @@ local Enemies: { [string]: EnemyConfig } = {
 		scale = 0.8,
 		armor = 0,
 		rewardMultiplier = 1.2,
-		flyHeight = 14,
+		flyHeight = 10,
 		projectileSpeed = 0,
-		bodyColor = Color3.fromRGB(225, 235, 240),
-		transparency = 0.35,
+		bodyColor = Color3.fromRGB(200, 245, 255),
+		transparency = 0.15,
+		glow = true,
 		walkAnimationId = WALK_ANIMATION,
 	},
 	Spitter = {
@@ -107,6 +112,7 @@ local Enemies: { [string]: EnemyConfig } = {
 		projectileSpeed = 45,
 		bodyColor = Color3.fromRGB(70, 150, 140),
 		transparency = 0,
+		glow = false,
 		walkAnimationId = WALK_ANIMATION,
 	},
 }

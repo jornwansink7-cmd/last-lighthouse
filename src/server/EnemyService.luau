@@ -64,6 +64,21 @@ local function buildTemplate(id: string, config: Enemies.EnemyConfig): Model
 			end
 		end
 	end
+	if config.glow then
+		local torso = model:FindFirstChild("Torso")
+		if torso then
+			local light = Instance.new("PointLight")
+			light.Color = config.bodyColor
+			light.Brightness = 3
+			light.Range = 12
+			light.Parent = torso
+		end
+		for _, part in model:GetDescendants() do
+			if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
+				part.Material = Enum.Material.Neon
+			end
+		end
+	end
 	if config.scale ~= 1 then
 		model:ScaleTo(config.scale)
 	end
@@ -310,6 +325,9 @@ function EnemyService.spawn(id: string, position: Vector3, healthMultiplier: num
 		setupWalkAnimation(humanoid, config.walkAnimationId)
 	end
 	CollectionService:AddTag(model, ENEMY_TAG)
+	if RunService:IsStudio() and id ~= "Drowned" then
+		print(`[EnemyService] {config.displayName} verschenen op {math.floor(position.X)}, {math.floor(position.Y)}, {math.floor(position.Z)}`)
+	end
 
 	active[model] = true
 	activeCount += 1
