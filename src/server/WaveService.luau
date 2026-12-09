@@ -8,6 +8,7 @@
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
 local GameState = require(ReplicatedStorage.Shared.GameState)
@@ -257,7 +258,8 @@ function WaveService:Init()
 end
 
 function WaveService:Start()
-	local night = 1
+	-- Testing in Studio may start on a later night (Config/Waves.studioStartNight).
+	local night = if RunService:IsStudio() then math.clamp(Waves.studioStartNight, 1, #Waves.nights) else 1
 	while true do
 		runDay(night)
 		local survived = runNight(night)

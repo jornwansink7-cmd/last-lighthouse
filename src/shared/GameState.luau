@@ -45,6 +45,8 @@ local GameState = {
 	EnemyAttributes = {
 		InLight = "InLight", -- true while the enemy stands in the beam
 		BaseWalkSpeed = "BaseWalkSpeed", -- walk speed before the light slows it
+		Armor = "Armor", -- 0-1: damage reduction while not in the beam
+		RewardMultiplier = "RewardMultiplier", -- times the normal kill reward
 	},
 	PlayerAttributes = {
 		IsLightKeeper = "IsLightKeeper",

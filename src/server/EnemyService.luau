@@ -1,11 +1,15 @@
 --!strict
--- Spawns enemies, walks them to the lighthouse door with PathfindingService, and lets them hit it.
+-- Spawns enemies, moves them to the lighthouse door and lets them hit it.
+-- Walkers use PathfindingService, flyers go straight over everything, spitters stop at a distance
+-- and spit at the door.
 -- WaveService decides what to spawn and when; this service only spawns, moves and cleans up enemies.
 
 local CollectionService = game:GetService("CollectionService")
 local PathfindingService = game:GetService("PathfindingService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 
 local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
 local GameState = require(ReplicatedStorage.Shared.GameState)
@@ -13,6 +17,9 @@ local Spawning = require(ReplicatedStorage.Shared.Config.Spawning)
 local DoorService = require(script.Parent.DoorService)
 
 local ENEMY_TAG = "Enemy"
+local SPIT_SIZE = 1.2
+local SPIT_COLOR = Color3.fromRGB(90, 200, 190)
+local FLY_DESCENT_DISTANCE = 18 -- horizontal studs from the door at which a flyer starts to dive
 
 type Enemy = {
 	model: Model,
@@ -48,6 +55,17 @@ local function buildTemplate(id: string, config: Enemies.EnemyConfig): Model
 	local animate = model:FindFirstChild("Animate")
 	if animate then
 		animate:Destroy()
+	end
+
+	if config.transparency > 0 then
+		for _, part in model:GetDescendants() do
+			if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
+				part.Transparency = config.transparency
+			end
+		end
+	end
+	if config.scale ~= 1 then
+		model:ScaleTo(config.scale)
 	end
 
 	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
@@ -125,10 +143,14 @@ local function moveAndWait(humanoid: Humanoid, position: Vector3)
 	connection:Disconnect()
 end
 
+local function inAttackRange(enemy: Enemy): boolean
+	return horizontalDistance(enemy.root.Position, DoorService.getDoorPosition()) <= enemy.config.attackRange
+end
+
 local function walkTo(enemy: Enemy, target: Vector3)
 	local path = PathfindingService:CreatePath({
-		AgentRadius = Spawning.pathAgentRadius,
-		AgentHeight = Spawning.pathAgentHeight,
+		AgentRadius = Spawning.pathAgentRadius * math.max(1, enemy.config.scale),
+		AgentHeight = Spawning.pathAgentHeight * math.max(1, enemy.config.scale),
 		AgentCanJump = true,
 	})
 	local ok = pcall(function()
@@ -140,8 +162,8 @@ local function walkTo(enemy: Enemy, target: Vector3)
 			if index == 1 then
 				continue
 			end
-			if not shouldKeepGoing(enemy) then
-				return
+			if not shouldKeepGoing(enemy) or inAttackRange(enemy) then
+				return -- spitters stop as soon as the door is within reach
 			end
 			if waypoint.Action == Enum.PathWaypointAction.Jump then
 				enemy.humanoid.Jump = true
@@ -154,12 +176,67 @@ local function walkTo(enemy: Enemy, target: Vector3)
 	end
 end
 
+-- A ball of seawater that flies from the spitter to the door and hurts it on arrival.
+local function spit(enemy: Enemy)
+	local head = enemy.model:FindFirstChild("Head")
+	local from = if head and head:IsA("BasePart") then head.Position else enemy.root.Position
+	local to = DoorService.getDoorPosition()
+	local ball = Instance.new("Part")
+	ball.Name = "Spit"
+	ball.Shape = Enum.PartType.Ball
+	ball.Size = Vector3.one * SPIT_SIZE
+	ball.Color = SPIT_COLOR
+	ball.Material = Enum.Material.Neon
+	ball.Anchored = true
+	ball.CanCollide = false
+	ball.CanQuery = false
+	ball.CanTouch = false
+	ball.Position = from
+	ball.Parent = enemyFolder
+
+	local travelTime = (to - from).Magnitude / enemy.config.projectileSpeed
+	local tween = TweenService:Create(ball, TweenInfo.new(travelTime, Enum.EasingStyle.Linear), { Position = to })
+	tween.Completed:Once(function()
+		ball:Destroy()
+		if not DoorService.isDestroyed() then
+			DoorService.damage(enemy.damage)
+		end
+	end)
+	tween:Play()
+end
+
+-- Flyers ignore paths: they fly straight towards the door at flyHeight and dive down near it.
+-- Their root is anchored and moved by the server; the light still slows them (WalkSpeed).
+local function flyToDoor(enemy: Enemy)
+	local groundY = enemy.root.Position.Y - enemy.config.flyHeight
+	while shouldKeepGoing(enemy) and not inAttackRange(enemy) do
+		local dt = RunService.Heartbeat:Wait()
+		local position = enemy.root.Position
+		local distance = horizontalDistance(position, enemy.target)
+		local height = enemy.config.flyHeight * math.clamp(distance / FLY_DESCENT_DISTANCE, 0, 1)
+		local goal = Vector3.new(enemy.target.X, math.max(enemy.target.Y, groundY + height), enemy.target.Z)
+		local offset = goal - position
+		local step = math.min(offset.Magnitude, enemy.humanoid.WalkSpeed * dt)
+		if step <= 0.001 then
+			break
+		end
+		local nextPosition = position + offset.Unit * step
+		local look = Vector3.new(enemy.target.X, nextPosition.Y, enemy.target.Z)
+		enemy.model:PivotTo(if (look - nextPosition).Magnitude > 0.1 then CFrame.lookAt(nextPosition, look) else CFrame.new(nextPosition))
+	end
+end
+
 local function runEnemy(enemy: Enemy)
 	while shouldKeepGoing(enemy) do
-		local distance = horizontalDistance(enemy.root.Position, DoorService.getDoorPosition())
-		if distance <= enemy.config.attackRange then
-			DoorService.damage(enemy.damage)
+		if inAttackRange(enemy) then
+			if enemy.config.behavior == "Spit" then
+				spit(enemy)
+			else
+				DoorService.damage(enemy.damage)
+			end
 			task.wait(enemy.config.attackInterval)
+		elseif enemy.config.behavior == "Fly" then
+			flyToDoor(enemy)
 		else
 			walkTo(enemy, enemy.target)
 			task.wait(Spawning.repathDelay)
@@ -167,7 +244,7 @@ local function runEnemy(enemy: Enemy)
 	end
 
 	-- Stand still once the door has fallen (or the enemy died).
-	if enemy.humanoid.Parent then
+	if enemy.humanoid.Parent and not enemy.root.Anchored then
 		enemy.humanoid:MoveTo(enemy.root.Position)
 	end
 end
@@ -216,20 +293,30 @@ function EnemyService.spawn(id: string, position: Vector3, healthMultiplier: num
 	humanoid.WalkSpeed = config.walkSpeed
 	-- LighthouseService slows enemies in the beam relative to this speed.
 	model:SetAttribute(GameState.EnemyAttributes.BaseWalkSpeed, config.walkSpeed)
+	model:SetAttribute(GameState.EnemyAttributes.Armor, config.armor)
+	model:SetAttribute(GameState.EnemyAttributes.RewardMultiplier, config.rewardMultiplier)
+	local flying = config.behavior == "Fly"
+	if flying then
+		position += Vector3.yAxis * config.flyHeight
+		root.Anchored = true
+	end
 
 	local doorPosition = DoorService.getDoorPosition()
 	local facing = Vector3.new(doorPosition.X, position.Y, doorPosition.Z)
 	model:PivotTo(CFrame.lookAt(position, facing))
 	model.Parent = enemyFolder
-	root:SetNetworkOwner(nil) -- server controls movement, so clients can't push enemies around
+	if not flying then
+		root:SetNetworkOwner(nil) -- server controls movement, so clients can't push enemies around
+		setupWalkAnimation(humanoid, config.walkAnimationId)
+	end
 	CollectionService:AddTag(model, ENEMY_TAG)
-	setupWalkAnimation(humanoid, config.walkAnimationId)
 
 	active[model] = true
 	activeCount += 1
 
 	humanoid.Died:Connect(function()
 		removeActive(model)
+		root.Anchored = false -- a shot-down flyer falls out of the sky
 		task.delay(Spawning.corpseLifetime, function()
 			model:Destroy()
 		end)

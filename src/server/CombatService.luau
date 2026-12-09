@@ -125,12 +125,20 @@ function CombatService.damageEnemy(enemy: Model, baseDamage: number, attacker: P
 	local damage = baseDamage * (1 + RelicService.getBonus("SharkTooth"))
 	if inLight then
 		damage *= Lighthouse.lightDamageMultiplier + RelicService.getBonus("Prism")
+	else
+		local armor = enemy:GetAttribute(GameState.EnemyAttributes.Armor)
+		if typeof(armor) == "number" then
+			damage *= 1 - math.clamp(armor, 0, 1)
+		end
 	end
 	humanoid:TakeDamage(damage)
 
 	local killed = humanoid.Health <= 0
 	if killed and attacker then
-		local reward = Economy.killReward * DifficultyService.get().reward * CoastService.get().reward * (1 + RelicService.getBonus("PirateLoot"))
+		local rewardMultiplier = enemy:GetAttribute(GameState.EnemyAttributes.RewardMultiplier)
+		local reward = Economy.killReward
+			* (if typeof(rewardMultiplier) == "number" then rewardMultiplier else 1)
+			* DifficultyService.get().reward * CoastService.get().reward * (1 + RelicService.getBonus("PirateLoot"))
 		DataService.addDoubloons(attacker, math.floor(reward + 0.5))
 	end
 	return killed
