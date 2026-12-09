@@ -5,9 +5,13 @@ local Theme = {
 	colors = {
 		panel = Color3.fromRGB(20, 26, 36),
 		text = Color3.fromRGB(240, 240, 240),
+		textMuted = Color3.fromRGB(170, 176, 186),
 		healthFull = Color3.fromRGB(88, 196, 110),
 		healthEmpty = Color3.fromRGB(214, 64, 58),
 		danger = Color3.fromRGB(214, 64, 58),
+		crosshair = Color3.fromRGB(255, 255, 255),
+		hit = Color3.fromRGB(255, 214, 90),
+		kill = Color3.fromRGB(230, 70, 60),
 	},
 	fonts = {
 		body = Enum.Font.GothamMedium,

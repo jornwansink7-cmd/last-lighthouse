@@ -12,6 +12,10 @@ local CLIENT_WAIT_SECONDS = 10
 local EVENT_NAMES: { string } = {
 	"ClientReady", -- client -> server: client scripts have loaded (Phase 0 smoke test)
 	"NightLost", -- server -> all clients: the door has fallen
+	"Fire", -- client -> server: (direction: Vector3) the player wants to shoot
+	"Reload", -- client -> server: the player wants to reload
+	"HitConfirmed", -- server -> shooter: (killed: boolean) a shot hit an enemy
+	"ShotFired", -- server -> all clients: (shooter: Player, origin: Vector3, hitPosition: Vector3) for tracers
 }
 
 local function getFolder(): Folder
