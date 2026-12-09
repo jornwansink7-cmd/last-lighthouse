@@ -58,8 +58,11 @@ local function returnToLobby(player: Player)
 	end
 	lastReturn[player] = now
 
-	if RunService:IsStudio() or Places.lobbyPlaceId == 0 then
-		toast(player, "Teleporteren werkt alleen in de gepubliceerde game", Kinds.Bad)
+	if RunService:IsStudio() then
+		toast(player, "In Studio kun je niet teleporteren: test via Roblox (website of app)", Kinds.Bad)
+		return
+	elseif Places.lobbyPlaceId == 0 then
+		toast(player, "lobbyPlaceId is nog 0: vul hem in bij Config/Places.luau", Kinds.Bad)
 		return
 	end
 	toast(player, "Terug naar de lobby...", Kinds.Info)

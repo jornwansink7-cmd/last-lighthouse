@@ -35,8 +35,14 @@ local LobbyService = {}
 
 local groups: { Group } = {}
 
-local function canTeleport(): boolean
-	return not RunService:IsStudio() and Places.coastPlaceId ~= 0
+-- Returns why teleporting can't work here, or nil when it can.
+local function teleportBlocker(): string?
+	if RunService:IsStudio() then
+		return "In Studio kun je niet teleporteren: test via Roblox (website of app)"
+	elseif Places.coastPlaceId == 0 then
+		return "coastPlaceId is nog 0: vul hem in bij Config/Places.luau"
+	end
+	return nil
 end
 
 local function isInside(zone: BasePart, position: Vector3): boolean
@@ -117,8 +123,9 @@ local function launch(group: Group)
 	refreshGroup(group)
 	local members = table.clone(group.members)
 
-	if not canTeleport() then
-		showStatus(group, "Teleporteren werkt alleen in de gepubliceerde game")
+	local blocker = teleportBlocker()
+	if blocker then
+		showStatus(group, blocker)
 	else
 		local ok, err = pcall(function()
 			local options = Instance.new("TeleportOptions")
