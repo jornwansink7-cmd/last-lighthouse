@@ -320,7 +320,6 @@ function EnemyService.spawn(id: string, position: Vector3, healthMultiplier: num
 	local flying = config.behavior == "Fly"
 	if flying then
 		position += Vector3.yAxis * config.flyHeight
-		root.Anchored = true
 	end
 
 	local doorPosition = DoorService.getDoorPosition()
@@ -331,6 +330,14 @@ function EnemyService.spawn(id: string, position: Vector3, healthMultiplier: num
 		model:ScaleTo(config.scale)
 	end
 	model:PivotTo(CFrame.lookAt(position, facing))
+	if flying then
+		-- Anchor the whole body: the server moves it, and no part may drop to the ground.
+		for _, part in model:GetDescendants() do
+			if part:IsA("BasePart") then
+				part.Anchored = true
+			end
+		end
+	end
 	if not flying then
 		root:SetNetworkOwner(nil) -- server controls movement, so clients can't push enemies around
 		setupWalkAnimation(humanoid, config.walkAnimationId)
@@ -349,7 +356,14 @@ function EnemyService.spawn(id: string, position: Vector3, healthMultiplier: num
 			print(`[EnemyService] {config.displayName} dood na {string.format("%.1f", os.clock() - spawnTime)}s`)
 		end
 		removeActive(model)
-		root.Anchored = false -- a shot-down flyer falls out of the sky
+		if flying then
+			-- A shot-down flyer falls out of the sky.
+			for _, part in model:GetDescendants() do
+				if part:IsA("BasePart") then
+					part.Anchored = false
+				end
+			end
+		end
 		task.delay(Spawning.corpseLifetime, function()
 			model:Destroy()
 		end)
