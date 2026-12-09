@@ -220,32 +220,27 @@ end
 -- Flyers ignore paths: they fly straight towards the door at flyHeight and dive down near it.
 -- Their root is anchored and moved by the server; the light still slows them (WalkSpeed).
 -- Returns true once the flyer has arrived at the door (ready to attack).
+-- The whole (anchored) body is moved with TranslateBy, so it moves exactly `step` studs per frame.
 local function flyToDoor(enemy: Enemy): boolean
-	local groundY = enemy.root.Position.Y - enemy.config.flyHeight
 	local nextLog = os.clock()
 	while shouldKeepGoing(enemy) and not inAttackRange(enemy) do
 		local dt = RunService.Heartbeat:Wait()
+		local position = enemy.root.Position
 		if RunService:IsStudio() and os.clock() >= nextLog then
 			nextLog = os.clock() + 2
-			local p = enemy.root.Position
-			print(`[EnemyService] {enemy.config.displayName} vliegt: {math.floor(p.X)}, {math.floor(p.Y)}, {math.floor(p.Z)}  snelheid {enemy.humanoid.WalkSpeed}`)
+			print(`[EnemyService] {enemy.config.displayName} vliegt: {math.floor(position.X)}, {math.floor(position.Y)}, {math.floor(position.Z)} -> doel {math.floor(enemy.target.X)}, {math.floor(enemy.target.Z)}`)
 		end
-		local position = enemy.root.Position
+		-- High above the beach, diving down over the last stretch to the door.
 		local distance = horizontalDistance(position, enemy.target)
 		local height = enemy.config.flyHeight * math.clamp(distance / FLY_DESCENT_DISTANCE, 0, 1)
-		local goal = Vector3.new(enemy.target.X, math.max(enemy.target.Y, groundY + height), enemy.target.Z)
+		local goal = Vector3.new(enemy.target.X, enemy.target.Y + 1 + height, enemy.target.Z)
 		local offset = goal - position
 		if offset.Magnitude < 0.5 then
 			return true -- reached its spot at the door
 		end
 		local speed = math.max(enemy.humanoid.WalkSpeed, 1) -- never stall completely
 		local step = math.min(offset.Magnitude, speed * dt)
-		local nextPosition = position + offset.Unit * step
-		local look = Vector3.new(enemy.target.X, nextPosition.Y, enemy.target.Z)
-		local rootCFrame = if (look - nextPosition).Magnitude > 0.1 then CFrame.lookAt(nextPosition, look) else CFrame.new(nextPosition)
-		-- Move the model so that its ROOT lands on rootCFrame (the model's pivot may sit elsewhere).
-		local pivotFromRoot = enemy.root.CFrame:ToObjectSpace(enemy.model:GetPivot())
-		enemy.model:PivotTo(rootCFrame * pivotFromRoot)
+		enemy.model:TranslateBy(offset.Unit * step)
 	end
 	return inAttackRange(enemy)
 end
