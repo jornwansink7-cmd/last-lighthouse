@@ -15,12 +15,14 @@ local EVENT_NAMES: { string } = {
 	"Fire", -- client -> server: (direction: Vector3) the player wants to shoot
 	"Reload", -- client -> server: the player wants to reload
 	"HitConfirmed", -- server -> shooter: (killed: boolean) a shot hit an enemy
-	"ShotFired", -- server -> all clients: (shooter: Player, origin: Vector3, hitPosition: Vector3) for tracers
+	"ShotFired", -- server -> all clients: (shooter: Player?, origin: Vector3, hitPosition: Vector3) for tracers; shooter is nil for turrets
 	"SkipDay", -- client -> server: start the night now (only accepted during the day)
 	"Announcement", -- server -> all clients: (text: string, kind: string) big on-screen message
 	"AimLight", -- client -> server: (target: Vector3) where the Light Keeper aims the beam
 	"ToggleLight", -- client -> server: Light Keeper switches the light on/off
 	"ReleaseLight", -- client -> server: Light Keeper stops steering the beam
+	"BuyUpgrade", -- client -> server: (upgradeId: string) buy the next level
+	"UpgradeFeedback", -- server -> buyer: (success: boolean, message: string)
 }
 
 local function getFolder(): Folder

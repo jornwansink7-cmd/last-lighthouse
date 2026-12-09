@@ -210,7 +210,7 @@ function WeaponController:Start()
 	end)
 
 	Remotes.get("HitConfirmed").OnClientEvent:Connect(showHitmarker)
-	Remotes.get("ShotFired").OnClientEvent:Connect(function(shooter: Player, origin: Vector3, hitPosition: Vector3)
+	Remotes.get("ShotFired").OnClientEvent:Connect(function(shooter: Player?, origin: Vector3, hitPosition: Vector3)
 		if shooter ~= player then
 			drawTracer(origin, hitPosition)
 		end

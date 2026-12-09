@@ -31,6 +31,8 @@ local GameState = {
 	},
 	PlayerAttributes = {
 		IsLightKeeper = "IsLightKeeper",
+		Doubloons = "Doubloons",
+		DataLoaded = "DataLoaded", -- true once the player's saved data is loaded
 	},
 	AnnouncementKinds = {
 		Info = "Info",

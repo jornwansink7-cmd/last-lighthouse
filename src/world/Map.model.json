@@ -1099,6 +1099,122 @@
           ]
         }
       ]
+    },
+    {
+      "Name": "TurretSpots",
+      "ClassName": "Folder",
+      "Children": [
+        {
+          "Name": "Spot1",
+          "ClassName": "Part",
+          "Properties": {
+            "Anchored": true,
+            "Size": [
+              6,
+              0.4,
+              6
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  -22,
+                  0.4,
+                  -4
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.27450980392156865,
+              0.27450980392156865,
+              0.2980392156862745
+            ],
+            "Material": {
+              "Enum": 800
+            },
+            "Transparency": 0,
+            "CanCollide": true,
+            "CanQuery": true,
+            "TopSurface": {
+              "Enum": 0
+            },
+            "BottomSurface": {
+              "Enum": 0
+            }
+          }
+        },
+        {
+          "Name": "Spot2",
+          "ClassName": "Part",
+          "Properties": {
+            "Anchored": true,
+            "Size": [
+              6,
+              0.4,
+              6
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  22,
+                  0.4,
+                  -4
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.27450980392156865,
+              0.27450980392156865,
+              0.2980392156862745
+            ],
+            "Material": {
+              "Enum": 800
+            },
+            "Transparency": 0,
+            "CanCollide": true,
+            "CanQuery": true,
+            "TopSurface": {
+              "Enum": 0
+            },
+            "BottomSurface": {
+              "Enum": 0
+            }
+          }
+        }
+      ]
     }
   ]
 }

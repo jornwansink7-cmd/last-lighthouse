@@ -15,6 +15,10 @@ local Theme = {
 		hit = Color3.fromRGB(255, 214, 90),
 		kill = Color3.fromRGB(230, 70, 60),
 		oil = Color3.fromRGB(236, 178, 64),
+		gold = Color3.fromRGB(255, 205, 80),
+		button = Color3.fromRGB(46, 120, 84),
+		buttonDisabled = Color3.fromRGB(70, 74, 82),
+		row = Color3.fromRGB(32, 40, 54),
 	},
 	fonts = {
 		body = Enum.Font.GothamMedium,

@@ -9,10 +9,12 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
+local Economy = require(ReplicatedStorage.Shared.Config.Economy)
 local Lighthouse = require(ReplicatedStorage.Shared.Config.Lighthouse)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local DataService = require(script.Parent.DataService)
 
 local ENEMY_TAG = "Enemy"
 
@@ -101,6 +103,23 @@ local function findEnemy(part: Instance): Model?
 	return nil
 end
 
+-- Deals damage to an enemy, with the light bonus when it stands in the beam.
+-- If `attacker` lands the killing blow they earn the kill reward. Returns true on a kill.
+function CombatService.damageEnemy(enemy: Model, baseDamage: number, attacker: Player?): boolean
+	local humanoid = enemy:FindFirstChildOfClass("Humanoid")
+	if not humanoid or humanoid.Health <= 0 then
+		return false
+	end
+	local inLight = enemy:GetAttribute(GameState.EnemyAttributes.InLight) == true
+	humanoid:TakeDamage(if inLight then baseDamage * Lighthouse.lightDamageMultiplier else baseDamage)
+
+	local killed = humanoid.Health <= 0
+	if killed and attacker then
+		DataService.addDoubloons(attacker, Economy.killReward)
+	end
+	return killed
+end
+
 local function buildRaycastParams(): RaycastParams
 	-- Shots pass through all players: no friendly fire and teammates never block a shot.
 	local ignore: { Instance } = {}
@@ -152,11 +171,9 @@ local function onFire(player: Player, direction: any)
 	if result then
 		local enemy = findEnemy(result.Instance)
 		local enemyHumanoid = enemy and enemy:FindFirstChildOfClass("Humanoid")
-		if enemyHumanoid and enemyHumanoid.Health > 0 then
-			local inLight = (enemy :: Model):GetAttribute(GameState.EnemyAttributes.InLight) == true
-			local damage = if inLight then weapon.damage * Lighthouse.lightDamageMultiplier else weapon.damage
-			enemyHumanoid:TakeDamage(damage)
-			Remotes.get("HitConfirmed"):FireClient(player, enemyHumanoid.Health <= 0)
+		if enemy and enemyHumanoid and enemyHumanoid.Health > 0 then
+			local killed = CombatService.damageEnemy(enemy, weapon.damage, player)
+			Remotes.get("HitConfirmed"):FireClient(player, killed)
 		end
 	end
 

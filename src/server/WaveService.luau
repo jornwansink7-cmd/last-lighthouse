@@ -6,17 +6,22 @@
 -- The round state is published as attributes on ReplicatedStorage (see shared/GameState).
 
 local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local Economy = require(ReplicatedStorage.Shared.Config.Economy)
 local Lighthouse = require(ReplicatedStorage.Shared.Config.Lighthouse)
+local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 local Spawning = require(ReplicatedStorage.Shared.Config.Spawning)
 local Waves = require(ReplicatedStorage.Shared.Config.Waves)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local DoorService = require(script.Parent.DoorService)
 local EnemyService = require(script.Parent.EnemyService)
 local LighthouseService = require(script.Parent.LighthouseService)
+local DataService = require(script.Parent.DataService)
+local UpgradeService = require(script.Parent.UpgradeService)
 
 local Attr = GameState.Attributes
 local Phases = GameState.Phases
@@ -177,6 +182,12 @@ local function showResult(text: string, kind: string)
 	task.wait(Waves.resultTime)
 end
 
+local function rewardNight()
+	for _, player in Players:GetPlayers() do
+		DataService.addDoubloons(player, Economy.nightReward)
+	end
+end
+
 local function restartRun()
 	EnemyService.clearAll()
 	DoorService.reset()
@@ -211,12 +222,15 @@ function WaveService:Start()
 			restartRun()
 			night = 1
 		elseif night >= #Waves.nights then
+			rewardNight()
 			showResult("Kust voltooid!", Kinds.Good)
 			restartRun()
 			night = 1
 		else
+			rewardNight()
 			showResult(`Nacht {night} overleefd!`, Kinds.Good)
-			DoorService.repair(Lighthouse.repairPerNight)
+			local repairLevel = UpgradeService.getEffectiveLevel("DoorRepair")
+			DoorService.repair(Lighthouse.repairPerNight + Upgrades.doorRepairPerLevel * repairLevel)
 			LighthouseService.addOil(Lighthouse.oilPerDay)
 			night += 1
 		end
