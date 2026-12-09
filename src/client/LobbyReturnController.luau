@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Theme = require(ReplicatedStorage.Shared.Config.Theme)
+local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 
 local Attr = GameState.Attributes
@@ -62,7 +63,7 @@ function LobbyReturnController:Init()
 	button.Position = UDim2.new(0, 16, 1, -16)
 	button.Size = UDim2.fromOffset(240, 40)
 	button.BackgroundColor3 = Theme.colors.row
-	button.Font = Theme.fonts.title
+	button.FontFace = Theme.fonts.title
 	button.TextSize = 16
 	button.TextColor3 = Theme.colors.text
 	button.Text = `{RETURN_KEY.Name}: terug naar lobby`
@@ -73,6 +74,7 @@ function LobbyReturnController:Init()
 	uiCorner.Parent = button
 	button.Activated:Connect(request)
 
+	UiKit.skin(gui)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 end
 

@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Theme = require(ReplicatedStorage.Shared.Config.Theme)
+local UiKit = require(ReplicatedStorage.Shared.UiKit)
 
 local DoorController = {}
 
@@ -39,7 +40,7 @@ local function buildGui()
 	label.Name = "Label"
 	label.Size = UDim2.fromScale(1, 1)
 	label.BackgroundTransparency = 1
-	label.Font = Theme.fonts.body
+	label.FontFace = Theme.fonts.body
 	label.TextSize = 16
 	label.TextColor3 = Theme.colors.text
 	label.TextStrokeTransparency = 0.5
@@ -47,6 +48,7 @@ local function buildGui()
 	label.Parent = bar
 
 	local player = Players.LocalPlayer
+	UiKit.skin(gui)
 	gui.Parent = player:WaitForChild("PlayerGui")
 end
 

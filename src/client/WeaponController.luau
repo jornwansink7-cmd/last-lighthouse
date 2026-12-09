@@ -10,6 +10,7 @@ local UserInputService = game:GetService("UserInputService")
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Theme = require(ReplicatedStorage.Shared.Config.Theme)
+local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 
@@ -70,7 +71,7 @@ local function buildGui()
 	ammoLabel.Position = UDim2.new(1, -24, 1, -24)
 	ammoLabel.Size = UDim2.fromOffset(220, 48)
 	ammoLabel.BackgroundTransparency = 1
-	ammoLabel.Font = Theme.fonts.title
+	ammoLabel.FontFace = Theme.fonts.title
 	ammoLabel.TextSize = 36
 	ammoLabel.TextXAlignment = Enum.TextXAlignment.Right
 	ammoLabel.TextColor3 = Theme.colors.text
@@ -78,6 +79,7 @@ local function buildGui()
 	ammoLabel.Text = ""
 	ammoLabel.Parent = gui
 
+	UiKit.skin(gui)
 	gui.Parent = player:WaitForChild("PlayerGui")
 end
 

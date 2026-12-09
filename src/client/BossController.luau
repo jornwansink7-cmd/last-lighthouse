@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Theme = require(ReplicatedStorage.Shared.Config.Theme)
+local UiKit = require(ReplicatedStorage.Shared.UiKit)
 
 local Attr = GameState.Attributes
 
@@ -66,12 +67,13 @@ function BossController:Init()
 	nameLabel.Position = UDim2.new(0.5, 0, 0, -2)
 	nameLabel.Size = UDim2.new(1, 0, 0, 22)
 	nameLabel.BackgroundTransparency = 1
-	nameLabel.Font = Theme.fonts.title
+	nameLabel.FontFace = Theme.fonts.title
 	nameLabel.TextSize = 18
 	nameLabel.TextColor3 = Theme.colors.boss
 	nameLabel.TextStrokeTransparency = 0.4
 	nameLabel.Parent = holder
 
+	UiKit.skin(gui)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 end
 

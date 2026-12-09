@@ -10,6 +10,7 @@ local GameState = require(ReplicatedStorage.Shared.GameState)
 local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
 local Relics = require(ReplicatedStorage.Shared.Config.Relics)
 local Theme = require(ReplicatedStorage.Shared.Config.Theme)
+local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local MenuStack = require(script.Parent.MenuStack)
 
@@ -32,11 +33,11 @@ local function corner(parent: Instance, radius: number?)
 	uiCorner.Parent = parent
 end
 
-local function text(name: string, parent: Instance, size: number, font: Enum.Font?): TextLabel
+local function text(name: string, parent: Instance, size: number, font: Font?): TextLabel
 	local label = Instance.new("TextLabel")
 	label.Name = name
 	label.BackgroundTransparency = 1
-	label.Font = font or Theme.fonts.body
+	label.FontFace = font or Theme.fonts.body
 	label.TextSize = size
 	label.TextColor3 = Theme.colors.text
 	label.TextXAlignment = Enum.TextXAlignment.Left
@@ -101,6 +102,7 @@ local function buildGui()
 	menu.BackgroundColor3 = Theme.colors.panel
 	menu.Active = true
 	menu.Parent = gui
+	UiKit.fitToScreen(menu)
 	corner(menu, 12)
 
 	local title = text("Title", menu, 26, Theme.fonts.title)
@@ -114,7 +116,7 @@ local function buildGui()
 	close.AnchorPoint = Vector2.new(1, 0)
 	close.Position = UDim2.new(1, -12, 0, 12)
 	close.Size = UDim2.fromOffset(36, 32)
-	close.Font = Theme.fonts.title
+	close.FontFace = Theme.fonts.title
 	close.TextSize = 18
 	close.Text = "X"
 	close.TextColor3 = Theme.colors.text
@@ -152,7 +154,7 @@ local function buildGui()
 		button.AnchorPoint = Vector2.new(1, 0.5)
 		button.Position = UDim2.new(1, -14, 0.5, 0)
 		button.Size = UDim2.fromOffset(110, 34)
-		button.Font = Theme.fonts.title
+		button.FontFace = Theme.fonts.title
 		button.TextSize = 16
 		button.TextColor3 = Theme.colors.text
 		button.Parent = row
@@ -167,6 +169,7 @@ local function buildGui()
 	notice.Position = UDim2.new(0, 16, 1, -40)
 	notice.Size = UDim2.new(1, -32, 0, 24)
 
+	UiKit.skin(gui)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 
 	MenuStack.register(MENU_NAME, function(visible: boolean)

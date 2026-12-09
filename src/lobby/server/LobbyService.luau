@@ -11,6 +11,7 @@ local TeleportService = game:GetService("TeleportService")
 local Coasts = require(ReplicatedStorage.Shared.Config.Coasts)
 local Places = require(ReplicatedStorage.Shared.Config.Places)
 local Theme = require(ReplicatedStorage.Shared.Config.Theme)
+local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 
 local PlayerAttr = GameState.PlayerAttributes
@@ -72,7 +73,7 @@ local function buildSign(sign: BasePart): TextLabel
 	label.Name = "Text"
 	label.Size = UDim2.fromScale(1, 1)
 	label.BackgroundColor3 = Theme.colors.panel
-	label.Font = Theme.fonts.title
+	label.FontFace = Theme.fonts.title
 	label.TextColor3 = Theme.colors.text
 	label.TextScaled = true
 	label.Parent = surface
@@ -82,6 +83,7 @@ local function buildSign(sign: BasePart): TextLabel
 	padding.PaddingTop = UDim.new(0, 12)
 	padding.PaddingBottom = UDim.new(0, 12)
 	padding.Parent = label
+	UiKit.skin(surface)
 	return label
 end
 

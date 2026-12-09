@@ -11,6 +11,7 @@ local Loot = require(ReplicatedStorage.Shared.Config.Loot)
 local Mods = require(ReplicatedStorage.Shared.Config.Mods)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
 local Theme = require(ReplicatedStorage.Shared.Config.Theme)
+local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 local LootMath = require(ReplicatedStorage.Shared.LootMath)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
@@ -42,11 +43,11 @@ local function corner(parent: Instance, radius: number?)
 	uiCorner.Parent = parent
 end
 
-local function text(name: string, parent: Instance, size: number, font: Enum.Font?): TextLabel
+local function text(name: string, parent: Instance, size: number, font: Font?): TextLabel
 	local label = Instance.new("TextLabel")
 	label.Name = name
 	label.BackgroundTransparency = 1
-	label.Font = font or Theme.fonts.body
+	label.FontFace = font or Theme.fonts.body
 	label.TextSize = size
 	label.TextColor3 = Theme.colors.text
 	label.TextXAlignment = Enum.TextXAlignment.Left
@@ -57,7 +58,7 @@ end
 local function smallButton(name: string, parent: Instance, label: string, color: Color3): TextButton
 	local b = Instance.new("TextButton")
 	b.Name = name
-	b.Font = Theme.fonts.title
+	b.FontFace = Theme.fonts.title
 	b.TextSize = 13
 	b.TextColor3 = Theme.colors.text
 	b.BackgroundColor3 = color
@@ -231,6 +232,7 @@ local function buildGui()
 	menu.BackgroundColor3 = Theme.colors.panel
 	menu.Active = true
 	menu.Parent = gui
+	UiKit.fitToScreen(menu)
 	corner(menu, 12)
 
 	local title = text("Title", menu, 28, Theme.fonts.title)
@@ -293,6 +295,7 @@ local function buildGui()
 	note.TextColor3 = Theme.colors.textMuted
 	note.Text = "Lens telt als jij Lichtwachter bent, of als die de sterkste is"
 
+	UiKit.skin(gui)
 	gui.Parent = player:WaitForChild("PlayerGui")
 end
 

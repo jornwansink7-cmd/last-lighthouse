@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 local Coasts = require(ReplicatedStorage.Shared.Config.Coasts)
 local Places = require(ReplicatedStorage.Shared.Config.Places)
 local Theme = require(ReplicatedStorage.Shared.Config.Theme)
+local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 
 local PlayerAttr = GameState.PlayerAttributes
@@ -60,7 +61,7 @@ function LobbyController:Init()
 	label.Size = UDim2.fromOffset(640, 36)
 	label.BackgroundColor3 = Theme.colors.panel
 	label.BackgroundTransparency = 0.2
-	label.Font = Theme.fonts.title
+	label.FontFace = Theme.fonts.title
 	label.TextSize = 20
 	label.TextColor3 = Theme.colors.text
 	label.Parent = gui
@@ -68,6 +69,7 @@ function LobbyController:Init()
 	uiCorner.CornerRadius = UDim.new(0, 8)
 	uiCorner.Parent = label
 
+	UiKit.skin(gui)
 	gui.Parent = player:WaitForChild("PlayerGui")
 	piers = workspace:WaitForChild("Lobby"):WaitForChild("Piers")
 end

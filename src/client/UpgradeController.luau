@@ -8,6 +8,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Theme = require(ReplicatedStorage.Shared.Config.Theme)
+local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local MenuStack = require(script.Parent.MenuStack)
@@ -45,11 +46,11 @@ local function corner(parent: Instance, radius: number?)
 	uiCorner.Parent = parent
 end
 
-local function text(name: string, parent: Instance, size: number, font: Enum.Font?): TextLabel
+local function text(name: string, parent: Instance, size: number, font: Font?): TextLabel
 	local label = Instance.new("TextLabel")
 	label.Name = name
 	label.BackgroundTransparency = 1
-	label.Font = font or Theme.fonts.body
+	label.FontFace = font or Theme.fonts.body
 	label.TextSize = size
 	label.TextColor3 = Theme.colors.text
 	label.TextXAlignment = Enum.TextXAlignment.Left
@@ -144,7 +145,7 @@ local function buildRow(id: string, index: number, parent: Instance)
 	button.AnchorPoint = Vector2.new(1, 1)
 	button.Position = UDim2.new(1, -14, 1, -10)
 	button.Size = UDim2.fromOffset(140, 32)
-	button.Font = Theme.fonts.title
+	button.FontFace = Theme.fonts.title
 	button.TextSize = 16
 	button.TextColor3 = Theme.colors.text
 	button.AutoButtonColor = true
@@ -197,6 +198,7 @@ local function buildGui()
 	menu.Visible = false
 	menu.Active = true -- clicks on the menu never reach the gun
 	menu.Parent = gui
+	UiKit.fitToScreen(menu)
 	corner(menu, 12)
 
 	local title = text("Title", menu, 28, Theme.fonts.title)
@@ -212,7 +214,7 @@ local function buildGui()
 	close.Position = UDim2.new(1, -12, 0, 12)
 	close.Size = UDim2.fromOffset(36, 36)
 	close.BackgroundColor3 = Theme.colors.row
-	close.Font = Theme.fonts.title
+	close.FontFace = Theme.fonts.title
 	close.TextSize = 20
 	close.TextColor3 = Theme.colors.text
 	close.Text = "X"
@@ -239,6 +241,7 @@ local function buildGui()
 	feedbackLabel.Size = UDim2.new(1, -32, 0, 20)
 	feedbackLabel.Visible = false
 
+	UiKit.skin(gui)
 	gui.Parent = player:WaitForChild("PlayerGui")
 end
 

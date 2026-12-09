@@ -12,6 +12,7 @@ local GameState = require(ReplicatedStorage.Shared.GameState)
 local Coasts = require(ReplicatedStorage.Shared.Config.Coasts)
 local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
 local Theme = require(ReplicatedStorage.Shared.Config.Theme)
+local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local Waves = require(ReplicatedStorage.Shared.Config.Waves)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 
@@ -49,13 +50,13 @@ local function buildGui()
 	statusLabel = makeLabel("Status", gui)
 	statusLabel.Position = UDim2.new(0.5, 0, 0, 8)
 	statusLabel.Size = UDim2.fromOffset(500, 30)
-	statusLabel.Font = Theme.fonts.title
+	statusLabel.FontFace = Theme.fonts.title
 	statusLabel.TextSize = 24
 
 	hintLabel = makeLabel("Hint", gui)
 	hintLabel.Position = UDim2.new(0.5, 0, 0, 76)
 	hintLabel.Size = UDim2.fromOffset(500, 22)
-	hintLabel.Font = Theme.fonts.body
+	hintLabel.FontFace = Theme.fonts.body
 	hintLabel.TextSize = 16
 	hintLabel.TextColor3 = Theme.colors.textMuted
 	hintLabel.Text = `Druk op {Waves.skipDayKey.Name} om de nacht te starten`
@@ -64,11 +65,12 @@ local function buildGui()
 	announcementLabel.AnchorPoint = Vector2.new(0.5, 0.5)
 	announcementLabel.Position = UDim2.fromScale(0.5, 0.32)
 	announcementLabel.Size = UDim2.fromOffset(800, 80)
-	announcementLabel.Font = Theme.fonts.title
+	announcementLabel.FontFace = Theme.fonts.title
 	announcementLabel.TextSize = 56
 	announcementLabel.TextTransparency = 1
 	announcementLabel.TextStrokeTransparency = 1
 
+	UiKit.skin(gui)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 end
 

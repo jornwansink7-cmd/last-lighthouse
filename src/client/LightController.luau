@@ -13,6 +13,7 @@ local GameState = require(ReplicatedStorage.Shared.GameState)
 local Lenses = require(ReplicatedStorage.Shared.Config.Lenses)
 local Lighthouse = require(ReplicatedStorage.Shared.Config.Lighthouse)
 local Theme = require(ReplicatedStorage.Shared.Config.Theme)
+local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 
 local Attr = GameState.Attributes
@@ -120,7 +121,7 @@ local function buildGui()
 	oilLabel.Name = "Label"
 	oilLabel.Size = UDim2.fromScale(1, 1)
 	oilLabel.BackgroundTransparency = 1
-	oilLabel.Font = Theme.fonts.body
+	oilLabel.FontFace = Theme.fonts.body
 	oilLabel.TextSize = 14
 	oilLabel.TextColor3 = Theme.colors.text
 	oilLabel.TextStrokeTransparency = 0.5
@@ -132,7 +133,7 @@ local function buildGui()
 	keeperHint.Position = UDim2.new(0.5, 0, 1, -90)
 	keeperHint.Size = UDim2.fromOffset(600, 26)
 	keeperHint.BackgroundTransparency = 1
-	keeperHint.Font = Theme.fonts.body
+	keeperHint.FontFace = Theme.fonts.body
 	keeperHint.TextSize = 18
 	keeperHint.TextColor3 = Theme.colors.oil
 	keeperHint.TextStrokeTransparency = 0.4
@@ -140,6 +141,7 @@ local function buildGui()
 	keeperHint.Visible = false
 	keeperHint.Parent = gui
 
+	UiKit.skin(gui)
 	gui.Parent = player:WaitForChild("PlayerGui")
 end
 

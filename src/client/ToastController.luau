@@ -7,6 +7,7 @@ local TweenService = game:GetService("TweenService")
 
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Theme = require(ReplicatedStorage.Shared.Config.Theme)
+local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 
 local Kinds = GameState.AnnouncementKinds
@@ -23,7 +24,7 @@ local function show(text: string, kind: string)
 	local label = Instance.new("TextLabel")
 	label.Size = UDim2.new(1, 0, 0, 24)
 	label.BackgroundTransparency = 1
-	label.Font = Theme.fonts.title
+	label.FontFace = Theme.fonts.title
 	label.TextSize = 18
 	label.TextXAlignment = Enum.TextXAlignment.Right
 	label.TextStrokeTransparency = 0.4
@@ -76,6 +77,7 @@ function ToastController:Init()
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = container
 
+	UiKit.skin(gui)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 end
 
