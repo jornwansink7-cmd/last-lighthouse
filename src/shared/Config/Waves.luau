@@ -23,7 +23,7 @@ local Waves = {
 	resultTime = 6, -- seconds the "night survived / lost" message stays before moving on
 
 	skipDayKey = Enum.KeyCode.N, -- starts the night early during the day
-	studioStartNight = 2, -- testing: the night a run starts on in Roblox Studio (never used in the real game)
+	studioStartNight = 4, -- testing: the night a run starts on in Roblox Studio (never used in the real game)
 	announcementTime = 3, -- seconds a big on-screen message stays visible
 
 	lighting = {
