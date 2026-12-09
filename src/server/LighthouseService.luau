@@ -15,6 +15,7 @@ local LootMath = require(ReplicatedStorage.Shared.LootMath)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local CombatService = require(script.Parent.CombatService)
 local DataService = require(script.Parent.DataService)
+local RelicService = require(script.Parent.RelicService)
 
 local Attr = GameState.Attributes
 local EnemyAttr = GameState.EnemyAttributes
@@ -167,7 +168,8 @@ local function step(dt: number)
 	-- Oil and on/off
 	lightOn = isNight() and wantLightOn and oil > 0
 	if lightOn then
-		oil = math.max(0, oil - Lighthouse.oilDrainPerSecond * dt)
+		local drain = Lighthouse.oilDrainPerSecond * (1 - RelicService.getBonus("WhaleOil"))
+		oil = math.max(0, oil - drain * dt)
 		if oil <= 0 then
 			lightOn = false
 		end

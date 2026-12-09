@@ -24,6 +24,13 @@ local GameState = {
 
 		-- Written by LighthouseService
 		LensType = "LensType", -- active lens in the beam: "" or a key in Config/Lenses
+
+		-- Written by DifficultyService / RelicService / BossService
+		Difficulty = "Difficulty", -- key in Config/Difficulty
+		Relics = "Relics", -- active relic ids, comma separated
+		BossName = "BossName",
+		BossHealth = "BossHealth",
+		BossMaxHealth = "BossMaxHealth", -- 0 when no boss fight is going on
 	},
 	Phases = {
 		Day = "Day",

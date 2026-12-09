@@ -32,6 +32,7 @@ local EVENT_NAMES: { string } = {
 	"UnequipItem", -- client -> server: (itemId: string)
 	"ScrapItem", -- client -> server: (itemId: string) turn an item back into driftwood
 	"RerollItem", -- client -> server: (itemId: string) spend a pearl to reroll type and grade
+	"SetDifficulty", -- client -> server: (difficultyId: string) only on day 1
 }
 
 local function getFolder(): Folder

@@ -16,6 +16,8 @@ local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 local LootMath = require(ReplicatedStorage.Shared.LootMath)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local DataService = require(script.Parent.DataService)
+local DifficultyService = require(script.Parent.DifficultyService)
+local RelicService = require(script.Parent.RelicService)
 
 local ENEMY_TAG = "Enemy"
 
@@ -118,11 +120,16 @@ function CombatService.damageEnemy(enemy: Model, baseDamage: number, attacker: P
 		return false
 	end
 	local inLight = enemy:GetAttribute(GameState.EnemyAttributes.InLight) == true
-	humanoid:TakeDamage(if inLight then baseDamage * Lighthouse.lightDamageMultiplier else baseDamage)
+	local damage = baseDamage * (1 + RelicService.getBonus("SharkTooth"))
+	if inLight then
+		damage *= Lighthouse.lightDamageMultiplier + RelicService.getBonus("Prism")
+	end
+	humanoid:TakeDamage(damage)
 
 	local killed = humanoid.Health <= 0
 	if killed and attacker then
-		DataService.addDoubloons(attacker, Economy.killReward)
+		local reward = Economy.killReward * DifficultyService.get().reward * (1 + RelicService.getBonus("PirateLoot"))
+		DataService.addDoubloons(attacker, math.floor(reward + 0.5))
 	end
 	return killed
 end

@@ -9,6 +9,7 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
 local Theme = require(ReplicatedStorage.Shared.Config.Theme)
 local Waves = require(ReplicatedStorage.Shared.Config.Waves)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
@@ -88,10 +89,16 @@ local function refreshStatus()
 	if phase == Phases.Day then
 		local left = getNumber(Attr.PhaseEndsAt) - workspace:GetServerTimeNow()
 		local tide = if ReplicatedStorage:GetAttribute(Attr.HighTide) == true then "  ·  Vloed!" else ""
-		statusLabel.Text = `Dag {night} – {formatTime(left)}{tide}`
+		local difficultyId = ReplicatedStorage:GetAttribute(Attr.Difficulty)
+		local difficulty = if typeof(difficultyId) == "string" then Difficulty.list[difficultyId] else nil
+		local mode = if difficulty then `  ·  {difficulty.displayName}` else ""
+		statusLabel.Text = `Dag {night} – {formatTime(left)}{mode}{tide}`
 	elseif phase == Phases.Night then
 		local wave = getNumber(Attr.Wave)
-		if wave == 0 then
+		local bossName = ReplicatedStorage:GetAttribute(Attr.BossName)
+		if getNumber(Attr.BossMaxHealth) > 0 and typeof(bossName) == "string" then
+			statusLabel.Text = `Nacht {night} – {bossName}`
+		elseif wave == 0 then
 			statusLabel.Text = `Nacht {night}`
 		else
 			local enemies = getNumber(Attr.EnemiesLeft)

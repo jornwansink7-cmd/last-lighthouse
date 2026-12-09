@@ -19,6 +19,7 @@ type Enemy = {
 	humanoid: Humanoid,
 	root: BasePart,
 	config: Enemies.EnemyConfig,
+	damage: number, -- damage per hit on the door, after difficulty
 	target: Vector3,
 }
 
@@ -157,7 +158,7 @@ local function runEnemy(enemy: Enemy)
 	while shouldKeepGoing(enemy) do
 		local distance = horizontalDistance(enemy.root.Position, DoorService.getDoorPosition())
 		if distance <= enemy.config.attackRange then
-			DoorService.damage(enemy.config.damage)
+			DoorService.damage(enemy.damage)
 			task.wait(enemy.config.attackInterval)
 		else
 			walkTo(enemy, enemy.target)
@@ -197,8 +198,9 @@ function EnemyService.getActiveCount(): number
 end
 
 -- Spawns one enemy at a position. Returns nil when the enemy cap is reached.
--- healthMultiplier scales the enemy's max health (harder nights).
-function EnemyService.spawn(id: string, position: Vector3, healthMultiplier: number?): Model?
+-- healthMultiplier scales the enemy's max health (harder nights, difficulty);
+-- damageMultiplier scales its damage to the door (difficulty).
+function EnemyService.spawn(id: string, position: Vector3, healthMultiplier: number?, damageMultiplier: number?): Model?
 	if activeCount >= Spawning.maxActiveEnemies then
 		return nil
 	end
@@ -242,6 +244,7 @@ function EnemyService.spawn(id: string, position: Vector3, healthMultiplier: num
 		humanoid = humanoid,
 		root = root,
 		config = config,
+		damage = config.damage * (damageMultiplier or 1),
 		target = DoorService.getAttackPoint() + Vector3.new(random:NextNumber(-spread, spread), 0, 0),
 	}
 	task.spawn(runEnemy, enemy)
@@ -249,11 +252,11 @@ function EnemyService.spawn(id: string, position: Vector3, healthMultiplier: num
 end
 
 -- Spawns one enemy at a random spawn point on the given side ("Sea", "Cliffs", ...).
-function EnemyService.spawnAtSide(id: string, side: string, healthMultiplier: number?): Model?
+function EnemyService.spawnAtSide(id: string, side: string, healthMultiplier: number?, damageMultiplier: number?): Model?
 	local points = spawnPoints[side]
 	assert(points, `Unknown spawn side "{side}": add a folder with that name to Workspace.Map.EnemySpawns`)
 	local point = points[random:NextInteger(1, #points)]
-	return EnemyService.spawn(id, point.Position, healthMultiplier)
+	return EnemyService.spawn(id, point.Position, healthMultiplier, damageMultiplier)
 end
 
 -- Removes every enemy, alive or dead (used when a run restarts).

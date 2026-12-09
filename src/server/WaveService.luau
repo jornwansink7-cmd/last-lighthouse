@@ -2,7 +2,7 @@
 -- Runs the round loop: a preparation day, a night of waves, then the result.
 --   survived  -> door partly repaired, next (harder) night
 --   lost      -> everything resets to night 1
---   last night survived -> "coast cleared" (boss comes in Phase 7), back to night 1
+--   last night survived -> boss fight; beating it clears the coast, back to night 1
 -- The round state is published as attributes on ReplicatedStorage (see shared/GameState).
 
 local Lighting = game:GetService("Lighting")
@@ -11,7 +11,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local Bosses = require(ReplicatedStorage.Shared.Config.Bosses)
 local Economy = require(ReplicatedStorage.Shared.Config.Economy)
+local Relics = require(ReplicatedStorage.Shared.Config.Relics)
 local Lighthouse = require(ReplicatedStorage.Shared.Config.Lighthouse)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 local Spawning = require(ReplicatedStorage.Shared.Config.Spawning)
@@ -22,6 +24,9 @@ local EnemyService = require(script.Parent.EnemyService)
 local LighthouseService = require(script.Parent.LighthouseService)
 local DataService = require(script.Parent.DataService)
 local UpgradeService = require(script.Parent.UpgradeService)
+local BossService = require(script.Parent.BossService)
+local DifficultyService = require(script.Parent.DifficultyService)
+local RelicService = require(script.Parent.RelicService)
 
 local Attr = GameState.Attributes
 local Phases = GameState.Phases
@@ -99,7 +104,7 @@ end
 
 -- Spawns one wave and waits until every enemy of it is dead.
 -- Returns false if the door fell during the wave.
-local function runWave(groups: Waves.WaveConfig, healthMultiplier: number): boolean
+local function runWave(groups: Waves.WaveConfig, healthMultiplier: number, damageMultiplier: number): boolean
 	local token = nightToken
 	local function stillRunning(): boolean
 		return token == nightToken and not DoorService.isDestroyed()
@@ -118,7 +123,7 @@ local function runWave(groups: Waves.WaveConfig, healthMultiplier: number): bool
 			end
 			local spawned = 0
 			while spawned < group.count and stillRunning() do
-				if EnemyService.spawnAtSide(group.enemy, group.side, healthMultiplier) then
+				if EnemyService.spawnAtSide(group.enemy, group.side, healthMultiplier, damageMultiplier) then
 					spawned += 1
 					leftToSpawn -= 1
 					if spawned < group.count then
@@ -166,7 +171,9 @@ local function runNight(night: number): boolean
 		if index > 1 then
 			announce(`Golf {index}/{waveCount}`, Kinds.Info)
 		end
-		if not runWave(wave, nightConfig.enemyHealthMultiplier) then
+		local difficulty = DifficultyService.get()
+		local healthMultiplier = nightConfig.enemyHealthMultiplier * difficulty.enemyHealth
+		if not runWave(wave, healthMultiplier, difficulty.enemyDamage) then
 			return false
 		end
 		if index < waveCount and waitOrDoorFalls(Waves.breakBetweenWaves) then
@@ -184,15 +191,45 @@ local function showResult(text: string, kind: string)
 end
 
 local function rewardNight()
+	local reward = math.floor(Economy.nightReward * DifficultyService.get().reward + 0.5)
 	for _, player in Players:GetPlayers() do
-		DataService.addDoubloons(player, Economy.nightReward)
+		DataService.addDoubloons(player, reward)
 	end
+end
+
+local function rewardBoss()
+	local doubloons = math.floor(Bosses.rewardDoubloons * DifficultyService.get().reward + 0.5)
+	for _, player in Players:GetPlayers() do
+		DataService.addDoubloons(player, doubloons)
+		DataService.addPearls(player, Bosses.rewardPearls)
+	end
+end
+
+-- On Orkaan, a survived night may turn up a relic.
+local function maybeGrantRelic(guaranteed: boolean)
+	if not DifficultyService.get().relics then
+		return
+	end
+	if guaranteed or Random.new():NextNumber() < Relics.chancePerNight then
+		RelicService.grantRandom()
+	end
+end
+
+-- Returns true when the boss is beaten.
+local function runBossFight(): boolean
+	setState(Attr.EnemiesLeft, 0)
+	announce(`{Bosses.GhostCaptain.displayName} komt eraan!`, Kinds.Bad)
+	if waitOrDoorFalls(Bosses.introTime) then
+		return false
+	end
+	return BossService.run()
 end
 
 local function restartRun()
 	EnemyService.clearAll()
 	DoorService.reset()
 	LighthouseService.reset()
+	RelicService.reset()
 end
 
 function WaveService:Init()
@@ -216,19 +253,27 @@ function WaveService:Start()
 	while true do
 		runDay(night)
 		local survived = runNight(night)
+		local isLastNight = night >= #Waves.nights
+		if survived and isLastNight then
+			rewardNight()
+			survived = runBossFight()
+		end
 		nightToken += 1
 
 		if not survived then
 			showResult("Nacht verloren", Kinds.Bad)
 			restartRun()
 			night = 1
-		elseif night >= #Waves.nights then
-			rewardNight()
-			showResult("Kust voltooid!", Kinds.Good)
+		elseif isLastNight then
+			rewardBoss()
+			showResult(`{Bosses.GhostCaptain.displayName} verslagen! Kust voltooid!`, Kinds.Good)
 			restartRun()
+			-- The boss relic is granted after the reset, so it carries into the next run.
+			maybeGrantRelic(Relics.bossDropsRelic)
 			night = 1
 		else
 			rewardNight()
+			maybeGrantRelic(false)
 			showResult(`Nacht {night} overleefd!`, Kinds.Good)
 			local repairLevel = UpgradeService.getEffectiveLevel("DoorRepair")
 			DoorService.repair(Lighthouse.repairPerNight + Upgrades.doorRepairPerLevel * repairLevel)

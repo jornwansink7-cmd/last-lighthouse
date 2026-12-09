@@ -9,6 +9,7 @@ local Lighthouse = require(ReplicatedStorage.Shared.Config.Lighthouse)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local UpgradeService = require(script.Parent.UpgradeService)
+local RelicService = require(script.Parent.RelicService)
 
 local DoorService = {}
 
@@ -88,6 +89,7 @@ function DoorService.damage(amount: number)
 	if destroyed or amount <= 0 then
 		return
 	end
+	amount *= 1 - RelicService.getBonus("AnchorChain")
 
 	local health = math.max(0, DoorService.getHealth() - amount)
 	door:SetAttribute("Health", health)
