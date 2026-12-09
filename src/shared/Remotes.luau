@@ -11,6 +11,7 @@ local CLIENT_WAIT_SECONDS = 10
 
 local EVENT_NAMES: { string } = {
 	"ClientReady", -- client -> server: client scripts have loaded (Phase 0 smoke test)
+	"NightLost", -- server -> all clients: the door has fallen
 }
 
 local function getFolder(): Folder

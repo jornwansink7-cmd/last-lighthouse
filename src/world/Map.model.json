@@ -1,0 +1,762 @@
+{
+  "ClassName": "Folder",
+  "Children": [
+    {
+      "Name": "Lighthouse",
+      "ClassName": "Model",
+      "Children": [
+        {
+          "Name": "Tower",
+          "ClassName": "Part",
+          "Properties": {
+            "Anchored": true,
+            "Size": [
+              60,
+              20,
+              20
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  0,
+                  30.2,
+                  -30
+                ],
+                "orientation": [
+                  [
+                    0,
+                    -1,
+                    0
+                  ],
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.9254901960784314,
+              0.9098039215686274,
+              0.8705882352941177
+            ],
+            "Material": {
+              "Enum": 816
+            },
+            "Transparency": 0,
+            "CanCollide": true,
+            "CanQuery": true,
+            "TopSurface": {
+              "Enum": 0
+            },
+            "BottomSurface": {
+              "Enum": 0
+            },
+            "Shape": {
+              "Enum": 2
+            }
+          }
+        },
+        {
+          "Name": "StripeLow",
+          "ClassName": "Part",
+          "Properties": {
+            "Anchored": true,
+            "Size": [
+              6,
+              20.4,
+              20.4
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  0,
+                  20,
+                  -30
+                ],
+                "orientation": [
+                  [
+                    0,
+                    -1,
+                    0
+                  ],
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.6901960784313725,
+              0.18823529411764706,
+              0.17254901960784313
+            ],
+            "Material": {
+              "Enum": 816
+            },
+            "Transparency": 0,
+            "CanCollide": true,
+            "CanQuery": true,
+            "TopSurface": {
+              "Enum": 0
+            },
+            "BottomSurface": {
+              "Enum": 0
+            },
+            "Shape": {
+              "Enum": 2
+            }
+          }
+        },
+        {
+          "Name": "StripeHigh",
+          "ClassName": "Part",
+          "Properties": {
+            "Anchored": true,
+            "Size": [
+              6,
+              20.4,
+              20.4
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  0,
+                  42,
+                  -30
+                ],
+                "orientation": [
+                  [
+                    0,
+                    -1,
+                    0
+                  ],
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.6901960784313725,
+              0.18823529411764706,
+              0.17254901960784313
+            ],
+            "Material": {
+              "Enum": 816
+            },
+            "Transparency": 0,
+            "CanCollide": true,
+            "CanQuery": true,
+            "TopSurface": {
+              "Enum": 0
+            },
+            "BottomSurface": {
+              "Enum": 0
+            },
+            "Shape": {
+              "Enum": 2
+            }
+          }
+        },
+        {
+          "Name": "Gallery",
+          "ClassName": "Part",
+          "Properties": {
+            "Anchored": true,
+            "Size": [
+              1.5,
+              26,
+              26
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  0,
+                  60.95,
+                  -30
+                ],
+                "orientation": [
+                  [
+                    0,
+                    -1,
+                    0
+                  ],
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.23529411764705882,
+              0.23529411764705882,
+              0.25882352941176473
+            ],
+            "Material": {
+              "Enum": 800
+            },
+            "Transparency": 0,
+            "CanCollide": true,
+            "CanQuery": true,
+            "TopSurface": {
+              "Enum": 0
+            },
+            "BottomSurface": {
+              "Enum": 0
+            },
+            "Shape": {
+              "Enum": 2
+            }
+          }
+        },
+        {
+          "Name": "Lamp",
+          "ClassName": "Part",
+          "Properties": {
+            "Anchored": true,
+            "Size": [
+              8,
+              14,
+              14
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  0,
+                  65.7,
+                  -30
+                ],
+                "orientation": [
+                  [
+                    0,
+                    -1,
+                    0
+                  ],
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.8862745098039215,
+              0.5490196078431373
+            ],
+            "Material": {
+              "Enum": 288
+            },
+            "Transparency": 0.2,
+            "CanCollide": true,
+            "CanQuery": true,
+            "TopSurface": {
+              "Enum": 0
+            },
+            "BottomSurface": {
+              "Enum": 0
+            },
+            "Shape": {
+              "Enum": 2
+            }
+          }
+        },
+        {
+          "Name": "Roof",
+          "ClassName": "Part",
+          "Properties": {
+            "Anchored": true,
+            "Size": [
+              2,
+              18,
+              18
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  0,
+                  70.7,
+                  -30
+                ],
+                "orientation": [
+                  [
+                    0,
+                    -1,
+                    0
+                  ],
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.23529411764705882,
+              0.23529411764705882,
+              0.25882352941176473
+            ],
+            "Material": {
+              "Enum": 800
+            },
+            "Transparency": 0,
+            "CanCollide": true,
+            "CanQuery": true,
+            "TopSurface": {
+              "Enum": 0
+            },
+            "BottomSurface": {
+              "Enum": 0
+            },
+            "Shape": {
+              "Enum": 2
+            }
+          }
+        },
+        {
+          "Name": "Door",
+          "ClassName": "Model",
+          "Children": [
+            {
+              "Name": "DoorPart",
+              "ClassName": "Part",
+              "Properties": {
+                "Anchored": true,
+                "Size": [
+                  7,
+                  11,
+                  1.2
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      0,
+                      5.7,
+                      -19.7
+                    ],
+                    "orientation": [
+                      [
+                        1,
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        0,
+                        0,
+                        1
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  0.43137254901960786,
+                  0.2823529411764706,
+                  0.17254901960784313
+                ],
+                "Material": {
+                  "Enum": 512
+                },
+                "Transparency": 0,
+                "CanCollide": true,
+                "CanQuery": true,
+                "TopSurface": {
+                  "Enum": 0
+                },
+                "BottomSurface": {
+                  "Enum": 0
+                }
+              }
+            },
+            {
+              "Name": "AttackPoint",
+              "ClassName": "Part",
+              "Properties": {
+                "Anchored": true,
+                "Size": [
+                  1,
+                  1,
+                  1
+                ],
+                "CFrame": {
+                  "CFrame": {
+                    "position": [
+                      0,
+                      3.2,
+                      -15
+                    ],
+                    "orientation": [
+                      [
+                        1,
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        1,
+                        0
+                      ],
+                      [
+                        0,
+                        0,
+                        1
+                      ]
+                    ]
+                  }
+                },
+                "Color": [
+                  1.0,
+                  0.0,
+                  0.0
+                ],
+                "Material": {
+                  "Enum": 272
+                },
+                "Transparency": 1,
+                "CanCollide": false,
+                "CanQuery": false,
+                "TopSurface": {
+                  "Enum": 0
+                },
+                "BottomSurface": {
+                  "Enum": 0
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Beach",
+      "ClassName": "Model",
+      "Children": [
+        {
+          "Name": "Sand",
+          "ClassName": "Part",
+          "Properties": {
+            "Anchored": true,
+            "Size": [
+              240,
+              0.2,
+              160
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  0,
+                  0.1,
+                  0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.8862745098039215,
+              0.807843137254902,
+              0.5882352941176471
+            ],
+            "Material": {
+              "Enum": 1296
+            },
+            "Transparency": 0,
+            "CanCollide": true,
+            "CanQuery": true,
+            "TopSurface": {
+              "Enum": 0
+            },
+            "BottomSurface": {
+              "Enum": 0
+            }
+          }
+        },
+        {
+          "Name": "Sea",
+          "ClassName": "Part",
+          "Properties": {
+            "Anchored": true,
+            "Size": [
+              240,
+              0.2,
+              140
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  0,
+                  0.1,
+                  150
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.17254901960784313,
+              0.43137254901960786,
+              0.6274509803921569
+            ],
+            "Material": {
+              "Enum": 272
+            },
+            "Transparency": 0.15,
+            "CanCollide": true,
+            "CanQuery": true,
+            "TopSurface": {
+              "Enum": 0
+            },
+            "BottomSurface": {
+              "Enum": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Name": "EnemySpawns",
+      "ClassName": "Folder",
+      "Children": [
+        {
+          "Name": "Spawn1",
+          "ClassName": "Part",
+          "Properties": {
+            "Anchored": true,
+            "Size": [
+              4,
+              1,
+              4
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  -50,
+                  3.2,
+                  130
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "Material": {
+              "Enum": 272
+            },
+            "Transparency": 1,
+            "CanCollide": false,
+            "CanQuery": false,
+            "TopSurface": {
+              "Enum": 0
+            },
+            "BottomSurface": {
+              "Enum": 0
+            }
+          }
+        },
+        {
+          "Name": "Spawn2",
+          "ClassName": "Part",
+          "Properties": {
+            "Anchored": true,
+            "Size": [
+              4,
+              1,
+              4
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  0,
+                  3.2,
+                  130
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "Material": {
+              "Enum": 272
+            },
+            "Transparency": 1,
+            "CanCollide": false,
+            "CanQuery": false,
+            "TopSurface": {
+              "Enum": 0
+            },
+            "BottomSurface": {
+              "Enum": 0
+            }
+          }
+        },
+        {
+          "Name": "Spawn3",
+          "ClassName": "Part",
+          "Properties": {
+            "Anchored": true,
+            "Size": [
+              4,
+              1,
+              4
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  50,
+                  3.2,
+                  130
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "Material": {
+              "Enum": 272
+            },
+            "Transparency": 1,
+            "CanCollide": false,
+            "CanQuery": false,
+            "TopSurface": {
+              "Enum": 0
+            },
+            "BottomSurface": {
+              "Enum": 0
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -23,3 +23,6 @@ Wijzigingen in `src/` verschijnen dan direct in Studio.
 | `src/server` | ServerScriptService.Server (Script; `*Service`-modules worden automatisch geladen) |
 | `src/client` | StarterPlayerScripts.Client (LocalScript; `*Controller`-modules worden automatisch geladen) |
 | `src/shared` | ReplicatedStorage.Shared (`Config/` en `Remotes`) |
+| `src/world/Map.model.json` | Workspace.Map: tijdelijke blokken voor vuurtoren, deur, strand, zee en spawnpunten |
+
+Pas scripts en `Workspace.Map` niet in Studio aan: Rojo overschrijft ze. Wijzig de bestanden in `src/`.

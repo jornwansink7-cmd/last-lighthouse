@@ -22,6 +22,9 @@
     "Workspace": {
       "$properties": {
         "FilteringEnabled": true
+      },
+      "Map": {
+        "$path": "src/world/Map.model.json"
       }
     },
     "SoundService": {
