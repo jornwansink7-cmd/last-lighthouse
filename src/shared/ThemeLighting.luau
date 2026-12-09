@@ -8,13 +8,23 @@ local Themes = require(script.Parent.Config.Themes)
 
 local ThemeLighting = {}
 
-local function getOrCreate<T>(className: string, name: string): T
-	local existing = Lighting:FindFirstChild(name)
-	if existing and existing.ClassName == className then
-		return existing :: any
+-- Uses the effect of this class that is already in Lighting (a new Baseplate has an Atmosphere
+-- and a Bloom), removes extra copies, or creates one.
+local function getOrCreate<T>(className: string): T
+	local found: Instance? = nil
+	for _, child in Lighting:GetChildren() do
+		if child.ClassName == className then
+			if found then
+				child:Destroy() -- two of the same effect would stack
+			else
+				found = child
+			end
+		end
+	end
+	if found then
+		return found :: any
 	end
 	local instance = Instance.new(className :: any)
-	instance.Name = name
 	instance.Parent = Lighting
 	return instance :: any
 end
@@ -44,7 +54,7 @@ function ThemeLighting.apply(themeId: string)
 	Lighting.OutdoorAmbient = theme.outdoorAmbient
 	Lighting.GlobalShadows = true
 
-	local atmosphere = getOrCreate("Atmosphere", "ThemeAtmosphere") :: Atmosphere
+	local atmosphere = getOrCreate("Atmosphere") :: Atmosphere
 	atmosphere.Density = theme.atmosphere.density
 	atmosphere.Offset = theme.atmosphere.offset
 	atmosphere.Color = theme.atmosphere.color
@@ -52,16 +62,23 @@ function ThemeLighting.apply(themeId: string)
 	atmosphere.Glare = theme.atmosphere.glare
 	atmosphere.Haze = theme.atmosphere.haze
 
-	local correction = getOrCreate("ColorCorrectionEffect", "ThemeColorCorrection") :: ColorCorrectionEffect
+	local correction = getOrCreate("ColorCorrectionEffect") :: ColorCorrectionEffect
 	correction.Brightness = theme.colorCorrection.brightness
 	correction.Contrast = theme.colorCorrection.contrast
 	correction.Saturation = theme.colorCorrection.saturation
 	correction.TintColor = theme.colorCorrection.tintColor
 
-	local bloom = getOrCreate("BloomEffect", "ThemeBloom") :: BloomEffect
+	local bloom = getOrCreate("BloomEffect") :: BloomEffect
 	bloom.Intensity = theme.bloom.intensity
 	bloom.Size = theme.bloom.size
 	bloom.Threshold = theme.bloom.threshold
+
+	-- Sun rays make no sense at night.
+	for _, child in Lighting:GetChildren() do
+		if child:IsA("SunRaysEffect") then
+			child.Enabled = false
+		end
+	end
 
 	colourLanterns(theme.lanternColors)
 end
