@@ -10,32 +10,18 @@ local FOLDER_NAME = "RemoteEvents"
 local CLIENT_WAIT_SECONDS = 10
 
 local EVENT_NAMES: { string } = {
-	"ClientReady", -- client -> server: client scripts have loaded (Phase 0 smoke test)
-	"NightLost", -- server -> all clients: the door has fallen
+	"ClientReady", -- client -> server: client scripts have loaded
+	"Announcement", -- server -> clients: (text: string, kind: string) big on-screen message
+	"Toast", -- server -> one client: (text: string, kind: string) small message, e.g. a reward
+	-- Shooting (match places)
 	"Fire", -- client -> server: (direction: Vector3) the player wants to shoot
 	"Reload", -- client -> server: the player wants to reload
 	"HitConfirmed", -- server -> shooter: (killed: boolean) a shot hit an enemy
-	"ShotFired", -- server -> all clients: (shooter: Player?, origin: Vector3, hitPositions: { Vector3 }) for tracers; shooter is nil for turrets
-	"SkipDay", -- client -> server: start the night now (only accepted during the day)
-	"Announcement", -- server -> all clients: (text: string, kind: string) big on-screen message
+	"ShotFired", -- server -> all clients: (shooter: Player?, origin: Vector3, hitPositions: { Vector3 }) for tracers
+	-- Light beam (Defense)
 	"AimLight", -- client -> server: (target: Vector3) where the Light Keeper aims the beam
 	"ToggleLight", -- client -> server: Light Keeper switches the light on/off
 	"ReleaseLight", -- client -> server: Light Keeper stops steering the beam
-	"BuyUpgrade", -- client -> server: (upgradeId: string) buy the next level
-	"UpgradeFeedback", -- server -> buyer: (success: boolean, message: string)
-	"Toast", -- server -> one client: (text: string, kind: string) small message, e.g. a pickup
-	"Smelt", -- client -> server: (pieces: number) smelt driftwood at the Wrakkenwerf
-	"SmeltResult", -- server -> smelter: (success: boolean, itemOrMessage: Item | string)
-	"RequestInventory", -- client -> server: please send my inventory
-	"InventoryUpdate", -- server -> owner: ({ items: { Item }, modSlots: { string } })
-	"EquipItem", -- client -> server: (itemId: string)
-	"UnequipItem", -- client -> server: (itemId: string)
-	"ScrapItem", -- client -> server: (itemId: string) turn an item back into driftwood
-	"RerollItem", -- client -> server: (itemId: string) spend a pearl to reroll type and grade
-	"SetDifficulty", -- client -> server: (difficultyId: string) only on day 1
-	"ReturnToLobby", -- client -> server: teleport me back to the lobby
-	"BuyWeapon", -- client -> server: (weaponId: string) buy at the weapon rack (day only)
-	"EquipWeapon", -- client -> server: (weaponId: string) switch to an owned weapon
 }
 
 local function getFolder(): Folder

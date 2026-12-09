@@ -9,7 +9,10 @@
     },
     "ServerScriptService": {
       "Server": {
-        "$path": "src/lobby/server"
+        "$path": "src/lobby/server",
+        "Common": {
+          "$path": "src/common/server"
+        }
       }
     },
     "StarterPlayer": {
@@ -30,6 +33,11 @@
       },
       "Lobby": {
         "$path": "src/world/Lobby.model.json"
+      }
+    },
+    "SoundService": {
+      "$properties": {
+        "RespectFilteringEnabled": true
       }
     }
   }

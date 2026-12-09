@@ -2,11 +2,17 @@
 -- General shooting rules and shot effects (weapon stats live in Config/Weapons).
 
 local Combat = {
-	starterWeaponId = "ShipRifle",
+	starterWeaponId = "Pistol",
 
 	-- Anti-exploit: a shot is accepted when at least this fraction of the weapon's
 	-- shot interval has passed (leaves room for network jitter).
 	fireRateTolerance = 0.8,
+
+	-- Player health (upgrade KeeperHouse adds a bonus on top)
+	playerMaxHealth = 100,
+
+	-- Camera
+	defaultFov = 70,
 
 	-- Tracer (visual only)
 	tracerColor = Color3.fromRGB(255, 220, 140),

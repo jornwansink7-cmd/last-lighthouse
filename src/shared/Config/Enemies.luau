@@ -1,120 +1,46 @@
 --!strict
--- Enemy stats, keyed by enemy id.
--- behavior: "Walk" walks to the door with pathfinding, "Fly" flies straight over everything,
--- "Spit" stops at attackRange and spits seawater at the door from a distance.
+-- The 9 enemy roles plus the boss. Every location and story island uses these same roles with
+-- its own look and name (Config/DefenseLocations, Config/StoryStages); the behaviour lives in one
+-- module per role. Health and damage are multiplied by the difficulty and the story stage.
 
-export type EnemyConfig = {
+export type RoleConfig = {
 	displayName: string,
-	behavior: string, -- "Walk", "Fly" or "Spit"
+	description: string,
 	maxHealth: number,
+	coins: number, -- per kill, for everyone in the group (before multipliers)
 	walkSpeed: number, -- studs per second (also the flying speed)
-	damage: number, -- damage per hit on the door
+	damage: number, -- per hit
 	attackInterval: number, -- seconds between hits
-	attackRange: number, -- horizontal distance to the door (studs) at which it starts hitting
-	scale: number, -- model size (1 = normal)
-	armor: number, -- 0-1: less damage taken while NOT in the lighthouse beam
-	rewardMultiplier: number, -- times the normal kill reward
-	flyHeight: number, -- "Fly": height above the ground while flying (studs)
-	projectileSpeed: number, -- "Spit": studs per second of the spit
-	bodyColor: Color3,
-	transparency: number,
-	glow: boolean, -- a soft light around the body, so it is visible at night
-	walkAnimationId: string,
+	attackRange: number, -- studs from the target at which it starts attacking
+	size: Vector3, -- placeholder body size in studs (a player is about 2 x 5 x 1)
 }
 
-local WALK_ANIMATION = "rbxassetid://180426354" -- Roblox default R6 walk
+local Enemies = {
+	-- Behaviour details per role (only the roles that need them).
+	flyHeight = 12, -- Flyer: studs above the ground
+	spitterProjectileSpeed = 45, -- Spitter: studs per second
+	climberLightOutTime = 6, -- Climber: seconds the lamp stays dark after it reaches the top
+	exploderRadius = 10, -- Exploder: studs
+	exploderDamage = 35,
+	shieldFrontAngle = 100, -- ShieldBearer: degrees of its front that the shield blocks
+	healerRadius = 18, -- Healer: studs
+	healerHealPerSecond = 12,
 
-local Enemies: { [string]: EnemyConfig } = {
-	Drowned = {
-		displayName = "Verdronkene",
-		behavior = "Walk",
-		maxHealth = 100,
-		walkSpeed = 8,
-		damage = 10,
-		attackInterval = 1.5,
-		attackRange = 8,
-		scale = 1,
-		armor = 0,
-		rewardMultiplier = 1,
-		flyHeight = 0,
-		projectileSpeed = 0,
-		bodyColor = Color3.fromRGB(86, 122, 98),
-		transparency = 0,
-		glow = false,
-		walkAnimationId = WALK_ANIMATION,
-	},
-	CrabRunner = {
-		displayName = "Krabbenloper",
-		behavior = "Walk",
-		maxHealth = 45,
-		walkSpeed = 16,
-		damage = 4,
-		attackInterval = 0.8,
-		attackRange = 7,
-		scale = 0.6,
-		armor = 0,
-		rewardMultiplier = 0.6,
-		flyHeight = 0,
-		projectileSpeed = 0,
-		bodyColor = Color3.fromRGB(205, 92, 62),
-		transparency = 0,
-		glow = false,
-		walkAnimationId = WALK_ANIMATION,
-	},
-	CoralGiant = {
-		displayName = "Koraalreus",
-		behavior = "Walk",
-		maxHealth = 450,
-		walkSpeed = 5,
-		damage = 35,
-		attackInterval = 2.2,
-		attackRange = 9,
-		scale = 1.7,
-		armor = 0.5, -- shine the light on it!
-		rewardMultiplier = 4,
-		flyHeight = 0,
-		projectileSpeed = 0,
-		bodyColor = Color3.fromRGB(226, 120, 150),
-		transparency = 0,
-		glow = false,
-		walkAnimationId = WALK_ANIMATION,
-	},
-	GhostGull = {
-		displayName = "Spookmeeuw",
-		behavior = "Fly",
-		maxHealth = 60,
-		walkSpeed = 11,
-		damage = 8,
-		attackInterval = 1.2,
-		attackRange = 6,
-		scale = 0.8,
-		armor = 0,
-		rewardMultiplier = 1.2,
-		flyHeight = 10,
-		projectileSpeed = 0,
-		bodyColor = Color3.fromRGB(200, 245, 255),
-		transparency = 0.15,
-		glow = true,
-		walkAnimationId = WALK_ANIMATION,
-	},
-	Spitter = {
-		displayName = "Spuwer",
-		behavior = "Spit",
-		maxHealth = 140,
-		walkSpeed = 7,
-		damage = 14,
-		attackInterval = 2.5,
-		attackRange = 32,
-		scale = 1.1,
-		armor = 0,
-		rewardMultiplier = 2,
-		flyHeight = 0,
-		projectileSpeed = 45,
-		bodyColor = Color3.fromRGB(70, 150, 140),
-		transparency = 0,
-		glow = false,
-		walkAnimationId = WALK_ANIMATION,
-	},
+	maxAlive = 30, -- never more enemies at the same time
+
+	order = { "Walker", "Runner", "Flyer", "Climber", "Spitter", "Exploder", "ShieldBearer", "Healer", "Giant", "Boss" },
+	roles = {
+		Walker = { displayName = "Loper", description = "Loopt naar het doel en slaat", maxHealth = 100, coins = 5, walkSpeed = 9, damage = 10, attackInterval = 1.2, attackRange = 5, size = Vector3.new(2, 5, 1.2) },
+		Runner = { displayName = "Renner", description = "Snel, weinig HP", maxHealth = 60, coins = 6, walkSpeed = 18, damage = 6, attackInterval = 0.8, attackRange = 5, size = Vector3.new(1.6, 4, 1) },
+		Flyer = { displayName = "Vlieger", description = "Vliegt over obstakels", maxHealth = 80, coins = 8, walkSpeed = 12, damage = 8, attackInterval = 1, attackRange = 6, size = Vector3.new(4, 2, 2) },
+		Climber = { displayName = "Kruiper", description = "Klimt de vuurtoren op en valt de lamp aan", maxHealth = 90, coins = 8, walkSpeed = 10, damage = 0, attackInterval = 1, attackRange = 4, size = Vector3.new(2.5, 2, 2.5) },
+		Spitter = { displayName = "Spuger", description = "Valt van afstand aan", maxHealth = 110, coins = 10, walkSpeed = 8, damage = 9, attackInterval = 2, attackRange = 32, size = Vector3.new(2.2, 5, 1.4) },
+		Exploder = { displayName = "Ontploffer", description = "Rent naar je toe en ontploft", maxHealth = 70, coins = 10, walkSpeed = 16, damage = 0, attackInterval = 0, attackRange = 6, size = Vector3.new(2.4, 3.5, 2.4) },
+		ShieldBearer = { displayName = "Schildrager", description = "Schild aan de voorkant: raak hem van opzij", maxHealth = 250, coins = 15, walkSpeed = 7, damage = 14, attackInterval = 1.4, attackRange = 5, size = Vector3.new(2.6, 5.5, 1.4) },
+		Healer = { displayName = "Genezer", description = "Geneest vijanden in de buurt", maxHealth = 150, coins = 15, walkSpeed = 8, damage = 6, attackInterval = 1.5, attackRange = 5, size = Vector3.new(2, 5.5, 1.2) },
+		Giant = { displayName = "Reus", description = "Traag, veel HP, grote schade", maxHealth = 800, coins = 40, walkSpeed = 5, damage = 45, attackInterval = 2, attackRange = 9, size = Vector3.new(7, 17, 4) },
+		Boss = { displayName = "Boss", description = "Eigen aanvallen per thema, levensbalk bovenin", maxHealth = 15000, coins = 500, walkSpeed = 4, damage = 60, attackInterval = 3, attackRange = 14, size = Vector3.new(14, 35, 8) },
+	} :: { [string]: RoleConfig },
 }
 
 return Enemies

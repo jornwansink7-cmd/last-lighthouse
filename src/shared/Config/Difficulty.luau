@@ -1,42 +1,39 @@
 --!strict
--- Difficulty modes, chosen at the board next to the lighthouse on day 1.
+-- Difficulty modes. Hard opens after Normal was cleared on that location, Nightmare after Hard.
+-- Story bosses always roll attachments with Normal chances (see Config/Attachments).
 
 export type DifficultyConfig = {
 	displayName: string,
-	description: string,
-	enemyHealth: number, -- multiplier on enemy (and boss) health
-	enemyDamage: number, -- multiplier on damage to the door
-	reward: number, -- multiplier on doubloon rewards
-	relics: boolean, -- whether relics can be found
+	enemyHealth: number, -- multiplier on enemy and boss health
+	enemyDamage: number, -- multiplier on enemy and boss damage
+	coins: number, -- multiplier on coins per kill
+	requires: string?, -- difficulty id that must be cleared first on the same location
 }
 
 local Difficulty = {
-	order = { "Calm", "Storm", "Hurricane" },
-	default = "Calm",
+	order = { "Normal", "Hard", "Nightmare" },
+	default = "Normal",
 	list = {
-		Calm = {
-			displayName = "Kalm",
-			description = "Normale vijanden en beloningen",
+		Normal = {
+			displayName = "Normaal",
 			enemyHealth = 1,
 			enemyDamage = 1,
-			reward = 1,
-			relics = false,
+			coins = 1,
+			requires = nil,
 		},
-		Storm = {
-			displayName = "Storm",
-			description = "Vijanden x1,5 sterker, beloning x1,5",
-			enemyHealth = 1.5,
-			enemyDamage = 1.5,
-			reward = 1.5,
-			relics = false,
+		Hard = {
+			displayName = "Hard",
+			enemyHealth = 1.8,
+			enemyDamage = 1.8,
+			coins = 2,
+			requires = "Normal",
 		},
-		Hurricane = {
-			displayName = "Orkaan",
-			description = "Vijanden x2,5 sterker, beloning x2,5, relikwieën",
-			enemyHealth = 2.5,
-			enemyDamage = 2.5,
-			reward = 2.5,
-			relics = true,
+		Nightmare = {
+			displayName = "Nightmare",
+			enemyHealth = 3,
+			enemyDamage = 3,
+			coins = 4,
+			requires = "Hard",
 		},
 	} :: { [string]: DifficultyConfig },
 }

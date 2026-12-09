@@ -1,46 +1,14 @@
 --!strict
--- Lobby client entry point.
--- Loads every ModuleScript in this folder whose name ends in "Controller",
--- calls Init() on all of them first, then Start() on all of them.
--- Controllers only send requests to the server and show results; they never decide game outcomes.
+-- Lobby place: client entry point. Starts every *Controller module in this script
+-- (sub-folder Match included). Controllers only send requests and show results.
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-type Controller = {
-	Init: ((self: any) -> ())?,
-	Start: ((self: any) -> ())?,
-}
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Bootstrap = require(Shared:WaitForChild("Bootstrap")) :: any
+local Remotes = require(Shared:WaitForChild("Remotes")) :: any
 
-local controllers: { [string]: Controller } = {}
+Bootstrap.run(script, "Controller", "Lobby client")
 
-for _, child in script:GetChildren() do
-	if child:IsA("ModuleScript") and string.sub(child.Name, -10) == "Controller" then
-		controllers[child.Name] = require(child) :: any
-	end
-end
-
-for name, controller in controllers do
-	local init = controller.Init
-	if init then
-		local ok, err = pcall(function()
-			init(controller)
-		end)
-		if not ok then
-			warn(`[Client] {name}.Init failed: {err}`)
-		end
-	end
-end
-
-for name, controller in controllers do
-	local start = controller.Start
-	if start then
-		task.spawn(function()
-			local ok, err = pcall(function()
-				start(controller)
-			end)
-			if not ok then
-				warn(`[Client] {name}.Start failed: {err}`)
-			end
-		end)
-	end
-end
-
+print("[Lobby client] started")
+Remotes.get("ClientReady"):FireServer()

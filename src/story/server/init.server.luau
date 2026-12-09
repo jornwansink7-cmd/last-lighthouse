@@ -1,0 +1,17 @@
+--!strict
+-- Story place: server entry point. Starts every *Service module in this script
+-- (sub-folders Common/Match included). See shared/Bootstrap.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Bootstrap = require(Shared:WaitForChild("Bootstrap")) :: any
+local Remotes = require(Shared:WaitForChild("Remotes")) :: any -- on the server this creates every RemoteEvent
+
+Bootstrap.run(script, "Service", "Story server")
+
+Remotes.get("ClientReady").OnServerEvent:Connect(function(player: Player)
+	print(`[Story server] client ready: {player.Name}`)
+end)
+
+print("[Story server] started")

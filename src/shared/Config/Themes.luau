@@ -1,0 +1,103 @@
+--!strict
+-- Lighting mood per place: the lobby, every Defense location and the story islands.
+-- Everything happens at night: dark blue/purple sky, mist, glowing water and lanterns, with Bloom.
+-- Lighting.Technology = Future is set in the Rojo project files (scripts cannot change it).
+
+export type ThemeConfig = {
+	clockTime: number, -- 0-24
+	brightness: number,
+	ambient: Color3,
+	outdoorAmbient: Color3,
+	atmosphere: {
+		density: number,
+		offset: number,
+		color: Color3,
+		decay: Color3,
+		glare: number,
+		haze: number,
+	},
+	colorCorrection: {
+		brightness: number,
+		contrast: number,
+		saturation: number,
+		tintColor: Color3,
+	},
+	bloom: {
+		intensity: number,
+		size: number,
+		threshold: number,
+	},
+	waterColor: Color3, -- glowing sea
+	lanternColors: { Color3 }, -- PointLight colours for lanterns, picked in turn
+}
+
+local rgb = Color3.fromRGB
+
+local WARM = rgb(255, 205, 110)
+local TURQUOISE = rgb(70, 235, 225)
+
+-- Builds a theme from a few mood colours; everything else uses night defaults.
+local function night(options: {
+	sky: Color3,
+	mist: Color3,
+	tint: Color3,
+	water: Color3,
+	lanterns: { Color3 }?,
+	density: number?,
+	saturation: number?,
+	clockTime: number?,
+}): ThemeConfig
+	return {
+		clockTime = options.clockTime or 0.5,
+		brightness = 1.5,
+		ambient = rgb(25, 25, 45),
+		outdoorAmbient = options.sky,
+		atmosphere = {
+			density = options.density or 0.38,
+			offset = 0.15,
+			color = options.mist,
+			decay = options.sky,
+			glare = 0,
+			haze = 1.5,
+		},
+		colorCorrection = {
+			brightness = 0.02,
+			contrast = 0.12,
+			saturation = options.saturation or 0.2,
+			tintColor = options.tint,
+		},
+		bloom = {
+			intensity = 1,
+			size = 28,
+			threshold = 0.9,
+		},
+		waterColor = options.water,
+		lanternColors = options.lanterns or { WARM, TURQUOISE },
+	}
+end
+
+local Themes: { [string]: ThemeConfig } = {
+	-- Your own island
+	Lobby = night({ sky = rgb(40, 40, 90), mist = rgb(70, 80, 140), tint = rgb(220, 230, 255), water = TURQUOISE }),
+
+	-- Defense locations
+	Neon = night({ sky = rgb(60, 25, 90), mist = rgb(140, 60, 170), tint = rgb(255, 215, 255), water = rgb(240, 70, 220), lanterns = { rgb(255, 70, 220), TURQUOISE }, saturation = 0.35 }),
+	Volcano = night({ sky = rgb(70, 25, 20), mist = rgb(150, 60, 30), tint = rgb(255, 210, 180), water = rgb(255, 110, 30), lanterns = { rgb(255, 140, 50), WARM } }),
+	Moon = night({ sky = rgb(35, 40, 55), mist = rgb(110, 120, 140), tint = rgb(215, 225, 245), water = rgb(150, 180, 220), lanterns = { rgb(200, 220, 255), TURQUOISE }, saturation = -0.1 }),
+	Polar = night({ sky = rgb(30, 50, 90), mist = rgb(170, 200, 235), tint = rgb(210, 235, 255), water = rgb(140, 220, 255), lanterns = { rgb(170, 230, 255), WARM }, density = 0.45 }),
+	Underwater = night({ sky = rgb(10, 45, 70), mist = rgb(20, 110, 130), tint = rgb(190, 245, 245), water = TURQUOISE, density = 0.55 }),
+	Desert = night({ sky = rgb(60, 40, 70), mist = rgb(170, 120, 90), tint = rgb(255, 235, 210), water = rgb(90, 200, 190), lanterns = { WARM, rgb(255, 160, 70) } }),
+	Ghost = night({ sky = rgb(25, 35, 45), mist = rgb(90, 140, 130), tint = rgb(210, 255, 235), water = rgb(120, 255, 190), lanterns = { rgb(140, 255, 180), WARM }, density = 0.5 }),
+	Jungle = night({ sky = rgb(20, 45, 35), mist = rgb(60, 120, 80), tint = rgb(225, 255, 220), water = rgb(80, 230, 160), lanterns = { WARM, rgb(150, 255, 120) } }),
+	Cloud = night({ sky = rgb(45, 45, 90), mist = rgb(190, 190, 230), tint = rgb(235, 235, 255), water = rgb(170, 200, 255), lanterns = { rgb(255, 240, 140), TURQUOISE }, density = 0.3 }),
+	Abyss = night({ sky = rgb(10, 5, 20), mist = rgb(50, 20, 70), tint = rgb(220, 200, 255), water = rgb(140, 60, 255), lanterns = { rgb(170, 80, 255), rgb(255, 60, 90) }, density = 0.6, saturation = 0.3 }),
+
+	-- Extra moods for story islands
+	StoryCoast = night({ sky = rgb(35, 40, 85), mist = rgb(70, 90, 140), tint = rgb(220, 235, 255), water = TURQUOISE }),
+	StorySwamp = night({ sky = rgb(25, 40, 30), mist = rgb(80, 110, 70), tint = rgb(230, 255, 210), water = rgb(120, 220, 90), density = 0.55 }),
+	StoryMine = night({ sky = rgb(20, 18, 25), mist = rgb(60, 50, 45), tint = rgb(255, 235, 210), water = rgb(70, 160, 170), lanterns = { WARM }, density = 0.5 }),
+	StoryTown = night({ sky = rgb(35, 35, 55), mist = rgb(90, 90, 110), tint = rgb(225, 230, 245), water = TURQUOISE, lanterns = { WARM, rgb(255, 120, 80) } }),
+	StoryMist = night({ sky = rgb(55, 60, 75), mist = rgb(170, 175, 190), tint = rgb(230, 235, 245), water = rgb(130, 200, 210), density = 0.75, saturation = -0.15 }),
+}
+
+return Themes

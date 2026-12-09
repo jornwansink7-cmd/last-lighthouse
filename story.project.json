@@ -1,0 +1,50 @@
+{
+  "name": "Last Lighthouse Story",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": {
+        "$path": "src/shared"
+      }
+    },
+    "ServerScriptService": {
+      "Server": {
+        "$path": "src/story/server",
+        "Common": {
+          "$path": "src/common/server"
+        },
+        "Match": {
+          "$path": "src/match/server"
+        }
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "Client": {
+          "$path": "src/story/client",
+          "Match": {
+            "$path": "src/match/client"
+          }
+        }
+      },
+      "$properties": {
+        "CameraMode": {
+          "Enum": 1
+        }
+      }
+    },
+    "Workspace": {
+      "$properties": {
+        "FilteringEnabled": true
+      },
+      "Map": {
+        "$path": "src/world/Story.model.json"
+      }
+    },
+    "SoundService": {
+      "$properties": {
+        "RespectFilteringEnabled": true
+      }
+    }
+  }
+}

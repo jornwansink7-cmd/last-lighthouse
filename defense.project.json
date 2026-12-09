@@ -1,0 +1,50 @@
+{
+  "name": "Last Lighthouse Defense",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": {
+        "$path": "src/shared"
+      }
+    },
+    "ServerScriptService": {
+      "Server": {
+        "$path": "src/defense/server",
+        "Common": {
+          "$path": "src/common/server"
+        },
+        "Match": {
+          "$path": "src/match/server"
+        }
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "Client": {
+          "$path": "src/defense/client",
+          "Match": {
+            "$path": "src/match/client"
+          }
+        }
+      },
+      "$properties": {
+        "CameraMode": {
+          "Enum": 1
+        }
+      }
+    },
+    "Workspace": {
+      "$properties": {
+        "FilteringEnabled": true
+      },
+      "Map": {
+        "$path": "src/world/Defense.model.json"
+      }
+    },
+    "SoundService": {
+      "$properties": {
+        "RespectFilteringEnabled": true
+      }
+    }
+  }
+}

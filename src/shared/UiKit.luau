@@ -1,10 +1,10 @@
 --!strict
--- Applies the nautical skin from Config/Theme to a ScreenGui:
---   panels get a brass border, rows a thin dark-brass border, buttons a border that lights up on hover,
---   and outlined text gets a dark wood outline. New elements added later are skinned too.
+-- Applies the dark-and-gold skin from Config/UiTheme to a ScreenGui:
+--   panels get a gold border, rows a thin dark-gold border, buttons a border that lights up on hover,
+--   and outlined text gets a dark outline. New elements added later are skinned too.
 -- Also lets menus shrink to fit small screens.
 
-local Theme = require(script.Parent.Config.Theme)
+local Theme = require(script.Parent.Config.UiTheme)
 
 local UiKit = {}
 
@@ -44,17 +44,17 @@ local function skinObject(object: Instance)
 	end
 
 	if object:IsA("TextButton") then
-		local stroke = addStroke(object, colors.brass, Theme.strokes.button)
+		local stroke = addStroke(object, colors.gold, Theme.strokes.button)
 		object.MouseEnter:Connect(function()
-			stroke.Color = colors.brassHover
+			stroke.Color = colors.goldHover
 		end)
 		object.MouseLeave:Connect(function()
-			stroke.Color = colors.brass
+			stroke.Color = colors.gold
 		end)
 	elseif object.BackgroundColor3 == colors.panel then
-		addStroke(object, colors.brass, Theme.strokes.panel)
+		addStroke(object, colors.gold, Theme.strokes.panel)
 	elseif object.BackgroundColor3 == colors.row then
-		addStroke(object, colors.brassDark, Theme.strokes.row)
+		addStroke(object, colors.goldDark, Theme.strokes.row)
 	end
 end
 

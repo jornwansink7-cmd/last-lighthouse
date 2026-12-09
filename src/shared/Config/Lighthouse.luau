@@ -1,26 +1,23 @@
 --!strict
--- Values for the lighthouse: its door and its rotating light beam.
+-- Defense mode: the lighthouse you protect and its rotating light beam.
+-- The beam only works when someone in the group bought lobby upgrade "Lighthouse";
+-- "PolishedLamp" and "GoldenLamp" make it stronger.
 
 local Lighthouse = {
-	-- Door
-	doorMaxHealth = 1000,
-	repairPerNight = 0.25, -- fraction of max health repaired after a survived night
-	brokenDoorTransparency = 0.8, -- how the door looks once it has fallen
+	-- Lighthouse health (0 = the match is lost)
+	maxHealth = 1000,
 
 	-- Beam (server logic)
 	beamRange = 120, -- studs, measured horizontally from the lamp
 	beamAngle = 30, -- full cone width in degrees
+	polishedLampRangeBonus = 0.25, -- upgrade PolishedLamp: +25% range
+	goldenLampRangeBonus = 0.5, -- upgrade GoldenLamp: +50% range (replaces the PolishedLamp bonus)
+	goldenLampAngleBonus = 15, -- upgrade GoldenLamp: degrees wider
 	autoRotationSpeed = 30, -- degrees per second when nobody steers it
 	keeperTurnSpeed = 120, -- max degrees per second when the Light Keeper aims it
 	lightSlowMultiplier = 0.6, -- enemies in the light walk at 60% speed (40% slower)
 	lightDamageMultiplier = 1.25, -- enemies in the light take 25% extra damage
 	updateInterval = 0.1, -- seconds between light checks on the server
-
-	-- Oil
-	oilStart = 100, -- oil at the start of a run
-	oilMax = 150,
-	oilDrainPerSecond = 1, -- while the light is on
-	oilPerDay = 40, -- oil gained after a survived night (until pickups exist in Phase 6)
 
 	-- Light Keeper
 	keeperMaxDistance = 20, -- studs from the light post before you automatically stop

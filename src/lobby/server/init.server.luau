@@ -1,54 +1,17 @@
 --!strict
--- Lobby server entry point.
--- Loads every ModuleScript in this folder whose name ends in "Service",
--- calls Init() on all of them first, then Start() on all of them.
--- Init: set up state, no yielding, no talking to other services.
--- Start: run the service; other services are initialised by now.
+-- Lobby place: server entry point. Starts every *Service module in this script
+-- (sub-folders Common/Match included). See shared/Bootstrap.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
--- Requiring Remotes on the server creates every RemoteEvent.
-require(Shared:WaitForChild("Remotes"))
+local Bootstrap = require(Shared:WaitForChild("Bootstrap")) :: any
+local Remotes = require(Shared:WaitForChild("Remotes")) :: any -- on the server this creates every RemoteEvent
 
-type Service = {
-	Init: ((self: any) -> ())?,
-	Start: ((self: any) -> ())?,
-}
+Bootstrap.run(script, "Service", "Lobby server")
 
-local services: { [string]: Service } = {}
+Remotes.get("ClientReady").OnServerEvent:Connect(function(player: Player)
+	print(`[Lobby server] client ready: {player.Name}`)
+end)
 
-for _, child in script:GetChildren() do
-	if child:IsA("ModuleScript") and string.sub(child.Name, -7) == "Service" then
-		services[child.Name] = require(child) :: any
-	end
-end
-
-for name, service in services do
-	local init = service.Init
-	if init then
-		local ok, err = pcall(function()
-			init(service)
-		end)
-		if not ok then
-			warn(`[Server] {name}.Init failed: {err}`)
-		end
-	end
-end
-
-for name, service in services do
-	local start = service.Start
-	if start then
-		task.spawn(function()
-			local ok, err = pcall(function()
-				start(service)
-			end)
-			if not ok then
-				warn(`[Server] {name}.Start failed: {err}`)
-			end
-		end)
-	end
-end
-
-
-print("[Server] Last Lighthouse lobby started")
+print("[Lobby server] started")

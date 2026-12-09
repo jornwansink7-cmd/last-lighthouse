@@ -1,84 +1,212 @@
 --!strict
--- Weapon stats, keyed by weapon id. Bought at the weapon rack, switched with keys 1-4 (`slot`).
--- Mods from the inventory work on every weapon.
+-- Weapon stats, keyed by weapon id. Bought in the lobby weapon shop (after upgrade WeaponShop),
+-- and only for sale once the player cleared story stage `unlockStage`. Bought weapons are kept forever.
+-- Attachments (Config/Attachments) add percentage bonuses on top of these stats.
 
 export type WeaponConfig = {
 	displayName: string,
 	description: string,
-	slot: number, -- key 1-4 and the order in the weapon rack
-	price: number, -- doubloons; 0 = you start with it
+	order: number, -- order in the shop
+	price: number, -- coins; 0 = you start with it
+	unlockStage: number, -- story stage to clear before it is for sale; 0 = from the start
 	damage: number, -- per bullet (per pellet for shotguns)
-	fireRate: number, -- shots per second
+	fireRate: number, -- shots per second (for the Minigun: after spinning up)
 	magazineSize: number,
 	reloadTime: number, -- seconds
-	spread: number, -- degrees, max angle away from where you aim
+	spread: number, -- degrees, max angle away from where you aim (hip fire)
+	aimSpread: number, -- degrees while aiming with the right mouse button
 	range: number, -- studs
 	pellets: number, -- bullets per shot (more than 1 = shotgun)
 	pierce: number, -- enemies one bullet can pass through (1 = stops at the first)
 	explosionRadius: number, -- studs; 0 = no explosion
+	weakSpotMultiplier: number, -- damage multiplier on a boss weak spot
+	burnDamagePerSecond: number, -- 0 = no burning
+	burnDuration: number, -- seconds
+	slowMultiplier: number, -- 1 = no slow; 0.6 = hit enemies walk at 60% speed
+	slowDuration: number, -- seconds
+	spinUpTime: number, -- seconds of holding the trigger before it fires at full rate; 0 = none
+	aimFov: number, -- camera field of view while aiming
+	scope: boolean, -- true = the weapon hides and a scope overlay shows while aiming
+}
+
+local DEFAULTS = {
+	pellets = 1,
+	pierce = 1,
+	explosionRadius = 0,
+	weakSpotMultiplier = 2,
+	burnDamagePerSecond = 0,
+	burnDuration = 0,
+	slowMultiplier = 1,
+	slowDuration = 0,
+	spinUpTime = 0,
+	aimFov = 50,
+	scope = false,
 }
 
 local Weapons: { [string]: WeaponConfig } = {
-	ShipRifle = {
-		displayName = "Scheepsgeweer",
-		description = "Betrouwbaar allround geweer",
-		slot = 1,
+	Pistol = {
+		displayName = "Pistool",
+		description = "Allround: betrouwbaar en makkelijk",
+		order = 1,
 		price = 0,
+		unlockStage = 0,
 		damage = 25,
 		fireRate = 4,
 		magazineSize = 12,
-		reloadTime = 1.8,
-		spread = 1,
-		range = 300,
-		pellets = 1,
-		pierce = 1,
-		explosionRadius = 0,
-	},
-	Blunderbuss = {
-		displayName = "Donderbus",
-		description = "7 hagelkorrels tegelijk: sterk dichtbij",
-		slot = 2,
+		reloadTime = 1.4,
+		spread = 1.2,
+		aimSpread = 0.4,
+		range = 250,
+	} :: any,
+	Revolver = {
+		displayName = "Revolver",
+		description = "Veel schade per schot, maar traag",
+		order = 2,
 		price = 400,
-		damage = 11,
+		unlockStage = 1,
+		damage = 70,
+		fireRate = 1.6,
+		magazineSize = 6,
+		reloadTime = 2.2,
+		spread = 1,
+		aimSpread = 0.2,
+		range = 280,
+	} :: any,
+	SMG = {
+		displayName = "SMG",
+		description = "Snelvuur met weinig schade per kogel",
+		order = 3,
+		price = 1000,
+		unlockStage = 2,
+		damage = 14,
+		fireRate = 12,
+		magazineSize = 35,
+		reloadTime = 1.8,
+		spread = 3,
+		aimSpread = 1.5,
+		range = 180,
+	} :: any,
+	HuntingShotgun = {
+		displayName = "Jachtgeweer",
+		description = "Hagel: heel sterk van dichtbij, zwak op afstand",
+		order = 4,
+		price = 1800,
+		unlockStage = 4,
+		damage = 14,
 		fireRate = 1.2,
-		magazineSize = 4,
-		reloadTime = 2.5,
+		magazineSize = 6,
+		reloadTime = 2.6,
 		spread = 7,
+		aimSpread = 5,
 		range = 70,
-		pellets = 7,
-		pierce = 1,
-		explosionRadius = 0,
-	},
+		pellets = 8,
+	} :: any,
 	HarpoonGun = {
 		displayName = "Harpoengeweer",
 		description = "Zware harpoen die door 3 vijanden heen gaat",
-		slot = 3,
-		price = 700,
-		damage = 90,
+		order = 5,
+		price = 3000,
+		unlockStage = 5,
+		damage = 120,
 		fireRate = 0.9,
 		magazineSize = 1,
-		reloadTime = 1.1,
-		spread = 0.3,
+		reloadTime = 1.2,
+		spread = 0.5,
+		aimSpread = 0.1,
 		range = 250,
-		pellets = 1,
 		pierce = 3,
-		explosionRadius = 0,
-	},
-	HandCannon = {
-		displayName = "Handkanon",
-		description = "Ontploffende kogel: raakt alles in een kring van 8 studs",
-		slot = 4,
-		price = 1200,
+	} :: any,
+	AssaultRifle = {
+		displayName = "Aanvalsgeweer",
+		description = "Allround sterk: snel en raak",
+		order = 6,
+		price = 4500,
+		unlockStage = 7,
+		damage = 32,
+		fireRate = 8,
+		magazineSize = 30,
+		reloadTime = 2,
+		spread = 1.8,
+		aimSpread = 0.6,
+		range = 300,
+	} :: any,
+	FlareLauncher = {
+		displayName = "Signaalwerper",
+		description = "Vuurpijlen die vijanden in brand zetten",
+		order = 7,
+		price = 6500,
+		unlockStage = 9,
 		damage = 60,
-		fireRate = 0.6,
-		magazineSize = 2,
-		reloadTime = 3,
-		spread = 1.5,
+		fireRate = 1,
+		magazineSize = 4,
+		reloadTime = 2.5,
+		spread = 1,
+		aimSpread = 0.4,
 		range = 200,
-		pellets = 1,
-		pierce = 1,
-		explosionRadius = 8,
-	},
+		explosionRadius = 6,
+		burnDamagePerSecond = 40,
+		burnDuration = 4,
+	} :: any,
+	SniperRifle = {
+		displayName = "Sluipschuttergeweer",
+		description = "Groot bereik en extra schade op zwakke plekken",
+		order = 8,
+		price = 9000,
+		unlockStage = 11,
+		damage = 260,
+		fireRate = 0.7,
+		magazineSize = 5,
+		reloadTime = 3,
+		spread = 4,
+		aimSpread = 0,
+		range = 800,
+		pierce = 2,
+		weakSpotMultiplier = 3,
+		aimFov = 20,
+		scope = true,
+	} :: any,
+	Minigun = {
+		displayName = "Minigun",
+		description = "Moet even opwarmen, daarna extreem snel",
+		order = 9,
+		price = 14000,
+		unlockStage = 13,
+		damage = 22,
+		fireRate = 25,
+		magazineSize = 200,
+		reloadTime = 5,
+		spread = 3.5,
+		aimSpread = 2.5,
+		range = 220,
+		spinUpTime = 1,
+	} :: any,
+	LighthouseRay = {
+		displayName = "Vuurtorenstraal",
+		description = "Een lichtstraal die alles vertraagt wat hij raakt",
+		order = 10,
+		price = 25000,
+		unlockStage = 15,
+		damage = 45,
+		fireRate = 10,
+		magazineSize = 60,
+		reloadTime = 2.5,
+		spread = 0,
+		aimSpread = 0,
+		range = 260,
+		pierce = 5,
+		slowMultiplier = 0.5,
+		slowDuration = 1.5,
+	} :: any,
 }
+
+-- Fill in the fields a weapon leaves out.
+for _, weapon in Weapons do
+	local fields = weapon :: any
+	for key, value in DEFAULTS do
+		if fields[key] == nil then
+			fields[key] = value
+		end
+	end
+end
 
 return Weapons
