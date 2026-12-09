@@ -118,7 +118,7 @@ local function step()
 			turret.lastShotTime = now
 			CombatService.damageEnemy(target, damage, nil)
 			local muzzle = (aim * CFrame.new(0, 0, -BARREL_LENGTH)).Position
-			Remotes.get("ShotFired"):FireAllClients(nil, muzzle, targetPosition)
+			Remotes.get("ShotFired"):FireAllClients(nil, muzzle, { targetPosition })
 		end
 	end
 end

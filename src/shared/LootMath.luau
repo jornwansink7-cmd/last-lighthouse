@@ -164,6 +164,12 @@ function LootMath.computeWeaponStats(base: Weapons.WeaponConfig, mods: { Item })
 
 	return {
 		displayName = base.displayName,
+		description = base.description,
+		slot = base.slot,
+		price = base.price,
+		pellets = base.pellets,
+		pierce = base.pierce,
+		explosionRadius = base.explosionRadius,
 		damage = increased("damage", base.damage),
 		fireRate = increased("fireRate", base.fireRate),
 		magazineSize = math.floor(increased("magazineSize", base.magazineSize) + 0.5),

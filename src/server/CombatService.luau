@@ -26,6 +26,7 @@ type WeaponState = {
 	weaponId: string,
 	stats: Weapons.WeaponConfig, -- the weapon's stats including equipped mods
 	ammo: number,
+	ammoByWeapon: { [string]: number }, -- ammo left in the other weapons, so switching never refills
 	lastShotTime: number,
 	reloading: boolean,
 	reloadToken: number, -- bumped to cancel a running reload
@@ -47,7 +48,7 @@ local function computeStats(player: Player, weaponId: string): Weapons.WeaponCon
 end
 
 local function publish(player: Player, state: WeaponState)
-	player:SetAttribute("WeaponId", state.weaponId)
+	player:SetAttribute(GameState.PlayerAttributes.WeaponId, state.weaponId)
 	player:SetAttribute("Ammo", state.ammo)
 	player:SetAttribute("MagazineSize", getWeapon(state).magazineSize)
 	player:SetAttribute("Reloading", state.reloading)
@@ -149,6 +150,76 @@ local function buildRaycastParams(): RaycastParams
 	return params
 end
 
+-- Damages every living enemy within `radius` of `center` once (the Handkanon's blast).
+local function explode(player: Player, center: Vector3, radius: number, damage: number): (boolean, boolean)
+	local blast = Instance.new("Explosion")
+	blast.Position = center
+	blast.BlastRadius = radius
+	blast.BlastPressure = 0 -- visual only; damage is dealt below
+	blast.DestroyJointRadiusPercent = 0
+	blast.Parent = workspace
+
+	local hit, killed = false, false
+	for _, enemy in CollectionService:GetTagged(ENEMY_TAG) do
+		if enemy:IsA("Model") then
+			local root = enemy.PrimaryPart or enemy:FindFirstChild("HumanoidRootPart")
+			if root and root:IsA("BasePart") and (root.Position - center).Magnitude <= radius + root.Size.Magnitude / 2 then
+				local enemyHumanoid = enemy:FindFirstChildOfClass("Humanoid")
+				if enemyHumanoid and enemyHumanoid.Health > 0 then
+					hit = true
+					killed = CombatService.damageEnemy(enemy, damage, player) or killed
+				end
+			end
+		end
+	end
+	return hit, killed
+end
+
+-- One bullet (or pellet): passes through up to `weapon.pierce` enemies and may explode where it stops.
+-- Returns where it ended, whether it hit an enemy and whether it killed one.
+local function fireBullet(player: Player, weapon: Weapons.WeaponConfig, origin: Vector3, direction: Vector3): (Vector3, boolean, boolean)
+	local params = buildRaycastParams()
+	local ignore = params.FilterDescendantsInstances
+	local start = origin
+	local remaining = weapon.range
+	local hit, killed = false, false
+	local enemiesHit = 0
+	local endPosition = origin + direction * weapon.range
+
+	while remaining > 0 do
+		local result = workspace:Raycast(start, direction * remaining, params)
+		if not result then
+			break
+		end
+		endPosition = result.Position
+		local enemy = findEnemy(result.Instance)
+		local enemyHumanoid = enemy and enemy:FindFirstChildOfClass("Humanoid")
+		if not (enemy and enemyHumanoid and enemyHumanoid.Health > 0) then
+			break -- a wall, rock or the ground stops the bullet
+		end
+		hit = true
+		if weapon.explosionRadius <= 0 then
+			killed = CombatService.damageEnemy(enemy, weapon.damage, player) or killed
+		end
+		enemiesHit += 1
+		if enemiesHit >= weapon.pierce or weapon.explosionRadius > 0 then
+			break
+		end
+		-- Fly on through this enemy.
+		table.insert(ignore, enemy)
+		params.FilterDescendantsInstances = ignore
+		remaining -= (result.Position - start).Magnitude
+		start = result.Position
+	end
+
+	if weapon.explosionRadius > 0 and (hit or (endPosition - origin).Magnitude < weapon.range - 0.01) then
+		local blastHit, blastKilled = explode(player, endPosition, weapon.explosionRadius, weapon.damage)
+		hit = hit or blastHit
+		killed = killed or blastKilled
+	end
+	return endPosition, hit, killed
+end
+
 local function onFire(player: Player, direction: any)
 	local state = states[player]
 	if not state or state.reloading or state.ammo <= 0 then
@@ -179,23 +250,49 @@ local function onFire(player: Player, direction: any)
 	publish(player, state)
 
 	local origin = head.Position
-	local shotDirection = applySpread((direction :: Vector3).Unit, weapon.spread)
-	local result = workspace:Raycast(origin, shotDirection * weapon.range, buildRaycastParams())
-	local hitPosition = if result then result.Position else origin + shotDirection * weapon.range
-
-	if result then
-		local enemy = findEnemy(result.Instance)
-		local enemyHumanoid = enemy and enemy:FindFirstChildOfClass("Humanoid")
-		if enemy and enemyHumanoid and enemyHumanoid.Health > 0 then
-			local killed = CombatService.damageEnemy(enemy, weapon.damage, player)
-			Remotes.get("HitConfirmed"):FireClient(player, killed)
-		end
+	local aim = (direction :: Vector3).Unit
+	local hitPositions: { Vector3 } = {}
+	local anyHit, anyKill = false, false
+	for _ = 1, weapon.pellets do
+		local hitPosition, hit, killed = fireBullet(player, weapon, origin, applySpread(aim, weapon.spread))
+		table.insert(hitPositions, hitPosition)
+		anyHit = anyHit or hit
+		anyKill = anyKill or killed
+	end
+	if anyHit then
+		Remotes.get("HitConfirmed"):FireClient(player, anyKill)
 	end
 
-	Remotes.get("ShotFired"):FireAllClients(player, origin, hitPosition)
+	Remotes.get("ShotFired"):FireAllClients(player, origin, hitPositions)
 
 	if state.ammo <= 0 then
 		startReload(player, state)
+	end
+end
+
+-- Switches to another owned weapon. Ammo of the old weapon is kept for later; a reload is cancelled.
+local function switchWeapon(player: Player, state: WeaponState, weaponId: string)
+	if state.weaponId == weaponId then
+		return
+	end
+	state.ammoByWeapon[state.weaponId] = state.ammo
+	state.reloadToken += 1
+	state.reloading = false
+	state.weaponId = weaponId
+	state.stats = computeStats(player, weaponId)
+	local saved = state.ammoByWeapon[weaponId]
+	state.ammo = if saved then math.min(saved, state.stats.magazineSize) else state.stats.magazineSize
+	state.lastShotTime = os.clock() -- no instant shot right after switching
+	publish(player, state)
+	if state.ammo <= 0 then
+		startReload(player, state)
+	end
+end
+
+function CombatService.switchWeapon(player: Player, weaponId: string)
+	local state = states[player]
+	if state and Weapons[weaponId] then
+		switchWeapon(player, state, weaponId)
 	end
 end
 
@@ -204,6 +301,7 @@ local function onPlayerAdded(player: Player)
 		weaponId = Combat.starterWeaponId,
 		stats = computeStats(player, Combat.starterWeaponId),
 		ammo = 0,
+		ammoByWeapon = {},
 		lastShotTime = 0,
 		reloading = false,
 		reloadToken = 0,
@@ -214,6 +312,7 @@ local function onPlayerAdded(player: Player)
 	-- A fresh character starts with a full magazine.
 	player.CharacterAdded:Connect(function()
 		if states[player] == state then
+			table.clear(state.ammoByWeapon)
 			refill(player, state)
 		end
 	end)
@@ -232,6 +331,11 @@ function CombatService:Init()
 	DataService.Changed.Event:Connect(function(player: Player)
 		local state = states[player]
 		if not state then
+			return
+		end
+		local equipped = DataService.getEquippedWeapon(player)
+		if equipped ~= state.weaponId and Weapons[equipped] then
+			switchWeapon(player, state, equipped)
 			return
 		end
 		state.stats = computeStats(player, state.weaponId)

@@ -53,6 +53,8 @@ local GameState = {
 		Driftwood = "Driftwood",
 		Pearls = "Pearls",
 		FireRate = "FireRate", -- the player's fire rate including mods (for the client cooldown)
+		WeaponId = "WeaponId", -- the weapon in the player's hands
+		OwnedWeapons = "OwnedWeapons", -- comma-separated weapon ids the player owns
 		LobbyCoast = "LobbyCoast", -- lobby only: coast id of the pier group the player is in, "" when none
 	},
 	-- Attributes on the lobby piers (Workspace.Lobby.Piers.Pier_<coastId>)

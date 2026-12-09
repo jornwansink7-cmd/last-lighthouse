@@ -8,7 +8,9 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local Economy = require(ReplicatedStorage.Shared.Config.Economy)
+local WeaponConfigs = require(ReplicatedStorage.Shared.Config.Weapons)
 local Lenses = require(ReplicatedStorage.Shared.Config.Lenses)
 local Loot = require(ReplicatedStorage.Shared.Config.Loot)
 local Mods = require(ReplicatedStorage.Shared.Config.Mods)
@@ -30,6 +32,8 @@ export type PlayerData = {
 	Upgrades: { [string]: number },
 	Inventory: { Item },
 	Pearls: number,
+	Weapons: { string }, -- owned weapon ids
+	EquippedWeapon: string,
 	Equipped: {
 		ModSlots: { string }, -- item ids, "" for an empty slot (no gaps allowed in saved arrays)
 		LensSlots: { string },
@@ -55,6 +59,8 @@ local function makeTemplate(): PlayerData
 		Pearls = 0,
 		Upgrades = levels,
 		Inventory = {},
+		Weapons = { Combat.starterWeaponId },
+		EquippedWeapon = Combat.starterWeaponId,
 		Equipped = { ModSlots = emptySlots(Mods.slots), LensSlots = emptySlots(Lenses.slots) },
 	}
 end
@@ -71,6 +77,7 @@ local function publish(player: Player, data: PlayerData)
 	player:SetAttribute(PlayerAttr.Doubloons, data.Doubloons)
 	player:SetAttribute(PlayerAttr.Driftwood, data.Driftwood)
 	player:SetAttribute(PlayerAttr.Pearls, data.Pearls)
+	player:SetAttribute(PlayerAttr.OwnedWeapons, table.concat(data.Weapons, ","))
 	for _, id in Upgrades.order do
 		player:SetAttribute(Upgrades.playerAttributePrefix .. id, data.Upgrades[id] or 0)
 	end
@@ -116,6 +123,21 @@ local function onPlayerAdded(player: Player)
 		end
 		return slots
 	end
+	-- Owned weapons: drop ids that no longer exist, always keep the starter weapon.
+	local weapons: { string } = {}
+	for _, id in data.Weapons do
+		if WeaponConfigs[id] and not table.find(weapons, id) then
+			table.insert(weapons, id)
+		end
+	end
+	if not table.find(weapons, Combat.starterWeaponId) then
+		table.insert(weapons, 1, Combat.starterWeaponId)
+	end
+	data.Weapons = weapons
+	if not table.find(weapons, data.EquippedWeapon) then
+		data.EquippedWeapon = Combat.starterWeaponId
+	end
+
 	data.Equipped.ModSlots = cleanSlots(data.Equipped.ModSlots, Mods.slots, "Mod")
 	data.Equipped.LensSlots = cleanSlots(data.Equipped.LensSlots, Lenses.slots, "Lens")
 
@@ -373,6 +395,39 @@ function DataService.setUpgradeLevel(player: Player, id: string, level: number)
 	data.Upgrades[id] = level
 	publish(player, data)
 	DataService.Changed:Fire(player)
+end
+
+function DataService.ownsWeapon(player: Player, weaponId: string): boolean
+	local data = DataService.getData(player)
+	return data ~= nil and table.find(data.Weapons, weaponId) ~= nil
+end
+
+function DataService.addWeapon(player: Player, weaponId: string)
+	local data = DataService.getData(player)
+	if not data or table.find(data.Weapons, weaponId) or not WeaponConfigs[weaponId] then
+		return
+	end
+	table.insert(data.Weapons, weaponId)
+	publish(player, data)
+	DataService.Changed:Fire(player)
+end
+
+-- The weapon the player last chose (the starter weapon while data is not loaded).
+function DataService.getEquippedWeapon(player: Player): string
+	local data = DataService.getData(player)
+	return if data then data.EquippedWeapon else Combat.starterWeaponId
+end
+
+function DataService.setEquippedWeapon(player: Player, weaponId: string): boolean
+	local data = DataService.getData(player)
+	if not data or not table.find(data.Weapons, weaponId) then
+		return false
+	end
+	if data.EquippedWeapon ~= weaponId then
+		data.EquippedWeapon = weaponId
+		DataService.Changed:Fire(player)
+	end
+	return true
 end
 
 function DataService:Init()

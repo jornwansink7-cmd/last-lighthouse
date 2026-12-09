@@ -11,6 +11,7 @@ local Loot = require(ReplicatedStorage.Shared.Config.Loot)
 local Mods = require(ReplicatedStorage.Shared.Config.Mods)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
 local Theme = require(ReplicatedStorage.Shared.Config.Theme)
+local GameState = require(ReplicatedStorage.Shared.GameState)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 local LootMath = require(ReplicatedStorage.Shared.LootMath)
@@ -87,7 +88,8 @@ local function formatNumber(value: number): string
 end
 
 local function refreshStats()
-	local base = Weapons[Combat.starterWeaponId]
+	local weaponId = player:GetAttribute(GameState.PlayerAttributes.WeaponId)
+	local base = Weapons[if typeof(weaponId) == "string" then weaponId else Combat.starterWeaponId]
 	if not base then
 		statsLabel.Text = ""
 		return
@@ -310,6 +312,7 @@ function InventoryController:Init()
 end
 
 function InventoryController:Start()
+	player:GetAttributeChangedSignal(GameState.PlayerAttributes.WeaponId):Connect(refreshStats)
 	Remotes.get("InventoryUpdate").OnClientEvent:Connect(function(newSnapshot: Snapshot)
 		snapshot = newSnapshot
 		if MenuStack.isOpen(MENU_NAME) then

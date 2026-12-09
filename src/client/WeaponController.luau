@@ -27,6 +27,8 @@ local lastShotTime = 0
 local hitmarkerToken = 0
 local crosshairBars: { Frame } = {}
 local ammoLabel: TextLabel
+local weaponLabel: TextLabel
+local random = Random.new()
 local tracerFolder: Folder
 
 local function buildCrosshair(parent: Instance)
@@ -79,6 +81,20 @@ local function buildGui()
 	ammoLabel.Text = ""
 	ammoLabel.Parent = gui
 
+	weaponLabel = Instance.new("TextLabel")
+	weaponLabel.Name = "WeaponName"
+	weaponLabel.AnchorPoint = Vector2.new(1, 1)
+	weaponLabel.Position = UDim2.new(1, -24, 1, -72)
+	weaponLabel.Size = UDim2.fromOffset(320, 22)
+	weaponLabel.BackgroundTransparency = 1
+	weaponLabel.FontFace = Theme.fonts.title
+	weaponLabel.TextSize = 18
+	weaponLabel.TextXAlignment = Enum.TextXAlignment.Right
+	weaponLabel.TextColor3 = Theme.colors.gold
+	weaponLabel.TextStrokeTransparency = 0.5
+	weaponLabel.Text = ""
+	weaponLabel.Parent = gui
+
 	UiKit.skin(gui)
 	gui.Parent = player:WaitForChild("PlayerGui")
 end
@@ -107,6 +123,12 @@ end
 
 local function isReloading(): boolean
 	return player:GetAttribute("Reloading") == true
+end
+
+local function refreshWeaponName()
+	local weaponId = player:GetAttribute(GameState.PlayerAttributes.WeaponId)
+	local weapon = if typeof(weaponId) == "string" then Weapons[weaponId] else nil
+	weaponLabel.Text = if weapon then `[{weapon.slot}] {weapon.displayName}` else ""
 end
 
 local function refreshAmmo()
@@ -142,7 +164,7 @@ local function drawTracer(from: Vector3, to: Vector3)
 end
 
 local function getWeapon(): Weapons.WeaponConfig?
-	local weaponId = player:GetAttribute("WeaponId")
+	local weaponId = player:GetAttribute(GameState.PlayerAttributes.WeaponId)
 	return if typeof(weaponId) == "string" then Weapons[weaponId] else nil
 end
 
@@ -172,13 +194,23 @@ local function tryFire()
 	local direction = camera.CFrame.LookVector
 	Remotes.get("Fire"):FireServer(direction)
 
-	-- Instant local tracer, straight to where the crosshair points (visual only).
+	-- Instant local tracers (visual only; the server rolls its own spread and decides hits).
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { player.Character :: Instance, tracerFolder }
-	local result = workspace:Raycast(camera.CFrame.Position, direction * weapon.range, params)
-	local hitPosition = if result then result.Position else camera.CFrame.Position + direction * weapon.range
-	drawTracer(camera.CFrame:PointToWorldSpace(Combat.tracerOriginOffset), hitPosition)
+	local from = camera.CFrame:PointToWorldSpace(Combat.tracerOriginOffset)
+	for _ = 1, weapon.pellets do
+		local pelletDirection = direction
+		if weapon.pellets > 1 then
+			local aim = CFrame.lookAt(Vector3.zero, direction)
+			local roll = CFrame.Angles(0, 0, random:NextNumber(0, 2 * math.pi))
+			local tilt = CFrame.Angles(math.rad(random:NextNumber(0, weapon.spread)), 0, 0)
+			pelletDirection = (aim * roll * tilt).LookVector
+		end
+		local result = workspace:Raycast(camera.CFrame.Position, pelletDirection * weapon.range, params)
+		local hitPosition = if result then result.Position else camera.CFrame.Position + pelletDirection * weapon.range
+		drawTracer(from, hitPosition)
+	end
 end
 
 function WeaponController:Init()
@@ -214,9 +246,11 @@ function WeaponController:Start()
 	end)
 
 	Remotes.get("HitConfirmed").OnClientEvent:Connect(showHitmarker)
-	Remotes.get("ShotFired").OnClientEvent:Connect(function(shooter: Player?, origin: Vector3, hitPosition: Vector3)
+	Remotes.get("ShotFired").OnClientEvent:Connect(function(shooter: Player?, origin: Vector3, hitPositions: { Vector3 })
 		if shooter ~= player then
-			drawTracer(origin, hitPosition)
+			for _, hitPosition in hitPositions do
+				drawTracer(origin, hitPosition)
+			end
 		end
 	end)
 
@@ -224,6 +258,8 @@ function WeaponController:Start()
 		player:GetAttributeChangedSignal(attribute):Connect(refreshAmmo)
 	end
 	refreshAmmo()
+	player:GetAttributeChangedSignal(GameState.PlayerAttributes.WeaponId):Connect(refreshWeaponName)
+	refreshWeaponName()
 end
 
 return WeaponController

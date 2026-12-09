@@ -15,7 +15,7 @@ local EVENT_NAMES: { string } = {
 	"Fire", -- client -> server: (direction: Vector3) the player wants to shoot
 	"Reload", -- client -> server: the player wants to reload
 	"HitConfirmed", -- server -> shooter: (killed: boolean) a shot hit an enemy
-	"ShotFired", -- server -> all clients: (shooter: Player?, origin: Vector3, hitPosition: Vector3) for tracers; shooter is nil for turrets
+	"ShotFired", -- server -> all clients: (shooter: Player?, origin: Vector3, hitPositions: { Vector3 }) for tracers; shooter is nil for turrets
 	"SkipDay", -- client -> server: start the night now (only accepted during the day)
 	"Announcement", -- server -> all clients: (text: string, kind: string) big on-screen message
 	"AimLight", -- client -> server: (target: Vector3) where the Light Keeper aims the beam
@@ -34,6 +34,8 @@ local EVENT_NAMES: { string } = {
 	"RerollItem", -- client -> server: (itemId: string) spend a pearl to reroll type and grade
 	"SetDifficulty", -- client -> server: (difficultyId: string) only on day 1
 	"ReturnToLobby", -- client -> server: teleport me back to the lobby
+	"BuyWeapon", -- client -> server: (weaponId: string) buy at the weapon rack (day only)
+	"EquipWeapon", -- client -> server: (weaponId: string) switch to an owned weapon
 }
 
 local function getFolder(): Folder
