@@ -18,6 +18,9 @@ local EVENT_NAMES: { string } = {
 	"ShotFired", -- server -> all clients: (shooter: Player, origin: Vector3, hitPosition: Vector3) for tracers
 	"SkipDay", -- client -> server: start the night now (only accepted during the day)
 	"Announcement", -- server -> all clients: (text: string, kind: string) big on-screen message
+	"AimLight", -- client -> server: (target: Vector3) where the Light Keeper aims the beam
+	"ToggleLight", -- client -> server: Light Keeper switches the light on/off
+	"ReleaseLight", -- client -> server: Light Keeper stops steering the beam
 }
 
 local function getFolder(): Folder

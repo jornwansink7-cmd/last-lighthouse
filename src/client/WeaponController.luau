@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
+local GameState = require(ReplicatedStorage.Shared.GameState)
 local Theme = require(ReplicatedStorage.Shared.Config.Theme)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
@@ -154,6 +155,9 @@ local function tryFire()
 	local camera = workspace.CurrentCamera
 	if not weapon or not camera or not isAlive() or isReloading() or getAmmo() <= 0 then
 		return
+	end
+	if player:GetAttribute(GameState.PlayerAttributes.IsLightKeeper) == true then
+		return -- the Light Keeper steers the beam instead of shooting
 	end
 	local now = os.clock()
 	if now - lastShotTime < 1 / weapon.fireRate then

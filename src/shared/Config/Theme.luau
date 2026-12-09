@@ -14,6 +14,7 @@ local Theme = {
 		crosshair = Color3.fromRGB(255, 255, 255),
 		hit = Color3.fromRGB(255, 214, 90),
 		kill = Color3.fromRGB(230, 70, 60),
+		oil = Color3.fromRGB(236, 178, 64),
 	},
 	fonts = {
 		body = Enum.Font.GothamMedium,

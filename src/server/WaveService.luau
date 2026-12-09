@@ -16,6 +16,7 @@ local Waves = require(ReplicatedStorage.Shared.Config.Waves)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local DoorService = require(script.Parent.DoorService)
 local EnemyService = require(script.Parent.EnemyService)
+local LighthouseService = require(script.Parent.LighthouseService)
 
 local Attr = GameState.Attributes
 local Phases = GameState.Phases
@@ -179,6 +180,7 @@ end
 local function restartRun()
 	EnemyService.clearAll()
 	DoorService.reset()
+	LighthouseService.reset()
 end
 
 function WaveService:Init()
@@ -215,6 +217,7 @@ function WaveService:Start()
 		else
 			showResult(`Nacht {night} overleefd!`, Kinds.Good)
 			DoorService.repair(Lighthouse.repairPerNight)
+			LighthouseService.addOil(Lighthouse.oilPerDay)
 			night += 1
 		end
 	end

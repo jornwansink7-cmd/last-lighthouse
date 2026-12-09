@@ -8,6 +8,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
+local GameState = require(ReplicatedStorage.Shared.GameState)
 local Spawning = require(ReplicatedStorage.Shared.Config.Spawning)
 local DoorService = require(script.Parent.DoorService)
 
@@ -210,6 +211,9 @@ function EnemyService.spawn(id: string, position: Vector3, healthMultiplier: num
 	local maxHealth = config.maxHealth * (healthMultiplier or 1)
 	humanoid.MaxHealth = maxHealth
 	humanoid.Health = maxHealth
+	humanoid.WalkSpeed = config.walkSpeed
+	-- LighthouseService slows enemies in the beam relative to this speed.
+	model:SetAttribute(GameState.EnemyAttributes.BaseWalkSpeed, config.walkSpeed)
 
 	local doorPosition = DoorService.getDoorPosition()
 	local facing = Vector3.new(doorPosition.X, position.Y, doorPosition.Z)

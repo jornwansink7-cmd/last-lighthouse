@@ -1,6 +1,6 @@
 --!strict
 -- Names of the round-state attributes the server sets on ReplicatedStorage.
--- Only WaveService writes them; clients read them to show the HUD.
+-- Only the server writes them; clients read them to show the HUD.
 
 local GameState = {
 	Attributes = {
@@ -11,11 +11,26 @@ local GameState = {
 		WavesPerNight = "WavesPerNight",
 		PhaseEndsAt = "PhaseEndsAt", -- workspace:GetServerTimeNow() when the day ends (Day only)
 		EnemiesLeft = "EnemiesLeft", -- enemies still to spawn + alive in this wave
+
+		-- Written by LighthouseService
+		Oil = "Oil",
+		MaxOil = "MaxOil",
+		LightOn = "LightOn",
+		BeamYaw = "BeamYaw", -- degrees; 0 points towards +Z (the sea)
+		LightKeeper = "LightKeeper", -- UserId of the Light Keeper, 0 when nobody
 	},
 	Phases = {
 		Day = "Day",
 		Night = "Night",
 		Result = "Result", -- short pause after a night was survived or lost
+	},
+	-- Attributes on enemy models and players
+	EnemyAttributes = {
+		InLight = "InLight", -- true while the enemy stands in the beam
+		BaseWalkSpeed = "BaseWalkSpeed", -- walk speed before the light slows it
+	},
+	PlayerAttributes = {
+		IsLightKeeper = "IsLightKeeper",
 	},
 	AnnouncementKinds = {
 		Info = "Info",

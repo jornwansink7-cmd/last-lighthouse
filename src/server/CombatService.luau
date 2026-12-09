@@ -9,6 +9,8 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
+local Lighthouse = require(ReplicatedStorage.Shared.Config.Lighthouse)
+local GameState = require(ReplicatedStorage.Shared.GameState)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 
@@ -121,6 +123,10 @@ local function onFire(player: Player, direction: any)
 	if not isValidDirection(direction) then
 		return
 	end
+	-- The Light Keeper steers the beam and cannot shoot.
+	if player:GetAttribute(GameState.PlayerAttributes.IsLightKeeper) == true then
+		return
+	end
 
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -147,7 +153,9 @@ local function onFire(player: Player, direction: any)
 		local enemy = findEnemy(result.Instance)
 		local enemyHumanoid = enemy and enemy:FindFirstChildOfClass("Humanoid")
 		if enemyHumanoid and enemyHumanoid.Health > 0 then
-			enemyHumanoid:TakeDamage(weapon.damage)
+			local inLight = (enemy :: Model):GetAttribute(GameState.EnemyAttributes.InLight) == true
+			local damage = if inLight then weapon.damage * Lighthouse.lightDamageMultiplier else weapon.damage
+			enemyHumanoid:TakeDamage(damage)
 			Remotes.get("HitConfirmed"):FireClient(player, enemyHumanoid.Health <= 0)
 		end
 	end
