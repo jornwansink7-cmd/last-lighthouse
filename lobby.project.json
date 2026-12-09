@@ -17,6 +17,11 @@
         "Client": {
           "$path": "src/lobby/client"
         }
+      },
+      "$properties": {
+        "CameraMode": {
+          "Enum": 0
+        }
       }
     },
     "Workspace": {
