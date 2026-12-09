@@ -16,6 +16,8 @@ local EVENT_NAMES: { string } = {
 	"Reload", -- client -> server: the player wants to reload
 	"HitConfirmed", -- server -> shooter: (killed: boolean) a shot hit an enemy
 	"ShotFired", -- server -> all clients: (shooter: Player, origin: Vector3, hitPosition: Vector3) for tracers
+	"SkipDay", -- client -> server: start the night now (only accepted during the day)
+	"Announcement", -- server -> all clients: (text: string, kind: string) big on-screen message
 }
 
 local function getFolder(): Folder

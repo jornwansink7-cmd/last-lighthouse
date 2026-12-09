@@ -17,15 +17,36 @@ local door: Model
 local doorPart: BasePart
 local attackPoint: BasePart
 local destroyed = false
+local intactTransparency = 0
 
 function DoorService:Init()
 	local lighthouse = workspace:WaitForChild("Map"):WaitForChild("Lighthouse")
 	door = lighthouse:WaitForChild("Door") :: Model
 	doorPart = door:WaitForChild("DoorPart") :: BasePart
 	attackPoint = door:WaitForChild("AttackPoint") :: BasePart
+	intactTransparency = doorPart.Transparency
 
 	door:SetAttribute("MaxHealth", Lighthouse.doorMaxHealth)
 	door:SetAttribute("Health", Lighthouse.doorMaxHealth)
+end
+
+-- Puts a brand-new door back (start of a new run).
+function DoorService.reset()
+	destroyed = false
+	doorPart.CanCollide = true
+	doorPart.Transparency = intactTransparency
+	door:SetAttribute("MaxHealth", Lighthouse.doorMaxHealth)
+	door:SetAttribute("Health", Lighthouse.doorMaxHealth)
+end
+
+-- Repairs a fraction (0-1) of the door's max health. Does nothing to a fallen door.
+function DoorService.repair(fraction: number)
+	if destroyed then
+		return
+	end
+	local maxHealth = Lighthouse.doorMaxHealth
+	local health = math.min(maxHealth, DoorService.getHealth() + maxHealth * fraction)
+	door:SetAttribute("Health", health)
 end
 
 function DoorService.isDestroyed(): boolean

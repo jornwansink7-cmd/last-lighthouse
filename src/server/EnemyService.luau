@@ -1,6 +1,6 @@
 --!strict
 -- Spawns enemies, walks them to the lighthouse door with PathfindingService, and lets them hit it.
--- Phase 1: a test spawner keeps sending enemies until the door falls (waves replace it in Phase 3).
+-- WaveService decides what to spawn and when; this service only spawns, moves and cleans up enemies.
 
 local CollectionService = game:GetService("CollectionService")
 local PathfindingService = game:GetService("PathfindingService")
@@ -27,7 +27,7 @@ local templates: { [string]: Model } = {}
 local active: { [Model]: boolean } = {}
 local activeCount = 0
 local enemyFolder: Folder
-local spawnPoints: { BasePart } = {}
+local spawnPoints: { [string]: { BasePart } } = {} -- per side, e.g. spawnPoints.Sea
 local random = Random.new()
 
 local function buildTemplate(id: string, config: Enemies.EnemyConfig): Model
@@ -108,6 +108,21 @@ local function removeActive(model: Model)
 	end
 end
 
+-- Moves towards a point and waits until it is reached, the enemy is removed, or a timeout.
+-- (Waiting on MoveToFinished alone would hang forever if the enemy is destroyed mid-walk.)
+local function moveAndWait(humanoid: Humanoid, position: Vector3)
+	humanoid:MoveTo(position)
+	local finished = false
+	local connection = humanoid.MoveToFinished:Once(function()
+		finished = true
+	end)
+	local deadline = os.clock() + Spawning.moveTimeout
+	while not finished and humanoid.Parent and os.clock() < deadline do
+		task.wait()
+	end
+	connection:Disconnect()
+end
+
 local function walkTo(enemy: Enemy, target: Vector3)
 	local path = PathfindingService:CreatePath({
 		AgentRadius = Spawning.pathAgentRadius,
@@ -129,13 +144,11 @@ local function walkTo(enemy: Enemy, target: Vector3)
 			if waypoint.Action == Enum.PathWaypointAction.Jump then
 				enemy.humanoid.Jump = true
 			end
-			enemy.humanoid:MoveTo(waypoint.Position)
-			enemy.humanoid.MoveToFinished:Wait()
+			moveAndWait(enemy.humanoid, waypoint.Position)
 		end
 	else
 		-- No path found: walk straight at the door and hope for the best.
-		enemy.humanoid:MoveTo(target)
-		enemy.humanoid.MoveToFinished:Wait()
+		moveAndWait(enemy.humanoid, target)
 	end
 end
 
@@ -162,13 +175,20 @@ function EnemyService:Init()
 	enemyFolder.Name = "Enemies"
 	enemyFolder.Parent = workspace
 
+	-- Every folder in Map.EnemySpawns is a side ("Sea", "Cliffs", ...) holding spawn parts.
 	local spawnFolder = workspace:WaitForChild("Map"):WaitForChild("EnemySpawns")
-	for _, child in spawnFolder:GetChildren() do
-		if child:IsA("BasePart") then
-			table.insert(spawnPoints, child)
+	for _, side in spawnFolder:GetChildren() do
+		local points: { BasePart } = {}
+		for _, child in side:GetChildren() do
+			if child:IsA("BasePart") then
+				table.insert(points, child)
+			end
+		end
+		if #points > 0 then
+			spawnPoints[side.Name] = points
 		end
 	end
-	assert(#spawnPoints > 0, "No enemy spawn points found in Workspace.Map.EnemySpawns")
+	assert(next(spawnPoints), "No enemy spawn points found in Workspace.Map.EnemySpawns")
 end
 
 function EnemyService.getActiveCount(): number
@@ -176,7 +196,8 @@ function EnemyService.getActiveCount(): number
 end
 
 -- Spawns one enemy at a position. Returns nil when the enemy cap is reached.
-function EnemyService.spawn(id: string, position: Vector3): Model?
+-- healthMultiplier scales the enemy's max health (harder nights).
+function EnemyService.spawn(id: string, position: Vector3, healthMultiplier: number?): Model?
 	if activeCount >= Spawning.maxActiveEnemies then
 		return nil
 	end
@@ -186,6 +207,9 @@ function EnemyService.spawn(id: string, position: Vector3): Model?
 	local model = getTemplate(id, config):Clone()
 	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
 	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart
+	local maxHealth = config.maxHealth * (healthMultiplier or 1)
+	humanoid.MaxHealth = maxHealth
+	humanoid.Health = maxHealth
 
 	local doorPosition = DoorService.getDoorPosition()
 	local facing = Vector3.new(doorPosition.X, position.Y, doorPosition.Z)
@@ -220,12 +244,18 @@ function EnemyService.spawn(id: string, position: Vector3): Model?
 	return model
 end
 
-function EnemyService:Start()
-	-- Phase 1 test spawner: one enemy every few seconds until the door falls.
-	while not DoorService.isDestroyed() do
-		local spawnPoint = spawnPoints[random:NextInteger(1, #spawnPoints)]
-		EnemyService.spawn(Spawning.testEnemyId, spawnPoint.Position)
-		task.wait(Spawning.testSpawnInterval)
+-- Spawns one enemy at a random spawn point on the given side ("Sea", "Cliffs", ...).
+function EnemyService.spawnAtSide(id: string, side: string, healthMultiplier: number?): Model?
+	local points = spawnPoints[side]
+	assert(points, `Unknown spawn side "{side}": add a folder with that name to Workspace.Map.EnemySpawns`)
+	local point = points[random:NextInteger(1, #points)]
+	return EnemyService.spawn(id, point.Position, healthMultiplier)
+end
+
+-- Removes every enemy, alive or dead (used when a run restarts).
+function EnemyService.clearAll()
+	for _, model in enemyFolder:GetChildren() do
+		model:Destroy()
 	end
 end
 

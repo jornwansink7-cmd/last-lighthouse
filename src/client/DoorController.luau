@@ -1,18 +1,16 @@
 --!strict
--- Shows the door's health bar at the top of the screen and a banner when the night is lost.
+-- Shows the door's health bar at the top of the screen.
 -- Read-only: the health comes from attributes the server sets on the Door model.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Theme = require(ReplicatedStorage.Shared.Config.Theme)
 
 local DoorController = {}
 
 local fill: Frame
 local label: TextLabel
-local banner: TextLabel
 
 local function buildGui()
 	local gui = Instance.new("ScreenGui")
@@ -23,7 +21,7 @@ local function buildGui()
 	local bar = Instance.new("Frame")
 	bar.Name = "DoorBar"
 	bar.AnchorPoint = Vector2.new(0.5, 0)
-	bar.Position = UDim2.new(0.5, 0, 0, 12)
+	bar.Position = UDim2.new(0.5, 0, 0, 44) -- below the wave status line
 	bar.Size = UDim2.fromOffset(320, 26)
 	bar.BackgroundColor3 = Theme.colors.panel
 	bar.BackgroundTransparency = 0.2
@@ -48,20 +46,6 @@ local function buildGui()
 	label.Text = "Deur"
 	label.Parent = bar
 
-	banner = Instance.new("TextLabel")
-	banner.Name = "NightLostBanner"
-	banner.AnchorPoint = Vector2.new(0.5, 0.5)
-	banner.Position = UDim2.fromScale(0.5, 0.4)
-	banner.Size = UDim2.fromOffset(600, 80)
-	banner.BackgroundTransparency = 1
-	banner.Font = Theme.fonts.title
-	banner.TextSize = 56
-	banner.TextColor3 = Theme.colors.danger
-	banner.TextStrokeTransparency = 0.3
-	banner.Text = "Nacht verloren"
-	banner.Visible = false
-	banner.Parent = gui
-
 	local player = Players.LocalPlayer
 	gui.Parent = player:WaitForChild("PlayerGui")
 end
@@ -85,10 +69,6 @@ function DoorController:Init()
 end
 
 function DoorController:Start()
-	Remotes.get("NightLost").OnClientEvent:Connect(function()
-		banner.Visible = true
-	end)
-
 	local door = workspace:WaitForChild("Map"):WaitForChild("Lighthouse"):WaitForChild("Door")
 	door:GetAttributeChangedSignal("Health"):Connect(function()
 		refresh(door)
