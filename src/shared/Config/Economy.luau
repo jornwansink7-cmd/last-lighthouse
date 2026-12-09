@@ -6,10 +6,10 @@ local Economy = {
 	killReward = 5, -- doubloons for the player who kills an enemy
 	nightReward = 100, -- doubloons for every player when a night is survived
 
-	-- Testing: when playing in Roblox Studio, players are topped up to at least this many
-	-- doubloons and pearls on join. Never used in the real (published) game. Set to 0 to turn off.
-	studioDoubloons = 2000,
-	studioPearls = 20,
+	-- Testing: when playing in Roblox Studio, doubloons and pearls are SET to these values on join
+	-- (also overwriting saved test data). Never used in the real (published) game. nil = leave as is.
+	studioDoubloons = 0 :: number?,
+	studioPearls = nil :: number?,
 }
 
 return Economy

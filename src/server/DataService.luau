@@ -155,10 +155,10 @@ local function onPlayerAdded(player: Player)
 		return
 	end
 
-	-- Testing in Studio: top up money so everything can be bought and tried.
+	-- Testing in Studio: set money to a fixed amount (Config/Economy).
 	if RunService:IsStudio() then
-		data.Doubloons = math.max(data.Doubloons, Economy.studioDoubloons)
-		data.Pearls = math.max(data.Pearls, Economy.studioPearls)
+		data.Doubloons = Economy.studioDoubloons or data.Doubloons
+		data.Pearls = Economy.studioPearls or data.Pearls
 	end
 
 	profiles[player] = profile
