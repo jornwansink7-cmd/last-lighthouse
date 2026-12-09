@@ -1,0 +1,54 @@
+--!strict
+-- Single place where every RemoteEvent is declared.
+-- The server creates them at startup; clients wait for them.
+-- Never create RemoteEvents anywhere else: add the name to EVENT_NAMES instead.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local FOLDER_NAME = "RemoteEvents"
+local CLIENT_WAIT_SECONDS = 10
+
+local EVENT_NAMES: { string } = {
+	"ClientReady", -- client -> server: client scripts have loaded (Phase 0 smoke test)
+}
+
+local function getFolder(): Folder
+	if RunService:IsServer() then
+		local existing = ReplicatedStorage:FindFirstChild(FOLDER_NAME)
+		if existing and existing:IsA("Folder") then
+			return existing
+		end
+		local folder = Instance.new("Folder")
+		folder.Name = FOLDER_NAME
+		folder.Parent = ReplicatedStorage
+		return folder
+	end
+	return ReplicatedStorage:WaitForChild(FOLDER_NAME) :: Folder
+end
+
+local folder = getFolder()
+
+if RunService:IsServer() then
+	for _, name in EVENT_NAMES do
+		if not folder:FindFirstChild(name) then
+			local remote = Instance.new("RemoteEvent")
+			remote.Name = name
+			remote.Parent = folder
+		end
+	end
+end
+
+local Remotes = {}
+
+-- Returns the RemoteEvent with this name. Errors on unknown names so typos fail loudly.
+function Remotes.get(name: string): RemoteEvent
+	assert(table.find(EVENT_NAMES, name), `Unknown remote "{name}": add it to EVENT_NAMES in Remotes.luau`)
+	local remote = if RunService:IsServer()
+		then folder:FindFirstChild(name)
+		else folder:WaitForChild(name, CLIENT_WAIT_SECONDS)
+	assert(remote and remote:IsA("RemoteEvent"), `Remote "{name}" did not replicate`)
+	return remote
+end
+
+return Remotes

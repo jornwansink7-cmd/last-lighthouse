@@ -1,0 +1,25 @@
+# Last Lighthouse
+
+Roblox-spel: verdedig de laatste vuurtoren tegen zeemonsters. Spelplan: [docs/spelplan.md](docs/spelplan.md).
+
+## Eenmalig installeren
+
+1. **Rokit** (installeert Rojo in de juiste versie): https://github.com/rojo-rbx/rokit
+2. In deze map: `rokit install`
+3. **Rojo-plugin** in Roblox Studio: open Studio en voer `rojo plugin install` uit in een terminal, of installeer "Rojo" via de Creator Store.
+
+## Koppelen met Roblox Studio
+
+1. In deze map: `rojo serve`
+2. Open in Studio een lege Baseplate.
+3. Plugins → Rojo → **Connect**.
+
+Wijzigingen in `src/` verschijnen dan direct in Studio.
+
+## Structuur
+
+| Map | Wordt in Studio |
+| --- | --- |
+| `src/server` | ServerScriptService.Server (Script; `*Service`-modules worden automatisch geladen) |
+| `src/client` | StarterPlayerScripts.Client (LocalScript; `*Controller`-modules worden automatisch geladen) |
+| `src/shared` | ReplicatedStorage.Shared (`Config/` en `Remotes`) |
