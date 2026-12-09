@@ -8,6 +8,8 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Bootstrap = require(Shared:WaitForChild("Bootstrap")) :: any
 local Remotes = require(Shared:WaitForChild("Remotes")) :: any -- on the server this creates every RemoteEvent
 
+ReplicatedStorage:SetAttribute("PlaceKind", "Lobby") -- see GameState.PlaceKinds
+
 Bootstrap.run(script, "Service", "Lobby server")
 
 Remotes.get("ClientReady").OnServerEvent:Connect(function(player: Player)

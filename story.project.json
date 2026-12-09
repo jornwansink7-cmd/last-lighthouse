@@ -22,6 +22,9 @@
       "StarterPlayerScripts": {
         "Client": {
           "$path": "src/story/client",
+          "Common": {
+            "$path": "src/common/client"
+          },
           "Match": {
             "$path": "src/match/client"
           }

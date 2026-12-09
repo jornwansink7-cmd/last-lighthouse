@@ -5,6 +5,7 @@
 local GameState = {
 	-- On ReplicatedStorage
 	Attributes = {
+		PlaceKind = "PlaceKind", -- one of GameState.PlaceKinds, set by the place's server script at startup
 		-- Written by LighthouseService (Defense)
 		LightEnabled = "LightEnabled", -- true when someone in the group owns the Lighthouse upgrade
 		LightOn = "LightOn", -- the beam is shining right now
@@ -28,6 +29,11 @@ local GameState = {
 		IsLightKeeper = "IsLightKeeper",
 		WeaponId = "WeaponId", -- the weapon in the player's hands
 		FireRate = "FireRate", -- the weapon's fire rate including attachments (for the client cooldown)
+	},
+	PlaceKinds = {
+		Lobby = "Lobby",
+		Defense = "Defense",
+		Story = "Story",
 	},
 	AnnouncementKinds = {
 		Info = "Info",

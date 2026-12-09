@@ -18,7 +18,10 @@
     "StarterPlayer": {
       "StarterPlayerScripts": {
         "Client": {
-          "$path": "src/lobby/client"
+          "$path": "src/lobby/client",
+          "Common": {
+            "$path": "src/common/client"
+          }
         }
       },
       "$properties": {

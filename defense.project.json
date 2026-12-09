@@ -22,6 +22,9 @@
       "StarterPlayerScripts": {
         "Client": {
           "$path": "src/defense/client",
+          "Common": {
+            "$path": "src/common/client"
+          },
           "Match": {
             "$path": "src/match/client"
           }
