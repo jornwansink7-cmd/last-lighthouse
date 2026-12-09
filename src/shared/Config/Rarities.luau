@@ -28,7 +28,7 @@ local Rarities = {
 	} :: { RarityConfig },
 
 	-- Tier i's weight is multiplied by luck ^ (luckExponentPerTier * (i - 1)).
-	luckExponentPerTier = 0.6,
+	luckExponentPerTier = 0.28,
 
 	grades = {
 		{ id = "D", weight = 35, statMultiplier = 0.8 },
