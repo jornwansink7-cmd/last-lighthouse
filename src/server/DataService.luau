@@ -6,6 +6,7 @@
 -- store: everything works, but nothing is kept after you stop the game.
 
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
@@ -152,6 +153,12 @@ local function onPlayerAdded(player: Player)
 	if player.Parent ~= Players then
 		profile:EndSession() -- left while loading
 		return
+	end
+
+	-- Testing in Studio: top up money so everything can be bought and tried.
+	if RunService:IsStudio() then
+		data.Doubloons = math.max(data.Doubloons, Economy.studioDoubloons)
+		data.Pearls = math.max(data.Pearls, Economy.studioPearls)
 	end
 
 	profiles[player] = profile
