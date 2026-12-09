@@ -79,11 +79,8 @@ local function buildTemplate(id: string, config: Enemies.EnemyConfig): Model
 			end
 		end
 	end
-	if config.scale ~= 1 then
-		model:ScaleTo(config.scale)
-	end
-
 	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
+	humanoid.RequiresNeck = false -- resizing must never kill an enemy
 	humanoid.DisplayName = config.displayName
 	humanoid.MaxHealth = config.maxHealth
 	humanoid.Health = config.maxHealth
@@ -318,8 +315,12 @@ function EnemyService.spawn(id: string, position: Vector3, healthMultiplier: num
 
 	local doorPosition = DoorService.getDoorPosition()
 	local facing = Vector3.new(doorPosition.X, position.Y, doorPosition.Z)
-	model:PivotTo(CFrame.lookAt(position, facing))
 	model.Parent = enemyFolder
+	-- Resize once the model is in the world (resizing a loose template can break its joints).
+	if config.scale ~= 1 then
+		model:ScaleTo(config.scale)
+	end
+	model:PivotTo(CFrame.lookAt(position, facing))
 	if not flying then
 		root:SetNetworkOwner(nil) -- server controls movement, so clients can't push enemies around
 		setupWalkAnimation(humanoid, config.walkAnimationId)
@@ -332,7 +333,11 @@ function EnemyService.spawn(id: string, position: Vector3, healthMultiplier: num
 	active[model] = true
 	activeCount += 1
 
+	local spawnTime = os.clock()
 	humanoid.Died:Connect(function()
+		if RunService:IsStudio() and id ~= "Drowned" then
+			print(`[EnemyService] {config.displayName} dood na {string.format("%.1f", os.clock() - spawnTime)}s`)
+		end
 		removeActive(model)
 		root.Anchored = false -- a shot-down flyer falls out of the sky
 		task.delay(Spawning.corpseLifetime, function()
