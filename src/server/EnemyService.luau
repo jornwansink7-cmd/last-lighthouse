@@ -219,28 +219,38 @@ end
 
 -- Flyers ignore paths: they fly straight towards the door at flyHeight and dive down near it.
 -- Their root is anchored and moved by the server; the light still slows them (WalkSpeed).
-local function flyToDoor(enemy: Enemy)
+-- Returns true once the flyer has arrived at the door (ready to attack).
+local function flyToDoor(enemy: Enemy): boolean
 	local groundY = enemy.root.Position.Y - enemy.config.flyHeight
+	local nextLog = os.clock()
 	while shouldKeepGoing(enemy) and not inAttackRange(enemy) do
 		local dt = RunService.Heartbeat:Wait()
+		if RunService:IsStudio() and os.clock() >= nextLog then
+			nextLog = os.clock() + 2
+			local p = enemy.root.Position
+			print(`[EnemyService] {enemy.config.displayName} vliegt: {math.floor(p.X)}, {math.floor(p.Y)}, {math.floor(p.Z)}  snelheid {enemy.humanoid.WalkSpeed}`)
+		end
 		local position = enemy.root.Position
 		local distance = horizontalDistance(position, enemy.target)
 		local height = enemy.config.flyHeight * math.clamp(distance / FLY_DESCENT_DISTANCE, 0, 1)
 		local goal = Vector3.new(enemy.target.X, math.max(enemy.target.Y, groundY + height), enemy.target.Z)
 		local offset = goal - position
-		local step = math.min(offset.Magnitude, enemy.humanoid.WalkSpeed * dt)
-		if step <= 0.001 then
-			break
+		if offset.Magnitude < 0.5 then
+			return true -- reached its spot at the door
 		end
+		local speed = math.max(enemy.humanoid.WalkSpeed, 1) -- never stall completely
+		local step = math.min(offset.Magnitude, speed * dt)
 		local nextPosition = position + offset.Unit * step
 		local look = Vector3.new(enemy.target.X, nextPosition.Y, enemy.target.Z)
 		enemy.model:PivotTo(if (look - nextPosition).Magnitude > 0.1 then CFrame.lookAt(nextPosition, look) else CFrame.new(nextPosition))
 	end
+	return inAttackRange(enemy)
 end
 
 local function runEnemy(enemy: Enemy)
+	local arrived = false -- flyers: hovering at the door
 	while shouldKeepGoing(enemy) do
-		if inAttackRange(enemy) then
+		if arrived or inAttackRange(enemy) then
 			if enemy.config.behavior == "Spit" then
 				spit(enemy)
 			else
@@ -248,7 +258,7 @@ local function runEnemy(enemy: Enemy)
 			end
 			task.wait(enemy.config.attackInterval)
 		elseif enemy.config.behavior == "Fly" then
-			flyToDoor(enemy)
+			arrived = flyToDoor(enemy)
 		else
 			walkTo(enemy, enemy.target)
 			task.wait(Spawning.repathDelay)
