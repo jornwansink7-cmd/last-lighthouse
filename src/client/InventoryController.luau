@@ -4,7 +4,7 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local UserInputService = game:GetService("UserInputService")
+local ContextActionService = game:GetService("ContextActionService")
 
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local Loot = require(ReplicatedStorage.Shared.Config.Loot)
@@ -18,6 +18,8 @@ local MenuStack = require(script.Parent.MenuStack)
 
 local MENU_NAME = "Inventory"
 local MENU_KEY = Enum.KeyCode.I
+-- Roblox's camera also binds I/O (zoom). Binding above its priority lets I open the menu.
+local MENU_ACTION_PRIORITY = Enum.ContextActionPriority.High.Value + 1
 local CARD_SIZE = Vector2.new(200, 150)
 
 type Item = LootMath.Item
@@ -312,11 +314,12 @@ function InventoryController:Start()
 		end
 	end)
 
-	UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
-		if not gameProcessed and input.KeyCode == MENU_KEY then
+	ContextActionService:BindActionAtPriority("ToggleInventory", function(_action: string, state: Enum.UserInputState)
+		if state == Enum.UserInputState.Begin then
 			MenuStack.toggle(MENU_NAME)
 		end
-	end)
+		return Enum.ContextActionResult.Sink
+	end, false, MENU_ACTION_PRIORITY, MENU_KEY)
 
 	Remotes.get("RequestInventory"):FireServer()
 end
