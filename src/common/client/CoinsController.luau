@@ -1,6 +1,6 @@
 --!strict
--- Shows the player's coins: bottom-right in the lobby, top-right in a match (the weapon HUD
--- sits bottom-right there). Coins only change on the server (see DataService).
+-- Shows the player's coins at the bottom-right: in a match left of the weapon card.
+-- Coins only change on the server (see DataService).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -51,8 +51,8 @@ local function build(inMatch: boolean)
 
 	local panel = Instance.new("Frame")
 	panel.Name = "Coins"
-	panel.AnchorPoint = if inMatch then Vector2.new(1, 0) else Vector2.new(1, 1)
-	panel.Position = if inMatch then UDim2.new(1, -24, 0, 24) else UDim2.new(1, -24, 1, -24)
+	panel.AnchorPoint = Vector2.new(1, 1)
+	panel.Position = if inMatch then UDim2.new(1, -336, 1, -24) else UDim2.new(1, -24, 1, -24)
 	panel.Size = UDim2.fromOffset(190, 52)
 	panel.BackgroundColor3 = Theme.colors.panel
 	panel.BackgroundTransparency = 0.15

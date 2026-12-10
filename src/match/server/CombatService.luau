@@ -125,6 +125,13 @@ function CombatService.damageEnemy(enemy: Model, baseDamage: number, attacker: P
 	end
 	humanoid:TakeDamage(damage)
 
+	if attacker then
+		local root = enemy.PrimaryPart or enemy:FindFirstChild("Head") or enemy:FindFirstChild("HumanoidRootPart")
+		if root and root:IsA("BasePart") then
+			Remotes.get("DamageNumber"):FireClient(attacker, root.Position + Vector3.new(0, root.Size.Y / 2 + 1, 0), damage)
+		end
+	end
+
 	local killed = humanoid.Health <= 0
 	if killed then
 		CombatService.EnemyKilled:Fire(enemy, attacker)
@@ -216,7 +223,7 @@ local function fireBullet(player: Player, weapon: Weapons.WeaponConfig, origin: 
 	return endPosition, hit, killed
 end
 
-local function onFire(player: Player, direction: any)
+local function onFire(player: Player, direction: any, aiming: any)
 	local state = states[player]
 	if not state or state.reloading or state.ammo <= 0 then
 		return
@@ -250,7 +257,8 @@ local function onFire(player: Player, direction: any)
 	local hitPositions: { Vector3 } = {}
 	local anyHit, anyKill = false, false
 	for _ = 1, weapon.pellets do
-		local hitPosition, hit, killed = fireBullet(player, weapon, origin, applySpread(aim, weapon.spread))
+		local spread = if aiming == true then weapon.aimSpread else weapon.spread
+		local hitPosition, hit, killed = fireBullet(player, weapon, origin, applySpread(aim, spread))
 		table.insert(hitPositions, hitPosition)
 		anyHit = anyHit or hit
 		anyKill = anyKill or killed

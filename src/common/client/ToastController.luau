@@ -1,5 +1,5 @@
 --!strict
--- Small messages stacked at the bottom-right (pickups, inventory feedback).
+-- Small messages: bottom-right in the lobby; on the left in a match (kill rewards, drops).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -19,6 +19,7 @@ local MAX_TOASTS = 5
 local ToastController = {}
 
 local container: Frame
+local inMatch = false
 
 local function show(text: string, kind: string)
 	local label = Instance.new("TextLabel")
@@ -26,7 +27,7 @@ local function show(text: string, kind: string)
 	label.BackgroundTransparency = 1
 	label.FontFace = Theme.fonts.title
 	label.TextSize = 18
-	label.TextXAlignment = Enum.TextXAlignment.Right
+	label.TextXAlignment = if inMatch then Enum.TextXAlignment.Left else Enum.TextXAlignment.Right
 	label.TextStrokeTransparency = 0.4
 	label.TextColor3 = if kind == Kinds.Good
 		then Theme.colors.good
@@ -59,15 +60,20 @@ local function show(text: string, kind: string)
 	end)
 end
 
-function ToastController:Init()
+function ToastController:Start()
+	while ReplicatedStorage:GetAttribute(GameState.Attributes.PlaceKind) == nil do
+		ReplicatedStorage.AttributeChanged:Wait()
+	end
+	inMatch = ReplicatedStorage:GetAttribute(GameState.Attributes.PlaceKind) ~= GameState.PlaceKinds.Lobby
+
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "ToastHud"
 	gui.ResetOnSpawn = false
 
 	container = Instance.new("Frame")
 	container.Name = "Toasts"
-	container.AnchorPoint = Vector2.new(1, 1)
-	container.Position = UDim2.new(1, -24, 1, -84) -- above the ammo counter
+	container.AnchorPoint = if inMatch then Vector2.new(0, 0.5) else Vector2.new(1, 1)
+	container.Position = if inMatch then UDim2.new(0, 24, 0.5, 0) else UDim2.new(1, -24, 1, -84) -- lobby: above the coins
 	container.Size = UDim2.fromOffset(360, 160)
 	container.BackgroundTransparency = 1
 	container.Parent = gui
@@ -79,9 +85,7 @@ function ToastController:Init()
 
 	UiKit.skin(gui)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-end
 
-function ToastController:Start()
 	Remotes.get("Toast").OnClientEvent:Connect(show)
 end
 

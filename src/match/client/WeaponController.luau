@@ -1,22 +1,28 @@
 --!strict
--- Shooting input and feedback: crosshair, hitmarker, ammo counter and tracers.
--- Only sends requests ("Fire" with the aim direction, "Reload"); the server decides hits and damage.
+-- Shooting input and the combat HUD: crosshair, HP bar, weapon card (name, rarity, ammo), tracers
+-- and floating damage numbers. Only sends requests ("Fire" with the aim direction, "Reload");
+-- the server decides hits and damage. The viewmodel and aiming live in ViewmodelController.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
+local Attachments = require(ReplicatedStorage.Shared.Config.Attachments)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local ViewmodelController = require(script.Parent.ViewmodelController)
 
-local CROSSHAIR_GAP = 6
-local CROSSHAIR_LENGTH = 8
+local CROSSHAIR_GAP = 3
+local CROSSHAIR_LENGTH = 6
 local CROSSHAIR_THICKNESS = 2
+local CARD_WIDTH = 300
+local MARGIN = 24
 
 local player = Players.LocalPlayer
 
@@ -27,9 +33,28 @@ local lastShotTime = 0
 local hitmarkerToken = 0
 local crosshairBars: { Frame } = {}
 local ammoLabel: TextLabel
+local ammoMaxLabel: TextLabel
 local weaponLabel: TextLabel
+local rarityLabel: TextLabel
+local rarityGradient: UIGradient
+local healthFill: Frame
+local healthLabel: TextLabel
 local random = Random.new()
 local tracerFolder: Folder
+local gui: ScreenGui
+
+local function newLabel(parent: Instance, name: string, font: Font, size: number, color: Color3): TextLabel
+	local label = Instance.new("TextLabel")
+	label.Name = name
+	label.BackgroundTransparency = 1
+	label.FontFace = font
+	label.TextSize = size
+	label.TextColor3 = color
+	label.TextStrokeTransparency = 0.5
+	label.Text = ""
+	label.Parent = parent
+	return label
+end
 
 local function buildCrosshair(parent: Instance)
 	local center = Instance.new("Frame")
@@ -59,42 +84,83 @@ local function buildCrosshair(parent: Instance)
 	end
 end
 
+-- Bottom-right: HP bar with the weapon card under it.
+local function buildBottomRight(parent: Instance)
+	local card = Instance.new("Frame")
+	card.Name = "WeaponCard"
+	card.AnchorPoint = Vector2.new(1, 1)
+	card.Position = UDim2.new(1, -MARGIN, 1, -MARGIN)
+	card.Size = UDim2.fromOffset(CARD_WIDTH, 96)
+	card.BackgroundColor3 = Theme.colors.panel
+	card.BackgroundTransparency = 0.1
+	card.Parent = parent
+
+	-- Top strip: weapon name and rarity on a rarity-coloured gradient.
+	local strip = Instance.new("Frame")
+	strip.Name = "RarityStrip"
+	strip.Size = UDim2.new(1, 0, 0, 28)
+	strip.BackgroundColor3 = Color3.new(1, 1, 1)
+	strip.BorderSizePixel = 0
+	strip.Parent = card
+	rarityGradient = Instance.new("UIGradient")
+	rarityGradient.Parent = strip
+
+	weaponLabel = newLabel(strip, "WeaponName", Theme.fonts.title, 20, Theme.colors.text)
+	weaponLabel.Position = UDim2.fromOffset(10, 0)
+	weaponLabel.Size = UDim2.new(0.65, -10, 1, 0)
+	weaponLabel.TextXAlignment = Enum.TextXAlignment.Left
+	rarityLabel = newLabel(strip, "Rarity", Theme.fonts.title, 18, Theme.colors.text)
+	rarityLabel.AnchorPoint = Vector2.new(1, 0)
+	rarityLabel.Position = UDim2.new(1, -10, 0, 0)
+	rarityLabel.Size = UDim2.new(0.35, 0, 1, 0)
+	rarityLabel.TextXAlignment = Enum.TextXAlignment.Right
+
+	ammoLabel = newLabel(card, "Ammo", Theme.fonts.title, 48, Theme.colors.text)
+	ammoLabel.AnchorPoint = Vector2.new(1, 1)
+	ammoLabel.Position = UDim2.new(1, -70, 1, -4)
+	ammoLabel.Size = UDim2.fromOffset(200, 60)
+	ammoLabel.TextXAlignment = Enum.TextXAlignment.Right
+	ammoMaxLabel = newLabel(card, "AmmoMax", Theme.fonts.title, 24, Theme.colors.textMuted)
+	ammoMaxLabel.AnchorPoint = Vector2.new(1, 1)
+	ammoMaxLabel.Position = UDim2.new(1, -10, 1, -12)
+	ammoMaxLabel.Size = UDim2.fromOffset(58, 30)
+	ammoMaxLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+	local health = Instance.new("Frame")
+	health.Name = "Health"
+	health.AnchorPoint = Vector2.new(1, 1)
+	health.Position = UDim2.new(1, -MARGIN, 1, -MARGIN - 96 - 8)
+	health.Size = UDim2.fromOffset(CARD_WIDTH, 30)
+	health.BackgroundColor3 = Theme.colors.panel
+	health.BackgroundTransparency = 0.1
+	health.Parent = parent
+
+	healthFill = Instance.new("Frame")
+	healthFill.Name = "Fill"
+	healthFill.Size = UDim2.fromScale(1, 1)
+	healthFill.BackgroundColor3 = Theme.colors.healthFull
+	healthFill.BorderSizePixel = 0
+	healthFill.Parent = health
+
+	local healthTitle = newLabel(health, "Title", Theme.fonts.title, 20, Theme.colors.text)
+	healthTitle.Position = UDim2.fromOffset(10, 0)
+	healthTitle.Size = UDim2.new(0.5, 0, 1, 0)
+	healthTitle.TextXAlignment = Enum.TextXAlignment.Left
+	healthTitle.Text = "HP"
+	healthLabel = newLabel(health, "Value", Theme.fonts.title, 20, Theme.colors.text)
+	healthLabel.AnchorPoint = Vector2.new(1, 0)
+	healthLabel.Position = UDim2.new(1, -10, 0, 0)
+	healthLabel.Size = UDim2.new(0.5, 0, 1, 0)
+	healthLabel.TextXAlignment = Enum.TextXAlignment.Right
+end
+
 local function buildGui()
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "WeaponHud"
+	gui = Instance.new("ScreenGui")
+	gui.Name = "CombatHud"
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
-
 	buildCrosshair(gui)
-
-	ammoLabel = Instance.new("TextLabel")
-	ammoLabel.Name = "Ammo"
-	ammoLabel.AnchorPoint = Vector2.new(1, 1)
-	ammoLabel.Position = UDim2.new(1, -24, 1, -24)
-	ammoLabel.Size = UDim2.fromOffset(220, 48)
-	ammoLabel.BackgroundTransparency = 1
-	ammoLabel.FontFace = Theme.fonts.title
-	ammoLabel.TextSize = 36
-	ammoLabel.TextXAlignment = Enum.TextXAlignment.Right
-	ammoLabel.TextColor3 = Theme.colors.text
-	ammoLabel.TextStrokeTransparency = 0.5
-	ammoLabel.Text = ""
-	ammoLabel.Parent = gui
-
-	weaponLabel = Instance.new("TextLabel")
-	weaponLabel.Name = "WeaponName"
-	weaponLabel.AnchorPoint = Vector2.new(1, 1)
-	weaponLabel.Position = UDim2.new(1, -24, 1, -72)
-	weaponLabel.Size = UDim2.fromOffset(320, 22)
-	weaponLabel.BackgroundTransparency = 1
-	weaponLabel.FontFace = Theme.fonts.title
-	weaponLabel.TextSize = 18
-	weaponLabel.TextXAlignment = Enum.TextXAlignment.Right
-	weaponLabel.TextColor3 = Theme.colors.gold
-	weaponLabel.TextStrokeTransparency = 0.5
-	weaponLabel.Text = ""
-	weaponLabel.Parent = gui
-
+	buildBottomRight(gui)
 	UiKit.skin(gui)
 	gui.Parent = player:WaitForChild("PlayerGui")
 end
@@ -116,6 +182,36 @@ local function showHitmarker(killed: boolean)
 	end)
 end
 
+-- A number that floats up from where an enemy was hit.
+local function showDamageNumber(position: Vector3, damage: number)
+	local anchor = Instance.new("Part")
+	anchor.Anchored = true
+	anchor.CanCollide = false
+	anchor.CanQuery = false
+	anchor.CanTouch = false
+	anchor.Transparency = 1
+	anchor.Size = Vector3.one * 0.2
+	anchor.Position = position + Vector3.new(random:NextNumber(-0.8, 0.8), 0, random:NextNumber(-0.8, 0.8))
+	anchor.Parent = tracerFolder
+
+	local billboard = Instance.new("BillboardGui")
+	billboard.Size = UDim2.fromOffset(80, 30)
+	billboard.AlwaysOnTop = true
+	billboard.LightInfluence = 0
+	billboard.Parent = anchor
+	local label = newLabel(billboard, "Damage", Theme.fonts.title, 24, Theme.colors.hit)
+	label.Size = UDim2.fromScale(1, 1)
+	label.TextStrokeColor3 = Theme.colors.textStroke
+	label.Text = tostring(math.floor(damage + 0.5))
+
+	local info = TweenInfo.new(Combat.damageNumberTime, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	TweenService:Create(anchor, info, { Position = anchor.Position + Vector3.new(0, 2.5, 0) }):Play()
+	TweenService:Create(label, info, { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+	task.delay(Combat.damageNumberTime, function()
+		anchor:Destroy()
+	end)
+end
+
 local function getAmmo(): number
 	local ammo = player:GetAttribute("Ammo")
 	return if typeof(ammo) == "number" then ammo else 0
@@ -125,21 +221,44 @@ local function isReloading(): boolean
 	return player:GetAttribute("Reloading") == true
 end
 
-local function refreshWeaponName()
+local function getWeapon(): Weapons.WeaponConfig?
 	local weaponId = player:GetAttribute(GameState.PlayerAttributes.WeaponId)
-	local weapon = if typeof(weaponId) == "string" then Weapons[weaponId] else nil
+	return if typeof(weaponId) == "string" then Weapons[weaponId] else nil
+end
+
+-- The card shows the best attachment rarity on the weapon (attachments come in a later phase).
+local function refreshWeaponCard()
+	local weapon = getWeapon()
 	weaponLabel.Text = if weapon then weapon.displayName else ""
+	local rarity = Attachments.rarities.Common
+	rarityLabel.Text = rarity.displayName
+	rarityGradient.Color = ColorSequence.new(rarity.color:Lerp(Color3.new(0, 0, 0), 0.45), rarity.color)
 end
 
 local function refreshAmmo()
 	local magazineSize = player:GetAttribute("MagazineSize")
 	if isReloading() then
 		ammoLabel.Text = "Herladen…"
+		ammoLabel.TextSize = 32
 		ammoLabel.TextColor3 = Theme.colors.textMuted
 	elseif typeof(magazineSize) == "number" then
-		ammoLabel.Text = `{getAmmo()} / {magazineSize}`
+		ammoLabel.Text = tostring(getAmmo())
+		ammoLabel.TextSize = 48
 		ammoLabel.TextColor3 = if getAmmo() > 0 then Theme.colors.text else Theme.colors.danger
 	end
+	ammoMaxLabel.Text = if typeof(magazineSize) == "number" then `/{magazineSize}` else ""
+end
+
+local function refreshHealth()
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not humanoid then
+		return
+	end
+	local ratio = if humanoid.MaxHealth > 0 then math.clamp(humanoid.Health / humanoid.MaxHealth, 0, 1) else 0
+	healthFill.Size = UDim2.fromScale(ratio, 1)
+	healthFill.BackgroundColor3 = Theme.colors.healthEmpty:Lerp(Theme.colors.healthFull, ratio)
+	healthLabel.Text = `{math.ceil(humanoid.Health)}/{math.floor(humanoid.MaxHealth)}`
 end
 
 local function drawTracer(from: Vector3, to: Vector3)
@@ -161,11 +280,6 @@ local function drawTracer(from: Vector3, to: Vector3)
 	task.delay(Combat.tracerLifetime, function()
 		tracer:Destroy()
 	end)
-end
-
-local function getWeapon(): Weapons.WeaponConfig?
-	local weaponId = player:GetAttribute(GameState.PlayerAttributes.WeaponId)
-	return if typeof(weaponId) == "string" then Weapons[weaponId] else nil
 end
 
 local function isAlive(): boolean
@@ -191,26 +305,36 @@ local function tryFire()
 	end
 	lastShotTime = now
 
+	local aiming = ViewmodelController.isAiming()
 	local direction = camera.CFrame.LookVector
-	Remotes.get("Fire"):FireServer(direction)
+	Remotes.get("Fire"):FireServer(direction, aiming)
+	ViewmodelController.kick()
 
-	-- Instant local tracers (visual only; the server rolls its own spread and decides hits).
+	-- Instant local tracers from the muzzle (visual only; the server rolls its own spread and decides hits).
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = { player.Character :: Instance, tracerFolder }
-	local from = camera.CFrame:PointToWorldSpace(Combat.tracerOriginOffset)
+	params.FilterDescendantsInstances = { player.Character :: Instance, tracerFolder, camera }
+	local from = ViewmodelController.getMuzzlePosition()
+	local spread = if aiming then weapon.aimSpread else weapon.spread
 	for _ = 1, weapon.pellets do
 		local pelletDirection = direction
-		if weapon.pellets > 1 then
+		if spread > 0 then
 			local aim = CFrame.lookAt(Vector3.zero, direction)
 			local roll = CFrame.Angles(0, 0, random:NextNumber(0, 2 * math.pi))
-			local tilt = CFrame.Angles(math.rad(random:NextNumber(0, weapon.spread)), 0, 0)
+			local tilt = CFrame.Angles(math.rad(random:NextNumber(0, spread)), 0, 0)
 			pelletDirection = (aim * roll * tilt).LookVector
 		end
 		local result = workspace:Raycast(camera.CFrame.Position, pelletDirection * weapon.range, params)
 		local hitPosition = if result then result.Position else camera.CFrame.Position + pelletDirection * weapon.range
 		drawTracer(from, hitPosition)
 	end
+end
+
+local function watchCharacter(character: Model)
+	local humanoid = character:WaitForChild("Humanoid") :: Humanoid
+	humanoid.HealthChanged:Connect(refreshHealth)
+	humanoid:GetPropertyChangedSignal("MaxHealth"):Connect(refreshHealth)
+	refreshHealth()
 end
 
 function WeaponController:Init()
@@ -246,6 +370,7 @@ function WeaponController:Start()
 	end)
 
 	Remotes.get("HitConfirmed").OnClientEvent:Connect(showHitmarker)
+	Remotes.get("DamageNumber").OnClientEvent:Connect(showDamageNumber)
 	Remotes.get("ShotFired").OnClientEvent:Connect(function(shooter: Player?, origin: Vector3, hitPositions: { Vector3 })
 		if shooter ~= player then
 			for _, hitPosition in hitPositions do
@@ -258,8 +383,13 @@ function WeaponController:Start()
 		player:GetAttributeChangedSignal(attribute):Connect(refreshAmmo)
 	end
 	refreshAmmo()
-	player:GetAttributeChangedSignal(GameState.PlayerAttributes.WeaponId):Connect(refreshWeaponName)
-	refreshWeaponName()
+	player:GetAttributeChangedSignal(GameState.PlayerAttributes.WeaponId):Connect(refreshWeaponCard)
+	refreshWeaponCard()
+
+	player.CharacterAdded:Connect(watchCharacter)
+	if player.Character then
+		task.spawn(watchCharacter, player.Character)
+	end
 end
 
 return WeaponController

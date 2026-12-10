@@ -11,14 +11,18 @@ local Combat = {
 	-- Player health (upgrade KeeperHouse adds a bonus on top)
 	playerMaxHealth = 100,
 
-	-- Camera
-	defaultFov = 70,
+	-- Training dummy in the Defense map (to test weapons)
+	trainingDummy = {
+		position = Vector3.new(0, 0.2, 25), -- feet on the sand, between the lighthouse and the sea
+		maxHealth = 1000,
+		respawnTime = 3, -- seconds after it falls
+	},
+	damageNumberTime = 0.8, -- seconds a damage number floats
 
 	-- Tracer (visual only)
 	tracerColor = Color3.fromRGB(255, 220, 140),
 	tracerWidth = 0.12,
 	tracerLifetime = 0.06, -- seconds
-	tracerOriginOffset = Vector3.new(0.7, -0.6, -1), -- from the camera: right, down, forward
 
 	hitmarkerTime = 0.12, -- seconds the crosshair stays coloured after a hit
 }
