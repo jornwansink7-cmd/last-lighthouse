@@ -5,6 +5,7 @@
 -- Without DataStore access (unpublished place in Studio) ProfileStore uses a mock store:
 -- everything works, but nothing is kept after you stop the game.
 
+local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -40,6 +41,8 @@ export type PlayerData = {
 	StoryStageCleared: number, -- highest story stage cleared (0 = none)
 	DefenseCleared: { [string]: number }, -- location id -> difficulties cleared (1 Normal, 2 Hard, 3 Nightmare)
 	SurvivorsRescued: boolean,
+	TotalKills: number, -- enemies this player finished off, in every match (Trofeeënhal ranking)
+	BossesDefeated: { string }, -- boss names (as shown in the boss bar) this player helped defeat
 }
 
 local function makeTemplate(): PlayerData
@@ -54,6 +57,8 @@ local function makeTemplate(): PlayerData
 		StoryStageCleared = 0,
 		DefenseCleared = {},
 		SurvivorsRescued = false,
+		TotalKills = 0,
+		BossesDefeated = {},
 	}
 end
 
@@ -81,6 +86,8 @@ local function publish(player: Player, data: PlayerData)
 	player:SetAttribute(PlayerAttr.StoryStageCleared, data.StoryStageCleared)
 	player:SetAttribute(PlayerAttr.DefenseCleared, DefenseProgress.encode(data.DefenseCleared))
 	player:SetAttribute(PlayerAttr.AttachmentData, AttachmentUtil.encode({ items = data.Attachments, equipped = data.WeaponAttachments }))
+	player:SetAttribute(PlayerAttr.TotalKills, data.TotalKills)
+	player:SetAttribute(PlayerAttr.BossesDefeated, HttpService:JSONEncode(data.BossesDefeated))
 end
 
 local function changed(player: Player, data: PlayerData)
@@ -306,6 +313,30 @@ function DataService.trySpendCoins(player: Player, amount: number): boolean
 	data.Coins -= amount
 	changed(player, data)
 	return true
+end
+
+-- Kills and bosses (Trofeeënhal)
+
+function DataService.addKill(player: Player)
+	local data = DataService.getData(player)
+	if data then
+		data.TotalKills += 1
+		changed(player, data)
+	end
+end
+
+function DataService.getTotalKills(player: Player): number
+	local data = DataService.getData(player)
+	return if data then data.TotalKills else 0
+end
+
+-- Remembers a defeated boss (by the name in the boss bar); nothing happens the second time.
+function DataService.markBossDefeated(player: Player, bossName: string)
+	local data = DataService.getData(player)
+	if data and bossName ~= "" and not table.find(data.BossesDefeated, bossName) then
+		table.insert(data.BossesDefeated, bossName)
+		changed(player, data)
+	end
 end
 
 -- Upgrades

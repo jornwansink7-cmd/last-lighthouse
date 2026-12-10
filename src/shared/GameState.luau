@@ -39,6 +39,8 @@ local GameState = {
 		BossName = "BossName",
 		BossHealth = "BossHealth",
 		BossMaxHealth = "BossMaxHealth",
+		-- Lobby: the Trofeeënhal ranking, JSON list of { name, kills } (best first); "" = not available
+		KillsLeaderboard = "KillsLeaderboard",
 	},
 	-- On enemy models
 	EnemyAttributes = {
@@ -67,6 +69,8 @@ local GameState = {
 		MatchAttachment = "MatchAttachment", -- match: JSON of the attachment the boss dropped for this player ("" = none; see BossRewardService)
 		PartyMembers = "PartyMembers", -- lobby, on a party leader: comma-separated user ids of the party (leader first; "" = no party)
 		PartyLeader = "PartyLeader", -- lobby, on a party member: user id of the leader who chooses (0 = not in a party)
+		TotalKills = "TotalKills", -- enemies this player finished off, all matches together
+		BossesDefeated = "BossesDefeated", -- JSON list of boss names this player helped defeat (Trofeeënhal statues)
 	},
 	MatchStates = {
 		Waiting = "Waiting", -- before the first wave: shoot the bell

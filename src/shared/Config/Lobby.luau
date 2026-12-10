@@ -30,6 +30,24 @@ local Lobby = {
 	workbenchCloseDistance = 16, -- studs
 	scrapConfirmSeconds = 3, -- seconds the "Zeker?" button stays before it resets
 
+	-- Walking in the lobby (upgrade PathsAndStairs adds Upgrades.effects.lobbyWalkSpeedBonus)
+	baseWalkSpeed = 16, -- studs per second
+	pathsUpgradeId = "PathsAndStairs",
+
+	-- Trofeeënhal (upgrade TrophyHall): statues of defeated bosses and the kills ranking
+	trophyHallUpgradeId = "TrophyHall",
+	leaderboardStoreName = "TotalKills_v1", -- OrderedDataStore with everyone's total kills
+	leaderboardSize = 10, -- names on the board
+	leaderboardRefresh = 120, -- seconds between two updates of the board (DataStore limits)
+	leaderboardJoinDelay = 10, -- seconds after someone joins before the board updates once extra
+	-- Statues stand in rows in front of the hall (Restored.Body), the board hangs on its east wall.
+	trophyRowDistances = { 5, 9 }, -- studs in front of the hall's front wall, one per row
+	trophySpacing = 3, -- studs between two pedestals in a row
+	rankingBoardSize = Vector2.new(10, 7), -- studs (width, height)
+	pedestalSize = Vector3.new(2, 1.2, 2), -- studs
+	statueColor = Color3.fromRGB(205, 170, 90),
+	emptyPedestalColor = Color3.fromRGB(90, 90, 95),
+
 	-- Restore effect (client only)
 	restoreEffectTime = 1.2, -- seconds of dust and sparks before the restored model shows
 	restoreFadeTime = 0.8, -- seconds the restored model takes to fade in

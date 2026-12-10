@@ -16,6 +16,7 @@ local TweenService = game:GetService("TweenService")
 local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
 local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
 local Studio = require(ReplicatedStorage.Shared.Config.Studio)
+local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local DataService = require(script.Parent.Parent.Common.DataService)
@@ -40,6 +41,9 @@ for _, module in script.Parent.Roles:GetChildren() do
 		roles[module.Name] = (require :: any)(module)
 	end
 end
+
+local GARDEN_UPGRADE_ID = "Garden"
+local coinRemainder: { [Player]: number } = {} -- Garden bonus fractions not paid out yet
 
 local EnemyService = {}
 
@@ -114,15 +118,24 @@ local function fadeAway(model: Model)
 	end)
 end
 
--- Gives every player in the server the kill coins. Returns how many coins each player got.
+-- Gives every player in the server the kill coins (+Upgrades.effects.coinBonus with upgrade
+-- Garden) and counts the kill for the killer. Returns the coins without bonus.
 local function rewardGroup(enemy: EnemyAI.Enemy, killer: Player?): number
 	local coins = math.floor(enemy.config.coins * difficulty.coins + 0.5)
 	local text = if killer
 		then `{killer.DisplayName} versloeg {enemy.displayName}  +{coins}`
 		else `{enemy.displayName} verslagen  +{coins}`
 	for _, player in Players:GetPlayers() do
-		DataService.addCoins(player, coins)
+		local bonus = if DataService.hasUpgrade(player, GARDEN_UPGRADE_ID) then Upgrades.effects.coinBonus else 0
+		-- Coins are whole numbers: the fraction of the bonus is kept until it adds up to a coin.
+		local earned = coins * (1 + bonus) + (coinRemainder[player] or 0)
+		local whole = math.floor(earned + 1e-6)
+		coinRemainder[player] = earned - whole
+		DataService.addCoins(player, whole)
 		Remotes.get("Toast"):FireClient(player, text, GameState.AnnouncementKinds.Good)
+	end
+	if killer then
+		DataService.addKill(killer)
 	end
 	return coins
 end
@@ -266,6 +279,9 @@ function EnemyService:Init()
 end
 
 function EnemyService:Start()
+	Players.PlayerRemoving:Connect(function(player: Player)
+		coinRemainder[player] = nil
+	end)
 	local map = workspace:FindFirstChild("Map")
 	if map then
 		EnemyAI.setGround({ map, workspace.Terrain })

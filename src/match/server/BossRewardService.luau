@@ -37,9 +37,11 @@ function BossRewardService:Start()
 		if roleId ~= BOSS_ROLE_ID then
 			return
 		end
+		local bossName = EnemyService.getName(BOSS_ROLE_ID)
 		for _, player in Players:GetPlayers() do
 			if DataService.isLoaded(player) then
 				reward(player)
+				DataService.markBossDefeated(player, bossName) -- a statue in the Trofeeënhal
 			end
 		end
 	end)

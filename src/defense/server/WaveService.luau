@@ -19,6 +19,7 @@ local TweenService = game:GetService("TweenService")
 local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
 local Studio = require(ReplicatedStorage.Shared.Config.Studio)
 local Waves = require(ReplicatedStorage.Shared.Config.Waves)
+local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local CombatService = require(script.Parent.Match.CombatService)
@@ -50,6 +51,7 @@ local active: { ActiveWave } = {}
 local enemyWave: { [Model]: ActiveWave } = {}
 local matchToken = 0 -- bumped on every match end/restart; stops old spawn loops and pauses
 local pauseToken = 0
+local CAMPFIRE_UPGRADE_ID = "Campfire"
 local lastBell = -math.huge
 local kills = 0
 local coinsEarned = 0
@@ -124,8 +126,25 @@ end
 
 local startWave: () -> ()
 
+-- Upgrade Campfire: every living player who has it gets Upgrades.effects.healBetweenWaves of
+-- their max health back when a pause starts.
+local function campfireHeal()
+	for _, player in Players:GetPlayers() do
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if humanoid and humanoid.Health > 0 and DataService.hasUpgrade(player, CAMPFIRE_UPGRADE_ID) then
+			local amount = math.min(humanoid.MaxHealth * Upgrades.effects.healBetweenWaves, humanoid.MaxHealth - humanoid.Health)
+			if amount >= 1 then
+				humanoid.Health += amount
+				Remotes.get("Toast"):FireClient(player, `Kampvuur: +{math.floor(amount + 0.5)} HP`, GameState.AnnouncementKinds.Good)
+			end
+		end
+	end
+end
+
 local function startPause()
 	pauseToken += 1
+	campfireHeal()
 	local token, match = pauseToken, matchToken
 	local length = pauseLength()
 	ReplicatedStorage:SetAttribute(Attr.PauseEndsAt, workspace:GetServerTimeNow() + length)
