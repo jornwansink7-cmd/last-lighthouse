@@ -10,6 +10,11 @@ export type DefenseTeleportData = {
 	difficultyId: string, -- Config/Difficulty
 }
 
+-- What the lobby sends along to a Story match (checked against the saved progress there too).
+export type StoryTeleportData = {
+	stage: number, -- Config/StoryStages
+}
+
 local Places = {
 	lobbyPlaceId = 0, -- the start place (your island)
 	defensePlaceId = 0, -- Defense mode

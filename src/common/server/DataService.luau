@@ -19,6 +19,7 @@ local WeaponConfigs = require(ReplicatedStorage.Shared.Config.Weapons)
 local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
 local DefenseProgress = require(ReplicatedStorage.Shared.DefenseProgress)
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local StoryProgress = require(ReplicatedStorage.Shared.StoryProgress)
 local ProfileStore = require(script.Parent.Packages.ProfileStore)
 
 local PlayerAttr = GameState.PlayerAttributes
@@ -508,6 +509,20 @@ end
 function DataService.getStoryStageCleared(player: Player): number
 	local data = DataService.getData(player)
 	return if data then data.StoryStageCleared else 0
+end
+
+-- Saves a cleared story stage. Returns the texts of what it newly unlocked (for the end screen).
+function DataService.markStoryStageCleared(player: Player, stage: number): { string }
+	local data = DataService.getData(player)
+	if not data or not StoryStages.list[stage] then
+		return {}
+	end
+	local unlocked = StoryProgress.unlocksAfterWin(data.StoryStageCleared, stage)
+	if stage > data.StoryStageCleared then
+		data.StoryStageCleared = stage
+		changed(player, data)
+	end
+	return unlocked
 end
 
 function DataService:Init()

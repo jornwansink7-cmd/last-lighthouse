@@ -20,6 +20,10 @@ local GameState = {
 		LocationName = "LocationName",
 		DifficultyId = "DifficultyId", -- Config/Difficulty
 		DifficultyName = "DifficultyName",
+		-- Written by StoryMatchService (Story); it also writes MatchState, MatchKills and MatchCoins
+		StoryStage = "StoryStage", -- stage number being played
+		StoryStageName = "StoryStageName",
+		Objective = "Objective", -- what to do now, shown at the top of the screen
 		-- Written by WaveService (Defense)
 		MatchState = "MatchState", -- one of GameState.MatchStates
 		Wave = "Wave", -- highest wave started so far (0 before the first)

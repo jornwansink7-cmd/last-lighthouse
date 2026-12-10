@@ -20,6 +20,9 @@ local Lobby = {
 	locationMenuCloseDistance = 20, -- studs
 	sailCooldown = 5, -- seconds between two "Vertrekken" requests of a player
 
+	-- Story menu at the old rowboat (from the start)
+	rowboatPartName = "OldRowboat", -- part in Lobby.Island with the "Uitvaren" prompt
+
 	-- Workbench (opens after upgrade Workbench): attachments on weapons
 	workbenchUpgradeId = "Workbench",
 	benchPartName = "Bench", -- part in Lobby.Upgrades.Workbench.Restored with the "Werkbank" prompt

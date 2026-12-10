@@ -51,16 +51,19 @@ local alive: { [Model]: EnemyAI.Enemy } = {}
 local aliveCount = 0
 local names: { [string]: string } = {}
 local difficulty: Difficulty.DifficultyConfig = Difficulty.list[Difficulty.default]
+local extraScale = 1 -- Story: health and damage multiplier of the stage
 local spawnPoints: { Vector3 } = {}
 local folder: Folder
 local random = Random.new()
 
--- Sets the enemy names of this location or island (role id -> name) and the difficulty id.
-function EnemyService.configure(enemyNames: { [string]: string }, difficultyId: string)
+-- Sets the enemy names of this location or island (role id -> name), the difficulty id and an
+-- extra health and damage multiplier (Story: StoryStages.scaling of the stage; default 1).
+function EnemyService.configure(enemyNames: { [string]: string }, difficultyId: string, scale: number?)
 	names = enemyNames
 	local chosen = Difficulty.list[difficultyId]
 	assert(chosen, `Unknown difficulty "{difficultyId}": see Config/Difficulty.luau`)
 	difficulty = chosen
+	extraScale = scale or 1
 end
 
 -- Where enemies walk to when no player is near, and what happens when they hit it.
@@ -151,7 +154,7 @@ function EnemyService.spawn(roleId: string, position: Vector3?): Model?
 
 	local model, offset = EnemyModels.build(roleId)
 	local displayName = EnemyService.getName(roleId)
-	local health = config.maxHealth * difficulty.enemyHealth
+	local health = config.maxHealth * difficulty.enemyHealth * extraScale
 
 	local humanoid = Instance.new("Humanoid")
 	humanoid.RequiresNeck = false
@@ -178,7 +181,7 @@ function EnemyService.spawn(roleId: string, position: Vector3?): Model?
 		roleId = roleId,
 		config = config,
 		displayName = displayName,
-		damageMultiplier = difficulty.enemyDamage,
+		damageMultiplier = difficulty.enemyDamage * extraScale,
 		feet = feet,
 		facing = if flatTowards.Magnitude > 0.01 then flatTowards.Unit else Vector3.new(0, 0, -1),
 		offset = offset,

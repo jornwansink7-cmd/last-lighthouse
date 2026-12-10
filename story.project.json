@@ -36,12 +36,14 @@
         }
       }
     },
+    "ServerStorage": {
+      "StoryMaps": {
+        "$path": "src/world/StoryMaps"
+      }
+    },
     "Workspace": {
       "$properties": {
         "FilteringEnabled": true
-      },
-      "Map": {
-        "$path": "src/world/Story.model.json"
       }
     },
     "SoundService": {

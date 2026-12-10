@@ -60,12 +60,18 @@ local EnemyAI = {}
 local PLAYER_ROOT_HEIGHT = 3 -- studs from a player's feet to their HumanoidRootPart
 
 local goal: Goal? = nil
+local huntRange = 0 -- Story: enemies come for players this far away (see EnemyAI.setHuntRange)
 local groundParams = RaycastParams.new()
 groundParams.FilterType = Enum.RaycastFilterType.Include
 groundParams.FilterDescendantsInstances = { workspace.Terrain }
 
 function EnemyAI.setGoal(newGoal: Goal?)
 	goal = newGoal
+end
+
+-- Story has no lighthouse: enemies hunt players within this many studs (0 = only aggroRange).
+function EnemyAI.setHuntRange(range: number)
+	huntRange = range
 end
 
 function EnemyAI.getGoal(): Goal?
@@ -156,7 +162,7 @@ function EnemyAI.updateTarget(enemy: Enemy, aggroRange: number, maxHeight: numbe
 
 	enemy.nextThink = now + Enemies.thinkInterval
 	local eyes = enemy.feet + Vector3.new(0, PLAYER_ROOT_HEIGHT, 0)
-	local player, position = nearestPlayer(eyes, aggroRange, maxHeight)
+	local player, position = nearestPlayer(eyes, math.max(aggroRange, huntRange), maxHeight)
 	if player and position then
 		enemy.target = { kind = "Player", player = player, position = position }
 	elseif goal then
