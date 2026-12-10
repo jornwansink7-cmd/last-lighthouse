@@ -13,6 +13,7 @@ local UserInputService = game:GetService("UserInputService")
 local Attachments = require(ReplicatedStorage.Shared.Config.Attachments)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local WeaponUtil = require(ReplicatedStorage.Shared.WeaponUtil)
@@ -350,7 +351,7 @@ end
 local function tryFire()
 	local weapon = getWeapon()
 	local camera = workspace.CurrentCamera
-	if not weapon or not camera or not isAlive() or isReloading() or getAmmo() <= 0 then
+	if not weapon or not camera or not isAlive() or isReloading() or getAmmo() <= 0 or MenuStack.isAnyOpen() then
 		return
 	end
 	if player:GetAttribute(GameState.PlayerAttributes.IsLightKeeper) == true then

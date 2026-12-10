@@ -1,0 +1,265 @@
+--!strict
+-- Spawns enemies, runs their role behaviour every frame and hands out coins when they die.
+-- Shared by the Defense and Story places; the place tells it the enemy names (theme), the
+-- difficulty and the goal (see EnemyService.configure and EnemyService.setGoal).
+--   * One module per role in ./Roles; a theme only changes the name (and later the model).
+--   * Never more than Enemies.maxAlive enemies at the same time.
+--   * A kill gives coins to everyone in the server (the group) and shows a message on the left.
+--   * In Studio, the enemy test panel (EnemyTestPanelController) spawns enemies on request.
+
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+
+local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
+local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
+local Studio = require(ReplicatedStorage.Shared.Config.Studio)
+local GameState = require(ReplicatedStorage.Shared.GameState)
+local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local DataService = require(script.Parent.Parent.Common.DataService)
+local CombatService = require(script.Parent.CombatService)
+local EnemyAI = require(script.Parent.EnemyAI)
+local EnemyModels = require(script.Parent.EnemyModels)
+local EnemySpeed = require(script.Parent.EnemySpeed)
+
+local ENEMY_TAG = "Enemy"
+local FOLDER_NAME = "Enemies"
+local MIX_SPAWN_DELAY = 0.3 -- seconds between enemies of a test "Mix"
+
+export type Role = {
+	step: (enemy: EnemyAI.Enemy, dt: number) -> (),
+	spawnHeight: number?, -- studs above the ground at spawn (flyers)
+}
+
+local roles: { [string]: Role } = {}
+for _, module in script.Parent.Roles:GetChildren() do
+	if module:IsA("ModuleScript") then
+		roles[module.Name] = (require :: any)(module)
+	end
+end
+
+local EnemyService = {}
+
+-- Fires (model: Model, roleId: string, killer: Player?) when an enemy dies. Waves listen to it.
+EnemyService.Killed = Instance.new("BindableEvent")
+
+local alive: { [Model]: EnemyAI.Enemy } = {}
+local aliveCount = 0
+local names: { [string]: string } = {}
+local difficulty: Difficulty.DifficultyConfig = Difficulty.list[Difficulty.default]
+local spawnPoints: { Vector3 } = {}
+local folder: Folder
+local random = Random.new()
+
+-- Sets the enemy names of this location or island (role id -> name) and the difficulty id.
+function EnemyService.configure(enemyNames: { [string]: string }, difficultyId: string)
+	names = enemyNames
+	local chosen = Difficulty.list[difficultyId]
+	assert(chosen, `Unknown difficulty "{difficultyId}": see Config/Difficulty.luau`)
+	difficulty = chosen
+end
+
+-- Where enemies walk to when no player is near, and what happens when they hit it.
+function EnemyService.setGoal(goal: EnemyAI.Goal?)
+	EnemyAI.setGoal(goal)
+end
+
+-- The points enemies spawn around (if not set: every part in workspace.Map.EnemySpawns).
+function EnemyService.setSpawnPoints(points: { Vector3 })
+	spawnPoints = points
+end
+
+function EnemyService.count(): number
+	return aliveCount
+end
+
+function EnemyService.getName(roleId: string): string
+	return names[roleId] or Enemies.roles[roleId].displayName
+end
+
+local function fadeAway(model: Model)
+	local tweenInfo = TweenInfo.new(Enemies.corpseTime)
+	for _, part in model:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.CanQuery = false
+			if part.Transparency < 1 then
+				TweenService:Create(part, tweenInfo, { Transparency = 1 }):Play()
+			end
+		end
+	end
+	local pivot = model:GetPivot()
+	model:PivotTo(pivot * CFrame.Angles(math.rad(-80), 0, 0) + Vector3.new(0, -0.5, 0)) -- falls over
+	task.delay(Enemies.corpseTime, function()
+		model:Destroy()
+	end)
+end
+
+local function rewardGroup(enemy: EnemyAI.Enemy, killer: Player?)
+	local coins = math.floor(enemy.config.coins * difficulty.coins + 0.5)
+	local text = if killer
+		then `{killer.DisplayName} versloeg {enemy.displayName}  +{coins}`
+		else `{enemy.displayName} verslagen  +{coins}`
+	for _, player in Players:GetPlayers() do
+		DataService.addCoins(player, coins)
+		Remotes.get("Toast"):FireClient(player, text, GameState.AnnouncementKinds.Good)
+	end
+end
+
+local function onDeath(enemy: EnemyAI.Enemy, killer: Player?)
+	local model = enemy.model
+	if alive[model] == nil then
+		return
+	end
+	alive[model] = nil
+	aliveCount -= 1
+	CollectionService:RemoveTag(model, ENEMY_TAG)
+	rewardGroup(enemy, killer)
+	EnemyService.Killed:Fire(model, enemy.roleId, killer)
+	fadeAway(model)
+end
+
+local function randomSpawnPoint(): Vector3
+	if #spawnPoints == 0 then
+		return Vector3.zero
+	end
+	local point = spawnPoints[random:NextInteger(1, #spawnPoints)]
+	local angle = random:NextNumber(0, 2 * math.pi)
+	local distance = random:NextNumber(0, Enemies.spawnSpread)
+	return point + Vector3.new(math.cos(angle) * distance, 0, math.sin(angle) * distance)
+end
+
+-- Spawns an enemy of this role at `position` (nil = a random spawn point).
+-- Returns nil when Enemies.maxAlive enemies are already alive.
+function EnemyService.spawn(roleId: string, position: Vector3?): Model?
+	local config = Enemies.roles[roleId]
+	local role = roles[roleId]
+	assert(config, `Unknown enemy role "{roleId}": add it to Config/Enemies.luau`)
+	assert(role, `Enemy role "{roleId}" has no behaviour module in match/server/Roles`)
+	if aliveCount >= Enemies.maxAlive then
+		return nil
+	end
+
+	local model, offset = EnemyModels.build(roleId)
+	local displayName = EnemyService.getName(roleId)
+	local health = config.maxHealth * difficulty.enemyHealth
+
+	local humanoid = Instance.new("Humanoid")
+	humanoid.RequiresNeck = false
+	humanoid.BreakJointsOnDeath = false
+	humanoid.MaxHealth = health
+	humanoid.Health = health
+	humanoid.DisplayName = displayName
+	humanoid.HealthDisplayDistance = 60
+	humanoid.NameDisplayDistance = 60
+	humanoid.Parent = model
+
+	local start = position or randomSpawnPoint()
+	local feet = EnemyAI.groundAt(start) or start
+	feet += Vector3.new(0, role.spawnHeight or 0, 0)
+	local goal = EnemyAI.getGoal()
+	local towards = if goal then goal.position - feet else Vector3.new(0, 0, -1)
+	local flatTowards = Vector3.new(towards.X, 0, towards.Z)
+	local spreadAngle = random:NextNumber(0, 2 * math.pi)
+	local spread = random:NextNumber(0, Enemies.goalSpread)
+
+	local enemy: EnemyAI.Enemy = {
+		model = model,
+		humanoid = humanoid,
+		roleId = roleId,
+		config = config,
+		displayName = displayName,
+		damageMultiplier = difficulty.enemyDamage,
+		feet = feet,
+		facing = if flatTowards.Magnitude > 0.01 then flatTowards.Unit else Vector3.new(0, 0, -1),
+		offset = offset,
+		goalOffset = Vector3.new(math.cos(spreadAngle) * spread, 0, math.sin(spreadAngle) * spread),
+		target = nil,
+		nextThink = 0,
+		lastAttack = 0,
+	}
+
+	model:SetAttribute(GameState.EnemyAttributes.Role, roleId)
+	model:SetAttribute(GameState.EnemyAttributes.BaseWalkSpeed, config.walkSpeed)
+	EnemyAI.place(enemy)
+	model.Parent = folder
+	CollectionService:AddTag(model, ENEMY_TAG)
+	EnemySpeed.refresh(model)
+
+	alive[model] = enemy
+	aliveCount += 1
+	return model
+end
+
+-- Removes every enemy at once (no coins).
+function EnemyService.clear()
+	for model in alive do
+		model:Destroy()
+	end
+	table.clear(alive)
+	aliveCount = 0
+end
+
+local function step(dt: number)
+	for _, enemy in alive do
+		if enemy.humanoid.Health <= 0 or not enemy.model.Parent then
+			onDeath(enemy, nil)
+		else
+			roles[enemy.roleId].step(enemy, dt)
+		end
+	end
+end
+
+local function onDevSpawn(_player: Player, request: any)
+	if typeof(request) ~= "string" then
+		return
+	end
+	if request == "Clear" then
+		EnemyService.clear()
+	elseif request == "Mix" then
+		local roleIds = Studio.enemyTestRoles
+		for i = 1, Studio.enemyTestMixCount do
+			task.delay((i - 1) * MIX_SPAWN_DELAY, function()
+				EnemyService.spawn(roleIds[random:NextInteger(1, #roleIds)])
+			end)
+		end
+	elseif table.find(Studio.enemyTestRoles, request) then
+		EnemyService.spawn(request)
+	end
+end
+
+function EnemyService:Init()
+	folder = Instance.new("Folder")
+	folder.Name = FOLDER_NAME
+	folder.Parent = workspace
+end
+
+function EnemyService:Start()
+	local map = workspace:FindFirstChild("Map")
+	if map then
+		EnemyAI.setGround({ map, workspace.Terrain })
+		local spawns = map:FindFirstChild("EnemySpawns")
+		if spawns and #spawnPoints == 0 then
+			for _, part in spawns:GetDescendants() do
+				if part:IsA("BasePart") then
+					table.insert(spawnPoints, part.Position)
+				end
+			end
+		end
+	end
+
+	CombatService.EnemyKilled.Event:Connect(function(model: Model, attacker: Player?)
+		local enemy = alive[model]
+		if enemy then
+			onDeath(enemy, attacker)
+		end
+	end)
+	RunService.Heartbeat:Connect(step)
+
+	if RunService:IsStudio() and Studio.enemyTestPanel then
+		Remotes.get("DevSpawnEnemy").OnServerEvent:Connect(onDevSpawn)
+	end
+end
+
+return EnemyService

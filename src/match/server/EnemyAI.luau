@@ -1,0 +1,215 @@
+--!strict
+-- Shared building blocks for the enemy role modules (./Roles): the enemy record, choosing a
+-- target, moving, facing and hitting.
+-- Enemies are anchored and moved by the server every frame (no physics, no Humanoid:MoveTo), so
+-- they never get stuck, fall over or fall apart. Their speed is humanoid.WalkSpeed, which
+-- EnemySpeed lowers in the light beam and when a weapon slows them.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
+
+export type Target = {
+	kind: string, -- "Player" or "Goal"
+	player: Player?,
+	position: Vector3,
+}
+
+export type Enemy = {
+	model: Model,
+	humanoid: Humanoid,
+	roleId: string,
+	config: Enemies.RoleConfig,
+	displayName: string,
+	damageMultiplier: number,
+	feet: Vector3, -- bottom centre of the body (in the air for flyers)
+	facing: Vector3, -- horizontal unit vector the enemy looks along
+	offset: CFrame, -- model pivot relative to the feet
+	goalOffset: Vector3, -- this enemy's own spot around the goal
+	target: Target?,
+	nextThink: number,
+	lastAttack: number,
+}
+
+-- What enemies walk to when no player is near (Defense: the lighthouse door).
+export type Goal = {
+	position: Vector3,
+	onHit: (damage: number, enemy: Enemy) -> (),
+}
+
+local EnemyAI = {}
+
+local PLAYER_ROOT_HEIGHT = 3 -- studs from a player's feet to their HumanoidRootPart
+
+local goal: Goal? = nil
+local groundParams = RaycastParams.new()
+groundParams.FilterType = Enum.RaycastFilterType.Include
+groundParams.FilterDescendantsInstances = { workspace.Terrain }
+
+function EnemyAI.setGoal(newGoal: Goal?)
+	goal = newGoal
+end
+
+function EnemyAI.getGoal(): Goal?
+	return goal
+end
+
+-- Only these instances count as ground (so enemies never walk on players or each other).
+function EnemyAI.setGround(instances: { Instance })
+	groundParams.FilterDescendantsInstances = instances
+end
+
+local function flat(vector: Vector3): Vector3
+	return Vector3.new(vector.X, 0, vector.Z)
+end
+
+function EnemyAI.horizontalDistance(a: Vector3, b: Vector3): number
+	return flat(a - b).Magnitude
+end
+
+-- The ground point under `position`, or nil over a hole. Looks a little upwards first so enemies
+-- can walk up small steps.
+function EnemyAI.groundAt(position: Vector3): Vector3?
+	local probe = Enemies.groundProbeHeight
+	local result = workspace:Raycast(position + Vector3.new(0, probe, 0), Vector3.new(0, -probe - 60, 0), groundParams)
+	return if result then result.Position else nil
+end
+
+-- A living player's root part and humanoid, or nil.
+function EnemyAI.playerBody(player: Player): (BasePart?, Humanoid?)
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if humanoid and humanoid.Health > 0 and root and root:IsA("BasePart") then
+		return root, humanoid
+	end
+	return nil, nil
+end
+
+-- Every living player whose root is within `radius` of `position`.
+-- `maxHeight` limits how far above or below `position` they may be (nil = any height).
+function EnemyAI.playersWithin(position: Vector3, radius: number, maxHeight: number?): { Player }
+	local found = {}
+	for _, player in Players:GetPlayers() do
+		local root = EnemyAI.playerBody(player)
+		if root then
+			local offset = root.Position - position
+			if flat(offset).Magnitude <= radius and (maxHeight == nil or math.abs(offset.Y) <= maxHeight) then
+				table.insert(found, player)
+			end
+		end
+	end
+	return found
+end
+
+-- The nearest living player within `range` (horizontal) of `from`, and their root position.
+local function nearestPlayer(from: Vector3, range: number, maxHeight: number?): (Player?, Vector3?)
+	local best: Player? = nil
+	local bestPosition: Vector3? = nil
+	local bestDistance = range
+	for _, player in EnemyAI.playersWithin(from, range, maxHeight) do
+		local root = EnemyAI.playerBody(player)
+		if root then
+			local distance = EnemyAI.horizontalDistance(root.Position, from)
+			if distance <= bestDistance then
+				best, bestPosition, bestDistance = player, root.Position, distance
+			end
+		end
+	end
+	return best, bestPosition
+end
+
+-- Chooses what the enemy goes for: a player within `aggroRange`, otherwise the goal.
+-- Re-chosen every Enemies.thinkInterval; in between it follows a player's live position.
+-- `maxHeight`: how far above or below the enemy a player may be (nil = any height, for flyers).
+function EnemyAI.updateTarget(enemy: Enemy, aggroRange: number, maxHeight: number?): Target?
+	local now = os.clock()
+	local current = enemy.target
+	if current and now < enemy.nextThink then
+		if current.kind ~= "Player" then
+			return current
+		end
+		local root = current.player and EnemyAI.playerBody(current.player)
+		if root then
+			current.position = root.Position
+			return current
+		end
+	end
+
+	enemy.nextThink = now + Enemies.thinkInterval
+	local eyes = enemy.feet + Vector3.new(0, PLAYER_ROOT_HEIGHT, 0)
+	local player, position = nearestPlayer(eyes, aggroRange, maxHeight)
+	if player and position then
+		enemy.target = { kind = "Player", player = player, position = position }
+	elseif goal then
+		enemy.target = { kind = "Goal", player = nil, position = goal.position + enemy.goalOffset }
+	else
+		enemy.target = nil
+	end
+	return enemy.target
+end
+
+-- Moves the model to the enemy's feet, looking along `facing`.
+function EnemyAI.place(enemy: Enemy)
+	enemy.model:PivotTo(CFrame.lookAt(enemy.feet, enemy.feet + enemy.facing) * enemy.offset)
+end
+
+-- Turns to look at `point` (horizontally).
+function EnemyAI.face(enemy: Enemy, point: Vector3)
+	local direction = flat(point - enemy.feet)
+	if direction.Magnitude > 0.01 then
+		enemy.facing = direction.Unit
+	end
+end
+
+-- Walks over the ground towards `point` at the humanoid's WalkSpeed and stops `stopDistance`
+-- studs short of it. Returns the horizontal distance that is left.
+function EnemyAI.walkTowards(enemy: Enemy, point: Vector3, dt: number, stopDistance: number): number
+	local toPoint = flat(point - enemy.feet)
+	local distance = toPoint.Magnitude
+	if distance > 0.01 then
+		enemy.facing = toPoint.Unit
+	end
+	if distance > stopDistance then
+		local step = math.min(enemy.humanoid.WalkSpeed * dt, distance - stopDistance)
+		local nextFeet = enemy.feet + toPoint.Unit * step
+		enemy.feet = EnemyAI.groundAt(nextFeet) or nextFeet
+		distance -= step
+	end
+	EnemyAI.place(enemy)
+	return distance
+end
+
+function EnemyAI.damage(enemy: Enemy): number
+	return enemy.config.damage * enemy.damageMultiplier
+end
+
+function EnemyAI.attackReady(enemy: Enemy): boolean
+	return os.clock() - enemy.lastAttack >= enemy.config.attackInterval
+end
+
+function EnemyAI.damagePlayer(player: Player, damage: number)
+	local _, humanoid = EnemyAI.playerBody(player)
+	if humanoid then
+		humanoid:TakeDamage(damage)
+	end
+end
+
+function EnemyAI.damageGoal(enemy: Enemy, damage: number)
+	if goal then
+		goal.onHit(damage, enemy)
+	end
+end
+
+-- One melee hit on the current target; starts the attack cooldown.
+function EnemyAI.hitTarget(enemy: Enemy, target: Target, damage: number)
+	enemy.lastAttack = os.clock()
+	if target.kind == "Player" and target.player then
+		EnemyAI.damagePlayer(target.player, damage)
+	elseif target.kind == "Goal" then
+		EnemyAI.damageGoal(enemy, damage)
+	end
+end
+
+return EnemyAI

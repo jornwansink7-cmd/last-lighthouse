@@ -46,4 +46,9 @@ function MenuStack.isOpen(name: string): boolean
 	return openName == name
 end
 
+-- True while any menu is open (the match uses it to stop shooting through menus).
+function MenuStack.isAnyOpen(): boolean
+	return openName ~= nil
+end
+
 return MenuStack

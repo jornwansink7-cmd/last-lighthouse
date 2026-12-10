@@ -1,7 +1,8 @@
 --!strict
 -- The 9 enemy roles plus the boss. Every location and story island uses these same roles with
 -- its own look and name (Config/DefenseLocations, Config/StoryStages); the behaviour lives in one
--- module per role. Health and damage are multiplied by the difficulty and the story stage.
+-- module per role (src/match/server/Roles). Health and damage are multiplied by the difficulty
+-- and the story stage.
 
 export type RoleConfig = {
 	displayName: string,
@@ -13,12 +14,41 @@ export type RoleConfig = {
 	attackInterval: number, -- seconds between hits
 	attackRange: number, -- studs from the target at which it starts attacking
 	size: Vector3, -- placeholder body size in studs (a player is about 2 x 5 x 1)
+	color: Color3, -- placeholder colour (grey tints, so roles are easy to tell apart)
 }
 
+local rgb = Color3.fromRGB
+
 local Enemies = {
-	-- Behaviour details per role (only the roles that need them).
-	flyHeight = 12, -- Flyer: studs above the ground
-	spitterProjectileSpeed = 45, -- Spitter: studs per second
+	-- Targets: every enemy walks to the goal (Defense: the lighthouse door), but turns on a
+	-- player who comes closer than aggroRange.
+	aggroRange = 15, -- studs (horizontal)
+	aggroMaxHeight = 8, -- studs: players higher or lower than this are ignored by melee enemies
+	thinkInterval = 0.25, -- seconds between target choices
+	goalSpread = 6, -- studs: enemies pick a random spot this far around the goal so they don't stack
+	spawnSpread = 5, -- studs around a spawn point
+	corpseTime = 1.2, -- seconds a defeated enemy takes to fade away
+	groundProbeHeight = 4, -- studs above the feet where the ground ray starts (highest step they walk up)
+
+	-- Flyer: flies at flyHeight, straight to its target, and dives when it gets close.
+	flyHeight = 12, -- studs above the ground
+	flyerDiveDistance = 16, -- horizontal studs from the target where the dive starts
+	flyerAttackHeight = 3, -- studs above the target's position while attacking
+	flyerClimbSpeed = 8, -- studs per second up or down
+
+	-- Spitter: stops at range and spits slow projectiles that hit the first player they touch.
+	spitterProjectileSpeed = 45, -- studs per second
+	spitterKeepDistance = 0.8, -- stops walking at this fraction of its attackRange
+	spitterProjectileSize = 1,
+	spitterProjectileColor = rgb(140, 220, 90),
+	spitterProjectileHitRadius = 2.5, -- studs
+	spitterProjectileLifetime = 3, -- seconds
+
+	-- Giant: hits everything around it (players and the goal) and shows a shockwave.
+	giantShockwaveColor = rgb(200, 190, 170),
+	giantShockwaveTime = 0.4,
+
+	-- Phase 4b
 	climberLightOutTime = 6, -- Climber: seconds the lamp stays dark after it reaches the top
 	exploderRadius = 10, -- Exploder: studs
 	exploderDamage = 35,
@@ -30,16 +60,16 @@ local Enemies = {
 
 	order = { "Walker", "Runner", "Flyer", "Climber", "Spitter", "Exploder", "ShieldBearer", "Healer", "Giant", "Boss" },
 	roles = {
-		Walker = { displayName = "Loper", description = "Loopt naar het doel en slaat", maxHealth = 100, coins = 5, walkSpeed = 9, damage = 10, attackInterval = 1.2, attackRange = 5, size = Vector3.new(2, 5, 1.2) },
-		Runner = { displayName = "Renner", description = "Snel, weinig HP", maxHealth = 60, coins = 6, walkSpeed = 18, damage = 6, attackInterval = 0.8, attackRange = 5, size = Vector3.new(1.6, 4, 1) },
-		Flyer = { displayName = "Vlieger", description = "Vliegt over obstakels", maxHealth = 80, coins = 8, walkSpeed = 12, damage = 8, attackInterval = 1, attackRange = 6, size = Vector3.new(4, 2, 2) },
-		Climber = { displayName = "Kruiper", description = "Klimt de vuurtoren op en valt de lamp aan", maxHealth = 90, coins = 8, walkSpeed = 10, damage = 0, attackInterval = 1, attackRange = 4, size = Vector3.new(2.5, 2, 2.5) },
-		Spitter = { displayName = "Spuger", description = "Valt van afstand aan", maxHealth = 110, coins = 10, walkSpeed = 8, damage = 9, attackInterval = 2, attackRange = 32, size = Vector3.new(2.2, 5, 1.4) },
-		Exploder = { displayName = "Ontploffer", description = "Rent naar je toe en ontploft", maxHealth = 70, coins = 10, walkSpeed = 16, damage = 0, attackInterval = 0, attackRange = 6, size = Vector3.new(2.4, 3.5, 2.4) },
-		ShieldBearer = { displayName = "Schildrager", description = "Schild aan de voorkant: raak hem van opzij", maxHealth = 250, coins = 15, walkSpeed = 7, damage = 14, attackInterval = 1.4, attackRange = 5, size = Vector3.new(2.6, 5.5, 1.4) },
-		Healer = { displayName = "Genezer", description = "Geneest vijanden in de buurt", maxHealth = 150, coins = 15, walkSpeed = 8, damage = 6, attackInterval = 1.5, attackRange = 5, size = Vector3.new(2, 5.5, 1.2) },
-		Giant = { displayName = "Reus", description = "Traag, veel HP, grote schade", maxHealth = 800, coins = 40, walkSpeed = 5, damage = 45, attackInterval = 2, attackRange = 9, size = Vector3.new(7, 17, 4) },
-		Boss = { displayName = "Boss", description = "Eigen aanvallen per thema, levensbalk bovenin", maxHealth = 15000, coins = 500, walkSpeed = 4, damage = 60, attackInterval = 3, attackRange = 14, size = Vector3.new(14, 35, 8) },
+		Walker = { displayName = "Loper", description = "Loopt naar het doel en slaat", maxHealth = 100, coins = 5, walkSpeed = 9, damage = 10, attackInterval = 1.2, attackRange = 5, size = Vector3.new(2, 5, 1.2), color = rgb(130, 135, 130) },
+		Runner = { displayName = "Renner", description = "Snel, weinig HP", maxHealth = 60, coins = 6, walkSpeed = 18, damage = 6, attackInterval = 0.8, attackRange = 5, size = Vector3.new(1.6, 4, 1), color = rgb(165, 160, 140) },
+		Flyer = { displayName = "Vlieger", description = "Vliegt over obstakels", maxHealth = 80, coins = 8, walkSpeed = 12, damage = 8, attackInterval = 1, attackRange = 6, size = Vector3.new(4, 2, 2), color = rgb(120, 130, 150) },
+		Climber = { displayName = "Kruiper", description = "Klimt de vuurtoren op en valt de lamp aan", maxHealth = 90, coins = 8, walkSpeed = 10, damage = 0, attackInterval = 1, attackRange = 4, size = Vector3.new(2.5, 2, 2.5), color = rgb(110, 120, 105) },
+		Spitter = { displayName = "Spuger", description = "Valt van afstand aan", maxHealth = 110, coins = 10, walkSpeed = 8, damage = 9, attackInterval = 2, attackRange = 32, size = Vector3.new(2.2, 5, 1.4), color = rgb(120, 140, 115) },
+		Exploder = { displayName = "Ontploffer", description = "Rent naar je toe en ontploft", maxHealth = 70, coins = 10, walkSpeed = 16, damage = 0, attackInterval = 0, attackRange = 6, size = Vector3.new(2.4, 3.5, 2.4), color = rgb(150, 120, 110) },
+		ShieldBearer = { displayName = "Schildrager", description = "Schild aan de voorkant: raak hem van opzij", maxHealth = 250, coins = 15, walkSpeed = 7, damage = 14, attackInterval = 1.4, attackRange = 5, size = Vector3.new(2.6, 5.5, 1.4), color = rgb(115, 115, 125) },
+		Healer = { displayName = "Genezer", description = "Geneest vijanden in de buurt", maxHealth = 150, coins = 15, walkSpeed = 8, damage = 6, attackInterval = 1.5, attackRange = 5, size = Vector3.new(2, 5.5, 1.2), color = rgb(140, 150, 145) },
+		Giant = { displayName = "Reus", description = "Traag, veel HP, grote schade", maxHealth = 800, coins = 40, walkSpeed = 5, damage = 45, attackInterval = 2, attackRange = 9, size = Vector3.new(7, 17, 4), color = rgb(105, 100, 100) },
+		Boss = { displayName = "Boss", description = "Eigen aanvallen per thema, levensbalk bovenin", maxHealth = 15000, coins = 500, walkSpeed = 4, damage = 60, attackInterval = 3, attackRange = 14, size = Vector3.new(14, 35, 8), color = rgb(90, 85, 90) },
 	} :: { [string]: RoleConfig },
 }
 

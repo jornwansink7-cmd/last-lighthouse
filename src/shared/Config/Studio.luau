@@ -15,6 +15,12 @@ local Studio = {
 	difficulty = "Normal", -- key in Config/Difficulty
 	storyStage = 1,
 	startWave = 1, -- Defense: begin at this wave
+
+	-- Enemy test panel in match places: press the key to open it, then click a role to spawn it.
+	enemyTestPanel = true,
+	enemyTestPanelKey = Enum.KeyCode.P,
+	enemyTestMixCount = 12, -- "Mix" button: this many random enemies of the panel's roles
+	enemyTestRoles = { "Walker", "Runner", "Flyer", "Spitter", "Giant" }, -- one button per role
 }
 
 return Studio

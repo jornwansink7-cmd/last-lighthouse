@@ -29,9 +29,10 @@ Het volledige spelplan staat in `docs/spelplan.md` (nieuw ontwerp; het oude dag/
 
 ## Stand van zaken
 
-- Fase 0, 1, 2 en 3 zijn klaar. Fase 3 (wapenwinkel, 10 wapens, 2 slots na Arsenaal, bewegende oefenpop) is in Studio getest in de Verdedigen-place; de winkel draaide daar tijdelijk, nog niet in de echte lobby-place. Volgende: fase 4a (vijanden deel 1). Werk deze lijst bij na elke fase.
+- Fase 0 t/m 3 en 4a zijn klaar. De winkel (fase 3) is alleen tijdelijk in de Verdedigen-place getest, nog niet in de echte lobby-place. Volgende: fase 4b (Kruiper, Ontploffer, Schildrager, Genezer). Werk deze lijst bij na elke fase.
+- Vijanden (fase 4a): `match/server/EnemyService` (spawnen, max 30, coins voor iedereen + melding links), `EnemyAI` (doel kiezen, lopen, slaan), `EnemyModels` (grijze placeholders; een model in `ServerStorage.EnemyModels.<Rol>` wordt automatisch gebruikt) en één module per rol in `match/server/Roles/`. Vijanden zijn geankerd en worden elke frame door de server verplaatst (geen physics): ook de Vlieger komt altijd bij de deur. `defense/server/DefenseMatchService` zet het doel (vuurtorendeur) en de vuurtoren-HP. In Studio: druk P voor het testpaneel.
+- Let op bij testen via execute_luau: `require` geeft daar een losse kopie van een module (zonder Start). Test via de remotes, zoals het testpaneel.
 - Test-instellingen voor Studio staan in `src/shared/Config/Studio.luau`. Met `loadout = { "SniperRifle", "Minigun" }` neem je wapens mee zonder ze te kopen.
 - Typecheck alle drie places met `bash tools/check.sh <pad naar globalTypes.d.luau>` (rojo + luau-lsp 1.70.1, staat in `~/.local/bin`).
 - Het lobby-eiland wordt gegenereerd met `tools/generate_lobby.py`.
 - 3D-modellen (Blender, voxelstijl) komen in `assets/models/` met het .blend-bestand in `assets/blender/`.
-- Let op: de oude vliegende vijand (Spookmeeuw) kwam nooit bij de deur aan. Bouw de Vlieger in fase 4a opnieuw en test hem goed.

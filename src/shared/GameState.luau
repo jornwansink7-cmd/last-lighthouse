@@ -13,6 +13,9 @@ local GameState = {
 		BeamRange = "BeamRange", -- studs, including upgrade bonuses
 		BeamAngle = "BeamAngle", -- degrees, including upgrade bonuses
 		LightKeeper = "LightKeeper", -- UserId of the Light Keeper, 0 when nobody
+		-- Written by DefenseMatchService (Defense)
+		LighthouseHealth = "LighthouseHealth",
+		LighthouseMaxHealth = "LighthouseMaxHealth",
 	},
 	-- On enemy models
 	EnemyAttributes = {
@@ -20,6 +23,7 @@ local GameState = {
 		BaseWalkSpeed = "BaseWalkSpeed", -- walk speed before the light or a weapon slows it
 		Slowed = "Slowed", -- true while a weapon (Vuurtorenstraal) slows the enemy
 		Burning = "Burning", -- true while the enemy burns (Signaalwerper)
+		Role = "Role", -- role id (Config/Enemies.roles), set by EnemyService
 	},
 	-- On players
 	PlayerAttributes = {
