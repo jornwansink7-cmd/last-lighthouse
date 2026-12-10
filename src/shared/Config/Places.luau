@@ -3,12 +3,23 @@
 -- Fill in the ids from the Creator Dashboard (Creations -> your game -> Places).
 -- While an id is 0, teleporting is skipped and players get a message instead.
 
+-- What the lobby sends along when it teleports players to a Defense match. The Defense place
+-- checks it against the player's saved progress (it passes through the client).
+export type DefenseTeleportData = {
+	locationId: string, -- Config/DefenseLocations
+	difficultyId: string, -- Config/Difficulty
+}
+
 local Places = {
 	lobbyPlaceId = 0, -- the start place (your island)
 	defensePlaceId = 0, -- Defense mode
 	storyPlaceId = 0, -- Story mode
 
 	maxPartySize = 4,
+
+	-- How long to wait before trying a failed teleport again, and how often.
+	teleportRetryDelay = 2, -- seconds
+	teleportRetries = 2,
 }
 
 return Places

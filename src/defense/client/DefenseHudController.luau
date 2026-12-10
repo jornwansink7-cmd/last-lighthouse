@@ -43,6 +43,8 @@ local statusLabel: TextLabel
 local bellLabel: TextLabel?
 local endTitle: TextLabel
 local endText: TextLabel
+local unlockText: TextLabel
+local locationLabel: TextLabel
 local bossPanel: Frame
 local bossNameLabel: TextLabel
 local bossFill: Frame
@@ -194,12 +196,20 @@ local function showAlert(text: string)
 	end)
 end
 
+-- Top left: the location and difficulty being played.
+local function buildLocationLabel(gui: ScreenGui)
+	locationLabel = newLabel(gui, "Location", Theme.fonts.title, 22, colors.text)
+	locationLabel.Position = UDim2.fromOffset(16, TOP)
+	locationLabel.Size = UDim2.fromOffset(320, 28)
+	locationLabel.TextXAlignment = Enum.TextXAlignment.Left
+end
+
 local function buildEndScreen(gui: ScreenGui)
 	local menu = Instance.new("Frame")
 	menu.Name = "MatchEnd"
 	menu.AnchorPoint = Vector2.new(0.5, 0.5)
 	menu.Position = UDim2.fromScale(0.5, 0.5)
-	menu.Size = UDim2.fromOffset(440, 250)
+	menu.Size = UDim2.fromOffset(520, 300)
 	menu.BackgroundColor3 = colors.panel
 	menu.BackgroundTransparency = 0.05
 	menu.Parent = gui
@@ -209,26 +219,35 @@ local function buildEndScreen(gui: ScreenGui)
 	endTitle.Size = UDim2.new(1, 0, 0, 60)
 	endText = newLabel(menu, "Text", Theme.fonts.body, 20, colors.text)
 	endText.Position = UDim2.fromOffset(20, 84)
-	endText.Size = UDim2.new(1, -40, 0, 70)
+	endText.Size = UDim2.new(1, -40, 0, 56)
 	endText.TextWrapped = true
+	unlockText = newLabel(menu, "Unlocks", Theme.fonts.title, 24, colors.good)
+	unlockText.Position = UDim2.fromOffset(20, 146)
+	unlockText.Size = UDim2.new(1, -40, 0, 60)
+	unlockText.TextWrapped = true
 
-	-- Modal frees the mouse in first person.
-	local again = Instance.new("TextButton")
-	again.Name = "PlayAgain"
-	again.Modal = true
-	again.AnchorPoint = Vector2.new(0.5, 1)
-	again.Position = UDim2.new(0.5, 0, 1, -20)
-	again.Size = UDim2.fromOffset(240, 48)
-	again.BackgroundColor3 = colors.button
-	again.FontFace = Theme.fonts.title
-	again.TextSize = 24
-	again.TextColor3 = colors.buttonText
-	again.Text = "Opnieuw spelen"
-	again.Parent = menu
-	Instance.new("UICorner").Parent = again
-	again.Activated:Connect(function()
-		Remotes.get("RestartMatch"):FireServer()
-	end)
+	-- Two buttons side by side. Modal frees the mouse in first person.
+	local function newButton(name: string, text: string, xScale: number, remoteName: string): TextButton
+		local button = Instance.new("TextButton")
+		button.Name = name
+		button.Modal = true
+		button.AnchorPoint = Vector2.new(0.5, 1)
+		button.Position = UDim2.new(xScale, 0, 1, -20)
+		button.Size = UDim2.fromOffset(220, 48)
+		button.BackgroundColor3 = colors.button
+		button.FontFace = Theme.fonts.title
+		button.TextSize = 24
+		button.TextColor3 = colors.buttonText
+		button.Text = text
+		button.Parent = menu
+		Instance.new("UICorner").Parent = button
+		button.Activated:Connect(function()
+			Remotes.get(remoteName):FireServer()
+		end)
+		return button
+	end
+	newButton("PlayAgain", "Opnieuw spelen", 0.27, "RestartMatch")
+	newButton("ReturnToLobby", "Terug naar eiland", 0.73, "ReturnToLobby")
 
 	UiKit.fitToScreen(menu)
 	MenuStack.register(END_MENU, function(visible: boolean)
@@ -302,6 +321,8 @@ local function refresh()
 		end
 	end
 
+	locationLabel.Text = `{attr(Attr.LocationName, "")}  ·  {attr(Attr.DifficultyName, "")}`
+
 	local bossName = attr(Attr.BossName, "")
 	bossPanel.Visible = bossName ~= "" and state ~= States.Won and state ~= States.Lost
 	if bossPanel.Visible then
@@ -317,6 +338,8 @@ local function refresh()
 		endTitle.TextColor3 = if state == States.Won then colors.gold else colors.danger
 		local reason = if state == States.Won then "De vuurtoren houdt stand." else "De vuurtoren is gevallen."
 		endText.Text = `{reason}\nWave {wave} van {waveCount} · {attr(Attr.MatchKills, 0)} verslagen · +{attr(Attr.MatchCoins, 0)} coins`
+		local unlocks = Players.LocalPlayer:GetAttribute(GameState.PlayerAttributes.MatchUnlocks)
+		unlockText.Text = if state == States.Won and typeof(unlocks) == "string" then unlocks else ""
 		if not MenuStack.isOpen(END_MENU) then
 			MenuStack.open(END_MENU)
 		end
@@ -334,12 +357,14 @@ function DefenseHudController:Start()
 
 	buildTop(gui)
 	buildBoss(gui)
+	buildLocationLabel(gui)
 	buildEndScreen(gui)
 	UiKit.skin(gui)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	task.spawn(buildBellLabel)
 
 	ReplicatedStorage.AttributeChanged:Connect(refresh)
+	Players.LocalPlayer:GetAttributeChangedSignal(GameState.PlayerAttributes.MatchUnlocks):Connect(refresh)
 	Remotes.get("BossAlert").OnClientEvent:Connect(showAlert)
 	-- The pause countdown ticks every second without an attribute change.
 	local lastSecond = -1

@@ -4,7 +4,9 @@
 --   * When every running wave is cleared, the next one starts by itself after a pause; shooting
 --     the bell starts it right away. At most Waves.maxActiveWaves waves run at the same time.
 --   * Lost when the lighthouse falls; won when the last wave is cleared.
---   * After the match a player presses "Opnieuw spelen" (RestartMatch) to start again.
+--   * A win is saved for every player (DataService.markDefenseCleared: opens Hard, the next location).
+--   * After the match a player presses "Opnieuw spelen" (RestartMatch) or "Terug naar eiland"
+--     (ReturnToLobby, teleports only that player).
 -- A boss wave (Config/Waves boss = true, wave 7) spawns the location's boss first; it counts for
 -- the maximum of running waves like any other wave.
 -- The HUD reads everything from ReplicatedStorage attributes (GameState.Attributes).
@@ -21,6 +23,9 @@ local GameState = require(ReplicatedStorage.Shared.GameState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local CombatService = require(script.Parent.Match.CombatService)
 local EnemyService = require(script.Parent.Match.EnemyService)
+local DataService = require(script.Parent.Common.DataService)
+local TeleportUtil = require(script.Parent.Common.TeleportUtil)
+local Places = require(ReplicatedStorage.Shared.Config.Places)
 local DefenseMatchService = require(script.Parent.DefenseMatchService)
 
 local Attr = GameState.Attributes
@@ -130,6 +135,15 @@ local function startPause()
 	end)
 end
 
+-- Saves the cleared location and difficulty for everyone and tells each player what opened.
+local function saveWin()
+	local locationId, difficultyId = DefenseMatchService.getLocationId(), DefenseMatchService.getDifficultyId()
+	for _, player in Players:GetPlayers() do
+		local unlocked = DataService.markDefenseCleared(player, locationId, difficultyId)
+		player:SetAttribute(GameState.PlayerAttributes.MatchUnlocks, table.concat(unlocked, "\n"))
+	end
+end
+
 local function endMatch(result: string)
 	if state == States.Won or state == States.Lost then
 		return
@@ -140,6 +154,9 @@ local function endMatch(result: string)
 	table.clear(active)
 	table.clear(enemyWave)
 	EnemyService.clear()
+	if result == States.Won then
+		saveWin()
+	end
 	publish()
 end
 
@@ -247,6 +264,7 @@ local function restart()
 	kills, coinsEarned = 0, 0
 	DefenseMatchService.resetLighthouse()
 	for _, player in Players:GetPlayers() do
+		player:SetAttribute(GameState.PlayerAttributes.MatchUnlocks, "")
 		player:LoadCharacter()
 	end
 	publish()
@@ -285,6 +303,11 @@ function WaveService:Start()
 		endMatch(States.Lost)
 	end)
 	Remotes.get("RestartMatch").OnServerEvent:Connect(restart)
+	Remotes.get("ReturnToLobby").OnServerEvent:Connect(function(player: Player)
+		if state == States.Won or state == States.Lost then
+			TeleportUtil.teleport({ player }, Places.lobbyPlaceId)
+		end
+	end)
 	if RunService:IsStudio() and Studio.enemyTestPanel then
 		Remotes.get("DevSpawnEnemy").OnServerEvent:Connect(function(_player: Player, request: any)
 			if request == "FinishWaves" then

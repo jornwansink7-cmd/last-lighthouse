@@ -10,10 +10,12 @@ local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
+local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
 local Studio = require(ReplicatedStorage.Shared.Config.Studio)
 local StoryStages = require(ReplicatedStorage.Shared.Config.StoryStages)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 local WeaponConfigs = require(ReplicatedStorage.Shared.Config.Weapons)
+local DefenseProgress = require(ReplicatedStorage.Shared.DefenseProgress)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local ProfileStore = require(script.Parent.Packages.ProfileStore)
 
@@ -82,11 +84,23 @@ local function publish(player: Player, data: PlayerData)
 	player:SetAttribute(PlayerAttr.Loadout, table.concat(data.Loadout, ","))
 	player:SetAttribute(PlayerAttr.LoadoutSlots, loadoutSlots(data))
 	player:SetAttribute(PlayerAttr.StoryStageCleared, data.StoryStageCleared)
+	player:SetAttribute(PlayerAttr.DefenseCleared, DefenseProgress.encode(data.DefenseCleared))
 end
 
 local function changed(player: Player, data: PlayerData)
 	publish(player, data)
 	DataService.Changed:Fire(player)
+end
+
+-- Keeps only known locations, with a level between 1 and the number of difficulties.
+local function cleanDefenseCleared(cleared: { [string]: number }): { [string]: number }
+	local result: { [string]: number } = {}
+	for locationId, level in cleared do
+		if DefenseProgress.locationIndex(locationId) and typeof(level) == "number" and level >= 1 then
+			result[locationId] = math.clamp(math.floor(level), 1, #Difficulty.order)
+		end
+	end
+	return result
 end
 
 -- Removes anything that no longer exists in the config (renamed weapons and so on).
@@ -115,6 +129,7 @@ local function clean(data: PlayerData)
 
 	data.UpgradesBought = math.clamp(data.UpgradesBought, 0, #Upgrades.list)
 	data.StoryStageCleared = math.clamp(data.StoryStageCleared, 0, #StoryStages.list)
+	data.DefenseCleared = cleanDefenseCleared(data.DefenseCleared)
 end
 
 -- Drops loadout slots the player no longer has (e.g. Studio settings lowered the upgrades).
@@ -138,6 +153,10 @@ local function applyStudioSettings(data: PlayerData)
 	end
 	if Studio.storyStageCleared then
 		data.StoryStageCleared = math.clamp(Studio.storyStageCleared, 0, #StoryStages.list)
+	end
+	local studioCleared = Studio.defenseCleared
+	if studioCleared then
+		data.DefenseCleared = cleanDefenseCleared(studioCleared)
 	end
 	local studioLoadout = Studio.loadout
 	if studioLoadout then
@@ -255,6 +274,28 @@ function DataService.addNextUpgrade(player: Player)
 	data.UpgradesBought += 1
 	trimLoadout(data)
 	changed(player, data)
+end
+
+-- Defense progress
+
+function DataService.getDefenseCleared(player: Player): { [string]: number }
+	local data = DataService.getData(player)
+	return if data then data.DefenseCleared else {}
+end
+
+-- Saves a won Defense match. Returns the texts of what it newly unlocked (for the end screen).
+function DataService.markDefenseCleared(player: Player, locationId: string, difficultyId: string): { string }
+	local data = DataService.getData(player)
+	local level = table.find(Difficulty.order, difficultyId)
+	if not data or not level or not DefenseProgress.locationIndex(locationId) then
+		return {}
+	end
+	local unlocked = DefenseProgress.unlocksAfterWin(data.DefenseCleared, locationId, difficultyId)
+	if (data.DefenseCleared[locationId] or 0) < level then
+		data.DefenseCleared[locationId] = level
+		changed(player, data)
+	end
+	return unlocked
 end
 
 -- Weapons

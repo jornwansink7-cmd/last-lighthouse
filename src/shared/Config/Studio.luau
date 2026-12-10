@@ -6,6 +6,9 @@ local Studio = {
 	coins = 75000 :: number?, -- set the player's coins to exactly this when joining
 	upgradesBought = 11 :: number?, -- pretend the first N lobby upgrades are bought (0-15); 11 = Arsenal (2 slots)
 	storyStageCleared = 15 :: number?, -- pretend story stages 1..N are cleared (unlocks weapons in the shop)
+	-- Pretend these Defense locations are cleared (location id -> 1 Normal, 2 Hard, 3 Nightmare), e.g.
+	-- { NeonLighthouse = 1 } opens Hard there and the Vulkaanvuurtoren. nil = your saved progress.
+	defenseCleared = nil :: { [string]: number }?,
 	-- Take these weapons into a match (slot 1, slot 2), owned or not. Handy to test weapons in the
 	-- Defense place without buying them first, e.g. { "SniperRifle", "Minigun" }. nil = your own loadout.
 	loadout = nil :: { string }?,

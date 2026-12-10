@@ -13,6 +13,13 @@ local Lobby = {
 	shopCloseDistance = 16, -- studs: the menu closes when you walk this far from where you opened it
 	shopMenuSize = Vector2.new(840, 540), -- pixels (shrinks on small screens)
 
+	-- Location menu at the harbour (opens after upgrade Harbor)
+	harborUpgradeId = "Harbor",
+	boatPartName = "MotorboatHull", -- part in Lobby.Upgrades.Harbor.Restored with the "Uitvaren" prompt
+	locationMenuSize = Vector2.new(900, 560), -- pixels (shrinks on small screens)
+	locationMenuCloseDistance = 20, -- studs
+	sailCooldown = 5, -- seconds between two "Vertrekken" requests of a player
+
 	-- Restore effect (client only)
 	restoreEffectTime = 1.2, -- seconds of dust and sparks before the restored model shows
 	restoreFadeTime = 0.8, -- seconds the restored model takes to fade in

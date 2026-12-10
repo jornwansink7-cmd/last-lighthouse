@@ -32,6 +32,10 @@ local EVENT_NAMES: { string } = {
 	"ReleaseLight", -- client -> server: Light Keeper stops steering the beam
 	-- Defense match
 	"RestartMatch", -- client -> server: play again after winning or losing
+	"ReturnToLobby", -- client -> server: teleport back to the island
+	-- Location menu (lobby)
+	"OpenLocationMenu", -- server -> one client: open the location menu at the harbour
+	"StartDefense", -- client -> server: (locationId: string, difficultyId: string) sail to a Defense location
 	-- Studio only
 	"DevSpawnEnemy", -- client -> server: (roleId: string) spawn a test enemy; "Mix" spawns a group, "Clear" removes all
 }

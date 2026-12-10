@@ -1,0 +1,104 @@
+--!strict
+-- The location menu at the harbour (lobby): a prompt "Uitvaren" at the motorboat once upgrade
+-- Harbor is restored opens the menu (LocationMenuController). "Vertrekken" asks to sail to a Defense
+-- location on a difficulty; it is checked here against the saved progress (shared/DefenseProgress)
+-- and then the player is teleported alone to the Defense place with that choice as teleport data.
+-- Parties (co-op) follow in phase 10.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local DefenseLocations = require(ReplicatedStorage.Shared.Config.DefenseLocations)
+local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
+local Lobby = require(ReplicatedStorage.Shared.Config.Lobby)
+local Places = require(ReplicatedStorage.Shared.Config.Places)
+local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
+local DefenseProgress = require(ReplicatedStorage.Shared.DefenseProgress)
+local GameState = require(ReplicatedStorage.Shared.GameState)
+local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local DataService = require(script.Parent.Common.DataService)
+local TeleportUtil = require(script.Parent.Common.TeleportUtil)
+
+local Kinds = GameState.AnnouncementKinds
+
+local LocationMenuService = {}
+
+local lastSail: { [Player]: number } = {}
+
+local function toast(player: Player, text: string, kind: string)
+	Remotes.get("Toast"):FireClient(player, text, kind)
+end
+
+local function canUseHarbor(player: Player): boolean
+	if not DataService.isLoaded(player) then
+		toast(player, "Je gegevens worden nog geladen", Kinds.Bad)
+		return false
+	end
+	if not DataService.hasUpgrade(player, Lobby.harborUpgradeId) then
+		toast(player, `Herstel eerst: {Upgrades.byId[Lobby.harborUpgradeId].displayName}`, Kinds.Bad)
+		return false
+	end
+	return true
+end
+
+local function onStartDefense(player: Player, locationId: any, difficultyId: any)
+	if typeof(locationId) ~= "string" or typeof(difficultyId) ~= "string" or not canUseHarbor(player) then
+		return
+	end
+	local location = DefenseLocations.byId[locationId]
+	local difficulty = Difficulty.list[difficultyId]
+	if not location or not difficulty then
+		return
+	end
+	local cleared = DataService.getDefenseCleared(player)
+	if not DefenseProgress.isDifficultyUnlocked(cleared, locationId, difficultyId) then
+		toast(player, `{location.displayName} op {difficulty.displayName} is nog dicht`, Kinds.Bad)
+		return
+	end
+	local now = os.clock()
+	if now - (lastSail[player] or -math.huge) < Lobby.sailCooldown then
+		return
+	end
+	lastSail[player] = now
+	local data: Places.DefenseTeleportData = { locationId = locationId, difficultyId = difficultyId }
+	if TeleportUtil.teleport({ player }, Places.defensePlaceId, data) then
+		toast(player, `Op weg naar {location.displayName} ({difficulty.displayName})...`, Kinds.Info)
+	end
+end
+
+local function addPrompt()
+	local boat = workspace:WaitForChild("Lobby"):WaitForChild("Upgrades"):WaitForChild(Lobby.harborUpgradeId)
+		:WaitForChild("Restored")
+		:WaitForChild(Lobby.boatPartName)
+	if not boat:IsA("BasePart") then
+		warn(`[LocationMenuService] Lobby.Upgrades.{Lobby.harborUpgradeId}.Restored.{Lobby.boatPartName} is not a part`)
+		return
+	end
+	-- The boat is only visible (so the prompt only shows) after the Harbor is restored; the server
+	-- checks again anyway.
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "SailPrompt"
+	prompt.ActionText = "Uitvaren"
+	prompt.ObjectText = "Motorboot"
+	prompt.HoldDuration = 0
+	prompt.MaxActivationDistance = Lobby.promptDistance
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = boat
+	prompt.Triggered:Connect(function(player: Player)
+		if canUseHarbor(player) then
+			Remotes.get("OpenLocationMenu"):FireClient(player)
+		end
+	end)
+end
+
+function LocationMenuService:Init()
+	Remotes.get("StartDefense").OnServerEvent:Connect(onStartDefense)
+	game:GetService("Players").PlayerRemoving:Connect(function(player: Player)
+		lastSail[player] = nil
+	end)
+end
+
+function LocationMenuService:Start()
+	addPrompt()
+end
+
+return LocationMenuService
