@@ -48,13 +48,31 @@ local Enemies = {
 	giantShockwaveColor = rgb(200, 190, 170),
 	giantShockwaveTime = 0.4,
 
-	-- Phase 4b
-	climberLightOutTime = 6, -- Climber: seconds the lamp stays dark after it reaches the top
-	exploderRadius = 10, -- Exploder: studs
+	-- Climber: walks to the lighthouse, climbs the tower wall and sits on the edge of the top floor
+	-- (it can be shot from the ground there). While it lives
+	-- it puts the light out again every climberLightOutTime seconds. It ignores players.
+	climberLightOutTime = 6, -- seconds the lamp stays dark per hit
+	climberClimbSpeed = 6, -- studs per second up the wall
+
+	-- Exploder: chases the nearest player, lights its fuse when close and explodes. It also explodes
+	-- when it is shot down. The blast hits players, the goal and other enemies.
+	exploderRadius = 10, -- studs
 	exploderDamage = 35,
-	shieldFrontAngle = 100, -- ShieldBearer: degrees of its front that the shield blocks
-	healerRadius = 18, -- Healer: studs
+	exploderChaseRange = 60, -- studs: chases players this far away (otherwise the goal)
+	exploderFuseTime = 0.5, -- seconds of blinking before it explodes
+	exploderFuseColor = rgb(255, 140, 40),
+
+	-- ShieldBearer: a shield part in front blocks bullets; explosions are blocked within this angle.
+	shieldFrontAngle = 100, -- degrees of its front that the shield covers
+	shieldPartName = "Shield",
+	shieldColor = rgb(80, 85, 95),
+
+	-- Healer: stays with the group and heals every other enemy around it (not itself).
+	healerRadius = 18, -- studs
 	healerHealPerSecond = 12,
+	healerTickInterval = 0.5, -- seconds between heals
+	healerFollowDistance = 6, -- studs it keeps from the enemy it follows
+	healerPulseColor = rgb(110, 230, 120),
 
 	maxAlive = 30, -- never more enemies at the same time
 

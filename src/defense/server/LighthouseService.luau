@@ -33,6 +33,7 @@ local beamRange = Lighthouse.beamRange
 local beamAngle = Lighthouse.beamAngle
 local wantLightOn = true -- the keeper's on/off choice
 local lightOn = false
+local knockedOutUntil = 0 -- os.clock(): a Climber put the light out until then
 local keeper: Player? = nil
 local keeperTarget: Vector3? = nil
 local lastAimTime: { [Player]: number } = {}
@@ -140,7 +141,7 @@ local function step(dt: number)
 		setKeeper(nil)
 	end
 
-	lightOn = enabled and wantLightOn
+	lightOn = enabled and wantLightOn and os.clock() >= knockedOutUntil
 
 	-- Rotation
 	if keeper and keeperTarget then
@@ -154,6 +155,15 @@ local function step(dt: number)
 
 	updateEnemies()
 	publish()
+end
+
+-- Puts the light out for `duration` seconds (a Climber hit the lamp). Returns true when the
+-- light was shining just before, so the caller can tell the players.
+function LighthouseService.knockOut(duration: number): boolean
+	local wasOn = lightOn
+	knockedOutUntil = math.max(knockedOutUntil, os.clock() + duration)
+	lightOn = false
+	return wasOn
 end
 
 function LighthouseService:Init()

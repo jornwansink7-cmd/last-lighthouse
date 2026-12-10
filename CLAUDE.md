@@ -29,7 +29,8 @@ Het volledige spelplan staat in `docs/spelplan.md` (nieuw ontwerp; het oude dag/
 
 ## Stand van zaken
 
-- Fase 0 t/m 3 en 4a zijn klaar. De winkel (fase 3) is alleen tijdelijk in de Verdedigen-place getest, nog niet in de echte lobby-place. Volgende: fase 4b (Kruiper, Ontploffer, Schildrager, Genezer). Werk deze lijst bij na elke fase.
+- Fase 0 t/m 3, 4a en 4b zijn klaar. De winkel (fase 3) is alleen tijdelijk in de Verdedigen-place getest, nog niet in de echte lobby-place. Volgende: fase 5 (Verdedigen: locatie 1, waves, vuurtoren-HP, HUD, winnen/verliezen). Werk deze lijst bij na elke fase.
+- Fase 4b: de Kruiper klimt de toren op en gaat op de rand van de galerij zitten (vanaf de grond te raken) en dooft het licht via `LighthouseService.knockOut`. De Ontploffer ontploft ook als hij wordt neergeschoten (raakt spelers, vuurtoren en vijanden; zelfontploffing geeft geen coins). Het schild van de Schildrager is een Part "Shield" dat kogels tegenhoudt ("Geblokt"). De Genezer geneest alleen anderen.
 - Vijanden (fase 4a): `match/server/EnemyService` (spawnen, max 30, coins voor iedereen + melding links), `EnemyAI` (doel kiezen, lopen, slaan), `EnemyModels` (grijze placeholders; een model in `ServerStorage.EnemyModels.<Rol>` wordt automatisch gebruikt) en één module per rol in `match/server/Roles/`. Vijanden zijn geankerd en worden elke frame door de server verplaatst (geen physics): ook de Vlieger komt altijd bij de deur. `defense/server/DefenseMatchService` zet het doel (vuurtorendeur) en de vuurtoren-HP. In Studio: druk P voor het testpaneel.
 - Let op bij testen via execute_luau: `require` geeft daar een losse kopie van een module (zonder Start). Test via de remotes, zoals het testpaneel.
 - Test-instellingen voor Studio staan in `src/shared/Config/Studio.luau`. Met `loadout = { "SniperRifle", "Minigun" }` neem je wapens mee zonder ze te kopen.

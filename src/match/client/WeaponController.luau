@@ -218,7 +218,13 @@ local function showDamageNumber(position: Vector3, damage: number)
 	local label = newLabel(billboard, "Damage", Theme.fonts.title, 24, Theme.colors.hit)
 	label.Size = UDim2.fromScale(1, 1)
 	label.TextStrokeColor3 = Theme.colors.textStroke
-	label.Text = tostring(math.floor(damage + 0.5))
+	if damage <= 0 then
+		-- The shot was blocked (ShieldBearer's shield).
+		label.Text = "Geblokt"
+		label.TextColor3 = Theme.colors.textMuted
+	else
+		label.Text = tostring(math.floor(damage + 0.5))
+	end
 
 	local info = TweenInfo.new(Combat.damageNumberTime, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 	TweenService:Create(anchor, info, { Position = anchor.Position + Vector3.new(0, 2.5, 0) }):Play()

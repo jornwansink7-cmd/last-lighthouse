@@ -5,10 +5,15 @@
 -- they never get stuck, fall over or fall apart. Their speed is humanoid.WalkSpeed, which
 -- EnemySpeed lowers in the light beam and when a weapon slows them.
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
+local GameState = require(ReplicatedStorage.Shared.GameState)
+
+local ENEMY_TAG = "Enemy"
+local ROLE_ATTRIBUTE = GameState.EnemyAttributes.Role
 
 export type Target = {
 	kind: string, -- "Player" or "Goal"
@@ -30,12 +35,24 @@ export type Enemy = {
 	target: Target?,
 	nextThink: number,
 	lastAttack: number,
+	noReward: boolean, -- true when it died by its own doing (Exploder): no coins
+	state: { [string]: any }, -- free per-role state (climbing phase, fuse, ...)
+}
+
+-- The tower the Climber climbs: a vertical cylinder around `center` (at ground height).
+export type ClimbInfo = {
+	center: Vector3,
+	radius: number, -- tower wall radius in studs
+	top: number, -- Y of the floor at the top (the gallery) where it sits
+	edgeRadius: number, -- studs from the centre to the outer edge of the top floor, where it sits
 }
 
 -- What enemies walk to when no player is near (Defense: the lighthouse door).
 export type Goal = {
 	position: Vector3,
 	onHit: (damage: number, enemy: Enemy) -> (),
+	climb: ClimbInfo?, -- Climber: the tower to climb (nil = the Climber acts like a Walker)
+	onLamp: ((enemy: Enemy) -> ())?, -- Climber sits on the gallery edge and hits the lamp
 }
 
 local EnemyAI = {}
@@ -200,6 +217,21 @@ function EnemyAI.damageGoal(enemy: Enemy, damage: number)
 	if goal then
 		goal.onHit(damage, enemy)
 	end
+end
+
+-- Every other living enemy of EnemyService (training dummies excluded) within `radius` of `position`.
+function EnemyAI.enemiesWithin(position: Vector3, radius: number, except: Model?): { Model }
+	local found = {}
+	for _, model in CollectionService:GetTagged(ENEMY_TAG) do
+		if model ~= except and model:IsA("Model") and model:GetAttribute(ROLE_ATTRIBUTE) ~= nil then
+			local humanoid = model:FindFirstChildOfClass("Humanoid")
+			local root = model.PrimaryPart
+			if humanoid and humanoid.Health > 0 and root and (root.Position - position).Magnitude <= radius then
+				table.insert(found, model)
+			end
+		end
+	end
+	return found
 end
 
 -- One melee hit on the current target; starts the attack cooldown.

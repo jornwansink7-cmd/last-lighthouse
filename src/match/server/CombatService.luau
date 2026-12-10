@@ -12,6 +12,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
+local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
 local Lighthouse = require(ReplicatedStorage.Shared.Config.Lighthouse)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local WeaponUtil = require(ReplicatedStorage.Shared.WeaponUtil)
@@ -127,10 +128,38 @@ end
 -- The enemy code (a later phase) listens to it to hand out coins to the whole group.
 CombatService.EnemyKilled = Instance.new("BindableEvent")
 
+-- Shows "Geblokt" to the attacker where a shield stopped their hit.
+local function showBlocked(attacker: Player?, position: Vector3)
+	if attacker then
+		Remotes.get("DamageNumber"):FireClient(attacker, position, 0)
+	end
+end
+
+-- True when the enemy carries a shield (ShieldBearer) that faces `from` (within Enemies.shieldFrontAngle).
+function CombatService.isShielded(enemy: Model, from: Vector3): boolean
+	local root = enemy.PrimaryPart
+	if not root or not enemy:FindFirstChild(Enemies.shieldPartName) then
+		return false
+	end
+	local toSource = Vector3.new(from.X - root.Position.X, 0, from.Z - root.Position.Z)
+	local look = Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z)
+	if toSource.Magnitude < 0.1 or look.Magnitude < 0.1 then
+		return false
+	end
+	local angle = math.deg(math.acos(math.clamp(toSource.Unit:Dot(look.Unit), -1, 1)))
+	return angle <= Enemies.shieldFrontAngle / 2
+end
+
 -- Deals damage to an enemy, with the light bonus when it stands in the beam. Returns true on a kill.
-function CombatService.damageEnemy(enemy: Model, baseDamage: number, attacker: Player?): boolean
+-- `from` is where an area hit (explosion) comes from: a shield facing it blocks the damage.
+function CombatService.damageEnemy(enemy: Model, baseDamage: number, attacker: Player?, from: Vector3?): boolean
 	local humanoid = enemy:FindFirstChildOfClass("Humanoid")
 	if not humanoid or humanoid.Health <= 0 then
+		return false
+	end
+	if from and CombatService.isShielded(enemy, from) then
+		local root = enemy.PrimaryPart
+		showBlocked(attacker, if root then root.Position else from)
 		return false
 	end
 	local damage = baseDamage
@@ -220,7 +249,13 @@ local function burnLoop()
 end
 
 -- One hit on an enemy with a weapon: damage plus the weapon's burn and slow. Returns true on a kill.
-local function hitEnemy(player: Player, weapon: Weapons.WeaponConfig, enemy: Model): boolean
+-- `from` is set for explosions (a shield facing it blocks everything, burn and slow too).
+local function hitEnemy(player: Player, weapon: Weapons.WeaponConfig, enemy: Model, from: Vector3?): boolean
+	if from and CombatService.isShielded(enemy, from) then
+		local root = enemy.PrimaryPart
+		showBlocked(player, if root then root.Position else from)
+		return false
+	end
 	local killed = CombatService.damageEnemy(enemy, weapon.damage, player)
 	if killed then
 		return true
@@ -252,7 +287,7 @@ local function explode(player: Player, weapon: Weapons.WeaponConfig, center: Vec
 				local enemyHumanoid = enemy:FindFirstChildOfClass("Humanoid")
 				if enemyHumanoid and enemyHumanoid.Health > 0 then
 					hit = true
-					killed = hitEnemy(player, weapon, enemy) or killed
+					killed = hitEnemy(player, weapon, enemy, center) or killed
 				end
 			end
 		end
@@ -281,6 +316,10 @@ local function fireBullet(player: Player, weapon: Weapons.WeaponConfig, origin: 
 		local enemyHumanoid = enemy and enemy:FindFirstChildOfClass("Humanoid")
 		if not (enemy and enemyHumanoid and enemyHumanoid.Health > 0) then
 			break -- a wall, rock or the ground stops the bullet
+		end
+		if result.Instance.Name == Enemies.shieldPartName then
+			showBlocked(player, result.Position) -- the ShieldBearer's shield stops the bullet
+			break
 		end
 		hit = true
 		if weapon.explosionRadius <= 0 then

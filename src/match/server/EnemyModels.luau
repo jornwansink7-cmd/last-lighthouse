@@ -2,7 +2,9 @@
 -- Builds an enemy body. A model in ServerStorage.EnemyModels.<RoleId> (later: voxel MeshParts)
 -- is used when it exists; otherwise a grey placeholder of a few Parts is built from the role's
 -- size and colour. Placeholder parts have fixed names (Legs, Torso, Arms, Head, Eyes; the Flyer
--- has Body, LeftWing, RightWing, Head, Eyes), so they can be swapped for MeshParts later.
+-- has Body, LeftWing, RightWing, Head, Eyes; the Climber Legs, Body, Head, Eyes; extras: Shield,
+-- Cross/CrossBar, Fuse), so they can be swapped for MeshParts later. A replacement model for the
+-- ShieldBearer needs a part named Config/Enemies.shieldPartName.
 -- Every body faces -Z, has a HumanoidRootPart as PrimaryPart, and all parts are anchored and
 -- non-colliding (enemies are moved by the server and only hit by raycasts).
 
@@ -56,6 +58,36 @@ local function buildFlyerShape(model: Model, size: Vector3, color: Color3)
 	eyes.Material = Enum.Material.Neon
 end
 
+-- A low crawling body (Climber): a flat body on wide legs, head in front; bottom at the origin.
+local function buildCrawlerShape(model: Model, size: Vector3, color: Color3)
+	local w, h, d = size.X, size.Y, size.Z
+	makePart(model, "Legs", Vector3.new(w, h * 0.35, d * 0.7), Vector3.new(0, h * 0.175, 0), color)
+	makePart(model, "Body", Vector3.new(w * 0.7, h * 0.45, d * 0.8), Vector3.new(0, h * 0.575, 0), color)
+	local headSize = h * 0.5
+	makePart(model, "Head", Vector3.new(headSize, headSize, headSize), Vector3.new(0, h * 0.55, -d * 0.4 - headSize / 2), color)
+	local eyes = makePart(model, "Eyes", Vector3.new(headSize * 0.7, headSize * 0.18, 0.1), Vector3.new(0, h * 0.6, -d * 0.4 - headSize - 0.05), EYE_COLOR)
+	eyes.Material = Enum.Material.Neon
+end
+
+-- Role extras on top of the body shape (fixed names, so they can be replaced by MeshParts too).
+local function addExtras(model: Model, roleId: string, size: Vector3)
+	local w, h, d = size.X, size.Y, size.Z
+	if roleId == "ShieldBearer" then
+		-- Covers the whole front; bullets that hit it are blocked (CombatService).
+		local shield = makePart(model, Enemies.shieldPartName, Vector3.new(w * 1.05, h * 0.95, 0.4), Vector3.new(0, h * 0.5, -d / 2 - 0.6), Enemies.shieldColor)
+		shield.Material = Enum.Material.Metal
+	elseif roleId == "Healer" then
+		local crossColor = Enemies.healerPulseColor
+		local cross = makePart(model, "Cross", Vector3.new(w * 0.15, h * 0.18, 0.1), Vector3.new(0, h * 0.58, -d / 2 - 0.05), crossColor)
+		cross.Material = Enum.Material.Neon
+		local bar = makePart(model, "CrossBar", Vector3.new(w * 0.4, h * 0.06, 0.1), Vector3.new(0, h * 0.6, -d / 2 - 0.05), crossColor)
+		bar.Material = Enum.Material.Neon
+	elseif roleId == "Exploder" then
+		local fuse = makePart(model, "Fuse", Vector3.new(0.3, h * 0.15, 0.3), Vector3.new(0, h + h * 0.075, 0), Enemies.exploderFuseColor)
+		fuse.Material = Enum.Material.Neon
+	end
+end
+
 local function prepare(model: Model)
 	for _, part in model:GetDescendants() do
 		if part:IsA("BasePart") then
@@ -82,9 +114,12 @@ function EnemyModels.build(roleId: string): (Model, CFrame)
 		model = Instance.new("Model")
 		if roleId == "Flyer" then
 			buildFlyerShape(model, config.size, config.color)
+		elseif roleId == "Climber" then
+			buildCrawlerShape(model, config.size, config.color)
 		else
 			buildWalkerShape(model, config.size, config.color)
 		end
+		addExtras(model, roleId, config.size)
 		local root = makePart(model, "HumanoidRootPart", Vector3.new(config.size.X * 0.5, config.size.Y * 0.5, config.size.Z), Vector3.new(0, config.size.Y / 2, 0), config.color)
 		root.Transparency = 1
 		model.PrimaryPart = root

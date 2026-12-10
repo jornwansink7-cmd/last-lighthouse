@@ -31,6 +31,7 @@ local MIX_SPAWN_DELAY = 0.3 -- seconds between enemies of a test "Mix"
 export type Role = {
 	step: (enemy: EnemyAI.Enemy, dt: number) -> (),
 	spawnHeight: number?, -- studs above the ground at spawn (flyers)
+	onDeath: ((enemy: EnemyAI.Enemy, killer: Player?) -> ())?, -- e.g. the Exploder's blast
 }
 
 local roles: { [string]: Role } = {}
@@ -115,8 +116,14 @@ local function onDeath(enemy: EnemyAI.Enemy, killer: Player?)
 	alive[model] = nil
 	aliveCount -= 1
 	CollectionService:RemoveTag(model, ENEMY_TAG)
-	rewardGroup(enemy, killer)
+	if not enemy.noReward then
+		rewardGroup(enemy, killer)
+	end
 	EnemyService.Killed:Fire(model, enemy.roleId, killer)
+	local onRoleDeath = roles[enemy.roleId].onDeath
+	if onRoleDeath then
+		onRoleDeath(enemy, killer)
+	end
 	fadeAway(model)
 end
 
@@ -178,6 +185,8 @@ function EnemyService.spawn(roleId: string, position: Vector3?): Model?
 		target = nil,
 		nextThink = 0,
 		lastAttack = 0,
+		noReward = false,
+		state = {},
 	}
 
 	model:SetAttribute(GameState.EnemyAttributes.Role, roleId)
