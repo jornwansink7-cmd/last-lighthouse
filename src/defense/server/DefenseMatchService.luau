@@ -23,6 +23,7 @@ local DefenseProgress = require(ReplicatedStorage.Shared.DefenseProgress)
 local DataService = require(script.Parent.Common.DataService)
 local EnemyAI = require(script.Parent.Match.EnemyAI)
 local EnemyService = require(script.Parent.Match.EnemyService)
+local TeleportUtil = require(script.Parent.Common.TeleportUtil)
 local BossRole = require(script.Parent.Match.Roles.Boss)
 local LighthouseService = require(script.Parent.LighthouseService)
 
@@ -60,6 +61,7 @@ end
 -- The first player's teleport data, if they may play it; otherwise location 1 on Normal.
 local function applyTeleportChoice(player: Player)
 	local data = player:GetJoinData().TeleportData :: any -- passes through the client: checked below
+	EnemyService.setExpectedPlayers(TeleportUtil.partySize(data))
 	local locationId = if typeof(data) == "table" then data.locationId else nil
 	local requested = if typeof(locationId) == "string" then DefenseLocations.byId[locationId] else nil
 	local requestedDifficulty = if typeof(data) == "table" then data.difficultyId else nil

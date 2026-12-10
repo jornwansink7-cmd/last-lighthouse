@@ -45,6 +45,7 @@ local config: StoryStages.StageConfig = StoryStages.list[1]
 local chosen = false -- the first player's choice was applied
 local started = false
 local state = States.Waiting
+local returnedAt = -math.huge -- when the party was last sent back to the lobby (one teleport at a time)
 local matchToken = 0
 local map: Model? = nil
 local kills, coinsEarned = 0, 0
@@ -352,6 +353,7 @@ end
 -- The first player's teleport data, if they may play that stage; otherwise stage 1.
 local function applyTeleportChoice(player: Player)
 	local data = player:GetJoinData().TeleportData :: any -- passes through the client: checked below
+	EnemyService.setExpectedPlayers(TeleportUtil.partySize(data))
 	local requested = if typeof(data) == "table" and typeof(data.stage) == "number" then data.stage else 1
 	while player.Parent == Players and not DataService.isLoaded(player) do
 		task.wait(0.1)
@@ -419,9 +421,12 @@ function StoryMatchService:Start()
 			startMatch()
 		end
 	end)
-	Remotes.get("ReturnToLobby").OnServerEvent:Connect(function(player: Player)
-		if state == States.Won or state == States.Lost then
-			TeleportUtil.teleport({ player }, Places.lobbyPlaceId)
+	Remotes.get("ReturnToLobby").OnServerEvent:Connect(function(_player: Player)
+		-- The whole party goes back together, into the same lobby server.
+		if (state == States.Won or state == States.Lost) and os.clock() - returnedAt > Places.returnCooldown then
+			if TeleportUtil.teleport(Players:GetPlayers(), Places.lobbyPlaceId) then
+				returnedAt = os.clock()
+			end
 		end
 	end)
 	Players.PlayerRemoving:Connect(function()

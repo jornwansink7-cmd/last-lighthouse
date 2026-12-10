@@ -20,6 +20,7 @@ local GameState = require(ReplicatedStorage.Shared.GameState)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
+local PartySlots = require(script.Parent.PartySlots)
 
 local PlayerAttr = GameState.PlayerAttributes
 local colors = Theme.colors
@@ -56,6 +57,8 @@ local hintLabel: TextLabel
 local function cleared(): DefenseProgress.Cleared
 	return DefenseProgress.decode(player:GetAttribute(PlayerAttr.DefenseCleared))
 end
+
+local refreshParty: (PartySlots.LockCheck) -> () = function() end
 
 local function newLabel(parent: Instance, text: string, font: Font, size: number, color: Color3): TextLabel
 	local label = Instance.new("TextLabel")
@@ -161,6 +164,12 @@ local function refresh()
 	startButton.AutoButtonColor = unlocked
 	startButton.BackgroundColor3 = if unlocked then colors.button else colors.buttonDisabled
 	startButton.TextColor3 = if unlocked then colors.buttonText else colors.textMuted
+	refreshParty(function(member: Player): string?
+		local memberCleared = DefenseProgress.decode(member:GetAttribute(PlayerAttr.DefenseCleared))
+		return if DefenseProgress.isDifficultyUnlocked(memberCleared, selectedLocation, selectedDifficulty)
+			then nil
+			else "nog dicht"
+	end)
 end
 
 local function buildHeader(menu: Frame)
@@ -316,6 +325,7 @@ local function build()
 	buildHeader(menu)
 	buildDiamonds(menu)
 	buildBottom(menu)
+	refreshParty = PartySlots.create(menu, DIAMOND_ROW_Y + 78, PADDING)
 	UiKit.fitToScreen(menu)
 	UiKit.skin(gui)
 	gui.Parent = player:WaitForChild("PlayerGui")
@@ -323,6 +333,9 @@ local function build()
 	MenuStack.register(MENU_NAME, function(visible: boolean)
 		gui.Enabled = visible
 		if not visible then
+			if openedAt then
+				Remotes.get("CloseBoatMenu"):FireServer() -- ends the party at the boat
+			end
 			openedAt = nil
 		end
 	end)
@@ -352,6 +365,7 @@ function LocationMenuController:Start()
 	refresh()
 	Remotes.get("OpenLocationMenu").OnClientEvent:Connect(open)
 	player:GetAttributeChangedSignal(PlayerAttr.DefenseCleared):Connect(refresh)
+	player:GetAttributeChangedSignal(PlayerAttr.PartyMembers):Connect(refresh)
 	-- Walking away closes the menu.
 	RunService.Heartbeat:Connect(function()
 		local from = openedAt

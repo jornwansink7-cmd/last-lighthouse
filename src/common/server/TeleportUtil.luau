@@ -1,5 +1,7 @@
 --!strict
 -- Teleports players to another place of this experience (Config/Places), with retries.
+-- Players teleported in one call arrive in the same server. With `reserve` they get a reserved
+-- server of their own (a match: no strangers join).
 -- Teleporting only works in the published game: in Studio, or while a place id is still 0, the
 -- player gets a message instead.
 
@@ -22,7 +24,12 @@ end
 
 -- Starts the teleport in the background. Returns false (and tells the players why) when it
 -- cannot start at all.
-function TeleportUtil.teleport(players: { Player }, placeId: number, teleportData: { [string]: any }?): boolean
+function TeleportUtil.teleport(
+	players: { Player },
+	placeId: number,
+	teleportData: { [string]: any }?,
+	reserve: boolean?
+): boolean
 	if placeId == 0 then
 		tell(players, "Teleporteren kan nog niet: vul de place-ids in Config/Places in.")
 		return false
@@ -36,6 +43,7 @@ function TeleportUtil.teleport(players: { Player }, placeId: number, teleportDat
 		options:SetTeleportData(teleportData)
 	end
 	task.spawn(function()
+		local accessCode: string? = nil
 		for attempt = 0, Places.teleportRetries do
 			local stillHere = {}
 			for _, player in players do
@@ -46,7 +54,17 @@ function TeleportUtil.teleport(players: { Player }, placeId: number, teleportDat
 			if #stillHere == 0 then
 				return
 			end
-			local ok, message = pcall(TeleportService.TeleportAsync, TeleportService, placeId, stillHere, options)
+			local ok, message = pcall(function()
+				if reserve then
+					-- A reserved server of their own (reserved once, so a retry goes to the same one).
+					if not accessCode then
+						accessCode = (TeleportService:ReserveServerAsync(placeId)) :: string
+					end
+					TeleportService:TeleportToPrivateServer(placeId, accessCode :: string, stillHere, nil, teleportData)
+				else
+					TeleportService:TeleportAsync(placeId, stillHere, options)
+				end
+			end)
 			if ok then
 				return
 			end
@@ -59,6 +77,14 @@ function TeleportUtil.teleport(players: { Player }, placeId: number, teleportDat
 		end
 	end)
 	return true
+end
+
+-- How many players the lobby sent along (teleport data field `party`), at least 1. Passes
+-- through the client, so it is clamped to Config/Places.maxPartySize.
+function TeleportUtil.partySize(teleportData: any): number
+	local party = if typeof(teleportData) == "table" then teleportData.party else nil
+	local size = if typeof(party) == "table" then #party else 1
+	return math.clamp(size, 1, Places.maxPartySize)
 end
 
 return TeleportUtil

@@ -6,7 +6,7 @@
 --   * Lost when the lighthouse falls; won when the last wave is cleared.
 --   * A win is saved for every player (DataService.markDefenseCleared: opens Hard, the next location).
 --   * After the match a player presses "Opnieuw spelen" (RestartMatch) or "Terug naar eiland"
---     (ReturnToLobby, teleports only that player).
+--     (ReturnToLobby, takes the whole party back to one lobby server).
 -- A boss wave (Config/Waves boss = true, wave 7) spawns the location's boss first; it counts for
 -- the maximum of running waves like any other wave.
 -- The HUD reads everything from ReplicatedStorage attributes (GameState.Attributes).
@@ -44,6 +44,7 @@ local WaveService = {}
 
 local playable: { Waves.WaveConfig } = {}
 local state = States.Waiting
+local returnedAt = -math.huge -- when the party was last sent back to the lobby (one teleport at a time)
 local nextWave = 1
 local active: { ActiveWave } = {}
 local enemyWave: { [Model]: ActiveWave } = {}
@@ -304,9 +305,12 @@ function WaveService:Start()
 		endMatch(States.Lost)
 	end)
 	Remotes.get("RestartMatch").OnServerEvent:Connect(restart)
-	Remotes.get("ReturnToLobby").OnServerEvent:Connect(function(player: Player)
-		if state == States.Won or state == States.Lost then
-			TeleportUtil.teleport({ player }, Places.lobbyPlaceId)
+	Remotes.get("ReturnToLobby").OnServerEvent:Connect(function(_player: Player)
+		-- The whole party goes back together, into the same lobby server.
+		if (state == States.Won or state == States.Lost) and os.clock() - returnedAt > Places.returnCooldown then
+			if TeleportUtil.teleport(Players:GetPlayers(), Places.lobbyPlaceId) then
+				returnedAt = os.clock()
+			end
 		end
 	end)
 	if RunService:IsStudio() and Studio.enemyTestPanel then

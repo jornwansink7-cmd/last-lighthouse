@@ -19,6 +19,7 @@ local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local StoryProgress = require(ReplicatedStorage.Shared.StoryProgress)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
+local PartySlots = require(script.Parent.PartySlots)
 
 local PlayerAttr = GameState.PlayerAttributes
 local colors = Theme.colors
@@ -62,6 +63,8 @@ end
 local function lockReason(stage: number): string?
 	return StoryProgress.lockReason(stage, cleared(), number(PlayerAttr.UpgradesBought))
 end
+
+local refreshParty: (PartySlots.LockCheck) -> () = function() end
 
 local function newLabel(parent: Instance, text: string, font: Font, size: number, color: Color3): TextLabel
 	local label = Instance.new("TextLabel")
@@ -127,6 +130,15 @@ local function refresh()
 	startButton.AutoButtonColor = open
 	startButton.BackgroundColor3 = if open then colors.button else colors.buttonDisabled
 	startButton.TextColor3 = if open then colors.buttonText else colors.textMuted
+	refreshParty(function(member: Player): string?
+		local memberCleared = member:GetAttribute(PlayerAttr.StoryStageCleared)
+		local memberUpgrades = member:GetAttribute(PlayerAttr.UpgradesBought)
+		return StoryProgress.lockReason(
+			selectedStage,
+			if typeof(memberCleared) == "number" then memberCleared else 0,
+			if typeof(memberUpgrades) == "number" then memberUpgrades else 0
+		)
+	end)
 end
 
 local function buildHeader(menu: Frame)
@@ -269,6 +281,7 @@ local function build()
 	buildHeader(menu)
 	buildDiamonds(menu)
 	buildBottom(menu)
+	refreshParty = PartySlots.create(menu, DIAMOND_ROW_Y + 64, PADDING)
 	UiKit.fitToScreen(menu)
 	UiKit.skin(gui)
 	gui.Parent = player:WaitForChild("PlayerGui")
@@ -276,6 +289,9 @@ local function build()
 	MenuStack.register(MENU_NAME, function(visible: boolean)
 		gui.Enabled = visible
 		if not visible then
+			if openedAt then
+				Remotes.get("CloseBoatMenu"):FireServer() -- ends the party at the boat
+			end
 			openedAt = nil
 		end
 	end)
@@ -306,6 +322,7 @@ function StoryMenuController:Start()
 	Remotes.get("OpenStoryMenu").OnClientEvent:Connect(open)
 	player:GetAttributeChangedSignal(PlayerAttr.StoryStageCleared):Connect(refresh)
 	player:GetAttributeChangedSignal(PlayerAttr.UpgradesBought):Connect(refresh)
+	player:GetAttributeChangedSignal(PlayerAttr.PartyMembers):Connect(refresh)
 	-- Walking away closes the menu.
 	RunService.Heartbeat:Connect(function()
 		local from = openedAt

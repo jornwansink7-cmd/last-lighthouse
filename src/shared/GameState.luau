@@ -65,6 +65,8 @@ local GameState = {
 		FireRate = "FireRate", -- the weapon's fire rate including attachments (for the client cooldown)
 		AttachmentData = "AttachmentData", -- JSON: the player's attachments and what sits on each weapon (see shared/AttachmentUtil)
 		MatchAttachment = "MatchAttachment", -- match: JSON of the attachment the boss dropped for this player ("" = none; see BossRewardService)
+		PartyMembers = "PartyMembers", -- lobby, on a party leader: comma-separated user ids of the party (leader first; "" = no party)
+		PartyLeader = "PartyLeader", -- lobby, on a party member: user id of the leader who chooses (0 = not in a party)
 	},
 	MatchStates = {
 		Waiting = "Waiting", -- before the first wave: shoot the bell

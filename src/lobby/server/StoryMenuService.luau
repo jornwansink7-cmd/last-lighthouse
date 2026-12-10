@@ -1,8 +1,9 @@
 --!strict
 -- The story menu at the old rowboat (lobby, from the start): the prompt "Uitvaren" opens the
 -- stage menu (StoryMenuController). "Vertrekken" asks to sail to a story stage; it is checked
--- here (shared/StoryProgress: previous stage cleared, upgrade, map built) and then the player is
--- teleported alone to the Story place with the stage as teleport data. Parties follow in phase 10.
+-- here for every party member (shared/StoryProgress: previous stage cleared, upgrade, map built;
+-- PartyService: everyone near the boat) and then the party is teleported together to a reserved
+-- Story server with the stage as teleport data.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,7 +15,7 @@ local GameState = require(ReplicatedStorage.Shared.GameState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local StoryProgress = require(ReplicatedStorage.Shared.StoryProgress)
 local DataService = require(script.Parent.Common.DataService)
-local TeleportUtil = require(script.Parent.Common.TeleportUtil)
+local PartyService = require(script.Parent.PartyService)
 
 local Kinds = GameState.AnnouncementKinds
 
@@ -34,20 +35,17 @@ local function onStartStory(player: Player, stage: any)
 		toast(player, "Je gegevens worden nog geladen", Kinds.Bad)
 		return
 	end
-	local reason = StoryProgress.lockReason(stage, DataService.getStoryStageCleared(player), DataService.getUpgradesBought(player))
-	if reason then
-		toast(player, `Stage {stage}: {reason}`, Kinds.Bad)
-		return
-	end
 	local now = os.clock()
 	if now - (lastSail[player] or -math.huge) < Lobby.sailCooldown then
 		return
 	end
 	lastSail[player] = now
 	local data: Places.StoryTeleportData = { stage = stage }
-	if TeleportUtil.teleport({ player }, Places.storyPlaceId, data) then
-		toast(player, `Op weg naar {StoryStages.list[stage].displayName}...`, Kinds.Info)
-	end
+	PartyService.sail(player, Places.storyPlaceId, data, function(member: Player): string?
+		local reason =
+			StoryProgress.lockReason(stage, DataService.getStoryStageCleared(member), DataService.getUpgradesBought(member))
+		return if reason then `stage {stage}: {reason}` else nil
+	end, StoryStages.list[stage].displayName)
 end
 
 local function addPrompt()
@@ -65,7 +63,7 @@ local function addPrompt()
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = rowboat
 	prompt.Triggered:Connect(function(player: Player)
-		if DataService.isLoaded(player) then
+		if DataService.isLoaded(player) and PartyService.open(player, rowboat) then
 			Remotes.get("OpenStoryMenu"):FireClient(player)
 		end
 	end)

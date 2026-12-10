@@ -13,6 +13,9 @@ export type DifficultyConfig = {
 local Difficulty = {
 	order = { "Normal", "Hard", "Nightmare" },
 	default = "Normal",
+	-- Co-op: enemy and boss health goes up by this much for every player beyond the first
+	-- (damage stays the same). 0.4 = +40% per extra player.
+	coopHealthPerPlayer = 0.4,
 	list = {
 		Normal = {
 			displayName = "Normaal",

@@ -16,7 +16,7 @@ local Lobby = {
 	-- Location menu at the harbour (opens after upgrade Harbor)
 	harborUpgradeId = "Harbor",
 	boatPartName = "MotorboatHull", -- part in Lobby.Upgrades.Harbor.Restored with the "Uitvaren" prompt
-	locationMenuSize = Vector2.new(900, 560), -- pixels (shrinks on small screens)
+	locationMenuSize = Vector2.new(900, 640), -- pixels (shrinks on small screens)
 	locationMenuCloseDistance = 20, -- studs
 	sailCooldown = 5, -- seconds between two "Vertrekken" requests of a player
 

@@ -46,6 +46,7 @@ local EVENT_NAMES: { string } = {
 	"StartStory", -- client -> server: (stage: number) sail to a story stage
 	-- Story match
 	"StoryText", -- server -> all clients: (text: string) a story or tutorial line in the middle of the screen
+	"CloseBoatMenu", -- client -> server: the party leader closed the location or story menu (ends the party)
 	-- Studio only
 	"DevSpawnEnemy", -- client -> server: (roleId: string) spawn a test enemy; "Mix" spawns a group, "Clear" removes all
 }

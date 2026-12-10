@@ -8,11 +8,13 @@
 export type DefenseTeleportData = {
 	locationId: string, -- Config/DefenseLocations
 	difficultyId: string, -- Config/Difficulty
+	party: { number }?, -- user ids of everyone who sails along (co-op health scaling)
 }
 
 -- What the lobby sends along to a Story match (checked against the saved progress there too).
 export type StoryTeleportData = {
 	stage: number, -- Config/StoryStages
+	party: { number }?, -- user ids of everyone who sails along
 }
 
 local Places = {
@@ -21,10 +23,15 @@ local Places = {
 	storyPlaceId = 0, -- Story mode
 
 	maxPartySize = 4,
+	-- Party = everyone standing this close to the boat while the leader has the menu open.
+	partyRadius = 16, -- studs from the boat part
+	partyRefresh = 0.5, -- seconds between two party updates
 
 	-- How long to wait before trying a failed teleport again, and how often.
 	teleportRetryDelay = 2, -- seconds
 	teleportRetries = 2,
+	-- After "Terug naar eiland", how long before the button can start another teleport.
+	returnCooldown = 10, -- seconds
 }
 
 return Places

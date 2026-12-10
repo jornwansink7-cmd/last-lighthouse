@@ -52,6 +52,7 @@ local aliveCount = 0
 local names: { [string]: string } = {}
 local difficulty: Difficulty.DifficultyConfig = Difficulty.list[Difficulty.default]
 local extraScale = 1 -- Story: health and damage multiplier of the stage
+local expectedPlayers = 1 -- co-op: how many players the lobby sent along (see setExpectedPlayers)
 local spawnPoints: { Vector3 } = {}
 local folder: Folder
 local random = Random.new()
@@ -64,6 +65,18 @@ function EnemyService.configure(enemyNames: { [string]: string }, difficultyId: 
 	assert(chosen, `Unknown difficulty "{difficultyId}": see Config/Difficulty.luau`)
 	difficulty = chosen
 	extraScale = scale or 1
+end
+
+-- How many players this match is for (teleport data `party`). Enemy health goes up by
+-- Difficulty.coopHealthPerPlayer for every player beyond the first; the players actually in the
+-- server count too when there are more of them.
+function EnemyService.setExpectedPlayers(count: number)
+	expectedPlayers = math.max(1, count)
+end
+
+local function coopHealthScale(): number
+	local count = math.max(expectedPlayers, #Players:GetPlayers())
+	return 1 + Difficulty.coopHealthPerPlayer * (count - 1)
 end
 
 -- Where enemies walk to when no player is near, and what happens when they hit it.
@@ -154,7 +167,7 @@ function EnemyService.spawn(roleId: string, position: Vector3?): Model?
 
 	local model, offset = EnemyModels.build(roleId)
 	local displayName = EnemyService.getName(roleId)
-	local health = config.maxHealth * difficulty.enemyHealth * extraScale
+	local health = config.maxHealth * difficulty.enemyHealth * extraScale * coopHealthScale()
 
 	local humanoid = Instance.new("Humanoid")
 	humanoid.RequiresNeck = false
