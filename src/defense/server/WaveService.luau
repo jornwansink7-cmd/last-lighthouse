@@ -1,0 +1,296 @@
+--!strict
+-- Runs a Defense match: the waves of Config/Waves, the wave bell, winning and losing.
+--   * Wave 1 starts when someone shoots the bell (Map.WaveBell.Bell).
+--   * When every running wave is cleared, the next one starts by itself after a pause; shooting
+--     the bell starts it right away. At most Waves.maxActiveWaves waves run at the same time.
+--   * Lost when the lighthouse falls; won when the last wave is cleared.
+--   * After the match a player presses "Opnieuw spelen" (RestartMatch) to start again.
+-- The boss wave (wave 7) follows in phase 6; until then the waves before it are played.
+-- The HUD reads everything from ReplicatedStorage attributes (GameState.Attributes).
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+
+local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
+local Studio = require(ReplicatedStorage.Shared.Config.Studio)
+local Waves = require(ReplicatedStorage.Shared.Config.Waves)
+local GameState = require(ReplicatedStorage.Shared.GameState)
+local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local CombatService = require(script.Parent.Match.CombatService)
+local EnemyService = require(script.Parent.Match.EnemyService)
+local DefenseMatchService = require(script.Parent.DefenseMatchService)
+
+local Attr = GameState.Attributes
+local States = GameState.MatchStates
+
+local ROOM_CHECK_INTERVAL = 0.25 -- seconds between tries when 30 enemies are alive
+
+type ActiveWave = {
+	index: number,
+	total: number,
+	left: number, -- not yet defeated (spawned or still in the queue)
+	queue: { string }, -- role ids still to spawn
+}
+
+local WaveService = {}
+
+local playable: { Waves.WaveConfig } = {}
+local state = States.Waiting
+local nextWave = 1
+local active: { ActiveWave } = {}
+local enemyWave: { [Model]: ActiveWave } = {}
+local matchToken = 0 -- bumped on every match end/restart; stops old spawn loops and pauses
+local pauseToken = 0
+local lastBell = -math.huge
+local kills = 0
+local coinsEarned = 0
+local bell: BasePart
+local random = Random.new()
+
+local function pauseLength(): number
+	if RunService:IsStudio() and Studio.wavePause then
+		return Studio.wavePause
+	end
+	return Waves.pauseBetweenWaves
+end
+
+local function firstWave(): number
+	if RunService:IsStudio() then
+		return math.clamp(Studio.startWave, 1, #playable)
+	end
+	return 1
+end
+
+local function canStartWave(): boolean
+	return (state == States.Waiting or state == States.Playing)
+		and nextWave <= #playable
+		and #active < Waves.maxActiveWaves
+end
+
+local function publish()
+	local left, total = 0, 0
+	for _, wave in active do
+		left += wave.left
+		total += wave.total
+	end
+	ReplicatedStorage:SetAttribute(Attr.MatchState, state)
+	ReplicatedStorage:SetAttribute(Attr.Wave, nextWave - 1)
+	ReplicatedStorage:SetAttribute(Attr.WaveCount, #playable)
+	ReplicatedStorage:SetAttribute(Attr.ActiveWaves, #active)
+	ReplicatedStorage:SetAttribute(Attr.EnemiesLeft, left)
+	ReplicatedStorage:SetAttribute(Attr.EnemiesTotal, total)
+	ReplicatedStorage:SetAttribute(Attr.BellReady, canStartWave())
+	ReplicatedStorage:SetAttribute(Attr.MatchKills, kills)
+	ReplicatedStorage:SetAttribute(Attr.MatchCoins, coinsEarned)
+end
+
+local function toastAll(text: string, kind: string)
+	for _, player in Players:GetPlayers() do
+		Remotes.get("Toast"):FireClient(player, text, kind)
+	end
+end
+
+-- The wave's enemies in a random order.
+local function buildQueue(config: Waves.WaveConfig): { string }
+	local queue = {}
+	for _, roleId in Enemies.order do
+		for _ = 1, config.enemies[roleId] or 0 do
+			table.insert(queue, roleId)
+		end
+	end
+	for i = #queue, 2, -1 do
+		local j = random:NextInteger(1, i)
+		queue[i], queue[j] = queue[j], queue[i]
+	end
+	return queue
+end
+
+local function cancelPause()
+	pauseToken += 1
+	ReplicatedStorage:SetAttribute(Attr.PauseEndsAt, 0)
+end
+
+local startWave: () -> ()
+
+local function startPause()
+	pauseToken += 1
+	local token, match = pauseToken, matchToken
+	local length = pauseLength()
+	ReplicatedStorage:SetAttribute(Attr.PauseEndsAt, workspace:GetServerTimeNow() + length)
+	task.delay(length, function()
+		if pauseToken == token and matchToken == match and #active == 0 then
+			startWave()
+		end
+	end)
+end
+
+local function endMatch(result: string)
+	if state == States.Won or state == States.Lost then
+		return
+	end
+	state = result
+	matchToken += 1
+	cancelPause()
+	table.clear(active)
+	table.clear(enemyWave)
+	EnemyService.clear()
+	publish()
+end
+
+local function finishWave(wave: ActiveWave)
+	local index = table.find(active, wave)
+	if not index then
+		return
+	end
+	table.remove(active, index)
+	if #active == 0 then
+		if nextWave > #playable then
+			endMatch(States.Won)
+			return
+		end
+		startPause()
+	end
+	publish()
+end
+
+startWave = function()
+	if not canStartWave() then
+		return
+	end
+	cancelPause()
+	state = States.Playing
+	local index = nextWave
+	nextWave += 1
+	local queue = buildQueue(playable[index])
+	local wave: ActiveWave = { index = index, total = #queue, left = #queue, queue = queue }
+	table.insert(active, wave)
+	publish()
+
+	local match = matchToken
+	task.spawn(function()
+		while #wave.queue > 0 and matchToken == match do
+			local model = EnemyService.spawn(wave.queue[1])
+			if model then
+				table.remove(wave.queue, 1)
+				enemyWave[model] = wave
+				task.wait(Waves.spawnInterval)
+			else
+				task.wait(ROOM_CHECK_INTERVAL) -- the enemy limit is reached: wait for room
+			end
+		end
+	end)
+end
+
+local function onEnemyKilled(model: Model, _roleId: string, _killer: Player?, coins: number)
+	kills += 1
+	coinsEarned += coins
+	local wave = enemyWave[model]
+	if wave then
+		enemyWave[model] = nil
+		wave.left -= 1
+		if wave.left <= 0 then
+			finishWave(wave)
+			return
+		end
+	end
+	publish()
+end
+
+-- The bell swings around its top when it is hit.
+local function swingBell()
+	local hinge = bell.CFrame * CFrame.new(0, bell.Size.Y / 2, 0)
+	local rest = bell.CFrame
+	local swung = hinge * CFrame.Angles(math.rad(Waves.bellSwingAngle), 0, 0) * hinge:Inverse() * rest
+	local tween = TweenService:Create(bell, TweenInfo.new(Waves.bellSwingTime, Enum.EasingStyle.Sine, Enum.EasingDirection.Out, 0, true), { CFrame = swung })
+	tween.Completed:Connect(function()
+		bell.CFrame = rest
+	end)
+	tween:Play()
+end
+
+local function onTargetShot(part: BasePart, shooter: Player)
+	if part ~= bell then
+		return
+	end
+	local now = os.clock()
+	if now - lastBell < Waves.bellCooldown then
+		return
+	end
+	lastBell = now
+	swingBell()
+	if canStartWave() then
+		startWave()
+		toastAll(`{shooter.DisplayName} luidt de bel: wave {nextWave - 1}!`, GameState.AnnouncementKinds.Info)
+	end
+end
+
+local function restart()
+	if state ~= States.Won and state ~= States.Lost then
+		return
+	end
+	matchToken += 1
+	cancelPause()
+	EnemyService.clear()
+	table.clear(active)
+	table.clear(enemyWave)
+	state = States.Waiting
+	nextWave = firstWave()
+	kills, coinsEarned = 0, 0
+	DefenseMatchService.resetLighthouse()
+	for _, player in Players:GetPlayers() do
+		player:LoadCharacter()
+	end
+	publish()
+end
+
+-- Studio test panel: "Wave klaar" defeats the running waves at once.
+local function finishWavesForTest()
+	for _, wave in table.clone(active) do
+		wave.left -= #wave.queue
+		table.clear(wave.queue)
+		if wave.left <= 0 then
+			finishWave(wave)
+		end
+	end
+	for model in enemyWave do
+		local humanoid = model:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			humanoid.Health = 0 -- EnemyService handles the death and fires Killed
+		end
+	end
+end
+
+function WaveService:Init()
+	for _, wave in Waves.list do
+		if wave.boss then
+			break -- phase 6: the boss wave
+		end
+		table.insert(playable, wave)
+	end
+	nextWave = firstWave()
+end
+
+function WaveService:Start()
+	local bellModel = workspace:WaitForChild("Map"):WaitForChild("WaveBell")
+	bell = bellModel:WaitForChild("Bell") :: BasePart
+	bell:SetAttribute(CombatService.SHOOT_TARGET_ATTRIBUTE, true)
+
+	CombatService.TargetShot.Event:Connect(onTargetShot)
+	EnemyService.Killed.Event:Connect(onEnemyKilled)
+	DefenseMatchService.LighthouseDestroyed.Event:Connect(function()
+		endMatch(States.Lost)
+	end)
+	Remotes.get("RestartMatch").OnServerEvent:Connect(restart)
+	if RunService:IsStudio() and Studio.enemyTestPanel then
+		Remotes.get("DevSpawnEnemy").OnServerEvent:Connect(function(_player: Player, request: any)
+			if request == "FinishWaves" then
+				finishWavesForTest()
+			end
+		end)
+	end
+	publish()
+end
+
+return WaveService

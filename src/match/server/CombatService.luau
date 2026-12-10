@@ -128,6 +128,11 @@ end
 -- The enemy code (a later phase) listens to it to hand out coins to the whole group.
 CombatService.EnemyKilled = Instance.new("BindableEvent")
 
+-- Parts with this attribute set to true react to being shot (e.g. the wave bell): TargetShot fires
+-- (part: BasePart, shooter: Player) when a bullet hits one.
+CombatService.SHOOT_TARGET_ATTRIBUTE = "ShootTarget"
+CombatService.TargetShot = Instance.new("BindableEvent")
+
 -- Shows "Geblokt" to the attacker where a shield stopped their hit.
 local function showBlocked(attacker: Player?, position: Vector3)
 	if attacker then
@@ -315,6 +320,9 @@ local function fireBullet(player: Player, weapon: Weapons.WeaponConfig, origin: 
 		local enemy = findEnemy(result.Instance)
 		local enemyHumanoid = enemy and enemy:FindFirstChildOfClass("Humanoid")
 		if not (enemy and enemyHumanoid and enemyHumanoid.Health > 0) then
+			if result.Instance:GetAttribute(CombatService.SHOOT_TARGET_ATTRIBUTE) == true then
+				CombatService.TargetShot:Fire(result.Instance, player)
+			end
 			break -- a wall, rock or the ground stops the bullet
 		end
 		if result.Instance.Name == Enemies.shieldPartName then

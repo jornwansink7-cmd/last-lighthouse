@@ -29,6 +29,8 @@ local EVENT_NAMES: { string } = {
 	"AimLight", -- client -> server: (target: Vector3) where the Light Keeper aims the beam
 	"ToggleLight", -- client -> server: Light Keeper switches the light on/off
 	"ReleaseLight", -- client -> server: Light Keeper stops steering the beam
+	-- Defense match
+	"RestartMatch", -- client -> server: play again after winning or losing
 	-- Studio only
 	"DevSpawnEnemy", -- client -> server: (roleId: string) spawn a test enemy; "Mix" spawns a group, "Clear" removes all
 }

@@ -15,6 +15,7 @@ local Studio = {
 	difficulty = "Normal", -- key in Config/Difficulty
 	storyStage = 1,
 	startWave = 1, -- Defense: begin at this wave
+	wavePause = 3 :: number?, -- Defense: seconds between waves instead of Config/Waves.pauseBetweenWaves (nil = normal)
 
 	-- Enemy test panel in match places: press the key to open it, then click a role to spawn it.
 	enemyTestPanel = true,

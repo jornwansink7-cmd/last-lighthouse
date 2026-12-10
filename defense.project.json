@@ -41,7 +41,13 @@
         "FilteringEnabled": true
       },
       "Map": {
-        "$path": "src/world/Defense.model.json"
+        "$path": "src/world/Defense.model.json",
+        "WaveBell": {
+          "$path": "src/world/WaveBell.model.json"
+        },
+        "NeonDecor": {
+          "$path": "src/world/NeonDecor.model.json"
+        }
       }
     },
     "SoundService": {

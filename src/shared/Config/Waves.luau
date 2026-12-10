@@ -8,8 +8,13 @@ export type WaveConfig = {
 }
 
 local Waves = {
-	pauseBetweenWaves = 15, -- seconds
+	pauseBetweenWaves = 15, -- seconds; after all running waves are cleared the next one starts by itself
 	spawnInterval = 1.2, -- seconds between two enemies of the same wave
+	-- The wave bell: shoot it to start the next wave right away (wave 1 only starts this way).
+	maxActiveWaves = 3, -- waves that may run at the same time
+	bellCooldown = 1.5, -- seconds before the bell can start another wave
+	bellSwingAngle = 25, -- degrees the bell swings when it is hit
+	bellSwingTime = 0.25, -- seconds per swing
 	list = {
 		{ boss = false, enemies = { Walker = 8, Runner = 4 } },
 		{ boss = false, enemies = { Walker = 6, Runner = 3, Flyer = 3 } },

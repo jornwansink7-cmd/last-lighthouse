@@ -11,12 +11,13 @@ local UserInputService = game:GetService("UserInputService")
 local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
 local Studio = require(ReplicatedStorage.Shared.Config.Studio)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
+local GameState = require(ReplicatedStorage.Shared.GameState)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 
 local MENU_NAME = "EnemyTestPanel"
-local BUTTON_HEIGHT = 34
+local BUTTON_HEIGHT = 30
 local PANEL_WIDTH = 240
 local PADDING = 12
 
@@ -110,14 +111,21 @@ function EnemyTestPanelController:Start()
 	mix.Activated:Connect(function()
 		spawnRemote:FireServer("Mix")
 	end)
-	local clear = newButton(menu, "Clear", "Alles weg", 101)
+	if ReplicatedStorage:GetAttribute(GameState.Attributes.PlaceKind) == GameState.PlaceKinds.Defense then
+		-- WaveService: defeats the running waves at once.
+		local finish = newButton(menu, "FinishWaves", "Wave klaar", 101)
+		finish.Activated:Connect(function()
+			spawnRemote:FireServer("FinishWaves")
+		end)
+	end
+	local clear = newButton(menu, "Clear", "Alles weg", 102)
 	clear.BackgroundColor3 = colors.danger
 	clear.TextColor3 = colors.text
 	clear.Activated:Connect(function()
 		spawnRemote:FireServer("Clear")
 	end)
 	-- Modal frees the mouse in first person while the panel is open.
-	local close = newButton(menu, "Close", "Sluiten", 102)
+	local close = newButton(menu, "Close", "Sluiten", 103)
 	close.Modal = true
 	close.Activated:Connect(function()
 		MenuStack.close(MENU_NAME)

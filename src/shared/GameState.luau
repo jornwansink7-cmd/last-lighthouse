@@ -16,6 +16,17 @@ local GameState = {
 		-- Written by DefenseMatchService (Defense)
 		LighthouseHealth = "LighthouseHealth",
 		LighthouseMaxHealth = "LighthouseMaxHealth",
+		-- Written by WaveService (Defense)
+		MatchState = "MatchState", -- one of GameState.MatchStates
+		Wave = "Wave", -- highest wave started so far (0 before the first)
+		WaveCount = "WaveCount", -- waves to win
+		ActiveWaves = "ActiveWaves", -- waves running right now
+		EnemiesLeft = "EnemiesLeft", -- enemies of the running waves not yet defeated (spawned or not)
+		EnemiesTotal = "EnemiesTotal", -- enemies of the running waves in total (for the bar)
+		PauseEndsAt = "PauseEndsAt", -- workspace:GetServerTimeNow() when the next wave starts by itself (0 = no pause)
+		BellReady = "BellReady", -- true when shooting the bell starts a wave
+		MatchKills = "MatchKills", -- enemies defeated this match
+		MatchCoins = "MatchCoins", -- coins each player earned this match
 	},
 	-- On enemy models
 	EnemyAttributes = {
@@ -38,6 +49,12 @@ local GameState = {
 		IsLightKeeper = "IsLightKeeper",
 		WeaponId = "WeaponId", -- the weapon in the player's hands
 		FireRate = "FireRate", -- the weapon's fire rate including attachments (for the client cooldown)
+	},
+	MatchStates = {
+		Waiting = "Waiting", -- before the first wave: shoot the bell
+		Playing = "Playing",
+		Won = "Won",
+		Lost = "Lost",
 	},
 	PlaceKinds = {
 		Lobby = "Lobby",

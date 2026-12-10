@@ -46,19 +46,31 @@ local function chooseDifficulty(): string
 	return Difficulty.default
 end
 
+-- Fires once when the lighthouse's health reaches 0 (WaveService: the match is lost).
+DefenseMatchService.LighthouseDestroyed = Instance.new("BindableEvent")
+
 local function damageLighthouse(damage: number)
 	local health = ReplicatedStorage:GetAttribute(Attr.LighthouseHealth)
 	if typeof(health) ~= "number" or health <= 0 then
 		return
 	end
-	ReplicatedStorage:SetAttribute(Attr.LighthouseHealth, math.max(0, health - damage))
+	local newHealth = math.max(0, health - damage)
+	ReplicatedStorage:SetAttribute(Attr.LighthouseHealth, newHealth)
+	if newHealth <= 0 then
+		DefenseMatchService.LighthouseDestroyed:Fire()
+	end
+end
+
+-- Full health again (a new match).
+function DefenseMatchService.resetLighthouse()
+	ReplicatedStorage:SetAttribute(Attr.LighthouseMaxHealth, Lighthouse.maxHealth)
+	ReplicatedStorage:SetAttribute(Attr.LighthouseHealth, Lighthouse.maxHealth)
 end
 
 function DefenseMatchService:Init()
 	local location = chooseLocation()
 	EnemyService.configure(location.names, chooseDifficulty())
-	ReplicatedStorage:SetAttribute(Attr.LighthouseMaxHealth, Lighthouse.maxHealth)
-	ReplicatedStorage:SetAttribute(Attr.LighthouseHealth, Lighthouse.maxHealth)
+	DefenseMatchService.resetLighthouse()
 end
 
 -- The tower the Climber climbs, read from the map. Tower and Gallery are cylinders lying along

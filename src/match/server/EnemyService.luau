@@ -43,7 +43,8 @@ end
 
 local EnemyService = {}
 
--- Fires (model: Model, roleId: string, killer: Player?) when an enemy dies. Waves listen to it.
+-- Fires (model: Model, roleId: string, killer: Player?, coins: number) when an enemy dies; coins is
+-- what each player got (0 when it blew itself up). Waves listen to it.
 EnemyService.Killed = Instance.new("BindableEvent")
 
 local alive: { [Model]: EnemyAI.Enemy } = {}
@@ -97,7 +98,8 @@ local function fadeAway(model: Model)
 	end)
 end
 
-local function rewardGroup(enemy: EnemyAI.Enemy, killer: Player?)
+-- Gives every player in the server the kill coins. Returns how many coins each player got.
+local function rewardGroup(enemy: EnemyAI.Enemy, killer: Player?): number
 	local coins = math.floor(enemy.config.coins * difficulty.coins + 0.5)
 	local text = if killer
 		then `{killer.DisplayName} versloeg {enemy.displayName}  +{coins}`
@@ -106,6 +108,7 @@ local function rewardGroup(enemy: EnemyAI.Enemy, killer: Player?)
 		DataService.addCoins(player, coins)
 		Remotes.get("Toast"):FireClient(player, text, GameState.AnnouncementKinds.Good)
 	end
+	return coins
 end
 
 local function onDeath(enemy: EnemyAI.Enemy, killer: Player?)
@@ -116,10 +119,8 @@ local function onDeath(enemy: EnemyAI.Enemy, killer: Player?)
 	alive[model] = nil
 	aliveCount -= 1
 	CollectionService:RemoveTag(model, ENEMY_TAG)
-	if not enemy.noReward then
-		rewardGroup(enemy, killer)
-	end
-	EnemyService.Killed:Fire(model, enemy.roleId, killer)
+	local coins = if enemy.noReward then 0 else rewardGroup(enemy, killer)
+	EnemyService.Killed:Fire(model, enemy.roleId, killer, coins)
 	local onRoleDeath = roles[enemy.roleId].onDeath
 	if onRoleDeath then
 		onRoleDeath(enemy, killer)

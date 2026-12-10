@@ -1,0 +1,238 @@
+{
+    "ClassName":  "Model",
+    "Children":  [
+                     {
+                         "Name":  "Post",
+                         "ClassName":  "Part",
+                         "Properties":  {
+                                            "Anchored":  true,
+                                            "Size":  [
+                                                         1,
+                                                         11,
+                                                         1
+                                                     ],
+                                            "CFrame":  {
+                                                           "CFrame":  {
+                                                                          "position":  [
+                                                                                           -14,
+                                                                                           5.7,
+                                                                                           -8
+                                                                                       ],
+                                                                          "orientation":  [
+                                                                                              [
+                                                                                                  1,
+                                                                                                  0,
+                                                                                                  0
+                                                                                              ],
+                                                                                              [
+                                                                                                  0,
+                                                                                                  1,
+                                                                                                  0
+                                                                                              ],
+                                                                                              [
+                                                                                                  0,
+                                                                                                  0,
+                                                                                                  1
+                                                                                              ]
+                                                                                          ]
+                                                                      }
+                                                       },
+                                            "Color":  [
+                                                          0.17647058823529413,
+                                                          0.16470588235294117,
+                                                          0.21568627450980393
+                                                      ],
+                                            "Material":  {
+                                                             "Enum":  1088
+                                                         },
+                                            "CanCollide":  true,
+                                            "TopSurface":  {
+                                                               "Enum":  0
+                                                           },
+                                            "BottomSurface":  {
+                                                                  "Enum":  0
+                                                              }
+                                        }
+                     },
+                     {
+                         "Name":  "Arm",
+                         "ClassName":  "Part",
+                         "Properties":  {
+                                            "Anchored":  true,
+                                            "Size":  [
+                                                         4,
+                                                         0.8,
+                                                         0.8
+                                                     ],
+                                            "CFrame":  {
+                                                           "CFrame":  {
+                                                                          "position":  [
+                                                                                           -12.5,
+                                                                                           10.799999999999999,
+                                                                                           -8
+                                                                                       ],
+                                                                          "orientation":  [
+                                                                                              [
+                                                                                                  1,
+                                                                                                  0,
+                                                                                                  0
+                                                                                              ],
+                                                                                              [
+                                                                                                  0,
+                                                                                                  1,
+                                                                                                  0
+                                                                                              ],
+                                                                                              [
+                                                                                                  0,
+                                                                                                  0,
+                                                                                                  1
+                                                                                              ]
+                                                                                          ]
+                                                                      }
+                                                       },
+                                            "Color":  [
+                                                          0.17647058823529413,
+                                                          0.16470588235294117,
+                                                          0.21568627450980393
+                                                      ],
+                                            "Material":  {
+                                                             "Enum":  1088
+                                                         },
+                                            "CanCollide":  true,
+                                            "TopSurface":  {
+                                                               "Enum":  0
+                                                           },
+                                            "BottomSurface":  {
+                                                                  "Enum":  0
+                                                              }
+                                        }
+                     },
+                     {
+                         "Name":  "Bell",
+                         "ClassName":  "Part",
+                         "Properties":  {
+                                            "Anchored":  true,
+                                            "Size":  [
+                                                         3,
+                                                         3,
+                                                         3
+                                                     ],
+                                            "CFrame":  {
+                                                           "CFrame":  {
+                                                                          "position":  [
+                                                                                           -11,
+                                                                                           8.6,
+                                                                                           -8
+                                                                                       ],
+                                                                          "orientation":  [
+                                                                                              [
+                                                                                                  1,
+                                                                                                  0,
+                                                                                                  0
+                                                                                              ],
+                                                                                              [
+                                                                                                  0,
+                                                                                                  1,
+                                                                                                  0
+                                                                                              ],
+                                                                                              [
+                                                                                                  0,
+                                                                                                  0,
+                                                                                                  1
+                                                                                              ]
+                                                                                          ]
+                                                                      }
+                                                       },
+                                            "Color":  [
+                                                          0.83921568627450982,
+                                                          0.66666666666666663,
+                                                          0.32156862745098042
+                                                      ],
+                                            "Material":  {
+                                                             "Enum":  1088
+                                                         },
+                                            "CanCollide":  true,
+                                            "TopSurface":  {
+                                                               "Enum":  0
+                                                           },
+                                            "BottomSurface":  {
+                                                                  "Enum":  0
+                                                              },
+                                            "Shape":  {
+                                                          "Enum":  0
+                                                      }
+                                        },
+                         "Children":  [
+                                          {
+                                              "Name":  "Light",
+                                              "ClassName":  "PointLight",
+                                              "Properties":  {
+                                                                 "Color":  [
+                                                                               0.83921568627450982,
+                                                                               0.66666666666666663,
+                                                                               0.32156862745098042
+                                                                           ],
+                                                                 "Range":  10,
+                                                                 "Brightness":  1.5
+                                                             }
+                                          }
+                                      ]
+                     },
+                     {
+                         "Name":  "Trim",
+                         "ClassName":  "Part",
+                         "Properties":  {
+                                            "Anchored":  true,
+                                            "Size":  [
+                                                         0.3,
+                                                         3.4,
+                                                         3.4
+                                                     ],
+                                            "CFrame":  {
+                                                           "CFrame":  {
+                                                                          "position":  [
+                                                                                           -11,
+                                                                                           7.4,
+                                                                                           -8
+                                                                                       ],
+                                                                          "orientation":  [
+                                                                                              [
+                                                                                                  0,
+                                                                                                  -1,
+                                                                                                  0
+                                                                                              ],
+                                                                                              [
+                                                                                                  1,
+                                                                                                  0,
+                                                                                                  0
+                                                                                              ],
+                                                                                              [
+                                                                                                  0,
+                                                                                                  0,
+                                                                                                  1
+                                                                                              ]
+                                                                                          ]
+                                                                      }
+                                                       },
+                                            "Color":  [
+                                                          0.83921568627450982,
+                                                          0.66666666666666663,
+                                                          0.32156862745098042
+                                                      ],
+                                            "Material":  {
+                                                             "Enum":  288
+                                                         },
+                                            "CanCollide":  false,
+                                            "TopSurface":  {
+                                                               "Enum":  0
+                                                           },
+                                            "BottomSurface":  {
+                                                                  "Enum":  0
+                                                              },
+                                            "Shape":  {
+                                                          "Enum":  2
+                                                      }
+                                        }
+                     }
+                 ]
+}
