@@ -24,6 +24,7 @@ local UiTheme = {
 		info = Color3.fromRGB(110, 200, 220),
 		crosshair = Color3.fromRGB(255, 255, 255),
 		hit = Color3.fromRGB(255, 200, 90),
+		weakPoint = Color3.fromRGB(80, 240, 230), -- damage numbers on a boss weak point
 		kill = Color3.fromRGB(230, 70, 60),
 		coin = Color3.fromRGB(255, 200, 70),
 		wave = Color3.fromRGB(245, 140, 30), -- the wave diamond

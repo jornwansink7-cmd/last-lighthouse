@@ -199,7 +199,7 @@ local function showHitmarker(killed: boolean)
 end
 
 -- A number that floats up from where an enemy was hit.
-local function showDamageNumber(position: Vector3, damage: number)
+local function showDamageNumber(position: Vector3, damage: number, weakPoint: boolean?)
 	local anchor = Instance.new("Part")
 	anchor.Anchored = true
 	anchor.CanCollide = false
@@ -222,6 +222,11 @@ local function showDamageNumber(position: Vector3, damage: number)
 		-- The shot was blocked (ShieldBearer's shield).
 		label.Text = "Geblokt"
 		label.TextColor3 = Theme.colors.textMuted
+	elseif weakPoint then
+		-- A boss weak point (more damage).
+		label.Text = `Zwakke plek! {math.floor(damage + 0.5)}`
+		label.TextColor3 = Theme.colors.weakPoint
+		billboard.Size = UDim2.fromOffset(180, 30)
 	else
 		label.Text = tostring(math.floor(damage + 0.5))
 	end

@@ -3,14 +3,15 @@
 -- is used when it exists; otherwise a grey placeholder of a few Parts is built from the role's
 -- size and colour. Placeholder parts have fixed names (Legs, Torso, Arms, Head, Eyes; the Flyer
 -- has Body, LeftWing, RightWing, Head, Eyes; the Climber Legs, Body, Head, Eyes; extras: Shield,
--- Cross/CrossBar, Fuse), so they can be swapped for MeshParts later. A replacement model for the
--- ShieldBearer needs a part named Config/Enemies.shieldPartName.
+-- Cross/CrossBar, Fuse; the Boss: see buildBossShape), so they can be swapped for MeshParts later.
+-- A replacement model for the ShieldBearer needs a part named Config/Enemies.shieldPartName.
 -- Every body faces -Z, has a HumanoidRootPart as PrimaryPart, and all parts are anchored and
 -- non-colliding (enemies are moved by the server and only hit by raycasts).
 
 local ServerStorage = game:GetService("ServerStorage")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Bosses = require(ReplicatedStorage.Shared.Config.Bosses)
 local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
 
 local MODELS_FOLDER = "EnemyModels"
@@ -69,6 +70,37 @@ local function buildCrawlerShape(model: Model, size: Vector3, color: Color3)
 	eyes.Material = Enum.Material.Neon
 end
 
+-- The boss: a big mecha. Weak points (neon, Config/Bosses.WEAK_POINT_ATTRIBUTE): Core in the chest
+-- and LeftVent/RightVent on the shoulders. Eyes is where the laser comes from.
+local function buildBossShape(model: Model, size: Vector3, color: Color3)
+	local w, h, d = size.X, size.Y, size.Z
+	local boss = Bosses.list[Bosses.default]
+	local legH, pelvisH, torsoH, headH = h * 0.38, h * 0.08, h * 0.32, h * 0.1
+	local torsoY = legH + pelvisH + torsoH / 2
+	local torsoTop = legH + pelvisH + torsoH
+	local function neon(part: Part, partColor: Color3, weak: boolean)
+		part.Material = Enum.Material.Neon
+		part.Color = partColor
+		if weak then
+			part:SetAttribute(Bosses.WEAK_POINT_ATTRIBUTE, true)
+		end
+	end
+	for _, side in { -1, 1 } do
+		local prefix = if side < 0 then "Left" else "Right"
+		makePart(model, `{prefix}Leg`, Vector3.new(w * 0.25, legH, d * 0.55), Vector3.new(side * w * 0.22, legH / 2, 0), color)
+		neon(makePart(model, `{prefix}Knee`, Vector3.new(w * 0.27, h * 0.02, 0.3), Vector3.new(side * w * 0.22, legH * 0.55, -d * 0.275 - 0.15), boss.accentColor), boss.accentColor, false)
+		makePart(model, `{prefix}Shoulder`, Vector3.new(w * 0.22, h * 0.1, d * 0.8), Vector3.new(side * w * 0.4, torsoTop - h * 0.04, 0), color)
+		neon(makePart(model, `{prefix}Vent`, Vector3.new(w * 0.14, h * 0.05, 0.5), Vector3.new(side * w * 0.4, torsoTop - h * 0.04, -d * 0.4 - 0.25), boss.weakPointColor), boss.weakPointColor, true)
+		makePart(model, `{prefix}Arm`, Vector3.new(w * 0.15, h * 0.36, d * 0.45), Vector3.new(side * w * 0.43, torsoTop - h * 0.09 - h * 0.18, 0), color)
+	end
+	makePart(model, "Pelvis", Vector3.new(w * 0.62, pelvisH, d * 0.6), Vector3.new(0, legH + pelvisH / 2, 0), color)
+	makePart(model, "Torso", Vector3.new(w * 0.66, torsoH, d), Vector3.new(0, torsoY, 0), color)
+	neon(makePart(model, "Core", Vector3.new(w * 0.22, w * 0.22, 0.6), Vector3.new(0, torsoY + torsoH * 0.1, -d / 2 - 0.3), boss.weakPointColor), boss.weakPointColor, true)
+	neon(makePart(model, "ChestStrip", Vector3.new(w * 0.66, h * 0.015, 0.2), Vector3.new(0, torsoY - torsoH * 0.35, -d / 2 - 0.1), boss.accentColor), boss.accentColor, false)
+	makePart(model, "Head", Vector3.new(w * 0.3, headH, d * 0.6), Vector3.new(0, torsoTop + headH / 2, 0), color)
+	neon(makePart(model, "Eyes", Vector3.new(w * 0.24, headH * 0.2, 0.2), Vector3.new(0, torsoTop + headH * 0.55, -d * 0.3 - 0.1), EYE_COLOR), EYE_COLOR, false)
+end
+
 -- Role extras on top of the body shape (fixed names, so they can be replaced by MeshParts too).
 local function addExtras(model: Model, roleId: string, size: Vector3)
 	local w, h, d = size.X, size.Y, size.Z
@@ -116,6 +148,8 @@ function EnemyModels.build(roleId: string): (Model, CFrame)
 			buildFlyerShape(model, config.size, config.color)
 		elseif roleId == "Climber" then
 			buildCrawlerShape(model, config.size, config.color)
+		elseif roleId == "Boss" then
+			buildBossShape(model, config.size, config.color)
 		else
 			buildWalkerShape(model, config.size, config.color)
 		end

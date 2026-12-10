@@ -21,7 +21,7 @@ local Studio = {
 	enemyTestPanel = true,
 	enemyTestPanelKey = Enum.KeyCode.P,
 	enemyTestMixCount = 12, -- "Mix" button: this many random enemies of the panel's roles
-	enemyTestRoles = { "Walker", "Runner", "Flyer", "Climber", "Spitter", "Exploder", "ShieldBearer", "Healer", "Giant" }, -- one button per role
+	enemyTestRoles = { "Walker", "Runner", "Flyer", "Climber", "Spitter", "Exploder", "ShieldBearer", "Healer", "Giant", "Boss" }, -- one button per role ("Mix" leaves the Boss out)
 }
 
 return Studio

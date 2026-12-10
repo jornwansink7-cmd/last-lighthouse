@@ -17,7 +17,8 @@ local EVENT_NAMES: { string } = {
 	"Fire", -- client -> server: (direction: Vector3, aiming: boolean) the player wants to shoot
 	"Reload", -- client -> server: the player wants to reload
 	"HitConfirmed", -- server -> shooter: (killed: boolean) a shot hit an enemy
-	"DamageNumber", -- server -> shooter: (position: Vector3, damage: number) show a floating damage number
+	"DamageNumber", -- server -> shooter: (position: Vector3, damage: number, weakPoint: boolean) show a floating damage number (0 = blocked)
+	"BossAlert", -- server -> all clients: (text: string) a boss announces its next attack (big text in the middle)
 	"ShotFired", -- server -> all clients: (shooter: Player?, origin: Vector3, hitPositions: { Vector3 }, weaponId: string) for tracers
 	"Trigger", -- client -> server: (held: boolean) trigger pressed or released (Minigun spin-up)
 	"SwitchWeapon", -- client -> server: (slot: number) switch to the weapon in this loadout slot

@@ -12,6 +12,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
+local Bosses = require(ReplicatedStorage.Shared.Config.Bosses)
 local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
 local Lighthouse = require(ReplicatedStorage.Shared.Config.Lighthouse)
 local GameState = require(ReplicatedStorage.Shared.GameState)
@@ -157,7 +158,8 @@ end
 
 -- Deals damage to an enemy, with the light bonus when it stands in the beam. Returns true on a kill.
 -- `from` is where an area hit (explosion) comes from: a shield facing it blocks the damage.
-function CombatService.damageEnemy(enemy: Model, baseDamage: number, attacker: Player?, from: Vector3?): boolean
+-- `weakPoint`: the hit landed on a boss weak point (the damage number shows it).
+function CombatService.damageEnemy(enemy: Model, baseDamage: number, attacker: Player?, from: Vector3?, weakPoint: boolean?): boolean
 	local humanoid = enemy:FindFirstChildOfClass("Humanoid")
 	if not humanoid or humanoid.Health <= 0 then
 		return false
@@ -176,7 +178,7 @@ function CombatService.damageEnemy(enemy: Model, baseDamage: number, attacker: P
 	if attacker then
 		local root = enemy.PrimaryPart or enemy:FindFirstChild("Head") or enemy:FindFirstChild("HumanoidRootPart")
 		if root and root:IsA("BasePart") then
-			Remotes.get("DamageNumber"):FireClient(attacker, root.Position + Vector3.new(0, root.Size.Y / 2 + 1, 0), damage)
+			Remotes.get("DamageNumber"):FireClient(attacker, root.Position + Vector3.new(0, root.Size.Y / 2 + 1, 0), damage, weakPoint == true)
 		end
 	end
 
@@ -255,13 +257,14 @@ end
 
 -- One hit on an enemy with a weapon: damage plus the weapon's burn and slow. Returns true on a kill.
 -- `from` is set for explosions (a shield facing it blocks everything, burn and slow too).
-local function hitEnemy(player: Player, weapon: Weapons.WeaponConfig, enemy: Model, from: Vector3?): boolean
+local function hitEnemy(player: Player, weapon: Weapons.WeaponConfig, enemy: Model, from: Vector3?, weakPoint: boolean?): boolean
 	if from and CombatService.isShielded(enemy, from) then
 		local root = enemy.PrimaryPart
 		showBlocked(player, if root then root.Position else from)
 		return false
 	end
-	local killed = CombatService.damageEnemy(enemy, weapon.damage, player)
+	local damage = if weakPoint then weapon.damage * Bosses.weakPointMultiplier else weapon.damage
+	local killed = CombatService.damageEnemy(enemy, damage, player, nil, weakPoint)
 	if killed then
 		return true
 	end
@@ -331,7 +334,8 @@ local function fireBullet(player: Player, weapon: Weapons.WeaponConfig, origin: 
 		end
 		hit = true
 		if weapon.explosionRadius <= 0 then
-			killed = hitEnemy(player, weapon, enemy) or killed
+			local weakPoint = result.Instance:GetAttribute(Bosses.WEAK_POINT_ATTRIBUTE) == true
+			killed = hitEnemy(player, weapon, enemy, nil, weakPoint) or killed
 		end
 		enemiesHit += 1
 		if enemiesHit >= weapon.pierce or weapon.explosionRadius > 0 then

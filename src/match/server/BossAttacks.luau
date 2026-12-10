@@ -1,0 +1,243 @@
+--!strict
+-- The special attacks of bosses (Config/Bosses.attacks). Every attack first shows a red warning on
+-- the ground (the caller announces it on screen), then hits. Each function starts the attack in the
+-- background and returns how many seconds the boss is busy (it stands still meanwhile).
+--   Stomp      - a shockwave ring travels outwards over the ground; jump over it.
+--   Laser      - a beam from the eyes sweeps across the ground; walk out of the red line.
+--   RocketRain - red circles under every player, then rockets land in them.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+
+local Bosses = require(ReplicatedStorage.Shared.Config.Bosses)
+local EnemyAI = require(script.Parent.EnemyAI)
+
+local MARKER_HEIGHT = 0.2
+local ROCKET_START_HEIGHT = 45 -- studs above the impact
+local ROCKET_SIZE = Vector3.new(1.2, 3, 1.2)
+local GROUND_HIT_HEIGHT = 6 -- studs above the boss's feet: higher players are not hit by ground attacks
+local LASER_BEAM_THICKNESS = 0.8
+
+local BossAttacks = {}
+
+local function alive(enemy: EnemyAI.Enemy): boolean
+	return enemy.humanoid.Health > 0 and enemy.model.Parent ~= nil
+end
+
+local function effectPart(name: string, size: Vector3, cframe: CFrame, color: Color3, transparency: number): Part
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.Material = Enum.Material.Neon
+	part.Color = color
+	part.Transparency = transparency
+	part.Size = size
+	part.CFrame = cframe
+	part.Parent = workspace
+	return part
+end
+
+-- A flat red disc on the ground.
+local function marker(center: Vector3, radius: number): Part
+	return effectPart(
+		"BossMarker",
+		Vector3.new(MARKER_HEIGHT, radius * 2, radius * 2),
+		CFrame.new(center + Vector3.new(0, MARKER_HEIGHT / 2, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+		Bosses.markerColor,
+		Bosses.markerTransparency
+	)
+end
+
+local function fadeAndDestroy(part: BasePart, time: number)
+	local tween = TweenService:Create(part, TweenInfo.new(time), { Transparency = 1 })
+	tween.Completed:Connect(function()
+		part:Destroy()
+	end)
+	tween:Play()
+end
+
+local function scaled(enemy: EnemyAI.Enemy, damage: number): number
+	return damage * enemy.damageMultiplier
+end
+
+-- Living players whose root is at most GROUND_HIT_HEIGHT above `groundY`, with their root part.
+local function groundPlayers(groundY: number): { [Player]: BasePart }
+	local found = {}
+	for _, player in Players:GetPlayers() do
+		local root = EnemyAI.playerBody(player)
+		if root and root.Position.Y - groundY <= GROUND_HIT_HEIGHT then
+			found[player] = root
+		end
+	end
+	return found
+end
+
+-- Horizontal distance from `point` to the segment a-b.
+local function distanceToSegment(point: Vector3, a: Vector3, b: Vector3): number
+	local p = Vector2.new(point.X, point.Z)
+	local a2 = Vector2.new(a.X, a.Z)
+	local ab = Vector2.new(b.X, b.Z) - a2
+	local t = if ab.Magnitude > 0 then math.clamp((p - a2):Dot(ab) / ab:Dot(ab), 0, 1) else 0
+	return (p - (a2 + ab * t)).Magnitude
+end
+
+function BossAttacks.Stomp(enemy: EnemyAI.Enemy, _target: Vector3): number
+	local config = Bosses.attacks.Stomp
+	local center = enemy.feet
+	local warning = marker(center, config.radius)
+	task.delay(config.windup, function()
+		warning:Destroy()
+		if not alive(enemy) then
+			return
+		end
+		local ring = effectPart(
+			"BossShockwave",
+			Vector3.new(MARKER_HEIGHT * 2, 1, 1),
+			CFrame.new(center + Vector3.new(0, MARKER_HEIGHT, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+			Bosses.shockwaveColor,
+			0.3
+		)
+		local hit: { [Player]: boolean } = {}
+		local started = os.clock()
+		local connection: RBXScriptConnection
+		connection = RunService.Heartbeat:Connect(function()
+			local progress = math.min((os.clock() - started) / config.travelTime, 1)
+			local radius = config.radius * progress
+			ring.Size = Vector3.new(MARKER_HEIGHT * 2, radius * 2, radius * 2)
+			ring.Transparency = 0.3 + 0.6 * progress
+			for player, root in groundPlayers(center.Y) do
+				local _, humanoid = EnemyAI.playerBody(player)
+				local onGround = humanoid ~= nil and humanoid.FloorMaterial ~= Enum.Material.Air
+				if not hit[player] and onGround and math.abs(EnemyAI.horizontalDistance(root.Position, center) - radius) <= config.ringWidth then
+					hit[player] = true
+					EnemyAI.damagePlayer(player, scaled(enemy, config.damage))
+				end
+			end
+			if progress >= 1 then
+				connection:Disconnect()
+				ring:Destroy()
+			end
+		end)
+	end)
+	return config.windup + config.travelTime
+end
+
+function BossAttacks.Laser(enemy: EnemyAI.Enemy, target: Vector3): number
+	local config = Bosses.attacks.Laser
+	local feet = enemy.feet
+	local toTarget = Vector3.new(target.X - feet.X, 0, target.Z - feet.Z)
+	local aim = if toTarget.Magnitude > 0.1 then toTarget.Unit else enemy.facing
+	local startAngle = -math.rad(config.sweepAngle) / 2
+	local function groundEnd(angle: number): Vector3
+		local direction = CFrame.Angles(0, angle, 0):VectorToWorldSpace(aim)
+		local point = feet + direction * config.length
+		return EnemyAI.groundAt(point) or point
+	end
+	local function lineCFrame(from: Vector3, to: Vector3): CFrame
+		return CFrame.lookAt((from + to) / 2, to)
+	end
+
+	-- Warning: a red line where the sweep starts.
+	local startEnd = groundEnd(startAngle)
+	local warning = effectPart(
+		"BossLaserWarning",
+		Vector3.new(config.width * 2, MARKER_HEIGHT, (startEnd - feet).Magnitude),
+		lineCFrame(feet + Vector3.new(0, MARKER_HEIGHT, 0), startEnd + Vector3.new(0, MARKER_HEIGHT, 0)),
+		Bosses.markerColor,
+		Bosses.markerTransparency
+	)
+
+	task.delay(config.windup, function()
+		warning:Destroy()
+		if not alive(enemy) then
+			return
+		end
+		local eyes = enemy.model:FindFirstChild("Eyes")
+		local beam = effectPart("BossLaser", Vector3.one, CFrame.identity, Bosses.laserColor, 0.1)
+		local streak = effectPart("BossLaserGround", Vector3.one, CFrame.identity, Bosses.laserColor, 0.3)
+		local hit: { [Player]: boolean } = {}
+		local started = os.clock()
+		local connection: RBXScriptConnection
+		connection = RunService.Heartbeat:Connect(function()
+			local progress = math.min((os.clock() - started) / config.sweepTime, 1)
+			local finished = progress >= 1 or not alive(enemy)
+			local angle = startAngle + math.rad(config.sweepAngle) * progress
+			local endPoint = groundEnd(angle)
+			local origin = if eyes and eyes:IsA("BasePart") then eyes.Position else feet + Vector3.new(0, enemy.config.size.Y * 0.9, 0)
+			beam.Size = Vector3.new(LASER_BEAM_THICKNESS, LASER_BEAM_THICKNESS, (endPoint - origin).Magnitude)
+			beam.CFrame = lineCFrame(origin, endPoint)
+			streak.Size = Vector3.new(config.width, MARKER_HEIGHT, (endPoint - feet).Magnitude)
+			streak.CFrame = lineCFrame(feet + Vector3.new(0, MARKER_HEIGHT, 0), endPoint + Vector3.new(0, MARKER_HEIGHT, 0))
+			for player, root in groundPlayers(feet.Y) do
+				if not hit[player] and distanceToSegment(root.Position, feet, endPoint) <= config.width then
+					hit[player] = true
+					EnemyAI.damagePlayer(player, scaled(enemy, config.damage))
+				end
+			end
+			if finished then
+				connection:Disconnect()
+				beam:Destroy()
+				fadeAndDestroy(streak, 0.3)
+			end
+		end)
+	end)
+	return config.windup + config.sweepTime
+end
+
+function BossAttacks.RocketRain(enemy: EnemyAI.Enemy, _target: Vector3): number
+	local config = Bosses.attacks.RocketRain
+	local random = Random.new()
+	local impacts: { Vector3 } = {}
+	for _, player in EnemyAI.playersWithin(enemy.feet, math.huge) do
+		local root = EnemyAI.playerBody(player)
+		if root then
+			for i = 1, config.rocketsPerPlayer do
+				local offset = if i == 1
+					then Vector3.zero
+					else Vector3.new(random:NextNumber(-config.spread, config.spread), 0, random:NextNumber(-config.spread, config.spread))
+				local point = root.Position + offset
+				table.insert(impacts, EnemyAI.groundAt(point) or point)
+			end
+		end
+	end
+
+	for _, impact in impacts do
+		local warning = marker(impact, config.radius)
+		task.delay(config.windup - config.fallTime, function()
+			if not alive(enemy) then
+				warning:Destroy()
+				return
+			end
+			local rocket = effectPart("BossRocket", ROCKET_SIZE, CFrame.new(impact + Vector3.new(0, ROCKET_START_HEIGHT, 0)), Bosses.rocketColor, 0)
+			rocket.Material = Enum.Material.Metal
+			local fall = TweenService:Create(rocket, TweenInfo.new(config.fallTime, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+				CFrame = CFrame.new(impact + Vector3.new(0, ROCKET_SIZE.Y / 2, 0)),
+			})
+			fall.Completed:Connect(function()
+				rocket:Destroy()
+				warning:Destroy()
+				local blast = Instance.new("Explosion")
+				blast.Position = impact
+				blast.BlastRadius = config.radius
+				blast.BlastPressure = 0 -- visual only
+				blast.DestroyJointRadiusPercent = 0
+				blast.Parent = workspace
+				for player in groundPlayers(impact.Y) do
+					local root = EnemyAI.playerBody(player)
+					if root and EnemyAI.horizontalDistance(root.Position, impact) <= config.radius then
+						EnemyAI.damagePlayer(player, scaled(enemy, config.damage))
+					end
+				end
+			end)
+			fall:Play()
+		end)
+	end
+	return config.windup
+end
+
+return BossAttacks

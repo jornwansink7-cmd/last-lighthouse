@@ -1,0 +1,107 @@
+--!strict
+-- Boss: walks to the goal and slams it like a Giant, and every few seconds uses one of its special
+-- attacks (Config/Bosses, match/server/BossAttacks) on the nearest player: first the attack's text
+-- on everyone's screen and a red warning on the ground, then the attack. While a boss lives its
+-- name and health are on ReplicatedStorage for the health bar at the top of the screen.
+-- Which boss it is (its attacks) is set by the place with Boss.setBossId.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Bosses = require(ReplicatedStorage.Shared.Config.Bosses)
+local GameState = require(ReplicatedStorage.Shared.GameState)
+local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local BossAttacks = require(script.Parent.Parent.BossAttacks)
+local EnemyAI = require(script.Parent.Parent.EnemyAI)
+local Giant = require(script.Parent.Giant)
+
+local Attr = GameState.Attributes
+
+local Boss = {}
+
+local bossId = Bosses.default
+local random = Random.new()
+
+function Boss.setBossId(id: string?)
+	bossId = if id and Bosses.list[id] then id else Bosses.default
+end
+
+local function clearHealthBar()
+	ReplicatedStorage:SetAttribute(Attr.BossName, "")
+	ReplicatedStorage:SetAttribute(Attr.BossHealth, 0)
+end
+
+local function start(enemy: EnemyAI.Enemy, config: Bosses.BossConfig)
+	local humanoid = enemy.humanoid
+	ReplicatedStorage:SetAttribute(Attr.BossName, enemy.displayName)
+	ReplicatedStorage:SetAttribute(Attr.BossMaxHealth, humanoid.MaxHealth)
+	ReplicatedStorage:SetAttribute(Attr.BossHealth, humanoid.Health)
+	humanoid.HealthChanged:Connect(function(health: number)
+		ReplicatedStorage:SetAttribute(Attr.BossHealth, math.max(health, 0))
+	end)
+	enemy.model.Destroying:Connect(clearHealthBar) -- also when the match clears all enemies
+	enemy.state.started = true
+	enemy.state.nextSpecial = os.clock() + config.firstSpecialAfter
+	enemy.state.busyUntil = 0
+end
+
+local function pickAttack(enemy: EnemyAI.Enemy, config: Bosses.BossConfig): string
+	local options = table.clone(config.attacks)
+	local last = enemy.state.lastSpecial
+	if #options > 1 and last then
+		local index = table.find(options, last)
+		if index then
+			table.remove(options, index)
+		end
+	end
+	return options[random:NextInteger(1, #options)]
+end
+
+local function useSpecial(enemy: EnemyAI.Enemy, config: Bosses.BossConfig, target: Vector3)
+	local attackId = pickAttack(enemy, config)
+	local attack = (BossAttacks :: any)[attackId] :: (EnemyAI.Enemy, Vector3) -> number
+	local text = string.gsub((Bosses.attacks :: any)[attackId].text, "{boss}", enemy.displayName)
+	Remotes.get("BossAlert"):FireAllClients(text)
+	EnemyAI.face(enemy, target)
+	EnemyAI.place(enemy)
+	local busy = attack(enemy, target)
+	local now = os.clock()
+	enemy.state.lastSpecial = attackId
+	enemy.state.busyUntil = now + busy
+	enemy.state.nextSpecial = now + busy + config.specialInterval
+end
+
+function Boss.step(enemy: EnemyAI.Enemy, dt: number)
+	local config = Bosses.list[bossId]
+	if not enemy.state.started then
+		start(enemy, config)
+	end
+	local now = os.clock()
+	if now < enemy.state.busyUntil then
+		return -- stands still during a special attack
+	end
+	if now >= enemy.state.nextSpecial then
+		local nearest: Vector3? = nil
+		local nearestDistance = config.specialRange
+		for _, player in Players:GetPlayers() do
+			local root = EnemyAI.playerBody(player)
+			if root then
+				local distance = EnemyAI.horizontalDistance(root.Position, enemy.feet)
+				if distance <= nearestDistance then
+					nearest, nearestDistance = root.Position, distance
+				end
+			end
+		end
+		if nearest then
+			useSpecial(enemy, config, nearest)
+			return
+		end
+	end
+	Giant.step(enemy, dt) -- walk to the goal (or a close player) and slam it
+end
+
+function Boss.onDeath(_enemy: EnemyAI.Enemy, _killer: Player?)
+	clearHealthBar()
+end
+
+return Boss

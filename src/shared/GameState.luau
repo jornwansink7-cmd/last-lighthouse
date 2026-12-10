@@ -27,6 +27,10 @@ local GameState = {
 		BellReady = "BellReady", -- true when shooting the bell starts a wave
 		MatchKills = "MatchKills", -- enemies defeated this match
 		MatchCoins = "MatchCoins", -- coins each player earned this match
+		-- Written by the Boss role while a boss is alive (BossName = "" when none)
+		BossName = "BossName",
+		BossHealth = "BossHealth",
+		BossMaxHealth = "BossMaxHealth",
 	},
 	-- On enemy models
 	EnemyAttributes = {

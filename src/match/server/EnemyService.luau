@@ -228,7 +228,11 @@ local function onDevSpawn(_player: Player, request: any)
 	if request == "Clear" then
 		EnemyService.clear()
 	elseif request == "Mix" then
-		local roleIds = Studio.enemyTestRoles
+		local roleIds = table.clone(Studio.enemyTestRoles)
+		local bossIndex = table.find(roleIds, "Boss")
+		if bossIndex then
+			table.remove(roleIds, bossIndex)
+		end
 		for i = 1, Studio.enemyTestMixCount do
 			task.delay((i - 1) * MIX_SPAWN_DELAY, function()
 				EnemyService.spawn(roleIds[random:NextInteger(1, #roleIds)])

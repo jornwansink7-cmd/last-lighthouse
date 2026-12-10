@@ -5,7 +5,8 @@
 --     the bell starts it right away. At most Waves.maxActiveWaves waves run at the same time.
 --   * Lost when the lighthouse falls; won when the last wave is cleared.
 --   * After the match a player presses "Opnieuw spelen" (RestartMatch) to start again.
--- The boss wave (wave 7) follows in phase 6; until then the waves before it are played.
+-- A boss wave (Config/Waves boss = true, wave 7) spawns the location's boss first; it counts for
+-- the maximum of running waves like any other wave.
 -- The HUD reads everything from ReplicatedStorage attributes (GameState.Attributes).
 
 local Players = game:GetService("Players")
@@ -92,7 +93,7 @@ local function toastAll(text: string, kind: string)
 	end
 end
 
--- The wave's enemies in a random order.
+-- The wave's enemies in a random order (a boss first).
 local function buildQueue(config: Waves.WaveConfig): { string }
 	local queue = {}
 	for _, roleId in Enemies.order do
@@ -103,6 +104,9 @@ local function buildQueue(config: Waves.WaveConfig): { string }
 	for i = #queue, 2, -1 do
 		local j = random:NextInteger(1, i)
 		queue[i], queue[j] = queue[j], queue[i]
+	end
+	if config.boss then
+		table.insert(queue, 1, "Boss") -- the boss comes first, its escort after it
 	end
 	return queue
 end
@@ -164,6 +168,9 @@ startWave = function()
 	local index = nextWave
 	nextWave += 1
 	local queue = buildQueue(playable[index])
+	if playable[index].boss then
+		Remotes.get("BossAlert"):FireAllClients(`{EnemyService.getName("Boss")} komt eraan!`)
+	end
 	local wave: ActiveWave = { index = index, total = #queue, left = #queue, queue = queue }
 	table.insert(active, wave)
 	publish()
@@ -263,12 +270,7 @@ local function finishWavesForTest()
 end
 
 function WaveService:Init()
-	for _, wave in Waves.list do
-		if wave.boss then
-			break -- phase 6: the boss wave
-		end
-		table.insert(playable, wave)
-	end
+	playable = Waves.list
 	nextWave = firstWave()
 end
 

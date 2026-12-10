@@ -1,8 +1,8 @@
 --!strict
 -- Sets up a Defense match: which location and difficulty are played, the enemy names of that
 -- location, and the lighthouse as the enemies' goal. Enemies that reach the door hit the
--- lighthouse's health (GameState LighthouseHealth). Waves, the health bar and losing at 0 follow
--- in phase 5.
+-- lighthouse's health (GameState LighthouseHealth). Waves, winning and losing are in
+-- WaveService.
 -- Until the lobby sends teleport data (phase 10), Studio uses Config/Studio and the real game
 -- the first location on the default difficulty.
 
@@ -19,6 +19,7 @@ local GameState = require(ReplicatedStorage.Shared.GameState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local EnemyAI = require(script.Parent.Match.EnemyAI)
 local EnemyService = require(script.Parent.Match.EnemyService)
+local BossRole = require(script.Parent.Match.Roles.Boss)
 local LighthouseService = require(script.Parent.LighthouseService)
 
 local Attr = GameState.Attributes
@@ -69,7 +70,11 @@ end
 
 function DefenseMatchService:Init()
 	local location = chooseLocation()
-	EnemyService.configure(location.names, chooseDifficulty())
+	-- The boss (wave 7) is called after the location's boss and uses its attacks.
+	local names = table.clone(location.names)
+	names.Boss = location.bossName
+	EnemyService.configure(names, chooseDifficulty())
+	BossRole.setBossId(location.bossId)
 	DefenseMatchService.resetLighthouse()
 end
 

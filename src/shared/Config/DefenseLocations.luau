@@ -8,6 +8,7 @@ export type LocationConfig = {
 	displayName: string,
 	theme: string,
 	bossName: string,
+	bossId: string?, -- key in Config/Bosses (its attacks); nil = Bosses.default until that boss is built
 	names: { [string]: string }, -- role id -> enemy name at this location
 }
 
@@ -18,6 +19,7 @@ local DefenseLocations = {
 			displayName = "Neon-vuurtoren",
 			theme = "Neon",
 			bossName = "Mecha-Kolos",
+			bossId = "MechaKolos",
 			names = { Walker = "Robotzombie", Flyer = "Drone", Spitter = "Laserspuwer", Giant = "Mecha-reus" },
 		},
 		{
