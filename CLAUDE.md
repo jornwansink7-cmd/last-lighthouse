@@ -26,3 +26,11 @@ Het volledige spelplan staat in `docs/spelplan.md` (nieuw ontwerp; het oude dag/
 ## Communicatie
 
 - Stel vragen altijd als meerkeuzevraag, zodat ik alleen hoef aan te vinken.
+
+## Stand van zaken
+
+- Fase 0, 1 en 2 zijn klaar en in Studio getest. Volgende: fase 3 (wapenwinkel en alle wapens). Werk deze lijst bij na elke fase.
+- Test-instellingen voor Studio staan in `src/shared/Config/Studio.luau`.
+- Het lobby-eiland wordt gegenereerd met `tools/generate_lobby.py`.
+- 3D-modellen (Blender, voxelstijl) komen in `assets/models/` met het .blend-bestand in `assets/blender/`.
+- Let op: de oude vliegende vijand (Spookmeeuw) kwam nooit bij de deur aan. Bouw de Vlieger in fase 4a opnieuw en test hem goed.
