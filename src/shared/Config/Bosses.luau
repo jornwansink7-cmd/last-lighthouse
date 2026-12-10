@@ -10,6 +10,8 @@
 local rgb = Color3.fromRGB
 
 export type StompConfig = {
+	kind: string, -- which BossAttacks function plays it
+	color: Color3?, -- nil = the default colour of that kind
 	windup: number, -- seconds of warning
 	radius: number, -- studs the shockwave travels
 	travelTime: number, -- seconds the shockwave needs to reach its radius
@@ -19,6 +21,8 @@ export type StompConfig = {
 }
 
 export type LaserConfig = {
+	kind: string, -- which BossAttacks function plays it
+	color: Color3?, -- nil = the default colour of that kind
 	windup: number,
 	sweepTime: number, -- seconds the beam takes to sweep across
 	sweepAngle: number, -- degrees, centred on the target
@@ -29,6 +33,8 @@ export type LaserConfig = {
 }
 
 export type RocketRainConfig = {
+	kind: string, -- which BossAttacks function plays it
+	color: Color3?, -- nil = the default colour of that kind
 	windup: number, -- seconds the markers show before the rockets land
 	rocketsPerPlayer: number, -- the first lands where the player stood, the others around it
 	spread: number, -- studs around the player for the other rockets
@@ -39,12 +45,23 @@ export type RocketRainConfig = {
 }
 
 export type BossConfig = {
-	attacks: { string }, -- special attacks it picks from at random: "Stomp", "Laser", "RocketRain"
+	attacks: { string }, -- ids in Bosses.attacks it picks from at random
 	specialRange: number, -- studs: only uses specials when a player is this close
 	firstSpecialAfter: number, -- seconds after spawning
 	specialInterval: number, -- seconds between two specials (counted from the end of the last one)
 	weakPointColor: Color3, -- placeholder model
 	accentColor: Color3, -- placeholder model
+	healthScale: number, -- multiplier on the Boss role's health (Config/Enemies), before difficulty or stage scaling
+}
+
+export type SummonConfig = {
+	kind: string, -- "Summon"
+	windup: number, -- seconds the red circles show before the enemies appear
+	roleId: string, -- Config/Enemies role of the summoned enemies (named like that role on the island)
+	count: number,
+	distance: number, -- studs from the boss
+	markerRadius: number, -- studs
+	text: string,
 }
 
 local Bosses = {
@@ -60,6 +77,7 @@ local Bosses = {
 
 	attacks = {
 		Stomp = {
+			kind = "Stomp",
 			windup = 1.4,
 			radius = 45,
 			travelTime = 1.1,
@@ -68,6 +86,7 @@ local Bosses = {
 			text = "{boss} heft zijn voet: spring over de schokgolf!",
 		} :: StompConfig,
 		Laser = {
+			kind = "Laser",
 			windup = 1.4,
 			sweepTime = 2,
 			sweepAngle = 100,
@@ -77,6 +96,7 @@ local Bosses = {
 			text = "{boss} laadt zijn laser: ontwijk de rode lijn!",
 		} :: LaserConfig,
 		RocketRain = {
+			kind = "RocketRain",
 			windup = 2,
 			rocketsPerPlayer = 3,
 			spread = 9,
@@ -85,6 +105,48 @@ local Bosses = {
 			damage = 30,
 			text = "{boss} vuurt een raketregen af: weg uit de rode cirkels!",
 		} :: RocketRainConfig,
+		-- De Spookkapitein (story stage 5)
+		GhostWave = {
+			kind = "Stomp",
+			color = rgb(120, 255, 190),
+			windup = 1.4,
+			radius = 40,
+			travelTime = 1.2,
+			ringWidth = 3,
+			damage = 25,
+			text = "{boss} stampt op het dek: spring over de spookgolf!",
+		} :: StompConfig,
+		GhostSaber = {
+			kind = "Laser",
+			color = rgb(140, 255, 200),
+			windup = 1.3,
+			sweepTime = 1.4,
+			sweepAngle = 140,
+			length = 30,
+			width = 3.5,
+			damage = 30,
+			text = "{boss} trekt zijn spooksabel: ga uit de rode lijn!",
+		} :: LaserConfig,
+		CannonVolley = {
+			kind = "RocketRain",
+			color = rgb(40, 50, 45),
+			windup = 2.2,
+			rocketsPerPlayer = 2,
+			spread = 8,
+			radius = 7,
+			fallTime = 0.5,
+			damage = 28,
+			text = "{boss} roept: VUUR! Weg uit de rode cirkels!",
+		} :: RocketRainConfig,
+		SummonCrew = {
+			kind = "Summon",
+			windup = 1.5,
+			roleId = "Walker",
+			count = 3,
+			distance = 10,
+			markerRadius = 2.5,
+			text = "{boss} roept zijn bemanning op!",
+		} :: SummonConfig,
 	},
 
 	list = {
@@ -95,6 +157,16 @@ local Bosses = {
 			specialInterval = 5,
 			weakPointColor = rgb(70, 235, 225),
 			accentColor = rgb(255, 70, 220),
+			healthScale = 1,
+		},
+		Spookkapitein = {
+			attacks = { "GhostWave", "GhostSaber", "CannonVolley", "SummonCrew" },
+			specialRange = 70,
+			firstSpecialAfter = 3,
+			specialInterval = 4.5,
+			weakPointColor = rgb(120, 255, 190),
+			accentColor = rgb(60, 90, 80),
+			healthScale = 0.2, -- a story boss: players have fewer weapons and upgrades by stage 5
 		},
 	} :: { [string]: BossConfig },
 	default = "MechaKolos", -- used when a location has no bossId yet

@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
+local Bosses = require(ReplicatedStorage.Shared.Config.Bosses)
 local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
 local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
 local Studio = require(ReplicatedStorage.Shared.Config.Studio)
@@ -22,6 +23,7 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local DataService = require(script.Parent.Parent.Common.DataService)
 local CombatService = require(script.Parent.CombatService)
 local EnemyAI = require(script.Parent.EnemyAI)
+local BossAttacks = require(script.Parent.BossAttacks)
 local EnemyModels = require(script.Parent.EnemyModels)
 local EnemySpeed = require(script.Parent.EnemySpeed)
 
@@ -181,6 +183,11 @@ function EnemyService.spawn(roleId: string, position: Vector3?): Model?
 	local model, offset = EnemyModels.build(roleId)
 	local displayName = EnemyService.getName(roleId)
 	local health = config.maxHealth * difficulty.enemyHealth * extraScale * coopHealthScale()
+	if roleId == "Boss" then
+		local bossId = ReplicatedStorage:GetAttribute(GameState.Attributes.BossId)
+		local boss = (if typeof(bossId) == "string" then Bosses.list[bossId] else nil) or Bosses.list[Bosses.default]
+		health *= boss.healthScale
+	end
 
 	local humanoid = Instance.new("Humanoid")
 	humanoid.RequiresNeck = false
@@ -273,6 +280,7 @@ local function onDevSpawn(_player: Player, request: any)
 end
 
 function EnemyService:Init()
+	BossAttacks.setSpawner(EnemyService.spawn) -- bosses that summon enemies
 	folder = Instance.new("Folder")
 	folder.Name = FOLDER_NAME
 	folder.Parent = workspace

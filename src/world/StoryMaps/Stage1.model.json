@@ -162,111 +162,6 @@
                                                              }
                                           },
                                           {
-                                              "Name":  "Sea",
-                                              "ClassName":  "Part",
-                                              "Properties":  {
-                                                                 "Anchored":  true,
-                                                                 "Size":  [
-                                                                              1400,
-                                                                              1,
-                                                                              1400
-                                                                          ],
-                                                                 "CFrame":  {
-                                                                                "CFrame":  {
-                                                                                               "position":  [
-                                                                                                                0,
-                                                                                                                -3.5,
-                                                                                                                0
-                                                                                                            ],
-                                                                                               "orientation":  [
-                                                                                                                   [
-                                                                                                                       1,
-                                                                                                                       0,
-                                                                                                                       0
-                                                                                                                   ],
-                                                                                                                   [
-                                                                                                                       0,
-                                                                                                                       1,
-                                                                                                                       0
-                                                                                                                   ],
-                                                                                                                   [
-                                                                                                                       0,
-                                                                                                                       0,
-                                                                                                                       1
-                                                                                                                   ]
-                                                                                                               ]
-                                                                                           }
-                                                                            },
-                                                                 "Color":  [
-                                                                               0.11764705882352941,
-                                                                               0.58823529411764708,
-                                                                               0.58823529411764708
-                                                                           ],
-                                                                 "Material":  {
-                                                                                  "Enum":  1568
-                                                                              },
-                                                                 "TopSurface":  {
-                                                                                    "Enum":  0
-                                                                                },
-                                                                 "BottomSurface":  {
-                                                                                       "Enum":  0
-                                                                                   },
-                                                                 "Transparency":  0.25
-                                                             }
-                                          },
-                                          {
-                                              "Name":  "SeaFloor",
-                                              "ClassName":  "Part",
-                                              "Properties":  {
-                                                                 "Anchored":  true,
-                                                                 "Size":  [
-                                                                              1400,
-                                                                              1,
-                                                                              1400
-                                                                          ],
-                                                                 "CFrame":  {
-                                                                                "CFrame":  {
-                                                                                               "position":  [
-                                                                                                                0,
-                                                                                                                -7,
-                                                                                                                0
-                                                                                                            ],
-                                                                                               "orientation":  [
-                                                                                                                   [
-                                                                                                                       1,
-                                                                                                                       0,
-                                                                                                                       0
-                                                                                                                   ],
-                                                                                                                   [
-                                                                                                                       0,
-                                                                                                                       1,
-                                                                                                                       0
-                                                                                                                   ],
-                                                                                                                   [
-                                                                                                                       0,
-                                                                                                                       0,
-                                                                                                                       1
-                                                                                                                   ]
-                                                                                                               ]
-                                                                                           }
-                                                                            },
-                                                                 "Color":  [
-                                                                               0.0392156862745098,
-                                                                               0.31372549019607843,
-                                                                               0.33333333333333331
-                                                                           ],
-                                                                 "Material":  {
-                                                                                  "Enum":  288
-                                                                              },
-                                                                 "TopSurface":  {
-                                                                                    "Enum":  0
-                                                                                },
-                                                                 "BottomSurface":  {
-                                                                                       "Enum":  0
-                                                                                   }
-                                                             }
-                                          },
-                                          {
                                               "Name":  "RockA",
                                               "ClassName":  "Part",
                                               "Properties":  {
@@ -465,6 +360,111 @@
                                                                            ],
                                                                  "Material":  {
                                                                                   "Enum":  800
+                                                                              },
+                                                                 "TopSurface":  {
+                                                                                    "Enum":  0
+                                                                                },
+                                                                 "BottomSurface":  {
+                                                                                       "Enum":  0
+                                                                                   }
+                                                             }
+                                          },
+                                          {
+                                              "Name":  "Sea",
+                                              "ClassName":  "Part",
+                                              "Properties":  {
+                                                                 "Anchored":  true,
+                                                                 "Size":  [
+                                                                              1400,
+                                                                              1,
+                                                                              1400
+                                                                          ],
+                                                                 "CFrame":  {
+                                                                                "CFrame":  {
+                                                                                               "position":  [
+                                                                                                                0,
+                                                                                                                -3.5,
+                                                                                                                0
+                                                                                                            ],
+                                                                                               "orientation":  [
+                                                                                                                   [
+                                                                                                                       1,
+                                                                                                                       0,
+                                                                                                                       0
+                                                                                                                   ],
+                                                                                                                   [
+                                                                                                                       0,
+                                                                                                                       1,
+                                                                                                                       0
+                                                                                                                   ],
+                                                                                                                   [
+                                                                                                                       0,
+                                                                                                                       0,
+                                                                                                                       1
+                                                                                                                   ]
+                                                                                                               ]
+                                                                                           }
+                                                                            },
+                                                                 "Color":  [
+                                                                               0.11764705882352941,
+                                                                               0.58823529411764708,
+                                                                               0.58823529411764708
+                                                                           ],
+                                                                 "Material":  {
+                                                                                  "Enum":  1568
+                                                                              },
+                                                                 "TopSurface":  {
+                                                                                    "Enum":  0
+                                                                                },
+                                                                 "BottomSurface":  {
+                                                                                       "Enum":  0
+                                                                                   },
+                                                                 "Transparency":  0.25
+                                                             }
+                                          },
+                                          {
+                                              "Name":  "SeaFloor",
+                                              "ClassName":  "Part",
+                                              "Properties":  {
+                                                                 "Anchored":  true,
+                                                                 "Size":  [
+                                                                              1400,
+                                                                              1,
+                                                                              1400
+                                                                          ],
+                                                                 "CFrame":  {
+                                                                                "CFrame":  {
+                                                                                               "position":  [
+                                                                                                                0,
+                                                                                                                -7,
+                                                                                                                0
+                                                                                                            ],
+                                                                                               "orientation":  [
+                                                                                                                   [
+                                                                                                                       1,
+                                                                                                                       0,
+                                                                                                                       0
+                                                                                                                   ],
+                                                                                                                   [
+                                                                                                                       0,
+                                                                                                                       1,
+                                                                                                                       0
+                                                                                                                   ],
+                                                                                                                   [
+                                                                                                                       0,
+                                                                                                                       0,
+                                                                                                                       1
+                                                                                                                   ]
+                                                                                                               ]
+                                                                                           }
+                                                                            },
+                                                                 "Color":  [
+                                                                               0.0392156862745098,
+                                                                               0.31372549019607843,
+                                                                               0.33333333333333331
+                                                                           ],
+                                                                 "Material":  {
+                                                                                  "Enum":  288
                                                                               },
                                                                  "TopSurface":  {
                                                                                     "Enum":  0

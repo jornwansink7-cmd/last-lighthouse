@@ -27,6 +27,7 @@ local DataService = require(script.Parent.Common.DataService)
 local TeleportUtil = require(script.Parent.Common.TeleportUtil)
 local EnemyAI = require(script.Parent.Match.EnemyAI)
 local EnemyService = require(script.Parent.Match.EnemyService)
+local BossRole = require(script.Parent.Match.Roles.Boss)
 
 local Attr = GameState.Attributes
 local PlayerAttr = GameState.PlayerAttributes
@@ -339,11 +340,23 @@ local function startMatch()
 	playTutorial()
 end
 
+-- Enemy names and strength of a stage; the boss (stages 5, 10, 15) is called after the stage's boss
+-- and uses its attacks (Config/Bosses).
+local function configureEnemies(stageNumber: number)
+	local stageConfig = StoryStages.list[stageNumber]
+	local names = table.clone(stageConfig.names or {})
+	if stageConfig.bossName then
+		names.Boss = stageConfig.bossName
+	end
+	EnemyService.configure(names, Difficulty.default, StoryStages.scaling(stageNumber))
+	BossRole.setBossId(stageConfig.bossId)
+end
+
 -- Sets the stage: enemy names and strength, attributes for the HUD and LightingService.
 local function apply(newStage: number)
 	stage = newStage
 	config = StoryStages.list[newStage]
-	EnemyService.configure(config.names or {}, Difficulty.default, StoryStages.scaling(newStage))
+	configureEnemies(newStage)
 	publish()
 	if started then
 		startMatch()
@@ -411,7 +424,7 @@ function StoryMatchService:Init()
 	end
 	stage = startStage
 	config = StoryStages.list[startStage]
-	EnemyService.configure(config.names or {}, Difficulty.default, StoryStages.scaling(startStage))
+	configureEnemies(startStage)
 end
 
 function StoryMatchService:Start()

@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Bosses = require(ReplicatedStorage.Shared.Config.Bosses)
 local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
+local GameState = require(ReplicatedStorage.Shared.GameState)
 
 local MODELS_FOLDER = "EnemyModels"
 local EYE_COLOR = Color3.fromRGB(255, 70, 60)
@@ -74,7 +75,8 @@ end
 -- and LeftVent/RightVent on the shoulders. Eyes is where the laser comes from.
 local function buildBossShape(model: Model, size: Vector3, color: Color3)
 	local w, h, d = size.X, size.Y, size.Z
-	local boss = Bosses.list[Bosses.default]
+	local bossId = ReplicatedStorage:GetAttribute(GameState.Attributes.BossId)
+	local boss = (if typeof(bossId) == "string" then Bosses.list[bossId] else nil) or Bosses.list[Bosses.default]
 	local legH, pelvisH, torsoH, headH = h * 0.38, h * 0.08, h * 0.32, h * 0.1
 	local torsoY = legH + pelvisH + torsoH / 2
 	local torsoTop = legH + pelvisH + torsoH

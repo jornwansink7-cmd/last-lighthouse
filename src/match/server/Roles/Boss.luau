@@ -24,6 +24,8 @@ local random = Random.new()
 
 function Boss.setBossId(id: string?)
 	bossId = if id and Bosses.list[id] then id else Bosses.default
+	-- EnemyModels and EnemyService read it here (colours, health) without requiring this module.
+	ReplicatedStorage:SetAttribute(Attr.BossId, bossId)
 end
 
 local function clearHealthBar()
@@ -59,12 +61,13 @@ end
 
 local function useSpecial(enemy: EnemyAI.Enemy, config: Bosses.BossConfig, target: Vector3)
 	local attackId = pickAttack(enemy, config)
-	local attack = (BossAttacks :: any)[attackId] :: (EnemyAI.Enemy, Vector3) -> number
-	local text = string.gsub((Bosses.attacks :: any)[attackId].text, "{boss}", enemy.displayName)
+	local attackConfig = (Bosses.attacks :: any)[attackId]
+	local attack = (BossAttacks :: any)[attackConfig.kind] :: (EnemyAI.Enemy, Vector3, any) -> number
+	local text = string.gsub(attackConfig.text, "{boss}", enemy.displayName)
 	Remotes.get("BossAlert"):FireAllClients(text)
 	EnemyAI.face(enemy, target)
 	EnemyAI.place(enemy)
-	local busy = attack(enemy, target)
+	local busy = attack(enemy, target, attackConfig)
 	local now = os.clock()
 	enemy.state.lastSpecial = attackId
 	enemy.state.busyUntil = now + busy

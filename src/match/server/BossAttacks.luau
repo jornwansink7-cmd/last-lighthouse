@@ -5,6 +5,9 @@
 --   Stomp      - a shockwave ring travels outwards over the ground; jump over it.
 --   Laser      - a beam from the eyes sweeps across the ground; walk out of the red line.
 --   RocketRain - red circles under every player, then rockets land in them.
+--   Summon     - red circles around the boss, then enemies of a role appear in them.
+-- Bosses.attacks maps an attack id to its kind (one of the above) and its values, so bosses can
+-- have their own variants (other names, colours, damage).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -86,8 +89,8 @@ local function distanceToSegment(point: Vector3, a: Vector3, b: Vector3): number
 	return (p - (a2 + ab * t)).Magnitude
 end
 
-function BossAttacks.Stomp(enemy: EnemyAI.Enemy, _target: Vector3): number
-	local config = Bosses.attacks.Stomp
+function BossAttacks.Stomp(enemy: EnemyAI.Enemy, _target: Vector3, attack: any): number
+	local config = attack :: Bosses.StompConfig
 	local center = enemy.feet
 	local warning = marker(center, config.radius)
 	task.delay(config.windup, function()
@@ -99,7 +102,7 @@ function BossAttacks.Stomp(enemy: EnemyAI.Enemy, _target: Vector3): number
 			"BossShockwave",
 			Vector3.new(MARKER_HEIGHT * 2, 1, 1),
 			CFrame.new(center + Vector3.new(0, MARKER_HEIGHT, 0)) * CFrame.Angles(0, 0, math.rad(90)),
-			Bosses.shockwaveColor,
+			config.color or Bosses.shockwaveColor,
 			0.3
 		)
 		local hit: { [Player]: boolean } = {}
@@ -127,8 +130,8 @@ function BossAttacks.Stomp(enemy: EnemyAI.Enemy, _target: Vector3): number
 	return config.windup + config.travelTime
 end
 
-function BossAttacks.Laser(enemy: EnemyAI.Enemy, target: Vector3): number
-	local config = Bosses.attacks.Laser
+function BossAttacks.Laser(enemy: EnemyAI.Enemy, target: Vector3, attack: any): number
+	local config = attack :: Bosses.LaserConfig
 	local feet = enemy.feet
 	local toTarget = Vector3.new(target.X - feet.X, 0, target.Z - feet.Z)
 	local aim = if toTarget.Magnitude > 0.1 then toTarget.Unit else enemy.facing
@@ -158,8 +161,8 @@ function BossAttacks.Laser(enemy: EnemyAI.Enemy, target: Vector3): number
 			return
 		end
 		local eyes = enemy.model:FindFirstChild("Eyes")
-		local beam = effectPart("BossLaser", Vector3.one, CFrame.identity, Bosses.laserColor, 0.1)
-		local streak = effectPart("BossLaserGround", Vector3.one, CFrame.identity, Bosses.laserColor, 0.3)
+		local beam = effectPart("BossLaser", Vector3.one, CFrame.identity, config.color or Bosses.laserColor, 0.1)
+		local streak = effectPart("BossLaserGround", Vector3.one, CFrame.identity, config.color or Bosses.laserColor, 0.3)
 		local hit: { [Player]: boolean } = {}
 		local started = os.clock()
 		local connection: RBXScriptConnection
@@ -189,8 +192,8 @@ function BossAttacks.Laser(enemy: EnemyAI.Enemy, target: Vector3): number
 	return config.windup + config.sweepTime
 end
 
-function BossAttacks.RocketRain(enemy: EnemyAI.Enemy, _target: Vector3): number
-	local config = Bosses.attacks.RocketRain
+function BossAttacks.RocketRain(enemy: EnemyAI.Enemy, _target: Vector3, attack: any): number
+	local config = attack :: Bosses.RocketRainConfig
 	local random = Random.new()
 	local impacts: { Vector3 } = {}
 	for _, player in EnemyAI.playersWithin(enemy.feet, math.huge) do
@@ -213,7 +216,7 @@ function BossAttacks.RocketRain(enemy: EnemyAI.Enemy, _target: Vector3): number
 				warning:Destroy()
 				return
 			end
-			local rocket = effectPart("BossRocket", ROCKET_SIZE, CFrame.new(impact + Vector3.new(0, ROCKET_START_HEIGHT, 0)), Bosses.rocketColor, 0)
+			local rocket = effectPart("BossRocket", ROCKET_SIZE, CFrame.new(impact + Vector3.new(0, ROCKET_START_HEIGHT, 0)), config.color or Bosses.rocketColor, 0)
 			rocket.Material = Enum.Material.Metal
 			local fall = TweenService:Create(rocket, TweenInfo.new(config.fallTime, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
 				CFrame = CFrame.new(impact + Vector3.new(0, ROCKET_SIZE.Y / 2, 0)),
@@ -237,6 +240,42 @@ function BossAttacks.RocketRain(enemy: EnemyAI.Enemy, _target: Vector3): number
 			fall:Play()
 		end)
 	end
+	return config.windup
+end
+
+-- Summon spawns through EnemyService, which requires this module (via the Boss role): it hands
+-- over its spawn function instead of being required here.
+local spawner: ((roleId: string, position: Vector3?) -> Model?)? = nil
+
+function BossAttacks.setSpawner(spawn: (roleId: string, position: Vector3?) -> Model?)
+	spawner = spawn
+end
+
+function BossAttacks.Summon(enemy: EnemyAI.Enemy, _target: Vector3, attack: any): number
+	local config = attack :: Bosses.SummonConfig
+	local random = Random.new()
+	local points: { Vector3 } = {}
+	for i = 1, config.count do
+		local angle = (i / config.count) * math.pi * 2 + random:NextNumber(-0.3, 0.3)
+		local point = enemy.feet + Vector3.new(math.cos(angle), 0, math.sin(angle)) * config.distance
+		table.insert(points, EnemyAI.groundAt(point) or point)
+	end
+	local warnings = {}
+	for _, point in points do
+		table.insert(warnings, marker(point, config.markerRadius))
+	end
+	task.delay(config.windup, function()
+		for _, warning in warnings do
+			warning:Destroy()
+		end
+		local spawn = spawner
+		if not alive(enemy) or not spawn then
+			return
+		end
+		for _, point in points do
+			spawn(config.roleId, point)
+		end
+	end)
 	return config.windup
 end
 

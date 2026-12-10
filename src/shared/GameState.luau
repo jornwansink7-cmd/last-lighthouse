@@ -39,12 +39,14 @@ local GameState = {
 		BossName = "BossName",
 		BossHealth = "BossHealth",
 		BossMaxHealth = "BossMaxHealth",
+		BossId = "BossId", -- key in Config/Bosses of the boss this match uses (set by the Boss role)
 		-- Lobby: the Trofeeënhal ranking, JSON list of { name, kills } (best first); "" = not available
 		KillsLeaderboard = "KillsLeaderboard",
 	},
 	-- On enemy models
 	EnemyAttributes = {
 		InLight = "InLight", -- true while the enemy stands in the beam
+		InWater = "InWater", -- true while the enemy wades through SlowWater (story stage 3)
 		BaseWalkSpeed = "BaseWalkSpeed", -- walk speed before the light or a weapon slows it
 		Slowed = "Slowed", -- true while a weapon (Vuurtorenstraal) slows the enemy
 		Burning = "Burning", -- true while the enemy burns (Signaalwerper)

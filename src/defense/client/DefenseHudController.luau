@@ -1,7 +1,7 @@
 --!strict
 -- Defense HUD (top of the screen): a wave diamond in the middle, the lighthouse's health on the
 -- left and the enemies left on the right, with a status line under the diamond (shoot the bell,
--- countdown to the next wave) and the boss health bar with its attack texts. Also the label above
+-- countdown to the next wave). The boss bar is match/client/BossHudController. Also the label above
 -- the wave bell and the end screen after winning or losing. Everything is read from
 -- ReplicatedStorage attributes written by the server.
 
@@ -10,7 +10,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
-local Bosses = require(ReplicatedStorage.Shared.Config.Bosses)
 local Waves = require(ReplicatedStorage.Shared.Config.Waves)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local GameState = require(ReplicatedStorage.Shared.GameState)
@@ -29,9 +28,6 @@ local PANEL_HEIGHT = 58
 local PANEL_GAP = 62 -- pixels from the screen centre to the inner edge of a side panel
 local BAR_HEIGHT = 8
 local END_MENU = "MatchEnd"
-local BOSS_BAR_TOP = TOP + 172 -- under the status line
-local BOSS_BAR_WIDTH = 560
-local BOSS_BAR_HEIGHT = 16
 
 local DefenseHudController = {}
 
@@ -47,11 +43,6 @@ local endText: TextLabel
 local unlockText: TextLabel
 local rewardText: TextLabel
 local locationLabel: TextLabel
-local bossPanel: Frame
-local bossNameLabel: TextLabel
-local bossFill: Frame
-local alertLabel: TextLabel
-local alertToken = 0
 
 local function attr(name: string, default: any): any
 	local value = ReplicatedStorage:GetAttribute(name)
@@ -146,56 +137,6 @@ local function buildTop(gui: ScreenGui)
 	statusLabel.AnchorPoint = Vector2.new(0.5, 0)
 	statusLabel.Position = UDim2.new(0.5, 0, 0, TOP + DIAMOND_SIZE * 1.42 + 14)
 	statusLabel.Size = UDim2.fromOffset(600, 26)
-end
-
--- The boss health bar (under the wave diamond) and the big attack text in the middle.
-local function buildBoss(gui: ScreenGui)
-	bossPanel = Instance.new("Frame")
-	bossPanel.Name = "BossBar"
-	bossPanel.AnchorPoint = Vector2.new(0.5, 0)
-	bossPanel.Position = UDim2.new(0.5, 0, 0, BOSS_BAR_TOP)
-	bossPanel.Size = UDim2.fromOffset(BOSS_BAR_WIDTH, BOSS_BAR_HEIGHT + 34)
-	bossPanel.BackgroundColor3 = colors.panel
-	bossPanel.BackgroundTransparency = 0.15
-	bossPanel.Visible = false
-	bossPanel.Parent = gui
-	bossNameLabel = newLabel(bossPanel, "Name", Theme.fonts.title, 24, colors.text)
-	bossNameLabel.Position = UDim2.fromOffset(0, 2)
-	bossNameLabel.Size = UDim2.new(1, 0, 0, 26)
-	local bar = Instance.new("Frame")
-	bar.Name = "Bar"
-	bar.AnchorPoint = Vector2.new(0.5, 1)
-	bar.Position = UDim2.new(0.5, 0, 1, -6)
-	bar.Size = UDim2.new(1, -16, 0, BOSS_BAR_HEIGHT)
-	bar.BackgroundColor3 = colors.row
-	bar.BorderSizePixel = 0
-	bar.Parent = bossPanel
-	bossFill = Instance.new("Frame")
-	bossFill.Name = "Fill"
-	bossFill.Size = UDim2.fromScale(1, 1)
-	bossFill.BackgroundColor3 = colors.boss
-	bossFill.BorderSizePixel = 0
-	bossFill.Parent = bar
-
-	alertLabel = newLabel(gui, "BossAlert", Theme.fonts.title, 34, colors.boss)
-	alertLabel.AnchorPoint = Vector2.new(0.5, 0.5)
-	alertLabel.Position = UDim2.fromScale(0.5, 0.36)
-	alertLabel.Size = UDim2.new(0.8, 0, 0, 44)
-	alertLabel.TextStrokeTransparency = 0.2
-	alertLabel.TextWrapped = true
-	alertLabel.Visible = false
-end
-
-local function showAlert(text: string)
-	alertToken += 1
-	local token = alertToken
-	alertLabel.Text = text
-	alertLabel.Visible = true
-	task.delay(Bosses.announceTime, function()
-		if alertToken == token then
-			alertLabel.Visible = false
-		end
-	end)
 end
 
 -- Top left: the location and difficulty being played.
@@ -329,15 +270,6 @@ local function refresh()
 
 	locationLabel.Text = `{attr(Attr.LocationName, "")}  ·  {attr(Attr.DifficultyName, "")}`
 
-	local bossName = attr(Attr.BossName, "")
-	bossPanel.Visible = bossName ~= "" and state ~= States.Won and state ~= States.Lost
-	if bossPanel.Visible then
-		local bossHealth = attr(Attr.BossHealth, 0)
-		local bossMax = math.max(attr(Attr.BossMaxHealth, 1), 1)
-		bossNameLabel.Text = `{bossName}  ·  {math.ceil(bossHealth)} / {math.ceil(bossMax)}`
-		bossFill.Size = UDim2.fromScale(math.clamp(bossHealth / bossMax, 0, 1), 1)
-	end
-
 	local ended = state == States.Won or state == States.Lost
 	if ended then
 		endTitle.Text = if state == States.Won then "Gewonnen!" else "Verloren"
@@ -365,7 +297,6 @@ function DefenseHudController:Start()
 	gui.DisplayOrder = 2
 
 	buildTop(gui)
-	buildBoss(gui)
 	buildLocationLabel(gui)
 	buildEndScreen(gui)
 	UiKit.skin(gui)
@@ -375,7 +306,6 @@ function DefenseHudController:Start()
 	ReplicatedStorage.AttributeChanged:Connect(refresh)
 	Players.LocalPlayer:GetAttributeChangedSignal(GameState.PlayerAttributes.MatchUnlocks):Connect(refresh)
 	Players.LocalPlayer:GetAttributeChangedSignal(GameState.PlayerAttributes.MatchAttachment):Connect(refresh)
-	Remotes.get("BossAlert").OnClientEvent:Connect(showAlert)
 	-- The pause countdown ticks every second without an attribute change.
 	local lastSecond = -1
 	RunService.Heartbeat:Connect(function()
