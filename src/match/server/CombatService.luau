@@ -3,6 +3,9 @@
 -- The client only sends the direction it aims in; everything else is decided here.
 -- Ammo is stored as attributes on the Player ("Ammo", "MagazineSize", "Reloading")
 -- so the client can show it, but only this service writes them.
+-- Weapon extras (Config/Weapons): pellets (shotgun), pierce, explosion, burning over time,
+-- slowing (through EnemySpeed, together with the light beam) and spin-up (Minigun).
+-- Players take their loadout into the match and switch between its slots with 1/2.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -11,25 +14,35 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local Lighthouse = require(ReplicatedStorage.Shared.Config.Lighthouse)
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local WeaponUtil = require(ReplicatedStorage.Shared.WeaponUtil)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local DataService = require(script.Parent.Parent.Common.DataService)
+local EnemySpeed = require(script.Parent.EnemySpeed)
 
 local ENEMY_TAG = "Enemy"
+local BURN_FIRE_NAME = "BurnFire"
 
 type WeaponState = {
 	weaponId: string,
 	stats: Weapons.WeaponConfig, -- the weapon's stats (attachment bonuses follow in a later phase)
+	loadout: { string }, -- weapons taken into the match, by slot
+	activeSlot: number,
 	ammo: number,
 	ammoByWeapon: { [string]: number }, -- ammo left in the other weapons, so switching never refills
 	lastShotTime: number,
 	reloading: boolean,
 	reloadToken: number, -- bumped to cancel a running reload
+	triggerHeld: boolean,
+	triggerDownAt: number, -- os.clock() when the trigger was pressed (spin-up)
 }
+
+type Burn = { damagePerSecond: number, endsAt: number, attacker: Player? }
 
 local CombatService = {}
 
 local states: { [Player]: WeaponState } = {}
+local burns: { [Model]: Burn } = {}
 local random = Random.new()
 
 local function getWeapon(state: WeaponState): Weapons.WeaponConfig
@@ -44,6 +57,7 @@ end
 
 local function publish(player: Player, state: WeaponState)
 	player:SetAttribute(GameState.PlayerAttributes.WeaponId, state.weaponId)
+	player:SetAttribute(GameState.PlayerAttributes.ActiveSlot, state.activeSlot)
 	player:SetAttribute("Ammo", state.ammo)
 	player:SetAttribute("MagazineSize", getWeapon(state).magazineSize)
 	player:SetAttribute("Reloading", state.reloading)
@@ -153,8 +167,76 @@ local function buildRaycastParams(): RaycastParams
 	return params
 end
 
--- Damages every living enemy within `radius` of `center` once (e.g. the Signaalwerper's flare).
-local function explode(player: Player, center: Vector3, radius: number, damage: number): (boolean, boolean)
+local function enemyRoot(enemy: Model): BasePart?
+	local root = enemy:FindFirstChild("HumanoidRootPart") or enemy.PrimaryPart
+	return if root and root:IsA("BasePart") then root else nil
+end
+
+local function stopBurning(enemy: Model)
+	burns[enemy] = nil
+	if enemy.Parent then
+		enemy:SetAttribute(GameState.EnemyAttributes.Burning, false)
+	end
+	local root = enemyRoot(enemy)
+	local fire = root and root:FindFirstChild(BURN_FIRE_NAME)
+	if fire then
+		fire:Destroy()
+	end
+end
+
+-- Sets an enemy on fire; a new hit restarts the burn (the strongest damage is kept).
+local function startBurning(enemy: Model, damagePerSecond: number, duration: number, attacker: Player?)
+	local current = burns[enemy]
+	local strongest = if current then math.max(current.damagePerSecond, damagePerSecond) else damagePerSecond
+	burns[enemy] = { damagePerSecond = strongest, endsAt = os.clock() + duration, attacker = attacker }
+	enemy:SetAttribute(GameState.EnemyAttributes.Burning, true)
+	local root = enemyRoot(enemy)
+	if root and not root:FindFirstChild(BURN_FIRE_NAME) then
+		local fire = Instance.new("Fire")
+		fire.Name = BURN_FIRE_NAME
+		fire.Size = math.clamp(root.Size.Magnitude, 2, 8)
+		fire.Parent = root
+	end
+end
+
+-- Deals burn damage in ticks until the burn runs out or the enemy dies.
+local function burnLoop()
+	while true do
+		task.wait(Combat.burnTickInterval)
+		local now = os.clock()
+		for enemy, burn in burns do
+			local humanoid = enemy:FindFirstChildOfClass("Humanoid")
+			if not enemy.Parent or not humanoid or humanoid.Health <= 0 or now >= burn.endsAt then
+				stopBurning(enemy)
+			else
+				local attacker = burn.attacker
+				if attacker and attacker.Parent ~= Players then
+					attacker = nil
+				end
+				CombatService.damageEnemy(enemy, burn.damagePerSecond * Combat.burnTickInterval, attacker)
+			end
+		end
+	end
+end
+
+-- One hit on an enemy with a weapon: damage plus the weapon's burn and slow. Returns true on a kill.
+local function hitEnemy(player: Player, weapon: Weapons.WeaponConfig, enemy: Model): boolean
+	local killed = CombatService.damageEnemy(enemy, weapon.damage, player)
+	if killed then
+		return true
+	end
+	if weapon.burnDamagePerSecond > 0 and weapon.burnDuration > 0 then
+		startBurning(enemy, weapon.burnDamagePerSecond, weapon.burnDuration, player)
+	end
+	if weapon.slowMultiplier < 1 then
+		EnemySpeed.applySlow(enemy, weapon.slowMultiplier, weapon.slowDuration)
+	end
+	return false
+end
+
+-- Hits every living enemy within the weapon's explosion radius of `center` once (Signaalwerper).
+local function explode(player: Player, weapon: Weapons.WeaponConfig, center: Vector3): (boolean, boolean)
+	local radius = weapon.explosionRadius
 	local blast = Instance.new("Explosion")
 	blast.Position = center
 	blast.BlastRadius = radius
@@ -165,12 +247,12 @@ local function explode(player: Player, center: Vector3, radius: number, damage: 
 	local hit, killed = false, false
 	for _, enemy in CollectionService:GetTagged(ENEMY_TAG) do
 		if enemy:IsA("Model") then
-			local root = enemy.PrimaryPart or enemy:FindFirstChild("HumanoidRootPart")
-			if root and root:IsA("BasePart") and (root.Position - center).Magnitude <= radius + root.Size.Magnitude / 2 then
+			local root = enemyRoot(enemy)
+			if root and (root.Position - center).Magnitude <= radius + root.Size.Magnitude / 2 then
 				local enemyHumanoid = enemy:FindFirstChildOfClass("Humanoid")
 				if enemyHumanoid and enemyHumanoid.Health > 0 then
 					hit = true
-					killed = CombatService.damageEnemy(enemy, damage, player) or killed
+					killed = hitEnemy(player, weapon, enemy) or killed
 				end
 			end
 		end
@@ -202,7 +284,7 @@ local function fireBullet(player: Player, weapon: Weapons.WeaponConfig, origin: 
 		end
 		hit = true
 		if weapon.explosionRadius <= 0 then
-			killed = CombatService.damageEnemy(enemy, weapon.damage, player) or killed
+			killed = hitEnemy(player, weapon, enemy) or killed
 		end
 		enemiesHit += 1
 		if enemiesHit >= weapon.pierce or weapon.explosionRadius > 0 then
@@ -216,7 +298,7 @@ local function fireBullet(player: Player, weapon: Weapons.WeaponConfig, origin: 
 	end
 
 	if weapon.explosionRadius > 0 and (hit or (endPosition - origin).Magnitude < weapon.range - 0.01) then
-		local blastHit, blastKilled = explode(player, endPosition, weapon.explosionRadius, weapon.damage)
+		local blastHit, blastKilled = explode(player, weapon, endPosition)
 		hit = hit or blastHit
 		killed = killed or blastKilled
 	end
@@ -245,7 +327,17 @@ local function onFire(player: Player, direction: any, aiming: any)
 
 	local weapon = getWeapon(state)
 	local now = os.clock()
-	if now - state.lastShotTime < (1 / weapon.fireRate) * Combat.fireRateTolerance then
+	-- Spin-up (Minigun): the rate grows while the trigger stays held. A long pause restarts it,
+	-- also when the client never said it let go.
+	if weapon.spinUpTime > 0 then
+		local slowestInterval = 1 / (weapon.fireRate * weapon.spinUpStartRate)
+		if not state.triggerHeld or now - state.lastShotTime > slowestInterval + Combat.triggerReleaseGrace then
+			state.triggerHeld = true
+			state.triggerDownAt = now
+		end
+	end
+	local fireRate = WeaponUtil.fireRateAt(weapon, now - state.triggerDownAt)
+	if now - state.lastShotTime < (1 / fireRate) * Combat.fireRateTolerance then
 		return
 	end
 	state.lastShotTime = now
@@ -267,7 +359,7 @@ local function onFire(player: Player, direction: any, aiming: any)
 		Remotes.get("HitConfirmed"):FireClient(player, anyKill)
 	end
 
-	Remotes.get("ShotFired"):FireAllClients(player, origin, hitPositions)
+	Remotes.get("ShotFired"):FireAllClients(player, origin, hitPositions, state.weaponId)
 
 	if state.ammo <= 0 then
 		startReload(player, state)
@@ -275,13 +367,16 @@ local function onFire(player: Player, direction: any, aiming: any)
 end
 
 -- Switches to another owned weapon. Ammo of the old weapon is kept for later; a reload is cancelled.
-local function switchWeapon(player: Player, state: WeaponState, weaponId: string)
+local function switchWeapon(player: Player, state: WeaponState, weaponId: string, slot: number)
+	state.activeSlot = slot
 	if state.weaponId == weaponId then
+		publish(player, state)
 		return
 	end
 	state.ammoByWeapon[state.weaponId] = state.ammo
 	state.reloadToken += 1
 	state.reloading = false
+	state.triggerHeld = false
 	state.weaponId = weaponId
 	state.stats = computeStats(player, weaponId)
 	local saved = state.ammoByWeapon[weaponId]
@@ -293,23 +388,58 @@ local function switchWeapon(player: Player, state: WeaponState, weaponId: string
 	end
 end
 
-function CombatService.switchWeapon(player: Player, weaponId: string)
+-- Switches to the weapon in a loadout slot (keys 1 and 2).
+local function onSwitchWeapon(player: Player, slot: any)
 	local state = states[player]
-	if state and Weapons[weaponId] then
-		switchWeapon(player, state, weaponId)
+	if not state or typeof(slot) ~= "number" then
+		return
+	end
+	local weaponId = state.loadout[slot]
+	if weaponId and Weapons[weaponId] and slot ~= state.activeSlot then
+		switchWeapon(player, state, weaponId, slot)
 	end
 end
 
+local function onTrigger(player: Player, held: any)
+	local state = states[player]
+	if not state or typeof(held) ~= "boolean" then
+		return
+	end
+	if held and not state.triggerHeld then
+		state.triggerDownAt = os.clock()
+	end
+	state.triggerHeld = held
+end
+
+-- The loadout from the player's data, with only weapons that exist and that they own.
+local function readLoadout(player: Player): { string }
+	local loadout: { string } = {}
+	for _, weaponId in DataService.getLoadout(player) do
+		if Weapons[weaponId] and #loadout < DataService.getLoadoutSlots(player) then
+			table.insert(loadout, weaponId)
+		end
+	end
+	if #loadout == 0 then
+		loadout[1] = Combat.starterWeaponId
+	end
+	return loadout
+end
+
 local function onPlayerAdded(player: Player)
-	local weaponId = DataService.getLoadout(player)[1]
+	local loadout = readLoadout(player)
+	local weaponId = loadout[1]
 	local state: WeaponState = {
 		weaponId = weaponId,
 		stats = computeStats(player, weaponId),
+		loadout = loadout,
+		activeSlot = 1,
 		ammo = 0,
 		ammoByWeapon = {},
 		lastShotTime = 0,
 		reloading = false,
 		reloadToken = 0,
+		triggerHeld = false,
+		triggerDownAt = 0,
 	}
 	states[player] = state
 	refill(player, state)
@@ -331,22 +461,28 @@ function CombatService:Init()
 			startReload(player, state)
 		end
 	end)
+	Remotes.get("Trigger").OnServerEvent:Connect(onTrigger)
+	Remotes.get("SwitchWeapon").OnServerEvent:Connect(onSwitchWeapon)
 
-	-- Data loaded or changed: take the first weapon of the loadout; keep ammo within the magazine.
+	-- Data loaded or changed: refresh the loadout. A weapon that left the loadout is swapped for
+	-- slot 1; otherwise keep the weapon in hand and its ammo within the magazine.
 	DataService.Changed.Event:Connect(function(player: Player)
 		local state = states[player]
 		if not state then
 			return
 		end
-		local equipped = DataService.getLoadout(player)[1]
-		if equipped ~= state.weaponId and Weapons[equipped] then
-			switchWeapon(player, state, equipped)
+		state.loadout = readLoadout(player)
+		local slot = table.find(state.loadout, state.weaponId)
+		if not slot then
+			switchWeapon(player, state, state.loadout[1], 1)
 			return
 		end
+		state.activeSlot = slot
 		state.stats = computeStats(player, state.weaponId)
 		state.ammo = math.min(state.ammo, state.stats.magazineSize)
 		publish(player, state)
 	end)
+	task.spawn(burnLoop)
 
 	Players.PlayerAdded:Connect(onPlayerAdded)
 	Players.PlayerRemoving:Connect(function(player: Player)

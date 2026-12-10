@@ -25,8 +25,10 @@ export type WeaponConfig = {
 	slowMultiplier: number, -- 1 = no slow; 0.6 = hit enemies walk at 60% speed
 	slowDuration: number, -- seconds
 	spinUpTime: number, -- seconds of holding the trigger before it fires at full rate; 0 = none
+	spinUpStartRate: number, -- fraction of fireRate the first shot fires at while spinning up (Minigun)
 	aimFov: number, -- camera field of view while aiming
 	scope: boolean, -- true = the weapon hides and a scope overlay shows while aiming
+	shotVisual: string, -- how a shot looks: "Tracer", "Harpoon", "Flare" or "Beam" (Config/Combat.shotVisuals)
 }
 
 local DEFAULTS = {
@@ -39,8 +41,10 @@ local DEFAULTS = {
 	slowMultiplier = 1,
 	slowDuration = 0,
 	spinUpTime = 0,
+	spinUpStartRate = 1,
 	aimFov = 50,
 	scope = false,
+	shotVisual = "Tracer",
 }
 
 local Weapons: { [string]: WeaponConfig } = {
@@ -115,6 +119,7 @@ local Weapons: { [string]: WeaponConfig } = {
 		aimSpread = 0.1,
 		range = 250,
 		pierce = 3,
+		shotVisual = "Harpoon",
 	} :: any,
 	AssaultRifle = {
 		displayName = "Aanvalsgeweer",
@@ -146,6 +151,7 @@ local Weapons: { [string]: WeaponConfig } = {
 		explosionRadius = 6,
 		burnDamagePerSecond = 40,
 		burnDuration = 4,
+		shotVisual = "Flare",
 	} :: any,
 	SniperRifle = {
 		displayName = "Sluipschuttergeweer",
@@ -179,6 +185,7 @@ local Weapons: { [string]: WeaponConfig } = {
 		aimSpread = 2.5,
 		range = 220,
 		spinUpTime = 1,
+		spinUpStartRate = 0.2, -- starts at 5 shots per second and speeds up to 25 in 1 second
 	} :: any,
 	LighthouseRay = {
 		displayName = "Vuurtorenstraal",
@@ -196,6 +203,7 @@ local Weapons: { [string]: WeaponConfig } = {
 		pierce = 5,
 		slowMultiplier = 0.5,
 		slowDuration = 1.5,
+		shotVisual = "Beam",
 	} :: any,
 }
 

@@ -68,10 +68,19 @@ DataService.Changed = Instance.new("BindableEvent")
 local store: any = ProfileStore.New(STORE_NAME, makeTemplate())
 local profiles: { [Player]: any } = {}
 
+-- How many weapons the player may take into a match: one, or two after upgrade Arsenal.
+local function loadoutSlots(data: PlayerData): number
+	local arsenal = Upgrades.byId[Combat.arsenalUpgradeId]
+	local index = if arsenal then table.find(Upgrades.list, arsenal) else nil
+	return if index and data.UpgradesBought >= index then Combat.arsenalLoadoutSlots else Combat.loadoutSlots
+end
+
 local function publish(player: Player, data: PlayerData)
 	player:SetAttribute(PlayerAttr.Coins, data.Coins)
 	player:SetAttribute(PlayerAttr.UpgradesBought, data.UpgradesBought)
 	player:SetAttribute(PlayerAttr.OwnedWeapons, table.concat(data.Weapons, ","))
+	player:SetAttribute(PlayerAttr.Loadout, table.concat(data.Loadout, ","))
+	player:SetAttribute(PlayerAttr.LoadoutSlots, loadoutSlots(data))
 	player:SetAttribute(PlayerAttr.StoryStageCleared, data.StoryStageCleared)
 end
 
@@ -108,6 +117,14 @@ local function clean(data: PlayerData)
 	data.StoryStageCleared = math.clamp(data.StoryStageCleared, 0, #StoryStages.list)
 end
 
+-- Drops loadout slots the player no longer has (e.g. Studio settings lowered the upgrades).
+local function trimLoadout(data: PlayerData)
+	local slots = loadoutSlots(data)
+	while #data.Loadout > slots do
+		table.remove(data.Loadout)
+	end
+end
+
 -- Testing in Studio: Config/Studio can set coins and progress.
 local function applyStudioSettings(data: PlayerData)
 	if not RunService:IsStudio() then
@@ -121,6 +138,21 @@ local function applyStudioSettings(data: PlayerData)
 	end
 	if Studio.storyStageCleared then
 		data.StoryStageCleared = math.clamp(Studio.storyStageCleared, 0, #StoryStages.list)
+	end
+	local studioLoadout = Studio.loadout
+	if studioLoadout then
+		local loadout: { string } = {}
+		for _, id in studioLoadout do
+			if WeaponConfigs[id] and not table.find(loadout, id) then
+				table.insert(loadout, id)
+				if not table.find(data.Weapons, id) then
+					table.insert(data.Weapons, id)
+				end
+			end
+		end
+		if #loadout > 0 then
+			data.Loadout = loadout
+		end
 	end
 end
 
@@ -156,6 +188,7 @@ local function onPlayerAdded(player: Player)
 	local data: PlayerData = profile.Data
 	clean(data)
 	applyStudioSettings(data)
+	trimLoadout(data)
 
 	profiles[player] = profile
 	publish(player, data)
@@ -220,6 +253,7 @@ function DataService.addNextUpgrade(player: Player)
 		return
 	end
 	data.UpgradesBought += 1
+	trimLoadout(data)
 	changed(player, data)
 end
 
@@ -243,6 +277,44 @@ end
 function DataService.getLoadout(player: Player): { string }
 	local data = DataService.getData(player)
 	return if data then table.clone(data.Loadout) else { Combat.starterWeaponId }
+end
+
+function DataService.getLoadoutSlots(player: Player): number
+	local data = DataService.getData(player)
+	return if data then loadoutSlots(data) else Combat.loadoutSlots
+end
+
+-- Puts an owned weapon in a loadout slot. If the weapon already sits in the other slot, the two swap.
+-- Returns whether it worked (the caller shows the reason).
+function DataService.setLoadout(player: Player, slot: number, weaponId: string): boolean
+	local data = DataService.getData(player)
+	if not data or not table.find(data.Weapons, weaponId) then
+		return false
+	end
+	if slot < 1 or slot > loadoutSlots(data) or slot % 1 ~= 0 then
+		return false
+	end
+	local loadout = data.Loadout
+	local slotCount = math.max(#loadout, slot)
+	local current = table.find(loadout, weaponId)
+	if current == slot then
+		return true
+	end
+	if current then
+		loadout[current] = loadout[slot] -- swap (slot 2 may be empty)
+	end
+	loadout[slot] = weaponId
+	-- Keep the list without holes: an empty slot 2 is simply left out.
+	local compact: { string } = {}
+	for index = 1, slotCount do
+		local id = loadout[index]
+		if id then
+			table.insert(compact, id)
+		end
+	end
+	data.Loadout = compact
+	changed(player, data)
+	return true
 end
 
 -- Story progress

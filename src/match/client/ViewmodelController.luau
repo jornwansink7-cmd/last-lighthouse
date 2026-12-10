@@ -1,21 +1,24 @@
 --!strict
 -- The first-person viewmodel: blocky arms and the weapon at the bottom-right of the screen.
 -- Visual only and only on this client. Also owns aiming (right mouse button): the weapon moves to
--- the centre and the camera zooms in. WeaponController asks it whether you aim and tells it when
--- you shoot (recoil and muzzle flash).
+-- the centre and the camera zooms in. A weapon with a scope (Sluipschuttergeweer) instead hides
+-- the viewmodel and shows a scope overlay at its aimFov. WeaponController asks it whether you aim
+-- and tells it when you shoot (recoil and muzzle flash) and how far the Minigun has spun up.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
+local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Viewmodel = require(ReplicatedStorage.Shared.Config.Viewmodel)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 
 local player = Players.LocalPlayer
 
-type PlacedPart = { part: BasePart, offset: CFrame }
+-- `spin` parts turn around the shape's spin axis (Minigun barrels).
+type PlacedPart = { part: BasePart, offset: CFrame, spin: boolean }
 
 local ViewmodelController = {}
 
@@ -34,6 +37,12 @@ local recoil = 0
 local reloadStarted: number? = nil
 local currentWeaponId: string? = nil
 local lastRootCFrame = CFrame.new()
+local spinAxis = Vector3.zero
+local spin = 0 -- 0..1, set by WeaponController
+local spinAngle = 0
+local scoped = false
+local scopeGui: ScreenGui
+local defaultSensitivity = 1
 
 local function getWeapon(): Weapons.WeaponConfig?
 	local weaponId = player:GetAttribute(GameState.PlayerAttributes.WeaponId)
@@ -46,7 +55,7 @@ local function isAlive(): boolean
 	return humanoid ~= nil and humanoid.Health > 0
 end
 
-local function addPart(name: string, size: Vector3, offset: CFrame, color: Color3, material: Enum.Material)
+local function addPart(name: string, size: Vector3, offset: CFrame, color: Color3, material: Enum.Material, spins: boolean?)
 	local part = Instance.new("Part")
 	part.Name = name
 	part.Size = size
@@ -58,7 +67,7 @@ local function addPart(name: string, size: Vector3, offset: CFrame, color: Color
 	part.CanTouch = false
 	part.CastShadow = false
 	part.Parent = model
-	table.insert(placed, { part = part :: BasePart, offset = offset })
+	table.insert(placed, { part = part :: BasePart, offset = offset, spin = spins == true })
 end
 
 local function build(weaponId: string)
@@ -73,8 +82,9 @@ local function build(weaponId: string)
 	newModel.Name = "Viewmodel"
 	model = newModel
 
+	spinAxis = shape.spinAxis or Vector3.zero
 	for _, block in shape.blocks do
-		addPart(block.name, block.size, CFrame.new(block.offset), block.color, block.material)
+		addPart(block.name, block.size, CFrame.new(block.offset), block.color, block.material, block.spin)
 	end
 	-- Arms reach from below the screen to the grip.
 	local right = Viewmodel.rightArm
@@ -115,6 +125,87 @@ function ViewmodelController.isAiming(): boolean
 	return aimHeld and isAlive() and player:GetAttribute("Reloading") ~= true
 end
 
+-- True while you look through a sniper scope (the viewmodel is hidden then).
+function ViewmodelController.isScoped(): boolean
+	return scoped
+end
+
+-- How far the Minigun has spun up, 0..1 (WeaponController sets it every frame).
+function ViewmodelController.setSpin(value: number)
+	spin = value
+end
+
+-- A black screen with a round window and a reticle. The circle is a transparent frame with
+-- rounded corners and a very thick border: the border fills everything outside the circle.
+local function buildScope()
+	scopeGui = Instance.new("ScreenGui")
+	scopeGui.Name = "Scope"
+	scopeGui.IgnoreGuiInset = true
+	scopeGui.ResetOnSpawn = false
+	scopeGui.DisplayOrder = -1 -- under the HUD
+	scopeGui.Enabled = false
+
+	local window = Instance.new("Frame")
+	window.Name = "Window"
+	window.AnchorPoint = Vector2.new(0.5, 0.5)
+	window.Position = UDim2.fromScale(0.5, 0.5)
+	window.Size = UDim2.fromScale(Combat.scopeSize, Combat.scopeSize)
+	window.BackgroundTransparency = 1
+	window.Parent = scopeGui
+	local ratio = Instance.new("UIAspectRatioConstraint")
+	ratio.AspectRatio = 1
+	ratio.DominantAxis = Enum.DominantAxis.Height
+	ratio.Parent = window
+	local round = Instance.new("UICorner")
+	round.CornerRadius = UDim.new(0.5, 0)
+	round.Parent = window
+	local mask = Instance.new("UIStroke")
+	mask.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	mask.Color = Combat.scopeColor
+	mask.Thickness = 4000
+	mask.Parent = window
+
+	-- Reticle: four thin lines from the edge towards the centre, leaving a small gap in the middle.
+	local bars = {
+		{ size = UDim2.new(0, 2, 0.5, -16), position = UDim2.new(0.5, 0, 0.25, -8) }, -- top
+		{ size = UDim2.new(0, 2, 0.5, -16), position = UDim2.new(0.5, 0, 0.75, 8) }, -- bottom
+		{ size = UDim2.new(0.5, -16, 0, 2), position = UDim2.new(0.25, -8, 0.5, 0) }, -- left
+		{ size = UDim2.new(0.5, -16, 0, 2), position = UDim2.new(0.75, 8, 0.5, 0) }, -- right
+	}
+	for _, info in bars do
+		local bar = Instance.new("Frame")
+		bar.AnchorPoint = Vector2.new(0.5, 0.5)
+		bar.Size = info.size
+		bar.Position = info.position
+		bar.BackgroundColor3 = Combat.scopeReticleColor
+		bar.BorderSizePixel = 0
+		bar.Parent = window
+	end
+	local dot = Instance.new("Frame")
+	dot.AnchorPoint = Vector2.new(0.5, 0.5)
+	dot.Position = UDim2.fromScale(0.5, 0.5)
+	dot.Size = UDim2.fromOffset(4, 4)
+	dot.BackgroundColor3 = Combat.scopeReticleColor
+	dot.BorderSizePixel = 0
+	dot.Parent = window
+
+	scopeGui.Parent = player:WaitForChild("PlayerGui")
+end
+
+local function setScoped(value: boolean)
+	if value == scoped then
+		return
+	end
+	scoped = value
+	scopeGui.Enabled = value
+	if value then
+		defaultSensitivity = UserInputService.MouseDeltaSensitivity
+		UserInputService.MouseDeltaSensitivity = defaultSensitivity * Combat.scopeSensitivity
+	else
+		UserInputService.MouseDeltaSensitivity = defaultSensitivity
+	end
+end
+
 -- World position where bullets and tracers start.
 function ViewmodelController.getMuzzlePosition(): Vector3
 	return (lastRootCFrame * muzzleOffset).Position
@@ -146,8 +237,9 @@ local function step(dt: number)
 	if not camera or not current then
 		return
 	end
-	current.Parent = if isAlive() then camera else nil
 	if not isAlive() then
+		current.Parent = nil
+		setScoped(false)
 		return
 	end
 
@@ -157,6 +249,13 @@ local function step(dt: number)
 	aimAlpha += ((if aiming then 1 else 0) - aimAlpha) * blend
 	local aimFov = if weapon then weapon.aimFov else Viewmodel.aimFov
 	camera.FieldOfView = Viewmodel.defaultFov + (aimFov - Viewmodel.defaultFov) * aimAlpha
+
+	-- Sniper scope: once nearly aimed, hide the weapon and look through the scope.
+	setScoped(weapon ~= nil and weapon.scope and aiming and aimAlpha >= Combat.scopeShowAt)
+	current.Parent = if scoped then nil else camera
+
+	-- Minigun barrels turn faster the further it has spun up.
+	spinAngle = (spinAngle + dt * spin * Viewmodel.spinSpeed * 2 * math.pi) % (2 * math.pi)
 	local swayScale = 1 + (Viewmodel.aimSwayMultiplier - 1) * aimAlpha
 
 	-- Sway: the weapon lags a little behind when you turn.
@@ -202,8 +301,9 @@ local function step(dt: number)
 		* CFrame.Angles(math.rad(recoil * Viewmodel.recoilUp), 0, math.rad(reloadTilt))
 	local root = cameraCFrame * offset
 	lastRootCFrame = root
+	local spinTurn = CFrame.new(spinAxis) * CFrame.Angles(0, 0, spinAngle) * CFrame.new(-spinAxis)
 	for _, entry in placed do
-		entry.part.CFrame = root * entry.offset
+		entry.part.CFrame = if entry.spin then root * spinTurn * entry.offset else root * entry.offset
 	end
 	if flash then
 		flash.CFrame = root * muzzleOffset
@@ -211,6 +311,7 @@ local function step(dt: number)
 end
 
 function ViewmodelController:Start()
+	buildScope()
 	UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
 		if not gameProcessed and input.UserInputType == Enum.UserInputType.MouseButton2 then
 			aimHeld = true

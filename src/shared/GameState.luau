@@ -17,7 +17,9 @@ local GameState = {
 	-- On enemy models
 	EnemyAttributes = {
 		InLight = "InLight", -- true while the enemy stands in the beam
-		BaseWalkSpeed = "BaseWalkSpeed", -- walk speed before the light slows it
+		BaseWalkSpeed = "BaseWalkSpeed", -- walk speed before the light or a weapon slows it
+		Slowed = "Slowed", -- true while a weapon (Vuurtorenstraal) slows the enemy
+		Burning = "Burning", -- true while the enemy burns (Signaalwerper)
 	},
 	-- On players
 	PlayerAttributes = {
@@ -25,6 +27,9 @@ local GameState = {
 		Coins = "Coins",
 		UpgradesBought = "UpgradesBought", -- how many lobby upgrades are bought (they go in order)
 		OwnedWeapons = "OwnedWeapons", -- comma-separated weapon ids
+		Loadout = "Loadout", -- comma-separated weapon ids taken into a match (slot 1, slot 2)
+		LoadoutSlots = "LoadoutSlots", -- how many loadout slots the player has (1, or 2 after Arsenal)
+		ActiveSlot = "ActiveSlot", -- match: loadout slot of the weapon in the player's hands
 		StoryStageCleared = "StoryStageCleared", -- highest story stage cleared (0 = none)
 		IsLightKeeper = "IsLightKeeper",
 		WeaponId = "WeaponId", -- the weapon in the player's hands

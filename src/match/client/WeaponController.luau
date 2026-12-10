@@ -1,7 +1,8 @@
 --!strict
--- Shooting input and the combat HUD: crosshair, HP bar, weapon card (name, rarity, ammo), tracers
--- and floating damage numbers. Only sends requests ("Fire" with the aim direction, "Reload");
--- the server decides hits and damage. The viewmodel and aiming live in ViewmodelController.
+-- Shooting input and the combat HUD: crosshair, HP bar, weapon card (name, rarity, ammo, loadout
+-- slots), shot visuals and floating damage numbers. Only sends requests ("Fire" with the aim
+-- direction, "Reload", "Trigger" for the Minigun spin-up, "SwitchWeapon" with keys 1/2);
+-- the server decides hits and damage. The viewmodel, aiming and the scope live in ViewmodelController.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,6 +15,7 @@ local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
+local WeaponUtil = require(ReplicatedStorage.Shared.WeaponUtil)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local ViewmodelController = require(script.Parent.ViewmodelController)
@@ -29,7 +31,10 @@ local player = Players.LocalPlayer
 local WeaponController = {}
 
 local triggerHeld = false
+local triggerDownAt = 0
 local lastShotTime = 0
+local slotsLabel: TextLabel
+local crosshair: Frame
 local hitmarkerToken = 0
 local crosshairBars: { Frame } = {}
 local ammoLabel: TextLabel
@@ -64,6 +69,7 @@ local function buildCrosshair(parent: Instance)
 	center.Size = UDim2.fromOffset(0, 0)
 	center.BackgroundTransparency = 1
 	center.Parent = parent
+	crosshair = center
 
 	local offset = CROSSHAIR_GAP + CROSSHAIR_LENGTH / 2
 	local bars = {
@@ -125,6 +131,15 @@ local function buildBottomRight(parent: Instance)
 	ammoMaxLabel.Position = UDim2.new(1, -10, 1, -12)
 	ammoMaxLabel.Size = UDim2.fromOffset(58, 30)
 	ammoMaxLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+	-- Bottom-left of the card: the loadout slots (keys 1 and 2), the active one in gold.
+	slotsLabel = newLabel(card, "Slots", Theme.fonts.body, 15, Theme.colors.textMuted)
+	slotsLabel.AnchorPoint = Vector2.new(0, 1)
+	slotsLabel.Position = UDim2.new(0, 10, 1, -6)
+	slotsLabel.Size = UDim2.fromOffset(150, 40)
+	slotsLabel.TextXAlignment = Enum.TextXAlignment.Left
+	slotsLabel.TextYAlignment = Enum.TextYAlignment.Bottom
+	slotsLabel.RichText = true
 
 	local health = Instance.new("Frame")
 	health.Name = "Health"
@@ -226,6 +241,10 @@ local function getWeapon(): Weapons.WeaponConfig?
 	return if typeof(weaponId) == "string" then Weapons[weaponId] else nil
 end
 
+local function getLoadout(): { string }
+	return WeaponUtil.splitList(player:GetAttribute(GameState.PlayerAttributes.Loadout))
+end
+
 -- The card shows the best attachment rarity on the weapon (attachments come in a later phase).
 local function refreshWeaponCard()
 	local weapon = getWeapon()
@@ -233,6 +252,20 @@ local function refreshWeaponCard()
 	local rarity = Attachments.rarities.Common
 	rarityLabel.Text = rarity.displayName
 	rarityGradient.Color = ColorSequence.new(rarity.color:Lerp(Color3.new(0, 0, 0), 0.45), rarity.color)
+
+	-- Only with two weapons is there something to switch between.
+	local loadout = getLoadout()
+	local active = player:GetAttribute(GameState.PlayerAttributes.ActiveSlot)
+	local lines: { string } = {}
+	if #loadout > 1 then
+		for slot, weaponId in loadout do
+			local name = if Weapons[weaponId] then Weapons[weaponId].displayName else weaponId
+			local gold = Theme.colors.gold
+			local color = string.format("#%02X%02X%02X", gold.R * 255, gold.G * 255, gold.B * 255)
+			table.insert(lines, if slot == active then `<font color="{color}">[{slot}] {name}</font>` else `[{slot}] {name}`)
+		end
+	end
+	slotsLabel.Text = table.concat(lines, "\n")
 end
 
 local function refreshAmmo()
@@ -261,11 +294,14 @@ local function refreshHealth()
 	healthLabel.Text = `{math.ceil(humanoid.Health)}/{math.floor(humanoid.MaxHealth)}`
 end
 
-local function drawTracer(from: Vector3, to: Vector3)
+-- Draws one shot from `from` to `to` in the weapon's style (Config/Combat.shotVisuals).
+local function drawShot(weaponId: string?, from: Vector3, to: Vector3)
 	local length = (to - from).Magnitude
 	if length < 0.1 then
 		return
 	end
+	local weapon = if weaponId then Weapons[weaponId] else nil
+	local visual = Combat.shotVisuals[if weapon then weapon.shotVisual else "Tracer"] or Combat.shotVisuals.Tracer
 	local tracer = Instance.new("Part")
 	tracer.Anchored = true
 	tracer.CanCollide = false
@@ -273,13 +309,36 @@ local function drawTracer(from: Vector3, to: Vector3)
 	tracer.CanTouch = false
 	tracer.CastShadow = false
 	tracer.Material = Enum.Material.Neon
-	tracer.Color = Combat.tracerColor
-	tracer.Size = Vector3.new(Combat.tracerWidth, Combat.tracerWidth, length)
+	tracer.Color = visual.color
+	tracer.Size = Vector3.new(visual.width, visual.width, length)
 	tracer.CFrame = CFrame.lookAt(from, to) * CFrame.new(0, 0, -length / 2)
 	tracer.Parent = tracerFolder
-	task.delay(Combat.tracerLifetime, function()
+	TweenService:Create(tracer, TweenInfo.new(visual.lifetime), { Transparency = 0.6 }):Play()
+	task.delay(visual.lifetime, function()
 		tracer:Destroy()
 	end)
+end
+
+-- Seconds the Minigun has been spinning. Like on the server, a pause without shots (e.g. while
+-- reloading) makes it start over.
+local function spinSeconds(weapon: Weapons.WeaponConfig, now: number): number
+	if weapon.spinUpTime <= 0 or not triggerHeld then
+		return 0
+	end
+	local pause = 1 / (weapon.fireRate * weapon.spinUpStartRate) + Combat.triggerReleaseGrace
+	if now - lastShotTime > pause and now - triggerDownAt > pause then
+		triggerDownAt = now
+	end
+	return now - triggerDownAt
+end
+
+-- 0..1: how far the Minigun has spun up (drives the barrel animation).
+function WeaponController.getSpin(): number
+	local weapon = getWeapon()
+	if not weapon or weapon.spinUpTime <= 0 or not triggerHeld then
+		return 0
+	end
+	return math.clamp(spinSeconds(weapon, os.clock()) / weapon.spinUpTime, 0, 1)
 end
 
 local function isAlive(): boolean
@@ -300,6 +359,8 @@ local function tryFire()
 	local fireRate = player:GetAttribute(GameState.PlayerAttributes.FireRate)
 	local shotsPerSecond = if typeof(fireRate) == "number" and fireRate > 0 then fireRate else weapon.fireRate
 	local now = os.clock()
+	-- Spin-up scales the rate the same way the server does.
+	shotsPerSecond *= WeaponUtil.fireRateAt(weapon, spinSeconds(weapon, now)) / weapon.fireRate
 	if now - lastShotTime < 1 / shotsPerSecond then
 		return
 	end
@@ -326,9 +387,33 @@ local function tryFire()
 		end
 		local result = workspace:Raycast(camera.CFrame.Position, pelletDirection * weapon.range, params)
 		local hitPosition = if result then result.Position else camera.CFrame.Position + pelletDirection * weapon.range
-		drawTracer(from, hitPosition)
+		local weaponId = player:GetAttribute(GameState.PlayerAttributes.WeaponId)
+		drawShot(if typeof(weaponId) == "string" then weaponId else nil, from, hitPosition)
 	end
 end
+
+local function setTrigger(held: boolean)
+	if held == triggerHeld then
+		return
+	end
+	triggerHeld = held
+	if held then
+		triggerDownAt = os.clock()
+	end
+	Remotes.get("Trigger"):FireServer(held)
+end
+
+local function switchToSlot(slot: number)
+	if slot <= #getLoadout() and slot ~= player:GetAttribute(GameState.PlayerAttributes.ActiveSlot) then
+		setTrigger(false)
+		Remotes.get("SwitchWeapon"):FireServer(slot)
+	end
+end
+
+local SLOT_KEYS: { [Enum.KeyCode]: number } = {
+	[Enum.KeyCode.One] = 1,
+	[Enum.KeyCode.Two] = 2,
+}
 
 local function watchCharacter(character: Model)
 	local humanoid = character:WaitForChild("Humanoid") :: Humanoid
@@ -352,29 +437,34 @@ function WeaponController:Start()
 			return
 		end
 		if input.UserInputType == Enum.UserInputType.MouseButton1 then
-			triggerHeld = true
+			setTrigger(true)
 			tryFire()
 		elseif input.KeyCode == Enum.KeyCode.R then
 			Remotes.get("Reload"):FireServer()
+		elseif SLOT_KEYS[input.KeyCode] then
+			switchToSlot(SLOT_KEYS[input.KeyCode])
 		end
 	end)
 	UserInputService.InputEnded:Connect(function(input: InputObject)
 		if input.UserInputType == Enum.UserInputType.MouseButton1 then
-			triggerHeld = false
+			setTrigger(false)
 		end
 	end)
 	RunService.RenderStepped:Connect(function()
 		if triggerHeld then
 			tryFire()
 		end
+		-- The scope has its own reticle.
+		crosshair.Visible = not ViewmodelController.isScoped()
+		ViewmodelController.setSpin(WeaponController.getSpin())
 	end)
 
 	Remotes.get("HitConfirmed").OnClientEvent:Connect(showHitmarker)
 	Remotes.get("DamageNumber").OnClientEvent:Connect(showDamageNumber)
-	Remotes.get("ShotFired").OnClientEvent:Connect(function(shooter: Player?, origin: Vector3, hitPositions: { Vector3 })
+	Remotes.get("ShotFired").OnClientEvent:Connect(function(shooter: Player?, origin: Vector3, hitPositions: { Vector3 }, weaponId: string?)
 		if shooter ~= player then
 			for _, hitPosition in hitPositions do
-				drawTracer(origin, hitPosition)
+				drawShot(weaponId, origin, hitPosition)
 			end
 		end
 	end)
@@ -383,7 +473,11 @@ function WeaponController:Start()
 		player:GetAttributeChangedSignal(attribute):Connect(refreshAmmo)
 	end
 	refreshAmmo()
-	player:GetAttributeChangedSignal(GameState.PlayerAttributes.WeaponId):Connect(refreshWeaponCard)
+	for _, attribute in
+		{ GameState.PlayerAttributes.WeaponId, GameState.PlayerAttributes.Loadout, GameState.PlayerAttributes.ActiveSlot }
+	do
+		player:GetAttributeChangedSignal(attribute):Connect(refreshWeaponCard)
+	end
 	refreshWeaponCard()
 
 	player.CharacterAdded:Connect(watchCharacter)

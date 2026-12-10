@@ -13,6 +13,7 @@ local GameState = require(ReplicatedStorage.Shared.GameState)
 local Lighthouse = require(ReplicatedStorage.Shared.Config.Lighthouse)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local DataService = require(script.Parent.Common.DataService)
+local EnemySpeed = require(script.Parent.Match.EnemySpeed)
 
 local Attr = GameState.Attributes
 local EnemyAttr = GameState.EnemyAttributes
@@ -129,10 +130,7 @@ local function updateEnemies()
 			model:SetAttribute(EnemyAttr.InLight, inLight)
 		end
 
-		local baseSpeed = model:GetAttribute(EnemyAttr.BaseWalkSpeed)
-		if typeof(baseSpeed) == "number" then
-			humanoid.WalkSpeed = baseSpeed * (if inLight then Lighthouse.lightSlowMultiplier else 1)
-		end
+		EnemySpeed.refresh(model) -- combines the light with weapon slows (Vuurtorenstraal)
 	end
 end
 
