@@ -147,6 +147,48 @@ local Bosses = {
 			markerRadius = 2.5,
 			text = "{boss} roept zijn bemanning op!",
 		} :: SummonConfig,
+		-- De Rioolreus (story stage 10)
+		SewerWave = {
+			kind = "Stomp",
+			color = rgb(140, 170, 60),
+			windup = 1.3,
+			radius = 45,
+			travelTime = 1.1,
+			ringWidth = 3,
+			damage = 30,
+			text = "{boss} slaat op de putdeksels: spring over de rioolgolf!",
+		} :: StompConfig,
+		ToxicSpray = {
+			kind = "Laser",
+			color = rgb(150, 255, 60),
+			windup = 1.3,
+			sweepTime = 1.8,
+			sweepAngle = 110,
+			length = 55,
+			width = 4,
+			damage = 32,
+			text = "{boss} spuwt gif: ga uit de rode lijn!",
+		} :: LaserConfig,
+		RubbleRain = {
+			kind = "RocketRain",
+			color = rgb(110, 90, 75),
+			windup = 2,
+			rocketsPerPlayer = 3,
+			spread = 9,
+			radius = 6,
+			fallTime = 0.45,
+			damage = 30,
+			text = "{boss} gooit met puin: weg uit de rode cirkels!",
+		} :: RocketRainConfig,
+		SummonRats = {
+			kind = "Summon",
+			windup = 1.2,
+			roleId = "Runner",
+			count = 4,
+			distance = 9,
+			markerRadius = 2,
+			text = "{boss} fluit: de ratten komen uit het riool!",
+		} :: SummonConfig,
 	},
 
 	list = {
@@ -167,6 +209,15 @@ local Bosses = {
 			weakPointColor = rgb(120, 255, 190),
 			accentColor = rgb(60, 90, 80),
 			healthScale = 0.2, -- a story boss: players have fewer weapons and upgrades by stage 5
+		},
+		Rioolreus = {
+			attacks = { "SewerWave", "ToxicSpray", "RubbleRain", "SummonRats" },
+			specialRange = 80,
+			firstSpecialAfter = 3,
+			specialInterval = 4,
+			weakPointColor = rgb(150, 255, 60),
+			accentColor = rgb(90, 75, 55),
+			healthScale = 0.15, -- about 7.900 HP at stage 10
 		},
 	} :: { [string]: BossConfig },
 	default = "MechaKolos", -- used when a location has no bossId yet

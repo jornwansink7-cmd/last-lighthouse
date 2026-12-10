@@ -42,18 +42,36 @@ $WRECK_WOOD = @(80, 65, 50)
 $GHOST_SAND = @(90, 95, 90)
 $GHOST_GREEN = @(120, 255, 190)
 $DEAD_WOOD = @(60, 55, 50)
+$IRON = @(75, 75, 80)
+$ORE = @(255, 190, 90)
+$SNOW_WHITE = @(225, 232, 240)
+$ICE_BLUE = @(160, 210, 235)
+$JUNGLE_GREEN = @(60, 110, 55)
+$CRACKED = @(125, 115, 100)
+$GOLD = @(255, 200, 60)
+$CORAL = @(255, 110, 150)
+$LAGOON = @(60, 200, 230)
+$ASPHALT_GREY = @(55, 55, 60)
+$BRICK_RED = @(120, 70, 60)
 
 $MAT_SAND = 1296
 $MAT_GRASS = 1280
-$MAT_GROUND = 1376
+$MAT_GROUND = 1360
 $MAT_GLASS = 1568
 $MAT_NEON = 288
 $MAT_WOOD = 512
 $MAT_PLANKS = 528
 $MAT_SLATE = 800
 $MAT_SMOOTH = 272
-$MAT_ROCK = 864
-$MAT_MUD = 1536
+$MAT_ROCK = 896
+$MAT_MUD = 1344
+$MAT_ICE = 1536
+$MAT_GLACIER = 1552
+$MAT_SNOW = 1328
+$MAT_BRICK = 848
+$MAT_COBBLE = 880
+$MAT_METAL = 1088
+$MAT_ASPHALT = 1376
 
 $IDENTITY = @(@(1, 0, 0), @(0, 1, 0), @(0, 0, 1))
 
@@ -183,11 +201,15 @@ function Boat($lantern) {
     )
 }
 
-# Lanterns zigzag along the route from $fromZ to $toZ, alternating two colours.
-function Lanterns($fromZ, $toZ, $colorA, $colorB, $baseY = 0) {
+# Lanterns zigzag along the route from $fromZ to $toZ, alternating two colours. $skip: list of
+# @(fromZ, toZ) stretches without lanterns (dark tunnels).
+function Lanterns($fromZ, $toZ, $colorA, $colorB, $baseY = 0, $skip = @()) {
     $list = New-Object System.Collections.ArrayList
     $i = 0
     for ($z = $fromZ; $z -le $toZ; $z += 25) {
+        $skipped = $false
+        foreach ($s in $skip) { if ($z -ge $s[0] -and $z -le $s[1]) { $skipped = $true } }
+        if ($skipped) { continue }
         $x = if ($i % 2 -eq 0) { -6 } else { 6 }
         $rgb = if ($i % 2 -eq 0) { $colorA } else { $colorB }
         [void]$list.Add((Model "Lantern$($i + 1)" @(
@@ -433,7 +455,252 @@ function Stage5() {
     )
 }
 
-$stages = @{ 1 = ${function:Stage1}; 2 = ${function:Stage2}; 3 = ${function:Stage3}; 4 = ${function:Stage4}; 5 = ${function:Stage5} }
+# Stage 6: Mijneneiland. A rocky island; the route runs through two dark mine tunnels without
+# lanterns (the flashlight on your weapon lights them, Config/StoryStages dark = true).
+function Tunnel($name, $fromZ, $toZ) {
+    $len = $toZ - $fromZ; $mid = ($fromZ + $toZ) / 2
+    $parts = New-Object System.Collections.ArrayList
+    [void]$parts.Add((Part "WallWest" @(2, 10, $len) @(-8, 5, $mid) $ROCK $MAT_ROCK))
+    [void]$parts.Add((Part "WallEast" @(2, 10, $len) @(8, 5, $mid) $ROCK $MAT_ROCK))
+    [void]$parts.Add((Part "Roof" @(18, 2, $len) @(0, 11, $mid) $ROCK $MAT_ROCK))
+    [void]$parts.Add((Part "RailWest" @(0.4, 0.3, $len) @(-1.2, 0.4, $mid) $IRON $MAT_METAL))
+    [void]$parts.Add((Part "RailEast" @(0.4, 0.3, $len) @(1.2, 0.4, $mid) $IRON $MAT_METAL))
+    $n = 1
+    for ($z = $fromZ + 5; $z -lt $toZ; $z += 10) {
+        [void]$parts.Add((Part "BeamWest$n" @(1, 10, 1) @(-6.5, 5, $z) $WOOD_DARK $MAT_WOOD))
+        [void]$parts.Add((Part "BeamEast$n" @(1, 10, 1) @(6.5, 5, $z) $WOOD_DARK $MAT_WOOD))
+        [void]$parts.Add((Part "BeamTop$n" @(14, 1, 1) @(0, 9.5, $z) $WOOD_DARK $MAT_WOOD))
+        $n++
+    }
+    [void]$parts.Add((Part "Minecart" @(3, 2.5, 4) @(0, 1.5, ($mid + 6)) $IRON $MAT_METAL))
+    return Model $name $parts
+}
+
+function Stage6() {
+    $island = New-Object System.Collections.ArrayList
+    foreach ($p in @(
+        (Part "Rock" @(150, 4, 300) @(0, -2, 45) $ROCK $MAT_ROCK)
+        (Part "Gravel" @(100, 0.2, 200) @(0, 0.1, 70) $DIRT $MAT_GROUND)
+    )) { [void]$island.Add($p) }
+    $piles = @(@(-45, -60), @(40, -30), @(-50, 20), @(48, 60), @(-40, 100), @(45, 140))
+    $n = 1
+    foreach ($p in $piles) {
+        [void]$island.Add((Part "OrePile$n" @(8, 4, 8) @($p[0], 2, $p[1]) $STONE $MAT_ROCK))
+        [void]$island.Add((Part "Ore$n" @(2, 2, 2) @(($p[0] + 2), 4.5, $p[1]) $ORE $MAT_NEON))
+        $n++
+    }
+    foreach ($p in (Sea)) { [void]$island.Add($p) }
+    $buildings = @(
+        (Building "Hut1" 28 20 14 14 "west" "Note" "shack")
+        (Building "Hut2" (-28) 60 14 14 "east" "Note" "shack")
+        (Building "Hut3" 28 90 14 14 "west" "Note" "shack")
+        (Building "LastHouse" 0 170 22 18 "south" "MineMap")
+    )
+    $zones = @(
+        (Zone "Zone1" (-55) @(@(0, -30), @(-2, -15), @(2, -5)))
+        (Zone "Zone2" 5 @(@(-30, 45), @(30, 40), @(0, 60)))
+        (Zone "Zone3" 65 @(@(-30, 100), @(0, 120), @(0, 135)))
+        (Zone "Zone4" 128 @(@(-22, 188), @(22, 188), @(0, 195)))
+    )
+    return @(
+        (Model "Island" $island)
+        (Model "Tunnels" @((Tunnel "TunnelA" (-45) (-5)), (Tunnel "TunnelB" 105 150)))
+        (Model "Harbor" (Harbor))
+        (Model "Boat" (Boat $WARM))
+        (Model "Lanterns" (Lanterns (-95) 170 $WARM $WARM 0 @(@(-45, -5), @(105, 150))))
+        (Model "Buildings" $buildings)
+        (Model "Zones" $zones)
+        (Hidden "StartSpawn" @(6, 1, 6) @(0, 2, -112))
+    )
+}
+
+# Stage 7: IJsschots. A snowy floe; two stretches of the route are bare ice (material Ice: players
+# slide on it, story/client/IceController). Icebergs around, igloo-like huts.
+function Stage7() {
+    $island = New-Object System.Collections.ArrayList
+    foreach ($p in @(
+        (Part "Snow" @(150, 4, 300) @(0, -2, 45) $SNOW_WHITE $MAT_SNOW)
+        (Part "IceSheet1" @(70, 0.4, 55) @(0, 0.2, (-35)) $ICE_BLUE $MAT_ICE)
+        (Part "IceSheet2" @(70, 0.4, 55) @(0, 0.2, 75) $ICE_BLUE $MAT_ICE)
+        (Part "IceSheet3" @(50, 0.4, 30) @(0, 0.2, 140) $ICE_BLUE $MAT_ICE)
+    )) { [void]$island.Add($p) }
+    $bergs = @(@(-90, -60, 20, 30), @(95, 0, 24, 36), @(-95, 90, 18, 26), @(92, 150, 22, 30), @(-50, -90, 8, 8), @(52, 40, 9, 10), @(-48, 125, 8, 9))
+    $n = 1
+    foreach ($b in $bergs) {
+        [void]$island.Add((Part "Iceberg$n" @($b[2], $b[3], $b[2]) @($b[0], ($b[3] / 2 - 2), $b[1]) $ICE_BLUE $MAT_GLACIER))
+        $n++
+    }
+    foreach ($p in (Sea)) { [void]$island.Add($p) }
+    $buildings = @(
+        (Building "Hut1" 28 (-20) 14 14 "west" "Note" "shack")
+        (Building "Hut2" (-28) 40 14 14 "east" "Note" "shack")
+        (Building "Hut3" 28 100 14 14 "west" "Note" "shack")
+        (Building "LastHouse" 0 170 22 18 "south" "FrozenDiary")
+    )
+    $zones = @(
+        (Zone "Zone1" (-55) @(@(-30, -25), @(30, -20), @(0, -5)))
+        (Zone "Zone2" 5 @(@(-35, 45), @(35, 40), @(0, 70)))
+        (Zone "Zone3" 65 @(@(-35, 105), @(35, 110), @(0, 125)))
+        (Zone "Zone4" 128 @(@(-25, 188), @(25, 188), @(0, 195)))
+    )
+    return @(
+        (Model "Island" $island)
+        (Model "Harbor" (Harbor))
+        (Model "Boat" (Boat $WARM))
+        (Model "Lanterns" (Lanterns (-95) 170 (@(170, 230, 255)) $WARM))
+        (Model "Buildings" $buildings)
+        (Model "Zones" $zones)
+        (Hidden "StartSpawn" @(6, 1, 6) @(0, 2, -112))
+    )
+}
+
+# Stage 8: Pirateneiland. A jungle island with palms and pirate huts; the last building is a fort.
+# Off the route, against a rock, is a treasure room behind a cracked wall (Treasure.CrackedWall:
+# shooting it opens the room, StoryMatchService gives everyone treasure coins).
+function Stage8() {
+    $island = New-Object System.Collections.ArrayList
+    foreach ($p in @(
+        (Part "Sand" @(160, 4, 300) @(0, -2, 45) $SAND $MAT_SAND)
+        (Part "Jungle" @(120, 0.2, 200) @(0, 0.1, 75) $JUNGLE_GREEN $MAT_GRASS)
+        (Part "Path" @(8, 0.2, 270) @(0, 0.25, 50) $DIRT $MAT_GROUND)
+    )) { [void]$island.Add($p) }
+    $palms = @(@(-40, -70), @(42, -50), @(-20, -10), @(48, 15), @(-45, 35), @(18, 60), @(45, 80), @(-25, 115), @(40, 135), @(-50, 150))
+    $n = 1
+    foreach ($t in $palms) {
+        [void]$island.Add((Part "PalmTrunk$n" @(1.4, 14, 1.4) @($t[0], 7, $t[1]) $WOOD $MAT_WOOD))
+        [void]$island.Add((Part "PalmLeaves$n" @(10, 1, 10) @($t[0], 14.5, $t[1]) $LEAVES $MAT_GRASS))
+        $n++
+    }
+    foreach ($p in (Sea)) { [void]$island.Add($p) }
+    # The treasure rock (west, between zone 3 and 4) with a room inside, open to the east.
+    $treasure = @(
+        (Part "RockBack" @(2, 12, 18) @(-71, 6, 100) $ROCK $MAT_ROCK)
+        (Part "RockSouth" @(16, 12, 2) @(-62, 6, 92) $ROCK $MAT_ROCK)
+        (Part "RockNorth" @(16, 12, 2) @(-62, 6, 108) $ROCK $MAT_ROCK)
+        (Part "RockRoof" @(18, 2, 18) @(-62, 13, 100) $ROCK $MAT_ROCK)
+        (Part "CrackedWall" @(2, 12, 14) @(-53, 6, 100) $CRACKED $MAT_COBBLE @{ Attributes = @{ ShootTarget = $true } })
+        (Part "Chest" @(4, 3, 3) @(-66, 1.5, 100) $GOLD $MAT_WOOD @{} @((PointLight $GOLD 18 2)))
+        (Part "GoldPile" @(6, 1, 5) @(-64, 0.5, 96) $GOLD $MAT_NEON)
+    )
+    $buildings = @(
+        (Building "Hut1" 28 (-20) 14 14 "west" "Note" "shack")
+        (Building "Hut2" (-28) 40 14 14 "east" "Note" "shack")
+        (Building "Tavern" 28 100 16 16 "west" "Note")
+        (Building "LastHouse" 0 170 26 20 "south" "TreasureMap")
+    )
+    $zones = @(
+        (Zone "Zone1" (-55) @(@(-30, -25), @(30, -20), @(0, -5)))
+        (Zone "Zone2" 5 @(@(-35, 45), @(35, 40), @(0, 60)))
+        (Zone "Zone3" 65 @(@(-35, 105), @(35, 110), @(0, 125)))
+        (Zone "Zone4" 128 @(@(-25, 190), @(25, 190), @(0, 195)))
+    )
+    return @(
+        (Model "Island" $island)
+        (Model "Treasure" $treasure)
+        (Model "Harbor" (Harbor))
+        (Model "Boat" (Boat $WARM))
+        (Model "Lanterns" (Lanterns (-95) 170 $WARM (@(150, 255, 120))))
+        (Model "Buildings" $buildings)
+        (Model "Zones" $zones)
+        (Hidden "StartSpawn" @(6, 1, 6) @(0, 2, -112))
+    )
+}
+
+# Stage 9: Kwallenlagune. Sandbanks with three shallow lagoon crossings; the water in them is
+# electric (ElectricWater: every few seconds it flickers, then shocks players standing in it).
+function Stage9() {
+    $island = New-Object System.Collections.ArrayList
+    foreach ($p in @(
+        (Part "Sand" @(160, 4, 300) @(0, -2, 45) $SAND $MAT_SAND)
+        (Part "Path" @(8, 0.2, 270) @(0, 0.25, 50) $DIRT $MAT_GROUND)
+    )) { [void]$island.Add($p) }
+    $corals = @(@(-45, -70), @(40, -45), @(-50, 20), @(45, 55), @(-40, 95), @(50, 125), @(-55, 150))
+    $n = 1
+    foreach ($c in $corals) {
+        [void]$island.Add((Part "Coral$n" @(3, 5, 3) @($c[0], 2.5, $c[1]) $CORAL $MAT_NEON))
+        $n++
+    }
+    foreach ($p in (Sea)) { [void]$island.Add($p) }
+    # The water lies on the sand (no collision, no raycasts): walking through it is the only way on.
+    $electric = @(
+        (Part "Crossing1" @(160, 1.2, 22) @(0, 0.3, (-25)) $LAGOON $MAT_GLASS @{ Transparency = 0.3; CanCollide = $false; CanQuery = $false; CanTouch = $false; Attributes = @{ ElectricWater = $true } })
+        (Part "Crossing2" @(160, 1.2, 22) @(0, 0.3, 45) $LAGOON $MAT_GLASS @{ Transparency = 0.3; CanCollide = $false; CanQuery = $false; CanTouch = $false; Attributes = @{ ElectricWater = $true } })
+        (Part "Crossing3" @(160, 1.2, 22) @(0, 0.3, 112) $LAGOON $MAT_GLASS @{ Transparency = 0.3; CanCollide = $false; CanQuery = $false; CanTouch = $false; Attributes = @{ ElectricWater = $true } })
+    )
+    $buildings = @(
+        (Building "Hut1" 28 (-55) 14 14 "west" "Note" "shack")
+        (Building "Hut2" (-28) 15 14 14 "east" "Note" "shack")
+        (Building "Hut3" 28 80 14 14 "west" "Note" "shack")
+        (Building "LastHouse" 0 165 22 18 "south" "RadioMessage")
+    )
+    $zones = @(
+        (Zone "Zone1" (-55) @(@(-30, -15), @(30, -10), @(0, -5)))
+        (Zone "Zone2" 5 @(@(-35, 55), @(35, 60), @(0, 65)))
+        (Zone "Zone3" 65 @(@(-35, 100), @(35, 105), @(0, 125)))
+        (Zone "Zone4" 128 @(@(-25, 185), @(25, 185), @(0, 192)))
+    )
+    return @(
+        (Model "Island" $island)
+        (Model "ElectricWater" $electric)
+        (Model "Harbor" (Harbor))
+        (Model "Boat" (Boat $WARM))
+        (Model "Lanterns" (Lanterns (-95) 170 $TURQ $WARM))
+        (Model "Buildings" $buildings)
+        (Model "Zones" $zones)
+        (Hidden "StartSpawn" @(6, 1, 6) @(0, 2, -112))
+    )
+}
+
+# Stage 10: Vervallen havenstad. Streets between rows of ruined houses; the route ends at a square
+# (the boss fight with De Rioolreus) in front of the town hall, the last building.
+function Stage10() {
+    $island = New-Object System.Collections.ArrayList
+    foreach ($p in @(
+        (Part "Ground" @(160, 4, 360) @(0, -2, 75) $STONE $MAT_COBBLE)
+        (Part "Street" @(14, 0.2, 250) @(0, 0.1, 15) $ASPHALT_GREY $MAT_ASPHALT)
+        (Part "Square" @(70, 0.2, 60) @(0, 0.1, 165) $STONE $MAT_SLATE)
+    )) { [void]$island.Add($p) }
+    # Rows of closed, ruined houses along the street (not enterable), with gaps to the side buildings.
+    $rows = @(@(-60, -20), @(-5, 20), @(55, 75), @(85, 120))
+    $n = 1
+    foreach ($r in $rows) {
+        foreach ($side in @(-1, 1)) {
+            $h = 10 + ($n % 3) * 4
+            [void]$island.Add((Part "Ruin$n" @(12, $h, ($r[1] - $r[0])) @(($side * 50), ($h / 2), (($r[0] + $r[1]) / 2)) $BRICK_RED $MAT_BRICK))
+            $n++
+        }
+    }
+    $wrecks = @(@(-12, -40), @(14, 10), @(-14, 60), @(12, 110))
+    $n = 1
+    foreach ($w in $wrecks) {
+        [void]$island.Add((Part "CarWreck$n" @(4, 3, 8) @($w[0], 1.5, $w[1]) $IRON $MAT_METAL))
+        $n++
+    }
+    foreach ($p in (Sea)) { [void]$island.Add($p) }
+    $buildings = @(
+        (Building "Shop" 28 (-30) 14 14 "west" "Note")
+        (Building "Pharmacy" (-28) 40 14 14 "east" "Note")
+        (Building "PostOffice" 28 95 14 14 "west" "Note")
+        (Building "LastHouse" 0 215 26 22 "south" "Signal")
+    )
+    $zones = @(
+        (Zone "Zone1" (-55) @(@(-20, -25), @(20, -20), @(0, -5)))
+        (Zone "Zone2" 5 @(@(-25, 45), @(25, 40), @(0, 60)))
+        (Zone "Zone3" 65 @(@(-25, 105), @(25, 110), @(0, 125)))
+        (Zone "Zone4" 130 @(@(0, 185), @(-28, 175), @(28, 175), @(-20, 190), @(20, 190)))
+    )
+    return @(
+        (Model "Island" $island)
+        (Model "Harbor" (Harbor))
+        (Model "Boat" (Boat $WARM))
+        (Model "Lanterns" (Lanterns (-95) 195 $WARM (@(255, 120, 80))))
+        (Model "Buildings" $buildings)
+        (Model "Zones" $zones)
+        (Hidden "StartSpawn" @(6, 1, 6) @(0, 2, -112))
+    )
+}
+
+$stages = @{ 1 = ${function:Stage1}; 2 = ${function:Stage2}; 3 = ${function:Stage3}; 4 = ${function:Stage4}; 5 = ${function:Stage5}; 6 = ${function:Stage6}; 7 = ${function:Stage7}; 8 = ${function:Stage8}; 9 = ${function:Stage9}; 10 = ${function:Stage10} }
 foreach ($number in ($stages.Keys | Sort-Object)) {
     if ($Stage -eq 0 -or $Stage -eq $number) {
         Write-Map $number (& $stages[$number])

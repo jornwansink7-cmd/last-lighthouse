@@ -18,6 +18,7 @@ export type StageConfig = {
 	searchTexts: { [string]: string }?, -- building name -> what you find there
 	clueText: string?, -- shown when the last building is searched
 	tutorial: { string }?, -- help texts at the start (stage 1)
+	dark: boolean?, -- dark tunnels: everyone gets a flashlight on their weapon (story/client/FlashlightController)
 }
 
 -- A group of enemies that comes when a player walks into `zone` (Map.Zones.<zone>).
@@ -39,6 +40,17 @@ local StoryStages = {
 	-- Water parts with the attribute SlowWater (stage 3): players and enemies standing in them walk
 	-- this much of their speed.
 	waterSlowMultiplier = 0.6,
+	-- Ice (stage 7, parts with material Ice): players keep sliding. Per second this share of the
+	-- difference between their speed and the speed they want is made up (higher = more grip).
+	iceGrip = 1.8,
+	-- Flashlight on the weapon in dark stages (`dark = true`).
+	flashlight = { range = 60, angle = 45, brightness = 3, color = Color3.fromRGB(255, 240, 210) },
+	-- Electric water (stage 9, parts with attribute ElectricWater or in Map.ElectricWater): every
+	-- `interval` seconds it flickers for `warning` seconds, then shocks players standing in it.
+	electricWater = { interval = 6, warning = 1.5, damage = 20, flickerColor = Color3.fromRGB(230, 255, 120) },
+	-- Treasure room (stage 8): Map.Treasure.CrackedWall breaks after this many hits and gives every
+	-- player the coins (once per match).
+	treasure = { wallHits = 3, coins = 150, text = "Een verborgen schatkamer! +{coins} coins voor iedereen." },
 	-- Upgrade needed for a stage range (first stage of the range -> upgrade id).
 	requirements = {
 		{ fromStage = 6, upgrade = "Boathouse" },
@@ -105,9 +117,9 @@ local StoryStages = {
 			names = { Walker = "Moeraszombie", Runner = "Bloedzuiger" },
 			encounters = {
 				{ zone = "Zone1", enemies = { Walker = 4 } },
-				{ zone = "Zone2", enemies = { Walker = 4, Runner = 3 } },
-				{ zone = "Zone3", enemies = { Walker = 6, Runner = 4 } },
-				{ zone = "Zone4", enemies = { Walker = 8, Runner = 5 }, guardsClue = true },
+				{ zone = "Zone2", enemies = { Walker = 4, Runner = 3 } :: { [string]: number } },
+				{ zone = "Zone3", enemies = { Walker = 6, Runner = 4 } :: { [string]: number } },
+				{ zone = "Zone4", enemies = { Walker = 8, Runner = 5 } :: { [string]: number }, guardsClue = true },
 			},
 			searchTexts = {
 				Hut1 = "Natte voetstappen naar binnen, geen naar buiten.",
@@ -125,8 +137,8 @@ local StoryStages = {
 			map = "Stage4",
 			names = { Walker = "Verdronken matroos", Runner = "Paling", ShieldBearer = "Bootsman" },
 			encounters = {
-				{ zone = "Zone1", enemies = { Walker = 4, Runner = 2 } },
-				{ zone = "Zone2", enemies = { Walker = 5, Runner = 3 } },
+				{ zone = "Zone1", enemies = { Walker = 4, Runner = 2 } :: { [string]: number } },
+				{ zone = "Zone2", enemies = { Walker = 5, Runner = 3 } :: { [string]: number } },
 				{ zone = "Zone3", enemies = { Walker = 5, Runner = 4, ShieldBearer = 1 } },
 				{ zone = "Zone4", enemies = { Walker = 6, Runner = 4, ShieldBearer = 2 }, guardsClue = true },
 			},
@@ -161,11 +173,115 @@ local StoryStages = {
 			},
 			clueText = "Een brief in een fles: \"We leven nog. Zoek het eiland met de mijnen.\"",
 		},
-		{ displayName = "Mijneneiland", theme = "StoryMine", enemies = "Mijnwerkerzombies, vleermuizen", special = "Donkere tunnels", clue = "Een mijnkaart" },
-		{ displayName = "IJsschots", theme = "Polar", enemies = "IJszombies, zeehonden", special = "Gladde ondergrond", clue = "Een bevroren dagboek" },
-		{ displayName = "Pirateneiland", theme = "Jungle", enemies = "Skeletpiraten, papegaaien", special = "Verborgen schatkamer", clue = "Een schatkaart" },
-		{ displayName = "Kwallenlagune", theme = "Underwater", enemies = "Kwallen, elektrische palingen", special = "Elektrisch water", clue = "Een radiobericht" },
-		{ displayName = "Vervallen havenstad", theme = "StoryTown", enemies = "Veel stadszombies", special = "Boss", bossName = "De Rioolreus", clue = "Een noodsignaal" },
+		{
+			displayName = "Mijneneiland",
+			theme = "StoryMine",
+			enemies = "Mijnwerkerzombies, vleermuizen",
+			special = "Donkere tunnels",
+			clue = "Een mijnkaart",
+			map = "Stage6",
+			dark = true,
+			names = { Walker = "Mijnwerkerzombie", Flyer = "Vleermuis", Giant = "Mijnreus" },
+			encounters = {
+				{ zone = "Zone1", enemies = { Walker = 4, Flyer = 2 } },
+				{ zone = "Zone2", enemies = { Walker = 5, Flyer = 3 } },
+				{ zone = "Zone3", enemies = { Walker = 6, Flyer = 4 } },
+				{ zone = "Zone4", enemies = { Walker = 6, Flyer = 4, Giant = 1 }, guardsClue = true },
+			},
+			searchTexts = {
+				Hut1 = "Helmen met lampjes, allemaal leeg. De batterijen zijn eruit gehaald.",
+				Hut2 = "Een lijst met namen. Vijf zijn doorgestreept met een andere pen.",
+				Hut3 = "Dynamiet, netjes opgestapeld. Iemand wilde de gang dichtgooien.",
+			},
+			clueText = "Een mijnkaart. Iemand heeft er een ijsschots op getekend: \"Daar is het veilig.\"",
+		},
+		{
+			displayName = "IJsschots",
+			theme = "Polar",
+			enemies = "IJszombies, zeehonden",
+			special = "Gladde ondergrond",
+			clue = "Een bevroren dagboek",
+			map = "Stage7",
+			names = { Walker = "IJszombie", Runner = "Zeehond", Giant = "IJsreus" },
+			encounters = {
+				{ zone = "Zone1", enemies = { Walker = 4, Runner = 2 } :: { [string]: number } },
+				{ zone = "Zone2", enemies = { Walker = 5, Runner = 4 } :: { [string]: number } },
+				{ zone = "Zone3", enemies = { Walker = 6, Runner = 4 } :: { [string]: number } },
+				{ zone = "Zone4", enemies = { Walker = 6, Runner = 5, Giant = 1 }, guardsClue = true },
+			},
+			searchTexts = {
+				Hut1 = "Een bevroren kookpot en vier slaapzakken.",
+				Hut2 = "Pootafdrukken in de sneeuw binnen. Iets is hier naar binnen gegleden.",
+				Hut3 = "Een vlag van een piratenschip, gebruikt als deken.",
+			},
+			clueText = "Een bevroren dagboek: \"De piraten hebben een boot. We gaan met ze mee.\"",
+		},
+		{
+			displayName = "Pirateneiland",
+			theme = "Jungle",
+			enemies = "Skeletpiraten, papegaaien",
+			special = "Verborgen schatkamer",
+			clue = "Een schatkaart",
+			map = "Stage8",
+			names = { Walker = "Skeletpiraat", Flyer = "Papegaai", Spitter = "Kanonnier" },
+			encounters = {
+				{ zone = "Zone1", enemies = { Walker = 4, Flyer = 2 } },
+				{ zone = "Zone2", enemies = { Walker = 5, Flyer = 3, Spitter = 1 } },
+				{ zone = "Zone3", enemies = { Walker = 6, Flyer = 4, Spitter = 2 } },
+				{ zone = "Zone4", enemies = { Walker = 7, Flyer = 4, Spitter = 2 }, guardsClue = true },
+			},
+			searchTexts = {
+				Hut1 = "Lege rumflessen en een kapotte hangmat.",
+				Hut2 = "Een papegaaienkooi. Open. De papegaai is niet ver weg, hoor je.",
+				Tavern = "Op de muur: \"De schat ligt achter de gebarsten rots.\"",
+			},
+			clueText = "Een schatkaart met een lagune vol kwallen: \"Wacht bij de radio.\"",
+		},
+		{
+			displayName = "Kwallenlagune",
+			theme = "Underwater",
+			enemies = "Kwallen, elektrische palingen",
+			special = "Elektrisch water",
+			clue = "Een radiobericht",
+			map = "Stage9",
+			names = { Flyer = "Kwal", Runner = "Elektrische paling", Walker = "Lagunezombie" },
+			encounters = {
+				{ zone = "Zone1", enemies = { Flyer = 3, Runner = 2, Walker = 2 } },
+				{ zone = "Zone2", enemies = { Flyer = 4, Runner = 3, Walker = 3 } },
+				{ zone = "Zone3", enemies = { Flyer = 5, Runner = 4, Walker = 3 } },
+				{ zone = "Zone4", enemies = { Flyer = 6, Runner = 5, Walker = 4 }, guardsClue = true },
+			},
+			searchTexts = {
+				Hut1 = "Rubberen laarzen bij de deur. Slim, met dat water.",
+				Hut2 = "Een zekeringkast vol kwallen-slijm.",
+				Hut3 = "Een antenne, gericht op de oude haven in het noorden.",
+			},
+			clueText = "Een radiobericht: \"...havenstad... de riolen... help...\"",
+		},
+		{
+			displayName = "Vervallen havenstad",
+			theme = "StoryTown",
+			enemies = "Veel stadszombies",
+			special = "Boss",
+			bossName = "De Rioolreus",
+			bossId = "Rioolreus",
+			clue = "Een noodsignaal",
+			map = "Stage10",
+			names = { Walker = "Stadszombie", Runner = "Rioolrat", Exploder = "Gaszombie" },
+			encounters = {
+				{ zone = "Zone1", enemies = { Walker = 6, Runner = 2 } :: { [string]: number } },
+				{ zone = "Zone2", enemies = { Walker = 8, Runner = 3, Exploder = 1 } :: { [string]: number } },
+				{ zone = "Zone3", enemies = { Walker = 10, Runner = 4, Exploder = 2 } :: { [string]: number } },
+				-- The boss and some townsfolk; the town hall can only be searched once they are all gone.
+				{ zone = "Zone4", enemies = { Boss = 1, Walker = 5 } :: { [string]: number }, guardsClue = true },
+			},
+			searchTexts = {
+				Shop = "Lege schappen. Alleen een kalender, open op de dag van de storm.",
+				Pharmacy = "Verband en pillen zijn weg. Iemand heeft voor een groep ingepakt.",
+				PostOffice = "Een brief aan de vuurtorenwachter. Hij is nooit verstuurd.",
+			},
+			clueText = "Een noodsignaal, nog aan: \"Wie dit hoort: we zitten verder naar het noorden. Volg het licht.\"",
+		},
 		{ displayName = "Paddenstoelenwoud", theme = "StorySwamp", enemies = "Sporenzombies", special = "Gifwolken", clue = "Een tekening van een haven" },
 		{ displayName = "Stormklif", theme = "Cloud", enemies = "Bliksemwezens", special = "Onweer schakelt licht uit", clue = "Een kompas" },
 		{ displayName = "Lavakust", theme = "Volcano", enemies = "Lavasalamanders", special = "Lava op de route", clue = "Coördinaten op een steen" },

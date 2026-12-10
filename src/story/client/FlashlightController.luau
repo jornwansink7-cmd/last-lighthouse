@@ -1,0 +1,77 @@
+--!strict
+-- Dark stages (Config/StoryStages `dark = true`, the mine tunnels of stage 6): a flashlight on the
+-- weapon that lights up where you look. Only on this client: everyone has their own light.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local StoryStages = require(ReplicatedStorage.Shared.Config.StoryStages)
+local GameState = require(ReplicatedStorage.Shared.GameState)
+
+local Attr = GameState.Attributes
+
+local LIGHT_OFFSET = CFrame.new(0.8, -0.6, -1) -- from the camera: roughly where the weapon is
+
+local FlashlightController = {}
+
+local holder: Part? = nil
+local connection: RBXScriptConnection? = nil
+
+local function turnOff()
+	if connection then
+		connection:Disconnect()
+		connection = nil
+	end
+	if holder then
+		holder:Destroy()
+		holder = nil
+	end
+end
+
+local function turnOn()
+	if holder then
+		return
+	end
+	local settings = StoryStages.flashlight
+	local part = Instance.new("Part")
+	part.Name = "Flashlight"
+	part.Size = Vector3.new(0.2, 0.2, 0.2)
+	part.Transparency = 1
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.CastShadow = false
+	local light = Instance.new("SpotLight")
+	light.Face = Enum.NormalId.Front
+	light.Range = settings.range
+	light.Angle = settings.angle
+	light.Brightness = settings.brightness
+	light.Color = settings.color
+	light.Shadows = true
+	light.Parent = part
+	part.Parent = workspace.CurrentCamera
+	holder = part
+	connection = RunService.RenderStepped:Connect(function()
+		part.CFrame = workspace.CurrentCamera.CFrame * LIGHT_OFFSET
+	end)
+end
+
+local function refresh()
+	local stage = ReplicatedStorage:GetAttribute(Attr.StoryStage)
+	local config = if typeof(stage) == "number" then StoryStages.list[stage] else nil
+	if config and config.dark then
+		turnOn()
+	else
+		turnOff()
+	end
+end
+
+function FlashlightController:Start()
+	ReplicatedStorage:GetAttributeChangedSignal(Attr.StoryStage):Connect(refresh)
+	Players.LocalPlayer.CharacterAdded:Connect(refresh)
+	refresh()
+end
+
+return FlashlightController

@@ -4,6 +4,9 @@
 -- in one (feet inside its box) walks at StoryStages.waterSlowMultiplier of their speed: players
 -- through their WalkSpeed, enemies through EnemySpeed (attribute InWater). Flyers are above it,
 -- walkways and islets stand higher than its top. The water itself has no collision or raycasts.
+-- Electric water (story stage 9): parts with the attribute ElectricWater, or directly in
+-- Map.ElectricWater. Every few seconds it flickers, then shocks the players standing in it
+-- (StoryStages.electricWater); it does not slow anyone and does not hurt enemies.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -12,10 +15,14 @@ local RunService = game:GetService("RunService")
 
 local StoryStages = require(ReplicatedStorage.Shared.Config.StoryStages)
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local EnemyAI = require(script.Parent.Match.EnemyAI)
 local EnemySpeed = require(script.Parent.Match.EnemySpeed)
 
 local SLOW_WATER_ATTRIBUTE = "SlowWater"
 local WATER_FOLDER = "Water" -- every part directly in Map.Water counts as well
+local ELECTRIC_ATTRIBUTE = "ElectricWater"
+local ELECTRIC_FOLDER = "ElectricWater"
+local FLICKER_STEP = 0.15 -- seconds between two flicker frames
 local DRY_SPEED_ATTRIBUTE = "DryWalkSpeed" -- a player's speed before the water slowed it
 local ENEMY_TAG = "Enemy"
 local CHECK_INTERVAL = 0.1 -- seconds
@@ -28,9 +35,11 @@ local EnemyAttr = GameState.EnemyAttributes
 local WaterService = {}
 
 local waterParts: { BasePart } = {}
+local electricParts: { BasePart } = {}
 
 local function collectWater()
 	table.clear(waterParts)
+	table.clear(electricParts)
 	local map = workspace:FindFirstChild("Map")
 	if not map then
 		return
@@ -40,11 +49,16 @@ local function collectWater()
 		if item:IsA("BasePart") and (item:GetAttribute(SLOW_WATER_ATTRIBUTE) == true or inWaterFolder) then
 			table.insert(waterParts, item)
 		end
+		local inElectricFolder = item.Parent ~= nil and item.Parent.Name == ELECTRIC_FOLDER and item.Parent.Parent == map
+		if item:IsA("BasePart") and (item:GetAttribute(ELECTRIC_ATTRIBUTE) == true or inElectricFolder) then
+			table.insert(electricParts, item)
+		end
 	end
 end
 
-local function inWater(feet: Vector3): boolean
-	for _, part in waterParts do
+local function inWater(feet: Vector3, parts: { BasePart }?): boolean
+	local list: { BasePart } = parts or waterParts
+	for _, part in list do
 		local localPos = part.CFrame:PointToObjectSpace(feet)
 		local half = part.Size / 2
 		if
@@ -89,6 +103,40 @@ local function updateEnemy(model: Instance)
 	end
 end
 
+-- One electric cycle: flicker as a warning, then shock everyone standing in the water.
+local function electricPulse()
+	local settings = StoryStages.electricWater
+	local parts = table.clone(electricParts)
+	local original: { [BasePart]: { color: Color3, material: Enum.Material } } = {}
+	for _, part in parts do
+		original[part] = { color = part.Color, material = part.Material }
+	end
+	local started = os.clock()
+	local bright = false
+	while os.clock() - started < settings.warning do
+		bright = not bright
+		for _, part in parts do
+			if part.Parent then
+				part.Color = if bright then settings.flickerColor else original[part].color
+				part.Material = if bright then Enum.Material.Neon else original[part].material
+			end
+		end
+		task.wait(FLICKER_STEP)
+	end
+	for _, part in parts do
+		if part.Parent then
+			part.Color = original[part].color
+			part.Material = original[part].material
+		end
+	end
+	for _, player in Players:GetPlayers() do
+		local root, humanoid = EnemyAI.playerBody(player)
+		if root and humanoid and inWater(root.Position - Vector3.new(0, PLAYER_FEET_OFFSET, 0), parts) then
+			EnemyAI.damagePlayer(player, settings.damage)
+		end
+	end
+end
+
 function WaterService:Start()
 	workspace.ChildAdded:Connect(function(child)
 		if child.Name == "Map" then
@@ -101,6 +149,16 @@ function WaterService:Start()
 		end
 	end)
 	collectWater()
+
+	task.spawn(function()
+		local settings = StoryStages.electricWater
+		while true do
+			task.wait(math.max(settings.interval - settings.warning, 0.1))
+			if #electricParts > 0 then
+				electricPulse()
+			end
+		end
+	end)
 
 	local elapsed = 0
 	RunService.Heartbeat:Connect(function(dt)
