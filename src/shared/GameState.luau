@@ -59,6 +59,8 @@ local GameState = {
 		IsLightKeeper = "IsLightKeeper",
 		WeaponId = "WeaponId", -- the weapon in the player's hands
 		FireRate = "FireRate", -- the weapon's fire rate including attachments (for the client cooldown)
+		AttachmentData = "AttachmentData", -- JSON: the player's attachments and what sits on each weapon (see shared/AttachmentUtil)
+		MatchAttachment = "MatchAttachment", -- match: JSON of the attachment the boss dropped for this player ("" = none; see BossRewardService)
 	},
 	MatchStates = {
 		Waiting = "Waiting", -- before the first wave: shoot the bell

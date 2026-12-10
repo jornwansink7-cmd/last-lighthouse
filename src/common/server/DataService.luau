@@ -9,12 +9,14 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Attachments = require(ReplicatedStorage.Shared.Config.Attachments)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
 local Studio = require(ReplicatedStorage.Shared.Config.Studio)
 local StoryStages = require(ReplicatedStorage.Shared.Config.StoryStages)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 local WeaponConfigs = require(ReplicatedStorage.Shared.Config.Weapons)
+local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
 local DefenseProgress = require(ReplicatedStorage.Shared.DefenseProgress)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local ProfileStore = require(script.Parent.Packages.ProfileStore)
@@ -24,15 +26,7 @@ local PlayerAttr = GameState.PlayerAttributes
 -- A new name starts everyone with fresh data (v1 belonged to the old game design).
 local STORE_NAME = "PlayerData_v2"
 
-export type Attachment = {
-	id: string,
-	slot: string, -- key in Config/Attachments.slots
-	rarity: string, -- key in Config/Attachments.rarities
-	stat: string,
-	bonus: number, -- fraction, 0.05 = 5%
-	stat2: string, -- Mythic only, "" otherwise
-	bonus2: number,
-}
+export type Attachment = AttachmentUtil.Attachment
 
 export type PlayerData = {
 	Coins: number,
@@ -85,6 +79,7 @@ local function publish(player: Player, data: PlayerData)
 	player:SetAttribute(PlayerAttr.LoadoutSlots, loadoutSlots(data))
 	player:SetAttribute(PlayerAttr.StoryStageCleared, data.StoryStageCleared)
 	player:SetAttribute(PlayerAttr.DefenseCleared, DefenseProgress.encode(data.DefenseCleared))
+	player:SetAttribute(PlayerAttr.AttachmentData, AttachmentUtil.encode({ items = data.Attachments, equipped = data.WeaponAttachments }))
 end
 
 local function changed(player: Player, data: PlayerData)
@@ -101,6 +96,55 @@ local function cleanDefenseCleared(cleared: { [string]: number }): { [string]: n
 		end
 	end
 	return result
+end
+
+local function collection(data: PlayerData): AttachmentUtil.Collection
+	return { items = data.Attachments, equipped = data.WeaponAttachments }
+end
+
+-- Attachments in the inventory (not on a weapon); the limit (Config/Attachments) counts these.
+local function inventoryCount(data: PlayerData): number
+	return #AttachmentUtil.inventory(collection(data))
+end
+
+-- Drops attachments that no longer match the config, and slots pointing at a missing attachment,
+-- a weapon the player does not own or the wrong slot.
+local function cleanAttachments(data: PlayerData)
+	local items: { Attachment } = {}
+	local seen: { [string]: Attachment } = {}
+	for _, attachment in data.Attachments do
+		if AttachmentUtil.isValid(attachment) and not seen[attachment.id] then
+			seen[attachment.id] = attachment
+			table.insert(items, attachment)
+		end
+	end
+	data.Attachments = items
+
+	local equipped: { [string]: { [string]: string } } = {}
+	local used: { [string]: boolean } = {}
+	for weaponId, slots in data.WeaponAttachments do
+		if WeaponConfigs[weaponId] and table.find(data.Weapons, weaponId) and typeof(slots) == "table" then
+			for slotId, id in slots do
+				local attachment = seen[id]
+				if attachment and attachment.slot == slotId and not used[id] then
+					used[id] = true
+					equipped[weaponId] = equipped[weaponId] or {}
+					equipped[weaponId][slotId] = id
+				end
+			end
+		end
+	end
+	data.WeaponAttachments = equipped
+	data.NextAttachmentId = math.max(math.floor(data.NextAttachmentId), 1)
+end
+
+-- Saves an attachment with a new id. The caller makes sure there is room.
+local function storeAttachment(data: PlayerData, attachment: Attachment): Attachment
+	local stored = table.clone(attachment)
+	stored.id = tostring(data.NextAttachmentId)
+	data.NextAttachmentId += 1
+	table.insert(data.Attachments, stored)
+	return stored
 end
 
 -- Removes anything that no longer exists in the config (renamed weapons and so on).
@@ -130,6 +174,7 @@ local function clean(data: PlayerData)
 	data.UpgradesBought = math.clamp(data.UpgradesBought, 0, #Upgrades.list)
 	data.StoryStageCleared = math.clamp(data.StoryStageCleared, 0, #StoryStages.list)
 	data.DefenseCleared = cleanDefenseCleared(data.DefenseCleared)
+	cleanAttachments(data)
 end
 
 -- Drops loadout slots the player no longer has (e.g. Studio settings lowered the upgrades).
@@ -157,6 +202,16 @@ local function applyStudioSettings(data: PlayerData)
 	local studioCleared = Studio.defenseCleared
 	if studioCleared then
 		data.DefenseCleared = cleanDefenseCleared(studioCleared)
+	end
+	-- Test attachments, only into an empty collection so they do not pile up every join.
+	local studioAttachments = Studio.attachments
+	if studioAttachments and #data.Attachments == 0 then
+		local random = Random.new()
+		for _, rarityId in studioAttachments do
+			if Attachments.rarities[rarityId] then
+				storeAttachment(data, AttachmentUtil.rollWithRarity(rarityId, random))
+			end
+		end
 	end
 	local studioLoadout = Studio.loadout
 	if studioLoadout then
@@ -356,6 +411,96 @@ function DataService.setLoadout(player: Player, slot: number, weaponId: string):
 	data.Loadout = compact
 	changed(player, data)
 	return true
+end
+
+-- Attachments
+
+function DataService.getAttachments(player: Player): AttachmentUtil.Collection
+	local data = DataService.getData(player)
+	return if data then collection(data) else AttachmentUtil.empty()
+end
+
+-- Gives a dropped attachment. With a full inventory it is dismantled at once.
+-- Returns the saved attachment (nil when dismantled) and the coins it gave instead.
+function DataService.grantAttachment(player: Player, attachment: Attachment): (Attachment?, number)
+	local data = DataService.getData(player)
+	if not data then
+		return nil, 0
+	end
+	if inventoryCount(data) >= Attachments.inventoryLimit then
+		local coins = Attachments.rarities[attachment.rarity].scrapCoins
+		data.Coins += coins
+		changed(player, data)
+		return nil, coins
+	end
+	local stored = storeAttachment(data, attachment)
+	changed(player, data)
+	return stored, 0
+end
+
+-- Puts an inventory attachment on an owned weapon, in its own slot. An attachment already in that
+-- slot goes back to the inventory (a swap, so the inventory never grows).
+-- Returns an error text, or nil when it worked.
+function DataService.equipAttachment(player: Player, weaponId: string, attachmentId: string): string?
+	local data = DataService.getData(player)
+	if not data then
+		return "Je gegevens worden nog geladen"
+	end
+	if not table.find(data.Weapons, weaponId) then
+		return "Dat wapen heb je niet"
+	end
+	local all = collection(data)
+	local attachment = AttachmentUtil.find(all, attachmentId)
+	if not attachment then
+		return "Dat attachment bestaat niet meer"
+	end
+	if AttachmentUtil.equippedOn(all, attachmentId) then
+		return "Dat attachment zit al op een wapen"
+	end
+	local slots = data.WeaponAttachments[weaponId] or {}
+	data.WeaponAttachments[weaponId] = slots
+	slots[attachment.slot] = attachmentId
+	changed(player, data)
+	return nil
+end
+
+-- Takes the attachment in a slot off a weapon, back into the inventory (needs room).
+function DataService.unequipAttachment(player: Player, weaponId: string, slotId: string): string?
+	local data = DataService.getData(player)
+	if not data then
+		return "Je gegevens worden nog geladen"
+	end
+	local slots = data.WeaponAttachments[weaponId]
+	if not slots or not slots[slotId] then
+		return "Dat slot is leeg"
+	end
+	if inventoryCount(data) >= Attachments.inventoryLimit then
+		return `Inventaris vol ({Attachments.inventoryLimit}): ontmantel eerst iets`
+	end
+	slots[slotId] = nil
+	if next(slots) == nil then
+		data.WeaponAttachments[weaponId] = nil
+	end
+	changed(player, data)
+	return nil
+end
+
+-- Dismantles an inventory attachment for coins. Returns the coins (0 when it did not work).
+function DataService.scrapAttachment(player: Player, attachmentId: string): number
+	local data = DataService.getData(player)
+	if not data then
+		return 0
+	end
+	local all = collection(data)
+	local attachment = AttachmentUtil.find(all, attachmentId)
+	if not attachment or AttachmentUtil.equippedOn(all, attachmentId) then
+		return 0
+	end
+	table.remove(data.Attachments, table.find(data.Attachments, attachment) :: number)
+	local coins = Attachments.rarities[attachment.rarity].scrapCoins
+	data.Coins += coins
+	changed(player, data)
+	return coins
 end
 
 -- Story progress

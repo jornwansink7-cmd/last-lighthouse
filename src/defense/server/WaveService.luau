@@ -265,6 +265,7 @@ local function restart()
 	DefenseMatchService.resetLighthouse()
 	for _, player in Players:GetPlayers() do
 		player:SetAttribute(GameState.PlayerAttributes.MatchUnlocks, "")
+		player:SetAttribute(GameState.PlayerAttributes.MatchAttachment, "")
 		player:LoadCharacter()
 	end
 	publish()

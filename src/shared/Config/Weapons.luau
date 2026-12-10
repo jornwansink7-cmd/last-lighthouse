@@ -29,6 +29,7 @@ export type WeaponConfig = {
 	aimFov: number, -- camera field of view while aiming
 	scope: boolean, -- true = the weapon hides and a scope overlay shows while aiming
 	shotVisual: string, -- how a shot looks: "Tracer", "Harpoon", "Flare" or "Beam" (Config/Combat.shotVisuals)
+	recoil: number, -- multiplier on the viewmodel kick per shot (Config/Viewmodel); Grip attachments lower it
 }
 
 local DEFAULTS = {
@@ -45,6 +46,7 @@ local DEFAULTS = {
 	aimFov = 50,
 	scope = false,
 	shotVisual = "Tracer",
+	recoil = 1,
 }
 
 local Weapons: { [string]: WeaponConfig } = {

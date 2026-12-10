@@ -11,6 +11,7 @@ local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local Bosses = require(ReplicatedStorage.Shared.Config.Bosses)
 local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
@@ -27,7 +28,7 @@ local BURN_FIRE_NAME = "BurnFire"
 
 type WeaponState = {
 	weaponId: string,
-	stats: Weapons.WeaponConfig, -- the weapon's stats (attachment bonuses follow in a later phase)
+	stats: Weapons.WeaponConfig, -- the weapon's stats including attachment bonuses
 	loadout: { string }, -- weapons taken into the match, by slot
 	activeSlot: number,
 	ammo: number,
@@ -51,10 +52,9 @@ local function getWeapon(state: WeaponState): Weapons.WeaponConfig
 	return state.stats
 end
 
-local function computeStats(_player: Player, weaponId: string): Weapons.WeaponConfig
-	local base = Weapons[weaponId]
-	assert(base, `Unknown weapon id "{weaponId}": add it to Config/Weapons.luau`)
-	return base
+-- The weapon's stats including the bonuses of the attachments on it.
+local function computeStats(player: Player, weaponId: string): Weapons.WeaponConfig
+	return AttachmentUtil.stats(DataService.getAttachments(player), weaponId)
 end
 
 local function publish(player: Player, state: WeaponState)

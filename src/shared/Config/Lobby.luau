@@ -20,6 +20,13 @@ local Lobby = {
 	locationMenuCloseDistance = 20, -- studs
 	sailCooldown = 5, -- seconds between two "Vertrekken" requests of a player
 
+	-- Workbench (opens after upgrade Workbench): attachments on weapons
+	workbenchUpgradeId = "Workbench",
+	benchPartName = "Bench", -- part in Lobby.Upgrades.Workbench.Restored with the "Werkbank" prompt
+	workbenchMenuSize = Vector2.new(1080, 600), -- pixels (shrinks on small screens)
+	workbenchCloseDistance = 16, -- studs
+	scrapConfirmSeconds = 3, -- seconds the "Zeker?" button stays before it resets
+
 	-- Restore effect (client only)
 	restoreEffectTime = 1.2, -- seconds of dust and sparks before the restored model shows
 	restoreFadeTime = 0.8, -- seconds the restored model takes to fade in

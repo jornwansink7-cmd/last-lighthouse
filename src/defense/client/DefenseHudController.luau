@@ -9,6 +9,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
 local Bosses = require(ReplicatedStorage.Shared.Config.Bosses)
 local Waves = require(ReplicatedStorage.Shared.Config.Waves)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
@@ -44,6 +45,7 @@ local bellLabel: TextLabel?
 local endTitle: TextLabel
 local endText: TextLabel
 local unlockText: TextLabel
+local rewardText: TextLabel
 local locationLabel: TextLabel
 local bossPanel: Frame
 local bossNameLabel: TextLabel
@@ -209,7 +211,7 @@ local function buildEndScreen(gui: ScreenGui)
 	menu.Name = "MatchEnd"
 	menu.AnchorPoint = Vector2.new(0.5, 0.5)
 	menu.Position = UDim2.fromScale(0.5, 0.5)
-	menu.Size = UDim2.fromOffset(520, 300)
+	menu.Size = UDim2.fromOffset(560, 350)
 	menu.BackgroundColor3 = colors.panel
 	menu.BackgroundTransparency = 0.05
 	menu.Parent = gui
@@ -225,6 +227,10 @@ local function buildEndScreen(gui: ScreenGui)
 	unlockText.Position = UDim2.fromOffset(20, 146)
 	unlockText.Size = UDim2.new(1, -40, 0, 60)
 	unlockText.TextWrapped = true
+	rewardText = newLabel(menu, "Reward", Theme.fonts.title, 20, colors.gold)
+	rewardText.Position = UDim2.fromOffset(20, 210)
+	rewardText.Size = UDim2.new(1, -40, 0, 48)
+	rewardText.TextWrapped = true
 
 	-- Two buttons side by side. Modal frees the mouse in first person.
 	local function newButton(name: string, text: string, xScale: number, remoteName: string): TextButton
@@ -340,6 +346,9 @@ local function refresh()
 		endText.Text = `{reason}\nWave {wave} van {waveCount} · {attr(Attr.MatchKills, 0)} verslagen · +{attr(Attr.MatchCoins, 0)} coins`
 		local unlocks = Players.LocalPlayer:GetAttribute(GameState.PlayerAttributes.MatchUnlocks)
 		unlockText.Text = if state == States.Won and typeof(unlocks) == "string" then unlocks else ""
+		local reward = AttachmentUtil.decodeReward(Players.LocalPlayer:GetAttribute(GameState.PlayerAttributes.MatchAttachment))
+		rewardText.Text = if reward then AttachmentUtil.rewardText(reward) else ""
+		rewardText.TextColor3 = if reward then AttachmentUtil.color(reward.attachment) else colors.gold
 		if not MenuStack.isOpen(END_MENU) then
 			MenuStack.open(END_MENU)
 		end
@@ -365,6 +374,7 @@ function DefenseHudController:Start()
 
 	ReplicatedStorage.AttributeChanged:Connect(refresh)
 	Players.LocalPlayer:GetAttributeChangedSignal(GameState.PlayerAttributes.MatchUnlocks):Connect(refresh)
+	Players.LocalPlayer:GetAttributeChangedSignal(GameState.PlayerAttributes.MatchAttachment):Connect(refresh)
 	Remotes.get("BossAlert").OnClientEvent:Connect(showAlert)
 	-- The pause countdown ticks every second without an attribute change.
 	local lastSecond = -1

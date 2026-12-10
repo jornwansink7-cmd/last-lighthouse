@@ -10,6 +10,7 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
+local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
 local Attachments = require(ReplicatedStorage.Shared.Config.Attachments)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local GameState = require(ReplicatedStorage.Shared.GameState)
@@ -248,21 +249,28 @@ local function isReloading(): boolean
 	return player:GetAttribute("Reloading") == true
 end
 
+-- The weapon in your hands, including its attachment bonuses (the same numbers the server uses).
 local function getWeapon(): Weapons.WeaponConfig?
 	local weaponId = player:GetAttribute(GameState.PlayerAttributes.WeaponId)
-	return if typeof(weaponId) == "string" then Weapons[weaponId] else nil
+	return if typeof(weaponId) == "string" and Weapons[weaponId]
+		then AttachmentUtil.stats(AttachmentUtil.forPlayer(player), weaponId)
+		else nil
 end
 
 local function getLoadout(): { string }
 	return WeaponUtil.splitList(player:GetAttribute(GameState.PlayerAttributes.Loadout))
 end
 
--- The card shows the best attachment rarity on the weapon (attachments come in a later phase).
+-- The card shows the best attachment rarity on the weapon ("Geen attachments" in grey without).
 local function refreshWeaponCard()
 	local weapon = getWeapon()
 	weaponLabel.Text = if weapon then weapon.displayName else ""
-	local rarity = Attachments.rarities.Common
-	rarityLabel.Text = rarity.displayName
+	local heldId = player:GetAttribute(GameState.PlayerAttributes.WeaponId)
+	local best = if typeof(heldId) == "string"
+		then AttachmentUtil.bestRarity(AttachmentUtil.forPlayer(player), heldId)
+		else nil
+	local rarity = Attachments.rarities[best or Attachments.rarityOrder[1]]
+	rarityLabel.Text = if best then rarity.displayName else "Geen attachments"
 	rarityGradient.Color = ColorSequence.new(rarity.color:Lerp(Color3.new(0, 0, 0), 0.45), rarity.color)
 
 	-- Only with two weapons is there something to switch between.

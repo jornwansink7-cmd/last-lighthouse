@@ -1,0 +1,302 @@
+--!strict
+-- Attachments (Config/Attachments): rolling a new one, describing it and adding the bonuses
+-- to a weapon's stats. Shared, so the client shows exactly the numbers the server uses.
+-- The server sends a player's attachments to the client as the JSON attribute
+-- "AttachmentData" (see encode/decode and GameState.PlayerAttributes).
+
+local HttpService = game:GetService("HttpService")
+
+local Attachments = require(script.Parent.Config.Attachments)
+local Weapons = require(script.Parent.Config.Weapons)
+local GameState = require(script.Parent.GameState)
+
+export type Attachment = {
+	id: string,
+	slot: string, -- key in Config/Attachments.slots
+	rarity: string, -- key in Config/Attachments.rarities
+	stat: string, -- one of the slot's stats
+	bonus: number, -- fraction, 0.05 = 5%
+	stat2: string, -- Mythic only: the slot's other stat; "" otherwise
+	bonus2: number,
+}
+
+-- weapon id -> slot -> attachment id
+export type Equipped = { [string]: { [string]: string } }
+
+export type Collection = {
+	items: { Attachment }, -- every attachment the player has, on a weapon or not
+	equipped: Equipped,
+}
+
+local AttachmentUtil = {}
+
+local function pickRarity(difficultyId: string, random: Random): string
+	local chances = Attachments.chances[difficultyId] or Attachments.chances[Attachments.storyDifficulty]
+	local total = 0
+	for _, rarityId in Attachments.rarityOrder do
+		total += chances[rarityId] or 0
+	end
+	local roll = random:NextNumber(0, total)
+	for _, rarityId in Attachments.rarityOrder do
+		roll -= chances[rarityId] or 0
+		if roll <= 0 and (chances[rarityId] or 0) > 0 then
+			return rarityId
+		end
+	end
+	return Attachments.rarityOrder[1]
+end
+
+-- A bonus between the rarity's min and max, in whole percents.
+local function rollBonus(rarity: Attachments.RarityConfig, random: Random): number
+	local low, high = math.floor(rarity.minBonus * 100 + 0.5), math.floor(rarity.maxBonus * 100 + 0.5)
+	return random:NextInteger(low, high) / 100
+end
+
+-- A new random attachment of this rarity (id still empty: DataService gives it one when saving).
+function AttachmentUtil.rollWithRarity(rarityId: string, random: Random): Attachment
+	local rarity = Attachments.rarities[rarityId]
+	local slotId = Attachments.slotOrder[random:NextInteger(1, #Attachments.slotOrder)]
+	local stats = Attachments.slots[slotId].stats
+	local first = random:NextInteger(1, #stats)
+	local attachment: Attachment = {
+		id = "",
+		slot = slotId,
+		rarity = rarityId,
+		stat = stats[first],
+		bonus = rollBonus(rarity, random),
+		stat2 = "",
+		bonus2 = 0,
+	}
+	if rarity.secondBonus and #stats > 1 then
+		attachment.stat2 = stats[(first % #stats) + 1]
+		attachment.bonus2 = rollBonus(rarity, random)
+	end
+	return attachment
+end
+
+-- A new random attachment; its rarity follows the chances of the difficulty.
+-- Story bosses use Attachments.storyDifficulty.
+function AttachmentUtil.roll(difficultyId: string, random: Random): Attachment
+	return AttachmentUtil.rollWithRarity(pickRarity(difficultyId, random), random)
+end
+
+-- True when every field still matches the config (used when loading saved data).
+function AttachmentUtil.isValid(attachment: any): boolean
+	if typeof(attachment) ~= "table" or typeof(attachment.id) ~= "string" or attachment.id == "" then
+		return false
+	end
+	local slot = Attachments.slots[attachment.slot]
+	if not slot or not Attachments.rarities[attachment.rarity] then
+		return false
+	end
+	if not table.find(slot.stats, attachment.stat) or typeof(attachment.bonus) ~= "number" then
+		return false
+	end
+	if attachment.bonus < 0 or attachment.bonus > 1 then
+		return false
+	end
+	if attachment.stat2 ~= "" and (not table.find(slot.stats, attachment.stat2) or typeof(attachment.bonus2) ~= "number") then
+		return false
+	end
+	return true
+end
+
+-- "+9% schade" or "-8% herlaadtijd".
+function AttachmentUtil.bonusText(stat: string, bonus: number): string
+	local info = (Attachments.stats :: any)[stat]
+	local percent = math.floor(bonus * 100 + 0.5)
+	if not info then
+		return `+{percent}%`
+	end
+	return `{if info.less then "-" else "+"}{percent}% {info.displayName}`
+end
+
+-- All bonuses of an attachment, e.g. "+25% bereik, +24% nauwkeurigheid".
+function AttachmentUtil.describe(attachment: Attachment): string
+	local text = AttachmentUtil.bonusText(attachment.stat, attachment.bonus)
+	if attachment.stat2 ~= "" then
+		text ..= ", " .. AttachmentUtil.bonusText(attachment.stat2, attachment.bonus2)
+	end
+	return text
+end
+
+-- "Episch vizier"
+function AttachmentUtil.title(attachment: Attachment): string
+	local rarity = Attachments.rarities[attachment.rarity]
+	local slot = Attachments.slots[attachment.slot]
+	return `{if rarity then rarity.displayName else attachment.rarity} {if slot then string.lower(slot.displayName) else attachment.slot}`
+end
+
+function AttachmentUtil.color(attachment: Attachment): Color3
+	local rarity = Attachments.rarities[attachment.rarity]
+	return if rarity then rarity.color else Color3.new(1, 1, 1)
+end
+
+function AttachmentUtil.rarityRank(rarityId: string): number
+	return table.find(Attachments.rarityOrder, rarityId) or 0
+end
+
+function AttachmentUtil.find(collection: Collection, attachmentId: string): Attachment?
+	for _, attachment in collection.items do
+		if attachment.id == attachmentId then
+			return attachment
+		end
+	end
+	return nil
+end
+
+-- The weapon id and slot an attachment sits in, or nil when it is in the inventory.
+function AttachmentUtil.equippedOn(collection: Collection, attachmentId: string): (string?, string?)
+	for weaponId, slots in collection.equipped do
+		for slotId, id in slots do
+			if id == attachmentId then
+				return weaponId, slotId
+			end
+		end
+	end
+	return nil, nil
+end
+
+-- Attachments not on a weapon, best rarity first.
+function AttachmentUtil.inventory(collection: Collection): { Attachment }
+	local list: { Attachment } = {}
+	for _, attachment in collection.items do
+		if AttachmentUtil.equippedOn(collection, attachment.id) == nil then
+			table.insert(list, attachment)
+		end
+	end
+	table.sort(list, function(a: Attachment, b: Attachment)
+		local rankA, rankB = AttachmentUtil.rarityRank(a.rarity), AttachmentUtil.rarityRank(b.rarity)
+		if rankA ~= rankB then
+			return rankA > rankB
+		end
+		if a.slot ~= b.slot then
+			return (table.find(Attachments.slotOrder, a.slot) or 0) < (table.find(Attachments.slotOrder, b.slot) or 0)
+		end
+		return a.bonus > b.bonus
+	end)
+	return list
+end
+
+-- The attachments on one weapon, by slot.
+function AttachmentUtil.onWeapon(collection: Collection, weaponId: string): { [string]: Attachment }
+	local result: { [string]: Attachment } = {}
+	local slots = collection.equipped[weaponId]
+	if slots then
+		for slotId, id in slots do
+			local attachment = AttachmentUtil.find(collection, id)
+			if attachment then
+				result[slotId] = attachment
+			end
+		end
+	end
+	return result
+end
+
+-- The best rarity on a weapon, or nil without attachments (weapon card in a match).
+function AttachmentUtil.bestRarity(collection: Collection, weaponId: string): string?
+	local best: string? = nil
+	for _, attachment in AttachmentUtil.onWeapon(collection, weaponId) do
+		if best == nil or AttachmentUtil.rarityRank(attachment.rarity) > AttachmentUtil.rarityRank(best) then
+			best = attachment.rarity
+		end
+	end
+	return best
+end
+
+-- The weapon's stats with the bonuses of its attachments. Bonuses of the same stat add up.
+function AttachmentUtil.stats(collection: Collection, weaponId: string): Weapons.WeaponConfig
+	local base = Weapons[weaponId]
+	assert(base, `Unknown weapon id "{weaponId}": add it to Config/Weapons.luau`)
+	local totals: { [string]: number } = {}
+	for _, attachment in AttachmentUtil.onWeapon(collection, weaponId) do
+		totals[attachment.stat] = (totals[attachment.stat] or 0) + attachment.bonus
+		if attachment.stat2 ~= "" then
+			totals[attachment.stat2] = (totals[attachment.stat2] or 0) + attachment.bonus2
+		end
+	end
+	if next(totals) == nil then
+		return base
+	end
+	local function more(stat: string): number
+		return 1 + (totals[stat] or 0)
+	end
+	local function less(stat: string): number
+		return math.max(0, 1 - (totals[stat] or 0))
+	end
+	local stats = table.clone(base)
+	stats.damage = base.damage * more("Damage")
+	stats.range = base.range * more("Range")
+	stats.aimSpread = base.aimSpread * less("Accuracy")
+	stats.spread = base.spread * less("Spread")
+	stats.fireRate = base.fireRate * more("FireRate")
+	stats.reloadTime = base.reloadTime * less("ReloadTime")
+	stats.recoil = base.recoil * less("Recoil")
+	local extra = totals.MagazineSize or 0
+	if extra > 0 then
+		-- At least one bullet more, so a small magazine also gains something.
+		stats.magazineSize = base.magazineSize + math.max(1, math.floor(base.magazineSize * extra + 0.5))
+	end
+	return stats
+end
+
+function AttachmentUtil.empty(): Collection
+	return { items = {}, equipped = {} }
+end
+
+function AttachmentUtil.encode(collection: Collection): string
+	return HttpService:JSONEncode(collection)
+end
+
+-- Reads the AttachmentData attribute; anything broken gives an empty collection.
+function AttachmentUtil.decode(value: any): Collection
+	if typeof(value) ~= "string" or value == "" then
+		return AttachmentUtil.empty()
+	end
+	local ok, decoded = pcall(function()
+		return HttpService:JSONDecode(value)
+	end)
+	if not ok or typeof(decoded) ~= "table" then
+		return AttachmentUtil.empty()
+	end
+	local items = if typeof(decoded.items) == "table" then decoded.items else {}
+	local equipped = if typeof(decoded.equipped) == "table" then decoded.equipped else {}
+	return { items = items, equipped = equipped }
+end
+
+-- The boss reward of a match (MatchAttachment attribute): the attachment, and the coins it gave
+-- instead when the inventory was full (0 = it went into the inventory). nil = no reward yet.
+export type Reward = { attachment: Attachment, scrapCoins: number }
+
+function AttachmentUtil.encodeReward(reward: Reward): string
+	return HttpService:JSONEncode(reward)
+end
+
+function AttachmentUtil.decodeReward(value: any): Reward?
+	if typeof(value) ~= "string" or value == "" then
+		return nil
+	end
+	local ok, decoded = pcall(function()
+		return HttpService:JSONDecode(value)
+	end)
+	if not ok or typeof(decoded) ~= "table" or typeof(decoded.attachment) ~= "table" then
+		return nil
+	end
+	return { attachment = decoded.attachment, scrapCoins = tonumber(decoded.scrapCoins) or 0 }
+end
+
+-- One line for the end screen, e.g. "Attachment: Episch vizier (+14% bereik)".
+function AttachmentUtil.rewardText(reward: Reward): string
+	local attachment = reward.attachment
+	if reward.scrapCoins > 0 then
+		return `Inventaris vol: {AttachmentUtil.title(attachment)} ontmanteld (+{reward.scrapCoins} coins)`
+	end
+	return `Attachment: {AttachmentUtil.title(attachment)} ({AttachmentUtil.describe(attachment)})`
+end
+
+-- A player's attachments as the server published them (client and server).
+function AttachmentUtil.forPlayer(player: Player): Collection
+	return AttachmentUtil.decode(player:GetAttribute(GameState.PlayerAttributes.AttachmentData))
+end
+
+return AttachmentUtil

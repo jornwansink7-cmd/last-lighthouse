@@ -9,6 +9,9 @@ local Studio = {
 	-- Pretend these Defense locations are cleared (location id -> 1 Normal, 2 Hard, 3 Nightmare), e.g.
 	-- { NeonLighthouse = 1 } opens Hard there and the Vulkaanvuurtoren. nil = your saved progress.
 	defenseCleared = nil :: { [string]: number }?,
+	-- Give these test attachments (rarity ids, random slot and bonus) when you have none at all,
+	-- e.g. { "Common", "Rare", "Epic", "Mythic" } to try the workbench. nil = your saved attachments.
+	attachments = nil :: { string }?,
 	-- Take these weapons into a match (slot 1, slot 2), owned or not. Handy to test weapons in the
 	-- Defense place without buying them first, e.g. { "SniperRifle", "Minigun" }. nil = your own loadout.
 	loadout = nil :: { string }?,

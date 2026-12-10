@@ -26,6 +26,11 @@ local EVENT_NAMES: { string } = {
 	"OpenShop", -- server -> one client: open the weapon shop menu
 	"BuyWeapon", -- client -> server: (weaponId: string) buy a weapon
 	"SetLoadout", -- client -> server: (slot: number, weaponId: string) take a weapon into a match
+	-- Workbench (lobby)
+	"OpenWorkbench", -- server -> one client: open the workbench menu
+	"EquipAttachment", -- client -> server: (weaponId: string, attachmentId: string) put an inventory attachment on a weapon
+	"UnequipAttachment", -- client -> server: (weaponId: string, slotId: string) take an attachment off, back to the inventory
+	"ScrapAttachment", -- client -> server: (attachmentId: string) dismantle an inventory attachment for coins
 	-- Light beam (Defense)
 	"AimLight", -- client -> server: (target: Vector3) where the Light Keeper aims the beam
 	"ToggleLight", -- client -> server: Light Keeper switches the light on/off

@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
+local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Viewmodel = require(ReplicatedStorage.Shared.Config.Viewmodel)
@@ -44,9 +45,12 @@ local scoped = false
 local scopeGui: ScreenGui
 local defaultSensitivity = 1
 
+-- The weapon in your hands, including its attachment bonuses (reload time, recoil).
 local function getWeapon(): Weapons.WeaponConfig?
 	local weaponId = player:GetAttribute(GameState.PlayerAttributes.WeaponId)
-	return if typeof(weaponId) == "string" then Weapons[weaponId] else nil
+	return if typeof(weaponId) == "string" and Weapons[weaponId]
+		then AttachmentUtil.stats(AttachmentUtil.forPlayer(player), weaponId)
+		else nil
 end
 
 local function isAlive(): boolean
@@ -213,7 +217,8 @@ end
 
 -- Called by WeaponController for every shot: recoil and muzzle flash.
 function ViewmodelController.kick()
-	recoil = math.min(recoil + 1, 2.5)
+	local weapon = getWeapon()
+	recoil = math.min(recoil + (if weapon then weapon.recoil else 1), 2.5)
 	local part, light = flash, flashLight
 	if not part or not light then
 		return
