@@ -29,6 +29,7 @@ local EnemyAI = require(script.Parent.Match.EnemyAI)
 local EnemyService = require(script.Parent.Match.EnemyService)
 local BossRole = require(script.Parent.Match.Roles.Boss)
 local CombatService = require(script.Parent.Match.CombatService)
+local SurvivorService = require(script.Parent.SurvivorService)
 
 local Attr = GameState.Attributes
 local PlayerAttr = GameState.PlayerAttributes
@@ -71,13 +72,33 @@ local function storyText(text: string)
 	Remotes.get("StoryText"):FireAllClients(text)
 end
 
+-- Stage 15: the survivors appear at Map.Survivors.Spawn* and follow the players to the boat.
+local function releaseSurvivors()
+	local points: { Vector3 } = {}
+	local spawns = map and map:FindFirstChild("Survivors")
+	if spawns then
+		for _, part in spawns:GetChildren() do
+			if part:IsA("BasePart") then
+				table.insert(points, part.Position)
+			end
+		end
+	end
+	if #points == 0 then
+		local startPart = map and map:FindFirstChild("StartSpawn")
+		if startPart and startPart:IsA("BasePart") then
+			table.insert(points, startPart.Position)
+		end
+	end
+	SurvivorService.release(points)
+end
+
 local function objective(): string
 	if state == States.Won then
 		return "Stage gehaald!"
 	elseif state == States.Lost then
 		return "Iedereen is gevallen"
 	elseif clueFound then
-		return "Terug naar de boot"
+		return if config.rescue then "Breng de overlevenden naar de boot" else "Terug naar de boot"
 	elseif guardsLeft == 0 then
 		return "Doorzoek het laatste huis"
 	elseif guardsLeft > 0 then
@@ -229,6 +250,9 @@ local function onSearch(player: Player, buildingName: string)
 		end
 		clueFound = true
 		storyText(config.clueText or config.clue or "Je vindt een aanwijzing")
+		if config.rescue then
+			releaseSurvivors()
+		end
 		if boatPrompt then
 			boatPrompt.Enabled = true
 		end
@@ -333,6 +357,7 @@ end
 local function startMatch()
 	matchToken += 1
 	EnemyService.clear()
+	SurvivorService.clear()
 	table.clear(enemyEncounter)
 	table.clear(triggered)
 	table.clear(searched)

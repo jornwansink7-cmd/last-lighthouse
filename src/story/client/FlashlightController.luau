@@ -1,6 +1,7 @@
 --!strict
--- Dark stages (Config/StoryStages `dark = true`, the mine tunnels of stage 6): a flashlight on the
--- weapon that lights up where you look. Only on this client: everyone has their own light.
+-- Dark stages (Config/StoryStages `dark = true`: the mine tunnels of stage 6, the mist of stage 14)
+-- and storm outages (stage 12, attribute StormOutage): a flashlight on the weapon that lights up
+-- where you look. Only on this client: everyone has their own light.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -61,7 +62,8 @@ end
 local function refresh()
 	local stage = ReplicatedStorage:GetAttribute(Attr.StoryStage)
 	local config = if typeof(stage) == "number" then StoryStages.list[stage] else nil
-	if config and config.dark then
+	local stormOut = config ~= nil and config.storm == true and ReplicatedStorage:GetAttribute(Attr.StormOutage) == true
+	if config and (config.dark or stormOut) then
 		turnOn()
 	else
 		turnOff()
@@ -70,6 +72,7 @@ end
 
 function FlashlightController:Start()
 	ReplicatedStorage:GetAttributeChangedSignal(Attr.StoryStage):Connect(refresh)
+	ReplicatedStorage:GetAttributeChangedSignal(Attr.StormOutage):Connect(refresh)
 	Players.LocalPlayer.CharacterAdded:Connect(refresh)
 	refresh()
 end

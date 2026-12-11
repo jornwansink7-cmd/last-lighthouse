@@ -40,6 +40,8 @@ local GameState = {
 		BossHealth = "BossHealth",
 		BossMaxHealth = "BossMaxHealth",
 		BossId = "BossId", -- key in Config/Bosses of the boss this match uses (set by the Boss role)
+		StormOutage = "StormOutage", -- true while the storm has knocked out the lights (story stage 12)
+		SurvivorsFollowing = "SurvivorsFollowing", -- true once the survivors walk with the players (story stage 15)
 		-- Lobby: the Trofeeënhal ranking, JSON list of { name, kills } (best first); "" = not available
 		KillsLeaderboard = "KillsLeaderboard",
 	},
@@ -73,6 +75,7 @@ local GameState = {
 		PartyLeader = "PartyLeader", -- lobby, on a party member: user id of the leader who chooses (0 = not in a party)
 		TotalKills = "TotalKills", -- enemies this player finished off, all matches together
 		BossesDefeated = "BossesDefeated", -- JSON list of boss names this player helped defeat (Trofeeënhal statues)
+		SurvivorsRescued = "SurvivorsRescued", -- true once story stage 15 is won: the survivors live on the island
 	},
 	MatchStates = {
 		Waiting = "Waiting", -- before the first wave: shoot the bell

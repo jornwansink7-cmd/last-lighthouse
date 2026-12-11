@@ -19,6 +19,9 @@ export type StageConfig = {
 	clueText: string?, -- shown when the last building is searched
 	tutorial: { string }?, -- help texts at the start (stage 1)
 	dark: boolean?, -- dark tunnels: everyone gets a flashlight on their weapon (story/client/FlashlightController)
+	ghosts: boolean?, -- enemies are only visible inside your flashlight beam (story/client/MistGhostController)
+	storm: boolean?, -- now and then the storm knocks out all lights (story/server/StormService)
+	rescue: boolean?, -- the last building holds the survivors instead of a clue; winning rescues them
 }
 
 -- A group of enemies that comes when a player walks into `zone` (Map.Zones.<zone>).
@@ -51,6 +54,16 @@ local StoryStages = {
 	-- Treasure room (stage 8): Map.Treasure.CrackedWall breaks after this many hits and gives every
 	-- player the coins (once per match).
 	treasure = { wallHits = 3, coins = 150, text = "Een verborgen schatkamer! +{coins} coins voor iedereen." },
+	-- Poison clouds (stage 11, Map.PoisonClouds or attribute PoisonCloud) and lava (stage 13,
+	-- Map.Lava or attribute Lava): players standing in them take `damage` every `interval` seconds
+	-- (story/server/HazardService). Enemies are not hurt.
+	poisonCloud = { damage = 6, interval = 1 },
+	lava = { damage = 15, interval = 0.5 },
+	-- Storm (stage 12): every `interval` seconds a lightning flash, then all lights of Map.Lanterns and
+	-- Map.Boat are out for `outage` seconds (the flashlight switches on meanwhile).
+	storm = { interval = 16, outage = 6, flashTime = 0.25, text = "De bliksem slaat in: het licht valt uit!" },
+	-- Mist ghosts (stage 14): visible within the flashlight's angle and this range.
+	ghostRange = 55,
 	-- Upgrade needed for a stage range (first stage of the range -> upgrade id).
 	requirements = {
 		{ fromStage = 6, upgrade = "Boathouse" },
@@ -282,11 +295,117 @@ local StoryStages = {
 			},
 			clueText = "Een noodsignaal, nog aan: \"Wie dit hoort: we zitten verder naar het noorden. Volg het licht.\"",
 		},
-		{ displayName = "Paddenstoelenwoud", theme = "StorySwamp", enemies = "Sporenzombies", special = "Gifwolken", clue = "Een tekening van een haven" },
-		{ displayName = "Stormklif", theme = "Cloud", enemies = "Bliksemwezens", special = "Onweer schakelt licht uit", clue = "Een kompas" },
-		{ displayName = "Lavakust", theme = "Volcano", enemies = "Lavasalamanders", special = "Lava op de route", clue = "Coördinaten op een steen" },
-		{ displayName = "Mistarchipel", theme = "StoryMist", enemies = "Mistgeesten", special = "Alleen zichtbaar met je zaklamp", clue = "Een lichtsignaal in de verte" },
-		{ displayName = "De Laatste Haven", theme = "Abyss", enemies = "Alles door elkaar", special = "Boss, daarna mensen redden", bossName = "De Leviathan" },
+		{
+			displayName = "Paddenstoelenwoud",
+			theme = "StorySwamp",
+			enemies = "Sporenzombies",
+			special = "Gifwolken",
+			clue = "Een tekening van een haven",
+			map = "Stage11",
+			names = { Walker = "Sporenzombie", Runner = "Sporenrenner", Exploder = "Sporenbol" },
+			encounters = {
+				{ zone = "Zone1", enemies = { Walker = 5, Runner = 2 } :: { [string]: number } },
+				{ zone = "Zone2", enemies = { Walker = 6, Runner = 3, Exploder = 2 } :: { [string]: number } },
+				{ zone = "Zone3", enemies = { Walker = 7, Runner = 4, Exploder = 2 } :: { [string]: number } },
+				{ zone = "Zone4", enemies = { Walker = 8, Runner = 4, Exploder = 3 } :: { [string]: number }, guardsClue = true },
+			},
+			searchTexts = {
+				Hut1 = "Gasmaskers aan de muur. Eentje ontbreekt.",
+				Hut2 = "Sporen op alles. Hou je adem in en loop door.",
+				Hut3 = "Een kinderbed met een tekening van een vuurtoren erboven.",
+			},
+			clueText = "Een tekening van een haven met hijskranen, en een bliksemschicht erboven.",
+		},
+		{
+			displayName = "Stormklif",
+			theme = "Cloud",
+			enemies = "Bliksemwezens",
+			special = "Onweer schakelt licht uit",
+			clue = "Een kompas",
+			map = "Stage12",
+			storm = true,
+			names = { Flyer = "Bliksemwezen", Walker = "Stormzombie", Spitter = "Stormschieter" },
+			encounters = {
+				{ zone = "Zone1", enemies = { Flyer = 3, Walker = 3 } :: { [string]: number } },
+				{ zone = "Zone2", enemies = { Flyer = 4, Walker = 4, Spitter = 1 } :: { [string]: number } },
+				{ zone = "Zone3", enemies = { Flyer = 5, Walker = 5, Spitter = 2 } :: { [string]: number } },
+				{ zone = "Zone4", enemies = { Flyer = 6, Walker = 6, Spitter = 2 } :: { [string]: number }, guardsClue = true },
+			},
+			searchTexts = {
+				Hut1 = "Verbrande kabels. De bliksem is hier vaak ingeslagen.",
+				Hut2 = "Een zaklamp met lege batterijen. Gelukkig heb jij er een.",
+				WeatherStation = "Een weerkaart: de storm trekt naar het zuiden, naar een vulkaan.",
+			},
+			clueText = "Een kompas dat niet naar het noorden wijst, maar naar een gloeiende kust.",
+		},
+		{
+			displayName = "Lavakust",
+			theme = "Volcano",
+			enemies = "Lavasalamanders",
+			special = "Lava op de route",
+			clue = "Coördinaten op een steen",
+			map = "Stage13",
+			names = { Walker = "Lavasalamander", Runner = "Vuurhagedis", Giant = "Magmareus" },
+			encounters = {
+				{ zone = "Zone1", enemies = { Walker = 5, Runner = 2 } :: { [string]: number } },
+				{ zone = "Zone2", enemies = { Walker = 6, Runner = 4 } :: { [string]: number } },
+				{ zone = "Zone3", enemies = { Walker = 7, Runner = 4, Giant = 1 } :: { [string]: number } },
+				{ zone = "Zone4", enemies = { Walker = 8, Runner = 5, Giant = 1 } :: { [string]: number }, guardsClue = true },
+			},
+			searchTexts = {
+				Hut1 = "Gesmolten flessen op de vensterbank. Het was hier heet.",
+				Hut2 = "Laarzen met verbrande zolen. Iemand is over de lava gesprongen.",
+				Hut3 = "Een kaart van eilandjes in de mist, met bruggen ertussen.",
+			},
+			clueText = "Coördinaten in een steen gekrast: een eilandengroep vol mist.",
+		},
+		{
+			displayName = "Mistarchipel",
+			theme = "StoryMist",
+			enemies = "Mistgeesten",
+			special = "Alleen zichtbaar met je zaklamp",
+			clue = "Een lichtsignaal in de verte",
+			map = "Stage14",
+			dark = true,
+			ghosts = true,
+			names = { Walker = "Mistgeest", Runner = "Snelle mistgeest", Flyer = "Zwevende mistgeest" },
+			encounters = {
+				{ zone = "Zone1", enemies = { Walker = 4, Runner = 2 } :: { [string]: number } },
+				{ zone = "Zone2", enemies = { Walker = 5, Runner = 3, Flyer = 2 } :: { [string]: number } },
+				{ zone = "Zone3", enemies = { Walker = 6, Runner = 3, Flyer = 3 } :: { [string]: number } },
+				{ zone = "Zone4", enemies = { Walker = 7, Runner = 4, Flyer = 3 } :: { [string]: number }, guardsClue = true },
+			},
+			searchTexts = {
+				Hut1 = "Een lantaarn die nog warm is. Ze waren hier pas nog.",
+				Hut2 = "Krassen op de deur: \"Niet in de mist kijken.\"",
+				Hut3 = "Een verrekijker. In de verte knippert een licht: kort, kort, lang.",
+			},
+			clueText = "Een lichtsignaal in de verte: de laatste haven. Daar zijn ze!",
+		},
+		{
+			displayName = "De Laatste Haven",
+			theme = "Abyss",
+			enemies = "Alles door elkaar",
+			special = "Boss, daarna mensen redden",
+			bossName = "De Leviathan",
+			bossId = "Leviathan",
+			map = "Stage15",
+			rescue = true,
+			names = { Walker = "Havenzombie", Runner = "Havenrat", Flyer = "Zeemeeuw", Spitter = "Slijkspuwer", ShieldBearer = "Havenwachter", Exploder = "Gaszombie", Healer = "Zeeheks", Giant = "Havenreus" },
+			encounters = {
+				{ zone = "Zone1", enemies = { Walker = 4, Runner = 3, Flyer = 2 } :: { [string]: number } },
+				{ zone = "Zone2", enemies = { Walker = 5, Spitter = 2, ShieldBearer = 2, Exploder = 1 } :: { [string]: number } },
+				{ zone = "Zone3", enemies = { Walker = 6, Runner = 3, Healer = 1, Giant = 1, Flyer = 2 } :: { [string]: number } },
+				-- De Leviathan and his crew; the shelter can only be opened once they are all gone.
+				{ zone = "Zone4", enemies = { Boss = 1, Walker = 5 } :: { [string]: number }, guardsClue = true },
+			},
+			searchTexts = {
+				Office = "Een rooster met namen en wachttijden. De laatste dienst is nooit afgelost.",
+				Warehouse = "Lege kratten met eten. Iemand heeft hier lang gewacht.",
+				Canteen = "Vijf borden op tafel, net afgewassen.",
+			},
+			clueText = "Vijf mensen kijken je aan in het licht van je lamp. \"Je bent gekomen!\" Breng ze naar de boot.",
+		},
 	} :: { StageConfig },
 }
 

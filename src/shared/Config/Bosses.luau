@@ -189,6 +189,48 @@ local Bosses = {
 			markerRadius = 2,
 			text = "{boss} fluit: de ratten komen uit het riool!",
 		} :: SummonConfig,
+		-- De Leviathan (story stage 15)
+		FloodWave = {
+			kind = "Stomp",
+			color = rgb(60, 200, 255),
+			windup = 1.3,
+			radius = 50,
+			travelTime = 1.2,
+			ringWidth = 3.5,
+			damage = 32,
+			text = "{boss} duikt op: spring over de vloedgolf!",
+		} :: StompConfig,
+		WaterJet = {
+			kind = "Laser",
+			color = rgb(120, 230, 255),
+			windup = 1.3,
+			sweepTime = 2,
+			sweepAngle = 120,
+			length = 70,
+			width = 4,
+			damage = 35,
+			text = "{boss} spuit een waterstraal: ga uit de rode lijn!",
+		} :: LaserConfig,
+		RockRain = {
+			kind = "RocketRain",
+			color = rgb(70, 75, 80),
+			windup = 2,
+			rocketsPerPlayer = 3,
+			spread = 10,
+			radius = 7,
+			fallTime = 0.45,
+			damage = 32,
+			text = "{boss} smijt rotsen omhoog: weg uit de rode cirkels!",
+		} :: RocketRainConfig,
+		SummonSailors = {
+			kind = "Summon",
+			windup = 1.4,
+			roleId = "Walker",
+			count = 4,
+			distance = 11,
+			markerRadius = 2.5,
+			text = "{boss} roept de verdronken matrozen uit de diepte!",
+		} :: SummonConfig,
 	},
 
 	list = {
@@ -218,6 +260,15 @@ local Bosses = {
 			weakPointColor = rgb(150, 255, 60),
 			accentColor = rgb(90, 75, 55),
 			healthScale = 0.15, -- about 7.900 HP at stage 10
+		},
+		Leviathan = {
+			attacks = { "FloodWave", "WaterJet", "RockRain", "SummonSailors" },
+			specialRange = 85,
+			firstSpecialAfter = 3,
+			specialInterval = 3.5,
+			weakPointColor = rgb(60, 220, 255),
+			accentColor = rgb(25, 60, 75),
+			healthScale = 0.1, -- about 10.600 HP at stage 15 (stage scaling is x7 by then)
 		},
 	} :: { [string]: BossConfig },
 	default = "MechaKolos", -- used when a location has no bossId yet

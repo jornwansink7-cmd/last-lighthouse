@@ -53,6 +53,20 @@ $CORAL = @(255, 110, 150)
 $LAGOON = @(60, 200, 230)
 $ASPHALT_GREY = @(55, 55, 60)
 $BRICK_RED = @(120, 70, 60)
+$FOREST_FLOOR = @(55, 45, 70)
+$STEM = @(220, 210, 190)
+$CAP = @(170, 60, 200)
+$POISON = @(120, 255, 90)
+$HEATH = @(90, 85, 70)
+$BASALT = @(40, 35, 38)
+$ASH = @(80, 75, 75)
+$LAVA = @(255, 110, 30)
+$MIST_GRASS = @(70, 85, 80)
+$CONCRETE = @(110, 112, 118)
+$CONTAINER_RED = @(140, 50, 40)
+$CONTAINER_BLUE = @(40, 70, 120)
+$CONTAINER_GREEN = @(50, 100, 70)
+$CRANE = @(200, 150, 40)
 
 $MAT_SAND = 1296
 $MAT_GRASS = 1280
@@ -72,6 +86,7 @@ $MAT_BRICK = 848
 $MAT_COBBLE = 880
 $MAT_METAL = 1088
 $MAT_ASPHALT = 1376
+$MAT_CONCRETE = 816
 
 $IDENTITY = @(@(1, 0, 0), @(0, 1, 0), @(0, 0, 1))
 
@@ -700,7 +715,250 @@ function Stage10() {
     )
 }
 
-$stages = @{ 1 = ${function:Stage1}; 2 = ${function:Stage2}; 3 = ${function:Stage3}; 4 = ${function:Stage4}; 5 = ${function:Stage5}; 6 = ${function:Stage6}; 7 = ${function:Stage7}; 8 = ${function:Stage8}; 9 = ${function:Stage9}; 10 = ${function:Stage10} }
+# Stage 11: Paddenstoelenwoud. A dark forest of giant mushrooms; green poison clouds hang over the
+# route (PoisonClouds.*: standing in one hurts players a little every second, story/server/HazardService).
+function Stage11() {
+    $island = New-Object System.Collections.ArrayList
+    foreach ($p in @(
+        (Part "Ground" @(150, 4, 300) @(0, -2, 45) $FOREST_FLOOR $MAT_GRASS)
+        (Part "Path" @(8, 0.2, 270) @(0, 0.25, 50) $DIRT $MAT_GROUND)
+    )) { [void]$island.Add($p) }
+    $mushrooms = @(@(-40, -70, 14), @(38, -45, 18), @(-48, 5, 22), @(45, 35, 16), @(-20, 60, 12), @(48, 85, 20), @(-45, 120, 18), @(25, 140, 14), @(-55, 160, 24))
+    $n = 1
+    foreach ($m in $mushrooms) {
+        [void]$island.Add((Part "Stem$n" @(2.5, $m[2], 2.5) @($m[0], ($m[2] / 2), $m[1]) $STEM $MAT_SMOOTH))
+        [void]$island.Add((Part "Cap$n" @(($m[2] * 0.8), 2.5, ($m[2] * 0.8)) @($m[0], ($m[2] + 1), $m[1]) $CAP $MAT_NEON))
+        $n++
+    }
+    foreach ($p in (Sea)) { [void]$island.Add($p) }
+    $clouds = @(
+        (Part "Cloud1" @(40, 8, 14) @(0, 4, (-30)) $POISON $MAT_SMOOTH @{ Transparency = 0.6; CanCollide = $false; CanQuery = $false; CanTouch = $false; CastShadow = $false; Attributes = @{ PoisonCloud = $true } })
+        (Part "Cloud2" @(40, 8, 14) @(0, 4, 40) $POISON $MAT_SMOOTH @{ Transparency = 0.6; CanCollide = $false; CanQuery = $false; CanTouch = $false; CastShadow = $false; Attributes = @{ PoisonCloud = $true } })
+        (Part "Cloud3" @(40, 8, 14) @(0, 4, 100) $POISON $MAT_SMOOTH @{ Transparency = 0.6; CanCollide = $false; CanQuery = $false; CanTouch = $false; CastShadow = $false; Attributes = @{ PoisonCloud = $true } })
+    )
+    $buildings = @(
+        (Building "Hut1" 28 (-20) 14 14 "west" "Note" "shack")
+        (Building "Hut2" (-28) 40 14 14 "east" "Note" "shack")
+        (Building "Hut3" 28 100 14 14 "west" "Note" "shack")
+        (Building "LastHouse" 0 170 22 18 "south" "Drawing")
+    )
+    $zones = @(
+        (Zone "Zone1" (-55) @(@(-30, -25), @(30, -20), @(0, -10)))
+        (Zone "Zone2" 5 @(@(-35, 45), @(35, 40), @(0, 60)))
+        (Zone "Zone3" 65 @(@(-35, 105), @(35, 110), @(0, 125)))
+        (Zone "Zone4" 128 @(@(-25, 188), @(25, 188), @(0, 195)))
+    )
+    return @(
+        (Model "Island" $island)
+        (Model "PoisonClouds" $clouds)
+        (Model "Harbor" (Harbor))
+        (Model "Boat" (Boat $WARM))
+        (Model "Lanterns" (Lanterns (-95) 170 (@(200, 120, 255)) $WARM))
+        (Model "Buildings" $buildings)
+        (Model "Zones" $zones)
+        (Hidden "StartSpawn" @(6, 1, 6) @(0, 2, -112))
+    )
+}
+
+# Stage 12: Stormklif. A bare cliff top with tall rock spires; the storm (story/server/StormService)
+# now and then knocks out every light in Lanterns and Boat.
+function Stage12() {
+    $island = New-Object System.Collections.ArrayList
+    foreach ($p in @(
+        (Part "Rock" @(150, 4, 300) @(0, -2, 45) $ROCK $MAT_ROCK)
+        (Part "Heath" @(100, 0.2, 200) @(0, 0.1, 70) $HEATH $MAT_GRASS)
+        (Part "Path" @(8, 0.2, 270) @(0, 0.25, 50) $DIRT $MAT_GROUND)
+    )) { [void]$island.Add($p) }
+    $spires = @(@(-55, -60, 30), @(55, -20, 40), @(-60, 40, 36), @(58, 90, 44), @(-50, 140, 32), @(50, 175, 38), @(-30, -90, 12), @(30, 60, 14))
+    $n = 1
+    foreach ($s in $spires) {
+        [void]$island.Add((Part "Spire$n" @(10, $s[2], 10) @($s[0], ($s[2] / 2), $s[1]) $ROCK $MAT_ROCK))
+        $n++
+    }
+    foreach ($p in (Sea)) { [void]$island.Add($p) }
+    $buildings = @(
+        (Building "Hut1" 28 (-20) 14 14 "west" "Note")
+        (Building "Hut2" (-28) 40 14 14 "east" "Note")
+        (Building "WeatherStation" 28 100 16 16 "west" "Note")
+        (Building "LastHouse" 0 170 22 18 "south" "Compass")
+    )
+    $zones = @(
+        (Zone "Zone1" (-55) @(@(-30, -25), @(30, -20), @(0, -5)))
+        (Zone "Zone2" 5 @(@(-35, 45), @(35, 40), @(0, 60)))
+        (Zone "Zone3" 65 @(@(-35, 105), @(35, 110), @(0, 125)))
+        (Zone "Zone4" 128 @(@(-25, 188), @(25, 188), @(0, 195)))
+    )
+    return @(
+        (Model "Island" $island)
+        (Model "Harbor" (Harbor))
+        (Model "Boat" (Boat $WARM))
+        (Model "Lanterns" (Lanterns (-95) 170 (@(170, 200, 255)) $WARM))
+        (Model "Buildings" $buildings)
+        (Model "Zones" $zones)
+        (Hidden "StartSpawn" @(6, 1, 6) @(0, 2, -112))
+    )
+}
+
+# Stage 13: Lavakust. Black basalt with three lava streams across the route (Lava.*: standing in
+# them hurts a lot, story/server/HazardService); stepping stones lead over them.
+function LavaStream($name, $z) {
+    return (Part $name @(160, 1, 10) @(0, (-0.3), $z) $LAVA $MAT_NEON @{ CanCollide = $false; CanQuery = $false; CanTouch = $false; Attributes = @{ Lava = $true } } @((PointLight $LAVA 24 1.5)))
+}
+
+function Stage13() {
+    $island = New-Object System.Collections.ArrayList
+    foreach ($p in @(
+        (Part "Basalt" @(150, 4, 300) @(0, -2, 45) $BASALT $MAT_ROCK)
+        (Part "Path" @(8, 0.2, 270) @(0, 0.25, 50) $ASH $MAT_GROUND)
+    )) { [void]$island.Add($p) }
+    # Stepping stones: three per stream, 1.2 studs above the ground (above the lava).
+    $n = 1
+    foreach ($z in @(-30, 40, 100)) {
+        foreach ($dz in @(-3.5, 0, 3.5)) {
+            [void]$island.Add((Part "Stone$n" @(4, 1.2, 2.6) @(0, 0.6, ($z + $dz)) $STONE $MAT_SLATE))
+            $n++
+        }
+    }
+    $cones = @(@(-55, -60, 18), @(58, 10, 24), @(-60, 80, 20), @(55, 140, 26))
+    $n = 1
+    foreach ($c in $cones) {
+        [void]$island.Add((Part "Cone$n" @(16, $c[2], 16) @($c[0], ($c[2] / 2), $c[1]) $BASALT $MAT_ROCK))
+        [void]$island.Add((Part "Crater$n" @(8, 1, 8) @($c[0], ($c[2] + 0.3), $c[1]) $LAVA $MAT_NEON))
+        $n++
+    }
+    foreach ($p in (Sea)) { [void]$island.Add($p) }
+    $lava = @((LavaStream "Stream1" (-30)), (LavaStream "Stream2" 40), (LavaStream "Stream3" 100))
+    $buildings = @(
+        (Building "Hut1" 28 (-55) 14 14 "west" "Note")
+        (Building "Hut2" (-28) 10 14 14 "east" "Note")
+        (Building "Hut3" 28 70 14 14 "west" "Note")
+        (Building "LastHouse" 0 165 22 18 "south" "Stone")
+    )
+    $zones = @(
+        (Zone "Zone1" (-55) @(@(-30, -15), @(30, -10), @(0, -5)))
+        (Zone "Zone2" 5 @(@(-35, 55), @(35, 60), @(0, 65)))
+        (Zone "Zone3" 65 @(@(-35, 115), @(35, 115), @(0, 125)))
+        (Zone "Zone4" 128 @(@(-25, 185), @(25, 185), @(0, 192)))
+    )
+    return @(
+        (Model "Island" $island)
+        (Model "Lava" $lava)
+        (Model "Harbor" (Harbor))
+        (Model "Boat" (Boat $WARM))
+        (Model "Lanterns" (Lanterns (-95) 170 $WARM (@(255, 120, 60))))
+        (Model "Buildings" $buildings)
+        (Model "Zones" $zones)
+        (Hidden "StartSpawn" @(6, 1, 6) @(0, 2, -112))
+    )
+}
+
+# Stage 14: Mistarchipel. Small islands joined by plank bridges in thick mist; mist ghosts are only
+# visible in your flashlight (story/client/MistGhostController, Config/StoryStages ghosts = true).
+function Stage14() {
+    $island = New-Object System.Collections.ArrayList
+    $islets = @(@(-95, -60, 60), @(-35, 20, 70), @(45, 100, 70), @(130, 200, 80))
+    $n = 1
+    foreach ($i in $islets) {
+        $len = $i[1] - $i[0]
+        [void]$island.Add((Part "Islet$n" @($i[2], 4, $len) @(0, -2, (($i[0] + $i[1]) / 2)) $MIST_GRASS $MAT_GRASS))
+        $n++
+    }
+    $bridges = @(@(-60, -35), @(20, 45), @(100, 130))
+    $n = 1
+    foreach ($b in $bridges) {
+        $len = $b[1] - $b[0]
+        [void]$island.Add((Part "Bridge$n" @(8, 0.6, ($len + 2)) @(0, -0.3, (($b[0] + $b[1]) / 2)) $WOOD $MAT_PLANKS))
+        [void]$island.Add((Part "RailW$n" @(0.4, 2, ($len + 2)) @(-4, 1, (($b[0] + $b[1]) / 2)) $WOOD_DARK $MAT_WOOD))
+        [void]$island.Add((Part "RailE$n" @(0.4, 2, ($len + 2)) @(4, 1, (($b[0] + $b[1]) / 2)) $WOOD_DARK $MAT_WOOD))
+        $n++
+    }
+    [void]$island.Add((Part "Path" @(6, 0.2, 290) @(0, 0.1, 50) $DIRT $MAT_GROUND))
+    $stones = @(@(-25, -80), @(28, -50), @(-30, 0), @(30, 70), @(-25, 90), @(35, 150), @(-30, 185))
+    $n = 1
+    foreach ($s in $stones) {
+        [void]$island.Add((Part "Standing$n" @(2, 7, 2) @($s[0], 3.5, $s[1]) $STONE $MAT_SLATE))
+        $n++
+    }
+    foreach ($p in (Sea)) { [void]$island.Add($p) }
+    $buildings = @(
+        (Building "Hut1" 22 (-15) 14 14 "west" "Note" "shack")
+        (Building "Hut2" (-22) 60 14 14 "east" "Note" "shack")
+        (Building "Hut3" 22 85 14 14 "west" "Note" "shack")
+        (Building "LastHouse" 0 175 22 18 "south" "Signal")
+    )
+    $zones = @(
+        (Zone "Zone1" (-55) @(@(-20, -10), @(20, 0), @(0, 10)))
+        (Zone "Zone2" 5 @(@(-25, 60), @(25, 55), @(0, 70)))
+        (Zone "Zone3" 65 @(@(-25, 140), @(25, 145), @(0, 150)))
+        (Zone "Zone4" 128 @(@(-25, 190), @(25, 190), @(0, 196)))
+    )
+    return @(
+        (Model "Island" $island)
+        (Model "Harbor" (Harbor))
+        (Model "Boat" (Boat $WARM))
+        (Model "Lanterns" (Lanterns (-95) 170 (@(200, 220, 255)) $WARM))
+        (Model "Buildings" $buildings)
+        (Model "Zones" $zones)
+        (Hidden "StartSpawn" @(6, 1, 6) @(0, 2, -112))
+    )
+}
+
+# Stage 15: De Laatste Haven. A dark harbour full of containers and cranes; the route ends at a
+# quay (the boss fight with De Leviathan) in front of the shelter where the survivors hide (LastHouse).
+# Survivors.Spawn* are where the rescued survivors appear (StoryMatchService).
+function Stage15() {
+    $island = New-Object System.Collections.ArrayList
+    foreach ($p in @(
+        (Part "Quay" @(160, 4, 360) @(0, -2, 75) $CONCRETE $MAT_CONCRETE)
+        (Part "Road" @(12, 0.2, 250) @(0, 0.1, 15) $ASPHALT_GREY $MAT_ASPHALT)
+        (Part "Plaza" @(80, 0.2, 60) @(0, 0.1, 165) $STONE $MAT_SLATE)
+    )) { [void]$island.Add($p) }
+    $containers = @(@(-30, -70, 1), @(-40, -20, 2), @(35, -40, 3), @(40, 20, 1), @(-35, 50, 3), @(38, 80, 2), @(-40, 110, 1), @(30, 130, 2))
+    $colors = @($CONTAINER_RED, $CONTAINER_BLUE, $CONTAINER_GREEN, $CONTAINER_RED)
+    $n = 1
+    foreach ($c in $containers) {
+        for ($h = 0; $h -lt $c[2]; $h++) {
+            [void]$island.Add((Part "Container$n" @(8, 8, 20) @($c[0], (4 + $h * 8), $c[1]) $colors[($n % 4)] $MAT_METAL))
+            $n++
+        }
+    }
+    foreach ($cr in @(@(-60, 0), @(60, 100))) {
+        [void]$island.Add((Part "CraneTower" @(3, 40, 3) @($cr[0], 20, $cr[1]) $CRANE $MAT_METAL))
+        [void]$island.Add((Part "CraneArm" @(30, 2, 2) @(($cr[0] / 2), 39, $cr[1]) $CRANE $MAT_METAL))
+    }
+    foreach ($p in (Sea)) { [void]$island.Add($p) }
+    $buildings = @(
+        (Building "Office" 28 (-30) 14 14 "west" "Note")
+        (Building "Warehouse" (-28) 40 16 16 "east" "Note")
+        (Building "Canteen" 28 95 14 14 "west" "Note")
+        (Building "LastHouse" 0 215 30 22 "south" "Survivors")
+    )
+    $survivors = @(
+        (Hidden "Spawn1" @(2, 1, 2) @(-6, 1, 208))
+        (Hidden "Spawn2" @(2, 1, 2) @(-3, 1, 212))
+        (Hidden "Spawn3" @(2, 1, 2) @(0, 1, 208))
+        (Hidden "Spawn4" @(2, 1, 2) @(3, 1, 212))
+        (Hidden "Spawn5" @(2, 1, 2) @(6, 1, 208))
+    )
+    $zones = @(
+        (Zone "Zone1" (-55) @(@(-20, -25), @(20, -20), @(0, -5)))
+        (Zone "Zone2" 5 @(@(-25, 45), @(25, 40), @(0, 60)))
+        (Zone "Zone3" 65 @(@(-25, 105), @(25, 110), @(0, 125)))
+        (Zone "Zone4" 130 @(@(0, 185), @(-30, 175), @(30, 175), @(-20, 190), @(20, 190)))
+    )
+    return @(
+        (Model "Island" $island)
+        (Model "Harbor" (Harbor))
+        (Model "Boat" (Boat $WARM))
+        (Model "Lanterns" (Lanterns (-95) 195 $TURQ $WARM))
+        (Model "Buildings" $buildings)
+        (Model "Survivors" $survivors)
+        (Model "Zones" $zones)
+        (Hidden "StartSpawn" @(6, 1, 6) @(0, 2, -112))
+    )
+}
+
+$stages = @{ 1 = ${function:Stage1}; 2 = ${function:Stage2}; 3 = ${function:Stage3}; 4 = ${function:Stage4}; 5 = ${function:Stage5}; 6 = ${function:Stage6}; 7 = ${function:Stage7}; 8 = ${function:Stage8}; 9 = ${function:Stage9}; 10 = ${function:Stage10}; 11 = ${function:Stage11}; 12 = ${function:Stage12}; 13 = ${function:Stage13}; 14 = ${function:Stage14}; 15 = ${function:Stage15} }
 foreach ($number in ($stages.Keys | Sort-Object)) {
     if ($Stage -eq 0 -or $Stage -eq $number) {
         Write-Map $number (& $stages[$number])

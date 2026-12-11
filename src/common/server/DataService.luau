@@ -88,6 +88,7 @@ local function publish(player: Player, data: PlayerData)
 	player:SetAttribute(PlayerAttr.AttachmentData, AttachmentUtil.encode({ items = data.Attachments, equipped = data.WeaponAttachments }))
 	player:SetAttribute(PlayerAttr.TotalKills, data.TotalKills)
 	player:SetAttribute(PlayerAttr.BossesDefeated, HttpService:JSONEncode(data.BossesDefeated))
+	player:SetAttribute(PlayerAttr.SurvivorsRescued, data.SurvivorsRescued)
 end
 
 local function changed(player: Player, data: PlayerData)
@@ -206,6 +207,9 @@ local function applyStudioSettings(data: PlayerData)
 	end
 	if Studio.storyStageCleared then
 		data.StoryStageCleared = math.clamp(Studio.storyStageCleared, 0, #StoryStages.list)
+	end
+	if Studio.survivorsRescued ~= nil then
+		data.SurvivorsRescued = Studio.survivorsRescued
 	end
 	local studioCleared = Studio.defenseCleared
 	if studioCleared then
@@ -549,6 +553,10 @@ function DataService.markStoryStageCleared(player: Player, stage: number): { str
 		return {}
 	end
 	local unlocked = StoryProgress.unlocksAfterWin(data.StoryStageCleared, stage)
+	if StoryStages.list[stage].rescue and not data.SurvivorsRescued then
+		data.SurvivorsRescued = true -- they now live on the player's island (lobby/client/SurvivorController)
+		changed(player, data)
+	end
 	if stage > data.StoryStageCleared then
 		data.StoryStageCleared = stage
 		changed(player, data)
