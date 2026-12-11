@@ -19,6 +19,17 @@ export type RoleConfig = {
 
 local rgb = Color3.fromRGB
 
+-- A location's look for the grey placeholders (Config/DefenseLocations skin): body parts are mixed
+-- with `body`, the eyes glow in `eyes`, and every enemy except the boss gets one small themed
+-- piece on its head (match/server/EnemyModels: "LavaCrust", "Antenna", "Icicles", ...).
+export type EnemySkin = {
+	body: Color3,
+	bodyMix: number, -- 0 = the role's own colour, 1 = only `body`
+	eyes: Color3,
+	piece: string?,
+	pieceColor: Color3,
+}
+
 local Enemies = {
 	-- Targets: every enemy walks to the goal (Defense: the lighthouse door), but turns on a
 	-- player who comes closer than aggroRange.

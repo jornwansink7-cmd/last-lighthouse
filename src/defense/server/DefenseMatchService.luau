@@ -7,10 +7,13 @@
 -- location menu, see Config/Places.TeleportData). They are checked against that player's saved
 -- progress (shared/DefenseProgress); anything not unlocked falls back to location 1 on Normal.
 -- In Studio, Config/Studio (defenseLocation, difficulty) is used instead.
+-- The location's map (ServerStorage.DefenseMaps.<map>) is cloned into Workspace as "Map" once the
+-- choice is known; other services wait for it (WaitForChild "Map"). It is never swapped afterwards.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local ServerStorage = game:GetService("ServerStorage")
 
 local DefenseLocations = require(ReplicatedStorage.Shared.Config.DefenseLocations)
 local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
@@ -23,6 +26,7 @@ local DefenseProgress = require(ReplicatedStorage.Shared.DefenseProgress)
 local DataService = require(script.Parent.Common.DataService)
 local EnemyAI = require(script.Parent.Match.EnemyAI)
 local EnemyService = require(script.Parent.Match.EnemyService)
+local EnemyModels = require(script.Parent.Match.EnemyModels)
 local TeleportUtil = require(script.Parent.Common.TeleportUtil)
 local BossRole = require(script.Parent.Match.Roles.Boss)
 local LighthouseService = require(script.Parent.LighthouseService)
@@ -34,6 +38,10 @@ local DefenseMatchService = {}
 local location: DefenseLocations.LocationConfig = DefenseLocations.list[1]
 local difficultyId = Difficulty.default
 local chosen = false -- the first player's choice was applied
+local mapLoaded = false
+local MAPS_FOLDER = "DefenseMaps"
+local FALLBACK_MAP = "NeonLighthouse"
+local normalGravity = workspace.Gravity
 
 -- Sets the location and difficulty: enemy names, the boss, and the attributes for the HUD and
 -- LightingService.
@@ -43,11 +51,45 @@ local function apply(newLocation: DefenseLocations.LocationConfig, newDifficulty
 	local names = table.clone(location.names)
 	names.Boss = location.bossName
 	EnemyService.configure(names, difficultyId)
+	EnemyModels.setSkin(location.skin)
 	BossRole.setBossId(location.bossId)
 	ReplicatedStorage:SetAttribute(Attr.LocationId, location.id)
 	ReplicatedStorage:SetAttribute(Attr.LocationName, location.displayName)
 	ReplicatedStorage:SetAttribute(Attr.DifficultyId, difficultyId)
 	ReplicatedStorage:SetAttribute(Attr.DifficultyName, Difficulty.list[difficultyId].displayName)
+end
+
+-- Puts the chosen location's map in Workspace as "Map" (only once) and applies its gravity and
+-- jump height.
+local function loadMap()
+	if mapLoaded then
+		return
+	end
+	mapLoaded = true
+	local folder = ServerStorage:WaitForChild(MAPS_FOLDER)
+	local template = folder:FindFirstChild(location.map) or folder:WaitForChild(FALLBACK_MAP)
+	local map = template:Clone()
+	map.Name = "Map"
+	map.Parent = workspace
+	workspace.Gravity = location.gravity or normalGravity
+	local jumpHeight = location.jumpHeight
+	if jumpHeight then
+		local function onCharacter(character: Model)
+			local humanoid = character:WaitForChild("Humanoid") :: Humanoid
+			humanoid.UseJumpPower = false
+			humanoid.JumpHeight = jumpHeight
+		end
+		local function onPlayer(player: Player)
+			player.CharacterAdded:Connect(onCharacter)
+			if player.Character then
+				task.spawn(onCharacter, player.Character)
+			end
+		end
+		Players.PlayerAdded:Connect(onPlayer)
+		for _, player in Players:GetPlayers() do
+			onPlayer(player)
+		end
+	end
 end
 
 function DefenseMatchService.getLocationId(): string
@@ -106,6 +148,7 @@ function DefenseMatchService:Init()
 		local studioLocation = DefenseLocations.byId[Studio.defenseLocation] or DefenseLocations.list[1]
 		apply(studioLocation, if Difficulty.list[Studio.difficulty] then Studio.difficulty else Difficulty.default)
 		chosen = true
+		loadMap()
 	else
 		apply(DefenseLocations.list[1], Difficulty.default)
 	end
@@ -134,6 +177,18 @@ local function onLamp(enemy: EnemyAI.Enemy)
 end
 
 function DefenseMatchService:Start()
+	local function onPlayerAdded(player: Player)
+		if not chosen then
+			chosen = true
+			applyTeleportChoice(player)
+			loadMap()
+		end
+	end
+	Players.PlayerAdded:Connect(onPlayerAdded)
+	for _, player in Players:GetPlayers() do
+		task.spawn(onPlayerAdded, player)
+	end
+
 	local lighthouse = workspace:WaitForChild("Map"):WaitForChild("Lighthouse")
 	local attackPoint = lighthouse:WaitForChild("Door"):WaitForChild("AttackPoint")
 	assert(attackPoint:IsA("BasePart"), "Map.Lighthouse.Door.AttackPoint must be a part")
@@ -145,17 +200,6 @@ function DefenseMatchService:Start()
 		climb = readClimbInfo(lighthouse),
 		onLamp = onLamp,
 	})
-
-	local function onPlayerAdded(player: Player)
-		if not chosen then
-			chosen = true
-			applyTeleportChoice(player)
-		end
-	end
-	Players.PlayerAdded:Connect(onPlayerAdded)
-	for _, player in Players:GetPlayers() do
-		task.spawn(onPlayerAdded, player)
-	end
 end
 
 return DefenseMatchService

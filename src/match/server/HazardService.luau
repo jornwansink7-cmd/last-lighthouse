@@ -1,7 +1,7 @@
 --!strict
--- Damaging areas on story maps, for players only (enemies walk through them):
+-- Damaging areas on Story and Defense maps, for players only (enemies walk through them):
 --   PoisonCloud (stage 11): parts with that attribute or directly in Map.PoisonClouds
---   Lava        (stage 13): parts with that attribute or directly in Map.Lava
+--   Lava        (stage 13, Defense Vulkaanvuurtoren): parts with that attribute or directly in Map.Lava
 -- A player whose feet are inside such a part's box takes the hazard's damage every interval
 -- (Config/StoryStages poisonCloud / lava). The parts have no collision or raycasts.
 
@@ -10,7 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local StoryStages = require(ReplicatedStorage.Shared.Config.StoryStages)
-local EnemyAI = require(script.Parent.Match.EnemyAI)
+local EnemyAI = require(script.Parent.EnemyAI)
 
 local PLAYER_FEET_OFFSET = 3 -- studs from a player's HumanoidRootPart down to the feet
 local TOP_MARGIN = 0.1 -- feet must be this far below the top of the part

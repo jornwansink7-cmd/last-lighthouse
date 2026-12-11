@@ -36,18 +36,32 @@
         }
       }
     },
+    "ServerStorage": {
+      "DefenseMaps": {
+        "$className": "Folder",
+        "NeonLighthouse": {
+          "$path": "src/world/Defense.model.json",
+          "WaveBell": {
+            "$path": "src/world/WaveBell.model.json"
+          },
+          "NeonDecor": {
+            "$path": "src/world/NeonDecor.model.json"
+          }
+        },
+        "VolcanoLighthouse": {
+          "$path": "src/world/DefenseMaps/VolcanoLighthouse.model.json"
+        },
+        "MoonBase": {
+          "$path": "src/world/DefenseMaps/MoonBase.model.json"
+        },
+        "PolarLighthouse": {
+          "$path": "src/world/DefenseMaps/PolarLighthouse.model.json"
+        }
+      }
+    },
     "Workspace": {
       "$properties": {
         "FilteringEnabled": true
-      },
-      "Map": {
-        "$path": "src/world/Defense.model.json",
-        "WaveBell": {
-          "$path": "src/world/WaveBell.model.json"
-        },
-        "NeonDecor": {
-          "$path": "src/world/NeonDecor.model.json"
-        }
       }
     },
     "SoundService": {

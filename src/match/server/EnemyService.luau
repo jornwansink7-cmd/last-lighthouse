@@ -290,8 +290,8 @@ function EnemyService:Start()
 	Players.PlayerRemoving:Connect(function(player: Player)
 		coinRemainder[player] = nil
 	end)
-	local map = workspace:FindFirstChild("Map")
-	if map then
+	-- The map may be cloned in later (Defense: once the location is known).
+	local function useMap(map: Instance)
 		EnemyAI.setGround({ map, workspace.Terrain })
 		local spawns = map:FindFirstChild("EnemySpawns")
 		if spawns and #spawnPoints == 0 then
@@ -301,6 +301,18 @@ function EnemyService:Start()
 				end
 			end
 		end
+	end
+	local map = workspace:FindFirstChild("Map")
+	if map then
+		useMap(map)
+	else
+		local connection: RBXScriptConnection
+		connection = workspace.ChildAdded:Connect(function(child)
+			if child.Name == "Map" then
+				connection:Disconnect()
+				task.defer(useMap, child) -- after the whole map is parented
+			end
+		end)
 	end
 
 	CombatService.EnemyKilled.Event:Connect(function(model: Model, attacker: Player?)

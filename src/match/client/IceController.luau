@@ -1,5 +1,5 @@
 --!strict
--- Slippery ice (stage 7, ground with material Ice): the player keeps sliding. Every frame the
+-- Slippery ice (story stage 7, Defense Poolvuurtoren: ground with material Ice): the player keeps sliding. Every frame the
 -- movement only turns towards where the keys point (WASD/arrows or a gamepad stick, camera-relative)
 -- by StoryStages.iceGrip per second. On touch-only devices ice stays normal ground. Movement is the client's own
 -- (it owns its character), so this needs no server; enemies walk normally.

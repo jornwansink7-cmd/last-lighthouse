@@ -2,6 +2,14 @@
 -- The 10 Defense locations, in unlock order: the next one opens after the previous one was
 -- cleared on Normal. `names` gives each enemy role its look and name here (missing roles use the
 -- default name from Config/Enemies). `theme` is a key in Config/Themes.
+-- `map` is the map in ServerStorage.DefenseMaps (src/world/DefenseMaps, tools/generate_defense_maps.ps1)
+-- that DefenseMatchService puts in Workspace as "Map". `skin` colours the placeholder enemies
+-- (match/server/EnemyModels). Special rules come from the map (lava: Map.Lava, ice: material Ice)
+-- or from here (`gravity`: workspace.Gravity during the match, `jumpHeight`).
+
+local Enemies = require(script.Parent.Enemies)
+
+local rgb = Color3.fromRGB
 
 export type LocationConfig = {
 	id: string,
@@ -10,6 +18,10 @@ export type LocationConfig = {
 	bossName: string,
 	bossId: string?, -- key in Config/Bosses (its attacks); nil = Bosses.default until that boss is built
 	names: { [string]: string }, -- role id -> enemy name at this location
+	map: string, -- child of ServerStorage.DefenseMaps
+	skin: Enemies.EnemySkin?, -- nil = plain grey placeholders
+	gravity: number?, -- studs/s²; nil = the normal workspace.Gravity
+	jumpHeight: number?, -- studs players jump (Humanoid.JumpHeight); nil = normal
 }
 
 local DefenseLocations = {
@@ -20,6 +32,7 @@ local DefenseLocations = {
 			theme = "Neon",
 			bossName = "Mecha-Kolos",
 			bossId = "MechaKolos",
+			map = "NeonLighthouse",
 			names = { Walker = "Robotzombie", Flyer = "Drone", Spitter = "Laserspuwer", Giant = "Mecha-reus" },
 		},
 		{
@@ -27,6 +40,9 @@ local DefenseLocations = {
 			displayName = "Vulkaanvuurtoren",
 			theme = "Volcano",
 			bossName = "De Vulkaandraak",
+			bossId = "Vulkaandraak",
+			map = "VolcanoLighthouse",
+			skin = { body = rgb(110, 45, 35), bodyMix = 0.6, eyes = rgb(255, 170, 40), piece = "LavaCrust", pieceColor = rgb(255, 110, 30) },
 			names = { Walker = "Lavazombie", Flyer = "Vuurvogel", Spitter = "Magmaspuwer", Giant = "Magmareus" },
 		},
 		{
@@ -34,6 +50,11 @@ local DefenseLocations = {
 			displayName = "Maanbasis",
 			theme = "Moon",
 			bossName = "De Kraterwurm",
+			bossId = "Kraterwurm",
+			map = "MoonBase",
+			skin = { body = rgb(170, 175, 190), bodyMix = 0.6, eyes = rgb(120, 255, 120), piece = "Antenna", pieceColor = rgb(120, 255, 120) },
+			gravity = 70, -- low gravity: everyone jumps high (normal is 196.2)
+			jumpHeight = 16, -- the normal 7.2 would stay 7.2: Roblox keeps the jump height, not the speed
 			names = { Walker = "Maanzombie", Flyer = "Alien-drone", Spitter = "Kraterspuwer", Giant = "Ruimtereus" },
 		},
 		{
@@ -41,6 +62,9 @@ local DefenseLocations = {
 			displayName = "Poolvuurtoren",
 			theme = "Polar",
 			bossName = "De IJsmammoet",
+			bossId = "IJsmammoet",
+			map = "PolarLighthouse",
+			skin = { body = rgb(170, 210, 235), bodyMix = 0.55, eyes = rgb(80, 200, 255), piece = "Icicles", pieceColor = rgb(200, 240, 255) },
 			names = { Walker = "IJszombie", Flyer = "Sneeuwuil", Exploder = "IJspinguïn", Giant = "Yeti" },
 		},
 		{
@@ -48,6 +72,7 @@ local DefenseLocations = {
 			displayName = "Onderwaterkoepel",
 			theme = "Underwater",
 			bossName = "De Kraken",
+			map = "NeonLighthouse", -- own map in a later block
 			names = { Walker = "Viszombie", Runner = "Haai", Healer = "Kwal", Giant = "Krabbenreus" },
 		},
 		{
@@ -55,6 +80,7 @@ local DefenseLocations = {
 			displayName = "Woestijnvuurtoren",
 			theme = "Desert",
 			bossName = "De Zandfarao",
+			map = "NeonLighthouse", -- own map in a later block
 			names = { Walker = "Mummie", Flyer = "Gier", ShieldBearer = "Schorpioen", Giant = "Zandreus" },
 		},
 		{
@@ -62,6 +88,7 @@ local DefenseLocations = {
 			displayName = "Spookvuurtoren",
 			theme = "Ghost",
 			bossName = "De Spookwachter",
+			map = "NeonLighthouse", -- own map in a later block
 			names = { Walker = "Skelet", Flyer = "Vleermuis", Climber = "Geest", Giant = "Grafreus" },
 		},
 		{
@@ -69,6 +96,7 @@ local DefenseLocations = {
 			displayName = "Jungletempel",
 			theme = "Jungle",
 			bossName = "De Tempelgolem",
+			map = "NeonLighthouse", -- own map in a later block
 			names = { Walker = "Apenzombie", Flyer = "Papegaai", Spitter = "Gifslang", Giant = "Gorillareus" },
 		},
 		{
@@ -76,6 +104,7 @@ local DefenseLocations = {
 			displayName = "Wolkeneiland",
 			theme = "Cloud",
 			bossName = "De Stormfeniks",
+			map = "NeonLighthouse", -- own map in a later block
 			names = { Walker = "Stormzombie", Flyer = "Bliksemvogel", Climber = "Wolkengeest", Giant = "Donderreus" },
 		},
 		{
@@ -83,6 +112,7 @@ local DefenseLocations = {
 			displayName = "De Afgrond",
 			theme = "Abyss",
 			bossName = "De Schaduwkoning",
+			map = "NeonLighthouse", -- own map in a later block
 			names = { Walker = "Schaduwwezen", Runner = "Schaduwrenner", Flyer = "Schaduwvlieger", Giant = "Schaduwreus" },
 		},
 	} :: { LocationConfig },
