@@ -4,7 +4,8 @@
 -- default name from Config/Enemies). `theme` is a key in Config/Themes.
 -- `map` is the map in ServerStorage.DefenseMaps (src/world/DefenseMaps, tools/generate_defense_maps.ps1)
 -- that DefenseMatchService puts in Workspace as "Map". `skin` colours the placeholder enemies
--- (match/server/EnemyModels). Special rules come from the map (lava: Map.Lava, ice: material Ice)
+-- (match/server/EnemyModels). Special rules come from the map (lava: Map.Lava, poison: Map.PoisonClouds, slow
+-- water: Map.Water, ice: material Ice)
 -- or from here (`gravity`: workspace.Gravity during the match, `jumpHeight`,
 -- `sandstorm`: defense/server/SandstormService, `dark`: match/client/FlashlightController).
 
@@ -25,6 +26,8 @@ export type LocationConfig = {
 	jumpHeight: number?, -- studs players jump (Humanoid.JumpHeight); nil = normal
 	sandstorm: boolean?, -- a sandstorm blows over now and then (DefenseLocations.sandstorm)
 	dark: boolean?, -- everyone gets a flashlight on their weapon
+	storm: boolean?, -- lightning knocks out the lanterns now and then (match/server/StormService)
+	ghosts: boolean?, -- enemies are only visible in your flashlight or the lighthouse beam (match/client/MistGhostController)
 }
 
 local DefenseLocations = {
@@ -119,7 +122,9 @@ local DefenseLocations = {
 			displayName = "Jungletempel",
 			theme = "Jungle",
 			bossName = "De Tempelgolem",
-			map = "NeonLighthouse", -- own map in a later block
+			bossId = "Tempelgolem",
+			map = "JungleTemple",
+			skin = { body = rgb(95, 115, 60), bodyMix = 0.6, eyes = rgb(255, 230, 80), piece = "Leaves", pieceColor = rgb(80, 160, 60) },
 			names = { Walker = "Apenzombie", Flyer = "Papegaai", Spitter = "Gifslang", Giant = "Gorillareus" },
 		},
 		{
@@ -127,7 +132,10 @@ local DefenseLocations = {
 			displayName = "Wolkeneiland",
 			theme = "Cloud",
 			bossName = "De Stormfeniks",
-			map = "NeonLighthouse", -- own map in a later block
+			bossId = "Stormfeniks",
+			map = "CloudIsland",
+			skin = { body = rgb(170, 180, 215), bodyMix = 0.6, eyes = rgb(255, 240, 120), piece = "Lightning", pieceColor = rgb(255, 235, 110) },
+			storm = true,
 			names = { Walker = "Stormzombie", Flyer = "Bliksemvogel", Climber = "Wolkengeest", Giant = "Donderreus" },
 		},
 		{
@@ -135,7 +143,11 @@ local DefenseLocations = {
 			displayName = "De Afgrond",
 			theme = "Abyss",
 			bossName = "De Schaduwkoning",
-			map = "NeonLighthouse", -- own map in a later block
+			bossId = "Schaduwkoning",
+			map = "TheAbyss",
+			skin = { body = rgb(35, 25, 50), bodyMix = 0.8, eyes = rgb(255, 60, 110), piece = "Horns", pieceColor = rgb(150, 70, 235) },
+			dark = true,
+			ghosts = true,
 			names = { Walker = "Schaduwwezen", Runner = "Schaduwrenner", Flyer = "Schaduwvlieger", Giant = "Schaduwreus" },
 		},
 	} :: { LocationConfig },

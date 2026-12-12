@@ -12,6 +12,7 @@
 #   Lava.*              (Vulkaanvuurtoren) parts that hurt players standing in them (match/server/HazardService)
 #   material Ice        (Poolvuurtoren) players slide on it (match/client/IceController)
 #   Water.*             (Onderwaterkoepel) pools that slow everyone (match/server/WaterService)
+#   PoisonClouds.*      (Jungletempel) swamps that hurt players (match/server/HazardService)
 # Grey placeholders; replace them later with voxel MeshParts but keep these names.
 # Usage (from the repo root):
 #   powershell -ExecutionPolicy Bypass -File tools/generate_defense_maps.ps1                     (all)
@@ -67,8 +68,27 @@ $GRAVE_GRASS = @(45, 60, 48)
 $DEAD_WOOD = @(55, 48, 42)
 $SPIRIT = @(120, 255, 190)
 $PALE_MOON = @(205, 220, 205)
+$POISON = @(120, 255, 90)
+$JUNGLE_FLOOR = @(55, 80, 45)
+$JUNGLE_TRUNK = @(85, 65, 45)
+$JUNGLE_LEAF = @(45, 95, 45)
+$JUNGLE_LEAF_LIGHT = @(75, 130, 55)
+$TEMPLE_STONE = @(130, 130, 105)
+$TEMPLE_MOSS = @(90, 110, 75)
+$JEWEL = @(255, 230, 80)
+$CLOUD_WHITE = @(225, 230, 245)
+$CLOUD_SHADE = @(175, 185, 215)
+$MARBLE = @(225, 225, 235)
+$MARBLE_SHADE = @(165, 170, 190)
+$SKY_GRASS = @(110, 150, 120)
+$VOID_GROUND = @(38, 32, 48)
+$VOID_STONE = @(30, 25, 40)
+$CRYSTAL = @(150, 70, 235)
+$RIFT_RED = @(255, 60, 110)
 
 $MAT_SMOOTH = 272
+$MAT_MARBLE = 784
+$MAT_COBBLE = 880
 $MAT_PLANKS = 528
 $MAT_LIMESTONE = 820
 $MAT_GRASS = 1280
@@ -610,6 +630,210 @@ function GhostLighthouse() {
 }
 
 # ---------------------------------------------------------------------------------------------
+# Location 8: Jungletempel. A jungle clearing with poison swamps (Map.PoisonClouds: hurt players)
+# crossed by stone paths, big trees, and a stepped temple in the back.
+
+# A flat poison pool, 0.6 high on the ground; the stone paths stand above it.
+function PoisonPool($name, $sizeX, $sizeZ, $x, $z) {
+    return Part $name @($sizeX, 0.6, $sizeZ) @($x, 0.3, $z) $POISON $MAT_NEON @{ Transparency = 0.45; CanCollide = $false; CanQuery = $false; CanTouch = $false; CastShadow = $false; Attributes = @{ PoisonCloud = $true } } @((PointLight $POISON 30 0.7))
+}
+
+function JungleTree($name, $x, $z, $height) {
+    return Model $name @(
+        (Part "Trunk" @(4, $height, 4) @($x, ($height / 2), $z) $JUNGLE_TRUNK $MAT_WOOD)
+        (Part "Root" @(8, 1.6, 8) @($x, 1, $z) $JUNGLE_TRUNK $MAT_WOOD)
+        (Part "CrownLow" @(20, 5, 20) @($x, ($height + 1), $z) $JUNGLE_LEAF $MAT_GRASS @{ CanCollide = $false })
+        (Part "CrownHigh" @(13, 5, 13) @($x, ($height + 6), $z) $JUNGLE_LEAF_LIGHT $MAT_GRASS @{ CanCollide = $false })
+        (Part "Vine" @(0.5, ($height * 0.6), 0.5) @(($x + 7), ($height * 0.7), ($z - 6)) $JUNGLE_LEAF_LIGHT $MAT_SMOOTH @{ CanCollide = $false })
+    )
+}
+
+function Totem($name, $x, $z) {
+    return Model $name @(
+        (Part "Body" @(4, 9, 4) @($x, 4.7, $z) $TEMPLE_STONE $MAT_COBBLE)
+        (Part "Head" @(5.5, 4, 5) @($x, 11.2, $z) $TEMPLE_MOSS $MAT_COBBLE)
+        (Part "Eyes" @(3.5, 0.8, 0.3) @($x, 11.6, ($z - 2.6)) $JEWEL $MAT_NEON @{ CanCollide = $false })
+    )
+}
+
+function JungleTemple() {
+    $swamps = @(
+        (PoisonPool "SwampFront" 80 22 0 42)
+        (PoisonPool "SwampLeft" 46 40 (-85) 80)
+        (PoisonPool "SwampRight" 46 40 85 80)
+        (PoisonPool "SwampFar" 100 18 0 102)
+    )
+    $paths = @(
+        (Part "Path1" @(9, 0.7, 30) @(-20, 0.55, 42) $TEMPLE_STONE $MAT_COBBLE)
+        (Part "Path2" @(9, 0.7, 30) @(20, 0.55, 42) $TEMPLE_STONE $MAT_COBBLE)
+        (Part "Path3" @(9, 0.7, 26) @(0, 0.55, 102) $TEMPLE_STONE $MAT_COBBLE)
+    )
+    $trees = @(
+        (JungleTree "Tree1" (-95) 10 30)
+        (JungleTree "Tree2" 98 15 34)
+        (JungleTree "Tree3" (-70) (-65) 28)
+        (JungleTree "Tree4" 75 (-70) 32)
+        (JungleTree "Tree5" (-105) 125 36)
+        (JungleTree "Tree6" 108 128 30)
+        (JungleTree "Tree7" (-52) 66 24)
+        (JungleTree "Tree8" 54 64 26)
+    )
+    $temple = New-Object System.Collections.ArrayList
+    for ($i = 0; $i -lt 6; $i++) {
+        $side = 150 - $i * 22
+        $tone = if ($i % 2 -eq 0) { $TEMPLE_STONE } else { $TEMPLE_MOSS }
+        [void]$temple.Add((Decor "Step$($i + 1)" @($side, 13, ($side * 0.7)) @(0, (6.5 + $i * 13), 240) $tone $MAT_COBBLE))
+    }
+    [void]$temple.Add((Decor "Stairs" @(18, 78, 4) @(0, 39, 192) $TEMPLE_STONE $MAT_COBBLE @{ Orientation = @(@(1, 0, 0), @(0, 0.9, -0.43), @(0, 0.43, 0.9)) }))
+    [void]$temple.Add((Decor "Jewel" @(9, 9, 9) @(0, 84, 240) $JEWEL $MAT_NEON))
+    return @(
+        (Lighthouse @(135, 140, 110) @(70, 120, 60))
+        (WaveBell)
+        (EnemySpawns)
+        (Model "Ground" @(
+            (Part "Ground" @(260, 0.2, 240) @(0, 0.1, 25) $JUNGLE_FLOOR $MAT_GRASS)
+            (Decor "FarJungle" @(700, 0.2, 400) @(0, 0.02, 345) $JUNGLE_FLOOR $MAT_GRASS)
+        ))
+        (Model "PoisonClouds" $swamps)
+        (Model "Paths" $paths)
+        (Model "Trees" $trees)
+        (Model "Totems" @((Totem "Totem1" (-32) 72), (Totem "Totem2" 32 72), (Totem "Totem3" (-60) (-15)), (Totem "Totem4" 60 (-15))))
+        (Model "Temple" $temple.ToArray())
+        (Model "Lanterns" (Lanterns $LANTERN_POINTS $JUNGLE_TRUNK))
+        (Walls $TEMPLE_MOSS $MAT_COBBLE 18)
+    )
+}
+
+# ---------------------------------------------------------------------------------------------
+# Location 9: Wolkeneiland. White marble ruins on a floating island in a sea of clouds. Lightning
+# knocks out the lanterns now and then (Config/DefenseLocations storm).
+
+function Puff($name, $x, $y, $z, $size) {
+    return Model $name @(
+        (Decor "Middle" @($size, ($size * 0.4), ($size * 0.7)) @($x, $y, $z) $CLOUD_WHITE $MAT_SMOOTH @{ Transparency = 0.15 })
+        (Decor "Left" @(($size * 0.6), ($size * 0.3), ($size * 0.5)) @(($x - $size * 0.6), ($y - $size * 0.05), $z) $CLOUD_SHADE $MAT_SMOOTH @{ Transparency = 0.15 })
+        (Decor "Top" @(($size * 0.5), ($size * 0.3), ($size * 0.45)) @(($x + $size * 0.1), ($y + $size * 0.3), $z) $CLOUD_WHITE $MAT_SMOOTH @{ Transparency = 0.15 })
+    )
+}
+
+function MarbleColumn($name, $x, $z, $height) {
+    return Model $name @(
+        (Part "Foot" @(5, 1, 5) @($x, 0.7, $z) $MARBLE_SHADE $MAT_MARBLE)
+        (Part "Shaft" @(3, $height, 3) @($x, ($height / 2 + 1.2), $z) $MARBLE $MAT_MARBLE)
+        (Part "Top" @(5, 1, 5) @($x, ($height + 1.7), $z) $MARBLE_SHADE $MAT_MARBLE)
+    )
+}
+
+function FloatingRock($name, $x, $y, $z, $size) {
+    return Model $name @(
+        (Decor "Grass" @($size, ($size * 0.15), $size) @($x, $y, $z) $SKY_GRASS $MAT_GRASS)
+        (Decor "Rock" @(($size * 0.8), ($size * 0.3), ($size * 0.8)) @($x, ($y - $size * 0.22), $z) $MARBLE_SHADE $MAT_SLATE)
+        (Decor "Tip" @(($size * 0.4), ($size * 0.35), ($size * 0.4)) @($x, ($y - $size * 0.54), $z) $MARBLE_SHADE $MAT_SLATE)
+    )
+}
+
+function CloudIsland() {
+    $columns = @(
+        (MarbleColumn "Column1" (-36) 48 14)
+        (MarbleColumn "Column2" 36 48 14)
+        (MarbleColumn "Column3" (-36) 78 9)
+        (MarbleColumn "Column4" 36 78 12)
+        (MarbleColumn "Column5" (-70) 100 7)
+        (MarbleColumn "Column6" 70 100 11)
+        (MarbleColumn "Column7" (-68) (-15) 12)
+        (MarbleColumn "Column8" 68 (-20) 8)
+        (Part "Beam" @(72, 2, 4) @(0, 17.4, 48) $MARBLE $MAT_MARBLE @{ CanCollide = $false })
+    )
+    $puffs = @(
+        (Puff "Cloud1" (-190) 20 60 90)
+        (Puff "Cloud2" 195 30 110 100)
+        (Puff "Cloud3" (-60) 16 220 80)
+        (Puff "Cloud4" 80 24 260 110)
+        (Puff "Cloud5" (-150) 60 280 120)
+        (Puff "Cloud6" 0 14 (-170) 90)
+        (Puff "Cloud7" 210 70 (-40) 80)
+    )
+    $islands = @(
+        (FloatingRock "Islet1" (-170) 85 170 40)
+        (FloatingRock "Islet2" 160 100 210 50)
+        (FloatingRock "Islet3" 30 130 320 60)
+    )
+    return @(
+        (Lighthouse @(235, 235, 245) @(90, 130, 215))
+        (WaveBell)
+        (EnemySpawns)
+        (Model "Ground" @(
+            (Part "Ground" @(260, 0.2, 240) @(0, 0.1, 25) $SKY_GRASS $MAT_GRASS)
+            (Part "Plaza" @(60, 0.1, 70) @(0, 0.2, 40) $MARBLE $MAT_MARBLE)
+            (Decor "CloudSea" @(1800, 0.2, 1800) @(0, 0, 25) $CLOUD_SHADE $MAT_SMOOTH)
+        ))
+        (Model "Columns" $columns)
+        (Model "Clouds" $puffs)
+        (Model "Islets" $islands)
+        (Model "Lanterns" (Lanterns $LANTERN_POINTS $MARBLE_SHADE))
+        (Walls $CLOUD_WHITE $MAT_SMOOTH 9)
+    )
+}
+
+# ---------------------------------------------------------------------------------------------
+# Location 10: De Afgrond. Black stone with glowing purple cracks, crystals and torn rocks in the
+# air. Dark, and enemies only show in your flashlight or the beam (DefenseLocations dark, ghosts).
+
+function Crystal($name, $x, $z, $height) {
+    return Model $name @(
+        (Part "Big" @(2.4, $height, 2.4) @($x, ($height / 2), $z) $CRYSTAL $MAT_NEON @{ Transparency = 0.15 } @((PointLight $CRYSTAL 16 0.8)))
+        (Part "Small" @(1.5, ($height * 0.55), 1.5) @(($x + 2.2), ($height * 0.27), ($z + 1.4)) $CRYSTAL $MAT_NEON @{ Transparency = 0.15 })
+    )
+}
+
+function TheAbyss() {
+    $cracks = @(
+        (Decor "Crack1" @(90, 0.1, 1.6) @(-30, 0.22, 58) $CRYSTAL $MAT_NEON)
+        (Decor "Crack2" @(1.6, 0.1, 50) @(15, 0.22, 83) $CRYSTAL $MAT_NEON)
+        (Decor "Crack3" @(70, 0.1, 1.2) @(50, 0.22, 108) $CRYSTAL $MAT_NEON)
+        (Decor "Crack4" @(1.2, 0.1, 60) @(-75, 0.22, 88) $CRYSTAL $MAT_NEON)
+        (Decor "Crack5" @(40, 0.1, 1.2) @(80, 0.22, 20) $CRYSTAL $MAT_NEON)
+    )
+    $crystals = @(
+        (Crystal "Crystal1" (-60) 40 9)
+        (Crystal "Crystal2" 62 48 11)
+        (Crystal "Crystal3" (-95) 90 14)
+        (Crystal "Crystal4" 98 95 12)
+        (Crystal "Crystal5" (-65) (-60) 10)
+        (Crystal "Crystal6" 70 (-65) 8)
+    )
+    $spires = @(
+        (Part "Spire1" @(10, 26, 10) @(-100, 13, 130) $VOID_STONE $MAT_BASALT)
+        (Part "Spire2" @(8, 20, 8) @(102, 10, 128) $VOID_STONE $MAT_BASALT)
+        (Part "Spire3" @(7, 14, 7) @(-40, 7, 85) $VOID_STONE $MAT_BASALT)
+        (Part "Spire4" @(6, 10, 6) @(42, 5, 80) $VOID_STONE $MAT_BASALT)
+    )
+    $torn = @(
+        (Decor "Torn1" @(40, 18, 30) @(-120, 90, 190) $VOID_STONE $MAT_BASALT)
+        (Decor "Torn2" @(26, 12, 26) @(110, 70, 170) $VOID_STONE $MAT_BASALT)
+        (Decor "Torn3" @(60, 22, 40) @(20, 130, 260) $VOID_STONE $MAT_BASALT)
+        (Decor "Rift" @(10, 150, 2) @(0, 110, 420) $CRYSTAL $MAT_NEON)
+        (Decor "RiftLeft" @(5, 90, 2) @(-9, 100, 421) $RIFT_RED $MAT_NEON)
+        (Decor "RiftRight" @(5, 100, 2) @(9, 125, 421) $RIFT_RED $MAT_NEON)
+    )
+    return @(
+        (Lighthouse @(50, 45, 60) @(120, 50, 190))
+        (WaveBell)
+        (EnemySpawns)
+        (Model "Ground" @(
+            (Part "Ground" @(260, 0.2, 240) @(0, 0.1, 25) $VOID_GROUND $MAT_SLATE)
+            (Decor "Void" @(1800, 0.2, 1800) @(0, 0, 25) @(8, 5, 14) $MAT_SMOOTH)
+        ))
+        (Model "Cracks" $cracks)
+        (Model "Crystals" $crystals)
+        (Model "Spires" $spires)
+        (Model "Sky" $torn)
+        (Model "Lanterns" (Lanterns @(@(-22, -6), @(22, -6)) $VOID_STONE))
+        (Walls $VOID_STONE $MAT_BASALT 20)
+    )
+}
+
+# ---------------------------------------------------------------------------------------------
 
 $maps = [ordered]@{
     VolcanoLighthouse = ${function:VolcanoLighthouse}
@@ -618,6 +842,9 @@ $maps = [ordered]@{
     UnderwaterDome    = ${function:UnderwaterDome}
     DesertLighthouse  = ${function:DesertLighthouse}
     GhostLighthouse   = ${function:GhostLighthouse}
+    JungleTemple      = ${function:JungleTemple}
+    CloudIsland       = ${function:CloudIsland}
+    TheAbyss          = ${function:TheAbyss}
 }
 foreach ($id in $maps.Keys) {
     if ($Location -eq "" -or $Location -eq $id) {

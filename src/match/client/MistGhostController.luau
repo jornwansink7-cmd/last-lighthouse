@@ -1,18 +1,23 @@
 --!strict
--- Mist ghosts (Config/StoryStages `ghosts = true`, stage 14): enemies are invisible on this client
+-- Mist ghosts (Config/StoryStages `ghosts = true`, stage 14) and the shadow creatures of De Afgrond
+-- (Config/DefenseLocations `ghosts = true`): enemies are invisible on this client
 -- unless they are inside the flashlight beam (its angle, StoryStages.ghostRange). Only the look
 -- changes locally (LocalTransparencyModifier, health bar); they can still be hit anywhere.
+-- Enemies in the lighthouse beam (attribute InLight) and the boss are always visible.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local DefenseLocations = require(ReplicatedStorage.Shared.Config.DefenseLocations)
 local StoryStages = require(ReplicatedStorage.Shared.Config.StoryStages)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 
 local Attr = GameState.Attributes
+local EnemyAttr = GameState.EnemyAttributes
 
 local ENEMY_TAG = "Enemy"
+local BOSS_ROLE = "Boss"
 
 local MistGhostController = {}
 
@@ -45,9 +50,10 @@ local function step()
 			local center = model:GetPivot().Position
 			local offset = center - origin
 			local distance = offset.Magnitude
-			local visible = distance <= StoryStages.ghostRange
+			local inBeam = distance <= StoryStages.ghostRange
 				and (distance < 1 or math.acos(math.clamp(look:Dot(offset.Unit), -1, 1)) <= halfAngle)
-			setVisible(model, visible)
+			local alwaysShown = model:GetAttribute(EnemyAttr.InLight) == true or model:GetAttribute(EnemyAttr.Role) == BOSS_ROLE
+			setVisible(model, inBeam or alwaysShown)
 		end
 	end
 end
@@ -68,7 +74,9 @@ end
 local function refresh()
 	local stage = ReplicatedStorage:GetAttribute(Attr.StoryStage)
 	local config = if typeof(stage) == "number" then StoryStages.list[stage] else nil
-	if config and config.ghosts then
+	local locationId = ReplicatedStorage:GetAttribute(Attr.LocationId)
+	local location = if typeof(locationId) == "string" then DefenseLocations.byId[locationId] else nil
+	if (config and config.ghosts) or (location and location.ghosts) then
 		if not connection then
 			connection = RunService.RenderStepped:Connect(step)
 		end
@@ -79,6 +87,7 @@ end
 
 function MistGhostController:Start()
 	ReplicatedStorage:GetAttributeChangedSignal(Attr.StoryStage):Connect(refresh)
+	ReplicatedStorage:GetAttributeChangedSignal(Attr.LocationId):Connect(refresh)
 	refresh()
 end
 

@@ -1,6 +1,6 @@
 --!strict
--- The storm of stage 12 on this client: a white lightning flash when the server knocks out the
--- lights (ReplicatedStorage attribute StormOutage, story/server/StormService). The flashlight
+-- The storm (story stage 12, Defense Wolkeneiland) on this client: a white lightning flash when the server knocks out the
+-- lights (ReplicatedStorage attribute StormOutage, match/server/StormService). The flashlight
 -- switching on meanwhile is done by FlashlightController.
 
 local Lighting = game:GetService("Lighting")

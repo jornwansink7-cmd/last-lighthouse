@@ -178,6 +178,15 @@ local function addSkinPiece(model: Model, head: BasePart, piece: string, color: 
 	elseif piece == "GhostFlame" then
 		piecePart("SkinPiece", Vector3.new(s.X * 0.4, s.Y * 0.4, s.Z * 0.4), top + Vector3.new(0, s.Y * 0.3, 0), true)
 		piecePart("SkinPieceTip", Vector3.new(s.X * 0.2, s.Y * 0.35, s.Z * 0.2), top + Vector3.new(0, s.Y * 0.65, 0), true)
+	elseif piece == "Leaves" then
+		piecePart("SkinPiece", Vector3.new(s.X * 1.3, s.Y * 0.2, s.Z * 0.6), top + Vector3.new(0, s.Y * 0.1, 0), false)
+		piecePart("SkinPieceCross", Vector3.new(s.X * 0.6, s.Y * 0.2, s.Z * 1.3), top + Vector3.new(0, s.Y * 0.2, 0), false)
+	elseif piece == "Lightning" then
+		piecePart("SkinPiece", Vector3.new(s.X * 0.2, s.Y * 0.5, 0.2), top + Vector3.new(s.X * 0.1, s.Y * 0.25, 0), true)
+		piecePart("SkinPieceTip", Vector3.new(s.X * 0.2, s.Y * 0.5, 0.2), top + Vector3.new(-s.X * 0.1, s.Y * 0.65, 0), true)
+	elseif piece == "Horns" then
+		piecePart("SkinPiece", Vector3.new(s.X * 0.18, s.Y * 0.6, s.Z * 0.18), top + Vector3.new(-s.X * 0.4, s.Y * 0.3, 0), true)
+		piecePart("SkinPieceRight", Vector3.new(s.X * 0.18, s.Y * 0.6, s.Z * 0.18), top + Vector3.new(s.X * 0.4, s.Y * 0.3, 0), true)
 	end
 end
 

@@ -65,6 +65,15 @@
         },
         "GhostLighthouse": {
           "$path": "src/world/DefenseMaps/GhostLighthouse.model.json"
+        },
+        "JungleTemple": {
+          "$path": "src/world/DefenseMaps/JungleTemple.model.json"
+        },
+        "CloudIsland": {
+          "$path": "src/world/DefenseMaps/CloudIsland.model.json"
+        },
+        "TheAbyss": {
+          "$path": "src/world/DefenseMaps/TheAbyss.model.json"
         }
       }
     },

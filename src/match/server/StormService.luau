@@ -1,11 +1,14 @@
 --!strict
--- The storm of stage 12 (Config/StoryStages `storm = true`): every storm.interval seconds the
+-- The storm of story stage 12 (Config/StoryStages `storm = true`) and the Defense Wolkeneiland
+-- (Config/DefenseLocations `storm = true`): every storm.interval seconds the
 -- lightning strikes and all lights in Map.Lanterns and Map.Boat go out for storm.outage seconds.
 -- While they are out ReplicatedStorage attribute StormOutage is true: clients show the flash and
--- switch on the flashlight (story/client/StormController, FlashlightController).
+-- switch on the flashlight (match/client/StormController, FlashlightController).
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local DefenseLocations = require(ReplicatedStorage.Shared.Config.DefenseLocations)
 local StoryStages = require(ReplicatedStorage.Shared.Config.StoryStages)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
@@ -18,10 +21,27 @@ local GLOW_NAMES = { LanternGlow = true, Lantern = true } -- neon parts that loo
 
 local StormService = {}
 
-local function stormStage(): boolean
+local function currentLocation(): DefenseLocations.LocationConfig?
+	local locationId = ReplicatedStorage:GetAttribute(Attr.LocationId)
+	return if typeof(locationId) == "string" then DefenseLocations.byId[locationId] else nil
+end
+
+local function stormy(): boolean
 	local stage = ReplicatedStorage:GetAttribute(Attr.StoryStage)
 	local config = if typeof(stage) == "number" then StoryStages.list[stage] else nil
-	return config ~= nil and config.storm == true
+	local location = currentLocation()
+	return (config ~= nil and config.storm == true) or (location ~= nil and location.storm == true)
+end
+
+-- Story shows its own text at the top; Defense uses a small message.
+local function announce(text: string)
+	if currentLocation() then
+		for _, player in Players:GetPlayers() do
+			Remotes.get("Toast"):FireClient(player, text, GameState.AnnouncementKinds.Bad)
+		end
+	else
+		Remotes.get("StoryText"):FireAllClients(text)
+	end
 end
 
 -- Switches the lights of the current map off or on.
@@ -46,7 +66,7 @@ end
 
 local function strike()
 	local settings = StoryStages.storm
-	Remotes.get("StoryText"):FireAllClients(settings.text)
+	announce(settings.text)
 	ReplicatedStorage:SetAttribute(Attr.StormOutage, true)
 	setLights(false)
 	task.wait(settings.outage)
@@ -59,7 +79,7 @@ function StormService:Start()
 	task.spawn(function()
 		while true do
 			task.wait(StoryStages.storm.interval)
-			if stormStage() and ReplicatedStorage:GetAttribute(Attr.MatchState) == States.Playing then
+			if stormy() and ReplicatedStorage:GetAttribute(Attr.MatchState) == States.Playing then
 				strike()
 			end
 		end
