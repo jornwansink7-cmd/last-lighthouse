@@ -46,11 +46,13 @@ local function night(options: {
 	density: number?,
 	saturation: number?,
 	clockTime: number?,
+	ambient: Color3?, -- darker = you need the flashlight more
+	brightness: number?,
 }): ThemeConfig
 	return {
 		clockTime = options.clockTime or 0.5,
-		brightness = 1.5,
-		ambient = rgb(25, 25, 45),
+		brightness = options.brightness or 1.5,
+		ambient = options.ambient or rgb(25, 25, 45),
 		outdoorAmbient = options.sky,
 		atmosphere = {
 			density = options.density or 0.38,
@@ -87,7 +89,7 @@ local Themes: { [string]: ThemeConfig } = {
 	Polar = night({ sky = rgb(30, 50, 90), mist = rgb(170, 200, 235), tint = rgb(210, 235, 255), water = rgb(140, 220, 255), lanterns = { rgb(170, 230, 255), WARM }, density = 0.45 }),
 	Underwater = night({ sky = rgb(10, 45, 70), mist = rgb(20, 110, 130), tint = rgb(190, 245, 245), water = TURQUOISE, density = 0.55 }),
 	Desert = night({ sky = rgb(60, 40, 70), mist = rgb(170, 120, 90), tint = rgb(255, 235, 210), water = rgb(90, 200, 190), lanterns = { WARM, rgb(255, 160, 70) } }),
-	Ghost = night({ sky = rgb(25, 35, 45), mist = rgb(90, 140, 130), tint = rgb(210, 255, 235), water = rgb(120, 255, 190), lanterns = { rgb(140, 255, 180), WARM }, density = 0.5 }),
+	Ghost = night({ sky = rgb(12, 17, 22), mist = rgb(90, 140, 130), tint = rgb(210, 255, 235), water = rgb(120, 255, 190), lanterns = { rgb(140, 255, 180), WARM }, density = 0.5, ambient = rgb(10, 12, 18), brightness = 0.7 }),
 	Jungle = night({ sky = rgb(20, 45, 35), mist = rgb(60, 120, 80), tint = rgb(225, 255, 220), water = rgb(80, 230, 160), lanterns = { WARM, rgb(150, 255, 120) } }),
 	Cloud = night({ sky = rgb(45, 45, 90), mist = rgb(190, 190, 230), tint = rgb(235, 235, 255), water = rgb(170, 200, 255), lanterns = { rgb(255, 240, 140), TURQUOISE }, density = 0.3 }),
 	Abyss = night({ sky = rgb(10, 5, 20), mist = rgb(50, 20, 70), tint = rgb(220, 200, 255), water = rgb(140, 60, 255), lanterns = { rgb(170, 80, 255), rgb(255, 60, 90) }, density = 0.6, saturation = 0.3 }),

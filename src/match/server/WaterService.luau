@@ -1,5 +1,5 @@
 --!strict
--- Swamp water (story stage 3): parts in Workspace.Map with the attribute SlowWater, or directly in
+-- Slow water (story stage 3, Defense Onderwaterkoepel): parts in Workspace.Map with the attribute SlowWater, or directly in
 -- Map.Water. Whoever stands
 -- in one (feet inside its box) walks at StoryStages.waterSlowMultiplier of their speed: players
 -- through their WalkSpeed, enemies through EnemySpeed (attribute InWater). Flyers are above it,
@@ -15,8 +15,8 @@ local RunService = game:GetService("RunService")
 
 local StoryStages = require(ReplicatedStorage.Shared.Config.StoryStages)
 local GameState = require(ReplicatedStorage.Shared.GameState)
-local EnemyAI = require(script.Parent.Match.EnemyAI)
-local EnemySpeed = require(script.Parent.Match.EnemySpeed)
+local EnemyAI = require(script.Parent.EnemyAI)
+local EnemySpeed = require(script.Parent.EnemySpeed)
 
 local SLOW_WATER_ATTRIBUTE = "SlowWater"
 local WATER_FOLDER = "Water" -- every part directly in Map.Water counts as well

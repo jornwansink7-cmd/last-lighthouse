@@ -5,7 +5,8 @@
 -- `map` is the map in ServerStorage.DefenseMaps (src/world/DefenseMaps, tools/generate_defense_maps.ps1)
 -- that DefenseMatchService puts in Workspace as "Map". `skin` colours the placeholder enemies
 -- (match/server/EnemyModels). Special rules come from the map (lava: Map.Lava, ice: material Ice)
--- or from here (`gravity`: workspace.Gravity during the match, `jumpHeight`).
+-- or from here (`gravity`: workspace.Gravity during the match, `jumpHeight`,
+-- `sandstorm`: defense/server/SandstormService, `dark`: match/client/FlashlightController).
 
 local Enemies = require(script.Parent.Enemies)
 
@@ -22,9 +23,23 @@ export type LocationConfig = {
 	skin: Enemies.EnemySkin?, -- nil = plain grey placeholders
 	gravity: number?, -- studs/s²; nil = the normal workspace.Gravity
 	jumpHeight: number?, -- studs players jump (Humanoid.JumpHeight); nil = normal
+	sandstorm: boolean?, -- a sandstorm blows over now and then (DefenseLocations.sandstorm)
+	dark: boolean?, -- everyone gets a flashlight on their weapon
 }
 
 local DefenseLocations = {
+	-- Sandstorm (locations with sandstorm = true): first a calm of `interval` seconds, then the air
+	-- fills with dust for `duration` seconds, so you only see enemies when they are close.
+	sandstorm = {
+		interval = 35,
+		duration = 14,
+		fadeTime = 2.5, -- seconds the dust takes to come up and to settle
+		density = 0.75, -- Atmosphere.Density at full strength
+		haze = 8, -- Atmosphere.Haze at full strength
+		color = rgb(190, 140, 90),
+		text = "Er komt een zandstorm aan!",
+	},
+
 	list = {
 		{
 			id = "NeonLighthouse",
@@ -72,7 +87,9 @@ local DefenseLocations = {
 			displayName = "Onderwaterkoepel",
 			theme = "Underwater",
 			bossName = "De Kraken",
-			map = "NeonLighthouse", -- own map in a later block
+			bossId = "Kraken",
+			map = "UnderwaterDome",
+			skin = { body = rgb(60, 130, 125), bodyMix = 0.6, eyes = rgb(255, 240, 120), piece = "Seaweed", pieceColor = rgb(60, 170, 90) },
 			names = { Walker = "Viszombie", Runner = "Haai", Healer = "Kwal", Giant = "Krabbenreus" },
 		},
 		{
@@ -80,7 +97,10 @@ local DefenseLocations = {
 			displayName = "Woestijnvuurtoren",
 			theme = "Desert",
 			bossName = "De Zandfarao",
-			map = "NeonLighthouse", -- own map in a later block
+			bossId = "Zandfarao",
+			map = "DesertLighthouse",
+			skin = { body = rgb(205, 180, 130), bodyMix = 0.6, eyes = rgb(80, 230, 220), piece = "HeadWrap", pieceColor = rgb(225, 210, 170) },
+			sandstorm = true,
 			names = { Walker = "Mummie", Flyer = "Gier", ShieldBearer = "Schorpioen", Giant = "Zandreus" },
 		},
 		{
@@ -88,7 +108,10 @@ local DefenseLocations = {
 			displayName = "Spookvuurtoren",
 			theme = "Ghost",
 			bossName = "De Spookwachter",
-			map = "NeonLighthouse", -- own map in a later block
+			bossId = "Spookwachter",
+			map = "GhostLighthouse",
+			skin = { body = rgb(205, 215, 205), bodyMix = 0.6, eyes = rgb(120, 255, 190), piece = "GhostFlame", pieceColor = rgb(120, 255, 190) },
+			dark = true,
 			names = { Walker = "Skelet", Flyer = "Vleermuis", Climber = "Geest", Giant = "Grafreus" },
 		},
 		{

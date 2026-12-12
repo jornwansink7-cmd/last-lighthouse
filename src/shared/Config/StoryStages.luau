@@ -18,7 +18,7 @@ export type StageConfig = {
 	searchTexts: { [string]: string }?, -- building name -> what you find there
 	clueText: string?, -- shown when the last building is searched
 	tutorial: { string }?, -- help texts at the start (stage 1)
-	dark: boolean?, -- dark tunnels: everyone gets a flashlight on their weapon (story/client/FlashlightController)
+	dark: boolean?, -- dark tunnels: everyone gets a flashlight on their weapon (match/client/FlashlightController)
 	ghosts: boolean?, -- enemies are only visible inside your flashlight beam (story/client/MistGhostController)
 	storm: boolean?, -- now and then the storm knocks out all lights (story/server/StormService)
 	rescue: boolean?, -- the last building holds the survivors instead of a clue; winning rescues them

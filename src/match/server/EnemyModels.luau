@@ -166,6 +166,18 @@ local function addSkinPiece(model: Model, head: BasePart, piece: string, color: 
 			spike.Material = Enum.Material.Ice
 			spike.Transparency = 0.2
 		end
+	elseif piece == "Seaweed" then
+		for i, x in { -0.35, 0.05, 0.35 } do
+			local length = s.Y * (if i == 2 then 0.9 else 0.65)
+			-- hangs down over the face side of the head
+			piecePart(if i == 2 then "SkinPiece" else `SkinPiece{i}`, Vector3.new(0.3, length, 0.2), top + Vector3.new(x * s.X, 0.1 - length / 2, s.Z * (if i == 2 then 0.55 else -0.55)), false)
+		end
+	elseif piece == "HeadWrap" then
+		piecePart("SkinPiece", Vector3.new(s.X * 1.15, s.Y * 0.3, s.Z * 1.15), top, false)
+		piecePart("SkinPieceTail", Vector3.new(s.X * 0.35, s.Y * 1.1, 0.2), top + Vector3.new(s.X * 0.2, -s.Y * 0.45, s.Z * 0.6), false)
+	elseif piece == "GhostFlame" then
+		piecePart("SkinPiece", Vector3.new(s.X * 0.4, s.Y * 0.4, s.Z * 0.4), top + Vector3.new(0, s.Y * 0.3, 0), true)
+		piecePart("SkinPieceTip", Vector3.new(s.X * 0.2, s.Y * 0.35, s.Z * 0.2), top + Vector3.new(0, s.Y * 0.65, 0), true)
 	end
 end
 
