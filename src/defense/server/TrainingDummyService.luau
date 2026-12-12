@@ -5,6 +5,7 @@
 --   * A walking dummy that paces back and forth (Config/Combat.movingDummy). It has a
 --     BaseWalkSpeed like an enemy, so the light beam and the Vuurtorenstraal visibly slow it,
 --     and burning (Signaalwerper) shows on it.
+-- They only stand there before the first wave: during a match they would block shots.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -21,6 +22,13 @@ local POST_COLOR = Color3.fromRGB(90, 66, 44)
 local TARGET_COLOR = Color3.fromRGB(200, 60, 55)
 
 local TrainingDummyService = {}
+
+local dummies: { [Model]: boolean } = {}
+
+local function isWaiting(): boolean
+	local state = ReplicatedStorage:GetAttribute(GameState.Attributes.MatchState)
+	return state == nil or state == GameState.MatchStates.Waiting
+end
 
 local function makePart(name: string, size: Vector3, cframe: CFrame, color: Color3, parent: Instance): Part
 	local part = Instance.new("Part")
@@ -76,8 +84,11 @@ local function onFall(model: Model, humanoid: Humanoid, respawn: () -> ())
 			end
 		end
 		task.delay(Combat.trainingDummy.respawnTime, function()
-			model:Destroy()
-			respawn()
+			if dummies[model] then -- not removed by the start of a match
+				dummies[model] = nil
+				model:Destroy()
+				respawn()
+			end
 		end)
 	end)
 end
@@ -87,6 +98,7 @@ local function spawnDummy()
 	local base = CFrame.new(settings.position) * CFrame.Angles(0, math.pi, 0) -- faces the lighthouse
 	local model, humanoid = buildBody("TrainingDummy", "Oefenpop", base, DUMMY_COLOR, settings.maxHealth, true)
 	model.Parent = workspace
+	dummies[model] = true
 	CollectionService:AddTag(model, ENEMY_TAG)
 	onFall(model, humanoid, spawnDummy)
 end
@@ -98,6 +110,7 @@ local function spawnMovingDummy()
 	local model, humanoid = buildBody("MovingDummy", "Bewegende oefenpop", base, MOVING_COLOR, settings.maxHealth, false)
 	model:SetAttribute(GameState.EnemyAttributes.BaseWalkSpeed, settings.walkSpeed)
 	model.Parent = workspace
+	dummies[model] = true
 	CollectionService:AddTag(model, ENEMY_TAG)
 	EnemySpeed.refresh(model)
 
@@ -124,9 +137,20 @@ local function spawnMovingDummy()
 	onFall(model, humanoid, spawnMovingDummy)
 end
 
+local function refresh()
+	for model in dummies do
+		model:Destroy()
+	end
+	table.clear(dummies)
+	if isWaiting() then
+		spawnDummy()
+		spawnMovingDummy()
+	end
+end
+
 function TrainingDummyService:Start()
-	spawnDummy()
-	spawnMovingDummy()
+	ReplicatedStorage:GetAttributeChangedSignal(GameState.Attributes.MatchState):Connect(refresh)
+	refresh()
 end
 
 return TrainingDummyService

@@ -7,6 +7,9 @@ local Combat = {
 	-- Anti-exploit: a shot is accepted when at least this fraction of the weapon's
 	-- shot interval has passed (leaves room for network jitter).
 	fireRateTolerance = 0.8,
+	-- A shot starts at the shooter's camera when that is at most this many studs from where the server
+	-- sees their head (a walking player is about 2-5 studs ahead of the server).
+	shotOriginTolerance = 7,
 
 	-- Player health (upgrade KeeperHouse adds a bonus on top)
 	playerMaxHealth = 100,

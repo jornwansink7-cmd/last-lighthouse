@@ -5,7 +5,7 @@
 -- and a red marking on the ground) and then follows. Health and damage are multiplied by the
 -- difficulty like every other enemy.
 -- Weak points: neon parts of the boss model with the attribute WEAK_POINT_ATTRIBUTE = true take
--- weakPointMultiplier times the damage.
+-- weakSpotMultiplier times the damage (per weapon, Config/Weapons).
 
 local rgb = Color3.fromRGB
 
@@ -67,7 +67,6 @@ export type SummonConfig = {
 
 local Bosses = {
 	WEAK_POINT_ATTRIBUTE = "WeakPoint",
-	weakPointMultiplier = 2,
 
 	markerColor = rgb(255, 50, 40), -- red warnings on the ground
 	markerTransparency = 0.45,
@@ -620,7 +619,7 @@ local Bosses = {
 			specialInterval = 5,
 			weakPointColor = rgb(70, 235, 225),
 			accentColor = rgb(255, 70, 220),
-			healthScale = 1,
+			healthScale = 0.5, -- 7.5 thousand HP at location 1 on Normal: beatable with only the pistol
 		},
 		Spookkapitein = {
 			attacks = { "GhostWave", "GhostSaber", "CannonVolley", "SummonCrew" },
@@ -656,7 +655,7 @@ local Bosses = {
 			specialInterval = 4.5,
 			weakPointColor = rgb(255, 200, 60),
 			accentColor = rgb(255, 90, 30),
-			healthScale = 1,
+			healthScale = 0.6, -- about 10.1 thousand HP at location 2 on Normal
 			bodyColor = rgb(85, 45, 40),
 		},
 		Kraterwurm = {
@@ -666,7 +665,7 @@ local Bosses = {
 			specialInterval = 4.5,
 			weakPointColor = rgb(170, 255, 80),
 			accentColor = rgb(200, 220, 255),
-			healthScale = 1,
+			healthScale = 0.7, -- about 13.2 thousand HP at location 3 on Normal
 			bodyColor = rgb(120, 120, 130),
 		},
 		IJsmammoet = {
@@ -676,7 +675,7 @@ local Bosses = {
 			specialInterval = 4.5,
 			weakPointColor = rgb(80, 200, 255),
 			accentColor = rgb(230, 245, 255),
-			healthScale = 1,
+			healthScale = 0.7, -- about 14.8 thousand HP at location 4 on Normal
 			bodyColor = rgb(120, 95, 80),
 		},
 		Kraken = {
@@ -686,7 +685,7 @@ local Bosses = {
 			specialInterval = 4.5,
 			weakPointColor = rgb(255, 240, 120),
 			accentColor = rgb(70, 235, 225),
-			healthScale = 1,
+			healthScale = 0.9, -- about 21.2 thousand HP at location 5 on Normal
 			bodyColor = rgb(95, 45, 85),
 		},
 		Zandfarao = {
@@ -696,7 +695,7 @@ local Bosses = {
 			specialInterval = 4.5,
 			weakPointColor = rgb(80, 230, 220),
 			accentColor = rgb(255, 200, 60),
-			healthScale = 1,
+			healthScale = 0.85, -- about 22.5 thousand HP at location 6 on Normal
 			bodyColor = rgb(190, 155, 95),
 		},
 		Spookwachter = {
@@ -706,7 +705,7 @@ local Bosses = {
 			specialInterval = 4.5,
 			weakPointColor = rgb(120, 255, 190),
 			accentColor = rgb(200, 255, 225),
-			healthScale = 1,
+			healthScale = 0.8, -- about 23.7 thousand HP at location 7 on Normal
 			bodyColor = rgb(50, 60, 65),
 		},
 		Tempelgolem = {
@@ -716,7 +715,7 @@ local Bosses = {
 			specialInterval = 4.2,
 			weakPointColor = rgb(255, 230, 80),
 			accentColor = rgb(110, 190, 80),
-			healthScale = 1,
+			healthScale = 0.75, -- about 24.9 thousand HP at location 8 on Normal
 			bodyColor = rgb(105, 110, 85),
 		},
 		Stormfeniks = {
@@ -726,7 +725,7 @@ local Bosses = {
 			specialInterval = 4.2,
 			weakPointColor = rgb(255, 235, 110),
 			accentColor = rgb(120, 190, 255),
-			healthScale = 1,
+			healthScale = 0.7, -- about 26 thousand HP at location 9 on Normal
 			bodyColor = rgb(85, 95, 150),
 		},
 		Schaduwkoning = {
@@ -736,7 +735,7 @@ local Bosses = {
 			specialInterval = 4.2,
 			weakPointColor = rgb(255, 60, 110),
 			accentColor = rgb(150, 70, 235),
-			healthScale = 1,
+			healthScale = 0.65, -- about 27 thousand HP at location 10 on Normal
 			bodyColor = rgb(28, 20, 40),
 		},
 	} :: { [string]: BossConfig },

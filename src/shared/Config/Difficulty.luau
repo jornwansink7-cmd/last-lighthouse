@@ -10,6 +10,14 @@ export type DifficultyConfig = {
 	requires: string?, -- difficulty id that must be cleared first on the same location
 }
 
+-- Extra multipliers on top of the difficulty: per Defense location (DefenseLocations.scaling) and
+-- per story stage (StoryStages.scaling).
+export type Scaling = {
+	health: number, -- enemy and boss health
+	damage: number, -- enemy and boss damage
+	coins: number, -- coins per kill
+}
+
 local Difficulty = {
 	order = { "Normal", "Hard", "Nightmare" },
 	default = "Normal",
@@ -27,14 +35,14 @@ local Difficulty = {
 		Hard = {
 			displayName = "Hard",
 			enemyHealth = 1.8,
-			enemyDamage = 1.8,
+			enemyDamage = 1.5,
 			coins = 2,
 			requires = "Normal",
 		},
 		Nightmare = {
 			displayName = "Nightmare",
 			enemyHealth = 3,
-			enemyDamage = 3,
+			enemyDamage = 2, -- less than the health: a player has about 100 HP
 			coins = 4,
 			requires = "Hard",
 		},

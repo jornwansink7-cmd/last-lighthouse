@@ -157,7 +157,11 @@ local function refresh()
 	end
 	local difficulty = Difficulty.list[selectedDifficulty]
 	if unlocked then
-		hint = `{difficulty.displayName}: vijanden ×{difficulty.enemyHealth} HP en schade, ×{difficulty.coins} coins`
+		local scaling = DefenseLocations.scaling(selectedLocation)
+		local function times(value: number): string
+			return `×{math.floor(value * 10 + 0.5) / 10}`
+		end
+		hint = `{difficulty.displayName}: vijanden {times(difficulty.enemyHealth * scaling.health)} HP, {times(difficulty.enemyDamage * scaling.damage)} schade, {times(difficulty.coins * scaling.coins)} coins`
 	end
 	hintLabel.Text = hint
 	startButton.Active = unlocked

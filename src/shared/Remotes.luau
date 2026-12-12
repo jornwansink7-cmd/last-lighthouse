@@ -14,7 +14,7 @@ local EVENT_NAMES: { string } = {
 	"Announcement", -- server -> clients: (text: string, kind: string) big on-screen message
 	"Toast", -- server -> one client: (text: string, kind: string) small message, e.g. a reward
 	-- Shooting (match places)
-	"Fire", -- client -> server: (direction: Vector3, aiming: boolean) the player wants to shoot
+	"Fire", -- client -> server: (direction: Vector3, aiming: boolean, from: Vector3) the player wants to shoot
 	"Reload", -- client -> server: the player wants to reload
 	"HitConfirmed", -- server -> shooter: (killed: boolean) a shot hit an enemy
 	"DamageNumber", -- server -> shooter: (position: Vector3, damage: number, weakPoint: boolean) show a floating damage number (0 = blocked)

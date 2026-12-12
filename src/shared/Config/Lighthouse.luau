@@ -5,7 +5,8 @@
 
 local Lighthouse = {
 	-- Lighthouse health (0 = the match is lost)
-	maxHealth = 1000,
+	maxHealth = 2000, -- enough to win location 1 with only the pistol
+	healthPerLocation = 1.05, -- every next location multiplies it once more (location 10: about 3100)
 
 	-- Beam (server logic)
 	beamRange = 120, -- studs, measured horizontally from the lamp

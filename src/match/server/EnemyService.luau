@@ -57,20 +57,21 @@ local alive: { [Model]: EnemyAI.Enemy } = {}
 local aliveCount = 0
 local names: { [string]: string } = {}
 local difficulty: Difficulty.DifficultyConfig = Difficulty.list[Difficulty.default]
-local extraScale = 1 -- Story: health and damage multiplier of the stage
+local NO_SCALING: Difficulty.Scaling = { health = 1, damage = 1, coins = 1 }
+local scaling = NO_SCALING -- of the Defense location or story stage
 local expectedPlayers = 1 -- co-op: how many players the lobby sent along (see setExpectedPlayers)
 local spawnPoints: { Vector3 } = {}
 local folder: Folder
 local random = Random.new()
 
--- Sets the enemy names of this location or island (role id -> name), the difficulty id and an
--- extra health and damage multiplier (Story: StoryStages.scaling of the stage; default 1).
-function EnemyService.configure(enemyNames: { [string]: string }, difficultyId: string, scale: number?)
+-- Sets the enemy names of this location or island (role id -> name), the difficulty id and the
+-- extra multipliers (DefenseLocations.scaling or StoryStages.scaling; default none).
+function EnemyService.configure(enemyNames: { [string]: string }, difficultyId: string, newScaling: Difficulty.Scaling?)
 	names = enemyNames
 	local chosen = Difficulty.list[difficultyId]
 	assert(chosen, `Unknown difficulty "{difficultyId}": see Config/Difficulty.luau`)
 	difficulty = chosen
-	extraScale = scale or 1
+	scaling = newScaling or NO_SCALING
 end
 
 -- How many players this match is for (teleport data `party`). Enemy health goes up by
@@ -123,7 +124,7 @@ end
 -- Gives every player in the server the kill coins (+Upgrades.effects.coinBonus with upgrade
 -- Garden) and counts the kill for the killer. Returns the coins without bonus.
 local function rewardGroup(enemy: EnemyAI.Enemy, killer: Player?): number
-	local coins = math.floor(enemy.config.coins * difficulty.coins + 0.5)
+	local coins = math.floor(enemy.config.coins * difficulty.coins * scaling.coins + 0.5)
 	local text = if killer
 		then `{killer.DisplayName} versloeg {enemy.displayName}  +{coins}`
 		else `{enemy.displayName} verslagen  +{coins}`
@@ -182,7 +183,7 @@ function EnemyService.spawn(roleId: string, position: Vector3?): Model?
 
 	local model, offset = EnemyModels.build(roleId)
 	local displayName = EnemyService.getName(roleId)
-	local health = config.maxHealth * difficulty.enemyHealth * extraScale * coopHealthScale()
+	local health = config.maxHealth * difficulty.enemyHealth * scaling.health * coopHealthScale()
 	if roleId == "Boss" then
 		local bossId = ReplicatedStorage:GetAttribute(GameState.Attributes.BossId)
 		local boss = (if typeof(bossId) == "string" then Bosses.list[bossId] else nil) or Bosses.list[Bosses.default]
@@ -214,7 +215,7 @@ function EnemyService.spawn(roleId: string, position: Vector3?): Model?
 		roleId = roleId,
 		config = config,
 		displayName = displayName,
-		damageMultiplier = difficulty.enemyDamage * extraScale,
+		damageMultiplier = difficulty.enemyDamage * scaling.damage,
 		feet = feet,
 		facing = if flatTowards.Magnitude > 0.01 then flatTowards.Unit else Vector3.new(0, 0, -1),
 		offset = offset,

@@ -188,15 +188,17 @@ Elk thema gebruikt dezelfde **9 rollen**, elk met een eigen uiterlijk en naam pe
 | Schildrager | Schild aan de voorkant, raak hem van opzij | 250 | 15 |
 | Genezer | Geneest vijanden in de buurt | 150 | 15 |
 | Reus | Traag, veel HP, grote schade | 800 | 40 |
-| Boss | Eigen aanvallen per thema, levensbalk bovenin, zwakke plekken | 15.000 | 500 |
+| Boss | Eigen aanvallen per thema, levensbalk bovenin, zwakke plekken | 15.000 × `healthScale` | 500 |
 
 **Moeilijkheid:**
 
-| Stand | HP en schade vijanden | Coins per kill | Ontgrendeld na |
-| --- | --- | --- | --- |
-| Normaal | ×1 | ×1 | – |
-| Hard | ×1,8 | ×2 | Normaal gehaald op die locatie |
-| Nightmare | ×3 | ×4 | Hard gehaald op die locatie |
+| Stand | HP vijanden | Schade vijanden | Coins per kill | Ontgrendeld na |
+| --- | --- | --- | --- | --- |
+| Normaal | ×1 | ×1 | ×1 | – |
+| Hard | ×1,8 | ×1,5 | ×2 | Normaal gehaald op die locatie |
+| Nightmare | ×3 | ×2 | ×4 | Hard gehaald op die locatie |
+
+Elke volgende locatie komt daar bovenop: ×1,12 HP, ×1,07 schade en ×1,15 coins (locatie 10 ≈ ×2,8 HP, ×1,8 schade, ×3,5 coins). De baas-HP staat per baas in `Config/Bosses` (`healthScale`): van 7.500 op locatie 1 tot ongeveer 27.000 op locatie 10. De vuurtoren heeft 2.000 HP en per volgende locatie ×1,05.
 
 Maximaal ~30 vijanden tegelijk.
 
@@ -248,7 +250,7 @@ Maximaal ~30 vijanden tegelijk.
 
 ## 9. Game mode: Story mode
 
-- **15 stages**, elke stage moeilijker: vijanden krijgen per stage ×1,15 HP en schade (stage 15 ≈ ×7,1 t.o.v. stage 1; bijstellen als het te zwaar is).
+- **15 stages**, elke stage moeilijker: vijanden krijgen per stage ×1,15 HP en ×1,05 schade (stage 15 ≈ ×7,1 HP en ×2 schade t.o.v. stage 1).
 - Je **begint in de haven** van een eiland, loopt een route en **doorzoekt gebouwen** (ProximityPrompt "Doorzoeken", 3 seconden).
 - Onderweg komen groepen vijanden op je af, getriggerd door zones op de route.
 - Stage 1–14: in het **laatste gebouw** vind je geen mensen maar een **aanwijzing** (dagboekpagina, radiobericht, kaart) die naar het volgende eiland wijst.

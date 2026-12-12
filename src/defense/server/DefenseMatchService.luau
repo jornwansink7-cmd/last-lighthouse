@@ -43,6 +43,14 @@ local MAPS_FOLDER = "DefenseMaps"
 local FALLBACK_MAP = "NeonLighthouse"
 local normalGravity = workspace.Gravity
 
+-- Full health again (a new match). Later locations have a stronger lighthouse.
+function DefenseMatchService.resetLighthouse()
+	local steps = (table.find(DefenseLocations.list, location) or 1) - 1
+	local health = math.floor(Lighthouse.maxHealth * Lighthouse.healthPerLocation ^ steps + 0.5)
+	ReplicatedStorage:SetAttribute(Attr.LighthouseMaxHealth, health)
+	ReplicatedStorage:SetAttribute(Attr.LighthouseHealth, health)
+end
+
 -- Sets the location and difficulty: enemy names, the boss, and the attributes for the HUD and
 -- LightingService.
 local function apply(newLocation: DefenseLocations.LocationConfig, newDifficultyId: string)
@@ -50,13 +58,14 @@ local function apply(newLocation: DefenseLocations.LocationConfig, newDifficulty
 	-- The boss (wave 7) is called after the location's boss and uses its attacks.
 	local names = table.clone(location.names)
 	names.Boss = location.bossName
-	EnemyService.configure(names, difficultyId)
+	EnemyService.configure(names, difficultyId, DefenseLocations.scaling(location.id))
 	EnemyModels.setSkin(location.skin)
 	BossRole.setBossId(location.bossId)
 	ReplicatedStorage:SetAttribute(Attr.LocationId, location.id)
 	ReplicatedStorage:SetAttribute(Attr.LocationName, location.displayName)
 	ReplicatedStorage:SetAttribute(Attr.DifficultyId, difficultyId)
 	ReplicatedStorage:SetAttribute(Attr.DifficultyName, Difficulty.list[difficultyId].displayName)
+	DefenseMatchService.resetLighthouse()
 end
 
 -- Puts the chosen location's map in Workspace as "Map" (only once) and applies its gravity and
@@ -137,12 +146,6 @@ local function damageLighthouse(damage: number)
 	end
 end
 
--- Full health again (a new match).
-function DefenseMatchService.resetLighthouse()
-	ReplicatedStorage:SetAttribute(Attr.LighthouseMaxHealth, Lighthouse.maxHealth)
-	ReplicatedStorage:SetAttribute(Attr.LighthouseHealth, Lighthouse.maxHealth)
-end
-
 function DefenseMatchService:Init()
 	if RunService:IsStudio() then
 		local studioLocation = DefenseLocations.byId[Studio.defenseLocation] or DefenseLocations.list[1]
@@ -152,7 +155,6 @@ function DefenseMatchService:Init()
 	else
 		apply(DefenseLocations.list[1], Difficulty.default)
 	end
-	DefenseMatchService.resetLighthouse()
 end
 
 -- The tower the Climber climbs, read from the map. Tower and Gallery are cylinders lying along

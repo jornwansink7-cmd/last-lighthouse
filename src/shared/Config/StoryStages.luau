@@ -1,7 +1,9 @@
 --!strict
--- The 15 story stages. Enemies get `scalingPerStage` more health and damage every stage
+-- The 15 story stages. Enemies get `healthPerStage` more health and `damagePerStage` more damage every stage
 -- (stage 1 = x1). Stages 6-10 need upgrade Boathouse, 11-15 upgrade RadioTower.
 -- Stages 1-14 end with a clue in the last building; stage 15 ends with rescuing the survivors.
+
+local Difficulty = require(script.Parent.Difficulty)
 
 export type StageConfig = {
 	displayName: string,
@@ -32,7 +34,9 @@ export type Encounter = {
 }
 
 local StoryStages = {
-	scalingPerStage = 1.15,
+	-- Every next stage multiplies these once more (stage 1 = 1, stage 15 = the 14th power).
+	healthPerStage = 1.15, -- stage 15: x7.1
+	damagePerStage = 1.05, -- stage 15: x2 (players keep about 100 HP and do not respawn)
 	searchTime = 3, -- seconds to hold "Doorzoeken"
 	huntRange = 140, -- studs: on an island enemies come for players this far away (no lighthouse goal)
 	lastBuildingName = "LastHouse", -- building in Map.Buildings that holds the clue
@@ -409,9 +413,13 @@ local StoryStages = {
 	} :: { StageConfig },
 }
 
--- Health and damage multiplier for a stage (1 for stage 1).
-function StoryStages.scaling(stage: number): number
-	return StoryStages.scalingPerStage ^ (stage - 1)
+-- Health and damage multipliers of a stage (1 for stage 1); coins per kill stay the same.
+function StoryStages.scaling(stage: number): Difficulty.Scaling
+	return {
+		health = StoryStages.healthPerStage ^ (stage - 1),
+		damage = StoryStages.damagePerStage ^ (stage - 1),
+		coins = 1,
+	}
 end
 
 -- True when the stage has a map and can be played.

@@ -388,7 +388,7 @@ local function tryFire()
 
 	local aiming = ViewmodelController.isAiming()
 	local direction = camera.CFrame.LookVector
-	Remotes.get("Fire"):FireServer(direction, aiming)
+	Remotes.get("Fire"):FireServer(direction, aiming, camera.CFrame.Position)
 	ViewmodelController.kick()
 
 	-- Instant local tracers from the muzzle (visual only; the server rolls its own spread and decides hits).

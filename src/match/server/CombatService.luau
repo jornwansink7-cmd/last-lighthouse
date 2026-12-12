@@ -263,7 +263,7 @@ local function hitEnemy(player: Player, weapon: Weapons.WeaponConfig, enemy: Mod
 		showBlocked(player, if root then root.Position else from)
 		return false
 	end
-	local damage = if weakPoint then weapon.damage * Bosses.weakPointMultiplier else weapon.damage
+	local damage = if weakPoint then weapon.damage * weapon.weakSpotMultiplier else weapon.damage
 	local killed = CombatService.damageEnemy(enemy, damage, player, nil, weakPoint)
 	if killed then
 		return true
@@ -356,7 +356,24 @@ local function fireBullet(player: Player, weapon: Weapons.WeaponConfig, origin: 
 	return endPosition, hit, killed
 end
 
-local function onFire(player: Player, direction: any, aiming: any)
+-- Where a shot starts. The server sees a moving player a moment late, so shots from its own head
+-- position miss while you walk. The client's camera position is used when it is close to the head
+-- (Combat.shotOriginTolerance) and nothing solid is in between; otherwise the head.
+local function shotOrigin(headPosition: Vector3, from: any): Vector3
+	if typeof(from) ~= "Vector3" then
+		return headPosition
+	end
+	local offset = from - headPosition
+	if not (offset.Magnitude <= Combat.shotOriginTolerance) then -- also refuses NaN
+		return headPosition
+	end
+	if workspace:Raycast(headPosition, offset, buildRaycastParams()) then
+		return headPosition
+	end
+	return from
+end
+
+local function onFire(player: Player, direction: any, aiming: any, from: any)
 	local state = states[player]
 	if not state or state.reloading or state.ammo <= 0 then
 		return
@@ -395,7 +412,7 @@ local function onFire(player: Player, direction: any, aiming: any)
 	state.ammo -= 1
 	publish(player, state)
 
-	local origin = head.Position
+	local origin = shotOrigin(head.Position, from)
 	local aim = (direction :: Vector3).Unit
 	local hitPositions: { Vector3 } = {}
 	local anyHit, anyKill = false, false

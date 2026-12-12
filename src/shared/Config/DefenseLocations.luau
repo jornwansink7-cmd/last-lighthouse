@@ -9,6 +9,7 @@
 -- or from here (`gravity`: workspace.Gravity during the match, `jumpHeight`,
 -- `sandstorm`: defense/server/SandstormService, `dark`: match/client/FlashlightController).
 
+local Difficulty = require(script.Parent.Difficulty)
 local Enemies = require(script.Parent.Enemies)
 
 local rgb = Color3.fromRGB
@@ -31,6 +32,11 @@ export type LocationConfig = {
 }
 
 local DefenseLocations = {
+	-- Every next location multiplies these once more (location 1 = 1, location 10 = the 9th power).
+	healthPerLocation = 1.12, -- location 10: x2.8
+	damagePerLocation = 1.07, -- location 10: x1.8 (a Giant still leaves you alive on Normal)
+	coinsPerLocation = 1.15, -- location 10: x3.5
+
 	-- Sandstorm (locations with sandstorm = true): first a calm of `interval` seconds, then the air
 	-- fills with dust for `duration` seconds, so you only see enemies when they are close.
 	sandstorm = {
@@ -156,6 +162,17 @@ local DefenseLocations = {
 
 for _, location in DefenseLocations.list do
 	DefenseLocations.byId[location.id] = location
+end
+
+-- Health, damage and coin multipliers of a location (all 1 for location 1).
+function DefenseLocations.scaling(locationId: string): Difficulty.Scaling
+	local location = DefenseLocations.byId[locationId]
+	local steps = (if location then table.find(DefenseLocations.list, location) or 1 else 1) - 1
+	return {
+		health = DefenseLocations.healthPerLocation ^ steps,
+		damage = DefenseLocations.damagePerLocation ^ steps,
+		coins = DefenseLocations.coinsPerLocation ^ steps,
+	}
 end
 
 return DefenseLocations

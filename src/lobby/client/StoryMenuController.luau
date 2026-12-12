@@ -125,7 +125,10 @@ local function refresh()
 	end
 
 	local open = reason == nil
-	hintLabel.Text = if open then `Vijanden: ×{math.floor(StoryStages.scaling(selectedStage) * 100 + 0.5) / 100} HP en schade` else ""
+	local scaling = StoryStages.scaling(selectedStage)
+	hintLabel.Text = if open
+		then `Vijanden: ×{math.floor(scaling.health * 10 + 0.5) / 10} HP, ×{math.floor(scaling.damage * 10 + 0.5) / 10} schade`
+		else ""
 	startButton.Active = open
 	startButton.AutoButtonColor = open
 	startButton.BackgroundColor3 = if open then colors.button else colors.buttonDisabled
