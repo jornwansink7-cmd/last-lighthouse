@@ -27,9 +27,9 @@ local colors = Theme.colors
 
 local MENU_NAME = "Workbench"
 local PADDING = 20
-local HEADER_HEIGHT = 64
+local HEADER_HEIGHT = 66
 local WEAPON_COLUMN = 220
-local SLOT_COLUMN = 420
+local SLOT_COLUMN = 440
 local WEAPON_ROW = 44
 local SLOT_ROW = 64
 local ITEM_ROW = 94
@@ -72,6 +72,7 @@ local selectedWeapon = Combat.starterWeaponId
 local openedAt: Vector3? = nil
 local confirmingScrap: string? = nil -- attachment id waiting for the second click
 local confirmToken = 0
+local shownSlots: { [string]: string } = {} -- weapon/slot -> attachment id shown last, to flash a new one
 
 local function newLabel(parent: Instance, text: string, font: Font, size: number, color: Color3): TextLabel
 	local label = Instance.new("TextLabel")
@@ -96,7 +97,6 @@ local function newButton(parent: Instance, text: string, size: number): TextButt
 	button.TextColor3 = colors.buttonText
 	button.Text = text
 	button.Parent = parent
-	Instance.new("UICorner").Parent = button
 	return button
 end
 
@@ -149,8 +149,8 @@ local function renderWeapons(collection: AttachmentUtil.Collection)
 		local button = newButton(weaponList, "", 20)
 		button.LayoutOrder = index
 		button.Size = UDim2.new(1, 0, 0, WEAPON_ROW)
-		button.BackgroundColor3 = if selected then colors.button else colors.row
-		local name = newLabel(button, Weapons[weaponId].displayName, Theme.fonts.title, 20, if selected then colors.buttonText else colors.text)
+		button.BackgroundColor3 = if selected then colors.button else colors.panel
+		local name = newLabel(button, Weapons[weaponId].displayName, Theme.fonts.title, 22, if selected then colors.buttonText else colors.text)
 		name.Position = UDim2.fromOffset(12, 0)
 		name.Size = UDim2.new(1, -40, 1, 0)
 		-- A dot in the colour of the best attachment on it.
@@ -180,22 +180,28 @@ local function renderSlots(collection: AttachmentUtil.Collection)
 	for index, slotId in Attachments.slotOrder do
 		local row = Instance.new("Frame")
 		row.Name = slotId
-		row.BackgroundColor3 = colors.row
+		row.BackgroundColor3 = colors.panel
 		row.Position = UDim2.fromOffset(0, (index - 1) * (SLOT_ROW + 8))
 		row.Size = UDim2.new(1, 0, 0, SLOT_ROW)
 		row.Parent = slotsFrame
-		local slotName = newLabel(row, Attachments.slots[slotId].displayName, Theme.fonts.body, 16, colors.textMuted)
+		local slotName = newLabel(row, Attachments.slots[slotId].displayName, Theme.fonts.body, 18, colors.textMuted)
 		slotName.Position = UDim2.fromOffset(12, 4)
 		slotName.Size = UDim2.new(1, -150, 0, 20)
 
 		local attachment = onWeapon[slotId]
-		local title = newLabel(row, if attachment then AttachmentUtil.title(attachment) else "Leeg", Theme.fonts.title, 20, if attachment then AttachmentUtil.color(attachment) else colors.textMuted)
+		local title = newLabel(row, if attachment then AttachmentUtil.title(attachment) else "Leeg", Theme.fonts.title, 22, if attachment then AttachmentUtil.color(attachment) else colors.textMuted)
 		title.Position = UDim2.fromOffset(12, 22)
 		title.Size = UDim2.new(1, -150, 0, 22)
-		local bonus = newLabel(row, if attachment then AttachmentUtil.describe(attachment) else "", Theme.fonts.body, 16, colors.text)
+		local bonus = newLabel(row, if attachment then AttachmentUtil.describe(attachment) else "", Theme.fonts.body, 18, colors.text)
 		bonus.Position = UDim2.fromOffset(12, 42)
 		bonus.Size = UDim2.new(1, -150, 0, 18)
 
+		local key = `{selectedWeapon}/{slotId}`
+		local id = if attachment then attachment.id else ""
+		if attachment and shownSlots[key] and shownSlots[key] ~= id then
+			UiKit.flash(row, AttachmentUtil.color(attachment))
+		end
+		shownSlots[key] = id
 		if attachment then
 			local stripe = Instance.new("Frame")
 			stripe.BorderSizePixel = 0
@@ -247,7 +253,7 @@ local function renderInventory(collection: AttachmentUtil.Collection)
 		local row = Instance.new("Frame")
 		row.Name = `Item{attachment.id}`
 		row.LayoutOrder = index
-		row.BackgroundColor3 = colors.row
+		row.BackgroundColor3 = colors.panel
 		row.Size = UDim2.new(1, 0, 0, ITEM_ROW)
 		row.Parent = inventoryList
 		local stripe = Instance.new("Frame")
@@ -256,10 +262,10 @@ local function renderInventory(collection: AttachmentUtil.Collection)
 		stripe.Size = UDim2.new(0, 4, 1, 0)
 		stripe.Parent = row
 
-		local title = newLabel(row, AttachmentUtil.title(attachment), Theme.fonts.title, 20, AttachmentUtil.color(attachment))
+		local title = newLabel(row, AttachmentUtil.title(attachment), Theme.fonts.title, 22, AttachmentUtil.color(attachment))
 		title.Position = UDim2.fromOffset(14, 6)
 		title.Size = UDim2.new(1, -24, 0, 24)
-		local bonus = newLabel(row, AttachmentUtil.describe(attachment), Theme.fonts.body, 16, colors.text)
+		local bonus = newLabel(row, AttachmentUtil.describe(attachment), Theme.fonts.body, 18, colors.text)
 		bonus.Position = UDim2.fromOffset(14, 30)
 		bonus.Size = UDim2.new(1, -24, 0, 18)
 
@@ -322,29 +328,16 @@ local function build()
 	gui.DisplayOrder = 5
 	gui.Enabled = false
 
-	local menu = Instance.new("Frame")
-	menu.Name = "Menu"
-	menu.AnchorPoint = Vector2.new(0.5, 0.5)
-	menu.Position = UDim2.fromScale(0.5, 0.5)
-	menu.Size = UDim2.fromOffset(Lobby.workbenchMenuSize.X, Lobby.workbenchMenuSize.Y)
-	menu.BackgroundColor3 = colors.panel
-	menu.Parent = gui
+	local menu = UiKit.menuBoard(gui, Lobby.workbenchMenuSize)
 
-	local title = newLabel(menu, "Werkbank", Theme.fonts.title, 40, colors.gold)
+	local title = newLabel(menu, "Werkbank", Theme.fonts.title, 44, colors.gold)
 	title.Position = UDim2.fromOffset(PADDING, 10)
 	title.Size = UDim2.fromOffset(300, 46)
-	local hint = newLabel(menu, "Zet attachments op je wapens: elk slot past één attachment van dat soort.", Theme.fonts.body, 17, colors.textMuted)
-	hint.Position = UDim2.fromOffset(230, 22)
+	local hint = newLabel(menu, "Zet attachments op je wapens: elk slot past één attachment van dat soort.", Theme.fonts.body, 19, colors.text)
+	hint.Position = UDim2.fromOffset(250, 24)
 	hint.Size = UDim2.new(1, -300, 0, 24)
 
-	-- Modal frees the mouse in first person.
-	local close = newButton(menu, "X", 24)
-	close.Name = "Close"
-	close.Modal = true
-	close.AnchorPoint = Vector2.new(1, 0)
-	close.Position = UDim2.new(1, -14, 0, 14)
-	close.Size = UDim2.fromOffset(40, 40)
-	close.Activated:Connect(function()
+	UiKit.closeButton(menu, function()
 		MenuStack.close(MENU_NAME)
 	end)
 
@@ -364,7 +357,7 @@ local function build()
 	slotsFrame.Position = UDim2.fromOffset(middleX, top + 34)
 	slotsFrame.Size = UDim2.fromOffset(SLOT_COLUMN, 4 * (SLOT_ROW + 8))
 	slotsFrame.Parent = menu
-	statsLabel = newLabel(menu, "", Theme.fonts.body, 16, colors.text)
+	statsLabel = newLabel(menu, "", Theme.fonts.body, 18, colors.text)
 	statsLabel.RichText = true
 	statsLabel.TextYAlignment = Enum.TextYAlignment.Top
 	statsLabel.TextTruncate = Enum.TextTruncate.None
@@ -378,13 +371,14 @@ local function build()
 	inventoryTitle.Size = UDim2.new(1, -(rightX + PADDING), 0, 28)
 	inventoryList = newList(menu, UDim2.fromOffset(rightX, top + 34), UDim2.new(1, -(rightX + PADDING), 1, -(top + 34 + PADDING)))
 
-	UiKit.fitToScreen(menu)
 	UiKit.skin(gui)
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	MenuStack.register(MENU_NAME, function(visible: boolean)
 		gui.Enabled = visible
-		if not visible then
+		if visible then
+			UiKit.popIn(menu)
+		else
 			openedAt = nil
 			confirmingScrap = nil
 		end

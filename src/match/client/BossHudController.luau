@@ -16,15 +16,20 @@ local Attr = GameState.Attributes
 local States = GameState.MatchStates
 local colors = Theme.colors
 
-local BAR_TOP = 186 -- pixels from the top: under the defense wave diamond and the story objective
-local BAR_WIDTH = 560
-local BAR_HEIGHT = 16
+local BAR_TOP = 158 -- pixels from the top: under the defense wave lantern and the story objective
+local BAR_WIDTH = 640
+local PANEL_HEIGHT = 70
+local BAR_HEIGHT = 18
+local MARKS = { 0.25, 0.5, 0.75 } -- dividers on the bar
+local ALERT_TOP = 246
 
 local BossHudController = {}
 
 local panel: Frame
 local nameLabel: TextLabel
+local healthLabel: TextLabel
 local fill: Frame
+local alertBand: Frame
 local alertLabel: TextLabel
 local alertToken = 0
 
@@ -33,65 +38,57 @@ local function attr(name: string, default: any): any
 	return if value == nil then default else value
 end
 
-local function newLabel(parent: Instance, name: string, size: number, color: Color3): TextLabel
-	local label = Instance.new("TextLabel")
-	label.Name = name
-	label.BackgroundTransparency = 1
-	label.FontFace = Theme.fonts.title
-	label.TextSize = size
-	label.TextColor3 = color
-	label.TextStrokeColor3 = colors.textStroke
-	label.TextStrokeTransparency = 0.4
-	label.Text = ""
-	label.Parent = parent
-	return label
-end
-
 local function build(gui: ScreenGui)
-	panel = Instance.new("Frame")
-	panel.Name = "BossBar"
+	panel = UiKit.frame(gui, "BossBar", colors.panel, UDim2.new(0.5, 0, 0, BAR_TOP), UDim2.fromOffset(BAR_WIDTH, PANEL_HEIGHT))
 	panel.AnchorPoint = Vector2.new(0.5, 0)
-	panel.Position = UDim2.new(0.5, 0, 0, BAR_TOP)
-	panel.Size = UDim2.fromOffset(BAR_WIDTH, BAR_HEIGHT + 34)
-	panel.BackgroundColor3 = colors.panel
-	panel.BackgroundTransparency = 0.15
+	panel.BackgroundTransparency = 0.1
 	panel.Visible = false
-	panel.Parent = gui
-	nameLabel = newLabel(panel, "Name", 24, colors.text)
-	nameLabel.Position = UDim2.fromOffset(0, 2)
-	nameLabel.Size = UDim2.new(1, 0, 0, 26)
-	local bar = Instance.new("Frame")
-	bar.Name = "Bar"
-	bar.AnchorPoint = Vector2.new(0.5, 1)
-	bar.Position = UDim2.new(0.5, 0, 1, -6)
-	bar.Size = UDim2.new(1, -16, 0, BAR_HEIGHT)
-	bar.BackgroundColor3 = colors.row
-	bar.BorderSizePixel = 0
-	bar.Parent = panel
-	fill = Instance.new("Frame")
-	fill.Name = "Fill"
-	fill.Size = UDim2.fromScale(1, 1)
-	fill.BackgroundColor3 = colors.boss
-	fill.BorderSizePixel = 0
-	fill.Parent = bar
+	UiKit.border(panel, colors.boss, 2)
+	nameLabel = UiKit.label(panel, "Name", "", Theme.fonts.title, 30, colors.text)
+	nameLabel.Position = UDim2.fromOffset(16, 4)
+	nameLabel.Size = UDim2.new(0.65, -16, 0, 34)
+	healthLabel = UiKit.label(panel, "Health", "", Theme.fonts.title, 22, colors.textMuted)
+	healthLabel.TextXAlignment = Enum.TextXAlignment.Right
+	healthLabel.AnchorPoint = Vector2.new(1, 0)
+	healthLabel.Position = UDim2.new(1, -16, 0, 8)
+	healthLabel.Size = UDim2.new(0.35, 0, 0, 28)
+	local bar = UiKit.frame(panel, "Bar", colors.row, UDim2.new(0, 16, 1, -10), UDim2.new(1, -32, 0, BAR_HEIGHT))
+	bar.AnchorPoint = Vector2.new(0, 1)
+	fill = UiKit.frame(bar, "Fill", colors.boss, UDim2.new(), UDim2.fromScale(1, 1))
+	for _, mark in MARKS do
+		UiKit.frame(bar, "Mark", colors.textStroke, UDim2.fromScale(mark, 0), UDim2.new(0, 2, 1, 0)).ZIndex = 2
+	end
 
-	alertLabel = newLabel(gui, "BossAlert", 34, colors.boss)
-	alertLabel.AnchorPoint = Vector2.new(0.5, 0.5)
-	alertLabel.Position = UDim2.fromScale(0.5, 0.36)
-	alertLabel.Size = UDim2.new(0.8, 0, 0, 44)
-	alertLabel.TextStrokeTransparency = 0.2
-	alertLabel.TextWrapped = true
-	alertLabel.Visible = false
+	-- The warning stands on a red band that fades out to both sides.
+	alertBand = UiKit.frame(gui, "BossAlert", colors.danger, UDim2.new(0.5, 0, 0, ALERT_TOP), UDim2.fromOffset(0, 54))
+	alertBand.AnchorPoint = Vector2.new(0.5, 0)
+	alertBand.AutomaticSize = Enum.AutomaticSize.X
+	alertBand.Visible = false
+	local fade = Instance.new("UIGradient")
+	fade.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.18, 0.15),
+		NumberSequenceKeypoint.new(0.82, 0.15),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	fade.Parent = alertBand
+	local padding = Instance.new("UIPadding")
+	padding.PaddingLeft = UDim.new(0, 70)
+	padding.PaddingRight = UDim.new(0, 70)
+	padding.Parent = alertBand
+	alertLabel = UiKit.label(alertBand, "Text", "", Theme.fonts.body, 30, colors.text)
+	alertLabel.AutomaticSize = Enum.AutomaticSize.X
+	alertLabel.Size = UDim2.fromScale(0, 1)
 end
 
 local function showAlert(text: string)
 	alertToken += 1
 	local token = alertToken
 	alertLabel.Text = text
-	alertLabel.Visible = true
+	alertBand.Visible = true
 	task.delay(Bosses.announceTime, function()
 		if alertToken == token then
-			alertLabel.Visible = false
+			alertBand.Visible = false
 		end
 	end)
 end
@@ -103,8 +100,9 @@ local function refresh()
 	if panel.Visible then
 		local health = attr(Attr.BossHealth, 0)
 		local maxHealth = math.max(attr(Attr.BossMaxHealth, 1), 1)
-		nameLabel.Text = `{bossName}  ·  {math.ceil(health)} / {math.ceil(maxHealth)}`
-		fill.Size = UDim2.fromScale(math.clamp(health / maxHealth, 0, 1), 1)
+		nameLabel.Text = bossName
+		healthLabel.Text = `{UiKit.formatNumber(math.ceil(health))} / {UiKit.formatNumber(math.ceil(maxHealth))}`
+		UiKit.setBar(fill, health / maxHealth)
 	end
 end
 
@@ -115,6 +113,7 @@ function BossHudController:Start()
 	gui.IgnoreGuiInset = true
 	gui.DisplayOrder = 2
 	build(gui)
+	UiKit.scaleHud(gui)
 	UiKit.skin(gui)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 

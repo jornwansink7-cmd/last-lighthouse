@@ -1,0 +1,138 @@
+--!strict
+-- The grey placeholder bodies of the enemies, built from a few Parts in the role's size and colour.
+-- Used by the server (match/server/EnemyModels) and by the menus on the client to show a boss or
+-- enemy in 3D. Parts have fixed names (Legs, Torso, Arms, Head, Eyes; the Flyer has Body, LeftWing,
+-- RightWing, Head, Eyes; the Climber Legs, Body, Head, Eyes; extras: Shield, Cross/CrossBar, Fuse;
+-- the Boss: see buildBossShape). Every body faces -Z with its feet at the origin.
+
+local Bosses = require(script.Parent.Config.Bosses)
+local Enemies = require(script.Parent.Config.Enemies)
+
+local EYE_COLOR = Color3.fromRGB(255, 70, 60)
+
+local EnemyShapes = {}
+
+local function makePart(model: Model, name: string, size: Vector3, position: Vector3, color: Color3): Part
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Size = size
+	part.CFrame = CFrame.new(position)
+	part.Color = color
+	part.Material = Enum.Material.SmoothPlastic
+	part.TopSurface = Enum.SurfaceType.Smooth
+	part.BottomSurface = Enum.SurfaceType.Smooth
+	part.Parent = model
+	return part
+end
+
+-- A standing body: legs, torso, arms, head and glowing eyes; feet at the origin.
+local function buildWalkerShape(model: Model, size: Vector3, color: Color3)
+	local w, h, d = size.X, size.Y, size.Z
+	local legsH, torsoH = h * 0.4, h * 0.35
+	local headSize = math.min(w * 0.6, h * 0.22)
+	local torsoW = w * 0.65
+	makePart(model, "Legs", Vector3.new(torsoW * 0.85, legsH, d * 0.8), Vector3.new(0, legsH / 2, 0), color)
+	makePart(model, "Torso", Vector3.new(torsoW, torsoH, d), Vector3.new(0, legsH + torsoH / 2, 0), color)
+	makePart(model, "Arms", Vector3.new(w, torsoH * 0.3, d * 0.7), Vector3.new(0, legsH + torsoH * 0.8, -d * 0.1), color)
+	local headY = legsH + torsoH + headSize / 2
+	makePart(model, "Head", Vector3.new(headSize, headSize, headSize), Vector3.new(0, headY, 0), color)
+	local eyes = makePart(model, "Eyes", Vector3.new(headSize * 0.7, headSize * 0.15, 0.1), Vector3.new(0, headY + headSize * 0.1, -headSize / 2 - 0.05), EYE_COLOR)
+	eyes.Material = Enum.Material.Neon
+end
+
+-- A flying body: a body with two wings, a head at the front and glowing eyes; bottom at the origin.
+local function buildFlyerShape(model: Model, size: Vector3, color: Color3)
+	local w, h, d = size.X, size.Y, size.Z
+	makePart(model, "Body", Vector3.new(w * 0.35, h * 0.6, d), Vector3.new(0, h * 0.4, 0), color)
+	makePart(model, "LeftWing", Vector3.new(w * 0.33, h * 0.12, d * 0.7), Vector3.new(-w * 0.335, h * 0.55, 0), color)
+	makePart(model, "RightWing", Vector3.new(w * 0.33, h * 0.12, d * 0.7), Vector3.new(w * 0.335, h * 0.55, 0), color)
+	local headSize = h * 0.45
+	makePart(model, "Head", Vector3.new(headSize, headSize, headSize), Vector3.new(0, h * 0.55, -d / 2 - headSize / 2), color)
+	local eyes = makePart(model, "Eyes", Vector3.new(headSize * 0.7, headSize * 0.18, 0.1), Vector3.new(0, h * 0.6, -d / 2 - headSize - 0.05), EYE_COLOR)
+	eyes.Material = Enum.Material.Neon
+end
+
+-- A low crawling body (Climber): a flat body on wide legs, head in front; bottom at the origin.
+local function buildCrawlerShape(model: Model, size: Vector3, color: Color3)
+	local w, h, d = size.X, size.Y, size.Z
+	makePart(model, "Legs", Vector3.new(w, h * 0.35, d * 0.7), Vector3.new(0, h * 0.175, 0), color)
+	makePart(model, "Body", Vector3.new(w * 0.7, h * 0.45, d * 0.8), Vector3.new(0, h * 0.575, 0), color)
+	local headSize = h * 0.5
+	makePart(model, "Head", Vector3.new(headSize, headSize, headSize), Vector3.new(0, h * 0.55, -d * 0.4 - headSize / 2), color)
+	local eyes = makePart(model, "Eyes", Vector3.new(headSize * 0.7, headSize * 0.18, 0.1), Vector3.new(0, h * 0.6, -d * 0.4 - headSize - 0.05), EYE_COLOR)
+	eyes.Material = Enum.Material.Neon
+end
+
+-- The boss: a big mecha. Weak points (neon, Config/Bosses.WEAK_POINT_ATTRIBUTE): Core in the chest
+-- and LeftVent/RightVent on the shoulders. Eyes is where the laser comes from.
+local function buildBossShape(model: Model, size: Vector3, roleColor: Color3, bossId: string?)
+	local w, h, d = size.X, size.Y, size.Z
+	local boss = (if bossId then Bosses.list[bossId] else nil) or Bosses.list[Bosses.default]
+	local color = boss.bodyColor or roleColor
+	local legH, pelvisH, torsoH, headH = h * 0.38, h * 0.08, h * 0.32, h * 0.1
+	local torsoY = legH + pelvisH + torsoH / 2
+	local torsoTop = legH + pelvisH + torsoH
+	local function neon(part: Part, partColor: Color3, weak: boolean)
+		part.Material = Enum.Material.Neon
+		part.Color = partColor
+		if weak then
+			part:SetAttribute(Bosses.WEAK_POINT_ATTRIBUTE, true)
+		end
+	end
+	for _, side in { -1, 1 } do
+		local prefix = if side < 0 then "Left" else "Right"
+		makePart(model, `{prefix}Leg`, Vector3.new(w * 0.25, legH, d * 0.55), Vector3.new(side * w * 0.22, legH / 2, 0), color)
+		neon(makePart(model, `{prefix}Knee`, Vector3.new(w * 0.27, h * 0.02, 0.3), Vector3.new(side * w * 0.22, legH * 0.55, -d * 0.275 - 0.15), boss.accentColor), boss.accentColor, false)
+		makePart(model, `{prefix}Shoulder`, Vector3.new(w * 0.22, h * 0.1, d * 0.8), Vector3.new(side * w * 0.4, torsoTop - h * 0.04, 0), color)
+		neon(makePart(model, `{prefix}Vent`, Vector3.new(w * 0.14, h * 0.05, 0.5), Vector3.new(side * w * 0.4, torsoTop - h * 0.04, -d * 0.4 - 0.25), boss.weakPointColor), boss.weakPointColor, true)
+		makePart(model, `{prefix}Arm`, Vector3.new(w * 0.15, h * 0.36, d * 0.45), Vector3.new(side * w * 0.43, torsoTop - h * 0.09 - h * 0.18, 0), color)
+	end
+	makePart(model, "Pelvis", Vector3.new(w * 0.62, pelvisH, d * 0.6), Vector3.new(0, legH + pelvisH / 2, 0), color)
+	makePart(model, "Torso", Vector3.new(w * 0.66, torsoH, d), Vector3.new(0, torsoY, 0), color)
+	neon(makePart(model, "Core", Vector3.new(w * 0.22, w * 0.22, 0.6), Vector3.new(0, torsoY + torsoH * 0.1, -d / 2 - 0.3), boss.weakPointColor), boss.weakPointColor, true)
+	neon(makePart(model, "ChestStrip", Vector3.new(w * 0.66, h * 0.015, 0.2), Vector3.new(0, torsoY - torsoH * 0.35, -d / 2 - 0.1), boss.accentColor), boss.accentColor, false)
+	makePart(model, "Head", Vector3.new(w * 0.3, headH, d * 0.6), Vector3.new(0, torsoTop + headH / 2, 0), color)
+	neon(makePart(model, "Eyes", Vector3.new(w * 0.24, headH * 0.2, 0.2), Vector3.new(0, torsoTop + headH * 0.55, -d * 0.3 - 0.1), EYE_COLOR), EYE_COLOR, false)
+end
+
+-- Role extras on top of the body shape (fixed names, so they can be replaced by MeshParts too).
+local function addExtras(model: Model, roleId: string, size: Vector3)
+	local w, h, d = size.X, size.Y, size.Z
+	if roleId == "ShieldBearer" then
+		-- Covers the whole front; bullets that hit it are blocked (CombatService).
+		local shield = makePart(model, Enemies.shieldPartName, Vector3.new(w * 1.05, h * 0.95, 0.4), Vector3.new(0, h * 0.5, -d / 2 - 0.6), Enemies.shieldColor)
+		shield.Material = Enum.Material.Metal
+	elseif roleId == "Healer" then
+		local crossColor = Enemies.healerPulseColor
+		local cross = makePart(model, "Cross", Vector3.new(w * 0.15, h * 0.18, 0.1), Vector3.new(0, h * 0.58, -d / 2 - 0.05), crossColor)
+		cross.Material = Enum.Material.Neon
+		local bar = makePart(model, "CrossBar", Vector3.new(w * 0.4, h * 0.06, 0.1), Vector3.new(0, h * 0.6, -d / 2 - 0.05), crossColor)
+		bar.Material = Enum.Material.Neon
+	elseif roleId == "Exploder" then
+		local fuse = makePart(model, "Fuse", Vector3.new(0.3, h * 0.15, 0.3), Vector3.new(0, h + h * 0.075, 0), Enemies.exploderFuseColor)
+		fuse.Material = Enum.Material.Neon
+	end
+end
+
+EnemyShapes.makePart = makePart
+
+-- Builds the body of a role. `bossId` (Config/Bosses) picks the look of the Boss role.
+function EnemyShapes.build(roleId: string, bossId: string?): Model
+	local config = Enemies.roles[roleId]
+	assert(config, `Unknown enemy role "{roleId}": add it to Config/Enemies.luau`)
+	local model = Instance.new("Model")
+	model.Name = roleId
+	if roleId == "Flyer" then
+		buildFlyerShape(model, config.size, config.color)
+	elseif roleId == "Climber" then
+		buildCrawlerShape(model, config.size, config.color)
+	elseif roleId == "Boss" then
+		buildBossShape(model, config.size, config.color, bossId)
+	else
+		buildWalkerShape(model, config.size, config.color)
+	end
+	addExtras(model, roleId, config.size)
+	return model
+end
+
+return EnemyShapes

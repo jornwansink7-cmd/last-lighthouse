@@ -59,6 +59,7 @@ local function build()
 	card.Position = UDim2.new(1, -MARGIN, 0.42, 0)
 	card.Size = UDim2.fromOffset(CARD_WIDTH, CARD_HEIGHT)
 	card.BackgroundColor3 = colors.panel
+	card.BorderSizePixel = 0
 	card.Visible = false
 	card.Parent = gui
 
@@ -81,6 +82,7 @@ local function build()
 	hintLabel.Position = UDim2.fromOffset(24, 112)
 	hintLabel.Size = UDim2.new(1, -36, 0, 30)
 
+	UiKit.scaleHud(gui)
 	UiKit.skin(gui)
 	gui.Parent = player:WaitForChild("PlayerGui")
 end
@@ -120,6 +122,7 @@ local function show()
 
 	setTransparency(0)
 	card.Visible = true
+	UiKit.flash(card, color)
 	local token = showToken
 	task.delay(SHOW_SECONDS, function()
 		if token ~= showToken then

@@ -11,12 +11,12 @@ local Lobby = {
 
 	-- Weapon shop menu
 	shopCloseDistance = 16, -- studs: the menu closes when you walk this far from where you opened it
-	shopMenuSize = Vector2.new(840, 540), -- pixels (shrinks on small screens)
+	shopMenuSize = Vector2.new(980, 600), -- pixels (shrinks on small screens)
 
 	-- Location menu at the harbour (opens after upgrade Harbor)
 	harborUpgradeId = "Harbor",
 	boatPartName = "MotorboatHull", -- part in Lobby.Upgrades.Harbor.Restored with the "Uitvaren" prompt
-	locationMenuSize = Vector2.new(900, 640), -- pixels (shrinks on small screens)
+	locationMenuSize = Vector2.new(1180, 720), -- pixels (shrinks on small screens)
 	locationMenuCloseDistance = 20, -- studs
 	sailCooldown = 5, -- seconds between two "Vertrekken" requests of a player
 
@@ -26,7 +26,7 @@ local Lobby = {
 	-- Workbench (opens after upgrade Workbench): attachments on weapons
 	workbenchUpgradeId = "Workbench",
 	benchPartName = "Bench", -- part in Lobby.Upgrades.Workbench.Restored with the "Werkbank" prompt
-	workbenchMenuSize = Vector2.new(1080, 600), -- pixels (shrinks on small screens)
+	workbenchMenuSize = Vector2.new(1120, 640), -- pixels (shrinks on small screens)
 	workbenchCloseDistance = 16, -- studs
 	scrapConfirmSeconds = 3, -- seconds the "Zeker?" button stays before it resets
 

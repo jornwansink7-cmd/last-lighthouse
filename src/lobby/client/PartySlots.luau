@@ -1,7 +1,7 @@
 --!strict
--- The row of party slots in the location and story menus (parchment style): up to
--- Config/Places.maxPartySize boxes with the names of everyone near the boat, the leader first with
--- a crown. A member who may not play the current choice gets a red cross and the reason.
+-- The row of party slots in the location and story menus: up to Config/Places.maxPartySize dark
+-- boxes in the wood with the names of everyone near the boat, the leader first with a gold border.
+-- A member who may not play the current choice gets the reason in red.
 -- Reads the leader's PartyMembers attribute (set by the server's PartyService).
 
 local Players = game:GetService("Players")
@@ -10,12 +10,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Places = require(ReplicatedStorage.Shared.Config.Places)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local UiKit = require(ReplicatedStorage.Shared.UiKit)
 
 local PlayerAttr = GameState.PlayerAttributes
 local colors = Theme.colors
 
-local SLOT_GAP = 10
-local HEIGHT = 64
+local SLOT_GAP = 8
 
 export type LockCheck = (member: Player) -> string?
 
@@ -40,96 +40,60 @@ function PartySlots.members(): { Player }
 	return members
 end
 
--- Builds the row in `menu` at `y` pixels from the top. Returns a refresh function that takes the
--- lock check for the current choice.
-function PartySlots.create(menu: Frame, y: number, padding: number): (LockCheck) -> ()
-	local row = Instance.new("Frame")
-	row.Name = "Party"
-	row.BackgroundTransparency = 1
-	row.Position = UDim2.fromOffset(padding, y)
-	row.Size = UDim2.new(1, -padding * 2, 0, HEIGHT)
-	row.Parent = menu
+-- "Je vaart alleen" / "3 spelers varen mee", for the start button.
+function PartySlots.summary(): string
+	local count = #PartySlots.members()
+	return if count <= 1 then "Je vaart alleen" else `{count} spelers varen mee`
+end
 
-	local title = Instance.new("TextLabel")
-	title.Name = "Title"
-	title.BackgroundTransparency = 1
-	title.FontFace = Theme.fonts.title
-	title.TextSize = 20
-	title.TextColor3 = colors.parchmentText
-	title.TextXAlignment = Enum.TextXAlignment.Left
-	title.Text = "Party"
-	title.Size = UDim2.new(0, 70, 1, 0)
-	title.Parent = row
-
-	local holder = Instance.new("Frame")
-	holder.Name = "Slots"
-	holder.BackgroundTransparency = 1
-	holder.Position = UDim2.fromOffset(80, 0)
-	holder.Size = UDim2.new(1, -80 + SLOT_GAP, 1, 0)
-	holder.Parent = row
-
+-- Builds the row in `menu` at `position`, `width` pixels wide. Returns a refresh function that
+-- takes the lock check for the current choice.
+function PartySlots.create(menu: Frame, position: Vector2, width: number, height: number): (LockCheck) -> ()
 	local slots: { { box: Frame, name: TextLabel, note: TextLabel } } = {}
 	local count = Places.maxPartySize
+	local slotWidth = (width - SLOT_GAP * (count - 1)) / count
 	for index = 1, count do
-		local box = Instance.new("Frame")
-		box.Name = `Slot{index}`
-		box.BackgroundColor3 = colors.parchment
-		box.BackgroundTransparency = 0.4
-		box.Position = UDim2.fromScale((index - 1) / count, 0)
-		box.Size = UDim2.new(1 / count, -SLOT_GAP, 1, 0)
-		box.Parent = holder
-		Instance.new("UICorner").Parent = box
-		local stroke = Instance.new("UIStroke")
-		stroke.Color = colors.goldDark
-		stroke.Thickness = 2
-		stroke.Parent = box
-
-		local name = Instance.new("TextLabel")
-		name.Name = "PlayerName"
-		name.BackgroundTransparency = 1
-		name.FontFace = Theme.fonts.title
-		name.TextSize = 20
-		name.TextColor3 = colors.parchmentText
-		name.TextTruncate = Enum.TextTruncate.AtEnd
-		name.Position = UDim2.fromOffset(8, 4)
-		name.Size = UDim2.new(1, -16, 0, 28)
-		name.Parent = box
-		local note = Instance.new("TextLabel")
-		note.Name = "Note"
-		note.BackgroundTransparency = 1
-		note.FontFace = Theme.fonts.body
-		note.TextSize = 15
-		note.TextColor3 = colors.parchmentText
-		note.TextTruncate = Enum.TextTruncate.AtEnd
-		note.Position = UDim2.fromOffset(8, 32)
-		note.Size = UDim2.new(1, -16, 0, 24)
-		note.Parent = box
-		slots[index] = { box = box, name = name, note = note }
+		local box = UiKit.frame(
+			menu,
+			`PartySlot{index}`,
+			colors.woodDark,
+			UDim2.fromOffset(position.X + (index - 1) * (slotWidth + SLOT_GAP), position.Y),
+			UDim2.fromOffset(slotWidth, height)
+		)
+		UiKit.border(box, if index == 1 then colors.gold else colors.goldDark, 2)
+		local function line(name: string, font: Font, size: number, y: number, lineHeight: number): TextLabel
+			local label = UiKit.label(box, name, "", font, size, colors.text)
+			label.TextXAlignment = Enum.TextXAlignment.Center
+			label.TextWrapped = true
+			label.TextTruncate = Enum.TextTruncate.AtEnd
+			label.Position = UDim2.new(0, 4, 0.5, y)
+			label.Size = UDim2.new(1, -8, 0, lineHeight)
+			return label
+		end
+		slots[index] = {
+			box = box,
+			name = line("PlayerName", Theme.fonts.title, 22, -34, 28),
+			note = line("Note", Theme.fonts.body, 16, -6, 36),
+		}
 	end
 
 	return function(lockReason: LockCheck)
 		local members = PartySlots.members()
 		for index, slot in slots do
 			local member = members[index]
+			slot.box.BackgroundColor3 = if member then colors.panel else colors.woodDark
 			if not member then
 				slot.name.Text = "Vrij"
-				slot.name.TextTransparency = 0.5
-				slot.note.Text = "Kom bij de boot staan"
-				slot.note.TextColor3 = colors.parchmentText
-				slot.box.BackgroundTransparency = 0.7
+				slot.name.TextColor3 = colors.textMuted
+				slot.note.Text = "kom bij de boot"
+				slot.note.TextColor3 = colors.textMuted
 				continue
 			end
 			local reason = lockReason(member)
 			slot.name.Text = member.DisplayName
-			slot.name.TextTransparency = 0
-			slot.box.BackgroundTransparency = 0.2
-			if reason then
-				slot.note.Text = reason
-				slot.note.TextColor3 = colors.danger
-			else
-				slot.note.Text = if index == 1 then "Leider" else "Gaat mee"
-				slot.note.TextColor3 = colors.good
-			end
+			slot.name.TextColor3 = colors.text
+			slot.note.Text = reason or (if index == 1 then "Leider" else "Gaat mee")
+			slot.note.TextColor3 = if reason then colors.dangerText else colors.textMuted
 		end
 	end
 end

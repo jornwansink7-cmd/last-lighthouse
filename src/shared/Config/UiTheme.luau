@@ -10,16 +10,21 @@ local UiTheme = {
 		panel = Color3.fromRGB(24, 20, 28), -- dark HUD panel
 		row = Color3.fromRGB(40, 33, 38), -- rows and cards inside a panel
 		parchment = Color3.fromRGB(236, 216, 170), -- menu pages (location choice, shop)
+		parchmentDark = Color3.fromRGB(214, 188, 134), -- lower edge of a parchment page
 		parchmentText = Color3.fromRGB(58, 38, 22),
+		wood = Color3.fromRGB(58, 38, 24), -- frame around menus
+		woodDark = Color3.fromRGB(34, 22, 15), -- empty or locked places in the wood
+		sea = Color3.fromRGB(58, 104, 118), -- water on the sea chart, background of the boss window
 		gold = Color3.fromRGB(214, 170, 82), -- panel borders, diamonds
 		goldDark = Color3.fromRGB(128, 94, 40), -- row borders, dividers
 		goldHover = Color3.fromRGB(255, 218, 120), -- button border on hover
 		text = Color3.fromRGB(244, 234, 214),
-		textMuted = Color3.fromRGB(170, 158, 140),
+		textMuted = Color3.fromRGB(184, 172, 152),
 		textStroke = Color3.fromRGB(14, 10, 12),
 		healthFull = Color3.fromRGB(110, 200, 90),
 		healthEmpty = Color3.fromRGB(200, 60, 55),
 		danger = Color3.fromRGB(200, 60, 55),
+		dangerText = Color3.fromRGB(255, 120, 110), -- small red text on a dark panel
 		good = Color3.fromRGB(110, 200, 90),
 		info = Color3.fromRGB(110, 200, 220),
 		crosshair = Color3.fromRGB(255, 255, 255),
@@ -28,6 +33,7 @@ local UiTheme = {
 		kill = Color3.fromRGB(230, 70, 60),
 		coin = Color3.fromRGB(255, 200, 70),
 		wave = Color3.fromRGB(245, 140, 30), -- the wave diamond
+		waveLight = Color3.fromRGB(255, 196, 74), -- light side of the lantern, glow, light beam
 		boss = Color3.fromRGB(220, 60, 50),
 		button = Color3.fromRGB(214, 170, 82),
 		buttonText = Color3.fromRGB(30, 20, 12),
@@ -43,6 +49,13 @@ local UiTheme = {
 		button = 2,
 	},
 	menuMargin = 40, -- pixels kept free around a menu before it shrinks on small screens
+	hudSize = Vector2.new(1280, 680), -- on smaller screens the match HUD shrinks (minimum hudMinScale)
+	hudMinScale = 0.5,
+	lowHealth = 0.5, -- health bars turn red below this fraction
+	openTime = 0.18, -- seconds a menu takes to pop open
+	openScale = 0.92, -- size a menu starts at when it opens
+	flashTime = 0.45, -- seconds the gold flash lasts after buying or equipping
+	barTime = 0.25, -- seconds a health bar takes to slide to its new value
 }
 
 return UiTheme

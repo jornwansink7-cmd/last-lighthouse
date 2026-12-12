@@ -25,7 +25,11 @@ local ViewmodelController = require(script.Parent.ViewmodelController)
 local CROSSHAIR_GAP = 3
 local CROSSHAIR_LENGTH = 6
 local CROSSHAIR_THICKNESS = 2
-local CARD_WIDTH = 300
+local CARD_WIDTH = 304
+local CARD_HEIGHT = 118
+local STRIP_HEIGHT = 32
+local HEALTH_HEIGHT = 34
+local HUD_GAP = 8
 local MARGIN = 24
 
 local player = Players.LocalPlayer
@@ -94,79 +98,79 @@ end
 
 -- Bottom-right: HP bar with the weapon card under it.
 local function buildBottomRight(parent: Instance)
-	local card = Instance.new("Frame")
-	card.Name = "WeaponCard"
-	card.AnchorPoint = Vector2.new(1, 1)
-	card.Position = UDim2.new(1, -MARGIN, 1, -MARGIN)
-	card.Size = UDim2.fromOffset(CARD_WIDTH, 96)
-	card.BackgroundColor3 = Theme.colors.panel
-	card.BackgroundTransparency = 0.1
-	card.Parent = parent
+	local corner = Instance.new("Frame")
+	corner.Name = "BottomRight"
+	corner.BackgroundTransparency = 1
+	corner.AnchorPoint = Vector2.new(1, 1)
+	corner.Position = UDim2.new(1, -MARGIN, 1, -MARGIN)
+	corner.Size = UDim2.fromOffset(CARD_WIDTH, CARD_HEIGHT + HUD_GAP + HEALTH_HEIGHT)
+	corner.Parent = parent
+
+	local card = UiKit.frame(corner, "WeaponCard", Theme.colors.panel, UDim2.fromScale(0, 1), UDim2.new(1, 0, 0, CARD_HEIGHT))
+	card.AnchorPoint = Vector2.new(0, 1)
+	card.BackgroundTransparency = 0.12
+	UiKit.addRivets(card)
 
 	-- Top strip: weapon name and rarity on a rarity-coloured gradient.
-	local strip = Instance.new("Frame")
-	strip.Name = "RarityStrip"
-	strip.Size = UDim2.new(1, 0, 0, 28)
-	strip.BackgroundColor3 = Color3.new(1, 1, 1)
-	strip.BorderSizePixel = 0
-	strip.Parent = card
+	local strip = UiKit.frame(card, "RarityStrip", Color3.new(1, 1, 1), UDim2.new(), UDim2.new(1, 0, 0, STRIP_HEIGHT))
 	rarityGradient = Instance.new("UIGradient")
 	rarityGradient.Parent = strip
 
-	weaponLabel = newLabel(strip, "WeaponName", Theme.fonts.title, 20, Theme.colors.text)
-	weaponLabel.Position = UDim2.fromOffset(10, 0)
-	weaponLabel.Size = UDim2.new(0.65, -10, 1, 0)
+	weaponLabel = newLabel(strip, "WeaponName", Theme.fonts.title, 22, Theme.colors.text)
+	weaponLabel.Position = UDim2.fromOffset(12, 0)
+	weaponLabel.Size = UDim2.new(0.6, -12, 1, 0)
 	weaponLabel.TextXAlignment = Enum.TextXAlignment.Left
-	rarityLabel = newLabel(strip, "Rarity", Theme.fonts.title, 18, Theme.colors.text)
+	rarityLabel = newLabel(strip, "Rarity", Theme.fonts.title, 20, Theme.colors.text)
 	rarityLabel.AnchorPoint = Vector2.new(1, 0)
-	rarityLabel.Position = UDim2.new(1, -10, 0, 0)
-	rarityLabel.Size = UDim2.new(0.35, 0, 1, 0)
+	rarityLabel.Position = UDim2.new(1, -12, 0, 0)
+	rarityLabel.Size = UDim2.new(0.4, 0, 1, 0)
 	rarityLabel.TextXAlignment = Enum.TextXAlignment.Right
 
-	ammoLabel = newLabel(card, "Ammo", Theme.fonts.title, 48, Theme.colors.text)
-	ammoLabel.AnchorPoint = Vector2.new(1, 1)
-	ammoLabel.Position = UDim2.new(1, -70, 1, -4)
-	ammoLabel.Size = UDim2.fromOffset(200, 60)
-	ammoLabel.TextXAlignment = Enum.TextXAlignment.Right
-	ammoMaxLabel = newLabel(card, "AmmoMax", Theme.fonts.title, 24, Theme.colors.textMuted)
-	ammoMaxLabel.AnchorPoint = Vector2.new(1, 1)
-	ammoMaxLabel.Position = UDim2.new(1, -10, 1, -12)
-	ammoMaxLabel.Size = UDim2.fromOffset(58, 30)
-	ammoMaxLabel.TextXAlignment = Enum.TextXAlignment.Left
+	-- Ammo: the maximum sits against the right edge, the number left of it however wide it is.
+	local ammo = Instance.new("Frame")
+	ammo.Name = "AmmoRow"
+	ammo.BackgroundTransparency = 1
+	ammo.AnchorPoint = Vector2.new(1, 1)
+	ammo.Position = UDim2.new(1, -12, 1, -8)
+	ammo.Size = UDim2.fromOffset(160, 60)
+	ammo.Parent = card
+	local layout = Instance.new("UIListLayout")
+	layout.FillDirection = Enum.FillDirection.Horizontal
+	layout.HorizontalAlignment = Enum.HorizontalAlignment.Right
+	layout.VerticalAlignment = Enum.VerticalAlignment.Bottom
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Padding = UDim.new(0, 4)
+	layout.Parent = ammo
+	ammoLabel = newLabel(ammo, "Ammo", Theme.fonts.title, 50, Theme.colors.text)
+	ammoLabel.AutomaticSize = Enum.AutomaticSize.X
+	ammoLabel.Size = UDim2.fromOffset(0, 60)
+	ammoLabel.LayoutOrder = 1
+	ammoMaxLabel = newLabel(ammo, "AmmoMax", Theme.fonts.title, 24, Theme.colors.textMuted)
+	ammoMaxLabel.AutomaticSize = Enum.AutomaticSize.X
+	ammoMaxLabel.Size = UDim2.fromOffset(0, 46)
+	ammoMaxLabel.LayoutOrder = 2
 
-	-- Bottom-left of the card: the loadout slots (keys 1 and 2), the active one in gold.
-	slotsLabel = newLabel(card, "Slots", Theme.fonts.body, 15, Theme.colors.textMuted)
+	-- Left in the card: the loadout slots (keys 1 and 2), the active one in gold.
+	slotsLabel = newLabel(card, "Slots", Theme.fonts.body, 18, Theme.colors.textMuted)
 	slotsLabel.AnchorPoint = Vector2.new(0, 1)
-	slotsLabel.Position = UDim2.new(0, 10, 1, -6)
-	slotsLabel.Size = UDim2.fromOffset(150, 40)
+	slotsLabel.Position = UDim2.new(0, 12, 1, -12)
+	slotsLabel.Size = UDim2.fromOffset(160, 50)
 	slotsLabel.TextXAlignment = Enum.TextXAlignment.Left
-	slotsLabel.TextYAlignment = Enum.TextYAlignment.Bottom
+	slotsLabel.TextYAlignment = Enum.TextYAlignment.Center
+	slotsLabel.LineHeight = 1.15
 	slotsLabel.RichText = true
 
-	local health = Instance.new("Frame")
-	health.Name = "Health"
-	health.AnchorPoint = Vector2.new(1, 1)
-	health.Position = UDim2.new(1, -MARGIN, 1, -MARGIN - 96 - 8)
-	health.Size = UDim2.fromOffset(CARD_WIDTH, 30)
-	health.BackgroundColor3 = Theme.colors.panel
-	health.BackgroundTransparency = 0.1
-	health.Parent = parent
-
-	healthFill = Instance.new("Frame")
-	healthFill.Name = "Fill"
-	healthFill.Size = UDim2.fromScale(1, 1)
-	healthFill.BackgroundColor3 = Theme.colors.healthFull
-	healthFill.BorderSizePixel = 0
-	healthFill.Parent = health
-
-	local healthTitle = newLabel(health, "Title", Theme.fonts.title, 20, Theme.colors.text)
-	healthTitle.Position = UDim2.fromOffset(10, 0)
+	local health = UiKit.frame(corner, "Health", Theme.colors.panel, UDim2.new(), UDim2.new(1, 0, 0, HEALTH_HEIGHT))
+	health.BackgroundTransparency = 0.12
+	healthFill = UiKit.frame(health, "Fill", Theme.colors.healthFull, UDim2.new(), UDim2.fromScale(1, 1))
+	local healthTitle = newLabel(health, "Title", Theme.fonts.title, 22, Theme.colors.text)
+	healthTitle.Position = UDim2.fromOffset(12, 0)
 	healthTitle.Size = UDim2.new(0.5, 0, 1, 0)
 	healthTitle.TextXAlignment = Enum.TextXAlignment.Left
 	healthTitle.Text = "HP"
-	healthLabel = newLabel(health, "Value", Theme.fonts.title, 20, Theme.colors.text)
+	healthLabel = newLabel(health, "Value", Theme.fonts.title, 22, Theme.colors.text)
 	healthLabel.AnchorPoint = Vector2.new(1, 0)
-	healthLabel.Position = UDim2.new(1, -10, 0, 0)
+	healthLabel.Position = UDim2.new(1, -12, 0, 0)
 	healthLabel.Size = UDim2.new(0.5, 0, 1, 0)
 	healthLabel.TextXAlignment = Enum.TextXAlignment.Right
 end
@@ -177,9 +181,18 @@ local function buildGui()
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
 	buildCrosshair(gui)
-	buildBottomRight(gui)
 	UiKit.skin(gui)
 	gui.Parent = player:WaitForChild("PlayerGui")
+
+	-- Own ScreenGui, so it shrinks on small screens with its margins (the crosshair keeps its size).
+	local cardGui = Instance.new("ScreenGui")
+	cardGui.Name = "WeaponHud"
+	cardGui.ResetOnSpawn = false
+	cardGui.IgnoreGuiInset = true
+	buildBottomRight(cardGui)
+	UiKit.scaleHud(cardGui)
+	UiKit.skin(cardGui)
+	cardGui.Parent = player:WaitForChild("PlayerGui")
 end
 
 local function setCrosshairColor(color: Color3)
@@ -261,7 +274,7 @@ local function getLoadout(): { string }
 	return WeaponUtil.splitList(player:GetAttribute(GameState.PlayerAttributes.Loadout))
 end
 
--- The card shows the best attachment rarity on the weapon ("Geen attachments" in grey without).
+-- The card shows the best attachment rarity on the weapon (a plain strip without one).
 local function refreshWeaponCard()
 	local weapon = getWeapon()
 	weaponLabel.Text = if weapon then weapon.displayName else ""
@@ -270,8 +283,8 @@ local function refreshWeaponCard()
 		then AttachmentUtil.bestRarity(AttachmentUtil.forPlayer(player), heldId)
 		else nil
 	local rarity = Attachments.rarities[best or Attachments.rarityOrder[1]]
-	rarityLabel.Text = if best then rarity.displayName else "Geen attachments"
-	rarityGradient.Color = ColorSequence.new(rarity.color:Lerp(Color3.new(0, 0, 0), 0.45), rarity.color)
+	rarityLabel.Text = if best then rarity.displayName else ""
+	rarityGradient.Color = ColorSequence.new(Theme.colors.row, if best then rarity.color else Theme.colors.row)
 
 	-- Only with two weapons is there something to switch between.
 	local loadout = getLoadout()
@@ -282,7 +295,7 @@ local function refreshWeaponCard()
 			local name = if Weapons[weaponId] then Weapons[weaponId].displayName else weaponId
 			local gold = Theme.colors.gold
 			local color = string.format("#%02X%02X%02X", gold.R * 255, gold.G * 255, gold.B * 255)
-			table.insert(lines, if slot == active then `<font color="{color}">[{slot}] {name}</font>` else `[{slot}] {name}`)
+			table.insert(lines, if slot == active then `<font color="{color}">{slot}  {name}</font>` else `{slot}  {name}`)
 		end
 	end
 	slotsLabel.Text = table.concat(lines, "\n")
@@ -296,10 +309,10 @@ local function refreshAmmo()
 		ammoLabel.TextColor3 = Theme.colors.textMuted
 	elseif typeof(magazineSize) == "number" then
 		ammoLabel.Text = tostring(getAmmo())
-		ammoLabel.TextSize = 48
+		ammoLabel.TextSize = 50
 		ammoLabel.TextColor3 = if getAmmo() > 0 then Theme.colors.text else Theme.colors.danger
 	end
-	ammoMaxLabel.Text = if typeof(magazineSize) == "number" then `/{magazineSize}` else ""
+	ammoMaxLabel.Text = if typeof(magazineSize) == "number" then `/ {magazineSize}` else ""
 end
 
 local function refreshHealth()
@@ -309,9 +322,9 @@ local function refreshHealth()
 		return
 	end
 	local ratio = if humanoid.MaxHealth > 0 then math.clamp(humanoid.Health / humanoid.MaxHealth, 0, 1) else 0
-	healthFill.Size = UDim2.fromScale(ratio, 1)
-	healthFill.BackgroundColor3 = Theme.colors.healthEmpty:Lerp(Theme.colors.healthFull, ratio)
-	healthLabel.Text = `{math.ceil(humanoid.Health)}/{math.floor(humanoid.MaxHealth)}`
+	UiKit.setBar(healthFill, ratio)
+	healthFill.BackgroundColor3 = UiKit.healthColor(ratio)
+	healthLabel.Text = `{math.ceil(humanoid.Health)} / {math.floor(humanoid.MaxHealth)}`
 end
 
 -- Draws one shot from `from` to `to` in the weapon's style (Config/Combat.shotVisuals).

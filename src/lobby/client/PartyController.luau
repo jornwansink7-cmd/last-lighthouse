@@ -30,6 +30,7 @@ function PartyController:Start()
 	bar.Position = UDim2.new(0.5, 0, 0, 12)
 	bar.Size = UDim2.fromOffset(520, 64)
 	bar.BackgroundColor3 = colors.panel
+	bar.BackgroundTransparency = 0.12
 	bar.Parent = gui
 
 	local title = Instance.new("TextLabel")
@@ -52,6 +53,8 @@ function PartyController:Start()
 	hint.Size = UDim2.new(1, 0, 0, 22)
 	hint.Parent = bar
 
+	UiKit.addRivets(bar)
+	UiKit.scaleHud(gui)
 	UiKit.skin(gui)
 	gui.Parent = player:WaitForChild("PlayerGui")
 

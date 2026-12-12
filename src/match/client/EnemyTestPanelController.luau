@@ -67,12 +67,12 @@ function EnemyTestPanelController:Start()
 
 	local hint = newLabel(gui, `[{keyName}] Testvijanden`, 16, colors.textMuted)
 	hint.Name = "Hint"
-	hint.Position = UDim2.fromOffset(16, 8)
+	hint.Position = UDim2.fromOffset(16, 96) -- under the location name
 	hint.Size = UDim2.fromOffset(200, 22)
 
 	local menu = Instance.new("Frame")
 	menu.Name = "Menu"
-	menu.Position = UDim2.fromOffset(16, 36)
+	menu.Position = UDim2.fromOffset(16, 124)
 	menu.Size = UDim2.fromOffset(PANEL_WIDTH, 0)
 	menu.AutomaticSize = Enum.AutomaticSize.Y
 	menu.BackgroundColor3 = colors.panel

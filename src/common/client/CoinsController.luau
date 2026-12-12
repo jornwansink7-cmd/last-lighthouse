@@ -19,23 +19,13 @@ local CoinsController = {}
 local amountLabel: TextLabel
 local shownCoins: number? = nil
 
--- 12345 -> "12.345"
-local function formatNumber(value: number): string
-	local text = tostring(math.floor(value))
-	local formatted = string.reverse((string.gsub(string.reverse(text), "(%d%d%d)", "%1.")))
-	if string.sub(formatted, 1, 1) == "." then
-		formatted = string.sub(formatted, 2)
-	end
-	return formatted
-end
-
 local function refresh()
 	local coins = player:GetAttribute(PlayerAttr.Coins)
 	if player:GetAttribute(PlayerAttr.DataLoaded) ~= true or typeof(coins) ~= "number" then
 		amountLabel.Text = "…"
 		return
 	end
-	amountLabel.Text = formatNumber(coins)
+	amountLabel.Text = UiKit.formatNumber(coins)
 	if shownCoins and coins ~= shownCoins then
 		-- Short pop so you notice the change.
 		amountLabel.TextColor3 = if coins > shownCoins then Theme.colors.coin else Theme.colors.danger
@@ -52,12 +42,12 @@ local function build(inMatch: boolean)
 	local panel = Instance.new("Frame")
 	panel.Name = "Coins"
 	panel.AnchorPoint = Vector2.new(1, 1)
-	panel.Position = if inMatch then UDim2.new(1, -336, 1, -24) else UDim2.new(1, -24, 1, -24)
+	panel.Position = if inMatch then UDim2.new(1, -340, 1, -24) else UDim2.new(1, -24, 1, -24)
 	panel.Size = UDim2.fromOffset(190, 52)
 	panel.BackgroundColor3 = Theme.colors.panel
 	panel.BackgroundTransparency = 0.15
 	panel.Parent = gui
-	Instance.new("UICorner").Parent = panel
+	UiKit.scaleHud(gui)
 
 	local coin = Instance.new("Frame")
 	coin.Name = "CoinIcon"

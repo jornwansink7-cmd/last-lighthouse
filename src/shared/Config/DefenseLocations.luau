@@ -17,6 +17,7 @@ local rgb = Color3.fromRGB
 export type LocationConfig = {
 	id: string,
 	displayName: string,
+	rule: string, -- what is different here, in one or two sentences (location menu)
 	theme: string,
 	bossName: string,
 	bossId: string?, -- key in Config/Bosses (its attacks); nil = Bosses.default until that boss is built
@@ -53,6 +54,7 @@ local DefenseLocations = {
 		{
 			id = "NeonLighthouse",
 			displayName = "Neon-vuurtoren",
+			rule = "De eerste vuurtoren, zonder verrassingen. Houd de deur vrij en schiet op de bel als je klaar bent.",
 			theme = "Neon",
 			bossName = "Mecha-Kolos",
 			bossId = "MechaKolos",
@@ -62,6 +64,7 @@ local DefenseLocations = {
 		{
 			id = "VolcanoLighthouse",
 			displayName = "Vulkaanvuurtoren",
+			rule = "Lava stroomt over het eiland en verbrandt je. Blijf op de bruggen.",
 			theme = "Volcano",
 			bossName = "De Vulkaandraak",
 			bossId = "Vulkaandraak",
@@ -72,6 +75,7 @@ local DefenseLocations = {
 		{
 			id = "MoonBase",
 			displayName = "Maanbasis",
+			rule = "Lage zwaartekracht: iedereen springt hoog en valt langzaam.",
 			theme = "Moon",
 			bossName = "De Kraterwurm",
 			bossId = "Kraterwurm",
@@ -84,6 +88,7 @@ local DefenseLocations = {
 		{
 			id = "PolarLighthouse",
 			displayName = "Poolvuurtoren",
+			rule = "Op de ijsvlakken glijd je door. Vijanden hebben daar geen last van.",
 			theme = "Polar",
 			bossName = "De IJsmammoet",
 			bossId = "IJsmammoet",
@@ -94,6 +99,7 @@ local DefenseLocations = {
 		{
 			id = "UnderwaterDome",
 			displayName = "Onderwaterkoepel",
+			rule = "Waterplassen vertragen jou en de vijanden. Blijf op de houten paden om snel te blijven.",
 			theme = "Underwater",
 			bossName = "De Kraken",
 			bossId = "Kraken",
@@ -104,6 +110,7 @@ local DefenseLocations = {
 		{
 			id = "DesertLighthouse",
 			displayName = "Woestijnvuurtoren",
+			rule = "Af en toe trekt een zandstorm over. Dan zie je vijanden pas als ze dichtbij zijn.",
 			theme = "Desert",
 			bossName = "De Zandfarao",
 			bossId = "Zandfarao",
@@ -115,6 +122,7 @@ local DefenseLocations = {
 		{
 			id = "GhostLighthouse",
 			displayName = "Spookvuurtoren",
+			rule = "Het is hier pikdonker. Gebruik je zaklamp en het licht van de vuurtoren.",
 			theme = "Ghost",
 			bossName = "De Spookwachter",
 			bossId = "Spookwachter",
@@ -126,6 +134,7 @@ local DefenseLocations = {
 		{
 			id = "JungleTemple",
 			displayName = "Jungletempel",
+			rule = "Het moeras is giftig. Blijf op de stenen paden.",
 			theme = "Jungle",
 			bossName = "De Tempelgolem",
 			bossId = "Tempelgolem",
@@ -136,6 +145,7 @@ local DefenseLocations = {
 		{
 			id = "CloudIsland",
 			displayName = "Wolkeneiland",
+			rule = "Bliksem slaat in en dooft de lantaarns. Je zaklamp springt dan aan.",
 			theme = "Cloud",
 			bossName = "De Stormfeniks",
 			bossId = "Stormfeniks",
@@ -147,6 +157,7 @@ local DefenseLocations = {
 		{
 			id = "TheAbyss",
 			displayName = "De Afgrond",
+			rule = "Vijanden zijn alleen te zien in je zaklamp of in de bundel van de vuurtoren.",
 			theme = "Abyss",
 			bossName = "De Schaduwkoning",
 			bossId = "Schaduwkoning",

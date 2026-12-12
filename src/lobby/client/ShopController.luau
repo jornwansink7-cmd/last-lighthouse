@@ -23,20 +23,24 @@ local PlayerAttr = GameState.PlayerAttributes
 local colors = Theme.colors
 
 local MENU_NAME = "WeaponShop"
-local LIST_WIDTH = 290
-local ROW_HEIGHT = 50
+local LIST_WIDTH = 310
+local ROW_HEIGHT = 54
 local PADDING = 20
-local HEADER_HEIGHT = 60
+local HEADER_HEIGHT = 70
+local DETAIL_PADDING = 22
 
 local player = Players.LocalPlayer
 
-type Row = { button: TextButton, name: TextLabel, status: TextLabel }
+type Row = { button: TextButton, border: UIStroke, status: TextLabel }
 type StatBar = { fill: Frame, value: TextLabel }
 
 local ShopController = {}
 
 local gui: ScreenGui
 local menu: Frame
+local detailPanel: Frame
+local coinsLabel: TextLabel
+local knownOwned: number? = nil
 local rows: { [string]: Row } = {}
 local selectedId: string = Combat.starterWeaponId
 local openedAt: Vector3? = nil
@@ -162,7 +166,6 @@ local function newButton(parent: Instance, text: string): TextButton
 	button.TextColor3 = colors.buttonText
 	button.Text = text
 	button.Parent = parent
-	Instance.new("UICorner").Parent = button
 	return button
 end
 
@@ -183,7 +186,7 @@ local function statusOf(weaponId: string): (string, Color3)
 	if getNumber(PlayerAttr.StoryStageCleared) < weapon.unlockStage then
 		return `Te koop na stage {weapon.unlockStage}`, colors.textMuted
 	end
-	return `{weapon.price} coins`, if getNumber(PlayerAttr.Coins) >= weapon.price then colors.coin else colors.danger
+	return `{UiKit.formatNumber(weapon.price)} coins`, if getNumber(PlayerAttr.Coins) >= weapon.price then colors.coin else colors.dangerText
 end
 
 local function refreshDetail()
@@ -194,7 +197,7 @@ local function refreshDetail()
 	for _, stat in STATS do
 		local bar = detail.bars[stat.key]
 		local value = stat.get(weapon)
-		bar.fill.Size = UDim2.fromScale(math.clamp(value / statMax[stat.key], 0.03, 1), 1)
+		UiKit.setBar(bar.fill, math.max(value / statMax[stat.key], 0.03))
 		bar.value.Text = stat.format(value)
 	end
 
@@ -207,8 +210,11 @@ local function refreshDetail()
 		detail.buy.Text = `Te koop na stage {weapon.unlockStage}`
 		setEnabled(detail.buy, false)
 	else
-		detail.buy.Text = `Kopen · {weapon.price} coins`
+		detail.buy.Text = `Kopen · {UiKit.formatNumber(weapon.price)} coins`
 		setEnabled(detail.buy, true)
+		if getNumber(PlayerAttr.Coins) < weapon.price then
+			detail.buy.BackgroundColor3 = colors.goldDark -- you can press it, the server says you are short
+		end
 	end
 
 	local slots = getNumber(PlayerAttr.LoadoutSlots)
@@ -242,9 +248,20 @@ local function refresh()
 		local text, color = statusOf(weaponId)
 		row.status.Text = text
 		row.status.TextColor3 = color
-		row.button.BackgroundColor3 = if weaponId == selectedId then colors.goldDark else colors.row
+		local selected = weaponId == selectedId
+		row.button.BackgroundColor3 = if selected then colors.row else colors.panel
+		row.border.Color = if selected then colors.goldHover else colors.goldDark
+		row.border.Thickness = if selected then 3 else 1
 	end
+	coinsLabel.Text = `{UiKit.formatNumber(getNumber(PlayerAttr.Coins))} coins`
 	refreshDetail()
+	-- Something was bought while the menu is open: a gold flash.
+	local count = #owned()
+	if knownOwned and count > knownOwned and gui.Enabled then
+		UiKit.flash(detailPanel)
+		UiKit.flash(rows[selectedId].button)
+	end
+	knownOwned = count
 end
 
 local function select(weaponId: string)
@@ -268,49 +285,59 @@ local function buildList(parent: Instance)
 	layout.Padding = UDim.new(0, 6)
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = list
+	local pad = Instance.new("UIPadding") -- room for the border of the chosen row
+	pad.PaddingTop = UDim.new(0, 3)
+	pad.PaddingBottom = UDim.new(0, 3)
+	pad.PaddingLeft = UDim.new(0, 3)
+	pad.Parent = list
 
 	for index, weaponId in WeaponUtil.ordered() do
 		local weapon = Weapons[weaponId]
 		local button = Instance.new("TextButton")
 		button.Name = weaponId
 		button.LayoutOrder = index
-		button.Size = UDim2.new(1, -10, 0, ROW_HEIGHT)
-		button.BackgroundColor3 = colors.row
+		button.Size = UDim2.new(1, -12, 0, ROW_HEIGHT)
+		button.BackgroundColor3 = colors.panel
+		button.BorderSizePixel = 0
 		button.AutoButtonColor = false
 		button.Text = ""
 		button.Parent = list
+		local border = UiKit.border(button, colors.goldDark, 1)
 		local name = newLabel(button, weapon.displayName, Theme.fonts.title, 20, colors.text)
 		name.Position = UDim2.fromOffset(12, 2)
-		name.Size = UDim2.new(1, -24, 0, 26)
-		local status = newLabel(button, "", Theme.fonts.body, 15, colors.textMuted)
-		status.Position = UDim2.fromOffset(12, 26)
+		name.Size = UDim2.new(1, -24, 0, 28)
+		local status = newLabel(button, "", Theme.fonts.body, 17, colors.textMuted)
+		status.Position = UDim2.fromOffset(12, 28)
 		status.Size = UDim2.new(1, -24, 0, 20)
 		button.Activated:Connect(function()
 			select(weaponId)
 		end)
-		rows[weaponId] = { button = button, name = name, status = status }
+		rows[weaponId] = { button = button, border = border, status = status }
 	end
 end
 
 local function buildDetail(parent: Instance)
 	local x = PADDING * 2 + LIST_WIDTH
+	local frame = UiKit.frame(parent, "Detail", colors.panel, UDim2.fromOffset(x, HEADER_HEIGHT), UDim2.new(1, -x - PADDING, 1, -HEADER_HEIGHT - PADDING))
+	UiKit.addRivets(frame)
+	detailPanel = frame
 	local panel = Instance.new("Frame")
-	panel.Name = "Detail"
-	panel.Position = UDim2.fromOffset(x, HEADER_HEIGHT)
-	panel.Size = UDim2.new(1, -x - PADDING, 1, -HEADER_HEIGHT - PADDING)
+	panel.Name = "Content"
+	panel.Position = UDim2.fromOffset(DETAIL_PADDING, DETAIL_PADDING / 2)
+	panel.Size = UDim2.new(1, -DETAIL_PADDING * 2, 1, -DETAIL_PADDING * 1.5)
 	panel.BackgroundTransparency = 1
-	panel.Parent = parent
+	panel.Parent = frame
 
-	local name = newLabel(panel, "", Theme.fonts.title, 34, colors.gold)
+	local name = newLabel(panel, "", Theme.fonts.title, 40, colors.gold)
 	name.Size = UDim2.new(1, 0, 0, 40)
-	local description = newLabel(panel, "", Theme.fonts.body, 18, colors.text)
+	local description = newLabel(panel, "", Theme.fonts.body, 20, colors.text)
 	description.Position = UDim2.fromOffset(0, 42)
 	description.Size = UDim2.new(1, 0, 0, 26)
 
 	local bars: { [string]: StatBar } = {}
 	for index, stat in STATS do
-		local y = 84 + (index - 1) * 34
-		local label = newLabel(panel, stat.label, Theme.fonts.body, 17, colors.textMuted)
+		local y = 84 + (index - 1) * 36
+		local label = newLabel(panel, stat.label, Theme.fonts.body, 19, colors.textMuted)
 		label.Position = UDim2.fromOffset(0, y)
 		label.Size = UDim2.fromOffset(130, 26)
 		local track = Instance.new("Frame")
@@ -324,7 +351,7 @@ local function buildDetail(parent: Instance)
 		fill.BackgroundColor3 = colors.gold
 		fill.BorderSizePixel = 0
 		fill.Parent = track
-		local value = newLabel(panel, "", Theme.fonts.title, 18, colors.text)
+		local value = newLabel(panel, "", Theme.fonts.title, 22, colors.text)
 		value.AnchorPoint = Vector2.new(1, 0)
 		value.Position = UDim2.new(1, 0, 0, y)
 		value.Size = UDim2.fromOffset(100, 26)
@@ -332,17 +359,17 @@ local function buildDetail(parent: Instance)
 		bars[stat.key] = { fill = fill, value = value }
 	end
 
-	local features = newLabel(panel, "", Theme.fonts.body, 17, colors.info)
-	features.Position = UDim2.fromOffset(0, 84 + #STATS * 34 + 8)
+	local features = newLabel(panel, "", Theme.fonts.body, 19, colors.info)
+	features.Position = UDim2.fromOffset(0, 84 + #STATS * 36 + 8)
 	features.Size = UDim2.new(1, 0, 0, 48)
 	features.TextYAlignment = Enum.TextYAlignment.Top
 
 	local buy = newButton(panel, "")
 	buy.Name = "Buy"
 	buy.AnchorPoint = Vector2.new(0, 1)
-	buy.Position = UDim2.new(0, 0, 1, -96)
-	buy.Size = UDim2.new(1, 0, 0, 46)
-	buy.TextSize = 24
+	buy.Position = UDim2.new(0, 0, 1, -64)
+	buy.Size = UDim2.new(1, 0, 0, 60)
+	buy.TextSize = 30
 	buy.Activated:Connect(function()
 		if buy.Active then
 			Remotes.get("BuyWeapon"):FireServer(selectedId)
@@ -355,9 +382,9 @@ local function buildDetail(parent: Instance)
 		button.Name = `Slot{slot}`
 		button.AnchorPoint = Vector2.new(0, 1)
 		local width = 1 / Combat.arsenalLoadoutSlots
-		button.Position = UDim2.new(width * (slot - 1), if slot > 1 then 5 else 0, 1, -42)
-		button.Size = UDim2.new(width, -5, 0, 42)
-		button.TextSize = 18
+		button.Position = UDim2.new(width * (slot - 1), if slot > 1 then 5 else 0, 1, 0)
+		button.Size = UDim2.new(width, -5, 0, 52)
+		button.TextSize = 22
 		button.Activated:Connect(function()
 			if button.Active then
 				Remotes.get("SetLoadout"):FireServer(slot, selectedId)
@@ -366,9 +393,9 @@ local function buildDetail(parent: Instance)
 		slots[slot] = button
 	end
 
-	local loadoutLabel = newLabel(panel, "", Theme.fonts.body, 16, colors.textMuted)
+	local loadoutLabel = newLabel(panel, "", Theme.fonts.body, 18, colors.textMuted)
 	loadoutLabel.AnchorPoint = Vector2.new(0, 1)
-	loadoutLabel.Position = UDim2.new(0, 0, 1, -150)
+	loadoutLabel.Position = UDim2.new(0, 0, 1, -132)
 	loadoutLabel.Size = UDim2.new(1, 0, 0, 24)
 
 	detail = {
@@ -396,39 +423,31 @@ local function build()
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = 5
 
-	menu = Instance.new("Frame")
-	menu.Name = "Menu"
-	menu.AnchorPoint = Vector2.new(0.5, 0.5)
-	menu.Position = UDim2.fromScale(0.5, 0.5)
-	menu.Size = UDim2.fromOffset(Lobby.shopMenuSize.X, Lobby.shopMenuSize.Y)
-	menu.BackgroundColor3 = colors.panel
-	menu.BackgroundTransparency = 0.05
-	menu.Parent = gui
+	menu = UiKit.menuBoard(gui, Lobby.shopMenuSize)
 
-	local title = newLabel(menu, "Wapenwinkel", Theme.fonts.title, 38, colors.gold)
+	local title = newLabel(menu, "Wapenwinkel", Theme.fonts.title, 44, colors.gold)
 	title.Position = UDim2.fromOffset(PADDING, 8)
-	title.Size = UDim2.new(1, -100, 0, 46)
+	title.Size = UDim2.new(0.5, 0, 0, 54)
+	coinsLabel = newLabel(menu, "", Theme.fonts.title, 30, colors.coin)
+	coinsLabel.TextXAlignment = Enum.TextXAlignment.Right
+	coinsLabel.AnchorPoint = Vector2.new(1, 0)
+	coinsLabel.Position = UDim2.new(1, -44, 0, 10)
+	coinsLabel.Size = UDim2.new(0.4, 0, 0, 50)
 
-	-- Modal frees the mouse in first person; the lobby uses the normal camera but keep it consistent.
-	local close = newButton(menu, "X")
-	close.Name = "Close"
-	close.Modal = true
-	close.AnchorPoint = Vector2.new(1, 0)
-	close.Position = UDim2.new(1, -12, 0, 12)
-	close.Size = UDim2.fromOffset(38, 38)
-	close.Activated:Connect(function()
+	UiKit.closeButton(menu, function()
 		MenuStack.close(MENU_NAME)
 	end)
 
 	buildList(menu)
 	buildDetail(menu)
-	UiKit.fitToScreen(menu)
 	UiKit.skin(gui)
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	MenuStack.register(MENU_NAME, function(visible: boolean)
 		gui.Enabled = visible
-		if not visible then
+		if visible then
+			UiKit.popIn(menu)
+		else
 			openedAt = nil
 		end
 	end)
