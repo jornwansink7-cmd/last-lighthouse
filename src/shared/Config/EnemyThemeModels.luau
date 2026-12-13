@@ -11,6 +11,7 @@ local v = Vector3.new
 local TEXTURE_A = "rbxassetid://72868734284162"
 local TEXTURE_B = "rbxassetid://127411672999907"
 local TEXTURE_C = "rbxassetid://135510722420827"
+local TEXTURE_D = "rbxassetid://83278088823667"
 
 local ROTOR: EnemyMotions.Motion = { spin = v(0, 1100, 0) }
 
@@ -24,6 +25,10 @@ end
 
 local function c(id: string, kind: string, changes: EnemyMotions.Changes?): EnemyMotions.ModelConfig
 	return EnemyMotions.model(id, kind, TEXTURE_C, changes)
+end
+
+local function d(id: string, kind: string, changes: EnemyMotions.Changes?): EnemyMotions.ModelConfig
+	return EnemyMotions.model(id, kind, TEXTURE_D, changes)
 end
 
 return {
@@ -236,4 +241,87 @@ return {
 			RightArm = { walk = v(18, 0, 0), attack = v(120, 0, 0) },
 		},
 	}),
+
+	-- Cloud
+	StormPilot = d("StormPilot", "zombie"),
+	WindFox = d("WindFox", "galloper", {
+		strideLength = 11,
+		motions = { Tail = { idle = v(8, 22, 0), idleSpeed = 5 } },
+	}),
+	LightningBird = d("LightningBird", "bird", { rootSize = v(2, 2, 2.2), rootHeight = 1.3 }),
+	CloudCrawler = d("CloudCrawler", "crawler", {
+		rootSize = v(2.4, 1.6, 1.8),
+		rootHeight = 1.6,
+		motions = { Body = { walk = v(0, 0, 5), idleMove = v(0, 0.12, 0), attackMove = v(0, 0, -0.5) } },
+	}),
+	ThunderCloud = d("ThunderCloud", "spitter", { -- floats on its lightning; roars when it spits
+		rootSize = v(2.4, 4, 2),
+		rootHeight = 2.7,
+		motions = {
+			Torso = { idleMove = v(0, 0.2, 0), idle = v(0, 0, 2), attack = v(-10, 0, 0) },
+			Head = { idle = v(3, 6, 0), attack = v(-22, 0, 0), attackMove = v(0, 0, -0.4) },
+			LeftArm = { idle = v(10, 0, 0), attack = v(45, 0, 0) },
+			RightArm = { idle = v(-10, 0, 0), attack = v(45, 0, 0) },
+		},
+	}),
+	BallLightning = d("BallLightning", "waddler", { -- hovers and crackles
+		rootSize = v(2.2, 2.4, 2.2),
+		motions = {
+			Body = { walk = v(0, 0, 12), idleMove = v(0, 0.25, 0), idleSpeed = 5 },
+			LeftArm = { idle = v(25, 0, 14), idleSpeed = 19 },
+			RightArm = { idle = v(-25, 0, 14), idleSpeed = 23 },
+		},
+	}),
+	CloudKnight = d("CloudKnight", "shieldBearer"),
+	RainFairy = d("RainFairy", "healer", {
+		motions = {
+			Torso = { idleMove = v(0, 0.3, 0), idle = v(0, 0, 3), lean = v(-8, 0, 0) },
+			RightArm = { idle = v(-4, 0, 3), attack = v(40, 0, 0) },
+		},
+	}),
+	ThunderGiant = d("ThunderGiant", "giant", { rootSize = v(6, 10, 4), rootHeight = 8 }),
+
+	-- Abyss
+	ShadowBeing = d("ShadowBeing", "zombie", {
+		rootSize = v(1.5, 3.2, 1.2),
+		rootHeight = 2.9,
+		motions = { -- sways like smoke
+			Torso = { walk = v(0, 6, 6), idle = v(0, 0, 3), attack = v(-18, 0, 0) },
+			LeftArm = { walk = v(-12, 0, 0), idle = v(10, 5, 0), attack = v(65, 0, 0) },
+			RightArm = { walk = v(12, 0, 0), idle = v(-10, -5, 0), attack = v(65, 0, 0) },
+		},
+	}),
+	RiftHound = d("RiftHound", "galloper", { rootHeight = 1.8 }),
+	ShadowWraith = d("ShadowWraith", "bird", {
+		rootSize = v(2, 2, 2.4),
+		rootHeight = 1.4,
+		motions = { -- glides on slow wings
+			LeftWing = { idle = v(0, 0, 26), idleSpeed = 4 },
+			RightWing = { idle = v(0, 0, -26), idleSpeed = 4 },
+			Tail = { idle = v(0, 16, 0), idleSpeed = 4 },
+			Body = { idleMove = v(0, 0.3, 0), idleSpeed = 4, attack = v(-30, 0, 0), attackMove = v(0, 0, -1) },
+		},
+	}),
+	VoidSpider = d("VoidSpider", "crawler", { rootSize = v(1.8, 1.6, 2.6), rootHeight = 1.3 }),
+	EyeMonster = d("EyeMonster", "spitter", {
+		rootSize = v(2.4, 4, 2.4),
+		rootHeight = 2.6,
+		motions = { -- slides on its tentacles; the eye looks around
+			Torso = { walk = v(0, 16, 0), idle = v(0, 4, 0), attack = v(-6, 0, 0) },
+			Head = { walk = v(0, -16, 0), idle = v(4, 14, 0), attack = v(-18, 0, 0), attackMove = v(0, 0, -0.5) },
+		},
+	}),
+	CurseOrb = d("CurseOrb", "waddler", {
+		rootSize = v(2.2, 2.2, 2.2),
+		motions = {
+			Body = { walk = v(0, 0, 8), idleMove = v(0, 0.25, 0), idle = v(0, 8, 0), idleSpeed = 2 },
+			LeftArm = { idle = v(8, 6, 0) },
+			RightArm = { idle = v(-8, -6, 0) },
+		},
+	}),
+	BlackKnight = d("BlackKnight", "shieldBearer"),
+	ShadowPriest = d("ShadowPriest", "healer", {
+		motions = { LeftArm = { idle = v(9, 0, 0) }, RightArm = { idle = v(-4, 0, 0), attack = v(35, 0, 0) } },
+	}),
+	ShadowGiant = d("ShadowGiant", "giant", { rootSize = v(6, 10, 4), rootHeight = 8.5 }),
 } :: { [string]: EnemyMotions.ModelConfig }

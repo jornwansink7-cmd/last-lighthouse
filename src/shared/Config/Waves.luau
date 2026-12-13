@@ -108,6 +108,26 @@ local Waves = {
 			{ boss = false, enemies = { Runner = 1, Climber = 1, Spitter = 2, Exploder = 2, ShieldBearer = 2, Healer = 1, Giant = 3 } },
 			{ boss = true, enemies = { Runner = 2, Spitter = 2, Exploder = 2 } },
 		},
+		-- Lightning birds in every wave, thunderclouds below them
+		CloudIsland = {
+			{ boss = false, enemies = { Walker = 6, Runner = 3, Flyer = 3 } },
+			{ boss = false, enemies = { Walker = 4, Runner = 2, Flyer = 3, Climber = 1, Spitter = 2 } },
+			{ boss = false, enemies = { Walker = 3, Runner = 2, Flyer = 3, Climber = 1, Spitter = 2, Exploder = 1 } },
+			{ boss = false, enemies = { Walker = 2, Runner = 2, Flyer = 3, Climber = 1, Spitter = 1, ShieldBearer = 2, Giant = 1 } },
+			{ boss = false, enemies = { Runner = 1, Flyer = 3, Climber = 1, Spitter = 2, ShieldBearer = 2, Healer = 1, Giant = 2 } },
+			{ boss = false, enemies = { Flyer = 3, Climber = 1, Spitter = 2, ShieldBearer = 2, Healer = 1, Giant = 3 } },
+			{ boss = true, enemies = { Walker = 1, Runner = 2, Flyer = 3 } },
+		},
+		-- Spiders and hounds that you only see when they are close
+		TheAbyss = {
+			{ boss = false, enemies = { Walker = 6, Runner = 3, Climber = 3 } },
+			{ boss = false, enemies = { Walker = 4, Runner = 3, Climber = 3, Spitter = 2 } },
+			{ boss = false, enemies = { Walker = 2, Runner = 3, Flyer = 1, Climber = 3, Spitter = 2, Exploder = 1 } },
+			{ boss = false, enemies = { Walker = 2, Runner = 2, Flyer = 1, Climber = 2, Spitter = 1, Exploder = 1, ShieldBearer = 2, Giant = 1 } },
+			{ boss = false, enemies = { Runner = 2, Climber = 2, Spitter = 2, Exploder = 1, ShieldBearer = 2, Healer = 1, Giant = 2 } },
+			{ boss = false, enemies = { Runner = 1, Climber = 2, Spitter = 2, Exploder = 1, ShieldBearer = 2, Healer = 1, Giant = 3 } },
+			{ boss = true, enemies = { Runner = 2, Climber = 3, Exploder = 1 } },
+		},
 	} :: { [string]: { WaveConfig } },
 }
 
