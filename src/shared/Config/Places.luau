@@ -21,8 +21,8 @@ export type StoryTeleportData = {
 
 local Places = {
 	lobbyPlaceId = 138910589005143, -- the start place (your island)
-	defensePlaceId = 0, -- Defense mode
-	storyPlaceId = 0, -- Story mode
+	defensePlaceId = 121335218863833, -- Defense mode
+	storyPlaceId = 126080234990352, -- Story mode
 
 	maxPartySize = 4,
 	-- Party = everyone standing this close to the boat while the leader has the menu open.
