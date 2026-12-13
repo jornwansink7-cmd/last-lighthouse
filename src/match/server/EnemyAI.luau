@@ -242,11 +242,16 @@ function EnemyAI.enemiesWithin(position: Vector3, radius: number, except: Model?
 	return found
 end
 
--- One melee hit on the current target; starts the attack cooldown.
-function EnemyAI.hitTarget(enemy: Enemy, target: Target, damage: number)
+-- Starts the attack cooldown and lets the clients play the attack motion.
+function EnemyAI.markAttack(enemy: Enemy)
 	enemy.lastAttack = os.clock()
 	local attacks = enemy.model:GetAttribute(ATTACKS_ATTRIBUTE)
 	enemy.model:SetAttribute(ATTACKS_ATTRIBUTE, (if typeof(attacks) == "number" then attacks else 0) + 1)
+end
+
+-- One melee hit on the current target; starts the attack cooldown.
+function EnemyAI.hitTarget(enemy: Enemy, target: Target, damage: number)
+	EnemyAI.markAttack(enemy)
 	WorldSound.play("EnemyAttack", enemy.feet)
 	if target.kind == "Player" and target.player then
 		EnemyAI.damagePlayer(target.player, damage)

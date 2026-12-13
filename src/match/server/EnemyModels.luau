@@ -127,11 +127,35 @@ local function buildTemplate(roleId: string, config: EnemyMeshes.ModelConfig): M
 	model.PrimaryPart = root
 	model:SetAttribute(ROOT_HEIGHT_ATTRIBUTE, config.rootHeight)
 
+	-- All meshes at the same time: one by one would take many seconds.
+	local loaded: { [string]: MeshPart } = {}
+	local waiting, failure = 0, nil :: string?
+	local thread = coroutine.running()
+	for name, partConfig in config.parts do
+		waiting += 1
+		task.defer(function()
+			local ok, result = pcall(function()
+				return AssetService:CreateMeshPartAsync(Content.fromUri(partConfig.mesh), {
+					CollisionFidelity = Enum.CollisionFidelity.Box,
+				})
+			end)
+			if ok then
+				loaded[name] = result
+			else
+				failure = `{name}: {result}`
+			end
+			waiting -= 1
+			if waiting == 0 then
+				task.spawn(thread)
+			end
+		end)
+	end
+	coroutine.yield()
+	assert(not failure, failure)
+
 	local parts: { [string]: BasePart } = {}
 	for name, partConfig in config.parts do
-		local part = AssetService:CreateMeshPartAsync(Content.fromUri(partConfig.mesh), {
-			CollisionFidelity = Enum.CollisionFidelity.Box,
-		})
+		local part = loaded[name]
 		part.Name = name
 		part.Size = partConfig.size
 		part.CFrame = CFrame.new(partConfig.center)
@@ -144,12 +168,16 @@ local function buildTemplate(roleId: string, config: EnemyMeshes.ModelConfig): M
 			part.Material = Enum.Material.SmoothPlastic
 			part.TextureID = config.texture
 		end
+		if EnemyMeshes.hiddenParts[name] then
+			part.Transparency = 1
+		end
 		part.Parent = model
 		parts[name] = part
 	end
 	for name, partConfig in config.parts do
-		local parent = if partConfig.parent then parts[partConfig.parent] else root
-		assert(parent, `EnemyMeshes.{roleId}.{name}: no part "{partConfig.parent}" to hang on`)
+		local parentName = config.parents[name]
+		local parent = if parentName then parts[parentName] else root
+		assert(parent, `EnemyMeshes.{roleId}.{name}: no part "{parentName}" to hang on`)
 		local motor = Instance.new("Motor6D")
 		motor.Name = `{name}Joint`
 		motor.Part0 = parent
@@ -172,12 +200,14 @@ function EnemyModels.load()
 	end
 	for roleId, config in EnemyMeshes.models do
 		if not folder:FindFirstChild(roleId) then
-			local ok, result = pcall(buildTemplate, roleId, config)
-			if ok then
-				result.Parent = folder
-			else
-				warn(`[EnemyModels] could not load the model of {roleId}, using the placeholder: {result}`)
-			end
+			task.spawn(function()
+				local ok, result = pcall(buildTemplate, roleId, config)
+				if ok then
+					result.Parent = folder
+				else
+					warn(`[EnemyModels] could not load the model of {roleId}, using the placeholder: {result}`)
+				end
+			end)
 		end
 	end
 end

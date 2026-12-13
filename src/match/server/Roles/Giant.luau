@@ -39,7 +39,7 @@ local function shockwave(position: Vector3, radius: number)
 end
 
 local function slam(enemy: EnemyAI.Enemy)
-	enemy.lastAttack = os.clock()
+	EnemyAI.markAttack(enemy)
 	local range = enemy.config.attackRange
 	local damage = EnemyAI.damage(enemy)
 	local center = enemy.feet + enemy.facing * (range * 0.3)

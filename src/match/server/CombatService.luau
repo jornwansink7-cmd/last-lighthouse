@@ -140,10 +140,19 @@ CombatService.TargetShot = Instance.new("BindableEvent")
 local shotNumber = 0 -- goes up with every shot, so one shot counts once on a shield
 local SHIELD_HITS_ATTRIBUTE = "HitsLeft"
 local SHIELD_SHOT_ATTRIBUTE = "LastShot"
+local SHIELD_CRACKS_NAME = "ShieldCracks"
 
 -- The shield drops off the enemy and fades; from now on every hit does damage.
-local function breakShield(shield: BasePart)
+local function breakShield(enemy: Model, shield: BasePart)
 	WorldSound.play("ShieldBreak", shield.Position)
+	local joint = shield:FindFirstChildOfClass("Motor6D")
+	if joint then
+		joint:Destroy()
+	end
+	local cracks = enemy:FindFirstChild(SHIELD_CRACKS_NAME)
+	if cracks then
+		cracks:Destroy()
+	end
 	shield.Parent = workspace
 	shield.CanQuery = false
 	shield.Anchored = false
@@ -168,9 +177,14 @@ local function hitShield(enemy: Model, attacker: Player?, position: Vector3)
 		Remotes.get("DamageNumber"):FireClient(attacker, position, 0, false, left)
 	end
 	if left <= 0 then
-		breakShield(shield)
+		breakShield(enemy, shield)
 	else
 		shield.Color = Enemies.shieldColor:Lerp(Enemies.shieldDamagedColor, 1 - left / Enemies.shieldHits)
+		-- A 3D shield has a texture instead of a colour: red cracks show up bit by bit.
+		local cracks = enemy:FindFirstChild(SHIELD_CRACKS_NAME)
+		if cracks and cracks:IsA("BasePart") then
+			cracks.Transparency = left / Enemies.shieldHits * 0.8
+		end
 	end
 end
 

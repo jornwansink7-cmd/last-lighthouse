@@ -78,6 +78,7 @@ function Climber.step(enemy: EnemyAI.Enemy, dt: number)
 		local now = os.clock()
 		if now >= (state.nextLampHit or 0) then
 			state.nextLampHit = now + Enemies.climberLightOutTime
+			EnemyAI.markAttack(enemy)
 			if goal.onLamp then
 				goal.onLamp(enemy)
 			end

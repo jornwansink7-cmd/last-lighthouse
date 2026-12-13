@@ -15,7 +15,7 @@ local MOUTH_HEIGHT = 0.85 -- fraction of the body height where projectiles start
 local Spitter = {}
 
 local function spit(enemy: EnemyAI.Enemy, target: EnemyAI.Target)
-	enemy.lastAttack = os.clock()
+	EnemyAI.markAttack(enemy)
 	local damage = EnemyAI.damage(enemy)
 	local from = enemy.feet + Vector3.new(0, enemy.config.size.Y * MOUTH_HEIGHT, 0) + enemy.facing
 	local aimAt = target.position
