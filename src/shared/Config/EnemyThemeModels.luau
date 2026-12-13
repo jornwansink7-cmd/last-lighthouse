@@ -10,6 +10,7 @@ local v = Vector3.new
 -- The palette (assets/blender/voxel_kit.py) as imported with each group.
 local TEXTURE_A = "rbxassetid://72868734284162"
 local TEXTURE_B = "rbxassetid://127411672999907"
+local TEXTURE_C = "rbxassetid://135510722420827"
 
 local ROTOR: EnemyMotions.Motion = { spin = v(0, 1100, 0) }
 
@@ -19,6 +20,10 @@ end
 
 local function b(id: string, kind: string, changes: EnemyMotions.Changes?): EnemyMotions.ModelConfig
 	return EnemyMotions.model(id, kind, TEXTURE_B, changes)
+end
+
+local function c(id: string, kind: string, changes: EnemyMotions.Changes?): EnemyMotions.ModelConfig
+	return EnemyMotions.model(id, kind, TEXTURE_C, changes)
 end
 
 return {
@@ -149,4 +154,86 @@ return {
 	}),
 	SandPriest = b("SandPriest", "healer"),
 	SandGiant = b("SandGiant", "giant"),
+
+	-- Ghost
+	Skeleton = c("Skeleton", "zombie"),
+	GhostHound = c("GhostHound", "galloper", { rootHeight = 1.9 }),
+	VampireBat = c("VampireBat", "bird", {
+		rootSize = v(2, 2.4, 2),
+		rootHeight = 1.5,
+		motions = { -- quick, nervous flapping
+			LeftWing = { idle = v(0, 0, 45), idleSpeed = 13 },
+			RightWing = { idle = v(0, 0, -45), idleSpeed = 13 },
+			Body = { idleMove = v(0, 0.25, 0), idleSpeed = 13, attack = v(-25, 0, 0), attackMove = v(0, 0, -0.8) },
+		},
+	}),
+	CrawlingGhost = c("CrawlingGhost", "crawler", { -- drags itself along by its claws
+		rootSize = v(1.7, 1.7, 2.6),
+		rootHeight = 1.3,
+		strideLength = 4,
+		parents = { Tail = "Body" },
+		motions = {
+			Body = { walk = v(0, 8, 4), idleMove = v(0, 0.1, 0), attackMove = v(0, 0, -0.5) },
+			LeftClaw = { walk = v(30, 0, 0), walkLift = v(15, 0, 0), attack = v(60, 0, 0) },
+			RightClaw = { walk = v(30, 0, 0), walkLift = v(15, 0, 0), walkPhase = 0.5, attack = v(60, 0, 0) },
+			Tail = { idle = v(0, 18, 0), idleSpeed = 3 },
+		},
+	}),
+	CauldronWitch = c("CauldronWitch", "spitter", {
+		rootSize = v(1.8, 3.2, 1.8),
+		motions = { RightArm = { walk = v(8, 0, 0), idle = v(-8, 0, 6), attack = v(70, 0, 0) }, LeftArm = { idle = v(4, 0, 0) } }, -- throws with its ladle
+	}),
+	BurningPumpkin = c("BurningPumpkin", "waddler", { rootSize = v(2.4, 2.4, 2.4) }),
+	GraveKnight = c("GraveKnight", "shieldBearer"),
+	GhostNurse = c("GhostNurse", "healer", {
+		motions = { RightArm = { idle = v(-4, 0, 0), attack = v(35, 0, 0) } }, -- the infusion stand stays upright
+	}),
+	GraveGiant = c("GraveGiant", "giant", { rootSize = v(6, 10, 4), rootHeight = 8 }),
+
+	-- Jungle
+	ApeZombie = c("ApeZombie", "zombie", {
+		rootSize = v(1.8, 2.8, 1.3),
+		motions = { -- its arms hang low, so they swing further and come down from above
+			LeftArm = { walk = v(-26, 0, 0), idle = v(4, 0, 0), attack = v(110, 0, 0) },
+			RightArm = { walk = v(26, 0, 0), idle = v(-4, 0, 0), attack = v(110, 0, 0) },
+			Torso = { walk = v(0, 0, 8), attack = v(-16, 0, 0) },
+		},
+	}),
+	Jaguar = c("Jaguar", "galloper", { strideLength = 10 }),
+	MadParrot = c("MadParrot", "bird", { rootSize = v(2, 2.2, 2.2), rootHeight = 1.4 }),
+	TreeFrog = c("TreeFrog", "crawler", {
+		rootSize = v(2, 1.6, 2.2),
+		rootHeight = 1.1,
+		strideLength = 4,
+		motions = { -- hops: front and back legs work in turn
+			Body = { walk = v(9, 0, 0), idleMove = v(0, 0.08, 0), attackMove = v(0, 0.2, -0.6) },
+			LeftClaw = { walk = v(24, 0, 0), attack = v(50, 0, 0) },
+			RightClaw = { walk = v(24, 0, 0), attack = v(50, 0, 0) },
+			LeftLeg = { walk = v(-28, 0, 0) },
+			RightLeg = { walk = v(-28, 0, 0) },
+		},
+	}),
+	JungleViper = c("JungleViper", "spitter", {
+		rootSize = v(1.8, 3.6, 1.8),
+		parents = { Tail = "Torso" },
+		motions = { -- the pillar shuffles along, the head searches and strikes
+			Torso = { walk = v(0, 10, 3), idle = v(0, 0, 1.5), attack = v(-8, 0, 0) },
+			Head = { walk = v(0, -10, -3), idle = v(5, 12, 0), attack = v(-30, 0, 0), attackMove = v(0, 0, -0.5) },
+			Tail = { idle = v(0, 20, 0), idleSpeed = 9 },
+		},
+	}),
+	StinkFlower = c("StinkFlower", "waddler", { rootSize = v(2.2, 2.8, 1.6), rootHeight = 2.2 }),
+	TempleGuard = c("TempleGuard", "shieldBearer"),
+	TreeSpirit = c("TreeSpirit", "healer", {
+		rootSize = v(1.6, 4, 1.4),
+		motions = { RightArm = { idle = v(-4, 0, 0), attack = v(35, 0, 0) } },
+	}),
+	GorillaGiant = c("GorillaGiant", "giant", {
+		rootSize = v(7, 10, 5),
+		rootHeight = 8,
+		motions = { -- walks on its fists
+			LeftArm = { walk = v(-18, 0, 0), attack = v(120, 0, 0) },
+			RightArm = { walk = v(18, 0, 0), attack = v(120, 0, 0) },
+		},
+	}),
 } :: { [string]: EnemyMotions.ModelConfig }

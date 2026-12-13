@@ -137,7 +137,8 @@ local DefenseLocations = {
 			map = "GhostLighthouse",
 			skin = { body = rgb(205, 215, 205), bodyMix = 0.6, eyes = rgb(120, 255, 190), piece = "GhostFlame", pieceColor = rgb(120, 255, 190) },
 			dark = true,
-			names = { Walker = "Skelet", Flyer = "Vleermuis", Climber = "Geest", Giant = "Grafreus" },
+			names = { Walker = "Skelet", Runner = "Spookhond", Flyer = "Vleermuis", Climber = "Geest", Spitter = "Heks", Exploder = "Brandende pompoen", ShieldBearer = "Grafridder", Healer = "Spookverpleegster", Giant = "Grafreus" },
+			models = { Walker = "Skeleton", Runner = "GhostHound", Flyer = "VampireBat", Climber = "CrawlingGhost", Spitter = "CauldronWitch", Exploder = "BurningPumpkin", ShieldBearer = "GraveKnight", Healer = "GhostNurse", Giant = "GraveGiant" },
 		},
 		{
 			id = "JungleTemple",
@@ -148,7 +149,8 @@ local DefenseLocations = {
 			bossId = "Tempelgolem",
 			map = "JungleTemple",
 			skin = { body = rgb(95, 115, 60), bodyMix = 0.6, eyes = rgb(255, 230, 80), piece = "Leaves", pieceColor = rgb(80, 160, 60) },
-			names = { Walker = "Apenzombie", Flyer = "Papegaai", Spitter = "Gifslang", Giant = "Gorillareus" },
+			names = { Walker = "Apenzombie", Runner = "Jaguar", Flyer = "Papegaai", Climber = "Boomkikker", Spitter = "Gifslang", Exploder = "Stinkbloem", ShieldBearer = "Tempelwachter", Healer = "Boomgeest", Giant = "Gorillareus" },
+			models = { Walker = "ApeZombie", Runner = "Jaguar", Flyer = "MadParrot", Climber = "TreeFrog", Spitter = "JungleViper", Exploder = "StinkFlower", ShieldBearer = "TempleGuard", Healer = "TreeSpirit", Giant = "GorillaGiant" },
 		},
 		{
 			id = "CloudIsland",
