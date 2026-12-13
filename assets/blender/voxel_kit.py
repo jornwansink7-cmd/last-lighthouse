@@ -28,6 +28,8 @@ PALETTE = [
     ("MOON_LIGHT", "#C9C6D6"), ("MOON_MID", "#9793AB"), ("MOON_DARK", "#625E78"),
     ("ALIEN_LIGHT", "#9BE36B"), ("ALIEN_MID", "#5BAA48"), ("ALIEN_DARK", "#2F6B3A"), ("ALIEN_GLOW", "#78FF78"),
     ("VISOR", "#E0982A"), ("VISOR_LIGHT", "#FFD77A"),
+    ("POLICE", "#2456C8"), ("OBSIDIAN_LIGHT", "#5A4A78"), ("OBSIDIAN_MID", "#33284A"), ("OBSIDIAN_DARK", "#191226"),
+    ("XENO_LIGHT", "#C79BE8"), ("XENO_MID", "#8656B4"), ("XENO_DARK", "#4C2C72"),
 ]
 GLOWING = {"NEON_CYAN", "NEON_PINK", "LAVA_GLOW", "ALIEN_GLOW"}
 COLORS = {name: i for i, (name, _) in enumerate(PALETTE)}

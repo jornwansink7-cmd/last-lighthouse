@@ -1,11 +1,9 @@
-# Builds a set of voxel enemies: Enemies (enemy_shapes.py) or ThemesA (theme_shapes_a.py).
+# Builds a set of voxel enemies: Enemies (enemy_shapes.py) or ThemesA (theme_shapes_a.py and _a2.py).
 #   blender -b --factory-startup --python assets/blender/build_enemies.py -- <set> [--render <folder>] [--export]
-# --theme <map> shows the set in a location's colours (only for --render).
 # --render writes preview pictures (one sheet with the front and one with the back of every enemy).
 # --export writes assets/models/enemies/<set>.fbx (all enemies in a row, objects named
-# <Enemy>_<Part>) and <set>_parts.json (sizes and joints in studs, for Config/EnemyMeshes). With
-# THEME_TEXTURES the FBX also has a small cube Theme_<map> per location, only to get its palette
-# into Roblox. Enemies_texture.png (the palette) is always written; nothing else is changed.
+# <Enemy>_<Part>) and <set>_parts.json (sizes and joints in studs, for Config/EnemyMeshes).
+# Enemies_texture.png (the palette) is always written; nothing else is changed.
 import importlib
 import json
 import math
@@ -17,13 +15,12 @@ import bpy
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
-import theme_colors  # noqa: E402
 import voxel_kit as kit  # noqa: E402
 
-SETS = {"Enemies": "enemy_shapes", "ThemesA": "theme_shapes_a"}
+SETS = {"Enemies": ["enemy_shapes"], "ThemesA": ["theme_shapes_a", "theme_shapes_a2"]}
 args = sys.argv[sys.argv.index("--") + 1:]
 SET = args[0]
-shapes = importlib.import_module(SETS[SET])
+ROLES = [role for module in SETS[SET] for role in importlib.import_module(module).ROLES]
 GLOW = {"Eyes", "Fuse", "Lantern", "Cross", "Drips", "ShieldCracks"}
 
 MODELS = os.path.join(os.path.dirname(HERE), "models", "enemies")
@@ -65,26 +62,13 @@ def split_glow(parts):
     return result
 
 
-def theme_cubes():
-    """One small cube per location that carries its palette texture."""
-    coll = bpy.data.collections.new("Themes")
-    bpy.context.scene.collection.children.link(coll)
-    for n, theme in enumerate(theme_colors.THEMES):
-        img = kit.save_palette(os.path.join(MODELS, "themes", theme + ".png"), theme_colors.palette(theme), theme)
-        kit.make_object("Theme_" + theme, {(0, 0, 0): n}, (0, 0, 0), 1, (n * 2, 6, 0), material(img, theme, False), coll)
-    coll.hide_render = True
-
-
 def build():
     for ob in list(bpy.data.objects):
         bpy.data.objects.remove(ob, do_unlink=True)
     img = kit.save_palette(os.path.join(MODELS, "Enemies_texture.png"))
-    if "--theme" in args:  # preview only: the set in the colours of a location
-        theme = args[args.index("--theme") + 1]
-        img = kit.save_palette(os.path.join(MODELS, "themes", theme + ".png"), theme_colors.palette(theme), theme)
     plain, glow = material(img, "Enemies", False), material(img, "EnemiesGlow", True)
     info, x = {}, 0.0
-    for n, (role, make, voxel) in enumerate(shapes.ROLES):
+    for n, (role, make, voxel) in enumerate(ROLES):
         kit.reseed(20 + n)
         parts = split_glow(make())
         x += GIANT_SPACING if role.endswith("Giant") else SPACING
@@ -140,15 +124,15 @@ def render(folder, info):
     track.target = target
     track.track_axis, track.up_axis = "TRACK_NEGATIVE_Z", "UP_Y"
     for view, angle in (("front", 30), ("back", 205)):
-        rows = (len(shapes.ROLES) + 3) // 4
+        rows = (len(ROLES) + 3) // 4
         sheet = [0.0] * (TILE * 4 * TILE * rows * 4)
-        for n, (role, _, _) in enumerate(shapes.ROLES):
+        for n, (role, _, _) in enumerate(ROLES):
             parts = info[role]["parts"].values()
             top = max(p["center"][1] + p["size"][1] / 2 for p in parts)
             wide = 2 * max(abs(p["center"][a]) + p["size"][a] / 2 for p in parts for a in (0, 2))
             cam.data.ortho_scale = max(top, wide) * 1.15
             target.location = (info[role]["x"], 0, top / 2)
-            for other, _, _ in shapes.ROLES:
+            for other, _, _ in ROLES:
                 bpy.data.collections[other].hide_render = other != role
             a = math.radians(angle)
             cam.location = (info[role]["x"] + math.sin(a) * 40, -math.cos(a) * 40, top / 2 + 12)
@@ -187,8 +171,6 @@ def export(info):
 
 
 data = build()
-if getattr(shapes, "THEME_TEXTURES", False):
-    theme_cubes()
 if "--export" in args:
     export(data)
 if "--render" in args:

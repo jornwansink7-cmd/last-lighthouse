@@ -704,4 +704,3 @@ ROLES = [
     ("LavaZombie", lava_zombie, VOXEL), ("FireBird", fire_bird, VOXEL), ("MagmaSpitter", magma_spitter, VOXEL), ("MagmaGiant", magma_giant, BIG),
     ("MoonZombie", moon_zombie, VOXEL), ("AlienDrone", alien_drone, VOXEL), ("CraterSpitter", crater_spitter, VOXEL), ("SpaceGiant", space_giant, BIG),
 ]
-THEME_TEXTURES = True  # this export also carries the palettes of theme_colors.py
