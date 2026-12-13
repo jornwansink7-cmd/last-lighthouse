@@ -22,6 +22,7 @@ local Waves = require(ReplicatedStorage.Shared.Config.Waves)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local WorldSound = require(script.Parent.Match.WorldSound)
 local CombatService = require(script.Parent.Match.CombatService)
 local EnemyService = require(script.Parent.Match.EnemyService)
 local DataService = require(script.Parent.Common.DataService)
@@ -264,6 +265,7 @@ local function onTargetShot(part: BasePart, shooter: Player)
 	end
 	lastBell = now
 	swingBell()
+	WorldSound.play("Bell", bell.Position)
 	if canStartWave() then
 		startWave()
 		toastAll(`{shooter.DisplayName} luidt de bel: wave {nextWave - 1}!`, GameState.AnnouncementKinds.Info)

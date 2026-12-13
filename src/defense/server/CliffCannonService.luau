@@ -13,6 +13,7 @@ local TweenService = game:GetService("TweenService")
 local CliffCannon = require(ReplicatedStorage.Shared.Config.CliffCannon)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local CombatService = require(script.Parent.Match.CombatService)
+local WorldSound = require(script.Parent.Match.WorldSound)
 local DataService = require(script.Parent.Common.DataService)
 
 local ENEMY_TAG = "Enemy" -- set by EnemyService
@@ -137,6 +138,7 @@ local function fire(target: Vector3)
 	end
 	tube.CFrame = CFrame.lookAt(tube.Position, target)
 	local muzzle = tube.Position + tube.CFrame.LookVector * (tube.Size.Z / 2)
+	WorldSound.play("CannonShot", muzzle)
 	local ball = Instance.new("Part")
 	ball.Name = "Cannonball"
 	ball.Shape = Enum.PartType.Ball

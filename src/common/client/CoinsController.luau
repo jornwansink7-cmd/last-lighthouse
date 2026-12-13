@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 
@@ -27,6 +28,9 @@ local function refresh()
 	end
 	amountLabel.Text = UiKit.formatNumber(coins)
 	if shownCoins and coins ~= shownCoins then
+		if coins > shownCoins then
+			SoundPlayer.play("Coins")
+		end
 		-- Short pop so you notice the change.
 		amountLabel.TextColor3 = if coins > shownCoins then Theme.colors.coin else Theme.colors.danger
 		TweenService:Create(amountLabel, TweenInfo.new(0.6), { TextColor3 = Theme.colors.text }):Play()

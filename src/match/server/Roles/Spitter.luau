@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 
 local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
 local EnemyAI = require(script.Parent.Parent.EnemyAI)
+local WorldSound = require(script.Parent.Parent.WorldSound)
 
 local MOUTH_HEIGHT = 0.85 -- fraction of the body height where projectiles start
 
@@ -37,6 +38,7 @@ local function spit(enemy: EnemyAI.Enemy, target: EnemyAI.Target)
 	ball.Color = Enemies.spitterProjectileColor
 	ball.Position = from
 	ball.Parent = workspace
+	WorldSound.play("Spit", from)
 
 	local position = from
 	local age = 0

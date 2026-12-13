@@ -7,6 +7,7 @@ local TweenService = game:GetService("TweenService")
 
 local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
 local EnemyAI = require(script.Parent.Parent.EnemyAI)
+local WorldSound = require(script.Parent.Parent.WorldSound)
 
 local STOP_FRACTION = 0.7
 local SHOCKWAVE_HEIGHT = 0.3
@@ -50,6 +51,7 @@ local function slam(enemy: EnemyAI.Enemy)
 		EnemyAI.damageGoal(enemy, damage)
 	end
 	shockwave(center, range)
+	WorldSound.play("GiantSlam", center)
 end
 
 function Giant.step(enemy: EnemyAI.Enemy, dt: number)

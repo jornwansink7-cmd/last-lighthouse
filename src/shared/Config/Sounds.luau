@@ -1,0 +1,163 @@
+--!strict
+-- Every sound and music track of the game. To replace one, change its `id` (and `volume`) here.
+-- All of them are free sounds licensed through Roblox: effects by Pro Sound Effects, music by APM,
+-- nature recordings by DistroKid. Do not use uploads of other players (copyright).
+-- shared/SoundPlayer plays them; common/client/SoundController decides when ambience and music play.
+
+export type SoundConfig = {
+	id: number,
+	volume: number, -- sounds are recorded at very different levels, so this differs a lot per sound
+	start: number?, -- seconds skipped at the beginning (silence, or an earlier part of the recording)
+	length: number?, -- seconds played (default: to the end)
+	pitch: number?, -- 1 = as recorded, lower = slower and deeper
+	pitchSpread: number?, -- random change of the pitch each time, e.g. 0.1 = 10% up or down
+	limit: number?, -- how many of this sound may play at the same time (default defaultLimit)
+	gap: number?, -- seconds before the same sound may start again (default defaultGap)
+	distance: number?, -- studs at which a sound in the world can no longer be heard (default defaultDistance)
+}
+
+export type LoopConfig = {
+	id: number,
+	volume: number,
+	pitch: number?,
+	sway: number?, -- 0..1: the volume slowly drops by up to this part and comes back (gusts of wind)
+}
+
+-- A layer of ambience: a loop, with an own volume (times the loop's) and pitch for this theme.
+export type Layer = { loop: string, volume: number, pitch: number? }
+
+local Sounds = {
+	groups = { "Effects", "Ambience", "Music" } :: { string },
+	groupNames = { Effects = "Effecten", Ambience = "Sfeer", Music = "Muziek" } :: { [string]: string },
+	defaultVolumes = { Effects = 0.8, Ambience = 0.7, Music = 0.5 } :: { [string]: number }, -- 0..1, until the player changes it
+	volumeStep = 0.05, -- the sliders move in steps of this
+	menuKey = Enum.KeyCode.M, -- opens the volume menu
+
+	maxSounds = 28, -- effects playing at the same time; when full, new ones are skipped
+	defaultLimit = 4,
+	defaultGap = 0.04,
+	defaultDistance = 160, -- studs
+	fullVolumeDistance = 12, -- studs: closer than this a sound in the world is at full volume
+	otherPlayersShotVolume = 0.6, -- shots of teammates, times the weapon's volume
+
+	musicFade = 2.5, -- seconds to fade from one track to the next
+	ambienceFade = 3,
+	endSoundMusicPause = 12, -- seconds without music after winning or losing, so the fanfare can be heard
+	swayTime = 7, -- seconds of one gust of wind (roughly)
+
+	effects = {
+		-- Weapons: "Shot_" + the weapon id from Config/Weapons
+		Shot_Pistol = { id = 9114714603, volume = 0.8, length = 0.6, pitchSpread = 0.04, limit = 6 },
+		Shot_Revolver = { id = 9119297471, volume = 0.8, length = 1, pitch = 0.95, pitchSpread = 0.04, limit = 6 },
+		Shot_SMG = { id = 9114729252, volume = 0.35, length = 0.4, pitch = 1.1, pitchSpread = 0.05, limit = 6 },
+		Shot_HuntingShotgun = { id = 9112912936, volume = 1.2, length = 1, pitch = 0.9, pitchSpread = 0.03, limit = 6 },
+		Shot_HarpoonGun = { id = 9113455345, volume = 0.55, length = 0.9, pitch = 1.15, pitchSpread = 0.04, limit = 6 },
+		Shot_AssaultRifle = { id = 9114727430, volume = 0.38, length = 0.45, pitchSpread = 0.04, limit = 6 },
+		Shot_FlareLauncher = { id = 9114361763, volume = 0.5, length = 1.2, pitch = 1.1, pitchSpread = 0.03, limit = 6 },
+		Shot_SniperRifle = { id = 9118173988, volume = 1.2, length = 2, pitch = 0.9, pitchSpread = 0.02, limit = 6, distance = 260 },
+		Shot_Minigun = { id = 9114727268, volume = 0.28, length = 0.3, pitch = 1.15, pitchSpread = 0.05, limit = 6 },
+		Shot_LighthouseRay = { id = 9119594183, volume = 0.8, length = 0.8, pitch = 1.1, pitchSpread = 0.05, limit = 4 },
+		ReloadStart = { id = 9120408553, volume = 0.8, start = 1.05, length = 0.3 },
+		ReloadDone = { id = 9120408553, volume = 0.8, start = 2.6, length = 0.3 },
+		EmptyMagazine = { id = 9116345181, volume = 4, start = 1.28, length = 0.2, gap = 0.3 },
+		SwitchWeapon = { id = 9118138689, volume = 1.2, length = 0.5 },
+
+		-- What your shot did (only you hear these)
+		Hit = { id = 9113520892, volume = 0.35, length = 0.3, pitch = 1.2, pitchSpread = 0.08, limit = 3, gap = 0.06 },
+		WeakPoint = { id = 9113132828, volume = 0.9, length = 0.5, pitch = 1.3, limit = 2, gap = 0.08 },
+		Blocked = { id = 9119072660, volume = 0.25, length = 0.5, pitchSpread = 0.06, limit = 2, gap = 0.08 },
+		Kill = { id = 9113575294, volume = 1, length = 0.4, pitch = 0.9, limit = 2, gap = 0.08 },
+		PlayerHurt = { id = 9113575294, volume = 1, length = 0.3, pitch = 0.65, limit = 2, gap = 0.25 },
+
+		-- Enemies (3D, at the enemy)
+		EnemyAttack = { id = 9120972321, volume = 1.4, pitchSpread = 0.15, limit = 4, gap = 0.08, distance = 70 },
+		EnemyDeath = { id = 9125467848, volume = 1.6, length = 1.4, pitch = 1.2, pitchSpread = 0.15, limit = 3, gap = 0.1, distance = 120 },
+		Spit = { id = 9119473155, volume = 1.4, start = 0.18, length = 0.5, pitchSpread = 0.1, limit = 3, gap = 0.1, distance = 90 },
+		Fuse = { id = 9125805579, volume = 2.5, limit = 3, distance = 80 },
+		Explosion = { id = 9126102254, volume = 0.35, length = 2.5, pitchSpread = 0.08, limit = 4, gap = 0.08, distance = 260 },
+		GiantSlam = { id = 9125404769, volume = 0.6, length = 1.6, pitchSpread = 0.08, limit = 3, gap = 0.1, distance = 150 },
+
+		-- Bosses
+		BossRoar = { id = 9113987603, volume = 1.2, start = 0.5, limit = 1, distance = 500 },
+		BossWarning = { id = 9113980319, volume = 2.2, length = 1.8, limit = 1, distance = 400 },
+		BossStomp = { id = 9125404769, volume = 0.9, length = 2.5, pitch = 0.75, limit = 2, distance = 350 },
+		BossLaser = { id = 9116276946, volume = 0.7, pitch = 0.8, limit = 2, distance = 300 },
+		BossSummon = { id = 9113983657, volume = 1.3, start = 0.45, length = 1.8, limit = 1, distance = 300 },
+		BossDeath = { id = 9113980507, volume = 1.3, start = 3.2, pitch = 0.8, limit = 1, distance = 500 },
+
+		-- Waves, the lighthouse and the storm
+		Bell = { id = 9113804421, volume = 2, limit = 2, distance = 400 },
+		WaveStart = { id = 9119077417, volume = 0.5, start = 0.85, length = 2.5, limit = 1, gap = 3 },
+		WaveDone = { id = 9125492333, volume = 0.5, limit = 1 },
+		LighthouseHit = { id = 9113225986, volume = 0.4, pitch = 0.8, pitchSpread = 0.1, limit = 2, gap = 0.5, distance = 250 },
+		LightOut = { id = 9117873165, volume = 1.5, start = 0.65, limit = 1, distance = 400 },
+		LightOn = { id = 9117297453, volume = 0.8, start = 0.3, limit = 1, distance = 250 },
+		CannonShot = { id = 9120769331, volume = 0.35, start = 0.12, length = 1.8, limit = 2, distance = 250 },
+		Thunder = { id = 9120016037, volume = 1.3, start = 0.35, pitchSpread = 0.1, limit = 2 },
+		Won = { id = 1836473398, volume = 0.35, limit = 1 },
+		Lost = { id = 1835142334, volume = 0.3, limit = 1 },
+		StoryText = { id = 15675037413, volume = 1.2, pitch = 0.9, limit = 1 },
+
+		-- Menus and rewards (only you hear these)
+		Click = { id = 9119734780, volume = 1.2, length = 0.15, limit = 2 },
+		MenuOpen = { id = 15675037413, volume = 1.2, limit = 1 },
+		MenuClose = { id = 15675037413, volume = 0.8, pitch = 0.8, limit = 1 },
+		Buy = { id = 9113728049, volume = 1.8, start = 0.2, limit = 1 },
+		Equip = { id = 9116524151, volume = 0.4, start = 0.38, length = 0.9, limit = 1 },
+		Coins = { id = 127645268874265, volume = 0.6, length = 0.5, pitchSpread = 0.05, limit = 2, gap = 0.15 },
+		Loot = { id = 9125492333, volume = 0.6, pitch = 1.25, limit = 1 },
+		IslandBuild = { id = 9120829193, volume = 0.6, start = 0.15, length = 1.6, limit = 1, distance = 250 },
+		IslandDone = { id = 9125492333, volume = 0.6, limit = 1, distance = 250 },
+	} :: { [string]: SoundConfig },
+
+	-- The death cry sounds deeper for big enemies and higher for small ones (times EnemyDeath.pitch).
+	deathPitch = {
+		Runner = 1.25,
+		Flyer = 1.4,
+		Climber = 1.15,
+		Giant = 0.6,
+	} :: { [string]: number },
+
+	loops = {
+		Waves = { id = 137826155053556, volume = 0.6 },
+		Rain = { id = 138707638985286, volume = 0.7 },
+		Wind = { id = 138384610620827, volume = 0.3, sway = 0.75 }, -- soft noise that swells and fades
+		Forest = { id = 137086424700822, volume = 8 }, -- a stream in the rainforest; a very quiet recording
+		Rumble = { id = 9112795463, volume = 0.7 },
+		Hum = { id = 9113652952, volume = 0.3 },
+		Throb = { id = 9119838743, volume = 0.35 },
+		Deep = { id = 9116389698, volume = 0.25, sway = 0.4 },
+		Choir = { id = 9125439894, volume = 0.9, sway = 0.5 },
+		Evil = { id = 9114353535, volume = 0.5, sway = 0.4 },
+		Drips = { id = 9120526984, volume = 3 },
+	} :: { [string]: LoopConfig },
+
+	-- Keys are the themes of Config/Themes (a location's or stage's `theme`), plus Lobby.
+	ambience = {
+		Lobby = { { loop = "Waves", volume = 1 }, { loop = "Wind", volume = 0.4 } },
+		Neon = { { loop = "Waves", volume = 0.8 }, { loop = "Hum", volume = 0.6 } },
+		Volcano = { { loop = "Rumble", volume = 1.2, pitch = 0.8 }, { loop = "Wind", volume = 0.5, pitch = 0.7 } },
+		Moon = { { loop = "Throb", volume = 0.8, pitch = 0.8 } },
+		Polar = { { loop = "Wind", volume = 1.3, pitch = 1.25 } },
+		Underwater = { { loop = "Deep", volume = 1, pitch = 0.6 }, { loop = "Rumble", volume = 0.5 } },
+		Desert = { { loop = "Wind", volume = 1, pitch = 1.05 } },
+		Ghost = { { loop = "Choir", volume = 1 }, { loop = "Waves", volume = 0.5 }, { loop = "Wind", volume = 0.4 } },
+		Jungle = { { loop = "Forest", volume = 1 }, { loop = "Wind", volume = 0.2 } },
+		Cloud = { { loop = "Rain", volume = 1 }, { loop = "Wind", volume = 0.9 } },
+		Abyss = { { loop = "Evil", volume = 1, pitch = 0.8 }, { loop = "Waves", volume = 0.4, pitch = 0.8 } },
+		StoryCoast = { { loop = "Waves", volume = 1 }, { loop = "Wind", volume = 0.5 } },
+		StorySwamp = { { loop = "Forest", volume = 0.8, pitch = 0.85 }, { loop = "Evil", volume = 0.3 } },
+		StoryMine = { { loop = "Drips", volume = 1, pitch = 0.8 }, { loop = "Rumble", volume = 0.8 } },
+		StoryTown = { { loop = "Rain", volume = 0.7 }, { loop = "Waves", volume = 0.5 } },
+		StoryMist = { { loop = "Choir", volume = 0.8, pitch = 0.9 }, { loop = "Waves", volume = 0.7 } },
+	} :: { [string]: { Layer } },
+
+	music = {
+		Lobby = { id = 1836978959, volume = 0.4 }, -- "Lighthouse"
+		Battle = { id = 1837301451, volume = 0.22 }, -- "Epic Battle Simulator"
+		Boss = { id = 1837768323, volume = 0.36 }, -- "Final Boss"
+		Story = { id = 9048856967, volume = 0.3 }, -- "Ominous Nature"
+	} :: { [string]: LoopConfig },
+}
+
+return Sounds

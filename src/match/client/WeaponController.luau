@@ -15,6 +15,8 @@ local Attachments = require(ReplicatedStorage.Shared.Config.Attachments)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
+local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
+local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local WeaponUtil = require(ReplicatedStorage.Shared.WeaponUtil)
@@ -202,6 +204,7 @@ local function setCrosshairColor(color: Color3)
 end
 
 local function showHitmarker(killed: boolean)
+	SoundPlayer.play(if killed then "Kill" else "Hit")
 	hitmarkerToken += 1
 	local token = hitmarkerToken
 	setCrosshairColor(if killed then Theme.colors.kill else Theme.colors.hit)
@@ -234,9 +237,11 @@ local function showDamageNumber(position: Vector3, damage: number, weakPoint: bo
 	label.TextStrokeColor3 = Theme.colors.textStroke
 	if damage <= 0 then
 		-- The shot was blocked (ShieldBearer's shield).
+		SoundPlayer.play("Blocked")
 		label.Text = "Geblokt"
 		label.TextColor3 = Theme.colors.textMuted
 	elseif weakPoint then
+		SoundPlayer.play("WeakPoint")
 		-- A boss weak point (more damage).
 		label.Text = `Zwakke plek! {math.floor(damage + 0.5)}`
 		label.TextColor3 = Theme.colors.weakPoint
@@ -380,6 +385,14 @@ local function isAlive(): boolean
 	return humanoid ~= nil and humanoid.Health > 0
 end
 
+-- "Shot_" + weapon id; a new weapon without a sound stays silent.
+local function playShot(weaponId: any, position: Vector3?)
+	local name = `Shot_{weaponId}`
+	if Sounds.effects[name] then
+		SoundPlayer.play(name, if position then { position = position, volume = Sounds.otherPlayersShotVolume } else nil)
+	end
+end
+
 local function tryFire()
 	local weapon = getWeapon()
 	local camera = workspace.CurrentCamera
@@ -403,6 +416,7 @@ local function tryFire()
 	local direction = camera.CFrame.LookVector
 	Remotes.get("Fire"):FireServer(direction, aiming, camera.CFrame.Position)
 	ViewmodelController.kick()
+	playShot(player:GetAttribute(GameState.PlayerAttributes.WeaponId))
 
 	-- Instant local tracers from the muzzle (visual only; the server rolls its own spread and decides hits).
 	local params = RaycastParams.new()
@@ -450,7 +464,14 @@ local SLOT_KEYS: { [Enum.KeyCode]: number } = {
 
 local function watchCharacter(character: Model)
 	local humanoid = character:WaitForChild("Humanoid") :: Humanoid
-	humanoid.HealthChanged:Connect(refreshHealth)
+	local lastHealth = humanoid.Health
+	humanoid.HealthChanged:Connect(function(health: number)
+		if health < lastHealth then
+			SoundPlayer.play("PlayerHurt")
+		end
+		lastHealth = health
+		refreshHealth()
+	end)
 	humanoid:GetPropertyChangedSignal("MaxHealth"):Connect(refreshHealth)
 	refreshHealth()
 end
@@ -471,6 +492,9 @@ function WeaponController:Start()
 		end
 		if input.UserInputType == Enum.UserInputType.MouseButton1 then
 			setTrigger(true)
+			if getAmmo() <= 0 and isAlive() and not MenuStack.isAnyOpen() then
+				SoundPlayer.play("EmptyMagazine")
+			end
 			tryFire()
 		elseif input.KeyCode == Enum.KeyCode.R then
 			Remotes.get("Reload"):FireServer()
@@ -496,6 +520,7 @@ function WeaponController:Start()
 	Remotes.get("DamageNumber").OnClientEvent:Connect(showDamageNumber)
 	Remotes.get("ShotFired").OnClientEvent:Connect(function(shooter: Player?, origin: Vector3, hitPositions: { Vector3 }, weaponId: string?)
 		if shooter ~= player then
+			playShot(weaponId, origin)
 			for _, hitPosition in hitPositions do
 				drawShot(weaponId, origin, hitPosition)
 			end
@@ -506,6 +531,16 @@ function WeaponController:Start()
 		player:GetAttributeChangedSignal(attribute):Connect(refreshAmmo)
 	end
 	refreshAmmo()
+	local wasReloading = isReloading()
+	player:GetAttributeChangedSignal("Reloading"):Connect(function()
+		if isReloading() ~= wasReloading then
+			wasReloading = isReloading()
+			SoundPlayer.play(if wasReloading then "ReloadStart" else "ReloadDone")
+		end
+	end)
+	player:GetAttributeChangedSignal(GameState.PlayerAttributes.ActiveSlot):Connect(function()
+		SoundPlayer.play("SwitchWeapon")
+	end)
 	for _, attribute in
 		{ GameState.PlayerAttributes.WeaponId, GameState.PlayerAttributes.Loadout, GameState.PlayerAttributes.ActiveSlot }
 	do

@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
 local CombatService = require(script.Parent.Parent.CombatService)
 local EnemyAI = require(script.Parent.Parent.EnemyAI)
+local WorldSound = require(script.Parent.Parent.WorldSound)
 
 local STOP_FRACTION = 0.5
 local BLINK_INTERVAL = 0.1
@@ -43,6 +44,7 @@ function Exploder.step(enemy: EnemyAI.Enemy, dt: number)
 	local distance = EnemyAI.walkTowards(enemy, target.position, dt, range * STOP_FRACTION)
 	if distance <= range then
 		state.fuseEndsAt = now + Enemies.exploderFuseTime
+		WorldSound.play("Fuse", enemy.feet)
 	end
 end
 

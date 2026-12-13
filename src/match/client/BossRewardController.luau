@@ -10,6 +10,7 @@ local TweenService = game:GetService("TweenService")
 local Attachments = require(ReplicatedStorage.Shared.Config.Attachments)
 local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 
@@ -123,6 +124,7 @@ local function show()
 	setTransparency(0)
 	card.Visible = true
 	UiKit.flash(card, color)
+	SoundPlayer.play("Loot")
 	local token = showToken
 	task.delay(SHOW_SECONDS, function()
 		if token ~= showToken then

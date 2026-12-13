@@ -16,6 +16,7 @@ local TweenService = game:GetService("TweenService")
 
 local Bosses = require(ReplicatedStorage.Shared.Config.Bosses)
 local EnemyAI = require(script.Parent.EnemyAI)
+local WorldSound = require(script.Parent.WorldSound)
 
 local MARKER_HEIGHT = 0.2
 local ROCKET_START_HEIGHT = 45 -- studs above the impact
@@ -98,6 +99,7 @@ function BossAttacks.Stomp(enemy: EnemyAI.Enemy, _target: Vector3, attack: any):
 		if not alive(enemy) then
 			return
 		end
+		WorldSound.play("BossStomp", center)
 		local ring = effectPart(
 			"BossShockwave",
 			Vector3.new(MARKER_HEIGHT * 2, 1, 1),
@@ -160,6 +162,7 @@ function BossAttacks.Laser(enemy: EnemyAI.Enemy, target: Vector3, attack: any): 
 		if not alive(enemy) then
 			return
 		end
+		WorldSound.play("BossLaser", feet)
 		local eyes = enemy.model:FindFirstChild("Eyes")
 		local beam = effectPart("BossLaser", Vector3.one, CFrame.identity, config.color or Bosses.laserColor, 0.1)
 		local streak = effectPart("BossLaserGround", Vector3.one, CFrame.identity, config.color or Bosses.laserColor, 0.3)
@@ -272,6 +275,7 @@ function BossAttacks.Summon(enemy: EnemyAI.Enemy, _target: Vector3, attack: any)
 		if not alive(enemy) or not spawn then
 			return
 		end
+		WorldSound.play("BossSummon", enemy.feet)
 		for _, point in points do
 			spawn(config.roleId, point)
 		end

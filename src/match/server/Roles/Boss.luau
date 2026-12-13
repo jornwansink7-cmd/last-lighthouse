@@ -13,6 +13,7 @@ local GameState = require(ReplicatedStorage.Shared.GameState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local BossAttacks = require(script.Parent.Parent.BossAttacks)
 local EnemyAI = require(script.Parent.Parent.EnemyAI)
+local WorldSound = require(script.Parent.Parent.WorldSound)
 local Giant = require(script.Parent.Giant)
 
 local Attr = GameState.Attributes
@@ -45,6 +46,7 @@ local function start(enemy: EnemyAI.Enemy, config: Bosses.BossConfig)
 	enemy.state.started = true
 	enemy.state.nextSpecial = os.clock() + config.firstSpecialAfter
 	enemy.state.busyUntil = 0
+	WorldSound.play("BossRoar", enemy.feet)
 end
 
 local function pickAttack(enemy: EnemyAI.Enemy, config: Bosses.BossConfig): string
@@ -65,6 +67,7 @@ local function useSpecial(enemy: EnemyAI.Enemy, config: Bosses.BossConfig, targe
 	local attack = (BossAttacks :: any)[attackConfig.kind] :: (EnemyAI.Enemy, Vector3, any) -> number
 	local text = string.gsub(attackConfig.text, "{boss}", enemy.displayName)
 	Remotes.get("BossAlert"):FireAllClients(text)
+	WorldSound.play("BossWarning", enemy.feet)
 	EnemyAI.face(enemy, target)
 	EnemyAI.place(enemy)
 	local busy = attack(enemy, target, attackConfig)

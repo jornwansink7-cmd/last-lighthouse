@@ -77,6 +77,12 @@ local GameState = {
 		BossesDefeated = "BossesDefeated", -- JSON list of boss names this player helped defeat (Trofeeënhal statues)
 		SurvivorsRescued = "SurvivorsRescued", -- true once story stage 15 is won: the survivors live on the island
 	},
+	-- On players: the saved volumes (0..1), one per group of Config/Sounds
+	VolumeAttributes = {
+		Effects = "VolumeEffects",
+		Ambience = "VolumeAmbience",
+		Music = "VolumeMusic",
+	} :: { [string]: string },
 	MatchStates = {
 		Waiting = "Waiting", -- before the first wave: shoot the bell
 		Playing = "Playing",

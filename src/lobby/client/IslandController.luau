@@ -11,6 +11,7 @@ local TweenService = game:GetService("TweenService")
 
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Lobby = require(ReplicatedStorage.Shared.Config.Lobby)
+local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 
@@ -160,10 +161,8 @@ local function playRestoreEffect(spot: Spot)
 	sparks.Parent = anchor
 	sparks:Emit(50)
 
-	local dustSound = Instance.new("Sound")
-	dustSound.SoundId = Lobby.dustSoundId
-	dustSound.Parent = anchor
-	dustSound:Play()
+	SoundPlayer.play("Buy")
+	SoundPlayer.play("IslandBuild", { position = anchor.Position })
 	Debris:AddItem(anchor, Lobby.restoreEffectTime + 3)
 
 	task.delay(Lobby.restoreEffectTime, function()
@@ -175,10 +174,7 @@ local function playRestoreEffect(spot: Spot)
 		for part, original in spot.transparency do
 			TweenService:Create(part, TweenInfo.new(Lobby.restoreFadeTime), { Transparency = original }):Play()
 		end
-		local restoreSound = Instance.new("Sound")
-		restoreSound.SoundId = Lobby.restoreSoundId
-		restoreSound.Parent = anchor
-		restoreSound:Play()
+		SoundPlayer.play("IslandDone", { position = anchor.Position })
 		sparks:Emit(40)
 	end)
 end

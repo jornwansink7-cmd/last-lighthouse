@@ -47,6 +47,9 @@ local EVENT_NAMES: { string } = {
 	-- Story match
 	"StoryText", -- server -> all clients: (text: string) a story or tutorial line in the middle of the screen
 	"CloseBoatMenu", -- client -> server: the party leader closed the location or story menu (ends the party)
+	-- Sound
+	"WorldSound", -- server -> all clients: (name: string, position: Vector3, pitch: number?) a sound in the world (Config/Sounds.effects)
+	"SetVolume", -- client -> server: (group: string, volume: number) save a volume slider (0..1)
 	-- Studio only
 	"DevSpawnEnemy", -- client -> server: (roleId: string) spawn a test enemy; "Mix" spawns a group, "Clear" removes all
 }

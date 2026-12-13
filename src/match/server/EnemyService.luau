@@ -20,6 +20,8 @@ local Studio = require(ReplicatedStorage.Shared.Config.Studio)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
+local WorldSound = require(script.Parent.WorldSound)
 local DataService = require(script.Parent.Parent.Common.DataService)
 local CombatService = require(script.Parent.CombatService)
 local EnemyAI = require(script.Parent.EnemyAI)
@@ -153,6 +155,11 @@ local function onDeath(enemy: EnemyAI.Enemy, killer: Player?)
 	CollectionService:RemoveTag(model, ENEMY_TAG)
 	local coins = if enemy.noReward then 0 else rewardGroup(enemy, killer)
 	EnemyService.Killed:Fire(model, enemy.roleId, killer, coins)
+	if enemy.roleId == "Boss" then
+		WorldSound.play("BossDeath", enemy.feet)
+	elseif enemy.roleId ~= "Exploder" then -- its blast is the sound
+		WorldSound.play("EnemyDeath", enemy.feet, Sounds.deathPitch[enemy.roleId])
+	end
 	local onRoleDeath = roles[enemy.roleId].onDeath
 	if onRoleDeath then
 		onRoleDeath(enemy, killer)

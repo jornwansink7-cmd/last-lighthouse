@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Attachments = require(ReplicatedStorage.Shared.Config.Attachments)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
+local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Studio = require(ReplicatedStorage.Shared.Config.Studio)
 local StoryStages = require(ReplicatedStorage.Shared.Config.StoryStages)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
@@ -43,6 +44,7 @@ export type PlayerData = {
 	SurvivorsRescued: boolean,
 	TotalKills: number, -- enemies this player finished off, in every match (Trofeeënhal ranking)
 	BossesDefeated: { string }, -- boss names (as shown in the boss bar) this player helped defeat
+	Volumes: { [string]: number }, -- Config/Sounds group -> 0..1
 }
 
 local function makeTemplate(): PlayerData
@@ -59,6 +61,7 @@ local function makeTemplate(): PlayerData
 		SurvivorsRescued = false,
 		TotalKills = 0,
 		BossesDefeated = {},
+		Volumes = table.clone(Sounds.defaultVolumes),
 	}
 end
 
@@ -89,6 +92,9 @@ local function publish(player: Player, data: PlayerData)
 	player:SetAttribute(PlayerAttr.TotalKills, data.TotalKills)
 	player:SetAttribute(PlayerAttr.BossesDefeated, HttpService:JSONEncode(data.BossesDefeated))
 	player:SetAttribute(PlayerAttr.SurvivorsRescued, data.SurvivorsRescued)
+	for _, group in Sounds.groups do
+		player:SetAttribute(GameState.VolumeAttributes[group], data.Volumes[group])
+	end
 end
 
 local function changed(player: Player, data: PlayerData)
@@ -156,6 +162,15 @@ local function storeAttachment(data: PlayerData, attachment: Attachment): Attach
 	return stored
 end
 
+local function cleanVolumes(volumes: { [string]: number }): { [string]: number }
+	local result: { [string]: number } = {}
+	for _, group in Sounds.groups do
+		local volume = volumes[group]
+		result[group] = if typeof(volume) == "number" then math.clamp(volume, 0, 1) else Sounds.defaultVolumes[group]
+	end
+	return result
+end
+
 -- Removes anything that no longer exists in the config (renamed weapons and so on).
 local function clean(data: PlayerData)
 	local weapons: { string } = {}
@@ -183,6 +198,7 @@ local function clean(data: PlayerData)
 	data.UpgradesBought = math.clamp(data.UpgradesBought, 0, #Upgrades.list)
 	data.StoryStageCleared = math.clamp(data.StoryStageCleared, 0, #StoryStages.list)
 	data.DefenseCleared = cleanDefenseCleared(data.DefenseCleared)
+	data.Volumes = cleanVolumes(data.Volumes)
 	cleanAttachments(data)
 end
 
@@ -340,6 +356,17 @@ function DataService.markBossDefeated(player: Player, bossName: string)
 	if data and bossName ~= "" and not table.find(data.BossesDefeated, bossName) then
 		table.insert(data.BossesDefeated, bossName)
 		changed(player, data)
+	end
+end
+
+-- Sound settings
+
+-- `group` is one of Sounds.groups (the caller checks), `volume` 0..1.
+function DataService.setVolume(player: Player, group: string, volume: number)
+	local data = DataService.getData(player)
+	if data then
+		data.Volumes[group] = math.clamp(volume, 0, 1)
+		player:SetAttribute(GameState.VolumeAttributes[group], data.Volumes[group])
 	end
 end
 

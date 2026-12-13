@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local WorldSound = require(script.Parent.WorldSound)
 
 local ENEMY_TAG = "Enemy"
 local ROLE_ATTRIBUTE = GameState.EnemyAttributes.Role
@@ -243,6 +244,7 @@ end
 -- One melee hit on the current target; starts the attack cooldown.
 function EnemyAI.hitTarget(enemy: Enemy, target: Target, damage: number)
 	enemy.lastAttack = os.clock()
+	WorldSound.play("EnemyAttack", enemy.feet)
 	if target.kind == "Player" and target.player then
 		EnemyAI.damagePlayer(target.player, damage)
 	elseif target.kind == "Goal" then

@@ -5,6 +5,8 @@
 
 local UserInputService = game:GetService("UserInputService")
 
+local SoundPlayer = require(script.Parent.SoundPlayer)
+
 local MenuStack = {}
 
 local menus: { [string]: (boolean) -> () } = {}
@@ -22,6 +24,7 @@ function MenuStack.open(name: string)
 	end
 	openName = name
 	menus[name](true)
+	SoundPlayer.play("MenuOpen")
 	UserInputService.MouseIconEnabled = true
 end
 
@@ -31,6 +34,7 @@ function MenuStack.close(name: string)
 	end
 	openName = nil
 	menus[name](false)
+	SoundPlayer.play("MenuClose")
 	UserInputService.MouseIconEnabled = false
 end
 

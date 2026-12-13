@@ -13,6 +13,7 @@ local GameState = require(ReplicatedStorage.Shared.GameState)
 local Lobby = require(ReplicatedStorage.Shared.Config.Lobby)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
@@ -258,6 +259,7 @@ local function refresh()
 	-- Something was bought while the menu is open: a gold flash.
 	local count = #owned()
 	if knownOwned and count > knownOwned and gui.Enabled then
+		SoundPlayer.play("Buy")
 		UiKit.flash(detailPanel)
 		UiKit.flash(rows[selectedId].button)
 	end

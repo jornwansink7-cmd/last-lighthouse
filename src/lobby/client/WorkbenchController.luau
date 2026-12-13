@@ -17,6 +17,7 @@ local GameState = require(ReplicatedStorage.Shared.GameState)
 local Lobby = require(ReplicatedStorage.Shared.Config.Lobby)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local WeaponUtil = require(ReplicatedStorage.Shared.WeaponUtil)
@@ -199,6 +200,7 @@ local function renderSlots(collection: AttachmentUtil.Collection)
 		local key = `{selectedWeapon}/{slotId}`
 		local id = if attachment then attachment.id else ""
 		if attachment and shownSlots[key] and shownSlots[key] ~= id then
+			SoundPlayer.play("Equip")
 			UiKit.flash(row, AttachmentUtil.color(attachment))
 		end
 		shownSlots[key] = id
