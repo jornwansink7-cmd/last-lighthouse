@@ -1,4 +1,5 @@
-# Builds a set of voxel enemies: Enemies (enemy_shapes.py) or ThemesA (theme_shapes_a.py and _a2.py).
+# Builds a set of voxel enemies: Enemies (enemy_shapes.py), ThemesA (Neon, Volcano, Moon) or ThemesB
+# (Polar, Underwater, Desert); see SETS below.
 #   blender -b --factory-startup --python assets/blender/build_enemies.py -- <set> [--render <folder>] [--export]
 # --render writes preview pictures (one sheet with the front and one with the back of every enemy).
 # --export writes assets/models/enemies/<set>.fbx (all enemies in a row, objects named
@@ -17,7 +18,8 @@ sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 import voxel_kit as kit  # noqa: E402
 
-SETS = {"Enemies": ["enemy_shapes"], "ThemesA": ["theme_shapes_a", "theme_shapes_a2"]}
+SETS = {"Enemies": ["enemy_shapes"], "ThemesA": ["theme_shapes_a", "theme_shapes_a2"],
+        "ThemesB": ["theme_shapes_b_polar", "theme_shapes_b_sea", "theme_shapes_b_desert"]}
 args = sys.argv[sys.argv.index("--") + 1:]
 SET = args[0]
 ROLES = [role for module in SETS[SET] for role in importlib.import_module(module).ROLES]
@@ -130,7 +132,7 @@ def render(folder, info):
             parts = info[role]["parts"].values()
             top = max(p["center"][1] + p["size"][1] / 2 for p in parts)
             wide = 2 * max(abs(p["center"][a]) + p["size"][a] / 2 for p in parts for a in (0, 2))
-            cam.data.ortho_scale = max(top, wide) * 1.15
+            cam.data.ortho_scale = max(top, wide * 1.1) * 1.15
             target.location = (info[role]["x"], 0, top / 2)
             for other, _, _ in ROLES:
                 bpy.data.collections[other].hide_render = other != role

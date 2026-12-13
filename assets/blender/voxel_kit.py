@@ -30,8 +30,33 @@ PALETTE = [
     ("VISOR", "#E0982A"), ("VISOR_LIGHT", "#FFD77A"),
     ("POLICE", "#2456C8"), ("OBSIDIAN_LIGHT", "#5A4A78"), ("OBSIDIAN_MID", "#33284A"), ("OBSIDIAN_DARK", "#191226"),
     ("XENO_LIGHT", "#C79BE8"), ("XENO_MID", "#8656B4"), ("XENO_DARK", "#4C2C72"),
+    # block 3b: Polar, Underwater, Desert
+    ("SNOW_LIGHT", "#F4F9FF"), ("SNOW_MID", "#D3E2F0"), ("SNOW_DARK", "#9FB6D0"),
+    ("WOLF_LIGHT", "#C4CEDA"), ("WOLF_MID", "#8494A8"), ("WOLF_DARK", "#4C5B70"),
+    ("FROST_LIGHT", "#A9D3E2"), ("FROST_MID", "#6B9DB8"), ("FROST_DARK", "#3F6A8A"),
+    ("PARKA", "#B0483A"), ("PARKA_DARK", "#6F2A30"), ("PENGUIN", "#232B3D"), ("ICE_GLOW", "#8CF7FF"),
+    ("WALRUS_LIGHT", "#B98A74"), ("WALRUS_MID", "#8C6151"), ("WALRUS_DARK", "#5C3D36"),
+    ("SHARK_LIGHT", "#8FA9BC"), ("SHARK_MID", "#56748C"), ("SHARK_DARK", "#31495E"),
+    ("CORAL_LIGHT", "#FF9E8A"), ("CORAL_MID", "#F0685F"), ("CORAL_DARK", "#A83A4A"),
+    ("OCTO_LIGHT", "#F59AC0"), ("OCTO_MID", "#C8568F"), ("OCTO_DARK", "#7E2E63"),
+    ("PUFFER_LIGHT", "#FFE9A8"), ("PUFFER_MID", "#F2B632"), ("PUFFER_DARK", "#B87A1E"),
+    ("TURTLE_LIGHT", "#A8C76A"), ("TURTLE_MID", "#6E9A4A"), ("TURTLE_DARK", "#416B38"),
+    ("SHELL_LIGHT", "#B98A4A"), ("SHELL_MID", "#80592E"), ("SHELL_DARK", "#4C341D"),
+    ("JELLY_LIGHT", "#D9C2FF"), ("JELLY_MID", "#A583EE"), ("JELLY_DARK", "#6A4BC0"),
+    ("FISH_LIGHT", "#8FD3B8"), ("FISH_MID", "#4F9E8C"), ("FISH_DARK", "#2B6466"), ("SEA_GLOW", "#4DFFD0"),
+    ("DEEP_LIGHT", "#5B6B8C"), ("DEEP_MID", "#36425F"), ("DEEP_DARK", "#1E2740"),
+    ("BANDAGE_LIGHT", "#EDE0BE"), ("BANDAGE_MID", "#CDB98C"), ("BANDAGE_DARK", "#978257"),
+    ("SAND_LIGHT", "#EBCB8B"), ("SAND_MID", "#CFA35C"), ("SAND_DARK", "#9B7038"),
+    ("LAPIS", "#2A5BB8"), ("GOLD", "#F2C23E"), ("GOLD_DARK", "#B5821F"), ("SAND_GLOW", "#FFC23D"),
+    ("JACKAL_LIGHT", "#5E4B50"), ("JACKAL_MID", "#3A2E35"), ("JACKAL_DARK", "#1F181E"),
+    ("VULTURE_LIGHT", "#8B6A50"), ("VULTURE_MID", "#5E4536"), ("VULTURE_DARK", "#38291F"),
+    ("SCARAB_LIGHT", "#4FD0B4"), ("SCARAB_MID", "#1F8E86"), ("SCARAB_DARK", "#125458"),
+    ("COBRA_LIGHT", "#E0C060"), ("COBRA_MID", "#8E8A3A"), ("COBRA_DARK", "#4E5424"),
+    ("CLAY_LIGHT", "#D9824F"), ("CLAY_MID", "#B15E36"), ("CLAY_DARK", "#7A3B24"),
+    ("SCORP_LIGHT", "#D08A4A"), ("SCORP_MID", "#8E4B2A"), ("SCORP_DARK", "#4F2519"),
+    ("CACTUS", "#4F9A4A"), ("CURSE_GLOW", "#B36BFF"),
 ]
-GLOWING = {"NEON_CYAN", "NEON_PINK", "LAVA_GLOW", "ALIEN_GLOW"}
+GLOWING = {"NEON_CYAN", "NEON_PINK", "LAVA_GLOW", "ALIEN_GLOW", "ICE_GLOW", "SEA_GLOW", "SAND_GLOW", "CURSE_GLOW"}
 COLORS = {name: i for i, (name, _) in enumerate(PALETTE)}
 GRID = 16  # palette cells per row
 CELL = 16  # pixels per cell: big cells keep the colours apart after Roblox compresses the texture
@@ -155,6 +180,20 @@ def cracks(vox, c, count, length, test=lambda i, j, k: True):
                     break
                 q = rng.choice(options)
             p = q
+
+
+def tube(vox, points, fn):
+    """A round, bending limb through points (i, j, k, radius)."""
+    for a, b in zip(points, points[1:]):
+        steps = max(1, math.ceil(max(abs(a[n] - b[n]) for n in range(3))))
+        for s in range(steps + 1):
+            i, j, k, r = (a[n] + (b[n] - a[n]) * s / steps for n in range(4))
+            ellipsoid(vox, (i, j, k), (r, r, r), fn)
+
+
+def crystal(vox, base, tip, width, fn):
+    """A pointed crystal or spike from base (i, j, k) to tip."""
+    tube(vox, [(*base, width), (*[base[n] * .4 + tip[n] * .6 for n in range(3)], width * .8), (*tip, .9)], fn)
 
 
 # --- Greedy meshing: merges same-coloured faces ---------------------------------------------------
