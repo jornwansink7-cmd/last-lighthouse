@@ -55,8 +55,27 @@ PALETTE = [
     ("CLAY_LIGHT", "#D9824F"), ("CLAY_MID", "#B15E36"), ("CLAY_DARK", "#7A3B24"),
     ("SCORP_LIGHT", "#D08A4A"), ("SCORP_MID", "#8E4B2A"), ("SCORP_DARK", "#4F2519"),
     ("CACTUS", "#4F9A4A"), ("CURSE_GLOW", "#B36BFF"),
+    # block 3c: Ghost, Jungle
+    ("GHOST_LIGHT", "#DFF7F5"), ("GHOST_MID", "#A9DCDD"), ("GHOST_DARK", "#6AA3B0"), ("GHOST_GLOW", "#A8C8FF"),
+    ("BONE_MID", "#CDBE96"), ("BONE_DARK", "#93835F"),
+    ("PUMPKIN_LIGHT", "#FF9A3C"), ("PUMPKIN_MID", "#E06A1B"), ("PUMPKIN_DARK", "#9A3F14"),
+    ("GRAVE_LIGHT", "#8E959C"), ("GRAVE_MID", "#666D76"), ("GRAVE_DARK", "#41474F"),
+    ("WITCH_SKIN", "#8DB35E"), ("WITCH_LIGHT", "#5B4380"), ("WITCH_DARK", "#33244A"),
+    ("BAT_LIGHT", "#8A5A78"), ("BAT_MID", "#553A55"), ("BAT_DARK", "#2D1F31"),
+    ("SOIL_LIGHT", "#7A5A40"), ("SOIL_MID", "#553C2B"), ("SOIL_DARK", "#35251C"),
+    ("APE_LIGHT", "#9A8360"), ("APE_MID", "#5E4C3A"), ("APE_DARK", "#3A2F27"),
+    ("JAGUAR_LIGHT", "#F7DDA0"), ("JAGUAR_MID", "#E0A23E"), ("JAGUAR_SPOT", "#2A1D14"),
+    ("PARROT_RED", "#E23B32"), ("PARROT_YELLOW", "#FFD53E"), ("PARROT_BLUE", "#2D6FE0"),
+    ("FROG_LIGHT", "#C4F25A"), ("FROG_MID", "#58C43A"), ("FROG_DARK", "#2C7D2E"),
+    ("VIPER_LIGHT", "#E6F08A"), ("VIPER_MID", "#2FA65A"), ("VIPER_DARK", "#17603F"),
+    ("PETAL_LIGHT", "#F7C98B"), ("PETAL_MID", "#D8412F"), ("PETAL_DARK", "#8E1F2A"),
+    ("LEAF_LIGHT", "#8FD14F"), ("LEAF_MID", "#4C9A3A"), ("LEAF_DARK", "#2A5F2C"),
+    ("JADE_LIGHT", "#8FE0B8"), ("JADE_MID", "#3FA67E"), ("JADE_DARK", "#1F6652"),
+    ("TEMPLE_LIGHT", "#B9B48F"), ("TEMPLE_MID", "#8B8768"), ("TEMPLE_DARK", "#5A5844"),
+    ("BARK_LIGHT", "#9A7650"), ("BARK_MID", "#6B4E34"), ("BARK_DARK", "#432F20"),
+    ("GORILLA_LIGHT", "#7D838C"), ("GORILLA_MID", "#434750"), ("GORILLA_DARK", "#262930"),
 ]
-GLOWING = {"NEON_CYAN", "NEON_PINK", "LAVA_GLOW", "ALIEN_GLOW", "ICE_GLOW", "SEA_GLOW", "SAND_GLOW", "CURSE_GLOW"}
+GLOWING = {"NEON_CYAN", "NEON_PINK", "LAVA_GLOW", "ALIEN_GLOW", "ICE_GLOW", "SEA_GLOW", "SAND_GLOW", "CURSE_GLOW", "GHOST_GLOW"}
 COLORS = {name: i for i, (name, _) in enumerate(PALETTE)}
 GRID = 16  # palette cells per row
 CELL = 16  # pixels per cell: big cells keep the colours apart after Roblox compresses the texture
