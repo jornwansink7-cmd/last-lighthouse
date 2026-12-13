@@ -4,21 +4,12 @@
 import math
 
 import voxel_kit as kit
-from voxel_kit import box, ellipsoid, hang, limb, paint, planks, ramp, rng, speckle
+from voxel_kit import box, ellipsoid, front_of, hang, limb, paint, planks, ramp, rng, speckle
 
 globals().update(kit.COLORS)  # WATER_LIGHT, FOAM, ... as names
 
 VOXEL = 0.125
 GIANT_VOXEL = 0.375
-GLOW = {"Eyes", "Fuse", "Lantern", "Cross", "Drips", "ShieldCracks"}
-
-
-def front_of(vox):
-    """(i, k) -> the front-most j."""
-    front = {}
-    for (i, j, k) in vox:
-        front[(i, k)] = min(j, front.get((i, k), 999))
-    return front
 
 
 def runner():

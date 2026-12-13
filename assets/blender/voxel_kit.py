@@ -18,7 +18,18 @@ PALETTE = [
     ("WOOD_DARK", "#4E3319"), ("GREEN_GLOW", "#6EE678"), ("ORANGE_GLOW", "#FF8C28"), ("WEED_LIGHT", "#57A84A"),
     ("WEED_DARK", "#1B5230"), ("BONE", "#E9DFC0"), ("ROPE", "#C9A866"), ("MOUTH", "#151A2A"),
     ("PINK", "#D98BA8"), ("BRASS", "#D8A93A"),
+    # block 3a: Neon, Volcano, Moon (only add colours at the end: imported meshes point at these cells)
+    ("STEEL_LIGHT", "#9AA6B8"), ("STEEL_MID", "#66728A"), ("STEEL_DARK", "#3A4258"), ("STEEL_DEEP", "#20263A"),
+    ("NEON_CYAN", "#27F0FF"), ("NEON_PINK", "#FF2BD6"), ("NEON_SHIRT", "#7A2FB0"),
+    ("ZOMBIE_LIGHT", "#8FB573"), ("ZOMBIE_MID", "#648A55"), ("ZOMBIE_DARK", "#3E5B3C"),
+    ("ROCK_LIGHT", "#6A5552"), ("ROCK_MID", "#453536"), ("ROCK_DARK", "#271C1F"), ("LAVA_GLOW", "#FF6A1E"),
+    ("EMBER", "#C23A1C"), ("EMBER_CLOTH", "#5A2420"), ("ORANGE", "#F07A2A"),
+    ("SUIT_LIGHT", "#E8ECF2"), ("SUIT_MID", "#B8C0CE"), ("SUIT_DARK", "#7C8698"),
+    ("MOON_LIGHT", "#C9C6D6"), ("MOON_MID", "#9793AB"), ("MOON_DARK", "#625E78"),
+    ("ALIEN_LIGHT", "#9BE36B"), ("ALIEN_MID", "#5BAA48"), ("ALIEN_DARK", "#2F6B3A"), ("ALIEN_GLOW", "#78FF78"),
+    ("VISOR", "#E0982A"), ("VISOR_LIGHT", "#FFD77A"),
 ]
+GLOWING = {"NEON_CYAN", "NEON_PINK", "LAVA_GLOW", "ALIEN_GLOW"}
 COLORS = {name: i for i, (name, _) in enumerate(PALETTE)}
 GRID = 16  # palette cells per row
 CELL = 16  # pixels per cell: big cells keep the colours apart after Roblox compresses the texture
@@ -107,6 +118,43 @@ def speckle(vox, c, chance, test=lambda i, j, k: True):
             vox[p] = c
 
 
+def mirror(vox):
+    """The same shape on the other side of the body."""
+    return {(-i - 1, j, k): c for (i, j, k), c in vox.items()}
+
+
+def front_of(vox):
+    """(i, k) -> the front-most j."""
+    front = {}
+    for (i, j, k) in vox:
+        front[(i, k)] = min(j, front.get((i, k), 999))
+    return front
+
+
+def cracks(vox, c, count, length, test=lambda i, j, k: True):
+    """Thin random cracks over the surface."""
+    around = [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)]
+    surface = sorted(p for p in vox if test(*p) and any(tuple(p[n] + d[n] for n in range(3)) not in vox for d in around))
+    inside = set(surface)
+    for _ in range(count):
+        if not surface:
+            return
+        p = rng.choice(surface)
+        direction = rng.choice(around)
+        for _ in range(length):
+            vox[p] = c
+            if rng.random() < .45:
+                direction = rng.choice(around)
+            q = tuple(p[n] + direction[n] for n in range(3))
+            if q not in inside:
+                options = [tuple(p[n] + d[n] for n in range(3)) for d in around]
+                options = [o for o in options if o in inside and vox[o] != c]
+                if not options:
+                    break
+                q = rng.choice(options)
+            p = q
+
+
 # --- Greedy meshing: merges same-coloured faces ---------------------------------------------------
 DIRS = [(0, -1), (0, 1), (1, -1), (1, 1), (2, -1), (2, 1)]
 CYCLIC = {(0, 1, 2), (1, 2, 0), (2, 0, 1)}
@@ -176,16 +224,16 @@ def make_object(name, vox, joint, voxel, offset, mat, collection):
     return ob, len(faces) * 2
 
 
-def save_palette(path):
+def save_palette(path, palette=PALETTE, name="Enemies_texture"):
     size = GRID * CELL
     rows = []
     for y in range(GRID):
         row = []
         for x in range(GRID):
             c = y * GRID + x
-            row += [*(hex_rgb(PALETTE[c][1]) if c < len(PALETTE) else (0, 0, 0)), 1.0] * CELL
+            row += [*(hex_rgb(palette[c][1]) if c < len(palette) else (0, 0, 0)), 1.0] * CELL
         rows.append(row)
-    img = bpy.data.images.new("Enemies_texture", size, size, alpha=False)
+    img = bpy.data.images.new(name, size, size, alpha=False)
     img.pixels = [v for row in rows for _ in range(CELL) for v in row]
     img.filepath_raw = path
     img.file_format = "PNG"
