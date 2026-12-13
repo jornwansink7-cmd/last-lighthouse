@@ -185,7 +185,7 @@ Elk thema gebruikt dezelfde **9 rollen**, elk met een eigen uiterlijk en naam pe
 | Kruiper | Klimt de vuurtoren op en valt de lamp aan (licht even uit) | 90 | 8 |
 | Spuger | Valt van afstand aan | 110 | 10 |
 | Ontploffer | Rent naar je toe en ontploft | 70 | 10 |
-| Schildrager | Schild aan de voorkant, raak hem van opzij | 250 | 15 |
+| Schildrager | Schild aan de voorkant: breekt na 5 schoten, of raak hem van opzij | 250 | 15 |
 | Genezer | Geneest vijanden in de buurt | 150 | 15 |
 | Reus | Traag, veel HP, grote schade | 800 | 40 |
 | Boss | Eigen aanvallen per thema, levensbalk bovenin, zwakke plekken | 15.000 × `healthScale` | 500 |

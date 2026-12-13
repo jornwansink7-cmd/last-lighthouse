@@ -8,8 +8,10 @@
 -- Players take their loadout into the match and switch between its slots with 1/2.
 
 local CollectionService = game:GetService("CollectionService")
+local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 
 local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
@@ -22,6 +24,7 @@ local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local DataService = require(script.Parent.Parent.Common.DataService)
 local EnemySpeed = require(script.Parent.EnemySpeed)
+local WorldSound = require(script.Parent.WorldSound)
 
 local ENEMY_TAG = "Enemy"
 local BURN_FIRE_NAME = "BurnFire"
@@ -134,10 +137,40 @@ CombatService.EnemyKilled = Instance.new("BindableEvent")
 CombatService.SHOOT_TARGET_ATTRIBUTE = "ShootTarget"
 CombatService.TargetShot = Instance.new("BindableEvent")
 
--- Shows "Geblokt" to the attacker where a shield stopped their hit.
-local function showBlocked(attacker: Player?, position: Vector3)
+local shotNumber = 0 -- goes up with every shot, so one shot counts once on a shield
+local SHIELD_HITS_ATTRIBUTE = "HitsLeft"
+local SHIELD_SHOT_ATTRIBUTE = "LastShot"
+
+-- The shield drops off the enemy and fades; from now on every hit does damage.
+local function breakShield(shield: BasePart)
+	WorldSound.play("ShieldBreak", shield.Position)
+	shield.Parent = workspace
+	shield.CanQuery = false
+	shield.Anchored = false
+	shield.AssemblyLinearVelocity = shield.CFrame.LookVector * 8 + Vector3.new(0, 12, 0)
+	shield.AssemblyAngularVelocity = shield.CFrame.RightVector * 6
+	TweenService:Create(shield, TweenInfo.new(Enemies.shieldBreakTime), { Transparency = 1 }):Play()
+	Debris:AddItem(shield, Enemies.shieldBreakTime)
+end
+
+-- A hit stopped by a shield: it breaks after Enemies.shieldHits shots. All pellets of one shot
+-- (and a bullet plus its explosion) count once. The attacker sees how many hits are left.
+local function hitShield(enemy: Model, attacker: Player?, position: Vector3)
+	local shield = enemy:FindFirstChild(Enemies.shieldPartName)
+	if not shield or not shield:IsA("BasePart") or shield:GetAttribute(SHIELD_SHOT_ATTRIBUTE) == shotNumber then
+		return
+	end
+	shield:SetAttribute(SHIELD_SHOT_ATTRIBUTE, shotNumber)
+	local before = shield:GetAttribute(SHIELD_HITS_ATTRIBUTE)
+	local left = (if typeof(before) == "number" then before else Enemies.shieldHits) - 1
+	shield:SetAttribute(SHIELD_HITS_ATTRIBUTE, left)
 	if attacker then
-		Remotes.get("DamageNumber"):FireClient(attacker, position, 0)
+		Remotes.get("DamageNumber"):FireClient(attacker, position, 0, false, left)
+	end
+	if left <= 0 then
+		breakShield(shield)
+	else
+		shield.Color = Enemies.shieldColor:Lerp(Enemies.shieldDamagedColor, 1 - left / Enemies.shieldHits)
 	end
 end
 
@@ -166,7 +199,8 @@ function CombatService.damageEnemy(enemy: Model, baseDamage: number, attacker: P
 	end
 	if from and CombatService.isShielded(enemy, from) then
 		local root = enemy.PrimaryPart
-		showBlocked(attacker, if root then root.Position else from)
+		shotNumber += 1 -- an area hit from outside this module (Klifkanon, Ontploffer)
+		hitShield(enemy, attacker, if root then root.Position else from)
 		return false
 	end
 	local damage = baseDamage
@@ -260,7 +294,7 @@ end
 local function hitEnemy(player: Player, weapon: Weapons.WeaponConfig, enemy: Model, from: Vector3?, weakPoint: boolean?): boolean
 	if from and CombatService.isShielded(enemy, from) then
 		local root = enemy.PrimaryPart
-		showBlocked(player, if root then root.Position else from)
+		hitShield(enemy, player, if root then root.Position else from)
 		return false
 	end
 	local damage = if weakPoint then weapon.damage * weapon.weakSpotMultiplier else weapon.damage
@@ -329,7 +363,7 @@ local function fireBullet(player: Player, weapon: Weapons.WeaponConfig, origin: 
 			break -- a wall, rock or the ground stops the bullet
 		end
 		if result.Instance.Name == Enemies.shieldPartName then
-			showBlocked(player, result.Position) -- the ShieldBearer's shield stops the bullet
+			hitShield(enemy, player, result.Position) -- the ShieldBearer's shield stops the bullet
 			break
 		end
 		hit = true
@@ -409,6 +443,7 @@ local function onFire(player: Player, direction: any, aiming: any, from: any)
 		return
 	end
 	state.lastShotTime = now
+	shotNumber += 1
 	state.ammo -= 1
 	publish(player, state)
 

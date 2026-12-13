@@ -66,6 +66,7 @@ local Sounds = {
 		Hit = { id = 9113520892, volume = 0.35, length = 0.3, pitch = 1.2, pitchSpread = 0.08, limit = 3, gap = 0.06 },
 		WeakPoint = { id = 9113132828, volume = 0.9, length = 0.5, pitch = 1.3, limit = 2, gap = 0.08 },
 		Blocked = { id = 9119072660, volume = 0.25, length = 0.5, pitchSpread = 0.06, limit = 2, gap = 0.08 },
+		ShieldBreak = { id = 9119072660, volume = 0.8, length = 0.8, pitch = 0.6, limit = 2, gap = 0.1, distance = 120 },
 		Kill = { id = 9113575294, volume = 1, length = 0.4, pitch = 0.9, limit = 2, gap = 0.08 },
 		PlayerHurt = { id = 9113575294, volume = 1, length = 0.3, pitch = 0.65, limit = 2, gap = 0.25 },
 
