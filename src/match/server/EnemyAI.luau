@@ -15,6 +15,7 @@ local WorldSound = require(script.Parent.WorldSound)
 
 local ENEMY_TAG = "Enemy"
 local ROLE_ATTRIBUTE = GameState.EnemyAttributes.Role
+local ATTACKS_ATTRIBUTE = GameState.EnemyAttributes.Attacks
 
 export type Target = {
 	kind: string, -- "Player" or "Goal"
@@ -244,6 +245,8 @@ end
 -- One melee hit on the current target; starts the attack cooldown.
 function EnemyAI.hitTarget(enemy: Enemy, target: Target, damage: number)
 	enemy.lastAttack = os.clock()
+	local attacks = enemy.model:GetAttribute(ATTACKS_ATTRIBUTE)
+	enemy.model:SetAttribute(ATTACKS_ATTRIBUTE, (if typeof(attacks) == "number" then attacks else 0) + 1)
 	WorldSound.play("EnemyAttack", enemy.feet)
 	if target.kind == "Player" and target.player then
 		EnemyAI.damagePlayer(target.player, damage)

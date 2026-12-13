@@ -200,6 +200,7 @@ function EnemyService.spawn(roleId: string, position: Vector3?): Model?
 	local humanoid = Instance.new("Humanoid")
 	humanoid.RequiresNeck = false
 	humanoid.BreakJointsOnDeath = false
+	humanoid.EvaluateStateMachine = false -- only health and name, no physics
 	humanoid.MaxHealth = health
 	humanoid.Health = health
 	humanoid.DisplayName = displayName
@@ -239,6 +240,13 @@ function EnemyService.spawn(roleId: string, position: Vector3?): Model?
 	EnemyAI.place(enemy)
 	model.Parent = folder
 	CollectionService:AddTag(model, ENEMY_TAG)
+	-- A new Humanoid makes the Torso solid once, which would push players around.
+	task.defer(function()
+		local torso = model:FindFirstChild("Torso")
+		if torso and torso:IsA("BasePart") then
+			torso.CanCollide = false
+		end
+	end)
 	EnemySpeed.refresh(model)
 
 	alive[model] = enemy
@@ -295,6 +303,7 @@ function EnemyService:Init()
 end
 
 function EnemyService:Start()
+	task.spawn(EnemyModels.load)
 	Players.PlayerRemoving:Connect(function(player: Player)
 		coinRemainder[player] = nil
 	end)

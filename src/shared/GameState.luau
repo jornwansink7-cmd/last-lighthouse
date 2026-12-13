@@ -52,6 +52,7 @@ local GameState = {
 		BaseWalkSpeed = "BaseWalkSpeed", -- walk speed before the light or a weapon slows it
 		Slowed = "Slowed", -- true while a weapon (Vuurtorenstraal) slows the enemy
 		Burning = "Burning", -- true while the enemy burns (Signaalwerper)
+		Attacks = "Attacks", -- goes up by one for every melee hit (the client plays the slam)
 		Role = "Role", -- role id (Config/Enemies.roles), set by EnemyService
 	},
 	-- On players

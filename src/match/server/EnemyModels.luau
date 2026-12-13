@@ -1,18 +1,22 @@
 --!strict
--- Builds an enemy body. A model in ServerStorage.EnemyModels.<RoleId> (later: voxel MeshParts)
--- is used when it exists; otherwise the grey placeholder from shared/EnemyShapes is built.
+-- Builds an enemy body. A model in ServerStorage.EnemyModels.<RoleId> is used when it exists (load()
+-- makes one for every voxel model in Config/EnemyMeshes); otherwise the grey placeholder from shared/EnemyShapes is built.
 -- A replacement model for the ShieldBearer needs a part named Config/Enemies.shieldPartName.
--- Every body faces -Z, has a HumanoidRootPart as PrimaryPart, and all parts are anchored and
--- non-colliding (enemies are moved by the server and only hit by raycasts).
+-- Every body faces -Z, has a HumanoidRootPart as PrimaryPart, and all parts are non-colliding
+-- (enemies are moved by the server and only hit by raycasts). Placeholders are anchored completely;
+-- a model with joints (Motor6D) only has an anchored root, so the client can swing the rest.
 
+local AssetService = game:GetService("AssetService")
 local ServerStorage = game:GetService("ServerStorage")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
+local EnemyMeshes = require(ReplicatedStorage.Shared.Config.EnemyMeshes)
 local EnemyShapes = require(ReplicatedStorage.Shared.EnemyShapes)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 
 local MODELS_FOLDER = "EnemyModels"
+local ROOT_HEIGHT_ATTRIBUTE = "RootHeight" -- on a template: studs from the feet to the root's centre
 
 local makePart = EnemyShapes.makePart
 
@@ -22,9 +26,10 @@ local skin: Enemies.EnemySkin? = nil
 local BODY_PARTS = { Legs = true, Torso = true, Arms = true, Head = true, Body = true, LeftWing = true, RightWing = true }
 
 local function prepare(model: Model)
+	local hasJoints = model:FindFirstChildWhichIsA("Motor6D", true) ~= nil
 	for _, part in model:GetDescendants() do
 		if part:IsA("BasePart") then
-			part.Anchored = true
+			part.Anchored = not hasJoints or part.Name == "HumanoidRootPart"
 			part.CanCollide = false
 			part.CanTouch = false
 			part.Massless = true
@@ -112,6 +117,71 @@ function EnemyModels.setSkin(newSkin: Enemies.EnemySkin?)
 	skin = newSkin
 end
 
+-- One jointed model from Config/EnemyMeshes, standing at the origin. Yields while the meshes load.
+local function buildTemplate(roleId: string, config: EnemyMeshes.ModelConfig): Model
+	local model = Instance.new("Model")
+	model.Name = roleId
+	local root = makePart(model, "HumanoidRootPart", config.rootSize, Vector3.new(0, config.rootHeight, 0), Color3.new())
+	root.Transparency = 1
+	root.CastShadow = false
+	model.PrimaryPart = root
+	model:SetAttribute(ROOT_HEIGHT_ATTRIBUTE, config.rootHeight)
+
+	local parts: { [string]: BasePart } = {}
+	for name, partConfig in config.parts do
+		local part = AssetService:CreateMeshPartAsync(Content.fromUri(partConfig.mesh), {
+			CollisionFidelity = Enum.CollisionFidelity.Box,
+		})
+		part.Name = name
+		part.Size = partConfig.size
+		part.CFrame = CFrame.new(partConfig.center)
+		if partConfig.glow then
+			part.Material = Enum.Material.Neon
+			part.Color = partConfig.glow
+			part.CastShadow = false
+			part.CanQuery = false
+		else
+			part.Material = Enum.Material.SmoothPlastic
+			part.TextureID = config.texture
+		end
+		part.Parent = model
+		parts[name] = part
+	end
+	for name, partConfig in config.parts do
+		local parent = if partConfig.parent then parts[partConfig.parent] else root
+		assert(parent, `EnemyMeshes.{roleId}.{name}: no part "{partConfig.parent}" to hang on`)
+		local motor = Instance.new("Motor6D")
+		motor.Name = `{name}Joint`
+		motor.Part0 = parent
+		motor.Part1 = parts[name]
+		motor.C0 = parent.CFrame:ToObjectSpace(CFrame.new(partConfig.joint))
+		motor.C1 = parts[name].CFrame:ToObjectSpace(CFrame.new(partConfig.joint))
+		motor.Parent = parts[name]
+	end
+	return model
+end
+
+-- Loads the voxel models of Config/EnemyMeshes into ServerStorage.EnemyModels (once, at server
+-- start; yields). Until a model is ready, or when it cannot load, the role keeps its placeholder.
+function EnemyModels.load()
+	local folder = ServerStorage:FindFirstChild(MODELS_FOLDER)
+	if not folder then
+		folder = Instance.new("Folder")
+		folder.Name = MODELS_FOLDER
+		folder.Parent = ServerStorage
+	end
+	for roleId, config in EnemyMeshes.models do
+		if not folder:FindFirstChild(roleId) then
+			local ok, result = pcall(buildTemplate, roleId, config)
+			if ok then
+				result.Parent = folder
+			else
+				warn(`[EnemyModels] could not load the model of {roleId}, using the placeholder: {result}`)
+			end
+		end
+	end
+end
+
 -- Builds the body for a role. Returns the model and the pivot's offset from the feet (bottom
 -- centre), so the caller can place it with model:PivotTo(feetCFrame * offset).
 function EnemyModels.build(roleId: string): (Model, CFrame)
@@ -138,6 +208,10 @@ function EnemyModels.build(roleId: string): (Model, CFrame)
 	assert(root and root:IsA("BasePart"), `Enemy model "{roleId}" needs a HumanoidRootPart`)
 	model.PrimaryPart = root
 
+	local rootHeight = model:GetAttribute(ROOT_HEIGHT_ATTRIBUTE)
+	if typeof(rootHeight) == "number" then
+		return model, CFrame.new(0, rootHeight, 0)
+	end
 	local boxCFrame, boxSize = model:GetBoundingBox()
 	local feet = CFrame.new(boxCFrame.Position - Vector3.new(0, boxSize.Y / 2, 0))
 	return model, feet:ToObjectSpace(model:GetPivot())
