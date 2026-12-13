@@ -54,6 +54,7 @@ local GameState = {
 		Burning = "Burning", -- true while the enemy burns (Signaalwerper)
 		Attacks = "Attacks", -- goes up by one for every attack (the client plays the motion)
 		Role = "Role", -- role id (Config/Enemies.roles), set by EnemyService
+		ModelId = "ModelId", -- key in Config/EnemyMeshes.models, set by EnemyModels (placeholders have none)
 	},
 	-- On players
 	PlayerAttributes = {

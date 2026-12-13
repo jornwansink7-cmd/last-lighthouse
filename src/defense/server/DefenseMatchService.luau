@@ -60,6 +60,7 @@ local function apply(newLocation: DefenseLocations.LocationConfig, newDifficulty
 	names.Boss = location.bossName
 	EnemyService.configure(names, difficultyId, DefenseLocations.scaling(location.id))
 	EnemyModels.setSkin(location.skin)
+	EnemyModels.setModels(location.models)
 	BossRole.setBossId(location.bossId)
 	ReplicatedStorage:SetAttribute(Attr.LocationId, location.id)
 	ReplicatedStorage:SetAttribute(Attr.LocationName, location.displayName)
@@ -75,6 +76,7 @@ local function loadMap()
 		return
 	end
 	mapLoaded = true
+	EnemyModels.load() -- the location is final now
 	local folder = ServerStorage:WaitForChild(MAPS_FOLDER)
 	local template = folder:FindFirstChild(location.map) or folder:WaitForChild(FALLBACK_MAP)
 	local map = template:Clone()

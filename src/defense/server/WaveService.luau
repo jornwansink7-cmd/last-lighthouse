@@ -44,7 +44,6 @@ type ActiveWave = {
 
 local WaveService = {}
 
-local playable: { Waves.WaveConfig } = {}
 local state = States.Waiting
 local returnedAt = -math.huge -- when the party was last sent back to the lobby (one teleport at a time)
 local nextWave = 1
@@ -59,6 +58,11 @@ local coinsEarned = 0
 local bell: BasePart
 local random = Random.new()
 
+-- The waves of this location (known once DefenseMatchService has the teleport data).
+local function playable(): { Waves.WaveConfig }
+	return Waves.forLocation(DefenseMatchService.getLocationId())
+end
+
 local function pauseLength(): number
 	if RunService:IsStudio() and Studio.wavePause then
 		return Studio.wavePause
@@ -68,14 +72,14 @@ end
 
 local function firstWave(): number
 	if RunService:IsStudio() then
-		return math.clamp(Studio.startWave, 1, #playable)
+		return math.clamp(Studio.startWave, 1, #playable())
 	end
 	return 1
 end
 
 local function canStartWave(): boolean
 	return (state == States.Waiting or state == States.Playing)
-		and nextWave <= #playable
+		and nextWave <= #playable()
 		and #active < Waves.maxActiveWaves
 end
 
@@ -87,7 +91,7 @@ local function publish()
 	end
 	ReplicatedStorage:SetAttribute(Attr.MatchState, state)
 	ReplicatedStorage:SetAttribute(Attr.Wave, nextWave - 1)
-	ReplicatedStorage:SetAttribute(Attr.WaveCount, #playable)
+	ReplicatedStorage:SetAttribute(Attr.WaveCount, #playable())
 	ReplicatedStorage:SetAttribute(Attr.ActiveWaves, #active)
 	ReplicatedStorage:SetAttribute(Attr.EnemiesLeft, left)
 	ReplicatedStorage:SetAttribute(Attr.EnemiesTotal, total)
@@ -188,7 +192,7 @@ local function finishWave(wave: ActiveWave)
 	end
 	table.remove(active, index)
 	if #active == 0 then
-		if nextWave > #playable then
+		if nextWave > #playable() then
 			endMatch(States.Won)
 			return
 		end
@@ -205,8 +209,8 @@ startWave = function()
 	state = States.Playing
 	local index = nextWave
 	nextWave += 1
-	local queue = buildQueue(playable[index])
-	if playable[index].boss then
+	local queue = buildQueue(playable()[index])
+	if playable()[index].boss then
 		Remotes.get("BossAlert"):FireAllClients(`{EnemyService.getName("Boss")} komt eraan!`)
 	end
 	local wave: ActiveWave = { index = index, total = #queue, left = #queue, queue = queue }
@@ -311,7 +315,6 @@ local function finishWavesForTest()
 end
 
 function WaveService:Init()
-	playable = Waves.list
 	nextWave = firstWave()
 end
 

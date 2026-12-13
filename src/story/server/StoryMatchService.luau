@@ -27,6 +27,7 @@ local DataService = require(script.Parent.Common.DataService)
 local TeleportUtil = require(script.Parent.Common.TeleportUtil)
 local EnemyAI = require(script.Parent.Match.EnemyAI)
 local EnemyService = require(script.Parent.Match.EnemyService)
+local EnemyModels = require(script.Parent.Match.EnemyModels)
 local BossRole = require(script.Parent.Match.Roles.Boss)
 local CombatService = require(script.Parent.Match.CombatService)
 local SurvivorService = require(script.Parent.SurvivorService)
@@ -388,6 +389,7 @@ local function configureEnemies(stageNumber: number)
 	end
 	EnemyService.configure(names, Difficulty.default, StoryStages.scaling(stageNumber))
 	BossRole.setBossId(stageConfig.bossId)
+	EnemyModels.load()
 end
 
 -- Sets the stage: enemy names and strength, attributes for the HUD and LightingService.

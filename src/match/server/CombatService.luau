@@ -153,12 +153,19 @@ local function breakShield(enemy: Model, shield: BasePart)
 	if cracks then
 		cracks:Destroy()
 	end
+	local fade = TweenInfo.new(Enemies.shieldBreakTime)
+	for _, part in enemy:GetChildren() do -- glowing edges (ShieldGlow) hang on the shield: they fall along
+		if part:IsA("BasePart") and string.match(part.Name, `^{Enemies.shieldPartName}Glow`) then
+			part.Parent = shield
+			TweenService:Create(part, fade, { Transparency = 1 }):Play()
+		end
+	end
 	shield.Parent = workspace
 	shield.CanQuery = false
 	shield.Anchored = false
 	shield.AssemblyLinearVelocity = shield.CFrame.LookVector * 8 + Vector3.new(0, 12, 0)
 	shield.AssemblyAngularVelocity = shield.CFrame.RightVector * 6
-	TweenService:Create(shield, TweenInfo.new(Enemies.shieldBreakTime), { Transparency = 1 }):Play()
+	TweenService:Create(shield, fade, { Transparency = 1 }):Play()
 	Debris:AddItem(shield, Enemies.shieldBreakTime)
 end
 

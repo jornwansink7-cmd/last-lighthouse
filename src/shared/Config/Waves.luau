@@ -24,6 +24,46 @@ local Waves = {
 		{ boss = false, enemies = { Flyer = 2, Climber = 2, Exploder = 2, ShieldBearer = 2, Healer = 1, Giant = 3 } },
 		{ boss = true, enemies = { Walker = 6 } },
 	} :: { WaveConfig },
+
+	-- Own waves per location (key in DefenseLocations; others play `list`). Also 7 waves of 12
+	-- enemies, and per wave about the same total health as `list`.
+	byLocation = {
+		-- Many drones and riot police
+		NeonLighthouse = {
+			{ boss = false, enemies = { Walker = 8, Runner = 4 } },
+			{ boss = false, enemies = { Walker = 5, Runner = 3, Flyer = 4 } },
+			{ boss = false, enemies = { Walker = 4, Flyer = 4, Climber = 2, Spitter = 2 } },
+			{ boss = false, enemies = { Walker = 3, Flyer = 3, Spitter = 2, Exploder = 1, ShieldBearer = 2, Giant = 1 } },
+			{ boss = false, enemies = { Runner = 2, Flyer = 2, Climber = 1, Spitter = 2, ShieldBearer = 2, Healer = 1, Giant = 2 } },
+			{ boss = false, enemies = { Flyer = 3, Climber = 1, Exploder = 1, ShieldBearer = 3, Healer = 1, Giant = 3 } },
+			{ boss = true, enemies = { Walker = 4, Flyer = 2 } },
+		},
+		-- Fast lizards and lava bombs
+		VolcanoLighthouse = {
+			{ boss = false, enemies = { Walker = 7, Runner = 5 } },
+			{ boss = false, enemies = { Walker = 5, Runner = 4, Exploder = 3 } },
+			{ boss = false, enemies = { Walker = 3, Runner = 3, Flyer = 2, Spitter = 2, Exploder = 2 } },
+			{ boss = false, enemies = { Walker = 3, Runner = 2, Spitter = 2, Exploder = 3, ShieldBearer = 1, Giant = 1 } },
+			{ boss = false, enemies = { Runner = 3, Climber = 1, Spitter = 1, Exploder = 3, ShieldBearer = 1, Healer = 1, Giant = 2 } },
+			{ boss = false, enemies = { Runner = 2, Flyer = 1, Climber = 1, Exploder = 3, ShieldBearer = 1, Healer = 1, Giant = 3 } },
+			{ boss = true, enemies = { Walker = 3, Runner = 3 } },
+		},
+		-- Saucers in the air and squids on the tower
+		MoonBase = {
+			{ boss = false, enemies = { Walker = 7, Runner = 3, Flyer = 2 } },
+			{ boss = false, enemies = { Walker = 4, Runner = 2, Flyer = 3, Climber = 3 } },
+			{ boss = false, enemies = { Walker = 3, Flyer = 2, Climber = 4, Spitter = 3 } },
+			{ boss = false, enemies = { Walker = 2, Flyer = 2, Climber = 3, Spitter = 2, ShieldBearer = 1, Healer = 1, Giant = 1 } },
+			{ boss = false, enemies = { Runner = 1, Flyer = 2, Climber = 3, Spitter = 2, ShieldBearer = 1, Healer = 1, Giant = 2 } },
+			{ boss = false, enemies = { Flyer = 2, Climber = 3, Exploder = 1, ShieldBearer = 1, Healer = 2, Giant = 3 } },
+			{ boss = true, enemies = { Walker = 4, Climber = 2 } },
+		},
+	} :: { [string]: { WaveConfig } },
 }
+
+-- The waves of a location.
+function Waves.forLocation(locationId: string): { WaveConfig }
+	return Waves.byLocation[locationId] or Waves.list
+end
 
 return Waves

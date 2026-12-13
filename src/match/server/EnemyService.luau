@@ -303,7 +303,6 @@ function EnemyService:Init()
 end
 
 function EnemyService:Start()
-	task.spawn(EnemyModels.load)
 	Players.PlayerRemoving:Connect(function(player: Player)
 		coinRemainder[player] = nil
 	end)

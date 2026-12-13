@@ -12,6 +12,7 @@ local WorldSound = require(script.Parent.Parent.WorldSound)
 
 local STOP_FRACTION = 0.5
 local BLINK_INTERVAL = 0.1
+local BLINK_WIDTH = 1.6 -- the burning fuse is this much thicker
 
 local Exploder = {}
 
@@ -19,7 +20,9 @@ local function setGlow(enemy: EnemyAI.Enemy, on: boolean)
 	local fuse = enemy.model:FindFirstChild("Fuse")
 	if fuse and fuse:IsA("BasePart") then
 		fuse.Transparency = if on then 0 else 0.8
-		fuse.Size = if on then Vector3.new(0.6, fuse.Size.Y, 0.6) else Vector3.new(0.3, fuse.Size.Y, 0.3)
+		local rest: Vector3 = enemy.state.fuseSize or fuse.Size -- models have fuses of different sizes
+		enemy.state.fuseSize = rest
+		fuse.Size = if on then rest * Vector3.new(BLINK_WIDTH, 1, BLINK_WIDTH) else rest
 	end
 end
 

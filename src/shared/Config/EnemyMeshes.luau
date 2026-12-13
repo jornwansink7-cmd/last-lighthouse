@@ -1,39 +1,20 @@
 --!strict
--- The voxel 3D models of the enemies (role id -> model) and how they move. A role without an entry
--- here (the Boss) keeps its placeholder (shared/EnemyShapes).
+-- The voxel 3D models of the enemies (model id -> model) and how they move. The models below have a
+-- role id as their id: a role uses them unless the location gives it an own model
+-- (DefenseLocations `models`, from EnemyThemeModels). Without a model (the Boss) the placeholder
+-- stays (shared/EnemyShapes).
 --   * Made in Blender (assets/blender), imported once in Studio by hand; the mesh ids of every part
 --     except the Walker's are in EnemyMeshParts (generated).
---   * match/server/EnemyModels builds one template per role at server start from these values.
+--   * match/server/EnemyModels builds one template per model this match needs from these values.
 --   * match/client/EnemyAnimationController plays the motions below.
 -- Positions are in studs from the feet (bottom centre); the body faces -Z, so its left is -X.
 
 local EnemyMeshParts = require(script.Parent.EnemyMeshParts)
+local EnemyMotions = require(script.Parent.EnemyMotions)
+local EnemyThemeModels = require(script.Parent.EnemyThemeModels)
 
--- How one part moves around its joint. Angles are degrees around X, Y and Z (+X swings an arm or
--- leg forwards and leans a body backwards). Everything adds up.
-export type Motion = {
-	walk: Vector3?, -- swings back and forth with the steps
-	walkPhase: number?, -- 0..1: how far this part is ahead in the walk cycle
-	walkLift: Vector3?, -- angle while the part moves forwards (crab legs leave the ground)
-	lean: Vector3?, -- held as long as it walks
-	idle: Vector3?, -- slow swing that never stops
-	idleMove: Vector3?, -- the same, in studs
-	idleSpeed: number?, -- radians per second (default animation.idleSpeed)
-	attack: Vector3?, -- at the top of a hit
-	attackMove: Vector3?, -- the same, in studs
-	fall: number?, -- falls this many studs over and over (drops)
-}
-
-export type ModelConfig = {
-	texture: string,
-	rootSize: Vector3, -- invisible HumanoidRootPart (bullets hit it too)
-	rootHeight: number, -- its centre above the feet
-	parts: { [string]: EnemyMeshParts.Part },
-	parents: { [string]: string }, -- the part it hangs on (not listed = the HumanoidRootPart)
-	strideLength: number, -- studs walked per full swing (left + right step)
-	attackTime: number, -- seconds of one hit
-	motions: { [string]: Motion },
-}
+export type Motion = EnemyMotions.Motion
+export type ModelConfig = EnemyMotions.ModelConfig
 
 local v = Vector3.new
 local TEXTURE = "rbxassetid://75087386655574" -- the palette of assets/blender/voxel_kit.py
@@ -225,5 +206,9 @@ local EnemyMeshes = {
 		},
 	} :: { [string]: ModelConfig },
 }
+
+for id, config in EnemyThemeModels do
+	EnemyMeshes.models[id] = config
+end
 
 return EnemyMeshes

@@ -58,8 +58,8 @@ end
 
 -- nil for a placeholder, or while the model is not streamed in yet.
 local function buildRig(model: Model, now: number): Rig?
-	local role = model:GetAttribute(Attr.Role)
-	local config = if typeof(role) == "string" then EnemyMeshes.models[role] else nil
+	local modelId = model:GetAttribute(Attr.ModelId)
+	local config = if typeof(modelId) == "string" then EnemyMeshes.models[modelId] else nil
 	local root = model:FindFirstChild("HumanoidRootPart")
 	if not config or not root or not root:IsA("BasePart") or not model:FindFirstChildWhichIsA("Motor6D", true) then
 		return nil
@@ -132,6 +132,9 @@ local function animate(rig: Rig, dt: number, now: number, cameraPosition: Vector
 			local idle = math.sin(time * (motion.idleSpeed or EnemyMeshes.idleSpeed))
 			angles += (motion.idle or Vector3.zero) * idle
 			move += (motion.idleMove or Vector3.zero) * idle
+		end
+		if motion.spin then
+			angles += motion.spin * time
 		end
 		if hit > 0 then
 			angles += (motion.attack or Vector3.zero) * hit

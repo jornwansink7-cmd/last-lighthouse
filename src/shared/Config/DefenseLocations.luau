@@ -2,7 +2,8 @@
 -- The 10 Defense locations, in unlock order: the next one opens after the previous one was
 -- cleared on Normal. `names` gives each enemy role its look and name here (missing roles use the
 -- default name from Config/Enemies). `theme` is a key in Config/Themes.
--- `map` is the map in ServerStorage.DefenseMaps (src/world/DefenseMaps, tools/generate_defense_maps.ps1)
+-- `models` gives a role an own 3D model (Config/EnemyThemeModels); the location's waves are in
+-- Config/Waves.byLocation. `map` is the map in ServerStorage.DefenseMaps (src/world/DefenseMaps, tools/generate_defense_maps.ps1)
 -- that DefenseMatchService puts in Workspace as "Map". `skin` colours the placeholder enemies
 -- (match/server/EnemyModels). Special rules come from the map (lava: Map.Lava, poison: Map.PoisonClouds, slow
 -- water: Map.Water, ice: material Ice)
@@ -22,6 +23,7 @@ export type LocationConfig = {
 	bossName: string,
 	bossId: string?, -- key in Config/Bosses (its attacks); nil = Bosses.default until that boss is built
 	names: { [string]: string }, -- role id -> enemy name at this location
+	models: { [string]: string }?, -- role id -> key in Config/EnemyThemeModels (nil = the shared models)
 	map: string, -- child of ServerStorage.DefenseMaps
 	skin: Enemies.EnemySkin?, -- nil = plain grey placeholders
 	gravity: number?, -- studs/s²; nil = the normal workspace.Gravity
@@ -59,7 +61,8 @@ local DefenseLocations = {
 			bossName = "Mecha-Kolos",
 			bossId = "MechaKolos",
 			map = "NeonLighthouse",
-			names = { Walker = "Robotzombie", Flyer = "Drone", Spitter = "Laserspuwer", Giant = "Mecha-reus" },
+			names = { Walker = "Robotzombie", Runner = "Robothond", Flyer = "Drone", Climber = "Magneetspin", Spitter = "Laserspuwer", Exploder = "Kapotte batterij", ShieldBearer = "Politierobot", Healer = "Reparatierobot", Giant = "Mecha-reus" },
+			models = { Walker = "NeonZombie", Runner = "RoboDog", Flyer = "NeonDrone", Climber = "MagnetSpider", Spitter = "NeonSpitter", Exploder = "BrokenBattery", ShieldBearer = "PoliceRobot", Healer = "RepairRobot", Giant = "NeonGiant" },
 		},
 		{
 			id = "VolcanoLighthouse",
@@ -70,7 +73,8 @@ local DefenseLocations = {
 			bossId = "Vulkaandraak",
 			map = "VolcanoLighthouse",
 			skin = { body = rgb(110, 45, 35), bodyMix = 0.6, eyes = rgb(255, 170, 40), piece = "LavaCrust", pieceColor = rgb(255, 110, 30) },
-			names = { Walker = "Lavazombie", Flyer = "Vuurvogel", Spitter = "Magmaspuwer", Giant = "Magmareus" },
+			names = { Walker = "Lavazombie", Runner = "Vuurhagedis", Flyer = "Vuurvogel", Climber = "Lavaduizendpoot", Spitter = "Magmaspuwer", Exploder = "Lavabom", ShieldBearer = "Obsidiaanridder", Healer = "Vuursjamaan", Giant = "Magmareus" },
+			models = { Walker = "LavaZombie", Runner = "FireLizard", Flyer = "FireBird", Climber = "LavaCentipede", Spitter = "MagmaSpitter", Exploder = "LavaBomb", ShieldBearer = "ObsidianKnight", Healer = "FireShaman", Giant = "MagmaGiant" },
 		},
 		{
 			id = "MoonBase",
@@ -83,7 +87,8 @@ local DefenseLocations = {
 			skin = { body = rgb(170, 175, 190), bodyMix = 0.6, eyes = rgb(120, 255, 120), piece = "Antenna", pieceColor = rgb(120, 255, 120) },
 			gravity = 70, -- low gravity: everyone jumps high (normal is 196.2)
 			jumpHeight = 16, -- the normal 7.2 would stay 7.2: Roblox keeps the jump height, not the speed
-			names = { Walker = "Maanzombie", Flyer = "Alien-drone", Spitter = "Kraterspuwer", Giant = "Ruimtereus" },
+			names = { Walker = "Maanzombie", Runner = "Zespotige alien", Flyer = "Alien-drone", Climber = "Alien-inktvis", Spitter = "Kraterspuwer", Exploder = "Lekke zuurstoftank", ShieldBearer = "Astronaut met raketdeur", Healer = "Alien-dokter", Giant = "Ruimtereus" },
+			models = { Walker = "MoonZombie", Runner = "SixLeggedAlien", Flyer = "AlienDrone", Climber = "AlienSquid", Spitter = "CraterSpitter", Exploder = "OxygenTank", ShieldBearer = "HatchAstronaut", Healer = "AlienDoctor", Giant = "SpaceGiant" },
 		},
 		{
 			id = "PolarLighthouse",

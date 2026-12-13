@@ -1,6 +1,7 @@
 --!strict
--- Builds an enemy body. A model in ServerStorage.EnemyModels.<RoleId> is used when it exists (load()
--- makes one for every voxel model in Config/EnemyMeshes); otherwise the grey placeholder from shared/EnemyShapes is built.
+-- Builds an enemy body. A model in ServerStorage.EnemyModels.<model id> is used when it exists (load()
+-- makes them from Config/EnemyMeshes; the model id is the role id, or the location's own model from
+-- setModels); otherwise the grey placeholder from shared/EnemyShapes is built.
 -- A replacement model for the ShieldBearer needs a part named Config/Enemies.shieldPartName.
 -- Every body faces -Z, has a HumanoidRootPart as PrimaryPart, and all parts are non-colliding
 -- (enemies are moved by the server and only hit by raycasts). Placeholders are anchored completely;
@@ -23,6 +24,8 @@ local makePart = EnemyShapes.makePart
 local EnemyModels = {}
 
 local skin: Enemies.EnemySkin? = nil
+local modelIds: { [string]: string } = {} -- role id -> own model of this location
+local loading: { [string]: boolean } = {}
 local BODY_PARTS = { Legs = true, Torso = true, Arms = true, Head = true, Body = true, LeftWing = true, RightWing = true }
 
 local function prepare(model: Model)
@@ -117,10 +120,16 @@ function EnemyModels.setSkin(newSkin: Enemies.EnemySkin?)
 	skin = newSkin
 end
 
+-- Which roles have an own model here (role id -> key in EnemyMeshes.models). Call before load().
+function EnemyModels.setModels(models: { [string]: string }?)
+	modelIds = models or {}
+end
+
 -- One jointed model from Config/EnemyMeshes, standing at the origin. Yields while the meshes load.
-local function buildTemplate(roleId: string, config: EnemyMeshes.ModelConfig): Model
+local function buildTemplate(modelId: string, config: EnemyMeshes.ModelConfig): Model
 	local model = Instance.new("Model")
-	model.Name = roleId
+	model.Name = modelId
+	model:SetAttribute(GameState.EnemyAttributes.ModelId, modelId)
 	local root = makePart(model, "HumanoidRootPart", config.rootSize, Vector3.new(0, config.rootHeight, 0), Color3.new())
 	root.Transparency = 1
 	root.CastShadow = false
@@ -175,9 +184,9 @@ local function buildTemplate(roleId: string, config: EnemyMeshes.ModelConfig): M
 		parts[name] = part
 	end
 	for name, partConfig in config.parts do
-		local parentName = config.parents[name]
+		local parentName = config.parents[name] or string.match(name, "^(.+)Glow%d?$")
 		local parent = if parentName then parts[parentName] else root
-		assert(parent, `EnemyMeshes.{roleId}.{name}: no part "{parentName}" to hang on`)
+		assert(parent, `EnemyMeshes.{modelId}.{name}: no part "{parentName}" to hang on`)
 		local motor = Instance.new("Motor6D")
 		motor.Name = `{name}Joint`
 		motor.Part0 = parent
@@ -189,8 +198,8 @@ local function buildTemplate(roleId: string, config: EnemyMeshes.ModelConfig): M
 	return model
 end
 
--- Loads the voxel models of Config/EnemyMeshes into ServerStorage.EnemyModels (once, at server
--- start; yields). Until a model is ready, or when it cannot load, the role keeps its placeholder.
+-- Starts loading the voxel models of this match (one per role) into ServerStorage.EnemyModels. The
+-- place calls it once it knows the location or stage. Until a model is ready, or when it cannot load, the role keeps its placeholder.
 function EnemyModels.load()
 	local folder = ServerStorage:FindFirstChild(MODELS_FOLDER)
 	if not folder then
@@ -198,14 +207,17 @@ function EnemyModels.load()
 		folder.Name = MODELS_FOLDER
 		folder.Parent = ServerStorage
 	end
-	for roleId, config in EnemyMeshes.models do
-		if not folder:FindFirstChild(roleId) then
+	for _, roleId in Enemies.order do
+		local modelId = modelIds[roleId] or roleId
+		local config = EnemyMeshes.models[modelId]
+		if config and not loading[modelId] then
+			loading[modelId] = true
 			task.spawn(function()
-				local ok, result = pcall(buildTemplate, roleId, config)
+				local ok, result = pcall(buildTemplate, modelId, config)
 				if ok then
 					result.Parent = folder
 				else
-					warn(`[EnemyModels] could not load the model of {roleId}, using the placeholder: {result}`)
+					warn(`[EnemyModels] could not load the model {modelId}, using the placeholder: {result}`)
 				end
 			end)
 		end
@@ -219,7 +231,7 @@ function EnemyModels.build(roleId: string): (Model, CFrame)
 	assert(config, `Unknown enemy role "{roleId}": add it to Config/Enemies.luau`)
 
 	local folder = ServerStorage:FindFirstChild(MODELS_FOLDER)
-	local template = folder and folder:FindFirstChild(roleId)
+	local template = folder and folder:FindFirstChild(modelIds[roleId] or roleId)
 	local model: Model
 	if template and template:IsA("Model") then
 		model = template:Clone()

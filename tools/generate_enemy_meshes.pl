@@ -1,8 +1,9 @@
 #!/usr/bin/perl
-# Writes src/shared/Config/EnemyMeshParts.luau from the Blender export and the Studio import:
-#   assets/models/enemies/Enemies_parts.json  sizes and joints (build_enemies.py --export)
-#   assets/models/enemies/Enemies_ids.txt     "<Role>_<Part> <mesh id>" per line, read in Studio after
-#                                             importing Enemies.fbx
+# Writes src/shared/Config/EnemyMeshParts.luau from the Blender exports and the Studio imports, for
+# every set (Enemies, ThemesA, ...):
+#   assets/models/enemies/<set>_parts.json  sizes and joints (build_enemies.py --export)
+#   assets/models/enemies/<set>_ids.txt     "<Role>_<Part> <mesh id>" per line, read in Studio after
+#                                             importing <set>.fbx
 # Usage: perl tools/generate_enemy_meshes.pl
 use strict;
 use warnings;
@@ -11,8 +12,12 @@ use JSON::PP;
 my $models = "assets/models/enemies";
 sub slurp { my ($path) = @_; open my $f, '<', $path or die "$path: $!"; local $/; return <$f>; }
 
-my $data = decode_json(slurp("$models/Enemies_parts.json"));
-my %ids = slurp("$models/Enemies_ids.txt") =~ /^(\w+) (\d+)/mg;
+my ($data, %ids) = ({});
+for my $file (sort glob "$models/*_ids.txt") {
+    (my $parts = $file) =~ s/_ids\.txt$/_parts.json/;
+    %$data = (%$data, %{ decode_json(slurp($parts)) });
+    %ids = (%ids, slurp($file) =~ /^(\w+) (\d+)/mg);
+}
 
 sub vector3 { return "Vector3.new(" . join(", ", map { my $n = sprintf("%.4f", $_); $n =~ s/\.?0+$//; $n eq "-0" ? "0" : $n } @{ $_[0] }) . ")"; }
 
