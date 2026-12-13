@@ -99,7 +99,8 @@ local DefenseLocations = {
 			bossId = "IJsmammoet",
 			map = "PolarLighthouse",
 			skin = { body = rgb(170, 210, 235), bodyMix = 0.55, eyes = rgb(80, 200, 255), piece = "Icicles", pieceColor = rgb(200, 240, 255) },
-			names = { Walker = "IJszombie", Flyer = "Sneeuwuil", Exploder = "IJspinguïn", Giant = "Yeti" },
+			names = { Walker = "IJszombie", Runner = "Poolwolf", Flyer = "Sneeuwuil", Climber = "IJsspin", Spitter = "Boze sneeuwpop", Exploder = "IJspinguïn", ShieldBearer = "Walrus", Healer = "IJsheks", Giant = "Yeti" },
+			models = { Walker = "IceZombie", Runner = "PolarWolf", Flyer = "SnowOwl", Climber = "IceSpider", Spitter = "SnowmanSpitter", Exploder = "IcePenguin", ShieldBearer = "WalrusGuard", Healer = "IceWitch", Giant = "YetiGiant" },
 		},
 		{
 			id = "UnderwaterDome",
@@ -110,7 +111,8 @@ local DefenseLocations = {
 			bossId = "Kraken",
 			map = "UnderwaterDome",
 			skin = { body = rgb(60, 130, 125), bodyMix = 0.6, eyes = rgb(255, 240, 120), piece = "Seaweed", pieceColor = rgb(60, 170, 90) },
-			names = { Walker = "Viszombie", Runner = "Haai", Healer = "Kwal", Giant = "Krabbenreus" },
+			names = { Walker = "Viszombie", Runner = "Haai op poten", Flyer = "Lantaarnvis", Climber = "Octopus", Spitter = "Zeeanemoon", Exploder = "Kogelvis", ShieldBearer = "Schildpad", Healer = "Kwal", Giant = "Krabbenreus" },
+			models = { Walker = "FishZombie", Runner = "SharkRunner", Flyer = "AnglerFish", Climber = "Octopus", Spitter = "SeaAnemone", Exploder = "PufferFish", ShieldBearer = "TurtleGuard", Healer = "JellyHealer", Giant = "CrabGiant" },
 		},
 		{
 			id = "DesertLighthouse",
@@ -122,7 +124,8 @@ local DefenseLocations = {
 			map = "DesertLighthouse",
 			skin = { body = rgb(205, 180, 130), bodyMix = 0.6, eyes = rgb(80, 230, 220), piece = "HeadWrap", pieceColor = rgb(225, 210, 170) },
 			sandstorm = true,
-			names = { Walker = "Mummie", Flyer = "Gier", ShieldBearer = "Schorpioen", Giant = "Zandreus" },
+			names = { Walker = "Mummie", Runner = "Jakhals", Flyer = "Gier", Climber = "Scarabee", Spitter = "Cobra", Exploder = "Vervloekte vaas", ShieldBearer = "Schorpioen", Healer = "Zandpriester", Giant = "Zandreus" },
+			models = { Walker = "Mummy", Runner = "Jackal", Flyer = "Vulture", Climber = "Scarab", Spitter = "CobraSpitter", Exploder = "CursedVase", ShieldBearer = "ScorpionGuard", Healer = "SandPriest", Giant = "SandGiant" },
 		},
 		{
 			id = "GhostLighthouse",
