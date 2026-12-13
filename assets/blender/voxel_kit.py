@@ -74,8 +74,21 @@ PALETTE = [
     ("TEMPLE_LIGHT", "#B9B48F"), ("TEMPLE_MID", "#8B8768"), ("TEMPLE_DARK", "#5A5844"),
     ("BARK_LIGHT", "#9A7650"), ("BARK_MID", "#6B4E34"), ("BARK_DARK", "#432F20"),
     ("GORILLA_LIGHT", "#7D838C"), ("GORILLA_MID", "#434750"), ("GORILLA_DARK", "#262930"),
+    # block 3d: Cloud, Abyss
+    ("CLOUD_LIGHT", "#F7F9FF"), ("CLOUD_MID", "#CBD4EC"), ("CLOUD_DARK", "#8F9CC4"),
+    ("STORM_LIGHT", "#7E8AB0"), ("STORM_MID", "#535E88"), ("STORM_DARK", "#323A5E"),
+    ("BOLT", "#FFD930"), ("BOLT_DARK", "#E09A1A"), ("STORM_GLOW", "#FFF58A"),
+    ("FOX_LIGHT", "#E9FBF6"), ("FOX_MID", "#8FD9D0"), ("FOX_DARK", "#4E9CA6"),
+    ("SKY_LIGHT", "#8CC6FF"), ("SKY_MID", "#4C8FE6"), ("SKY_DARK", "#2A559E"),
+    ("FAIRY_SKIN", "#B9DDF2"), ("FAIRY_HAIR", "#3F6FD0"),
+    ("ARMOR_LIGHT", "#F2F0E4"), ("ARMOR_MID", "#C9CBD6"), ("ARMOR_DARK", "#8B90A6"),
+    ("SHADE_LIGHT", "#4B4468"), ("SHADE_MID", "#2C2742"), ("SHADE_DARK", "#171426"),
+    ("VOID_GLOW", "#FF3D8E"), ("VOID_MID", "#A3265F"), ("VOID_DARK", "#5A1840"),
+    ("VIOLET_LIGHT", "#A06BE0"), ("VIOLET_MID", "#6A3FB0"), ("VIOLET_DARK", "#3C2370"),
+    ("EYEBALL", "#EDE3E6"), ("EYEBALL_DARK", "#C39DA8"), ("ASH_LIGHT", "#8C8798"), ("ASH_MID", "#5F5A6C"),
 ]
-GLOWING = {"NEON_CYAN", "NEON_PINK", "LAVA_GLOW", "ALIEN_GLOW", "ICE_GLOW", "SEA_GLOW", "SAND_GLOW", "CURSE_GLOW", "GHOST_GLOW"}
+GLOWING = {"NEON_CYAN", "NEON_PINK", "LAVA_GLOW", "ALIEN_GLOW", "ICE_GLOW", "SEA_GLOW", "SAND_GLOW", "CURSE_GLOW", "GHOST_GLOW", "STORM_GLOW",
+           "VOID_GLOW"}
 COLORS = {name: i for i, (name, _) in enumerate(PALETTE)}
 GRID = 16  # palette cells per row
 CELL = 16  # pixels per cell: big cells keep the colours apart after Roblox compresses the texture
