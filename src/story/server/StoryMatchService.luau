@@ -501,7 +501,7 @@ function StoryMatchService:Start()
 	Remotes.get("ReturnToLobby").OnServerEvent:Connect(function(_player: Player)
 		-- The whole party goes back together, into the same lobby server.
 		if (state == States.Won or state == States.Lost) and os.clock() - returnedAt > Places.returnCooldown then
-			if TeleportUtil.teleport(Players:GetPlayers(), Places.lobbyPlaceId) then
+			if TeleportUtil.teleport(Players:GetPlayers(), Places.lobbyPlaceId, Places.islandName) then
 				returnedAt = os.clock()
 			end
 		end

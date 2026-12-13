@@ -168,11 +168,8 @@ function PartyService.sail(
 		table.insert(ids, member.UserId)
 	end
 	teleportData.party = ids
-	if not TeleportUtil.teleport(members, placeId, teleportData, true) then
+	if not TeleportUtil.teleport(members, placeId, destination, teleportData, true) then
 		return false
-	end
-	for _, member in members do
-		Remotes.get("Toast"):FireClient(member, `Op weg naar {destination}...`, Kinds.Info)
 	end
 	PartyService.close(leader)
 	return true

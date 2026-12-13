@@ -9,16 +9,18 @@ export type DefenseTeleportData = {
 	locationId: string, -- Config/DefenseLocations
 	difficultyId: string, -- Config/Difficulty
 	party: { number }?, -- user ids of everyone who sails along (co-op health scaling)
+	destination: string?, -- text for the loading screen (added by TeleportUtil)
 }
 
 -- What the lobby sends along to a Story match (checked against the saved progress there too).
 export type StoryTeleportData = {
 	stage: number, -- Config/StoryStages
 	party: { number }?, -- user ids of everyone who sails along
+	destination: string?, -- text for the loading screen (added by TeleportUtil)
 }
 
 local Places = {
-	lobbyPlaceId = 0, -- the start place (your island)
+	lobbyPlaceId = 138910589005143, -- the start place (your island)
 	defensePlaceId = 0, -- Defense mode
 	storyPlaceId = 0, -- Story mode
 
@@ -30,6 +32,10 @@ local Places = {
 	-- How long to wait before trying a failed teleport again, and how often.
 	teleportRetryDelay = 2, -- seconds
 	teleportRetries = 2,
+	teleportTimeout = 40, -- seconds after which a teleport that never happened counts as failed
+	arrivalTimeout = 20, -- seconds the loading screen waits at most for your data and character
+	screenFade = 0.5, -- seconds the loading screen takes to fade out
+	islandName = "je eiland", -- "Op weg naar ..." on the way back
 	-- After "Terug naar eiland", how long before the button can start another teleport.
 	returnCooldown = 10, -- seconds
 }

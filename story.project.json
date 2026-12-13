@@ -7,6 +7,11 @@
         "$path": "src/shared"
       }
     },
+    "ReplicatedFirst": {
+      "ArrivalScreen": {
+        "$path": "src/first/ArrivalScreen.client.luau"
+      }
+    },
     "ServerScriptService": {
       "Server": {
         "$path": "src/story/server",

@@ -11,9 +11,9 @@ mkdir -p "$OUT"
 status=0
 
 declare -A DIRS=(
-	[lobby]="src/shared src/common src/lobby"
-	[defense]="src/shared src/common src/match src/defense"
-	[story]="src/shared src/common src/match src/story"
+	[lobby]="src/shared src/first src/common src/lobby"
+	[defense]="src/shared src/first src/common src/match src/defense"
+	[story]="src/shared src/first src/common src/match src/story"
 )
 
 for place in lobby defense story; do
