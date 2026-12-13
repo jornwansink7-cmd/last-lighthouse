@@ -30,6 +30,7 @@ export type LocationConfig = {
 	jumpHeight: number?, -- studs players jump (Humanoid.JumpHeight); nil = normal
 	sandstorm: boolean?, -- a sandstorm blows over now and then (DefenseLocations.sandstorm)
 	dark: boolean?, -- everyone gets a flashlight on their weapon
+	flashlightBrightness: number?, -- nil = StoryStages.flashlight.brightness (stronger for dark enemies)
 	storm: boolean?, -- lightning knocks out the lanterns now and then (match/server/StormService)
 	ghosts: boolean?, -- enemies are only visible in your flashlight or the lighthouse beam (match/client/MistGhostController)
 }
@@ -175,6 +176,7 @@ local DefenseLocations = {
 			map = "TheAbyss",
 			skin = { body = rgb(35, 25, 50), bodyMix = 0.8, eyes = rgb(255, 60, 110), piece = "Horns", pieceColor = rgb(150, 70, 235) },
 			dark = true,
+			flashlightBrightness = 22,
 			ghosts = true,
 			names = { Walker = "Schaduwwezen", Runner = "Schaduwrenner", Flyer = "Schaduwvlieger", Climber = "Schaduwspin", Spitter = "Oogmonster", Exploder = "Vloekbol", ShieldBearer = "Zwarte ridder", Healer = "Schaduwpriester", Giant = "Schaduwreus" },
 			models = { Walker = "ShadowBeing", Runner = "RiftHound", Flyer = "ShadowWraith", Climber = "VoidSpider", Spitter = "EyeMonster", Exploder = "CurseOrb", ShieldBearer = "BlackKnight", Healer = "ShadowPriest", Giant = "ShadowGiant" },

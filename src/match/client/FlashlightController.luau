@@ -32,7 +32,7 @@ local function turnOff()
 	end
 end
 
-local function turnOn()
+local function turnOn(brightness: number)
 	if holder then
 		return
 	end
@@ -50,7 +50,7 @@ local function turnOn()
 	light.Face = Enum.NormalId.Front
 	light.Range = settings.range
 	light.Angle = settings.angle
-	light.Brightness = settings.brightness
+	light.Brightness = brightness
 	light.Color = settings.color
 	light.Shadows = true
 	light.Parent = part
@@ -69,7 +69,7 @@ local function refresh()
 	local location = if typeof(locationId) == "string" then DefenseLocations.byId[locationId] else nil
 	local dark = (config ~= nil and config.dark == true) or (location ~= nil and location.dark == true)
 	if dark or stormOut then
-		turnOn()
+		turnOn(if location and location.flashlightBrightness then location.flashlightBrightness else StoryStages.flashlight.brightness)
 	else
 		turnOff()
 	end

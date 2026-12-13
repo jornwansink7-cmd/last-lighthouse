@@ -45,6 +45,7 @@ local function night(options: {
 	lanterns: { Color3 }?,
 	density: number?,
 	saturation: number?,
+	contrast: number?, -- lower = more detail in the dark
 	clockTime: number?,
 	ambient: Color3?, -- darker = you need the flashlight more
 	brightness: number?,
@@ -64,7 +65,7 @@ local function night(options: {
 		},
 		colorCorrection = {
 			brightness = 0.02,
-			contrast = 0.12,
+			contrast = options.contrast or 0.12,
 			saturation = options.saturation or 0.2,
 			tintColor = options.tint,
 		},
@@ -92,7 +93,7 @@ local Themes: { [string]: ThemeConfig } = {
 	Ghost = night({ sky = rgb(12, 17, 22), mist = rgb(90, 140, 130), tint = rgb(210, 255, 235), water = rgb(120, 255, 190), lanterns = { rgb(140, 255, 180), WARM }, density = 0.5, ambient = rgb(10, 12, 18), brightness = 0.7 }),
 	Jungle = night({ sky = rgb(20, 45, 35), mist = rgb(60, 120, 80), tint = rgb(225, 255, 220), water = rgb(80, 230, 160), lanterns = { WARM, rgb(150, 255, 120) } }),
 	Cloud = night({ sky = rgb(45, 45, 90), mist = rgb(190, 190, 230), tint = rgb(235, 235, 255), water = rgb(170, 200, 255), lanterns = { rgb(255, 240, 140), TURQUOISE }, density = 0.3 }),
-	Abyss = night({ sky = rgb(10, 5, 20), mist = rgb(50, 20, 70), tint = rgb(220, 200, 255), water = rgb(140, 60, 255), lanterns = { rgb(170, 80, 255), rgb(255, 60, 90) }, density = 0.6, saturation = 0.3, ambient = rgb(14, 8, 24), brightness = 0.7 }),
+	Abyss = night({ sky = rgb(10, 5, 20), mist = rgb(50, 20, 70), tint = rgb(235, 220, 255), water = rgb(140, 60, 255), lanterns = { rgb(170, 80, 255), rgb(255, 60, 90) }, density = 0.6, saturation = 0.05, contrast = 0, ambient = rgb(14, 8, 24), brightness = 0.7 }),
 
 	-- Extra moods for story islands
 	StoryCoast = night({ sky = rgb(35, 40, 85), mist = rgb(70, 90, 140), tint = rgb(220, 235, 255), water = TURQUOISE }),
