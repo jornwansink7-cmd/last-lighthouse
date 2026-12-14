@@ -89,9 +89,48 @@ PALETTE = [
 ]
 GLOWING = {"NEON_CYAN", "NEON_PINK", "LAVA_GLOW", "ALIEN_GLOW", "ICE_GLOW", "SEA_GLOW", "SAND_GLOW", "CURSE_GLOW", "GHOST_GLOW", "STORM_GLOW",
            "VOID_GLOW"}
-COLORS = {name: i for i, (name, _) in enumerate(PALETTE)}
 GRID = 16  # palette cells per row
 CELL = 16  # pixels per cell: big cells keep the colours apart after Roblox compresses the texture
+COLORS = {name: i for i, (name, _) in enumerate(PALETTE)}
+
+# The Story models have their own imported texture, so their palette may differ: the colours of
+# STORY_DROP make room for STORY_COLORS.
+STORY_DROP = ("NEON_", "MOON_", "XENO_", "OBSIDIAN_", "POLICE", "SCARAB_", "COBRA_", "SCORP_", "JACKAL_", "FOX_", "SHADE_", "VOID_",
+              "VIOLET_", "WITCH_", "JAGUAR_", "GORILLA_", "APE_", "TEMPLE_", "VIPER_", "PETAL_", "CLAY_", "PARROT_", "FAIRY_", "ARMOR_")
+STORY_COLORS = {
+    "StoryA": [  # stages 1-5
+        ("FIDDLER_LIGHT", "#5C9BE0"), ("FIDDLER_MID", "#3563AE"), ("FIDDLER_DARK", "#1F3770"),
+        ("CLAW_LIGHT", "#FFB04A"), ("CLAW_MID", "#F07F2E"), ("CLAW_DARK", "#B54E1E"),
+        ("HERMIT_LIGHT", "#E0708A"), ("HERMIT_MID", "#AE3E5C"), ("HERMIT_DARK", "#6E2342"),
+        ("SPIRAL_LIGHT", "#F3E2C4"), ("SPIRAL_MID", "#D0A677"), ("SPIRAL_DARK", "#8F6540"),
+        ("SCALLOP_LIGHT", "#FFD9C2"), ("SCALLOP_MID", "#F09C86"), ("SCALLOP_DARK", "#B85E5E"),
+        ("KING_LIGHT", "#CE5A42"), ("KING_MID", "#96352F"), ("KING_DARK", "#561D24"),
+        ("BOAT_PAINT", "#3E8E8A"), ("BOAT_PAINT_DARK", "#2B6462"), ("BOAT_WHITE", "#E4DDCB"),
+        ("GULL_WHITE", "#FAFAF5"), ("GULL_GREY", "#A7B3C2"), ("GULL_DARK", "#4A5563"), ("BEAK", "#FFB52B"), ("BEAK_DARK", "#D9801F"),
+        ("OILSKIN_LIGHT", "#FFD23F"), ("OILSKIN_MID", "#E0A91F"), ("OILSKIN_DARK", "#A3741A"),
+        ("DEAD_LIGHT", "#A9C0A2"), ("DEAD_MID", "#7C9A82"), ("DEAD_DARK", "#4F6B5E"),
+        ("NET", "#D6C796"), ("NET_DARK", "#8A7D56"), ("JERSEY", "#2F5D73"), ("JERSEY_DARK", "#1E3D50"),
+        ("MUD_LIGHT", "#8A7350"), ("MUD_MID", "#5F4E36"), ("MUD_DARK", "#3B3123"),
+        ("SWAMP_LIGHT", "#93B35A"), ("SWAMP_MID", "#5F7F42"), ("SWAMP_DARK", "#3A5230"), ("LILY", "#5FB04A"), ("LILY_FLOWER", "#F59BC8"),
+        ("LEECH_LIGHT", "#B5505A"), ("LEECH_MID", "#7A2A3C"), ("LEECH_DARK", "#431828"), ("LEECH_BELLY", "#E0968A"),
+        ("EEL_LIGHT", "#D8D860"), ("EEL_MID", "#7D8F3A"), ("EEL_DARK", "#46572A"),
+        ("COPPER_LIGHT", "#E8A465"), ("COPPER_MID", "#BC7038"), ("COPPER_DARK", "#784420"),
+        ("CANVAS_LIGHT", "#D8C8A0"), ("CANVAS_MID", "#AE9A72"), ("CANVAS_DARK", "#776848"),
+        ("SPECTRE_LIGHT", "#C8FFF0"), ("SPECTRE_MID", "#7FDCCB"), ("SPECTRE_DARK", "#3F9C98"), ("SPECTRE_DEEP", "#1F5E6A"), ("SPECTRE_GLOW", "#7CFFDC"),
+        ("GHOST_COAT", "#34557E"), ("GHOST_COAT_DARK", "#20364F"),
+    ],
+}
+
+
+def use_story_palette(name):
+    """Call this before importing the shape modules: they copy COLORS."""
+    PALETTE[:] = [(n, c) for n, c in PALETTE if not n.startswith(STORY_DROP)] + STORY_COLORS[name]
+    assert len(PALETTE) <= GRID * GRID
+    COLORS.clear()
+    COLORS.update({n: i for i, (n, _) in enumerate(PALETTE)})
+    GLOWING.intersection_update(COLORS)
+    GLOWING.update(n for n in COLORS if n.endswith("_GLOW") and n not in ("GREEN_GLOW", "ORANGE_GLOW"))
+
 
 rng = random.Random(11)
 

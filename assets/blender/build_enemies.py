@@ -1,10 +1,10 @@
 # Builds a set of voxel enemies: Enemies (enemy_shapes.py), ThemesA (Neon, Volcano, Moon), ThemesB
-# (Polar, Underwater, Desert), ThemesC (Ghost, Jungle), ThemesD (Cloud, Abyss); see SETS below.
+# (Polar, Underwater, Desert), ThemesC (Ghost, Jungle), ThemesD (Cloud, Abyss), StoryA (Story stages 1-5, with its own palette); see SETS below.
 #   blender -b --factory-startup --python assets/blender/build_enemies.py -- <set> [--render <folder>] [--export]
 # --render writes preview pictures (one sheet with the front and one with the back of every enemy).
 # --export writes assets/models/enemies/<set>.fbx (all enemies in a row, objects named
 # <Enemy>_<Part>) and <set>_parts.json (sizes and joints in studs, for Config/EnemyMeshes).
-# Enemies_texture.png (the palette) is always written; nothing else is changed.
+# Enemies_texture.png (the palette; Story sets: <set>_texture.png) is always written; nothing else is changed.
 import importlib
 import json
 import math
@@ -21,9 +21,13 @@ import voxel_kit as kit  # noqa: E402
 SETS = {"Enemies": ["enemy_shapes"], "ThemesA": ["theme_shapes_a", "theme_shapes_a2"],
         "ThemesB": ["theme_shapes_b_polar", "theme_shapes_b_sea", "theme_shapes_b_desert"],
         "ThemesC": ["theme_shapes_c_ghost", "theme_shapes_c_jungle"],
-        "ThemesD": ["theme_shapes_d_cloud", "theme_shapes_d_abyss"]}
+        "ThemesD": ["theme_shapes_d_cloud", "theme_shapes_d_abyss"],
+        "StoryA": ["story_shapes_a1", "story_shapes_a2"]}
 args = sys.argv[sys.argv.index("--") + 1:]
 SET = args[0]
+if SET in kit.STORY_COLORS:
+    kit.use_story_palette(SET)
+TEXTURE = SET if SET in kit.STORY_COLORS else "Enemies"
 ROLES = [role for module in SETS[SET] for role in importlib.import_module(module).ROLES]
 GLOW = {"Eyes", "Fuse", "Lantern", "Cross", "Drips", "ShieldCracks"}
 
@@ -69,7 +73,7 @@ def split_glow(parts):
 def build():
     for ob in list(bpy.data.objects):
         bpy.data.objects.remove(ob, do_unlink=True)
-    img = kit.save_palette(os.path.join(MODELS, "Enemies_texture.png"))
+    img = kit.save_palette(os.path.join(MODELS, TEXTURE + "_texture.png"), name=TEXTURE + "_texture")
     plain, glow = material(img, "Enemies", False), material(img, "EnemiesGlow", True)
     info, x = {}, 0.0
     for n, (role, make, voxel) in enumerate(ROLES):
