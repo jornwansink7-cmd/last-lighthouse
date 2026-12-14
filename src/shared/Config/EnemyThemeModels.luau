@@ -1,6 +1,6 @@
 --!strict
--- The enemies that belong to one Defense location (Config/DefenseLocations `models` says which role
--- uses which model). Shapes: assets/blender/theme_shapes_*.py; parts: EnemyMeshParts; movements: the
+-- The enemies that belong to one Defense location or Story stage (`models` in Config/DefenseLocations and
+-- Config/StoryStages says which role uses which model). Shapes: assets/blender/theme_shapes_*.py and story_shapes_*.py; parts: EnemyMeshParts; movements: the
 -- kinds in EnemyMotions, with what is different here.
 
 local EnemyMotions = require(script.Parent.EnemyMotions)
@@ -12,6 +12,7 @@ local TEXTURE_A = "rbxassetid://72868734284162"
 local TEXTURE_B = "rbxassetid://127411672999907"
 local TEXTURE_C = "rbxassetid://135510722420827"
 local TEXTURE_D = "rbxassetid://83278088823667"
+local TEXTURE_STORY_A = "rbxassetid://102147600468288" -- Story sets have their own colours
 
 local ROTOR: EnemyMotions.Motion = { spin = v(0, 1100, 0) }
 
@@ -29,6 +30,10 @@ end
 
 local function d(id: string, kind: string, changes: EnemyMotions.Changes?): EnemyMotions.ModelConfig
 	return EnemyMotions.model(id, kind, TEXTURE_D, changes)
+end
+
+local function storyA(id: string, kind: string, changes: EnemyMotions.Changes?): EnemyMotions.ModelConfig
+	return EnemyMotions.model(id, kind, TEXTURE_STORY_A, changes)
 end
 
 return {
@@ -324,4 +329,113 @@ return {
 		motions = { LeftArm = { idle = v(9, 0, 0) }, RightArm = { idle = v(-4, 0, 0), attack = v(35, 0, 0) } },
 	}),
 	ShadowGiant = d("ShadowGiant", "giant", { rootSize = v(6, 10, 4), rootHeight = 8.5 }),
+	-- Story stage 1: Krabbeneiland
+	BeachCrab = storyA("BeachCrab", "crawler", { -- waves its big claw and slams it down
+		rootSize = v(2.8, 2, 1.8),
+		rootHeight = 1.9,
+		strideLength = 4,
+		motions = {
+			LeftClaw = { idle = v(9, 0, 5), attack = v(-65, 0, 0) },
+			RightClaw = { idle = v(-8, 6, 0), attack = v(25, 0, 0) },
+		},
+	}),
+	ScallopCrab = storyA("ScallopCrab", "crawler", {
+		rootSize = v(2.4, 3.4, 2.4),
+		rootHeight = 2.4,
+		strideLength = 4,
+		parents = { Shield = "Body", ShieldCracks = "Shield" },
+		motions = {
+			RightClaw = { idle = v(6, 0, 4), attack = v(-70, 0, 0) },
+			Shield = { idleMove = v(0, 0.05, 0) },
+		},
+	}),
+	BoatCrabGiant = storyA("BoatCrabGiant", "crawler", { -- heavy steps; both claws come down
+		scale = 0.75, -- at full size you stand under it when it attacks
+		rootSize = v(6, 6, 6),
+		rootHeight = 6,
+		strideLength = 10,
+		attackTime = 0.9,
+		motions = {
+			Body = { walk = v(0, 0, 3), idleMove = v(0, 0.25, 0), attack = v(-8, 0, 0), attackMove = v(0, 0, -1.2) },
+			LeftClaw = { walk = v(6, 0, 0), idle = v(4, 3, 0), attack = v(50, 0, 0) },
+			RightClaw = { walk = v(-6, 0, 0), idle = v(-4, -3, 0), attack = v(50, 0, 0) },
+		},
+	}),
+
+	-- Story stage 2: Meeuwenrots
+	Seagull = storyA("Seagull", "bird", {
+		rootSize = v(1.8, 2, 2.4),
+		rootHeight = 1.5,
+		motions = { Head = { idle = v(5, 10, 0), attack = v(-35, 0, 0) } },
+	}),
+	ZombieFisher = storyA("ZombieFisher", "zombie"),
+	NetThrower = storyA("NetThrower", "spitter", { -- throws the net in its right hand
+		rootSize = v(2, 3.4, 1.6),
+		rootHeight = 2.6,
+		motions = {
+			RightArm = { walk = v(8, 0, 0), idle = v(-5, 0, 4), attack = v(75, 0, 0) },
+			Torso = { walk = v(0, 0, 7), attack = v(-12, 14, 0) },
+		},
+	}),
+
+	-- Story stage 3: Mangrovemoeras
+	SwampZombie = storyA("SwampZombie", "zombie", {
+		strideLength = 5,
+		motions = { -- sways like a tree
+			Torso = { walk = v(0, 5, 8), idle = v(0, 0, 2), attack = v(-18, 0, 0) },
+			Head = { idle = v(0, 8, 8) },
+		},
+	}),
+	Leech = storyA("Leech", "galloper", { -- crawls like an inchworm
+		rootSize = v(1.5, 1.4, 3.6),
+		rootHeight = 0.95,
+		strideLength = 5,
+		motions = {
+			Body = { walk = v(6, 0, 0), idleMove = v(0, 0.04, 0), attackMove = v(0, 0.1, -0.9) },
+			Head = { walk = v(-14, 0, 0), idle = v(5, 12, 0), attack = v(16, 0, 0) },
+			Tail = { walk = v(-14, 0, 0), walkPhase = 0.25, idle = v(0, 10, 0) },
+		},
+	}),
+
+	-- Story stage 4: Scheepswrakbaai
+	DrownedSailor = storyA("DrownedSailor", "zombie", { rootSize = v(1.8, 2.8, 1.4), rootHeight = 2.6 }),
+	Eel = storyA("Eel", "galloper", { -- winds like a snake
+		rootSize = v(1.3, 1.4, 4),
+		rootHeight = 0.9,
+		strideLength = 5,
+		parents = { TailTip = "Tail" },
+		motions = {
+			Body = { walk = v(0, 12, 0), idle = v(0, 2, 0), attackMove = v(0, 0.1, -1) },
+			Head = { walk = v(0, -16, 0), walkPhase = 0.85, idle = v(3, 8, 0), attack = v(14, 0, 0) },
+			Tail = { walk = v(0, -24, 0), walkPhase = 0.15, idle = v(0, 6, 0) },
+			TailTip = { walk = v(0, -28, 0), walkPhase = 0.35, idle = v(0, 10, 0) },
+		},
+	}),
+	AnchorBearer = storyA("AnchorBearer", "shieldBearer", {
+		motions = { Torso = { walk = v(0, 0, 5), attack = v(0, -10, 0) } },
+	}),
+
+	-- Story stage 5: Spookschipkust
+	GhostSailor = storyA("GhostSailor", "zombie", { -- floats and slashes with its cutlass
+		rootSize = v(1.6, 3.4, 1.2),
+		rootHeight = 2.8,
+		motions = {
+			Torso = { idleMove = v(0, 0.22, 0), idle = v(0, 0, 3), lean = v(-9, 0, 0), attack = v(-12, 12, 0) },
+			Head = { idle = v(4, 6, 0), lean = v(6, 0, 0) },
+			LeftArm = { idle = v(9, 4, 0), attack = v(20, 0, 0) },
+			RightArm = { idle = v(-5, 0, 0), attack = v(-60, 0, 0) },
+		},
+	}),
+	GhostGunner = storyA("GhostGunner", "spitter", { -- limps on its wooden leg; the blunderbuss kicks back
+		rootSize = v(2, 3.2, 1.8),
+		rootHeight = 2.4,
+		motions = {
+			LeftLeg = { walk = v(30, 0, 0) },
+			RightLeg = { walk = v(-18, 0, 0) },
+			Torso = { walk = v(0, 0, 9), attack = v(10, 0, 0), attackMove = v(0, 0, 0.25) },
+			Head = { idle = v(3, 0, 3), attack = v(-6, 0, 0) },
+			LeftArm = { idle = v(2, 0, 0), attack = v(8, 0, 0), attackMove = v(0, 0, 0.4) },
+			RightArm = { idle = v(2, 0, 0), attack = v(8, 0, 0), attackMove = v(0, 0, 0.4) },
+		},
+	}),
 } :: { [string]: EnemyMotions.ModelConfig }

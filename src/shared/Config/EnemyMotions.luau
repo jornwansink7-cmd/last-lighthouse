@@ -229,12 +229,26 @@ EnemyMotions.kinds = {
 
 -- What differs from the kind; motions and parents are added to (or replace) those of the kind.
 export type Changes = {
+	scale: number?, -- makes the imported meshes bigger or smaller (rootSize and rootHeight are final sizes)
 	rootSize: Vector3?,
 	rootHeight: number?,
 	strideLength: number?,
+	attackTime: number?,
 	parents: { [string]: string }?,
 	motions: { [string]: Motion }?,
 }
+
+local function scaled(parts: { [string]: EnemyMeshParts.Part }, scale: number): { [string]: EnemyMeshParts.Part }
+	local result: { [string]: EnemyMeshParts.Part } = {}
+	for name, part in parts do
+		local copy = table.clone(part)
+		copy.size *= scale
+		copy.center *= scale
+		copy.joint *= scale
+		result[name] = copy
+	end
+	return result
+end
 
 -- The model `id` (a key in EnemyMeshParts) with the movements of a kind.
 function EnemyMotions.model(id: string, kindName: string, texture: string, changes: Changes?): ModelConfig
@@ -243,6 +257,9 @@ function EnemyMotions.model(id: string, kindName: string, texture: string, chang
 	assert(kind, `Unknown enemy kind "{kindName}": see Config/EnemyMotions`)
 	assert(parts, `No meshes for enemy model "{id}": see Config/EnemyMeshParts`)
 	local extra: Changes = changes or {}
+	if extra.scale then
+		parts = scaled(parts, extra.scale)
+	end
 	local parents: { [string]: string } = {}
 	local motions: { [string]: Motion } = {}
 	for _, source in { kind.parents, extra.parents or {} } do
@@ -266,7 +283,7 @@ function EnemyMotions.model(id: string, kindName: string, texture: string, chang
 		parts = parts,
 		parents = parents,
 		strideLength = extra.strideLength or kind.strideLength,
-		attackTime = kind.attackTime,
+		attackTime = extra.attackTime or kind.attackTime,
 		motions = motions,
 	}
 end

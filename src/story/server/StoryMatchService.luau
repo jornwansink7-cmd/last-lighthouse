@@ -389,6 +389,7 @@ local function configureEnemies(stageNumber: number)
 	end
 	EnemyService.configure(names, Difficulty.default, StoryStages.scaling(stageNumber))
 	BossRole.setBossId(stageConfig.bossId)
+	EnemyModels.setModels(stageConfig.models)
 	EnemyModels.load()
 end
 

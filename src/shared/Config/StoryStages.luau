@@ -17,6 +17,7 @@ export type StageConfig = {
 	-- Playable stages also have (nil = not built yet, the stage menu shows "Nog niet gebouwd"):
 	map: string?, -- model in ServerStorage.StoryMaps (src/world/StoryMaps/<map>.model.json)
 	names: { [string]: string }?, -- enemy role id -> name on this island
+	models: { [string]: string }?, -- enemy role id -> key in Config/EnemyThemeModels (nil = the shared models)
 	encounters: { Encounter }?, -- the groups along the route
 	searchTexts: { [string]: string }?, -- building name -> what you find there
 	clueText: string?, -- shown when the last building is searched
@@ -84,6 +85,7 @@ local StoryStages = {
 			clue = "Een natte dagboekpagina",
 			map = "Stage1",
 			names = { Walker = "Krab", ShieldBearer = "Schildkrab", Giant = "Reuzenkrab" },
+			models = { Walker = "BeachCrab", ShieldBearer = "ScallopCrab", Giant = "BoatCrabGiant" },
 			-- Walking into a zone (map Zones.<zone>.Trigger) sends this group from its spawn points.
 			encounters = {
 				{ zone = "Zone1", enemies = { Walker = 3 } },
@@ -114,6 +116,7 @@ local StoryStages = {
 			clue = "Een kapotte radio",
 			map = "Stage2",
 			names = { Flyer = "Meeuw", Walker = "Zombie-visser", Spitter = "Netwerper" },
+			models = { Flyer = "Seagull", Walker = "ZombieFisher", Spitter = "NetThrower" },
 			encounters = {
 				{ zone = "Zone1", enemies = { Flyer = 3, Walker = 2 } },
 				{ zone = "Zone2", enemies = { Flyer = 4, Walker = 4 } },
@@ -136,6 +139,7 @@ local StoryStages = {
 			clue = "Een kaart met een kruis",
 			map = "Stage3",
 			names = { Walker = "Moeraszombie", Runner = "Bloedzuiger" },
+			models = { Walker = "SwampZombie", Runner = "Leech" },
 			encounters = {
 				{ zone = "Zone1", enemies = { Walker = 4 } },
 				{ zone = "Zone2", enemies = { Walker = 4, Runner = 3 } :: { [string]: number } },
@@ -157,7 +161,8 @@ local StoryStages = {
 			rule = "Hier liggen gestrande schepen. Doorzoek de wrakken.",
 			clue = "Het logboek van een kapitein",
 			map = "Stage4",
-			names = { Walker = "Verdronken matroos", Runner = "Paling", ShieldBearer = "Bootsman" },
+			names = { Walker = "Verdronken matroos", Runner = "Paling", ShieldBearer = "Ankerdrager" },
+			models = { Walker = "DrownedSailor", Runner = "Eel", ShieldBearer = "AnchorBearer" },
 			encounters = {
 				{ zone = "Zone1", enemies = { Walker = 4, Runner = 2 } :: { [string]: number } },
 				{ zone = "Zone2", enemies = { Walker = 5, Runner = 3 } :: { [string]: number } },
@@ -182,6 +187,7 @@ local StoryStages = {
 			clue = "Een brief in een fles",
 			map = "Stage5",
 			names = { Walker = "Spookmatroos", Spitter = "Spookschutter" },
+			models = { Walker = "GhostSailor", Spitter = "GhostGunner" },
 			encounters = {
 				{ zone = "Zone1", enemies = { Walker = 5 } },
 				{ zone = "Zone2", enemies = { Walker = 6, Spitter = 2 } },
