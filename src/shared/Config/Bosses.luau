@@ -626,6 +626,7 @@ local Bosses = {
 			healthScale = 0.5, -- 7.5 thousand HP at location 1 on Normal: beatable with only the pistol
 		},
 		Spookkapitein = {
+			model = "GhostCaptain",
 			attacks = { "GhostWave", "GhostSaber", "CannonVolley", "SummonCrew" },
 			specialRange = 70,
 			firstSpecialAfter = 3,
@@ -635,6 +636,7 @@ local Bosses = {
 			healthScale = 0.2, -- a story boss: players have fewer weapons and upgrades by stage 5
 		},
 		Rioolreus = {
+			model = "SewerGiant",
 			attacks = { "SewerWave", "ToxicSpray", "RubbleRain", "SummonRats" },
 			specialRange = 80,
 			firstSpecialAfter = 3,
@@ -644,6 +646,7 @@ local Bosses = {
 			healthScale = 0.15, -- about 7.900 HP at stage 10
 		},
 		Leviathan = {
+			model = "Leviathan",
 			attacks = { "FloodWave", "WaterJet", "RockRain", "SummonSailors" },
 			specialRange = 85,
 			firstSpecialAfter = 3,
