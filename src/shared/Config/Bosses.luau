@@ -697,6 +697,7 @@ local Bosses = {
 			bodyColor = rgb(95, 45, 85),
 		},
 		Zandfarao = {
+			model = "SandPharaoh",
 			attacks = { "SandWave", "SunBeam", "PyramidRain", "SummonMummies" },
 			specialRange = 90,
 			firstSpecialAfter = 4,
@@ -707,6 +708,7 @@ local Bosses = {
 			bodyColor = rgb(190, 155, 95),
 		},
 		Spookwachter = {
+			model = "GhostKeeper",
 			attacks = { "SoulWave", "LanternBeam", "TombstoneRain", "SummonBats" },
 			specialRange = 90,
 			firstSpecialAfter = 4,
@@ -717,6 +719,7 @@ local Bosses = {
 			bodyColor = rgb(50, 60, 65),
 		},
 		Tempelgolem = {
+			model = "TempleGolem",
 			attacks = { "TempleQuake", "JewelBeam", "TempleStones", "SummonSnakes" },
 			specialRange = 90,
 			firstSpecialAfter = 4,
@@ -727,6 +730,7 @@ local Bosses = {
 			bodyColor = rgb(105, 110, 85),
 		},
 		Stormfeniks = {
+			model = "StormPhoenix",
 			attacks = { "ThunderClap", "LightningBeam", "LightningStrikes", "SummonThunderbirds" },
 			specialRange = 90,
 			firstSpecialAfter = 4,
@@ -737,6 +741,7 @@ local Bosses = {
 			bodyColor = rgb(85, 95, 150),
 		},
 		Schaduwkoning = {
+			model = "ShadowKing",
 			attacks = { "ShadowWave", "DarkScythe", "VoidRain", "SummonShadows" },
 			specialRange = 90,
 			firstSpecialAfter = 4,
