@@ -205,13 +205,14 @@ local StoryStages = {
 		{
 			displayName = "Mijneneiland",
 			theme = "StoryMine",
-			enemies = "Mijnwerkerzombies, vleermuizen",
+			enemies = "Mijnwerkerzombies, grotmotten",
 			special = "Donkere tunnels",
 			rule = "In de mijntunnels brandt geen licht. Je hebt een zaklamp op je wapen.",
 			clue = "Een mijnkaart",
 			map = "Stage6",
 			dark = true,
-			names = { Walker = "Mijnwerkerzombie", Flyer = "Vleermuis", Giant = "Mijnreus" },
+			names = { Walker = "Mijnwerkerzombie", Flyer = "Grotmot", Giant = "Mijnreus" },
+			models = { Walker = "MinerZombie", Flyer = "CaveMoth", Giant = "MineGiant" },
 			encounters = {
 				{ zone = "Zone1", enemies = { Walker = 4, Flyer = 2 } },
 				{ zone = "Zone2", enemies = { Walker = 5, Flyer = 3 } },
@@ -228,12 +229,13 @@ local StoryStages = {
 		{
 			displayName = "IJsschots",
 			theme = "Polar",
-			enemies = "IJszombies, zeehonden",
+			enemies = "Bevroren poolreizigers, zeehonden",
 			special = "Gladde ondergrond",
 			rule = "Op het ijs glijd je door. Rem op tijd.",
 			clue = "Een bevroren dagboek",
 			map = "Stage7",
-			names = { Walker = "IJszombie", Runner = "Zeehond", Giant = "IJsreus" },
+			names = { Walker = "Bevroren poolreiziger", Runner = "Zeehond", Giant = "IJsbeerreus" },
+			models = { Walker = "FrozenExplorer", Runner = "LeopardSeal", Giant = "PolarBearGiant" },
 			encounters = {
 				{ zone = "Zone1", enemies = { Walker = 4, Runner = 2 } :: { [string]: number } },
 				{ zone = "Zone2", enemies = { Walker = 5, Runner = 4 } :: { [string]: number } },
@@ -250,12 +252,13 @@ local StoryStages = {
 		{
 			displayName = "Pirateneiland",
 			theme = "Jungle",
-			enemies = "Skeletpiraten, papegaaien",
+			enemies = "Skeletpiraten, piratenkraaien",
 			special = "Verborgen schatkamer",
 			rule = "Ergens zit een gebarsten muur. Schiet erop: daarachter ligt een schat.",
 			clue = "Een schatkaart",
 			map = "Stage8",
-			names = { Walker = "Skeletpiraat", Flyer = "Papegaai", Spitter = "Kanonnier" },
+			names = { Walker = "Skeletpiraat", Flyer = "Piratenkraai", Spitter = "Kanonnier" },
+			models = { Walker = "BonePirate", Flyer = "PirateCrow", Spitter = "Cannoneer" },
 			encounters = {
 				{ zone = "Zone1", enemies = { Walker = 4, Flyer = 2 } },
 				{ zone = "Zone2", enemies = { Walker = 5, Flyer = 3, Spitter = 1 } },
@@ -264,7 +267,7 @@ local StoryStages = {
 			},
 			searchTexts = {
 				Hut1 = "Lege rumflessen en een kapotte hangmat.",
-				Hut2 = "Een papegaaienkooi. Open. De papegaai is niet ver weg, hoor je.",
+				Hut2 = "Een vogelkooi. Open. De kraai is niet ver weg, hoor je.",
 				Tavern = "Op de muur: \"De schat ligt achter de gebarsten rots.\"",
 			},
 			clueText = "Een schatkaart met een lagune vol kwallen: \"Wacht bij de radio.\"",
@@ -272,12 +275,13 @@ local StoryStages = {
 		{
 			displayName = "Kwallenlagune",
 			theme = "Underwater",
-			enemies = "Kwallen, elektrische palingen",
+			enemies = "Vuurkwallen, elektrische palingen",
 			special = "Elektrisch water",
 			rule = "Het water staat onder stroom. Als het flikkert, moet je eruit zijn.",
 			clue = "Een radiobericht",
 			map = "Stage9",
-			names = { Flyer = "Kwal", Runner = "Elektrische paling", Walker = "Lagunezombie" },
+			names = { Flyer = "Vuurkwal", Runner = "Elektrische paling", Walker = "Lagunezombie" },
+			models = { Flyer = "FireJelly", Runner = "VoltEel", Walker = "LagoonZombie" },
 			encounters = {
 				{ zone = "Zone1", enemies = { Flyer = 3, Runner = 2, Walker = 2 } },
 				{ zone = "Zone2", enemies = { Flyer = 4, Runner = 3, Walker = 3 } },
@@ -302,6 +306,7 @@ local StoryStages = {
 			clue = "Een noodsignaal",
 			map = "Stage10",
 			names = { Walker = "Stadszombie", Runner = "Rioolrat", Exploder = "Gaszombie" },
+			models = { Walker = "CityZombie", Runner = "SewerRat", Exploder = "GasZombie" },
 			encounters = {
 				{ zone = "Zone1", enemies = { Walker = 6, Runner = 2 } :: { [string]: number } },
 				{ zone = "Zone2", enemies = { Walker = 8, Runner = 3, Exploder = 1 } :: { [string]: number } },

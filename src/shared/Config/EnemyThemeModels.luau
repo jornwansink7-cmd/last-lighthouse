@@ -13,6 +13,7 @@ local TEXTURE_B = "rbxassetid://127411672999907"
 local TEXTURE_C = "rbxassetid://135510722420827"
 local TEXTURE_D = "rbxassetid://83278088823667"
 local TEXTURE_STORY_A = "rbxassetid://102147600468288" -- Story sets have their own colours
+local TEXTURE_STORY_B = "rbxassetid://128757975801477"
 
 local ROTOR: EnemyMotions.Motion = { spin = v(0, 1100, 0) }
 
@@ -34,6 +35,10 @@ end
 
 local function storyA(id: string, kind: string, changes: EnemyMotions.Changes?): EnemyMotions.ModelConfig
 	return EnemyMotions.model(id, kind, TEXTURE_STORY_A, changes)
+end
+
+local function storyB(id: string, kind: string, changes: EnemyMotions.Changes?): EnemyMotions.ModelConfig
+	return EnemyMotions.model(id, kind, TEXTURE_STORY_B, changes)
 end
 
 return {
@@ -438,4 +443,126 @@ return {
 			RightArm = { idle = v(2, 0, 0), attack = v(8, 0, 0), attackMove = v(0, 0, 0.4) },
 		},
 	}),
+	-- Story stage 6: Mijneneiland
+	MinerZombie = storyB("MinerZombie", "zombie", { -- swings its pickaxe down
+		motions = { RightArm = { walk = v(6, 0, 0), idle = v(-4, 0, 0), attack = v(-60, 0, 0) } },
+	}),
+	CaveMoth = storyB("CaveMoth", "bird", { -- flutters with big wings
+		rootSize = v(2, 1.8, 2.4),
+		rootHeight = 1.3,
+		motions = {
+			LeftWing = { idle = v(0, 0, 32), idleSpeed = 11 },
+			RightWing = { idle = v(0, 0, -32), idleSpeed = 11 },
+			Body = { idleMove = v(0.1, 0.3, 0), idleSpeed = 5, attack = v(-25, 0, 0), attackMove = v(0, 0, -0.8) },
+		},
+	}),
+	MineGiant = storyB("MineGiant", "giant", { -- stabs with its drill
+		scale = 0.85,
+		rootSize = v(6, 10, 4),
+		rootHeight = 7.5,
+		motions = {
+			LeftArm = { walk = v(-12, 0, 0), idle = v(3, 0, 0), attack = v(80, 0, 0) },
+			RightArm = { walk = v(8, 0, 0), idle = v(-3, 0, 0), attack = v(45, 0, 0), attackMove = v(0, 0, -1.2) },
+		},
+	}),
+
+	-- Story stage 7: IJsschots
+	FrozenExplorer = storyB("FrozenExplorer", "zombie", { -- drags its frozen leg along
+		strideLength = 5,
+		motions = {
+			LeftLeg = { walk = v(13, 0, 0) },
+			RightLeg = { walk = v(-34, 0, 0) },
+			Torso = { walk = v(0, 5, 7), attack = v(-14, 0, 0) },
+			RightArm = { walk = v(9, 0, 0), idle = v(-2, 0, 0), attack = v(40, 0, 0) },
+		},
+	}),
+	LeopardSeal = storyB("LeopardSeal", "galloper", { -- hops on its front flippers
+		rootSize = v(1.6, 1.8, 3.8),
+		rootHeight = 1.3,
+		strideLength = 6,
+		motions = {
+			Body = { walk = v(11, 0, 0), idleMove = v(0, 0.04, 0), attackMove = v(0, 0.2, -0.9) },
+			Head = { walk = v(-12, 0, 0), idle = v(4, 9, 0), attack = v(18, 0, 0) },
+			LeftFrontLeg = { walk = v(32, 0, 0), walkPhase = 0.2 },
+			RightFrontLeg = { walk = v(32, 0, 0), walkPhase = 0.2 },
+			Tail = { walk = v(-16, 0, 0), walkPhase = 0.2, idle = v(0, 8, 0) },
+		},
+	}),
+	PolarBearGiant = storyB("PolarBearGiant", "galloper", { -- walks on four legs; rears up and strikes with a paw
+		scale = 0.62,
+		rootSize = v(4.5, 5, 7),
+		rootHeight = 4.8,
+		strideLength = 10,
+		attackTime = 0.9,
+		motions = {
+			Body = { walk = v(2, 0, 3), idleMove = v(0, 0.1, 0), attack = v(14, 0, 0), attackMove = v(0, 0.6, -0.6) },
+			Head = { walk = v(3, 0, 0), idle = v(3, 8, 0), attack = v(-12, 0, 0) },
+			LeftFrontLeg = { walk = v(24, 0, 0), attack = v(60, 0, 0) },
+			RightFrontLeg = { walk = v(24, 0, 0), walkPhase = 0.5, attack = v(15, 0, 0) },
+			LeftBackLeg = { walk = v(24, 0, 0), walkPhase = 0.5, attack = v(-14, 0, 0) },
+			RightBackLeg = { walk = v(24, 0, 0), attack = v(-14, 0, 0) },
+		},
+	}),
+
+	-- Story stage 8: Pirateneiland
+	BonePirate = storyB("BonePirate", "zombie", {
+		motions = { -- rattles; chops with its axe
+			Torso = { walk = v(0, 5, 6), attack = v(-12, 14, 0) },
+			Head = { idle = v(4, 0, 7), idleSpeed = 4 },
+			RightArm = { walk = v(8, 0, 0), idle = v(-5, 0, 0), attack = v(-60, 0, 0) },
+		},
+	}),
+	PirateCrow = storyB("PirateCrow", "bird", {
+		rootSize = v(1.8, 2.2, 2.4),
+		rootHeight = 1.6,
+		motions = { Head = { idle = v(6, 14, 0), attack = v(-35, 0, 0) } },
+	}),
+	Cannoneer = storyB("Cannoneer", "spitter", { -- fires its head: the cannon kicks back
+		rootSize = v(2.2, 3.4, 1.8),
+		rootHeight = 2.5,
+		motions = {
+			Head = { idle = v(2, 5, 0), attack = v(14, 0, 0), attackMove = v(0, 0, 0.5) },
+			Torso = { walk = v(0, 0, 7), attack = v(8, 0, 0) },
+			RightArm = { walk = v(6, 0, 0), idle = v(-2, 0, 0) },
+			LeftArm = { walk = v(-6, 0, 0), idle = v(3, 0, 0) },
+		},
+	}),
+
+	-- Story stage 9: Kwallenlagune
+	FireJelly = storyB("FireJelly", "hover", { -- pulses; its threads trail behind it
+		rootSize = v(2.4, 3.2, 2.4),
+		rootHeight = 2.2,
+		parents = { LeftTentacles = "Body", RightTentacles = "Body" },
+		motions = {
+			Body = { idleMove = v(0, 0.35, 0), idle = v(0, 0, 4), idleSpeed = 3, lean = v(-10, 0, 0), attack = v(-25, 0, 0), attackMove = v(0, 0, -0.8) },
+			LeftTentacles = { idle = v(8, 0, 12), idleSpeed = 3, lean = v(-18, 0, 0), attack = v(45, 0, 0) },
+			RightTentacles = { idle = v(-8, 0, -12), idleSpeed = 3, lean = v(-18, 0, 0), attack = v(45, 0, 0) },
+		},
+	}),
+	VoltEel = storyB("VoltEel", "galloper", { -- winds over the ground with its head up, then strikes
+		rootSize = v(1.5, 3, 2.6),
+		rootHeight = 1.8,
+		strideLength = 5,
+		parents = { Neck = "Body", Head = "Neck", TailTip = "Tail" },
+		motions = {
+			Body = { walk = v(0, 10, 0), idle = v(0, 2, 0), attackMove = v(0, 0, -0.5) },
+			Neck = { walk = v(0, 0, 9), walkPhase = 0.2, idle = v(4, 0, 4), attack = v(-40, 0, 0) },
+			Head = { walk = v(0, -8, -7), walkPhase = 0.2, idle = v(-3, 8, 0), attack = v(30, 0, 0) },
+			Tail = { walk = v(0, -22, 0), walkPhase = 0.2, idle = v(0, 6, 0) },
+			TailTip = { walk = v(0, -28, 0), walkPhase = 0.4, idle = v(0, 12, 0) },
+		},
+	}),
+	LagoonZombie = storyB("LagoonZombie", "zombie", { -- flaps along on its flippers
+		motions = { LeftLeg = { walk = v(40, 0, 0) }, RightLeg = { walk = v(-40, 0, 0) }, Torso = { walk = v(0, 0, 8), attack = v(-14, 0, 0) } },
+	}),
+
+	-- Story stage 10: Vervallen havenstad
+	CityZombie = storyB("CityZombie", "zombie", { -- swings its briefcase
+		motions = {
+			RightArm = { walk = v(22, 0, 0), idle = v(-3, 0, 0), attack = v(95, 0, 0) },
+			Head = { idle = v(0, 0, 10) },
+		},
+	}),
+	SewerRat = storyB("SewerRat", "galloper", { rootSize = v(1.5, 1.8, 3.4), rootHeight = 1.5, strideLength = 7 }),
+	GasZombie = storyB("GasZombie", "waddler", { rootSize = v(2.4, 3, 2.2), rootHeight = 2.4 }),
 } :: { [string]: EnemyMotions.ModelConfig }
