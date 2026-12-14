@@ -230,6 +230,7 @@ EnemyMotions.kinds = {
 -- What differs from the kind; motions and parents are added to (or replace) those of the kind.
 export type Changes = {
 	scale: number?, -- makes the imported meshes bigger or smaller (rootSize and rootHeight are final sizes)
+	back: number?, -- shifts the meshes this many studs backwards (long heads and necks would end up in the player)
 	rootSize: Vector3?,
 	rootHeight: number?,
 	strideLength: number?,
@@ -238,13 +239,14 @@ export type Changes = {
 	motions: { [string]: Motion }?,
 }
 
-local function scaled(parts: { [string]: EnemyMeshParts.Part }, scale: number): { [string]: EnemyMeshParts.Part }
+local function adjusted(parts: { [string]: EnemyMeshParts.Part }, scale: number, back: number): { [string]: EnemyMeshParts.Part }
+	local shift = Vector3.new(0, 0, back)
 	local result: { [string]: EnemyMeshParts.Part } = {}
 	for name, part in parts do
 		local copy = table.clone(part)
 		copy.size *= scale
-		copy.center *= scale
-		copy.joint *= scale
+		copy.center = copy.center * scale + shift
+		copy.joint = copy.joint * scale + shift
 		result[name] = copy
 	end
 	return result
@@ -257,8 +259,8 @@ function EnemyMotions.model(id: string, kindName: string, texture: string, chang
 	assert(kind, `Unknown enemy kind "{kindName}": see Config/EnemyMotions`)
 	assert(parts, `No meshes for enemy model "{id}": see Config/EnemyMeshParts`)
 	local extra: Changes = changes or {}
-	if extra.scale then
-		parts = scaled(parts, extra.scale)
+	if extra.scale or extra.back then
+		parts = adjusted(parts, extra.scale or 1, extra.back or 0)
 	end
 	local parents: { [string]: string } = {}
 	local motions: { [string]: Motion } = {}

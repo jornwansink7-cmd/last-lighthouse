@@ -324,12 +324,13 @@ local StoryStages = {
 		{
 			displayName = "Paddenstoelenwoud",
 			theme = "StorySwamp",
-			enemies = "Sporenzombies",
+			enemies = "Sporenzombies, sporenrenners",
 			special = "Gifwolken",
 			rule = "Gifwolken hangen tussen de paddenstoelen. Loop eromheen.",
 			clue = "Een tekening van een haven",
 			map = "Stage11",
 			names = { Walker = "Sporenzombie", Runner = "Sporenrenner", Exploder = "Sporenbol" },
+			models = { Walker = "SporeZombie", Runner = "SporeBoar", Exploder = "SporeBall" },
 			encounters = {
 				{ zone = "Zone1", enemies = { Walker = 5, Runner = 2 } :: { [string]: number } },
 				{ zone = "Zone2", enemies = { Walker = 6, Runner = 3, Exploder = 2 } :: { [string]: number } },
@@ -346,13 +347,14 @@ local StoryStages = {
 		{
 			displayName = "Stormklif",
 			theme = "Cloud",
-			enemies = "Bliksemwezens",
+			enemies = "Bliksemwezens, stormschieters",
 			special = "Onweer schakelt licht uit",
 			rule = "Onweer schakelt het licht uit. Je zaklamp springt dan aan.",
 			clue = "Een kompas",
 			map = "Stage12",
 			storm = true,
-			names = { Flyer = "Bliksemwezen", Walker = "Stormzombie", Spitter = "Stormschieter" },
+			names = { Flyer = "Bliksemwezen", Walker = "Geëlektrocuteerde matroos", Spitter = "Stormschieter" },
+			models = { Flyer = "LightningBeing", Walker = "ShockedSailor", Spitter = "StormGunner" },
 			encounters = {
 				{ zone = "Zone1", enemies = { Flyer = 3, Walker = 3 } :: { [string]: number } },
 				{ zone = "Zone2", enemies = { Flyer = 4, Walker = 4, Spitter = 1 } :: { [string]: number } },
@@ -369,12 +371,13 @@ local StoryStages = {
 		{
 			displayName = "Lavakust",
 			theme = "Volcano",
-			enemies = "Lavasalamanders",
+			enemies = "Lavasalamanders, gloeiende krabben",
 			special = "Lava op de route",
 			rule = "Lava stroomt over de route. Spring over de stapstenen.",
 			clue = "Coördinaten op een steen",
 			map = "Stage13",
-			names = { Walker = "Lavasalamander", Runner = "Vuurhagedis", Giant = "Magmareus" },
+			names = { Walker = "Lavasalamander", Runner = "Gloeiende krab", Giant = "Vulkaanschildpad" },
+			models = { Walker = "LavaSalamander", Runner = "GlowCrab", Giant = "VolcanoTurtleGiant" },
 			encounters = {
 				{ zone = "Zone1", enemies = { Walker = 5, Runner = 2 } :: { [string]: number } },
 				{ zone = "Zone2", enemies = { Walker = 6, Runner = 4 } :: { [string]: number } },
@@ -399,6 +402,7 @@ local StoryStages = {
 			dark = true,
 			ghosts = true,
 			names = { Walker = "Mistgeest", Runner = "Snelle mistgeest", Flyer = "Zwevende mistgeest" },
+			models = { Walker = "MistGhost", Runner = "MistHorse", Flyer = "MistWidow" },
 			encounters = {
 				{ zone = "Zone1", enemies = { Walker = 4, Runner = 2 } :: { [string]: number } },
 				{ zone = "Zone2", enemies = { Walker = 5, Runner = 3, Flyer = 2 } :: { [string]: number } },

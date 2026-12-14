@@ -14,6 +14,7 @@ local TEXTURE_C = "rbxassetid://135510722420827"
 local TEXTURE_D = "rbxassetid://83278088823667"
 local TEXTURE_STORY_A = "rbxassetid://102147600468288" -- Story sets have their own colours
 local TEXTURE_STORY_B = "rbxassetid://128757975801477"
+local TEXTURE_STORY_C = "rbxassetid://73049667743361"
 
 local ROTOR: EnemyMotions.Motion = { spin = v(0, 1100, 0) }
 
@@ -39,6 +40,10 @@ end
 
 local function storyB(id: string, kind: string, changes: EnemyMotions.Changes?): EnemyMotions.ModelConfig
 	return EnemyMotions.model(id, kind, TEXTURE_STORY_B, changes)
+end
+
+local function storyC(id: string, kind: string, changes: EnemyMotions.Changes?): EnemyMotions.ModelConfig
+	return EnemyMotions.model(id, kind, TEXTURE_STORY_C, changes)
 end
 
 return {
@@ -565,4 +570,123 @@ return {
 	}),
 	SewerRat = storyB("SewerRat", "galloper", { rootSize = v(1.5, 1.8, 3.4), rootHeight = 1.5, strideLength = 7 }),
 	GasZombie = storyB("GasZombie", "waddler", { rootSize = v(2.4, 3, 2.2), rootHeight = 2.4 }),
+
+	-- Story stage 11: Paddenstoelenwoud
+	SporeZombie = storyC("SporeZombie", "zombie", { -- its big mushroom head wobbles
+		rootSize = v(1.8, 3, 1.4),
+		rootHeight = 2.6,
+		motions = { Head = { walk = v(0, 0, 7), idle = v(4, 0, 6), attack = v(-12, 0, 0) } },
+	}),
+	SporeBoar = storyC("SporeBoar", "galloper", { -- charges with its head down, then tosses its tusks up
+		rootSize = v(1.7, 2.2, 3.4),
+		rootHeight = 1.6,
+		strideLength = 6,
+		motions = { Head = { walk = v(-7, 0, 0), lean = v(-8, 0, 0), idle = v(4, 6, 0), attack = v(32, 0, 0) } },
+	}),
+	SporeBall = storyC("SporeBall", "waddler", { rootSize = v(2.6, 3, 2.4), rootHeight = 2.4 }),
+
+	-- Story stage 12: Stormklif
+	LightningBeing = storyC("LightningBeing", "hover", { -- strikes with both arms
+		rootSize = v(2.2, 4.4, 1.8),
+		rootHeight = 2.7,
+		parents = { Eyes = "Head", LeftArm = "Body", RightArm = "Body" },
+		motions = {
+			Body = { idleMove = v(0.08, 0.25, 0), idle = v(0, 0, 4), idleSpeed = 4, lean = v(-12, 0, 0), attack = v(-22, 0, 0), attackMove = v(0, 0, -0.7) },
+			Head = { idle = v(4, 8, 0), idleSpeed = 3 },
+			LeftArm = { idle = v(12, 0, 8), idleSpeed = 4, attack = v(80, 0, 0) },
+			RightArm = { idle = v(-12, 0, -8), idleSpeed = 4, attack = v(80, 0, 0) },
+		},
+	}),
+	ShockedSailor = storyC("ShockedSailor", "zombie", { -- keeps shaking; hits with its umbrella
+		rootSize = v(1.8, 3, 1.4),
+		rootHeight = 2.7,
+		motions = {
+			Torso = { walk = v(0, 0, 5), idle = v(0, 0, 2), idleSpeed = 22, attack = v(-14, 0, 0) },
+			Head = { idle = v(0, 0, 5), idleSpeed = 22 },
+			RightArm = { walk = v(6, 0, 0), idle = v(-3, 0, 0), attack = v(-60, 0, 0) },
+		},
+	}),
+	StormGunner = storyC("StormGunner", "spitter", { -- its lightning cannon kicks back
+		rootSize = v(2, 3.4, 1.8),
+		rootHeight = 2.6,
+		motions = {
+			Torso = { walk = v(0, 0, 6), attack = v(9, 0, 0), attackMove = v(0, 0, 0.2) },
+			Head = { idle = v(3, 6, 3), attack = v(-6, 0, 0) },
+			LeftArm = { idle = v(2, 0, 0), attack = v(8, 0, 0), attackMove = v(0, 0, 0.4) },
+			RightArm = { idle = v(2, 0, 0), attack = v(8, 0, 0), attackMove = v(0, 0, 0.4) },
+		},
+	}),
+
+	-- Story stage 13: Lavakust
+	LavaSalamander = storyC("LavaSalamander", "zombie", { -- waddles; bites with its big mouth
+		rootSize = v(2, 3, 1.8),
+		rootHeight = 2.6,
+		strideLength = 5,
+		parents = { Tail = "Torso" },
+		motions = {
+			Torso = { walk = v(0, 6, 8), attack = v(-12, 0, 0), attackMove = v(0, 0, -0.5) },
+			Head = { walk = v(0, -6, 0), idle = v(3, 6, 0), attack = v(16, 0, 0) },
+			LeftArm = { walk = v(-18, 0, 0), idle = v(4, 0, 0), attack = v(30, 0, 0) },
+			RightArm = { walk = v(18, 0, 0), idle = v(-4, 0, 0), attack = v(30, 0, 0) },
+			Tail = { walk = v(0, -16, 0), idle = v(0, 12, 0) },
+		},
+	}),
+	GlowCrab = storyC("GlowCrab", "crawler", { -- runs; both claws grab
+		rootSize = v(2.8, 2.6, 2.4),
+		rootHeight = 1.8,
+		strideLength = 4,
+		motions = {
+			LeftClaw = { idle = v(7, 5, 0), attack = v(35, 0, 0) },
+			RightClaw = { idle = v(-7, -5, 0), attack = v(35, 0, 0) },
+		},
+	}),
+	VolcanoTurtleGiant = storyC("VolcanoTurtleGiant", "galloper", { -- slow steps on four legs; stretches its neck to bite
+		scale = 0.62,
+		back = 1.9, -- giants stop 6.3 studs from you: keeps its head in front of you
+		rootSize = v(6, 6.5, 7),
+		rootHeight = 5,
+		strideLength = 9,
+		attackTime = 0.9,
+		motions = {
+			Body = { walk = v(2, 0, 4), idleMove = v(0, 0.08, 0), attack = v(6, 0, 0), attackMove = v(0, 0.3, -0.5) },
+			Head = { walk = v(3, 4, 0), idle = v(4, 8, 0), attack = v(14, 0, 0), attackMove = v(0, 0, -0.8) },
+			LeftFrontLeg = { walk = v(22, 0, 0), attack = v(40, 0, 0) },
+			RightFrontLeg = { walk = v(22, 0, 0), walkPhase = 0.5 },
+			LeftBackLeg = { walk = v(22, 0, 0), walkPhase = 0.5 },
+			RightBackLeg = { walk = v(22, 0, 0) },
+			Tail = { idle = v(0, 14, 0) },
+		},
+	}),
+
+	-- Story stage 14: Mistarchipel
+	MistGhost = storyC("MistGhost", "zombie", { -- glides; its long arms come up to grab you
+		rootSize = v(1.8, 4.4, 1.4),
+		rootHeight = 3,
+		motions = {
+			Torso = { idleMove = v(0, 0.2, 0), idle = v(0, 0, 3), lean = v(-8, 0, 0), attack = v(-12, 0, 0) },
+			Head = { idle = v(3, 6, 4), lean = v(5, 0, 0) },
+			LeftArm = { idle = v(7, 0, -4), lean = v(-10, 0, 0), attack = v(95, 0, 0) },
+			RightArm = { idle = v(-7, 0, 4), lean = v(-10, 0, 0), attack = v(95, 0, 0) },
+		},
+	}),
+	MistHorse = storyC("MistHorse", "galloper", { -- rears up and kicks with its front legs
+		rootSize = v(1.6, 3.2, 3.4),
+		rootHeight = 2.5,
+		motions = {
+			Body = { walk = v(8, 0, 0), idleMove = v(0, 0.06, 0), attack = v(22, 0, 0), attackMove = v(0, 0.5, -0.5) },
+			Head = { walk = v(-9, 0, 0), idle = v(4, 6, 0), attack = v(-14, 0, 0) },
+			LeftFrontLeg = { walk = v(48, 0, 0), attack = v(75, 0, 0) },
+			RightFrontLeg = { walk = v(48, 0, 0), walkPhase = 0.12, attack = v(55, 0, 0) },
+		},
+	}),
+	MistWidow = storyC("MistWidow", "hover", { -- sways with its lantern and swings it at you
+		rootSize = v(2, 3.6, 2),
+		rootHeight = 2.2,
+		parents = { LeftArm = "Body", RightArm = "Body" },
+		motions = {
+			Body = { idleMove = v(0.1, 0.25, 0), idle = v(0, 5, 4), idleSpeed = 2, lean = v(-10, 0, 0), attack = v(-20, 0, 0), attackMove = v(0, 0, -0.7) },
+			LeftArm = { idle = v(8, 0, 0), attack = v(35, 0, 0) },
+			RightArm = { idle = v(-10, 0, 6), attack = v(60, 0, 0) },
+		},
+	}),
 } :: { [string]: EnemyMotions.ModelConfig }
