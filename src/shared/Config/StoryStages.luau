@@ -426,7 +426,8 @@ local StoryStages = {
 			bossId = "Leviathan",
 			map = "Stage15",
 			rescue = true,
-			names = { Walker = "Havenzombie", Runner = "Havenrat", Flyer = "Zeemeeuw", Spitter = "Slijkspuwer", ShieldBearer = "Havenwachter", Exploder = "Gaszombie", Healer = "Zeeheks", Giant = "Havenreus" },
+			-- No `models`: this stage has the shared models of Config/EnemyMeshes, one per role.
+			names = { Walker = "Verdronkene", Runner = "Verdronken zwemmer", Flyer = "Spookrog", Spitter = "Kwallenman", ShieldBearer = "Bootsman", Exploder = "Zeemijn", Healer = "Zeeheks", Giant = "Wrakreus" },
 			encounters = {
 				{ zone = "Zone1", enemies = { Walker = 4, Runner = 3, Flyer = 2 } :: { [string]: number } },
 				{ zone = "Zone2", enemies = { Walker = 5, Spitter = 2, ShieldBearer = 2, Exploder = 1 } :: { [string]: number } },
