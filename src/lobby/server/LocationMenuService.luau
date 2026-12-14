@@ -78,7 +78,7 @@ local function addPrompt()
 	prompt.ActionText = "Uitvaren"
 	prompt.ObjectText = "Motorboot"
 	prompt.HoldDuration = 0
-	prompt.MaxActivationDistance = Lobby.promptDistance
+	prompt.MaxActivationDistance = Lobby.boatPromptDistance
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = boat
 	prompt.Triggered:Connect(function(player: Player)

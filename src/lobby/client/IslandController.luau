@@ -4,17 +4,16 @@
 -- this controller hides one of them locally (client-side changes are not sent to other players).
 -- Also shows the boards (name, price, status), lights up the next board and plays the restore effect.
 
-local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local TweenService = game:GetService("TweenService")
 
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Chests = require(ReplicatedStorage.Shared.Config.Chests)
 local Lobby = require(ReplicatedStorage.Shared.Config.Lobby)
+local IslandNature = require(script.Parent.IslandNature)
 local LobbyModelBuilder = require(script.Parent.LobbyModelBuilder)
+local RestoreAnimation = require(script.Parent.RestoreAnimation)
 local SmithyScene = require(script.Parent.SmithyScene)
-local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 
@@ -124,64 +123,10 @@ local function refreshBoard(spot: Spot, bought: number)
 end
 
 local function playRestoreEffect(spot: Spot)
-	-- Centre of whatever is there now (the broken model, or the restored one for an empty broken model).
-	local source = if #spot.broken:GetDescendants() > 0 then spot.broken else spot.restored
-	local center, size = source:GetBoundingBox()
-
-	local anchor = Instance.new("Part")
-	anchor.Name = "RestoreEffect"
-	anchor.Anchored = true
-	anchor.CanCollide = false
-	anchor.CanQuery = false
-	anchor.CanTouch = false
-	anchor.Transparency = 1
-	anchor.Size = Vector3.new(size.X, 1, size.Z)
-	anchor.CFrame = CFrame.new(center.Position.X, center.Position.Y - size.Y / 2 + 1, center.Position.Z)
-	anchor.Parent = workspace
-
-	local dust = Instance.new("ParticleEmitter")
-	dust.Color = ColorSequence.new(Lobby.dustColor)
-	dust.Size = NumberSequence.new(2, 5)
-	dust.Transparency = NumberSequence.new(0.3, 1)
-	dust.Lifetime = NumberRange.new(1, 1.8)
-	dust.Speed = NumberRange.new(4, 10)
-	dust.SpreadAngle = Vector2.new(180, 180)
-	dust.Rate = 0
-	dust.Parent = anchor
-	dust:Emit(math.clamp(math.floor(size.Magnitude * 2), 30, 120))
-
-	local sparks = Instance.new("ParticleEmitter")
-	sparks.Color = ColorSequence.new(Lobby.sparkColor)
-	sparks.LightEmission = 1
-	sparks.Size = NumberSequence.new(0.35, 0)
-	sparks.Lifetime = NumberRange.new(0.5, 1)
-	sparks.Speed = NumberRange.new(15, 28)
-	sparks.SpreadAngle = Vector2.new(60, 60)
-	sparks.Acceleration = Vector3.new(0, -30, 0)
-	sparks.EmissionDirection = Enum.NormalId.Top
-	sparks.Rate = 0
-	sparks.Parent = anchor
-	sparks:Emit(50)
-
-	SoundPlayer.play("Buy")
-	SoundPlayer.play("IslandBuild", { position = anchor.Position })
-	Debris:AddItem(anchor, Lobby.restoreEffectTime + 3)
-
-	task.delay(Lobby.restoreEffectTime, function()
+	RestoreAnimation.play(spot.broken, spot.restored, function()
 		setShown(spot, spot.broken, false)
-		local transparency: { [BasePart]: number } = {} -- as it was
-		for _, descendant in spot.restored:GetDescendants() do
-			if descendant:IsA("BasePart") then
-				transparency[descendant] = descendant.Transparency
-				descendant.Transparency = 1
-			end
-		end
+	end, function()
 		setShown(spot, spot.restored, true)
-		for part, original in transparency do
-			TweenService:Create(part, TweenInfo.new(Lobby.restoreFadeTime), { Transparency = original }):Play()
-		end
-		SoundPlayer.play("IslandDone", { position = anchor.Position })
-		sparks:Emit(40)
 	end)
 end
 
@@ -196,12 +141,15 @@ local function refresh()
 		local wasRestored = shownBought ~= nil and spot.index <= shownBought
 		local isRestored = spot.index <= bought
 		if isRestored and not wasRestored and shownBought ~= nil then
-			playRestoreEffect(spot) -- just bought: swap with an effect
+			task.spawn(playRestoreEffect, spot) -- just bought: swap with an effect
 		elseif isRestored ~= wasRestored or shownBought == nil then
 			setShown(spot, spot.broken, not isRestored)
 			setShown(spot, spot.restored, isRestored)
 		end
 		refreshBoard(spot, bought)
+	end
+	if bought ~= shownBought then
+		IslandNature.setBought(bought, shownBought ~= nil)
 	end
 	shownBought = bought
 end
@@ -259,6 +207,7 @@ local function findSpot(folder: Instance, index: number, upgrade: Upgrades.Upgra
 end
 
 function IslandController:Start()
+	task.spawn(IslandNature.start)
 	local folder = workspace:WaitForChild("Lobby"):WaitForChild("Upgrades")
 	for index, upgrade in Upgrades.list do
 		local spot = findSpot(folder, index, upgrade)

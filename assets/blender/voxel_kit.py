@@ -193,6 +193,13 @@ STORY_COLORS = {
         ("SM_SPIRIT_LIGHT", "#D2F4FF"), ("SM_SPIRIT", "#93D8F2"), ("SM_SPIRIT_DARK", "#539FCC"), ("SM_SPIRIT_DEEP", "#2D6693"), ("SM_BEARD", "#F6FDFF"), ("SM_BEARD_DARK", "#BFE4F3"),
         ("SM_FORGE_GLOW", "#E8480C"), ("SM_EMBER_GLOW", "#FFA020"), ("SM_WINDOW_GLOW", "#D98A45"), ("SM_SPIRIT_GLOW", "#7CF0FF"),
     ],
+    "IslandA": [  # lobby island; gets the smithy's colours for buildings too (see below)
+        ("SM_COPPER", "#B8693C"), ("IL_OLD_LIGHT", "#948876"), ("IL_OLD", "#6E6354"), ("IL_OLD_DARK", "#494037"),
+        ("IL_LEAF_LIGHT", "#8CC152"), ("IL_LEAF", "#5C9A3E"), ("IL_LEAF_DARK", "#3B7034"), ("IL_PINE_LIGHT", "#5B9A62"), ("IL_PINE", "#37724E"), ("IL_PINE_DARK", "#244E3C"),
+        ("IL_DRY_LIGHT", "#C2B070"), ("IL_DRY", "#978A4F"), ("IL_ROPE", "#CDB27A"), ("IL_ROPE_DARK", "#9A7F4E"),
+        ("IL_WHITE", "#EDE9DC"), ("IL_SHADE", "#B9B8B2"), ("IL_RED", "#C0433A"), ("IL_RED_DARK", "#7D2A2C"),
+        ("IL_PINK", "#F07FA8"), ("IL_YELLOW", "#F7CF4D"), ("IL_BLUE", "#6FA8EE"), ("IL_PURPLE", "#A877E0"), ("IL_LANTERN_GLOW", "#DE8A2C"),
+    ],
     "Chests": [  # the 15 weapon chests; they use only these colours
         ("CH_DRIFT_LIGHT", "#C9BDA6"), ("CH_DRIFT", "#A39479"), ("CH_DRIFT_DARK", "#7D6E57"), ("CH_DRIFT_SEAM", "#4B4034"), ("CH_ROPE", "#CDAE70"), ("CH_ROPE_DARK", "#8F7442"),
         ("CH_SHELL", "#F7E7D3"), ("CH_SHELL_PINK", "#E9A08E"), ("CH_CRAB_LIGHT", "#EF7A4C"), ("CH_CRAB", "#CF4530"), ("CH_CRAB_DARK", "#8C2A24"), ("CH_STAR", "#F2933A"), ("CH_WEED", "#4E8A44"),
@@ -224,9 +231,12 @@ STORY_COLORS = {
 }
 
 
+STORY_COLORS["IslandA"] = [c for c in STORY_COLORS["Smithy"] if not c[0].startswith("SM_SPIRIT") and not c[0].startswith("SM_BEARD")] + STORY_COLORS["IslandA"]
+
+
 def use_story_palette(name):
     """Call this before importing the shape modules: they copy COLORS."""
-    kept = [] if name in ("Chests", "Weapons") else [(n, c) for n, c in PALETTE if not n.startswith(STORY_DROP)]
+    kept = [] if name in ("Chests", "Weapons") or name.startswith("Island") else [(n, c) for n, c in PALETTE if not n.startswith(STORY_DROP)]
     PALETTE[:] = kept + STORY_COLORS[name]
     assert len(PALETTE) <= GRID * GRID
     COLORS.clear()

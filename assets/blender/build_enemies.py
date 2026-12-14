@@ -1,5 +1,5 @@
 # Builds a set of voxel enemies: Enemies (enemy_shapes.py), ThemesA (Neon, Volcano, Moon), ThemesB
-# (Polar, Underwater, Desert), ThemesC (Ghost, Jungle), ThemesD (Cloud, Abyss), StoryA (Story stages 1-5), StoryB (6-10), StoryC (11-14) BossA, BossB and BossC (bosses of Defense locations 1-5, 6-10 and of Story), Smithy and Chests (lobby), Weapons (and hands), each with its own palette; see SETS below.
+# (Polar, Underwater, Desert), ThemesC (Ghost, Jungle), ThemesD (Cloud, Abyss), StoryA (Story stages 1-5), StoryB (6-10), StoryC (11-14) BossA, BossB and BossC (bosses of Defense locations 1-5, 6-10 and of Story), Smithy and Chests (lobby), Weapons (and hands), IslandA (lobby island), each with its own palette; see SETS below.
 #   blender -b --factory-startup --python assets/blender/build_enemies.py -- <set> [--render <folder>] [--export]
 # --render writes preview pictures (one sheet with the front and one with the back of every enemy).
 # --export writes assets/models/enemies/<set>.fbx (all enemies in a row, objects named
@@ -28,8 +28,9 @@ SETS = {"Enemies": ["enemy_shapes"], "ThemesA": ["theme_shapes_a", "theme_shapes
         "BossA": ["boss_shapes_a1", "boss_shapes_a2"],
         "BossB": ["boss_shapes_b1", "boss_shapes_b2"],
         "BossC": ["boss_shapes_c1"],
-        "Smithy": ["smithy_shapes"], "Chests": ["chest_shapes"], "Weapons": ["weapon_shapes"]}
-FOLDERS = {"Smithy": "lobby", "Chests": "lobby", "Weapons": "weapons"}  # in assets/models; the others are enemies
+        "Smithy": ["smithy_shapes"], "Chests": ["chest_shapes"], "Weapons": ["weapon_shapes"],
+        "IslandA": ["island_shapes_a"]}
+FOLDERS = {"Smithy": "lobby", "Chests": "lobby", "Weapons": "weapons", "IslandA": "lobby"}  # in assets/models; the others are enemies
 args = sys.argv[sys.argv.index("--") + 1:]
 SET = args[0]
 if SET in kit.STORY_COLORS:

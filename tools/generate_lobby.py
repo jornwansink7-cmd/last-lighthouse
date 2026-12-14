@@ -76,8 +76,6 @@ upgrades["Lighthouse"]=(
      part("GoldStripe",(12.5,1,12.5),(0,20.5,0),GOLD,METAL),
      part("LampCore",(3,3,3),(0,40,0),WARM,NEON,children=[light(50,0.4,WARM)]),
      part("Roof",(9.4,2.2,9.4),(0,44,0),GOLD,METAL)])
-flowers=[(12,-20,c(255,120,170)),(-14,-22,c(255,220,90)),(30,30,c(200,120,255)),(-30,40,c(255,120,170)),(45,-20,c(255,220,90)),(-45,-10,c(120,200,255)),(-20,70,c(255,220,90)),(20,-70,c(255,120,170))]
-upgrades["Lighthouse"][1].extend([part(f"Flowers{i}",(3,1,3),(x,0.5,z),col,NEON) for i,(x,z,col) in enumerate(flowers)])
 # 7 Lamp: stands on the broken tower; everything stays inside the restored tower (y < 36), which hides it later
 upgrades["LighthouseLamp"]=(
     [part("OldLamp",(3.4,3,3.4),(-2,31.5,3.5),GREY_D,METAL),
@@ -88,18 +86,25 @@ upgrades["LighthouseLamp"]=(
      part("LampRoof",(6.6,0.7,6.6),(0,35.45,0),RED,SMOOTH)])
 
 # 1 Harbor (south shore)
+# The voxel models (Config/LobbyModels) hide these blocks; they stay for collisions, lights and prompts.
+SMALL={"Transparency":1,"CanCollide":False,"CanQuery":False}
+def glow(name,pos,rng,bright,color=WARM): return part(name,(0.2,0.2,0.2),pos,color,NEON,props=SMALL,children=[light(rng,bright,color)])
+PILES=[(sx,z) for z in (-142.8,-136.4,-130,-123.6,-117.2,-111.6) for sx in (3.8,-3.8)]
 upgrades["Harbor"]=(
-    [part("PierStumpA",(1,4,1),(-3,-1,-112),WOOD_D,WOOD),part("PierStumpB",(1,4,1),(3,-1,-118),WOOD_D,WOOD),
-     part("PierStumpC",(1,4,1),(-3,-1,-126),WOOD_D,WOOD),part("BrokenPlanks",(7,0.6,8),(0,-0.9,-114),WOOD_D,WOODPLANKS),
-     part("LoosePlank",(1.2,0.4,6),(5,-1.2,-128),WOOD_D,WOODPLANKS)],
-    [part("Pier",(8,1,32),(0,-0.8,-127),WOODC,WOODPLANKS),
-     part("PostA",(1,4,1),(-4.5,-1,-114),WOOD_D,WOOD),part("PostB",(1,4,1),(4.5,-1,-114),WOOD_D,WOOD),
-     part("PostC",(1,4,1),(-4.5,-1,-140),WOOD_D,WOOD),part("PostD",(1,4,1),(4.5,-1,-140),WOOD_D,WOOD),
-     part("MotorboatHull",(6,2.5,14),(11,-1.8,-130),WHITE,SMOOTH),
-     part("MotorboatCabin",(4,2,4),(11,0.5,-132),GREY_L,SMOOTH),
-     part("MotorboatEngine",(2,2,1.5),(11,-0.5,-137.5),GREY_D,METAL)])
+    [part(f"Stump{i}",(1.2,4,1.2),(x,-2.5,z),WOOD_D,WOOD) for i,(x,z) in enumerate(PILES) if i%2==0]+
+    [part("BrokenPlanks",(7,0.6,7),(0,-1.2,-114.6),WOOD_D,WOODPLANKS),
+     part("Wreck",(5,4,6),(10.8,-3,-129),WOOD_D,WOODPLANKS)],
+    [part("Pier",(7.2,0.8,33.6),(0,-0.6,-127),WOODC,WOODPLANKS),part("PierHead",(8.4,0.8,6.8),(-7.8,-0.6,-140.4),WOODC,WOODPLANKS)]+
+    [part(f"Post{i}",(1.2,6.8,1.2),(x,-1.6,z),WOOD_D,WOOD) for i,(x,z) in enumerate(PILES+[(-11.4,-142.8),(-11.4,-137.6)])]+
+    [part("ArchWest",(0.8,11.2,0.8),(-4.2,4.6,-110.8),WOOD_D,WOOD),part("ArchEast",(0.8,11.2,0.8),(4.2,4.6,-110.8),WOOD_D,WOOD),
+     part("ArchBeam",(9.6,1.2,0.8),(0,9.8,-110.8),WOOD_D,WOOD),
+     part("Crates",(5.2,2.8,2.8),(-7.4,1.2,-142),WOODC,WOODPLANKS),part("Barrels",(5.2,3.2,2.4),(-8.4,1.4,-139.2),WOODC,WOOD),
+     glow("LampA",(3.8,4.8,-117.2),14,0.4),glow("LampB",(-3.8,4.8,-130),14,0.4),glow("LampC",(-11.4,4.8,-142.8),14,0.4),glow("LampD",(3.8,4.8,-142.8),14,0.4),
+     part("MotorboatHull",(6,2.5,14),(11,-2.15,-130),WHITE,SMOOTH),
+     part("MotorboatCabin",(4.2,3.3,4.2),(11,0.75,-130.3),GREY_L,SMOOTH),
+     part("MotorboatEngine",(2.4,3,1.2),(11,-1.2,-122.5),GREY_D,METAL),
+     glow("BoatLamp",(11,3,-133),16,0.4)])
 GEN={ # id: (x,z,w,h,d,y)
- "Workbench":(-62,-24,10,6,8,0),
  "KeeperHouse":(50,10,14,9,12,0),
  "Boathouse":(-32,-100,16,8,12,-1),
  "Arsenal":(18,14,10,8,8,0),
@@ -135,16 +140,34 @@ upgrades["Smithy"]=(
      smithy("SmokeSpot",(0.6,0.2,0.6),(4.2,19.2,3.8),WOODC,WOOD,props=HIDDEN),
      lamp("FireSpot",(4.2,3,1.4),16,0.45,c(255,140,50)),
      lamp("LampLeft",(-5.6,7,-6.2),12,0.16,WARM),lamp("LampRight",(5.6,7,-6.2),12,0.16,WARM)])
-upgrades["Workbench"][1].append(part("Bench",(6,3,3),(-62,1.5,-31),WOODC,WOODPLANKS))
+# 3 Workbench: an open shed
+WX,WZ=-62,-25
+def shed(name,size,off,color,material=WOOD): return part(name,size,(WX+off[0],off[1],WZ+off[2]),color,material)
+upgrades["Workbench"]=(
+    [shed("Floor",(14,0.4,11.2),(0,0.2,0),GREY_D,COBBLE),shed("WallBack",(14,4.4,1.2),(0,2.4,5),GREY,BRICK),
+     shed("WallEast",(1.2,3,4.4),(6.4,1.9,2.2),GREY,BRICK),shed("WallWest",(1.2,3,4.4),(-6.4,1.9,2.2),GREY,BRICK),
+     shed("Post",(1.2,8.8,1.2),(-6.4,4.6,-5.2),WOOD_D),
+     shed("RoofLow",(6.5,3,8.8),(3.4,1.9,-0.4),MOSS,GRASS),shed("RoofHigh",(6.5,7,8.8),(-3.4,3.9,-0.4),MOSS,GRASS)],
+    [shed("Floor",(14,0.4,11.2),(0,0.2,0),GREY_D,COBBLE),shed("WallBack",(14,9.2,1.2),(0,5,5),GREY_L,BRICK),
+     shed("WallEast",(1.2,8.4,4.8),(6.4,4.6,2.2),WOODC,WOODPLANKS),shed("WallWest",(1.2,8.4,4.8),(-6.4,4.6,2.2),WOODC,WOODPLANKS),
+     shed("PostEast",(1.2,9.6,1.2),(6.4,5.2,-5.2),WOOD_D),shed("PostWest",(1.2,9.6,1.2),(-6.4,5.2,-5.2),WOOD_D),
+     shed("Roof",(16.4,1,14),(0,10,-0.6),c(76,98,124),SLATE),
+     shed("Bench",(10.4,3.6,3.2),(0,2.2,-0.6),WOODC,WOODPLANKS),
+     shed("Barrel",(2.2,3,2.2),(5.2,1.9,-3.4),WOODC),shed("Crate",(2,2,2),(-4.8,1.4,3),WOODC,WOODPLANKS),
+     glow("LampEast",(WX+2.8,7.3,WZ-3.2),12,0.3),glow("LampWest",(WX-2.8,7.3,WZ-3.2),12,0.3)])
 # 4 Paths and stairs
+def stairs(x,y,z):
+    s=[part(f"Step{n}",(5.6,0.8,3.2+2.8-n*1.2),(x,y+0.4+n*0.8,z+(3.2-2.8+n*1.2)/2),GREY_L,COBBLE) for n in range(5)]
+    return s+[part("StairSide",(1.2,3,6.8),(x+sx,y+1.5,z-0.2),GREY_L,COBBLE) for sx in (-3.4,3.4)]
+STAIRS=stairs(60,0,36.8)+stairs(60,4,44.8)
 upgrades["PathsAndStairs"]=(
-    [part("BushA",(6,3,6),(60,1.5,34),MOSS,GRASS),part("BushB",(5,4,5),(30,2,0),MOSS,GRASS),
-     part("BushC",(6,3,5),(-30,1.5,-20),MOSS,GRASS),part("FallenFence",(8,1,1),(40,0.5,-10),WOOD_D,WOOD)],
-    [part("PathEast",(4,0.2,60),(30,0.1,10),c(150,140,120),COBBLE),
-     part("PathWest",(60,0.2,4),(-30,0.1,-20),c(150,140,120),COBBLE),
-     part("StepLow",(6,2,4),(60,1,38),GREY_L,COBBLE),
-     part("StepHigh",(6,2,4),(60,5,46),GREY_L,COBBLE),
-     part("Fence",(8,2,0.5),(40,1,-10),WOODC,WOOD)])
+    STAIRS+[part("BushA",(7,2.8,6),(60,1.4,31),MOSS,GRASS),part("BushB",(7,2.8,6),(34,1.4,1),MOSS,GRASS),
+     part("BushC",(7,2.8,6),(-28,1.4,-37),MOSS,GRASS)]+
+    [part("FallenFence",(8,1,1),(x,0.5,z),WOOD_D,WOOD) for x,z in ((41,-10),(49,-10),(-20,-30))],
+    STAIRS+[part("PathEast",(5,0.2,50),(34,0.05,1),c(150,140,120),COBBLE),part("PathSouth",(34,0.2,5),(20,0.05,-20),c(150,140,120),COBBLE),
+     part("PathHill",(32,0.2,5),(47,0.05,26.5),c(150,140,120),COBBLE),part("PathWest",(56,0.2,5),(-31,0.05,-37),c(150,140,120),COBBLE)]+
+    [part("Fence",(8.4,3,0.8),(x,1.5,z),WOODC,WOOD) for x,z in ((41,-10),(49,-10),(-20,-30))]+
+    [glow("StairLamp",(60+sx,y,z),12,0.3) for y,z in ((4.9,33.6),(8.9,41.6)) for sx in (-3.4,3.4)])
 # 8 Garden
 upgrades["Garden"]=(
     [part("Weeds",(14,2,10),(-55,1,25),MOSS,GRASS),part("BrokenFence",(6,1,0.5),(-48,0.5,19),WOOD_D,WOOD)],
@@ -174,7 +197,7 @@ upgrades["CliffCannon"]=(
     [part("RustyBarrel",(8,2,2),(75,9,-70),c(110,70,50),METAL),part("BrokenBase",(4,1,4),(72,8.5,-66),GREY_D,SLATE)],
     [part("CannonBase",(5,2,5),(75,9,-70),GREY_D,METAL),part("Barrel",(2,2,9),(75,11,-72.5),c(40,40,45),METAL)])
 
-BOARDS={"Harbor":(9,-104),"Smithy":(-28,-60),"Workbench":(-54,-33),"PathsAndStairs":(26,-8),
+BOARDS={"Harbor":(9,-104),"Smithy":(-28,-60),"Workbench":(-49.5,-33),"PathsAndStairs":(26,-8),
  "KeeperHouse":(62,-1),"Boathouse":(-18,-104),"LighthouseLamp":(11,-14),"Garden":(-44,17),"RadioTower":(52,32),
  "Arsenal":(28,6),"Campfire":(11,-46),"TrophyHall":(-36,54),"CliffCannon":(66,-48),"Lighthouse":(-11,-14)}
 ORDER=["Harbor","Smithy","Workbench","PathsAndStairs","KeeperHouse","Boathouse","LighthouseLamp","Garden","RadioTower","Arsenal","Campfire","TrophyHall","CliffCannon","Lighthouse"]
@@ -184,7 +207,7 @@ for uid in ORDER:
     bx,bz=BOARDS[uid]
     upmodels.append(model(uid,[model("Broken",broken),model("Restored",restored),board(bx,bz)]))
 
-lanterns=[(-5,-62),(5,-62),(-5,-28),(5,-28),(-14,-112),(14,-112),(-46,-40),(46,-30),(58,22),(-64,36),(-40,76),(42,62),(70,-52),(-24,12),(24,-12),(-60,-16)]
+lanterns=[(-5,-62),(5,-62),(-5,-28),(5,-28),(-14,-112),(14,-112),(-46,-42),(46,-30),(58,22),(-64,36),(-40,76),(36,44),(70,-52),(-24,12),(18.5,-11),(-52,-14)]
 lant=[]
 for i,(x,z) in enumerate(lanterns):
     lant.append(model(f"Lantern{i+1}",[part("Post",(0.6,6,0.6),(x,3,z),WOOD_D,WOOD),
@@ -200,9 +223,10 @@ island=[
  part("HillHigh",(24,4,24),(60,6,60),c(78,98,64),GRASS),
  part("CliffStep",(8,4,8),(75,2,-52),c(99,95,98),SLATE),
  part("Cliff",(30,8,30),(75,4,-70),c(99,95,98),SLATE),
- part("OldRowboat",(4,1.4,9),(-10,-2,-120),WOOD_D,WOODPLANKS),
+ part("OldRowboat",(4,1.4,9),(-10,-2.4,-120),WOOD_D,WOODPLANKS),
  part("RowboatSeat",(4,0.4,1),(-10,-1.2,-120),WOODC,WOOD),
- part("FallenFenceA",(10,1,1),(-20,0.5,-70),WOOD_D,WOOD),
+ glow("RowboatLamp",(-10,1.4,-124.6),16,0.6),
+ part("FallenFenceA",(8,1,1),(-20,0.5,-70),WOOD_D,WOOD),
  part("MossRockA",(5,3,4),(30,1.5,-80),GREY,SLATE),
  part("MossRockB",(6,4,5),(-80,2,0),GREY,SLATE),
  part("Spawn",(8,1,8),(0,0.5,-64),GREY_L,PLASTIC,cls="SpawnLocation",props={"Neutral":True,"Duration":0}),

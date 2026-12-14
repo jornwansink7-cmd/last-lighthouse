@@ -15,6 +15,7 @@ local Lobby = {
 	-- Location menu at the harbour (opens after upgrade Harbor)
 	harborUpgradeId = "Harbor",
 	boatPartName = "MotorboatHull", -- part in Lobby.Upgrades.Harbor.Restored with the "Uitvaren" prompt
+	boatPromptDistance = 13, -- studs: the boat lies beside the pier, below you
 	locationMenuSize = Vector2.new(1180, 720), -- pixels (shrinks on small screens)
 	locationMenuCloseDistance = 20, -- studs
 	sailCooldown = 5, -- seconds between two "Vertrekken" requests of a player
@@ -53,8 +54,19 @@ local Lobby = {
 	emptyPedestalColor = Color3.fromRGB(90, 90, 95),
 
 	-- Restore effect (client only)
-	restoreEffectTime = 1.2, -- seconds of dust and sparks before the restored model shows
-	restoreFadeTime = 0.8, -- seconds the restored model takes to fade in
+	restore = {
+		sinkTime = 1, -- seconds the ruin takes to sink away
+		sinkDepth = 14, -- studs it sinks
+		buildTime = 2, -- seconds in which the pieces of the new building start, one after the other
+		pieceTime = 0.5, -- seconds one piece takes to reach its place
+		riseDepth = 6, -- studs a piece comes up from under the ground
+		highPiece = 4, -- studs above the lowest piece: higher pieces (roofs) come down instead
+		dropHeight = 7, -- studs they come down
+		maxModels = 4, -- spots with more models than this (the paths) go up model by model
+		sortPieces = 20, -- spots with more pieces than this keep the order of Config/LobbyModels
+		dustPerPiece = 8,
+		blowGap = 0.3, -- seconds between two hammer blows at least
+	},
 	dustColor = Color3.fromRGB(190, 175, 150),
 	sparkColor = Color3.fromRGB(255, 210, 120),
 }

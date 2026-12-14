@@ -42,7 +42,50 @@ function LobbyModelBuilder.build(modelId: string, origin: CFrame, texture: strin
 	return parts
 end
 
-local function dressModel(model: Model, position: Vector3, placements: { LobbyModels.Placement })
+type Template = { model: Model?, failure: string?, waiting: { thread } }
+local templates: { [string]: Template } = {}
+
+-- A model that can stand in many places: loaded once, then copied. `origin` is where its feet are.
+-- Yields the first time; errors when a mesh cannot load.
+function LobbyModelBuilder.place(modelId: string, origin: CFrame, texture: string?, scale: number?): Model
+	local template = templates[modelId]
+	if not template then
+		local new: Template = { waiting = {} }
+		templates[modelId] = new
+		template = new
+		local ok, result = (pcall :: any)(LobbyModelBuilder.build, modelId, CFrame.identity, texture)
+		if ok then
+			local model = Instance.new("Model")
+			model.Name = modelId
+			for _, part in result do
+				part.Parent = model
+			end
+			new.model = model
+		else
+			new.failure = tostring(result)
+		end
+		for _, thread in new.waiting do
+			task.spawn(thread)
+		end
+	elseif not template.model and not template.failure then
+		table.insert(template.waiting, coroutine.running())
+		coroutine.yield()
+	end
+	local source = template.model
+	assert(source, template.failure)
+	local copy = source:Clone()
+	local factor = scale or 1
+	for _, part in copy:GetChildren() do
+		if part:IsA("BasePart") then
+			part.Size *= factor
+			part.CFrame = origin * CFrame.new(part.Position * factor)
+		end
+	end
+	copy.WorldPivot = origin
+	return copy
+end
+
+local function dressModel(model: Model, spot: LobbyModels.Spot, placements: { LobbyModels.Placement })
 	local blocks: { BasePart } = {}
 	for _, descendant in model:GetDescendants() do
 		if descendant:IsA("BasePart") then
@@ -51,13 +94,8 @@ local function dressModel(model: Model, position: Vector3, placements: { LobbyMo
 	end
 	local built: { Model } = {}
 	for _, placement in placements do
-		local origin = CFrame.new(position + (placement.offset or Vector3.zero))
-		local holder = Instance.new("Model")
-		holder.Name = placement.model
-		for _, part in LobbyModelBuilder.build(placement.model, origin) do
-			part.Parent = holder
-		end
-		table.insert(built, holder)
+		local origin = CFrame.new(spot.position + (placement.offset or Vector3.zero)) * CFrame.Angles(0, math.rad(placement.turn or 0), 0)
+		table.insert(built, LobbyModelBuilder.place(placement.model, origin, spot.texture))
 	end
 	for _, holder in built do
 		holder.Parent = model
@@ -76,7 +114,7 @@ function LobbyModelBuilder.dress(upgradeId: string, broken: Model, restored: Mod
 	end
 	for model, placements in { [broken] = spot.broken, [restored] = spot.restored } do
 		task.spawn(function()
-			local ok, err = (pcall :: any)(dressModel, model, spot.position, placements)
+			local ok, err = (pcall :: any)(dressModel, model, spot, placements)
 			if not ok then
 				warn(`[LobbyModelBuilder] {upgradeId}.{model.Name} keeps its blocks: {err}`)
 			end
