@@ -2,7 +2,7 @@
 -- The dark window in the boat menus (ChartMenu) that shows the enemies of a destination in 3D, one at
 -- a time, with arrows to the next and the previous one and a name plate below.
 -- The voxel models (shared/EnemyMeshBuilder) load when they are first shown and are kept for the next
--- time. A boss (no voxel model yet) or a model that cannot load is shown as the placeholder body.
+-- time. A boss without a voxel model or a model that cannot load is shown as the placeholder body.
 
 local ContentProvider = game:GetService("ContentProvider")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -58,7 +58,7 @@ function EnemyPreview.items(names: { [string]: string }, models: { [string]: str
 		local health = Enemies.roles.Boss.maxHealth * Bosses.list[boss.id].healthScale * healthScale
 		table.insert(items, {
 			roleId = "Boss",
-			modelId = "Boss",
+			modelId = Bosses.list[boss.id].model or "Boss",
 			bossId = boss.id,
 			name = boss.name,
 			note = `Baas · {UiKit.formatNumber(health)} HP`,

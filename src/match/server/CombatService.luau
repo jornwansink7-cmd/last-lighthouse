@@ -332,8 +332,9 @@ local function hitEnemy(player: Player, weapon: Weapons.WeaponConfig, enemy: Mod
 	return false
 end
 
--- Hits every living enemy within the weapon's explosion radius of `center` once (Signaalwerper).
-local function explode(player: Player, weapon: Weapons.WeaponConfig, center: Vector3): (boolean, boolean)
+-- Hits every living enemy within the weapon's explosion radius of `center` once (Signaalwerper), and
+-- always the one that was hit directly: a boss is much wider than its root.
+local function explode(player: Player, weapon: Weapons.WeaponConfig, center: Vector3, direct: Model?): (boolean, boolean)
 	local radius = weapon.explosionRadius
 	local blast = Instance.new("Explosion")
 	blast.Position = center
@@ -346,7 +347,7 @@ local function explode(player: Player, weapon: Weapons.WeaponConfig, center: Vec
 	for _, enemy in CollectionService:GetTagged(ENEMY_TAG) do
 		if enemy:IsA("Model") then
 			local root = enemyRoot(enemy)
-			if root and (root.Position - center).Magnitude <= radius + root.Size.Magnitude / 2 then
+			if enemy == direct or (root and (root.Position - center).Magnitude <= radius + root.Size.Magnitude / 2) then
 				local enemyHumanoid = enemy:FindFirstChildOfClass("Humanoid")
 				if enemyHumanoid and enemyHumanoid.Health > 0 then
 					hit = true
@@ -356,6 +357,25 @@ local function explode(player: Player, weapon: Weapons.WeaponConfig, center: Vec
 		end
 	end
 	return hit, killed
+end
+
+-- Whether a bullet that hit a boss at `position` counts for a weak point. Its body moves on the screens of
+-- the players while the server only knows the pose at rest, so just past a weak point is good enough.
+local function hitsWeakPoint(enemy: Model, hitPart: BasePart, position: Vector3, direction: Vector3): boolean
+	if hitPart:GetAttribute(Bosses.WEAK_POINT_ATTRIBUTE) == true then
+		return true
+	end
+	for _, part in enemy:GetChildren() do
+		if part:IsA("BasePart") and part:GetAttribute(Bosses.WEAK_POINT_ATTRIBUTE) == true then
+			local offset = part.Position - position
+			local along = offset:Dot(direction)
+			local aside = (offset - direction * along).Magnitude
+			if math.abs(along) <= Bosses.weakPointDepth and aside <= math.min(part.Size.X, part.Size.Y) / 2 + Bosses.weakPointMargin then
+				return true
+			end
+		end
+	end
+	return false
 end
 
 -- One bullet (or pellet): passes through up to `weapon.pierce` enemies and may explode where it stops.
@@ -368,6 +388,7 @@ local function fireBullet(player: Player, weapon: Weapons.WeaponConfig, origin: 
 	local hit, killed = false, false
 	local enemiesHit = 0
 	local endPosition = origin + direction * weapon.range
+	local lastEnemy: Model? = nil
 
 	while remaining > 0 do
 		local result = workspace:Raycast(start, direction * remaining, params)
@@ -388,8 +409,10 @@ local function fireBullet(player: Player, weapon: Weapons.WeaponConfig, origin: 
 			break
 		end
 		hit = true
+		lastEnemy = enemy
 		if weapon.explosionRadius <= 0 then
-			local weakPoint = result.Instance:GetAttribute(Bosses.WEAK_POINT_ATTRIBUTE) == true
+			local weakPoint = enemy:GetAttribute(GameState.EnemyAttributes.Role) == "Boss"
+				and hitsWeakPoint(enemy, result.Instance :: BasePart, result.Position, direction)
 			killed = hitEnemy(player, weapon, enemy, nil, weakPoint) or killed
 		end
 		enemiesHit += 1
@@ -404,7 +427,7 @@ local function fireBullet(player: Player, weapon: Weapons.WeaponConfig, origin: 
 	end
 
 	if weapon.explosionRadius > 0 and (hit or (endPosition - origin).Magnitude < weapon.range - 0.01) then
-		local blastHit, blastKilled = explode(player, weapon, endPosition)
+		local blastHit, blastKilled = explode(player, weapon, endPosition, lastEnemy)
 		hit = hit or blastHit
 		killed = killed or blastKilled
 	end

@@ -45,6 +45,7 @@ export type RocketRainConfig = {
 }
 
 export type BossConfig = {
+	model: string?, -- its 3D model (key in Config/EnemyBossModels); nil = the grey placeholder
 	attacks: { string }, -- ids in Bosses.attacks it picks from at random
 	specialRange: number, -- studs: only uses specials when a player is this close
 	firstSpecialAfter: number, -- seconds after spawning
@@ -67,6 +68,8 @@ export type SummonConfig = {
 
 local Bosses = {
 	WEAK_POINT_ATTRIBUTE = "WeakPoint",
+	weakPointMargin = 1.5, -- studs: a shot that hits the boss this close past a weak point still counts for it
+	weakPointDepth = 6, -- studs the weak point may lie in front of or behind the spot that was hit
 
 	markerColor = rgb(255, 50, 40), -- red warnings on the ground
 	markerTransparency = 0.45,
@@ -613,6 +616,7 @@ local Bosses = {
 
 	list = {
 		MechaKolos = {
+			model = "MechaKolos",
 			attacks = { "Stomp", "Laser", "RocketRain" },
 			specialRange = 90,
 			firstSpecialAfter = 4,
@@ -649,6 +653,7 @@ local Bosses = {
 			healthScale = 0.1, -- about 10.600 HP at stage 15 (stage scaling is x7 by then)
 		},
 		Vulkaandraak = {
+			model = "VolcanoDragon",
 			attacks = { "LavaStomp", "FireBreath", "MeteorRain", "SummonFirebirds" },
 			specialRange = 90,
 			firstSpecialAfter = 4,
@@ -659,6 +664,7 @@ local Bosses = {
 			bodyColor = rgb(85, 45, 40),
 		},
 		Kraterwurm = {
+			model = "CraterWorm",
 			attacks = { "QuakeRing", "AcidSpit", "CraterRocks", "SummonMoonZombies" },
 			specialRange = 90,
 			firstSpecialAfter = 4,
@@ -669,6 +675,7 @@ local Bosses = {
 			bodyColor = rgb(120, 120, 130),
 		},
 		IJsmammoet = {
+			model = "IceMammoth",
 			attacks = { "IceStomp", "FrostBreath", "HailStorm", "SummonPenguins" },
 			specialRange = 90,
 			firstSpecialAfter = 4,
@@ -679,6 +686,7 @@ local Bosses = {
 			bodyColor = rgb(120, 95, 80),
 		},
 		Kraken = {
+			model = "Kraken",
 			attacks = { "TentacleSlam", "InkJet", "CoralRain", "SummonSharks" },
 			specialRange = 90,
 			firstSpecialAfter = 4,

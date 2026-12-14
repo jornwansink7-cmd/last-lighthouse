@@ -1,13 +1,14 @@
 --!strict
 -- Moves the parts of enemies that have a 3D model: plays the motions of Config/EnemyMeshes. The walk
 -- follows their real speed, idle motions never stop and every hit (attribute Attacks) plays the
--- attack. Only the look on this client changes (Motor6D.C0); the server never moves the joints.
+-- attack; a boss also moves with its special attacks (attribute Special). Only the look on this client changes (Motor6D.C0); the server never moves the joints.
 -- Placeholders have no joints and are skipped.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local Bosses = require(ReplicatedStorage.Shared.Config.Bosses)
 local EnemyMeshes = require(ReplicatedStorage.Shared.Config.EnemyMeshes)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 
@@ -16,6 +17,11 @@ local Attr = GameState.EnemyAttributes
 local ENEMY_TAG = "Enemy"
 local WALK_SPEED_MIN = 0.5 -- studs per second: slower counts as standing still
 local SPEED_SMOOTHING = 10 -- per second; the server's moves arrive in small jumps
+-- Special attacks of bosses, in seconds
+local STRIKE_TIME = 0.15 -- from charged to the blow
+local STRIKE_HOLD = 0.2
+local RECOVER_TIME = 0.6
+local SHAKE_SPEED = 22 -- radians per second
 local RESCAN_INTERVAL = 1 -- seconds between looking for parts that are not streamed in (or broken off)
 
 type Joint = { motor: Motor6D, rest: CFrame, motion: EnemyMeshes.Motion }
@@ -31,8 +37,10 @@ type Rig = {
 	phase: number, -- radians of the walk cycle
 	walk: number, -- 0 = standing, 1 = walking
 	attackStart: number,
+	special: any, -- values of the special attack (Config/Bosses.attacks), nil = none yet
+	specialStart: number,
 	offset: number, -- random, so a group does not move in step
-	connection: RBXScriptConnection,
+	connections: { RBXScriptConnection },
 }
 
 local EnemyAnimationController = {}
@@ -77,10 +85,20 @@ local function buildRig(model: Model, now: number): Rig?
 		phase = random:NextNumber(0, 2 * math.pi),
 		walk = 0,
 		attackStart = -math.huge,
+		special = nil,
+		specialStart = -math.huge,
 		offset = random:NextNumber(0, 10),
-		connection = model:GetAttributeChangedSignal(Attr.Attacks):Connect(function()
-			rig.attackStart = os.clock()
-		end),
+		connections = {
+			model:GetAttributeChangedSignal(Attr.Attacks):Connect(function()
+				rig.attackStart = os.clock()
+			end),
+			model:GetAttributeChangedSignal(Attr.Special):Connect(function()
+				local value = model:GetAttribute(Attr.Special)
+				local attackId = if typeof(value) == "string" then string.match(value, "^(%w+):") else nil
+				rig.special = if attackId then (Bosses.attacks :: any)[attackId] else nil
+				rig.specialStart = os.clock()
+			end),
+		},
 	}
 	findJoints(rig, now)
 	return rig
@@ -95,6 +113,36 @@ local function attackAmount(progress: number): number
 		return math.sin(progress / peak * math.pi / 2)
 	end
 	return (1 - (progress - peak) / (1 - peak)) ^ 2
+end
+
+-- How far a special attack is after `t` seconds: `charge` (0..1: angles, move, shake), `strike`
+-- (0..1: hit, hitMove) and `turn` (degrees, along with the beam of a Laser). nil = over.
+local function specialAmounts(special: any, t: number): (number?, number, number)
+	local windup: number = special.windup
+	local function rampDown(start: number, time: number): number
+		return 1 - math.clamp((t - start) / time, 0, 1)
+	end
+	if special.kind == "Stomp" then
+		if t > windup + STRIKE_HOLD + RECOVER_TIME then
+			return nil, 0, 0
+		end
+		local charge = math.sin(math.min(t / windup, 1) * math.pi / 2) * rampDown(windup - STRIKE_TIME, STRIKE_TIME)
+		local strike = math.clamp((t - windup + STRIKE_TIME) / STRIKE_TIME, 0, 1) * rampDown(windup + STRIKE_HOLD, RECOVER_TIME)
+		return charge, strike, 0
+	end
+	local ready = windup * 0.5
+	local ending = windup + (special.sweepTime or 0)
+	if t > ending + RECOVER_TIME then
+		return nil, 0, 0
+	end
+	local charge = math.sin(math.min(t / ready, 1) * math.pi / 2) * rampDown(ending, RECOVER_TIME)
+	local turn = 0
+	if special.sweepTime then
+		-- The beam goes from -sweepAngle / 2 to +sweepAngle / 2 (match/server/BossAttacks).
+		turn = (math.clamp((t - windup) / special.sweepTime, 0, 1) - 0.5) * special.sweepAngle * charge
+	end
+	local strike = math.clamp((t - ending + STRIKE_TIME) / STRIKE_TIME, 0, 1) * rampDown(ending + STRIKE_HOLD, RECOVER_TIME - STRIKE_HOLD)
+	return charge, strike, turn
 end
 
 local function animate(rig: Rig, dt: number, now: number, cameraPosition: Vector3)
@@ -115,6 +163,13 @@ local function animate(rig: Rig, dt: number, now: number, cameraPosition: Vector
 
 	local time = now + rig.offset
 	local hit = attackAmount((now - rig.attackStart) / config.attackTime)
+	local charge: number?, strike, turn = nil, 0, 0
+	if rig.special then
+		charge, strike, turn = specialAmounts(rig.special, now - rig.specialStart)
+		if not charge then
+			rig.special = nil
+		end
+	end
 	for _, joint in rig.joints do
 		local motion = joint.motion
 		local angles, move = Vector3.zero, Vector3.zero
@@ -140,6 +195,13 @@ local function animate(rig: Rig, dt: number, now: number, cameraPosition: Vector
 			angles += (motion.attack or Vector3.zero) * hit
 			move += (motion.attackMove or Vector3.zero) * hit
 		end
+		local special = if charge and motion.special then motion.special[rig.special.kind] else nil
+		if charge and special then
+			angles += (special.angles or Vector3.zero) * charge + (special.hit or Vector3.zero) * strike
+			angles += (special.shake or Vector3.zero) * (math.sin(now * SHAKE_SPEED) * charge)
+			angles += Vector3.new(0, (special.turn or 0) * turn, 0)
+			move += (special.move or Vector3.zero) * charge + (special.hitMove or Vector3.zero) * strike
+		end
 		if motion.fall then
 			move -= Vector3.new(0, time * EnemyMeshes.fallsPerSecond % 1 * motion.fall, 0)
 		end
@@ -150,7 +212,9 @@ end
 local function remove(model: Model)
 	local rig = rigs[model]
 	if rig then
-		rig.connection:Disconnect()
+		for _, connection in rig.connections do
+			connection:Disconnect()
+		end
 		rigs[model] = nil
 	end
 end

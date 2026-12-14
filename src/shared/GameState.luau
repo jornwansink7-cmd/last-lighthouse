@@ -53,6 +53,7 @@ local GameState = {
 		Slowed = "Slowed", -- true while a weapon (Vuurtorenstraal) slows the enemy
 		Burning = "Burning", -- true while the enemy burns (Signaalwerper)
 		Attacks = "Attacks", -- goes up by one for every attack (the client plays the motion)
+		Special = "Special", -- bosses: "<id in Bosses.attacks>:<number>", changes with every special attack (the client plays the motion)
 		Role = "Role", -- role id (Config/Enemies.roles), set by EnemyService
 		ModelId = "ModelId", -- key in Config/EnemyMeshes.models, set by EnemyModels (placeholders have none)
 	},

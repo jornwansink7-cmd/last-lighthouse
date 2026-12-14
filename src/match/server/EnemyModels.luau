@@ -10,6 +10,7 @@
 local ServerStorage = game:GetService("ServerStorage")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Bosses = require(ReplicatedStorage.Shared.Config.Bosses)
 local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
 local EnemyMeshes = require(ReplicatedStorage.Shared.Config.EnemyMeshes)
 local EnemyMeshBuilder = require(ReplicatedStorage.Shared.EnemyMeshBuilder)
@@ -26,6 +27,16 @@ local skin: Enemies.EnemySkin? = nil
 local modelIds: { [string]: string } = {} -- role id -> own model of this location
 local loading: { [string]: boolean } = {}
 local BODY_PARTS = { Legs = true, Torso = true, Arms = true, Head = true, Body = true, LeftWing = true, RightWing = true }
+
+-- The model a role uses here (key in EnemyMeshes.models). A boss has its own (Config/Bosses `model`).
+local function modelIdOf(roleId: string): string
+	if roleId == "Boss" then
+		local bossId = ReplicatedStorage:GetAttribute(GameState.Attributes.BossId)
+		local boss = if typeof(bossId) == "string" then Bosses.list[bossId] else nil
+		return (boss and boss.model) or roleId
+	end
+	return modelIds[roleId] or roleId
+end
 
 local function prepare(model: Model)
 	local hasJoints = model:FindFirstChildWhichIsA("Motor6D", true) ~= nil
@@ -134,7 +145,7 @@ function EnemyModels.load()
 		folder.Parent = ServerStorage
 	end
 	for _, roleId in Enemies.order do
-		local modelId = modelIds[roleId] or roleId
+		local modelId = modelIdOf(roleId)
 		if EnemyMeshes.models[modelId] and not loading[modelId] then
 			loading[modelId] = true
 			task.spawn(function()
@@ -156,7 +167,7 @@ function EnemyModels.build(roleId: string): (Model, CFrame)
 	assert(config, `Unknown enemy role "{roleId}": add it to Config/Enemies.luau`)
 
 	local folder = ServerStorage:FindFirstChild(MODELS_FOLDER)
-	local template = folder and folder:FindFirstChild(modelIds[roleId] or roleId)
+	local template = folder and folder:FindFirstChild(modelIdOf(roleId))
 	local model: Model
 	if template and template:IsA("Model") then
 		model = template:Clone()

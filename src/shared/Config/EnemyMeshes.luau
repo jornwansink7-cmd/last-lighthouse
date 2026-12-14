@@ -1,14 +1,15 @@
 --!strict
 -- The voxel 3D models of the enemies (model id -> model) and how they move. The models below have a
 -- role id as their id: a role uses them unless the location gives it an own model
--- (DefenseLocations `models`, from EnemyThemeModels). Without a model (the Boss) the placeholder
--- stays (shared/EnemyShapes).
+-- (DefenseLocations `models`, from EnemyThemeModels). Bosses have their own (EnemyBossModels). Without a
+-- model the placeholder stays (shared/EnemyShapes).
 --   * Made in Blender (assets/blender), imported once in Studio by hand; the mesh ids of every part
 --     except the Walker's are in EnemyMeshParts (generated).
 --   * match/server/EnemyModels builds one template per model this match needs from these values.
 --   * match/client/EnemyAnimationController plays the motions below.
 -- Positions are in studs from the feet (bottom centre); the body faces -Z, so its left is -X.
 
+local EnemyBossModels = require(script.Parent.EnemyBossModels)
 local EnemyMeshParts = require(script.Parent.EnemyMeshParts)
 local EnemyMotions = require(script.Parent.EnemyMotions)
 local EnemyThemeModels = require(script.Parent.EnemyThemeModels)
@@ -207,6 +208,9 @@ local EnemyMeshes = {
 	} :: { [string]: ModelConfig },
 }
 
+for id, config in EnemyBossModels do
+	EnemyMeshes.models[id] = config
+end
 for id, config in EnemyThemeModels do
 	EnemyMeshes.models[id] = config
 end

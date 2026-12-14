@@ -5,6 +5,16 @@
 
 local EnemyMeshParts = require(script.Parent.EnemyMeshParts)
 
+-- How a part of a boss moves during one kind of special attack (Config/Bosses.attacks `kind`).
+export type Special = {
+	angles: Vector3?, -- held while it charges (Stomp) or as long as the attack lasts
+	move: Vector3?, -- the same, in studs
+	shake: Vector3?, -- trembles with these angles meanwhile
+	turn: number?, -- Laser: turns along with the beam (1 = all the way)
+	hit: Vector3?, -- a short blow at the moment it strikes
+	hitMove: Vector3?, -- the same, in studs
+}
+
 -- How one part moves around its joint. Angles are degrees around X, Y and Z (+X swings an arm or
 -- leg forwards and leans a body backwards). Everything adds up.
 export type Motion = {
@@ -19,6 +29,7 @@ export type Motion = {
 	attack: Vector3?, -- at the top of a hit
 	attackMove: Vector3?, -- the same, in studs
 	fall: number?, -- falls this many studs over and over (drops)
+	special: { [string]: Special }?, -- bosses: kind of special attack -> movement
 }
 
 export type ModelConfig = {
@@ -31,6 +42,7 @@ export type ModelConfig = {
 	strideLength: number, -- studs walked per full swing (left + right step)
 	attackTime: number, -- seconds of one hit
 	motions: { [string]: Motion },
+	precise: boolean?, -- bullets hit the real shape instead of a box per part (bosses: their weak points must be free)
 }
 
 -- A body type: everything of a model except its parts and texture.
@@ -41,6 +53,7 @@ export type Kind = {
 	strideLength: number,
 	attackTime: number,
 	motions: { [string]: Motion },
+	precise: boolean?,
 }
 
 local v = Vector3.new
@@ -225,6 +238,16 @@ EnemyMotions.kinds = {
 			Head = { idle = v(0, 8, 0) },
 		},
 	},
+	-- Bosses: everything else differs per boss (EnemyBossModels)
+	boss = {
+		rootSize = v(8, 14, 6),
+		rootHeight = 15,
+		parents = { Eyes = "Head" },
+		strideLength = 16,
+		attackTime = 1.2,
+		motions = {},
+		precise = true,
+	},
 } :: { [string]: Kind }
 
 -- What differs from the kind; motions and parents are added to (or replace) those of the kind.
@@ -287,6 +310,7 @@ function EnemyMotions.model(id: string, kindName: string, texture: string, chang
 		strideLength = extra.strideLength or kind.strideLength,
 		attackTime = extra.attackTime or kind.attackTime,
 		motions = motions,
+		precise = kind.precise,
 	}
 end
 

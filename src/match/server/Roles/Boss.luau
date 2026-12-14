@@ -70,6 +70,8 @@ local function useSpecial(enemy: EnemyAI.Enemy, config: Bosses.BossConfig, targe
 	WorldSound.play("BossWarning", enemy.feet)
 	EnemyAI.face(enemy, target)
 	EnemyAI.place(enemy)
+	enemy.state.specials = (enemy.state.specials or 0) + 1
+	enemy.model:SetAttribute(GameState.EnemyAttributes.Special, `{attackId}:{enemy.state.specials}`)
 	local busy = attack(enemy, target, attackConfig)
 	local now = os.clock()
 	enemy.state.lastSpecial = attackId

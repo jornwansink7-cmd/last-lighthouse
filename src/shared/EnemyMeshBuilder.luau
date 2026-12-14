@@ -4,11 +4,14 @@
 
 local AssetService = game:GetService("AssetService")
 
+local Bosses = require(script.Parent.Config.Bosses)
 local EnemyMeshes = require(script.Parent.Config.EnemyMeshes)
 local EnemyShapes = require(script.Parent.EnemyShapes)
 local GameState = require(script.Parent.GameState)
 
 local EnemyMeshBuilder = {}
+
+local WEAK_POINTS = { Core = true, LeftVent = true, RightVent = true } -- glowing parts of a boss that take extra damage
 
 EnemyMeshBuilder.ROOT_HEIGHT_ATTRIBUTE = "RootHeight" -- on a model: studs from the feet to the root's centre
 
@@ -23,6 +26,7 @@ function EnemyMeshBuilder.build(modelId: string): Model
 	local root = EnemyShapes.makePart(model, "HumanoidRootPart", config.rootSize, Vector3.new(0, config.rootHeight, 0), Color3.new())
 	root.Transparency = 1
 	root.CastShadow = false
+	root.CanQuery = not config.precise -- its box would cover weak points from the side
 	model.PrimaryPart = root
 	model:SetAttribute(EnemyMeshBuilder.ROOT_HEIGHT_ATTRIBUTE, config.rootHeight)
 
@@ -35,7 +39,9 @@ function EnemyMeshBuilder.build(modelId: string): Model
 		task.defer(function()
 			local ok, result = pcall(function()
 				return AssetService:CreateMeshPartAsync(Content.fromUri(partConfig.mesh), {
-					CollisionFidelity = Enum.CollisionFidelity.Box,
+					CollisionFidelity = if config.precise and not partConfig.glow
+						then Enum.CollisionFidelity.PreciseConvexDecomposition
+						else Enum.CollisionFidelity.Box,
 				})
 			end)
 			if ok then
@@ -62,7 +68,10 @@ function EnemyMeshBuilder.build(modelId: string): Model
 			part.Material = Enum.Material.Neon
 			part.Color = partConfig.glow
 			part.CastShadow = false
-			part.CanQuery = false
+			part.CanQuery = WEAK_POINTS[name] == true
+			if WEAK_POINTS[name] then
+				part:SetAttribute(Bosses.WEAK_POINT_ATTRIBUTE, true)
+			end
 		else
 			part.Material = Enum.Material.SmoothPlastic
 			part.TextureID = config.texture

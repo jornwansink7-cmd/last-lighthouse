@@ -103,7 +103,7 @@ def build():
         info[role] = {"x": x, "parts": {}}
         total = 0
         for part, (vox, joint) in parts.items():
-            is_glow = part in GLOW or part.endswith("Glow")
+            is_glow = part in GLOW or part.rstrip("0123456789").endswith("Glow")
             _, tris = kit.make_object(f"{role}_{part}", vox, joint, voxel, (x, 0, -lowest * voxel), glow if is_glow else plain, coll)
             total += tris
             lo = [min(p[a] for p in vox) * voxel for a in range(3)]
