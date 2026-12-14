@@ -195,6 +195,11 @@ function ChartMenu.create(menuName: string, count: number, onSelect: (number) ->
 		stats[index] = { value = value, caption = caption }
 	end
 	local enemies = text("Enemies", Theme.fonts.body, 18, LEFT_X, 282, LEFT_WIDTH, 42)
+	-- Nine long names take a third line: the text shrinks to fit.
+	enemies.TextScaled = true
+	local enemiesSize = Instance.new("UITextSizeConstraint")
+	enemiesSize.MaxTextSize = 18
+	enemiesSize.Parent = enemies
 	local status = text("Status", Theme.fonts.title, 22, LEFT_X, 330, LEFT_WIDTH, 28)
 
 	-- Middle: the 3D view of the enemies.
