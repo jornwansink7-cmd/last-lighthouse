@@ -67,19 +67,20 @@ function EnemyPreview.items(names: { [string]: string }, models: { [string]: str
 	return items
 end
 
--- The body to show. Yields the first time a voxel model is needed.
-local function bodyOf(item: Item): Model
-	if not EnemyMeshes.models[item.modelId] then
-		return EnemyShapes.build(item.roleId, item.bossId)
+-- A voxel model to look at (menus, statues in the trophy hall), or nil when there is none or it
+-- cannot load. Yields the first time a model is needed.
+function EnemyPreview.voxelBody(modelId: string): Model?
+	if not EnemyMeshes.models[modelId] then
+		return nil
 	end
-	local cached = cache[item.modelId]
+	local cached = cache[modelId]
 	if cached then
 		return cached:Clone()
 	end
-	local ok, result = pcall(EnemyMeshBuilder.build, item.modelId)
+	local ok, result = pcall(EnemyMeshBuilder.build, modelId)
 	if not ok then
-		warn(`[EnemyPreview] could not load the model {item.modelId}, using the placeholder: {result}`)
-		return EnemyShapes.build(item.roleId, item.bossId)
+		warn(`[EnemyPreview] could not load the model {modelId}, using the placeholder: {result}`)
+		return nil
 	end
 	-- Only to look at: without the invisible root, which would count for the size.
 	local root = result:FindFirstChild("HumanoidRootPart")
@@ -87,8 +88,12 @@ local function bodyOf(item: Item): Model
 		root:Destroy()
 	end
 	ContentProvider:PreloadAsync({ result }) -- otherwise it shows up in pieces
-	cache[item.modelId] = result
+	cache[modelId] = result
 	return result:Clone()
+end
+
+local function bodyOf(item: Item): Model
+	return EnemyPreview.voxelBody(item.modelId) or EnemyShapes.build(item.roleId, item.bossId)
 end
 
 -- Builds the window. Returns the function that fills it: `key` names the destination; with the same

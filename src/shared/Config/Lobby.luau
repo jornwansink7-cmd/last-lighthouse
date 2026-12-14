@@ -41,11 +41,16 @@ local Lobby = {
 	leaderboardRefresh = 120, -- seconds between two updates of the board (DataStore limits)
 	leaderboardJoinDelay = 10, -- seconds after someone joins before the board updates once extra
 	-- Statues stand in rows in front of the hall (Restored.Body), the board hangs on its east wall.
-	trophyRowDistances = { 5, 9 }, -- studs in front of the hall's front wall, one per row
-	trophySpacing = 3, -- studs between two pedestals in a row
+	trophyRowDistances = { 4, 9 }, -- studs in front of the hall's front wall, one per row
+	trophyRowHeights = { 3.2, 1.2 }, -- studs a pedestal is high, per row: the back row stands above the front row
+	trophyLight = { color = Color3.fromRGB(255, 225, 180), brightness = 1.2, range = 26, distance = 14, height = 8 }, -- in front of the statues
+	trophySpacing = 3.9, -- studs between two pedestals in a row
+	trophyOffset = -3.5, -- studs the rows are moved sideways (x), away from the sign of the hall
 	rankingBoardSize = Vector2.new(10, 7), -- studs (width, height)
-	pedestalSize = Vector3.new(2, 1.2, 2), -- studs
-	statueColor = Color3.fromRGB(205, 170, 90),
+	pedestalSize = Vector2.new(2.2, 2.2), -- studs (width, depth)
+	statueSize = Vector2.new(3.2, 3.4), -- studs a boss statue fits in (width, height)
+	statueDistance = 70, -- studs from the hall: only then the statues load and show (they are detailed)
+	statueColor = Color3.fromRGB(205, 170, 90), -- placeholder statue, while or when the real one cannot load
 	emptyPedestalColor = Color3.fromRGB(90, 90, 95),
 
 	-- Restore effect (client only)
