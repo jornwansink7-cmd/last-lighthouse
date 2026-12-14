@@ -63,12 +63,13 @@ local GameState = {
 		Coins = "Coins",
 		UpgradesBought = "UpgradesBought", -- how many lobby upgrades are bought (they go in order)
 		OwnedWeapons = "OwnedWeapons", -- comma-separated weapon ids
+		Chests = "Chests", -- JSON: story stage -> unopened weapon chests (see shared/ChestUtil)
 		Loadout = "Loadout", -- comma-separated weapon ids taken into a match (slot 1, slot 2)
 		LoadoutSlots = "LoadoutSlots", -- how many loadout slots the player has (1, or 2 after Arsenal)
 		ActiveSlot = "ActiveSlot", -- match: loadout slot of the weapon in the player's hands
 		StoryStageCleared = "StoryStageCleared", -- highest story stage cleared (0 = none)
 		DefenseCleared = "DefenseCleared", -- JSON: location id -> difficulties cleared there (see shared/DefenseProgress)
-		MatchUnlocks = "MatchUnlocks", -- Defense: what the won match unlocked for this player (lines of text, "" = nothing)
+		MatchUnlocks = "MatchUnlocks", -- match: what winning unlocked or gave this player (lines of text, "" = nothing)
 		IsLightKeeper = "IsLightKeeper",
 		WeaponId = "WeaponId", -- the weapon in the player's hands
 		FireRate = "FireRate", -- the weapon's fire rate including attachments (for the client cooldown)

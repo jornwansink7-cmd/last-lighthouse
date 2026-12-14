@@ -1,0 +1,146 @@
+--!strict
+-- The chest stall in the lobby (upgrade ChestStall): open the chests you earned in Story, buy the chest
+-- of your highest cleared stage, and choose the weapons you take into a match.
+-- The clients (ChestController, WeaponMenuController) only ask; everything is checked and rolled here.
+-- A chest is opened the moment the server rolls it: the animation only shows the result.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local ChestUtil = require(ReplicatedStorage.Shared.ChestUtil)
+local Chests = require(ReplicatedStorage.Shared.Config.Chests)
+local Combat = require(ReplicatedStorage.Shared.Config.Combat)
+local GameState = require(ReplicatedStorage.Shared.GameState)
+local Lobby = require(ReplicatedStorage.Shared.Config.Lobby)
+local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
+local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
+local DataService = require(script.Parent.Common.DataService)
+
+local Kinds = GameState.AnnouncementKinds
+
+local PROMPT_NAME = "ChestPrompt"
+
+local ChestStallService = {}
+
+local random = Random.new()
+local openedAt: { [Player]: number } = {}
+
+local function toast(player: Player, text: string, kind: string)
+	Remotes.get("Toast"):FireClient(player, text, kind)
+end
+
+local function canUseStall(player: Player): boolean
+	if not DataService.isLoaded(player) then
+		toast(player, "Je gegevens worden nog geladen", Kinds.Bad)
+		return false
+	end
+	if not DataService.hasUpgrade(player, Chests.upgradeId) then
+		toast(player, `Herstel eerst: {Upgrades.byId[Chests.upgradeId].displayName}`, Kinds.Bad)
+		return false
+	end
+	return true
+end
+
+local function onBuyChest(player: Player)
+	if not canUseStall(player) then
+		return
+	end
+	local stage = ChestUtil.stageForSale(DataService.getStoryStageCleared(player))
+	if not stage then
+		toast(player, "Haal eerst stage 1 in Story", Kinds.Bad)
+		return
+	end
+	local price = Chests.list[stage].price
+	if not DataService.trySpendCoins(player, price) then
+		toast(player, `Je hebt {price - DataService.getCoins(player)} coins te weinig`, Kinds.Bad)
+		return
+	end
+	DataService.addChests(player, stage, 1)
+	toast(player, `{ChestUtil.displayName(stage)} gekocht`, Kinds.Good)
+end
+
+local function onOpenChest(player: Player, stage: any)
+	if typeof(stage) ~= "number" or not Chests.list[stage] or not canUseStall(player) then
+		return
+	end
+	local now = os.clock()
+	if now - (openedAt[player] or -math.huge) < Chests.openCooldown then
+		return
+	end
+	if not DataService.takeChest(player, stage) then
+		return
+	end
+	openedAt[player] = now
+
+	local weaponId, tierId = ChestUtil.roll(stage, random)
+	local previousTier = DataService.getWeaponTier(player, weaponId)
+	local result = DataService.grantWeapon(player, weaponId, tierId)
+	local refund = 0
+	if result == "Duplicate" then
+		refund = ChestUtil.refund(stage)
+		DataService.addCoins(player, refund)
+	end
+	Remotes.get("ChestOpened"):FireClient(player, {
+		stage = stage,
+		weaponId = weaponId,
+		tier = tierId,
+		result = result,
+		previousTier = previousTier,
+		refund = refund,
+	})
+end
+
+local function onSetLoadout(player: Player, slot: any, weaponId: any)
+	if typeof(slot) ~= "number" or typeof(weaponId) ~= "string" or not canUseStall(player) then
+		return
+	end
+	local weapon = Weapons[weaponId]
+	if not weapon or not DataService.ownsWeapon(player, weaponId) then
+		return
+	end
+	if slot > DataService.getLoadoutSlots(player) then
+		local arsenal = Upgrades.byId[Combat.arsenalUpgradeId]
+		toast(player, `Een tweede wapen meenemen kan na: {arsenal.displayName}`, Kinds.Bad)
+		return
+	end
+	if DataService.setLoadout(player, slot, weaponId) then
+		toast(player, `{weapon.displayName} gaat mee in slot {slot}`, Kinds.Good)
+	end
+end
+
+local function addPrompt()
+	local spot = workspace:WaitForChild("Lobby"):WaitForChild("Upgrades"):WaitForChild(Chests.upgradeId)
+		:WaitForChild("Restored")
+		:WaitForChild(Chests.spotPartName)
+	-- The stall only shows (and so the prompt) for players who restored it; IslandController hides the
+	-- Restored model for everyone else. The server checks again anyway.
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = PROMPT_NAME
+	prompt.ActionText = "Bekijken"
+	prompt.ObjectText = Upgrades.byId[Chests.upgradeId].displayName
+	prompt.HoldDuration = 0
+	prompt.MaxActivationDistance = Lobby.promptDistance
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = spot
+	prompt.Triggered:Connect(function(player: Player)
+		if canUseStall(player) then
+			Remotes.get("OpenChestStall"):FireClient(player)
+		end
+	end)
+end
+
+function ChestStallService:Init()
+	Remotes.get("BuyChest").OnServerEvent:Connect(onBuyChest)
+	Remotes.get("OpenChest").OnServerEvent:Connect(onOpenChest)
+	Remotes.get("SetLoadout").OnServerEvent:Connect(onSetLoadout)
+	Players.PlayerRemoving:Connect(function(player: Player)
+		openedAt[player] = nil
+	end)
+end
+
+function ChestStallService:Start()
+	addPrompt()
+end
+
+return ChestStallService

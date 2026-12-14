@@ -15,6 +15,7 @@ local StoryStages = require(ReplicatedStorage.Shared.Config.StoryStages)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local ChestUtil = require(ReplicatedStorage.Shared.ChestUtil)
 local StoryProgress = require(ReplicatedStorage.Shared.StoryProgress)
 local ChartMenu = require(script.Parent.ChartMenu)
 local EnemyPreview = require(script.Parent.EnemyPreview)
@@ -43,9 +44,10 @@ local function lockReason(target: Player, stage: number): string?
 	return StoryProgress.lockReason(stage, number(target, PlayerAttr.StoryStageCleared), number(target, PlayerAttr.UpgradesBought))
 end
 
--- What finishing the stage gives: a boss attachment, a clue.
+-- What finishing the stage gives: its weapon chest, a boss attachment, a clue.
 local function rewardRows(stage: number, config: StoryStages.StageConfig): { ChartMenu.ListRow }
 	local rows: { ChartMenu.ListRow } = {}
+	table.insert(rows, { text = ChestUtil.displayName(stage), value = `{ChestUtil.clearReward(stage)}× per keer`, color = colors.gold })
 	if config.bossName then
 		table.insert(rows, { text = "Attachment", value = "1 per speler", color = Attachments.rarities.Epic.color })
 	end

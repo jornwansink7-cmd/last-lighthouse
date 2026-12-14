@@ -17,6 +17,9 @@ local Studio = {
 	-- { "StormRifle:C", "Minigun:SSS" } (ids in Config/Weapons). nil = your own loadout.
 	loadout = nil :: { string }?,
 
+	-- Have exactly these unopened chests when joining (story stage -> count), e.g. { [1] = 5, [15] = 20 }.
+	chests = nil :: { [number]: number }?,
+
 	-- Match places started directly in Studio (without teleport data from the lobby):
 	defenseLocation = "NeonLighthouse", -- key in Config/DefenseLocations
 	difficulty = "Normal", -- key in Config/Difficulty

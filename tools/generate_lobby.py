@@ -88,7 +88,6 @@ upgrades["Harbor"]=(
      part("MotorboatCabin",(4,2,4),(11,0.5,-132),GREY_L,SMOOTH),
      part("MotorboatEngine",(2,2,1.5),(11,-0.5,-137.5),GREY_D,METAL)])
 GEN={ # id: (x,z,w,h,d,y)
- "WeaponShop":(-40,-50,14,10,10,0),
  "Workbench":(-62,-24,10,6,8,0),
  "KeeperHouse":(50,10,14,9,12,0),
  "Boathouse":(-32,-100,16,8,12,-1),
@@ -99,7 +98,35 @@ for uid,(x,z,w,h,d,y) in GEN.items():
     upgrades[uid]=(ruin(x,z,w,h,d,y),house(x,z,w,h,d,y))
 upgrades["Boathouse"][1].extend([part("BigBoatHull",(8,3,20),(-32,-1.8,-122),WOOD_D,WOODPLANKS),
     part("BigBoatMast",(0.8,12,0.8),(-32,5,-120),WOODC,WOOD),part("BigBoatSail",(0.3,8,8),(-32,6,-120),c(220,215,200),SMOOTH)])
-upgrades["WeaponShop"][1].append(part("WeaponRack",(6,4,0.6),(-40,3,-55.6),WOOD_D,WOOD))
+# 3 Chest stall (front faces -Z; a chest stands on ChestSpot while it opens)
+def crate(name,x,y,z,s,wood,metal):
+    return [part(name,(1.8*s,1.1*s,1.2*s),(x,y+0.55*s,z),wood,WOODPLANKS),
+            part(name+"Lid",(1.9*s,0.5*s,1.3*s),(x,y+1.35*s,z),wood,WOODPLANKS),
+            part(name+"Band",(0.3*s,1.65*s,1.34*s),(x,y+0.8*s,z),metal,METAL)]
+SX,SZ=-40,-52
+upgrades["ChestStall"]=(
+    [part("Floor",(13,0.4,9),(SX,0.2,SZ),WOOD_D,WOODPLANKS),
+     part("PostA",(0.6,4,0.6),(SX-6,2.4,SZ-4),WOOD_D,WOOD),part("PostB",(0.6,7,0.6),(SX+6,3.9,SZ+4),WOOD_D,WOOD),
+     part("PostC",(0.6,2,0.6),(SX+6,1.4,SZ-4),WOOD_D,WOOD),
+     part("FallenAwning",(9,0.5,6),(SX-1,1.2,SZ+1),c(120,60,55),WOODPLANKS),
+     part("BrokenCounter",(5,1.8,2),(SX-3,1.3,SZ-2.5),WOODC,WOODPLANKS),
+     part("Weeds",(4,1.6,3),(SX+3.5,1.2,SZ-1),MOSS,GRASS),part("Moss",(5,0.3,2),(SX-2,1.6,SZ+2),MOSS,GRASS)],
+    [part("Floor",(13,0.4,9),(SX,0.2,SZ),WOODC,WOODPLANKS)]+
+    [part(f"Post{i}",(0.6,9,0.6),(SX+dx,4.9,SZ+dz),WOOD_D,WOOD) for i,(dx,dz) in enumerate([(-6,-4),(6,-4),(-6,4),(6,4)])]+
+    [part(f"AwningBack{i}",(2,0.4,5),(SX-6+i*2,9.8,SZ+2.5),RED if i%2==0 else WHITE,SMOOTH) for i in range(7)]+
+    [part(f"AwningFront{i}",(2,0.4,5),(SX-6+i*2,9.4,SZ-2.5),RED if i%2==0 else WHITE,SMOOTH) for i in range(7)]+
+    [part(f"AwningEdge{i}",(2,0.9 if i%2==0 else 1.3,0.3),(SX-6+i*2,8.9 if i%2==0 else 8.7,SZ-5),RED if i%2==0 else WHITE,SMOOTH) for i in range(7)]+
+    [part("BackWall",(12.6,7,0.4),(SX,3.9,SZ+4.2),WOOD_D,WOODPLANKS),
+     part("Counter",(11.4,2.2,1.8),(SX,1.5,SZ-3),WOODC,WOODPLANKS),
+     part("CounterTop",(12,0.3,2.4),(SX,2.75,SZ-3),WOOD_D,WOOD),
+     part("ChestSpot",(1,0.2,1),(SX,3,SZ-3),WOODC,WOOD,props={"Transparency":1,"CanCollide":False,"CanQuery":False}),
+     part("Shelf",(11,0.3,1.8),(SX,4.2,SZ+3.1),WOODC,WOOD)]+
+    crate("CrateA",SX-4,0.4,SZ+2.6,1.4,c(124,104,84),c(96,92,88))+crate("CrateB",SX-0.5,0.4,SZ+2.8,1.2,c(62,84,92),c(160,110,66))+
+    crate("CrateC",SX+3.6,0.4,SZ+2.6,1.5,c(104,50,40),c(205,170,90))+
+    crate("CrateD",SX-3.2,4.35,SZ+3.1,1,c(86,48,104),c(150,210,160))+crate("CrateE",SX+0.4,4.35,SZ+3.1,1.1,c(120,28,38),GOLD)+
+    crate("CrateF",SX+3.8,4.35,SZ+3.1,1,c(46,56,96),c(235,215,110))+
+    [part("LampLeft",(0.9,1.1,0.9),(SX-4.6,7.8,SZ-3.6),WARM,NEON,children=[light(16,1.4,WARM)]),
+     part("LampRight",(0.9,1.1,0.9),(SX+4.6,7.8,SZ-3.6),WARM,NEON,children=[light(16,1.4,WARM)])])
 upgrades["Workbench"][1].append(part("Bench",(6,3,3),(-62,1.5,-31),WOODC,WOODPLANKS))
 # 5 Paths and stairs
 upgrades["PathsAndStairs"]=(
@@ -149,10 +176,10 @@ upgrades["CliffCannon"]=(
     [part("RustyBarrel",(8,2,2),(75,9,-70),c(110,70,50),METAL),part("BrokenBase",(4,1,4),(72,8.5,-66),GREY_D,SLATE)],
     [part("CannonBase",(5,2,5),(75,9,-70),GREY_D,METAL),part("Barrel",(2,2,9),(75,11,-72.5),c(40,40,45),METAL)])
 
-BOARDS={"Lighthouse":(-11,-14),"Harbor":(9,-104),"WeaponShop":(-28,-60),"Workbench":(-54,-33),"PathsAndStairs":(26,-8),
+BOARDS={"Lighthouse":(-11,-14),"Harbor":(9,-104),"ChestStall":(-28,-60),"Workbench":(-54,-33),"PathsAndStairs":(26,-8),
  "KeeperHouse":(62,-1),"Boathouse":(-18,-104),"PolishedLamp":(11,-14),"Garden":(-44,17),"RadioTower":(52,32),
  "Arsenal":(28,6),"Campfire":(11,-46),"TrophyHall":(-36,54),"CliffCannon":(66,-48),"GoldenLamp":(-14,4)}
-ORDER=["Lighthouse","Harbor","WeaponShop","Workbench","PathsAndStairs","KeeperHouse","Boathouse","PolishedLamp","Garden","RadioTower","Arsenal","Campfire","TrophyHall","CliffCannon","GoldenLamp"]
+ORDER=["Lighthouse","Harbor","ChestStall","Workbench","PathsAndStairs","KeeperHouse","Boathouse","PolishedLamp","Garden","RadioTower","Arsenal","Campfire","TrophyHall","CliffCannon","GoldenLamp"]
 upmodels=[]
 for uid in ORDER:
     broken,restored=upgrades[uid]

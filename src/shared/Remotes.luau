@@ -22,8 +22,11 @@ local EVENT_NAMES: { string } = {
 	"ShotFired", -- server -> all clients: (shooter: Player?, origin: Vector3, hitPositions: { Vector3 }, weaponId: string) for tracers
 	"Trigger", -- client -> server: (held: boolean) trigger pressed or released (Minigun spin-up)
 	"SwitchWeapon", -- client -> server: (slot: number) switch to the weapon in this loadout slot
-	-- Weapon shop (lobby)
-	"OpenShop", -- server -> one client: open the weapon shop menu
+	-- Chest stall (lobby)
+	"OpenChestStall", -- server -> one client: open the chest menu
+	"BuyChest", -- client -> server: buy the chest of the highest cleared story stage
+	"OpenChest", -- client -> server: (stage: number) open one of your chests of this stage
+	"ChestOpened", -- server -> one client: (reward: { stage, weaponId, tier, result, previousTier?, refund }) play the animation
 	"SetLoadout", -- client -> server: (slot: number, weaponId: string) take a weapon into a match
 	-- Workbench (lobby)
 	"OpenWorkbench", -- server -> one client: open the workbench menu

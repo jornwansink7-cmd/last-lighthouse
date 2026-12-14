@@ -22,6 +22,7 @@ local StoryStages = require(ReplicatedStorage.Shared.Config.StoryStages)
 local Studio = require(ReplicatedStorage.Shared.Config.Studio)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local ChestUtil = require(ReplicatedStorage.Shared.ChestUtil)
 local StoryProgress = require(ReplicatedStorage.Shared.StoryProgress)
 local DataService = require(script.Parent.Common.DataService)
 local TeleportUtil = require(script.Parent.Common.TeleportUtil)
@@ -143,6 +144,10 @@ local function endMatch(result: string)
 	if result == States.Won then
 		for _, player in Players:GetPlayers() do
 			local unlocked = DataService.markStoryStageCleared(player, stage)
+			-- The chest of this stage, every time it is won; it waits at the stall on the island.
+			local chests = ChestUtil.clearReward(stage)
+			DataService.addChests(player, stage, chests)
+			table.insert(unlocked, `Je krijgt {if chests > 1 then `{chests}× ` else ""}{ChestUtil.displayName(stage)}. Open {if chests > 1 then "ze" else "hem"} bij het kraampje op je eiland!`)
 			player:SetAttribute(PlayerAttr.MatchUnlocks, table.concat(unlocked, "\n"))
 		end
 	end

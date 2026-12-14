@@ -18,6 +18,7 @@ local Studio = require(ReplicatedStorage.Shared.Config.Studio)
 local StoryStages = require(ReplicatedStorage.Shared.Config.StoryStages)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 local WeaponConfigs = require(ReplicatedStorage.Shared.Config.Weapons)
+local ChestUtil = require(ReplicatedStorage.Shared.ChestUtil)
 local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
 local DefenseProgress = require(ReplicatedStorage.Shared.DefenseProgress)
 local GameState = require(ReplicatedStorage.Shared.GameState)
@@ -36,6 +37,7 @@ export type PlayerData = {
 	Coins: number,
 	UpgradesBought: number, -- lobby upgrades go in order, so this many from the start of the list
 	Weapons: { [string]: string }, -- owned weapon id -> its tier (Config/WeaponTiers)
+	Chests: ChestUtil.Counts, -- unopened weapon chests: story stage (as text) -> how many
 	Loadout: { string }, -- weapons taken into a match: one, or two after upgrade Arsenal
 	Attachments: { Attachment },
 	WeaponAttachments: { [string]: { [string]: string } }, -- weapon id -> slot -> attachment id
@@ -53,6 +55,7 @@ local function makeTemplate(): PlayerData
 		Coins = 0,
 		UpgradesBought = 0,
 		Weapons = { [Combat.starterWeaponId] = Combat.starterTier },
+		Chests = {},
 		Loadout = { Combat.starterWeaponId },
 		Attachments = {},
 		WeaponAttachments = {},
@@ -101,6 +104,7 @@ local function publish(player: Player, data: PlayerData)
 	player:SetAttribute(PlayerAttr.OwnedWeapons, table.concat(ownedWeaponIds(data), ","))
 	player:SetAttribute(PlayerAttr.Loadout, table.concat(data.Loadout, ","))
 	player:SetAttribute(PlayerAttr.LoadoutSlots, loadoutSlots(data))
+	player:SetAttribute(PlayerAttr.Chests, ChestUtil.encode(data.Chests))
 	player:SetAttribute(PlayerAttr.StoryStageCleared, data.StoryStageCleared)
 	player:SetAttribute(PlayerAttr.DefenseCleared, DefenseProgress.encode(data.DefenseCleared))
 	player:SetAttribute(PlayerAttr.AttachmentData, AttachmentUtil.encode(collection(data)))
@@ -248,6 +252,13 @@ local function applyStudioSettings(data: PlayerData)
 			if Attachments.rarities[rarityId] then
 				storeAttachment(data, AttachmentUtil.rollWithRarity(rarityId, random))
 			end
+		end
+	end
+	local studioChests = Studio.chests
+	if studioChests then
+		data.Chests = {}
+		for stage, count in studioChests do
+			data.Chests[tostring(stage)] = count
 		end
 	end
 	local studioLoadout = Studio.loadout
@@ -438,6 +449,12 @@ function DataService.ownsWeapon(player: Player, weaponId: string): boolean
 	return data ~= nil and data.Weapons[weaponId] ~= nil
 end
 
+-- The tier the player has of a weapon, or nil without it.
+function DataService.getWeaponTier(player: Player, weaponId: string): string?
+	local data = DataService.getData(player)
+	return if data then data.Weapons[weaponId] else nil
+end
+
 -- Gives a weapon in a tier. "New": the player did not have it; "Upgrade": it was a lower tier and is
 -- replaced (its attachments stay on it); "Duplicate": they had this tier or better, nothing changes.
 function DataService.grantWeapon(player: Player, weaponId: string, tierId: string): string?
@@ -586,6 +603,32 @@ function DataService.scrapAttachment(player: Player, attachmentId: string): numb
 	data.Coins += coins
 	changed(player, data)
 	return coins
+end
+
+-- Chests
+
+function DataService.addChests(player: Player, stage: number, count: number)
+	local data = DataService.getData(player)
+	if data and count > 0 then
+		data.Chests[tostring(stage)] = ChestUtil.count(data.Chests, stage) + count
+		changed(player, data)
+	end
+end
+
+-- Takes one unopened chest away. Returns whether there was one.
+function DataService.takeChest(player: Player, stage: number): boolean
+	local data = DataService.getData(player)
+	local count = if data then ChestUtil.count(data.Chests, stage) else 0
+	if not data or count < 1 then
+		return false
+	end
+	if count > 1 then
+		data.Chests[tostring(stage)] = count - 1
+	else
+		data.Chests[tostring(stage)] = nil
+	end
+	changed(player, data)
+	return true
 end
 
 -- Story progress

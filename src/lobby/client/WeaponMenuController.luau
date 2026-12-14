@@ -1,5 +1,5 @@
 --!strict
--- The weapon shop menu (lobby). Opens when the server sends "OpenShop" (prompt at the weapon rack).
+-- The menu with all weapons (lobby). Opens from the chest menu at the stall (ChestController).
 -- Left: all weapons with their status. Right: the chosen weapon's tier, stats and buttons to
 -- take it into a match (slot 1, or slot 2 after upgrade Arsenal).
 -- Only asks the server ("SetLoadout"); what you own comes back as Player attributes.
@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
+local Chests = require(ReplicatedStorage.Shared.Config.Chests)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Lobby = require(ReplicatedStorage.Shared.Config.Lobby)
@@ -24,7 +25,7 @@ local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 local PlayerAttr = GameState.PlayerAttributes
 local colors = Theme.colors
 
-local MENU_NAME = "WeaponShop"
+local MENU_NAME = "WeaponMenu"
 local LIST_WIDTH = 310
 local ROW_HEIGHT = 54
 local PADDING = 20
@@ -36,7 +37,10 @@ local player = Players.LocalPlayer
 type Row = { button: TextButton, border: UIStroke, status: TextLabel }
 type StatBar = { fill: Frame, value: TextLabel }
 
-local ShopController = {}
+local WeaponMenuController = {}
+
+-- Set by ChestController: the button "Kisten" goes back to the chest menu.
+WeaponMenuController.onChests = nil :: (() -> ())?
 
 local gui: ScreenGui
 local menu: Frame
@@ -397,11 +401,11 @@ local function build()
 	end
 
 	gui = Instance.new("ScreenGui")
-	gui.Name = "WeaponShop"
+	gui.Name = "WeaponMenu"
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = 5
 
-	menu = UiKit.menuBoard(gui, Lobby.shopMenuSize)
+	menu = UiKit.menuBoard(gui, Chests.menuSize)
 
 	local title = newLabel(menu, "Je wapens", Theme.fonts.title, 44, colors.gold)
 	title.Position = UDim2.fromOffset(PADDING, 8)
@@ -411,6 +415,17 @@ local function build()
 	coinsLabel.AnchorPoint = Vector2.new(1, 0)
 	coinsLabel.Position = UDim2.new(1, -44, 0, 10)
 	coinsLabel.Size = UDim2.new(0.4, 0, 0, 50)
+
+	local chests = newButton(menu, "Kisten")
+	chests.Name = "Chests"
+	chests.Position = UDim2.fromOffset(PADDING + 230, 16)
+	chests.Size = UDim2.fromOffset(150, 40)
+	chests.Activated:Connect(function()
+		local onChests = WeaponMenuController.onChests
+		if onChests then
+			onChests()
+		end
+	end)
 
 	UiKit.closeButton(menu, function()
 		MenuStack.close(MENU_NAME)
@@ -437,7 +452,7 @@ local function rootPosition(): Vector3?
 	return if root and root:IsA("BasePart") then root.Position else nil
 end
 
-local function open()
+function WeaponMenuController.open()
 	-- Start on the weapon you take into a match.
 	selectedId = loadout()[1] or Combat.starterWeaponId
 	refresh()
@@ -445,9 +460,8 @@ local function open()
 	MenuStack.open(MENU_NAME)
 end
 
-function ShopController:Start()
+function WeaponMenuController:Start()
 	build()
-	Remotes.get("OpenShop").OnClientEvent:Connect(open)
 	for _, attribute in
 		{ PlayerAttr.Coins, PlayerAttr.AttachmentData, PlayerAttr.Loadout, PlayerAttr.LoadoutSlots }
 	do
@@ -457,10 +471,10 @@ function ShopController:Start()
 	RunService.Heartbeat:Connect(function()
 		local from = openedAt
 		local position = rootPosition()
-		if from and position and (position - from).Magnitude > Lobby.shopCloseDistance then
+		if from and position and (position - from).Magnitude > Lobby.stallCloseDistance then
 			MenuStack.close(MENU_NAME)
 		end
 	end)
 end
 
-return ShopController
+return WeaponMenuController

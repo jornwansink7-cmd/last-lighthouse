@@ -22,8 +22,8 @@ local Upgrades = {
 	list = {
 		{ id = "Lighthouse", displayName = "Vuurtoren herstellen", price = 250, change = "Gaten gedicht, begroeiing weg, lamp brandt weer zwak", effect = "Lichtbundel werkt in Verdedigen" },
 		{ id = "Harbor", displayName = "Haven herstellen", price = 500, change = "Nieuwe steiger en een motorboot", effect = "Ontgrendelt de modus Verdedigen" },
-		{ id = "WeaponShop", displayName = "Wapenwinkel", price = 800, change = "Oude schuur wordt een winkel met wapenrek", effect = "Opent de wapenwinkel" },
-		{ id = "Workbench", displayName = "Werkbank", price = 1200, change = "Werkplaats naast de winkel", effect = "Attachments op wapens zetten en wisselen" },
+		{ id = "ChestStall", displayName = "Kistenkraampje", price = 800, change = "Ingestort kraampje wordt weer een kraam vol kisten", effect = "Kisten openen en kopen, wapens kiezen" },
+		{ id = "Workbench", displayName = "Werkbank", price = 1200, change = "Werkplaats naast het kraampje", effect = "Attachments op wapens zetten en wisselen" },
 		{ id = "PathsAndStairs", displayName = "Paden en trappen", price = 1700, change = "Overgroeide paden vrij, nieuwe trappen", effect = "+20% loopsnelheid in de lobby, nieuwe delen bereikbaar" },
 		{ id = "KeeperHouse", displayName = "Wachtershuisje", price = 2300, change = "Huisje van de wachter opgeknapt", effect = "+10% max HP in alle modes" },
 		{ id = "Boathouse", displayName = "Botenhuis", price = 3000, change = "Grotere boot", effect = "Story stages 6–10 bereikbaar" },

@@ -109,6 +109,12 @@ local Sounds = {
 		Equip = { id = 9116524151, volume = 0.4, start = 0.38, length = 0.9, limit = 1 },
 		Coins = { id = 127645268874265, volume = 0.6, length = 0.5, pitchSpread = 0.05, limit = 2, gap = 0.15 },
 		Loot = { id = 9125492333, volume = 0.6, pitch = 1.25, limit = 1 },
+		ChestLand = { id = 9120915564, volume = 0.8, length = 0.8, limit = 1 },
+		ChestShake = { id = 9120829478, volume = 0.9, pitch = 1.15, limit = 1 },
+		ChestOpen = { id = 9114493393, volume = 1.2, limit = 1 },
+		ChestReveal = { id = 9125492333, volume = 0.6, pitch = 1.1, limit = 1 },
+		ChestBest = { id = 1847564204, volume = 0.45, limit = 1 }, -- tier S and higher
+		Firework = { id = 9126102254, volume = 0.14, length = 1.2, pitch = 1.7, pitchSpread = 0.2, limit = 5 },
 		IslandBuild = { id = 9120829193, volume = 0.6, start = 0.15, length = 1.6, limit = 1, distance = 250 },
 		IslandDone = { id = 9125492333, volume = 0.6, limit = 1, distance = 250 },
 	} :: { [string]: SoundConfig },
