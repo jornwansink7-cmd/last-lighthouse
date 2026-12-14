@@ -1,5 +1,5 @@
 # Builds a set of voxel enemies: Enemies (enemy_shapes.py), ThemesA (Neon, Volcano, Moon), ThemesB
-# (Polar, Underwater, Desert), ThemesC (Ghost, Jungle), ThemesD (Cloud, Abyss), StoryA (Story stages 1-5) and StoryB (6-10), each with its own palette; see SETS below.
+# (Polar, Underwater, Desert), ThemesC (Ghost, Jungle), ThemesD (Cloud, Abyss), StoryA (Story stages 1-5), StoryB (6-10) and StoryC (11-14), each with its own palette; see SETS below.
 #   blender -b --factory-startup --python assets/blender/build_enemies.py -- <set> [--render <folder>] [--export]
 # --render writes preview pictures (one sheet with the front and one with the back of every enemy).
 # --export writes assets/models/enemies/<set>.fbx (all enemies in a row, objects named
@@ -23,7 +23,8 @@ SETS = {"Enemies": ["enemy_shapes"], "ThemesA": ["theme_shapes_a", "theme_shapes
         "ThemesC": ["theme_shapes_c_ghost", "theme_shapes_c_jungle"],
         "ThemesD": ["theme_shapes_d_cloud", "theme_shapes_d_abyss"],
         "StoryA": ["story_shapes_a1", "story_shapes_a2"],
-        "StoryB": ["story_shapes_b1", "story_shapes_b2"]}
+        "StoryB": ["story_shapes_b1", "story_shapes_b2"],
+        "StoryC": ["story_shapes_c1", "story_shapes_c2"]}
 args = sys.argv[sys.argv.index("--") + 1:]
 SET = args[0]
 if SET in kit.STORY_COLORS:
