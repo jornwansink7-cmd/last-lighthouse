@@ -1,5 +1,5 @@
 # Builds a set of voxel enemies: Enemies (enemy_shapes.py), ThemesA (Neon, Volcano, Moon), ThemesB
-# (Polar, Underwater, Desert), ThemesC (Ghost, Jungle), ThemesD (Cloud, Abyss), StoryA (Story stages 1-5), StoryB (6-10), StoryC (11-14) BossA, BossB and BossC (bosses of Defense locations 1-5, 6-10 and of Story), Smithy and Chests (lobby), each with its own palette; see SETS below.
+# (Polar, Underwater, Desert), ThemesC (Ghost, Jungle), ThemesD (Cloud, Abyss), StoryA (Story stages 1-5), StoryB (6-10), StoryC (11-14) BossA, BossB and BossC (bosses of Defense locations 1-5, 6-10 and of Story), Smithy and Chests (lobby), Weapons (and hands), each with its own palette; see SETS below.
 #   blender -b --factory-startup --python assets/blender/build_enemies.py -- <set> [--render <folder>] [--export]
 # --render writes preview pictures (one sheet with the front and one with the back of every enemy).
 # --export writes assets/models/enemies/<set>.fbx (all enemies in a row, objects named
@@ -28,8 +28,8 @@ SETS = {"Enemies": ["enemy_shapes"], "ThemesA": ["theme_shapes_a", "theme_shapes
         "BossA": ["boss_shapes_a1", "boss_shapes_a2"],
         "BossB": ["boss_shapes_b1", "boss_shapes_b2"],
         "BossC": ["boss_shapes_c1"],
-        "Smithy": ["smithy_shapes"], "Chests": ["chest_shapes"]}
-LOBBY_SETS = {"Smithy", "Chests"}  # buildings and chests, go to assets/models/lobby
+        "Smithy": ["smithy_shapes"], "Chests": ["chest_shapes"], "Weapons": ["weapon_shapes"]}
+FOLDERS = {"Smithy": "lobby", "Chests": "lobby", "Weapons": "weapons"}  # in assets/models; the others are enemies
 args = sys.argv[sys.argv.index("--") + 1:]
 SET = args[0]
 if SET in kit.STORY_COLORS:
@@ -38,9 +38,9 @@ TEXTURE = SET if SET in kit.STORY_COLORS else "Enemies"
 ROLES = [role for module in SETS[SET] for role in importlib.import_module(module).ROLES]
 GLOW = {"Core", "LeftVent", "RightVent", "Eyes", "Fuse", "Lantern", "Cross", "Drips", "ShieldCracks"}
 
-MODELS = os.path.join(os.path.dirname(HERE), "models", "lobby" if SET in LOBBY_SETS else "enemies")
+MODELS = os.path.join(os.path.dirname(HERE), "models", FOLDERS.get(SET, "enemies"))
 SPACING, GIANT_SPACING = 6, 10
-BOSSES = SET.startswith("Boss") or SET in LOBBY_SETS  # very big voxels, several glowing colours per part
+BOSSES = SET.startswith("Boss") or SET in FOLDERS  # very big voxels, several glowing colours per part
 if BOSSES:
     SPACING = 60
 TILE = 480 if "--large" not in args else 900
@@ -153,7 +153,8 @@ def render(folder, info):
     track.target = target
     track.track_axis, track.up_axis = "TRACK_NEGATIVE_Z", "UP_Y"
     reach = 90 if BOSSES else 40
-    for view, angle in (("front", 30), ("back", 205)):
+    views = (("side", -70), ("back", 160)) if SET == "Weapons" else (("front", 30), ("back", 205))
+    for view, angle in views:
         rows = (len(ROLES) + 3) // 4
         sheet = [0.0] * (TILE * 4 * TILE * rows * 4)
         for n, (role, _, _) in enumerate(ROLES):
@@ -164,11 +165,16 @@ def render(folder, info):
             if BOSSES:  # long bodies: frame what the camera sees
                 lo, hi = (f(f(p["center"][0] - p["size"][0] / 2, p["center"][0] + p["size"][0] / 2) for p in parts) for f in (min, max))
                 cam.data.ortho_scale = max(top * 1.2, (hi - lo) * 1.15, wide * .75)
-            target.location = (info[role]["x"], 0, top / 2)
+            middle = 0
+            if SET == "Weapons":  # long and lying down
+                lo, hi = (f(f(p["center"][2] - p["size"][2] / 2, p["center"][2] + p["size"][2] / 2) for p in parts) for f in (min, max))
+                middle = (lo + hi) / 2
+                cam.data.ortho_scale = max(top * 1.4, (hi - lo) * 1.08)
+            target.location = (info[role]["x"], middle, top / 2)
             for other, _, _ in ROLES:
                 bpy.data.collections[other].hide_render = other != role
             a = math.radians(angle)
-            cam.location = (info[role]["x"] + math.sin(a) * reach, -math.cos(a) * reach, top / 2 + reach * .3)
+            cam.location = (info[role]["x"] + math.sin(a) * reach, middle - math.cos(a) * reach, top / 2 + reach * .3)
             path = os.path.join(folder, f"{role}_{view}.png")
             scene.render.filepath = path
             bpy.ops.render.render(write_still=True)

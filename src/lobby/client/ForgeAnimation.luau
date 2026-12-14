@@ -20,9 +20,8 @@ local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
-local Viewmodel = require(ReplicatedStorage.Shared.Config.Viewmodel)
 local WeaponTiers = require(ReplicatedStorage.Shared.Config.WeaponTiers)
-local WeaponUtil = require(ReplicatedStorage.Shared.WeaponUtil)
+local WeaponModels = require(ReplicatedStorage.Shared.WeaponModels)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 
 export type Reward = {
@@ -111,18 +110,18 @@ end
 
 -- The weapon with its middle at the origin, so it turns around itself.
 local function buildWeapon(parent: Instance, weaponId: string, tierId: string): { Placed }
-	local shape = Viewmodel.shapes[weaponId] or Viewmodel.shapes.Pistol
+	local pieces = WeaponModels.build(weaponId, tierId)
 	local low, high = Vector3.one * math.huge, Vector3.one * -math.huge
-	for _, block in shape.blocks do
-		low = low:Min(block.offset - block.size / 2)
-		high = high:Max(block.offset + block.size / 2)
+	for _, piece in pieces do
+		low = low:Min(piece.offset - piece.part.Size / 2)
+		high = high:Max(piece.offset + piece.part.Size / 2)
 	end
 	local center = (low + high) / 2
 	local scale = settings.weaponScale
 	local placed: { Placed } = {}
-	for _, block in shape.blocks do
-		local color, material = WeaponUtil.blockLook(block, WeaponTiers.list[tierId])
-		table.insert(placed, { part = newPart(parent, block.size * scale, color, material), offset = CFrame.new((block.offset - center) * scale), size = block.size * scale })
+	for _, piece in pieces do
+		table.insert(placed, { part = piece.part, offset = CFrame.new((piece.offset - center) * scale), size = piece.part.Size * scale })
+		piece.part.Parent = parent
 	end
 	return placed
 end
@@ -138,6 +137,10 @@ end
 local function setTransparency(list: { Placed }, transparency: number)
 	for _, item in list do
 		item.part.Transparency = transparency
+		local sparks = item.part:FindFirstChildOfClass("ParticleEmitter")
+		if sparks then
+			sparks.Enabled = transparency < 1
+		end
 	end
 end
 
@@ -308,7 +311,9 @@ function ForgeAnimation.play(spot: BasePart, reward: Reward)
 	if not gui then
 		buildGui()
 	end
+	task.spawn(WeaponModels.load, reward.weaponId, settings.loadTimeout) -- at the same time as the chest
 	ChestModels.load(reward.stage, settings.loadTimeout)
+	WeaponModels.load(reward.weaponId, settings.loadTimeout)
 	local camera = workspace.CurrentCamera
 	local finalTier = WeaponTiers.list[reward.tier]
 	local finalIndex = tierIndex(reward.tier)

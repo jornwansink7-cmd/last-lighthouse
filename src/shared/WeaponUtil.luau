@@ -38,14 +38,6 @@ function WeaponUtil.atTier(weaponId: string, tierId: any): Weapons.WeaponConfig
 	return stats
 end
 
--- Colour and material of one block of a weapon (Config/Viewmodel): the block "TierMark" shows the tier.
-function WeaponUtil.blockLook(block: { name: string, color: Color3, material: Enum.Material }, tier: WeaponTiers.TierConfig?): (Color3, Enum.Material)
-	if block.name == "TierMark" and tier then
-		return tier.color, Enum.Material.Neon -- glows, or you would not see it at night
-	end
-	return block.color, block.material
-end
-
 -- Splits "StormRifle:SSS" into the weapon id and the tier (nil without one).
 function WeaponUtil.parseTiered(text: string): (string, string?)
 	local parts = string.split(text, ":")

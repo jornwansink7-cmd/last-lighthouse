@@ -14,10 +14,13 @@ local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Lobby = require(ReplicatedStorage.Shared.Config.Lobby)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
+local ModelWindow = require(script.Parent.ModelWindow)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
+local Viewmodel = require(ReplicatedStorage.Shared.Config.Viewmodel)
+local WeaponModels = require(ReplicatedStorage.Shared.WeaponModels)
 local WeaponTiers = require(ReplicatedStorage.Shared.Config.WeaponTiers)
 local WeaponUtil = require(ReplicatedStorage.Shared.WeaponUtil)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
@@ -31,10 +34,14 @@ local ROW_HEIGHT = 54
 local PADDING = 20
 local HEADER_HEIGHT = 70
 local DETAIL_PADDING = 22
+local ICON_WIDTH = 84
+local PREVIEW_TOP, PREVIEW_HEIGHT = 258, 120
+local SIDE = math.rad(90) -- weapons are seen from the side, muzzle to the right
+local SWAY, SWAY_SPEED = 0.6, 0.8 -- the big weapon turns left and right (radians, speed)
 
 local player = Players.LocalPlayer
 
-type Row = { button: TextButton, border: UIStroke, status: TextLabel }
+type Row = { button: TextButton, border: UIStroke, status: TextLabel, window: ViewportFrame, shown: string }
 type StatBar = { fill: Frame, value: TextLabel }
 
 local WeaponMenuController = {}
@@ -48,6 +55,10 @@ local coinsLabel: TextLabel
 local rows: { [string]: Row } = {}
 local selectedId: string = Combat.starterWeaponId
 local openedAt: Vector3? = nil
+local preview: ViewportFrame
+local previewShown = ""
+local turnPreview: ((angle: number) -> ())? = nil
+local loadStarted = false
 
 local detail: {
 	name: TextLabel,
@@ -186,6 +197,45 @@ local function statusOf(weaponId: string): (string, Color3)
 	return "Nog niet gevonden", colors.textMuted
 end
 
+-- Shows a weapon in its tier, when that is not what the window already shows (`shown`).
+local function showWeapon(window: ViewportFrame, shown: string, weaponId: string, angle: number): (string, ((angle: number) -> ())?)
+	local tierId = AttachmentUtil.forPlayer(player).tiers[weaponId]
+	local key = `{weaponId}:{tierId}:{WeaponModels.isLoaded(weaponId)}`
+	if key == shown then
+		return key, nil
+	end
+	local model = Instance.new("Model")
+	for _, piece in WeaponModels.build(weaponId, tierId) do
+		piece.part.CFrame = CFrame.new(piece.offset)
+		piece.part.Parent = model
+	end
+	return key, ModelWindow.show(window, model, angle, 0.3)
+end
+
+local function refreshWindows()
+	for weaponId, row in rows do
+		row.shown = showWeapon(row.window, row.shown, weaponId, SIDE)
+	end
+	local shown, turn = showWeapon(preview, previewShown, selectedId, SIDE)
+	previewShown = shown
+	turnPreview = turn or turnPreview
+end
+
+-- Loads all weapons the first time the menu opens; until then you see their simple blocks.
+local function loadWeapons()
+	if loadStarted then
+		return
+	end
+	loadStarted = true
+	for weaponId in rows do
+		task.spawn(function()
+			if WeaponModels.load(weaponId, Viewmodel.loadTimeout) then
+				refreshWindows()
+			end
+		end)
+	end
+end
+
 local function refreshDetail()
 	-- With its tier, without attachments (those are on the workbench).
 	local weapon = WeaponUtil.atTier(selectedId, AttachmentUtil.forPlayer(player).tiers[selectedId])
@@ -248,6 +298,9 @@ local function refresh()
 	end
 	coinsLabel.Text = `{UiKit.formatNumber(getNumber(PlayerAttr.Coins))} coins`
 	refreshDetail()
+	if gui.Enabled then
+		refreshWindows()
+	end
 end
 
 local function select(weaponId: string)
@@ -289,16 +342,19 @@ local function buildList(parent: Instance)
 		button.Text = ""
 		button.Parent = list
 		local border = UiKit.border(button, colors.goldDark, 1)
+		local window = ModelWindow.new(button, "Model")
+		window.Position = UDim2.fromOffset(4, 3)
+		window.Size = UDim2.fromOffset(ICON_WIDTH, ROW_HEIGHT - 6)
 		local name = newLabel(button, weapon.displayName, Theme.fonts.title, 20, colors.text)
-		name.Position = UDim2.fromOffset(12, 2)
-		name.Size = UDim2.new(1, -24, 0, 28)
+		name.Position = UDim2.fromOffset(ICON_WIDTH + 12, 2)
+		name.Size = UDim2.new(1, -ICON_WIDTH - 14, 0, 28)
 		local status = newLabel(button, "", Theme.fonts.body, 17, colors.textMuted)
-		status.Position = UDim2.fromOffset(12, 28)
-		status.Size = UDim2.new(1, -24, 0, 20)
+		status.Position = UDim2.fromOffset(ICON_WIDTH + 12, 28)
+		status.Size = UDim2.new(1, -ICON_WIDTH - 14, 0, 20)
 		button.Activated:Connect(function()
 			select(weaponId)
 		end)
-		rows[weaponId] = { button = button, border = border, status = status }
+		rows[weaponId] = { button = button, border = border, status = status, window = window, shown = "" }
 	end
 end
 
@@ -346,8 +402,12 @@ local function buildDetail(parent: Instance)
 
 	local features = newLabel(panel, "", Theme.fonts.body, 19, colors.info)
 	features.Position = UDim2.fromOffset(0, 84 + #STATS * 36 + 8)
-	features.Size = UDim2.new(1, 0, 0, 48)
+	features.Size = UDim2.new(1, 0, 0, 24)
 	features.TextYAlignment = Enum.TextYAlignment.Top
+
+	preview = ModelWindow.new(panel, "Weapon")
+	preview.Position = UDim2.fromOffset(0, PREVIEW_TOP)
+	preview.Size = UDim2.new(1, 0, 0, PREVIEW_HEIGHT)
 
 	local tier = newLabel(panel, "", Theme.fonts.title, 30, colors.text)
 	tier.Name = "Tier"
@@ -440,6 +500,8 @@ local function build()
 		gui.Enabled = visible
 		if visible then
 			UiKit.popIn(menu)
+			refreshWindows()
+			loadWeapons()
 		else
 			openedAt = nil
 		end
@@ -469,6 +531,9 @@ function WeaponMenuController:Start()
 	end
 	-- Walking away closes the menu.
 	RunService.Heartbeat:Connect(function()
+		if gui.Enabled and turnPreview then
+			turnPreview(SIDE + math.sin(os.clock() * SWAY_SPEED) * SWAY)
+		end
 		local from = openedAt
 		local position = rootPosition()
 		if from and position and (position - from).Magnitude > Lobby.smithyCloseDistance then

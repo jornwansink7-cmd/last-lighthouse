@@ -1,5 +1,5 @@
 --!strict
--- The first-person viewmodel: blocky arms and the weapon at the bottom-right of the screen.
+-- The first-person viewmodel: the keeper's hands and the weapon at the bottom-right of the screen.
 -- Visual only and only on this client. Also owns aiming (right mouse button): the weapon moves to
 -- the centre and the camera zooms in. A weapon with a scope (Sluipschuttergeweer) instead hides
 -- the viewmodel and shows a scope overlay at its aimFov. WeaponController asks it whether you aim
@@ -14,8 +14,7 @@ local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Viewmodel = require(ReplicatedStorage.Shared.Config.Viewmodel)
-local WeaponTiers = require(ReplicatedStorage.Shared.Config.WeaponTiers)
-local WeaponUtil = require(ReplicatedStorage.Shared.WeaponUtil)
+local WeaponModels = require(ReplicatedStorage.Shared.WeaponModels)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 
 local player = Players.LocalPlayer
@@ -30,6 +29,7 @@ local placed: { PlacedPart } = {}
 local muzzleOffset = CFrame.new()
 local flash: Part? = nil
 local flashLight: PointLight? = nil
+local sparks: ParticleEmitter? = nil -- of a weapon from tier S
 
 local aimHeld = false
 local aimAlpha = 0 -- 0 = hip, 1 = fully aimed
@@ -40,6 +40,7 @@ local recoil = 0
 local reloadStarted: number? = nil
 local currentWeaponId: string? = nil
 local currentTier: string? = nil -- its tier (Config/WeaponTiers); known once the data is loaded
+local quietHeld: Instance? = nil -- the weapon in your character's hand, whose sparks are off for you
 local lastRootCFrame = CFrame.new()
 local spinAxis = Vector3.zero
 local spin = 0 -- 0..1, set by WeaponController
@@ -62,7 +63,13 @@ local function isAlive(): boolean
 	return humanoid ~= nil and humanoid.Health > 0
 end
 
-local function addPart(name: string, size: Vector3, offset: CFrame, color: Color3, material: Enum.Material, spins: boolean?)
+local function addPiece(part: BasePart, offset: CFrame, spins: boolean)
+	part.Parent = model
+	table.insert(placed, { part = part, offset = offset, spin = spins })
+end
+
+-- A plain part: the simple arms (while the voxel hands load) and the holder of the light.
+local function addPart(name: string, size: Vector3, offset: CFrame, color: Color3, material: Enum.Material)
 	local part = Instance.new("Part")
 	part.Name = name
 	part.Size = size
@@ -73,11 +80,30 @@ local function addPart(name: string, size: Vector3, offset: CFrame, color: Color
 	part.CanQuery = false
 	part.CanTouch = false
 	part.CastShadow = false
-	part.Parent = model
-	table.insert(placed, { part = part :: BasePart, offset = offset, spin = spins == true })
+	addPiece(part, offset, false)
 end
 
-local function build(weaponId: string)
+local function addArms(leftPalm: Vector3)
+	local hands = WeaponModels.hands()
+	if hands then
+		local leftHand = CFrame.new(leftPalm)
+		local places: { [string]: CFrame } = { RightHand = CFrame.identity, RightSleeve = Viewmodel.rightWrist, LeftHand = leftHand, LeftSleeve = leftHand * Viewmodel.leftWrist }
+		for name, place in places do
+			addPiece(hands[name].part, place * CFrame.new(hands[name].offset), false)
+		end
+		return
+	end
+	local right = Viewmodel.rightArm
+	addPart("RightSleeve", right.size, CFrame.new(right.offset), Viewmodel.sleeveColor, Enum.Material.Fabric)
+	addPart("RightHand", Vector3.new(0.4, 0.4, 0.35), CFrame.new(0, -0.15, 0.05), Viewmodel.handColor, Enum.Material.SmoothPlastic)
+	local left = Viewmodel.leftArm
+	local leftOffset = CFrame.new(left.offset) * CFrame.Angles(0, math.rad(-left.angle), 0)
+	addPart("LeftSleeve", left.size, leftOffset, Viewmodel.sleeveColor, Enum.Material.Fabric)
+	addPart("LeftHand", Vector3.new(0.4, 0.4, 0.35), CFrame.new(-0.22, -0.2, -0.05), Viewmodel.handColor, Enum.Material.SmoothPlastic)
+end
+
+local build: (weaponId: string) -> ()
+function build(weaponId: string)
 	if model then
 		model:Destroy()
 	end
@@ -91,19 +117,21 @@ local function build(weaponId: string)
 	model = newModel
 
 	spinAxis = shape.spinAxis or Vector3.zero
-	local tier = WeaponTiers.list[currentTier or ""]
-	for _, block in shape.blocks do
-		local color, material = WeaponUtil.blockLook(block, tier)
-		addPart(block.name, block.size, CFrame.new(block.offset), color, material, block.spin)
+	sparks = nil
+	for _, piece in WeaponModels.build(weaponId, currentTier) do
+		sparks = sparks or piece.part:FindFirstChildOfClass("ParticleEmitter")
+		addPiece(piece.part, CFrame.new(piece.offset), piece.spin)
 	end
-	-- Arms reach from below the screen to the grip.
-	local right = Viewmodel.rightArm
-	addPart("RightSleeve", right.size, CFrame.new(right.offset), Viewmodel.sleeveColor, Enum.Material.Fabric)
-	addPart("RightHand", Vector3.new(0.4, 0.4, 0.35), CFrame.new(0, -0.15, 0.05), Viewmodel.handColor, Enum.Material.SmoothPlastic)
-	local left = Viewmodel.leftArm
-	local leftOffset = CFrame.new(left.offset) * CFrame.Angles(0, math.rad(-left.angle), 0)
-	addPart("LeftSleeve", left.size, leftOffset, Viewmodel.sleeveColor, Enum.Material.Fabric)
-	addPart("LeftHand", Vector3.new(0.4, 0.4, 0.35), CFrame.new(-0.22, -0.2, -0.05), Viewmodel.handColor, Enum.Material.SmoothPlastic)
+	addArms(shape.leftHand)
+	local look = Viewmodel.fillLight
+	addPart("FillLight", Vector3.one * 0.05, CFrame.new(look.offset), look.color, Enum.Material.SmoothPlastic)
+	local holder = placed[#placed].part
+	holder.Transparency = 1
+	local fill = Instance.new("PointLight")
+	fill.Color = look.color
+	fill.Brightness = look.brightness
+	fill.Range = look.range
+	fill.Parent = holder
 
 	muzzleOffset = CFrame.new(shape.muzzle)
 	local newFlash = Instance.new("Part")
@@ -128,6 +156,41 @@ local function build(weaponId: string)
 	newLight.Parent = newFlash
 
 	newModel.Parent = workspace.CurrentCamera
+
+	local hadWeapon, hadHands = WeaponModels.isLoaded(weaponId), WeaponModels.isLoaded(WeaponModels.HANDS)
+	if not (hadWeapon and hadHands) then
+		task.spawn(function()
+			task.spawn(WeaponModels.load, WeaponModels.HANDS, Viewmodel.loadTimeout) -- both at the same time
+			local newWeapon = WeaponModels.load(weaponId, Viewmodel.loadTimeout) and not hadWeapon
+			local newHands = WeaponModels.load(WeaponModels.HANDS, Viewmodel.loadTimeout) and not hadHands
+			if (newWeapon or newHands) and model == newModel then
+				build(weaponId) -- replaces the simple blocks
+			end
+		end)
+	end
+end
+
+-- The sparks of the weapon in your own character's hand would float in front of your camera.
+local function quietOwnHeldWeapon()
+	local character = player.Character
+	local held = character and character:FindFirstChild("HeldWeapon")
+	if held == quietHeld then
+		return
+	end
+	quietHeld = held
+	if not held then
+		return
+	end
+	local function quiet(descendant: Instance)
+		if descendant:IsA("ParticleEmitter") then
+			descendant.Enabled = false
+			descendant:Clear()
+		end
+	end
+	held.DescendantAdded:Connect(quiet)
+	for _, descendant in held:GetDescendants() do
+		quiet(descendant)
+	end
 end
 
 -- True while the right mouse button is held (and you can aim).
@@ -244,6 +307,7 @@ local function step(dt: number)
 	if typeof(weaponId) == "string" and (weaponId ~= currentWeaponId or currentTier == nil and AttachmentUtil.forPlayer(player).tiers[weaponId]) then
 		build(weaponId)
 	end
+	quietOwnHeldWeapon()
 	local current = model
 	if not camera or not current then
 		return
@@ -258,6 +322,9 @@ local function step(dt: number)
 	local aiming = ViewmodelController.isAiming()
 	local blend = math.min(1, dt * Viewmodel.aimSpeed)
 	aimAlpha += ((if aiming then 1 else 0) - aimAlpha) * blend
+	if sparks then
+		sparks.Enabled = not aiming -- they would fly through the sights
+	end
 	local aimFov = if weapon then weapon.aimFov else Viewmodel.aimFov
 	camera.FieldOfView = Viewmodel.defaultFov + (aimFov - Viewmodel.defaultFov) * aimAlpha
 

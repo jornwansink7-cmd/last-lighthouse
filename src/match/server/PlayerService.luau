@@ -1,7 +1,7 @@
 --!strict
 -- Match places: the player's health and the weapon other players see in their hand.
 -- Max health comes from Config/Combat, +10% with lobby upgrade KeeperHouse.
--- The held weapon is a simple copy of the viewmodel shape (Config/Viewmodel), welded to the right hand.
+-- The held weapon is the same model as in first person (shared/WeaponModels), welded to the right hand.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -11,8 +11,7 @@ local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 local Viewmodel = require(ReplicatedStorage.Shared.Config.Viewmodel)
-local WeaponTiers = require(ReplicatedStorage.Shared.Config.WeaponTiers)
-local WeaponUtil = require(ReplicatedStorage.Shared.WeaponUtil)
+local WeaponModels = require(ReplicatedStorage.Shared.WeaponModels)
 local DataService = require(script.Parent.Parent.Common.DataService)
 
 local HELD_NAME = "HeldWeapon"
@@ -44,7 +43,8 @@ local function heldTier(player: Player): string
 	return if typeof(weaponId) == "string" then AttachmentUtil.forPlayer(player).tiers[weaponId] or "" else ""
 end
 
-local function attachHeldWeapon(player: Player)
+local attachHeldWeapon: (player: Player) -> ()
+function attachHeldWeapon(player: Player)
 	local character = player.Character
 	if not character then
 		return
@@ -58,8 +58,15 @@ local function attachHeldWeapon(player: Player)
 		old:Destroy()
 	end
 
-	local weaponId = player:GetAttribute(GameState.PlayerAttributes.WeaponId)
-	local shape = (if typeof(weaponId) == "string" then Viewmodel.shapes[weaponId] else nil) or Viewmodel.shapes.Pistol
+	local value = player:GetAttribute(GameState.PlayerAttributes.WeaponId)
+	local weaponId = if typeof(value) == "string" and Viewmodel.shapes[value] then value else Combat.starterWeaponId
+	if not WeaponModels.isLoaded(weaponId) then
+		task.spawn(function()
+			if WeaponModels.load(weaponId, Viewmodel.loadTimeout) and player.Character == character then
+				attachHeldWeapon(player) -- replaces the simple blocks
+			end
+		end)
+	end
 
 	local model = Instance.new("Model")
 	model.Name = HELD_NAME
@@ -67,19 +74,11 @@ local function attachHeldWeapon(player: Player)
 	local gripCFrame = hand.CFrame * CFrame.new(0, -hand.Size.Y / 2, -0.2) * CFrame.Angles(math.rad(-90), 0, 0)
 	local tierId = heldTier(player)
 	model:SetAttribute(TIER_ATTRIBUTE, tierId)
-	local tier = WeaponTiers.list[tierId]
-	for _, block in shape.blocks do
-		local color, material = WeaponUtil.blockLook(block, tier)
-		local part = Instance.new("Part")
-		part.Name = block.name
-		part.Size = block.size
-		part.Color = color
-		part.Material = material
-		part.CanCollide = false
-		part.CanQuery = false
-		part.CanTouch = false
+	for _, piece in WeaponModels.build(weaponId, tierId) do
+		local part = piece.part
+		part.Anchored = false
 		part.Massless = true
-		part.CFrame = gripCFrame * CFrame.new(block.offset)
+		part.CFrame = gripCFrame * CFrame.new(piece.offset)
 		local weld = Instance.new("WeldConstraint")
 		weld.Part0 = hand
 		weld.Part1 = part

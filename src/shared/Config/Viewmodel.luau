@@ -1,7 +1,8 @@
 --!strict
 -- First-person viewmodel: the blocky arms and weapon shown big at the bottom-right of your screen.
 -- Only your own client draws it; other players see the held weapon in your character's hand.
--- Weapon shapes are grey placeholders made of a few blocks; replace them with your own MeshParts later.
+-- The weapons and hands are voxel models (shared/WeaponModels, Config/WeaponMeshParts); the blocks and arm
+-- sizes here only show while a model loads or when it cannot load.
 -- All offsets are in studs relative to the camera: X = right, Y = up, Z = forward is negative.
 
 export type Block = {
@@ -16,6 +17,7 @@ export type Block = {
 export type WeaponShape = {
 	blocks: { Block },
 	muzzle: Vector3, -- where the bullet and the flash come out, from the grip point
+	leftHand: Vector3, -- the palm of the left hand, from the grip point
 	spinAxis: Vector3?, -- a point on the forward axis the spinning blocks turn around
 }
 
@@ -78,9 +80,16 @@ local Viewmodel = {
 	-- Minigun barrels: turns per second at full spin-up
 	spinSpeed = 3,
 
+	-- Voxel models
+	texture = "rbxassetid://134562271620105", -- the palette (assets/models/weapons/Weapons_texture.png) as imported with Weapons.fbx
+	rightWrist = CFrame.new(0, -0.12, 0.3) * CFrame.Angles(0, math.rad(8), 0) * CFrame.Angles(math.rad(14), 0, 0), -- from the grip point
+	leftWrist = CFrame.new(0, -0.1, 0.3) * CFrame.Angles(0, math.rad(-20), 0) * CFrame.Angles(math.rad(22), 0, 0), -- from the left palm
+	sparks = { size = 0.05, lifetime = NumberRange.new(0.3, 0.7), speed = NumberRange.new(0.2, 0.6) }, -- from tier S (Config/WeaponTiers)
+	loadTimeout = 20, -- seconds
+	fillLight = { offset = Vector3.new(-0.4, 0.8, 1.2), color = rgb(255, 232, 205), brightness = 3, range = 4.4 }, -- so the weapon is not black at night
+
 	-- Weapon shapes per weapon id (Config/Weapons). Weapons without a shape use the Pistol shape.
-	-- Grey-ish placeholders of a few blocks; replaced by voxel models later (same names).
-	-- The block "TierMark" gets the colour of the weapon's tier (Config/WeaponTiers).
+	-- The blocks are the simple look while the voxel model loads; "TierMark" gets the colour of the tier.
 	shapes = {
 		Pistol = {
 			blocks = {
@@ -90,7 +99,8 @@ local Viewmodel = {
 				block("Barrel", v3(0.1, 0.1, 0.12), v3(0, 0.17, -0.75), DARK, M.Metal),
 				block("TierMark", v3(0.23, 0.05, 0.4), v3(0, 0.17, -0.3), GREY, M.SmoothPlastic),
 			},
-			muzzle = v3(0, 0.17, -0.85),
+			muzzle = v3(0, 0.2, -0.88),
+			leftHand = v3(-0.04, -0.3, 0.02),
 		},
 		Revolver = {
 			blocks = {
@@ -101,7 +111,8 @@ local Viewmodel = {
 				block("Hammer", v3(0.08, 0.12, 0.1), v3(0, 0.33, 0.12), DARK, M.Metal),
 				block("TierMark", v3(0.33, 0.05, 0.2), v3(0, 0.16, -0.2), GREY, M.SmoothPlastic),
 			},
-			muzzle = v3(0, 0.2, -1.02),
+			muzzle = v3(0, 0.24, -1.12),
+			leftHand = v3(-0.04, -0.3, 0.02),
 		},
 		CompactSMG = {
 			blocks = {
@@ -112,7 +123,8 @@ local Viewmodel = {
 				block("Sight", v3(0.05, 0.08, 0.05), v3(0, 0.35, -0.5), DARK, M.Metal),
 				block("TierMark", v3(0.27, 0.05, 0.5), v3(0, 0.2, -0.2), GREY, M.SmoothPlastic),
 			},
-			muzzle = v3(0, 0.16, -0.9),
+			muzzle = v3(0, 0.2, -0.96),
+			leftHand = v3(0, 0.04, -0.54),
 		},
 		HeavySMG = {
 			blocks = {
@@ -125,7 +137,8 @@ local Viewmodel = {
 				block("Sight", v3(0.06, 0.1, 0.06), v3(0, 0.31, -0.95), METAL, M.Metal),
 				block("TierMark", v3(0.25, 0.05, 0.5), v3(0, 0.18, -0.25), GREY, M.SmoothPlastic),
 			},
-			muzzle = v3(0, 0.14, -1.37),
+			muzzle = v3(0, 0.12, -1.64),
+			leftHand = v3(0, 0, -1.04),
 		},
 		PumpShotgun = {
 			blocks = {
@@ -137,7 +150,8 @@ local Viewmodel = {
 				block("Pump", v3(0.26, 0.2, 0.5), v3(0, 0.04, -0.95), DARK, M.Plastic),
 				block("TierMark", v3(0.27, 0.05, 0.35), v3(0, 0.18, -0.2), GREY, M.SmoothPlastic),
 			},
-			muzzle = v3(0, 0.2, -1.78),
+			muzzle = v3(0, 0.24, -1.96),
+			leftHand = v3(0, -0.04, -1.08),
 		},
 		GrenadeLauncher = {
 			blocks = {
@@ -149,7 +163,8 @@ local Viewmodel = {
 				block("Sight", v3(0.05, 0.12, 0.05), v3(0, 0.42, -0.6), METAL, M.Metal),
 				block("TierMark", v3(0.37, 0.37, 0.08), v3(0, 0.18, -1), GREY, M.SmoothPlastic),
 			},
-			muzzle = v3(0, 0.18, -1.25),
+			muzzle = v3(0, 0.16, -1.28),
+			leftHand = v3(0, -0.16, -0.68),
 		},
 		StormRifle = {
 			blocks = {
@@ -164,7 +179,8 @@ local Viewmodel = {
 				block("Sight", v3(0.05, 0.16, 0.05), v3(0, 0.26, -1.65), DARK, M.Metal),
 				block("TierMark", v3(0.25, 0.05, 0.5), v3(0, 0.2, -0.25), GREY, M.SmoothPlastic),
 			},
-			muzzle = v3(0, 0.14, -1.78),
+			muzzle = v3(0, 0.14, -1.84),
+			leftHand = v3(0, 0, -1),
 		},
 		ServiceRifle = {
 			blocks = {
@@ -177,7 +193,8 @@ local Viewmodel = {
 				block("Barrel", v3(0.09, 0.09, 0.45), v3(0, 0.15, -1.5), METAL, M.Metal),
 				block("TierMark", v3(0.25, 0.05, 0.45), v3(0, 0.2, -0.3), GREY, M.SmoothPlastic),
 			},
-			muzzle = v3(0, 0.15, -1.75),
+			muzzle = v3(0, 0.14, -1.76),
+			leftHand = v3(0, -0.02, -0.96),
 		},
 		BattleRifle = {
 			blocks = {
@@ -190,7 +207,8 @@ local Viewmodel = {
 				block("Barrel", v3(0.1, 0.1, 0.5), v3(0, 0.18, -1.4), DARK, M.Metal),
 				block("TierMark", v3(0.25, 0.05, 0.6), v3(0, 0.22, -0.45), GREY, M.SmoothPlastic),
 			},
-			muzzle = v3(0, 0.18, -1.68),
+			muzzle = v3(0, 0.18, -1.72),
+			leftHand = v3(0, 0, -0.96),
 		},
 		SniperRifle = {
 			blocks = {
@@ -204,7 +222,8 @@ local Viewmodel = {
 				block("ScopeLens", v3(0.16, 0.16, 0.04), v3(0, 0.42, -0.72), GLOW_BLUE, M.Neon),
 				block("TierMark", v3(0.25, 0.05, 0.6), v3(0, 0.17, -0.35), GREY, M.SmoothPlastic),
 			},
-			muzzle = v3(0, 0.14, -2.35),
+			muzzle = v3(0, 0.16, -2.32),
+			leftHand = v3(0, -0.06, -0.86),
 		},
 		LightMachineGun = {
 			blocks = {
@@ -218,7 +237,8 @@ local Viewmodel = {
 				block("CarryHandle", v3(0.08, 0.1, 0.4), v3(0.12, 0.36, -0.85), DARK, M.Metal),
 				block("TierMark", v3(0.33, 0.05, 0.6), v3(0, 0.22, -0.35), GREY, M.SmoothPlastic),
 			},
-			muzzle = v3(0, 0.16, -1.88),
+			muzzle = v3(0, 0.12, -1.92),
+			leftHand = v3(0, -0.06, -1.14),
 		},
 		Minigun = {
 			blocks = {
@@ -231,7 +251,8 @@ local Viewmodel = {
 				block("FrontRing", v3(0.44, 0.44, 0.08), v3(0, 0.1, -1.45), DARK, M.Metal, true),
 				block("TierMark", v3(0.51, 0.06, 0.5), v3(0, 0.15, -0.1), GREY, M.SmoothPlastic),
 			},
-			muzzle = v3(0, 0.1, -1.65),
+			muzzle = v3(0, 0.1, -1.72),
+			leftHand = v3(0, -0.17, -0.42),
 			spinAxis = v3(0, 0.1, 0),
 		},
 	} :: { [string]: WeaponShape },

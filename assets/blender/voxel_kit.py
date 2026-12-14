@@ -212,12 +212,21 @@ STORY_COLORS = {
         ("CH_NIGHT", "#26304E"), ("CH_NIGHT_LIGHT", "#4B5C88"), ("CH_MOON_GLOW", "#6C9CE0"), ("CH_MIST", "#C3D4E2"), ("CH_MIST_LIGHT", "#EAF3FA"),
         ("CH_WHITE", "#F7F3E6"), ("CH_WHITE_SHADE", "#D2CCBC"), ("CH_LAMP_GLOW", "#E8B030"), ("CH_SEA", "#2E86AE"), ("CH_FOAM", "#DDF4F8"),
     ],
+    "Weapons": [  # the twelve weapons and the keeper's hands; they use only these colours
+        ("W_STEEL_LIGHT", "#A3ADBB"), ("W_STEEL", "#707A8A"), ("W_STEEL_DARK", "#474F5E"), ("W_BLACK_LIGHT", "#4A4E5A"), ("W_BLACK", "#33363F"), ("W_BLACK_DARK", "#22242B"), ("W_HOLE", "#101116"),
+        ("W_WOOD_LIGHT", "#B5793F"), ("W_WOOD", "#8F5A2C"), ("W_WOOD_DARK", "#643B1C"), ("W_ROPE_LIGHT", "#DCC08A"), ("W_ROPE", "#B99A62"), ("W_ROPE_DARK", "#86693C"),
+        ("W_COPPER_LIGHT", "#F0A868"), ("W_COPPER", "#C9763F"), ("W_COPPER_DARK", "#814526"),
+        ("W_GREEN_LIGHT", "#7F9163"), ("W_GREEN", "#5F7049"), ("W_GREEN_DARK", "#414F33"), ("W_SAND_LIGHT", "#D6BD8B"), ("W_SAND", "#BA9E6C"), ("W_SAND_DARK", "#8F774E"),
+        ("W_GLASS", "#2F7FB8"), ("W_GLASS_LIGHT", "#9BE0FF"), ("W_LAMP", "#FFD84A"), ("W_WHITE", "#F3EFE4"), ("W_RED", "#C2362F"),
+        ("W_SKIN_LIGHT", "#EBC19D"), ("W_SKIN", "#D6AA82"), ("W_SKIN_DARK", "#A87B58"), ("W_LEATHER_LIGHT", "#86603F"), ("W_LEATHER", "#6B4A2F"), ("W_LEATHER_DARK", "#4A321F"),
+        ("W_COAT_LIGHT", "#4A5F8A"), ("W_COAT", "#384A70"), ("W_COAT_DARK", "#28365A"), ("W_CUFF", "#202B49"), ("W_GOLD", "#E0B046"), ("W_TIER_GLOW", "#7864F0"),
+    ],
 }
 
 
 def use_story_palette(name):
     """Call this before importing the shape modules: they copy COLORS."""
-    kept = [] if name == "Chests" else [(n, c) for n, c in PALETTE if not n.startswith(STORY_DROP)]
+    kept = [] if name in ("Chests", "Weapons") else [(n, c) for n, c in PALETTE if not n.startswith(STORY_DROP)]
     PALETTE[:] = kept + STORY_COLORS[name]
     assert len(PALETTE) <= GRID * GRID
     COLORS.clear()
