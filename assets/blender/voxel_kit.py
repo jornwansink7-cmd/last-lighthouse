@@ -237,6 +237,9 @@ STORY_COLORS["IslandB"] = STORY_COLORS["IslandA"] + [  # keeper's house, boathou
     ("IB_SOIL_LIGHT", "#76533A"), ("IB_SOIL", "#593C2B"), ("IB_ORANGE", "#E8862E"), ("IB_ORANGE_DARK", "#B85F1D"), ("IB_STRAW", "#DDBB62"),
     ("IB_GLASS", "#A9DCE0"), ("IB_SEA", "#4E9FB8"), ("IB_LAND", "#B7A35E"),
 ]
+STORY_COLORS["IslandC"] = STORY_COLORS["IslandB"] + [  # radio tower, arsenal, campfire, cannon; only glowing colours, so the texture of IslandB still fits
+    ("IC_BEACON_GLOW", "#D8261C"), ("IC_DIAL_GLOW", "#3FBF8A"),
+]
 
 
 def use_story_palette(name):

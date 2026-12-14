@@ -7,6 +7,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local LobbyMeshParts = require(ReplicatedStorage.Shared.Config.LobbyMeshParts)
 local LobbyModels = require(ReplicatedStorage.Shared.Config.LobbyModels)
 local MeshLoader = require(ReplicatedStorage.Shared.MeshLoader)
+local Viewmodel = require(ReplicatedStorage.Shared.Config.Viewmodel)
+local WeaponModels = require(ReplicatedStorage.Shared.WeaponModels)
 
 local LobbyModelBuilder = {}
 
@@ -107,6 +109,30 @@ local function dressModel(model: Model, spot: LobbyModels.Spot, placements: { Lo
 	end
 end
 
+-- The weapons on the racks, all in one model (the building goes up piece by piece, they come as one).
+local function hangWeapons(model: Model, position: Vector3, weapons: { LobbyModels.RackWeapon })
+	local holder = Instance.new("Model")
+	holder.Name = "Weapons"
+	for _, rack in weapons do
+		if not WeaponModels.load(rack.weapon, Viewmodel.loadTimeout) then
+			continue -- an empty place on the rack
+		end
+		local pieces = WeaponModels.build(rack.weapon)
+		local low, high = Vector3.one * math.huge, Vector3.one * -math.huge
+		for _, piece in pieces do
+			low = low:Min(piece.offset - piece.part.Size / 2)
+			high = high:Max(piece.offset + piece.part.Size / 2)
+		end
+		local grip = Vector3.new(-(low.X + high.X) / 2, -low.Y, -(low.Z + high.Z) / 2)
+		local origin = CFrame.new(position + rack.at) * CFrame.Angles(0, math.rad(rack.turn), 0)
+		for _, piece in pieces do
+			piece.part.CFrame = origin * CFrame.new(grip + piece.offset)
+			piece.part.Parent = holder
+		end
+	end
+	holder.Parent = model
+end
+
 -- Replaces the blocks of a spot, when it has models. Returns at once; they appear when they have loaded.
 function LobbyModelBuilder.dress(upgradeId: string, broken: Model, restored: Model)
 	local spot = LobbyModels.spots[upgradeId]
@@ -118,6 +144,8 @@ function LobbyModelBuilder.dress(upgradeId: string, broken: Model, restored: Mod
 			local ok, err = (pcall :: any)(dressModel, model, spot, placements)
 			if not ok then
 				warn(`[LobbyModelBuilder] {upgradeId}.{model.Name} keeps its blocks: {err}`)
+			elseif model == restored and spot.weapons then
+				hangWeapons(model, spot.position, spot.weapons)
 			end
 		end)
 	end

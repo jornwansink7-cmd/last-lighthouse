@@ -12,6 +12,7 @@ local Chests = require(ReplicatedStorage.Shared.Config.Chests)
 local Lobby = require(ReplicatedStorage.Shared.Config.Lobby)
 local IslandNature = require(script.Parent.IslandNature)
 local LobbyModelBuilder = require(script.Parent.LobbyModelBuilder)
+local FireEffect = require(script.Parent.FireEffect)
 local RestoreAnimation = require(script.Parent.RestoreAnimation)
 local SmithyScene = require(script.Parent.SmithyScene)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
@@ -35,6 +36,8 @@ type Spot = {
 	signLight: PointLight,
 	labels: { { title: TextLabel, price: TextLabel, status: TextLabel } },
 }
+
+local CAMPFIRE_ID = "Campfire" -- upgrade id
 
 local IslandController = {}
 
@@ -182,6 +185,8 @@ local function findSpot(folder: Instance, index: number, upgrade: Upgrades.Upgra
 	LobbyModelBuilder.dress(upgrade.id, broken, restored)
 	if upgrade.id == Chests.upgradeId then
 		SmithyScene.start(restored)
+	elseif upgrade.id == CAMPFIRE_ID then
+		task.spawn(FireEffect.start, restored)
 	end
 
 	local spot: Spot = {

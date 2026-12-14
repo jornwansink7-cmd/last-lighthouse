@@ -1,7 +1,7 @@
 --!strict
 -- The voxel 3D models of the lobby: which models stand on the spot of an upgrade, abandoned and
 -- restored. Shapes: assets/blender/smithy_shapes.py and
--- island_shapes_a.py and _b.py; parts: LobbyMeshParts (generated).
+-- island_shapes_a.py, _b.py and _c.py; parts: LobbyMeshParts (generated).
 -- The blocks in Lobby.model.json stay there invisibly: you walk against those, they carry the lights
 -- and prompts, and they show when a model cannot load.
 
@@ -11,11 +11,19 @@ export type Placement = {
 	turn: number?, -- degrees
 }
 
+-- A weapon on a rack (shared/WeaponModels)
+export type RackWeapon = {
+	weapon: string, -- id in Config/Weapons
+	at: Vector3, -- from the spot's position: the middle of the weapon, on what it rests on
+	turn: number, -- degrees; 0 = the barrel points to -Z
+}
+
 export type Spot = {
 	position: Vector3, -- middle of the plot, on the ground; the front faces -Z
 	broken: { Placement },
 	restored: { Placement },
 	texture: string?, -- default: LobbyModels.texture (the smithy)
+	weapons: { RackWeapon }?, -- in the restored building
 }
 
 export type NatureItem = {
@@ -33,7 +41,7 @@ export type NatureItem = {
 local v = Vector3.new
 
 local ISLAND_TEXTURE = "rbxassetid://80049236405908" -- the palette (assets/models/lobby/IslandA_texture.png) as imported with IslandA.fbx
-local ISLAND_B_TEXTURE = "rbxassetid://73824405304057" -- same for IslandB.fbx; starts with the colours of IslandA, so it also fits those models
+local ISLAND_B_TEXTURE = "rbxassetid://73824405304057" -- same for IslandB.fbx; starts with the colours of IslandA, so it also fits those models; IslandC.fbx uses the same colours
 
 -- A straight path of `count` strips of 8 studs, the first one at (x, z). `along`: "x" or "z".
 local function path(list: { Placement }, model: string, x: number, z: number, along: string, count: number)
@@ -132,6 +140,61 @@ local LobbyModels = {
 			broken = { { model = "GardenRuin" }, { model = "GreenhouseRuin", offset = v(0, 0, 13) } },
 			restored = { { model = "Garden" }, { model = "Greenhouse", offset = v(0, 0, 13) } },
 		},
+		RadioTower = {
+			position = v(60, 8, 60), -- on the hill
+			texture = ISLAND_B_TEXTURE,
+			broken = { { model = "RadioHutRuin", offset = v(-5.8, 0, -3) }, { model = "RadioMastRuin", offset = v(2.6, 0, 3.4) } },
+			restored = { { model = "RadioHut", offset = v(-5.8, 0, -3) }, { model = "RadioMast", offset = v(2.6, 0, 3.4) } },
+		},
+		Arsenal = {
+			position = v(17.2, 0, 14.5),
+			texture = ISLAND_B_TEXTURE,
+			broken = {
+				{ model = "ArsenalRuin" },
+				{ model = "PathOld", offset = v(10.3, -0.16, -11.3), turn = 90 },
+				{ model = "PathOld", offset = v(2.3, -0.15, -11.3), turn = 90 },
+			},
+			restored = {
+				{ model = "Arsenal" },
+				{ model = "PathNew", offset = v(10.3, -0.16, -11.3), turn = 90 },
+				{ model = "PathNew", offset = v(2.3, -0.15, -11.3), turn = 90 },
+			},
+			-- On three walls: a shelf for the short ones, hooks for the long ones
+			weapons = {
+				{ weapon = "Revolver", at = v(2.4, 2.4, 3.9), turn = 90 },
+				{ weapon = "Pistol", at = v(-2.4, 2.4, 3.9), turn = 90 },
+				{ weapon = "PumpShotgun", at = v(2.4, 4.4, 4), turn = 90 },
+				{ weapon = "ServiceRifle", at = v(-2.4, 4.4, 4), turn = 90 },
+				{ weapon = "SniperRifle", at = v(2.4, 6.4, 4), turn = 90 },
+				{ weapon = "LightMachineGun", at = v(-2.4, 6.4, 4), turn = 90 },
+				{ weapon = "CompactSMG", at = v(4.7, 2.4, 0.4), turn = 0 },
+				{ weapon = "HeavySMG", at = v(4.8, 4.4, 0.4), turn = 0 },
+				{ weapon = "BattleRifle", at = v(4.8, 6.4, 0.4), turn = 0 },
+				{ weapon = "Minigun", at = v(-4.7, 2.4, 0.4), turn = 0 },
+				{ weapon = "GrenadeLauncher", at = v(-4.8, 4.4, 0.4), turn = 0 },
+				{ weapon = "StormRifle", at = v(-4.8, 6.4, 0.4), turn = 0 },
+			},
+		},
+		Campfire = {
+			position = v(0, -0.08, -40), -- just above the path
+			texture = ISLAND_B_TEXTURE,
+			broken = { { model = "CampfireRuin" } },
+			restored = { { model = "Campfire" } },
+		},
+		CliffCannon = {
+			position = v(75, 7.92, -71), -- on the cliff
+			texture = ISLAND_B_TEXTURE,
+			broken = {
+				{ model = "CliffCannonRuin" },
+				{ model = "StairsRuin", offset = v(0, -7.92, 26.2), turn = 180 },
+				{ model = "StairsRuin", offset = v(0, -3.92, 19.2), turn = 180 },
+			},
+			restored = {
+				{ model = "CliffCannon" },
+				{ model = "Stairs", offset = v(0, -7.92, 26.2), turn = 180 },
+				{ model = "Stairs", offset = v(0, -3.92, 19.2), turn = 180 },
+			},
+		},
 	} :: { [string]: Spot },
 
 	-- Parts with this name are see-through (0..1)
@@ -206,7 +269,7 @@ local LobbyModels = {
 			{ before = "BushDead", after = "Bush", x = -13, z = -48, stage = 11, turn = 180 },
 			{ before = "BushDead", after = "Bush", x = -34, z = 66, stage = 12, turn = 90 },
 			{ before = "BushDead", after = "Bush", x = 60, z = -50, stage = 13 },
-			{ before = "BushDead", after = "Bush", x = 8, z = 14, stage = 14 },
+			{ before = "BushDead", after = "Bush", x = 6, z = 19, stage = 14 },
 			-- Rocks stay
 			{ before = "RockTall", x = 30, z = -80, y = 0, blocks = { "MossRockA" } },
 			{ before = "RockTall", x = -80, z = 0, y = 0, turn = 90, scale = 1.1, blocks = { "MossRockB" } },
@@ -259,11 +322,11 @@ local LobbyModels = {
 			Rect.new(-14, -18, 15, 11), -- lighthouse
 			Rect.new(-13, -51, 14, -30), -- campfire
 			Rect.new(39, -4, 68, 20), -- keeper's house
-			Rect.new(10, 3, 32, 22), -- arsenal
+			Rect.new(8, 0, 32, 24), -- arsenal
 			Rect.new(-67, 13, -40, 46), -- garden
 			Rect.new(-66, 44, -32, 78), -- trophy hall
 			Rect.new(45, 45, 72, 74), -- radio tower
-			Rect.new(58, -90, 90, -44), -- cliff
+			Rect.new(58, -90, 90, -38), -- cliff
 			Rect.new(-46, -22, -42, -18), -- survivors
 			Rect.new(-38, 27, -34, 31),
 		},
@@ -297,8 +360,9 @@ local LobbyModels = {
 		idleBlowTime = 0.7, -- seconds per blow
 	},
 
-	-- The fire in the smithy (around Restored.FireSpot and Restored.SmokeSpot)
+	-- The fire in the smithy and on the campfire plaza (around Restored.FireSpot and Restored.SmokeSpot)
 	fire = {
+		distance = 90, -- studs from the camera: further away it does not flicker
 		flicker = 0.25, -- part of the light's brightness that comes and goes
 		sparksPerSecond = 5,
 		smokePerSecond = 3,

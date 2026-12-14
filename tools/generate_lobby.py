@@ -82,7 +82,7 @@ upgrades["LighthouseLamp"]=(
      part("OldLampGlow",(1.4,1.2,0.4),(-2,31.6,1.7),WARM,NEON,children=[light(16,0.6,WARM)])],
     [part("Deck",(11,0.6,11),(0,30.6,0),WOODC,WOODPLANKS),
      part("LampGlass",(5.4,4.2,5.4),(0,33,0),c(200,220,230),GLASS,props={"Transparency":0.5}),
-     part("LampCore",(3,3,3),(0,32.8,0),WARM,NEON,children=[light(60,2.5,WARM)]),
+     part("LampCore",(3,3,3),(0,32.8,0),WARM,NEON,children=[light(60,1,WARM)]),
      part("LampRoof",(6.6,0.7,6.6),(0,35.45,0),RED,SMOOTH)])
 
 # 1 Harbor (south shore)
@@ -105,12 +105,11 @@ upgrades["Harbor"]=(
      part("MotorboatEngine",(2.4,3,1.2),(11,-1.2,-122.5),GREY_D,METAL),
      glow("BoatLamp",(11,3,-133),16,0.4)])
 GEN={ # id: (x,z,w,h,d,y)
- "Arsenal":(18,14,10,8,8,0),
  "TrophyHall":(-50,65,20,12,14,0),
 }
 for uid,(x,z,w,h,d,y) in GEN.items():
     upgrades[uid]=(ruin(x,z,w,h,d,y),house(x,z,w,h,d,y))
-# Blocks that follow a voxel model: from-to in its own voxels (assets/blender/island_shapes_b.py; Roblox x = -i).
+# Blocks that follow a voxel model: from-to in its own voxels (assets/blender/island_shapes_b.py and _c.py; Roblox x = -i).
 def voxels(origin,size):
     def block(name,i0,i1,j0,j1,k0,k1,color=GREY,material=BRICK):
         mid=lambda a,b: (a+b+1)/2*size
@@ -199,9 +198,9 @@ upgrades["Workbench"]=(
      shed("Barrel",(2.2,3,2.2),(5.2,1.9,-3.4),WOODC),shed("Crate",(2,2,2),(-4.8,1.4,3),WOODC,WOODPLANKS),
      glow("LampEast",(WX+2.8,7.3,WZ-3.2),12,0.3),glow("LampWest",(WX-2.8,7.3,WZ-3.2),12,0.3)])
 # 4 Paths and stairs
-def stairs(x,y,z):
-    s=[part(f"Step{n}",(5.6,0.8,3.2+2.8-n*1.2),(x,y+0.4+n*0.8,z+(3.2-2.8+n*1.2)/2),GREY_L,COBBLE) for n in range(5)]
-    return s+[part("StairSide",(1.2,3,6.8),(x+sx,y+1.5,z-0.2),GREY_L,COBBLE) for sx in (-3.4,3.4)]
+def stairs(x,y,z,up=1): # climbs towards +Z, or -Z with up=-1
+    s=[part(f"Step{n}",(5.6,0.8,3.2+2.8-n*1.2),(x,y+0.4+n*0.8,round(z+up*(3.2-2.8+n*1.2)/2,3)),GREY_L,COBBLE) for n in range(5)]
+    return s+[part("StairSide",(1.2,3,6.8),(x+sx,y+1.5,round(z-up*0.2,3)),GREY_L,COBBLE) for sx in (-3.4,3.4)]
 STAIRS=stairs(60,0,36.8)+stairs(60,4,44.8)
 upgrades["PathsAndStairs"]=(
     STAIRS+[part("BushA",(7,2.8,6),(60,1.4,31),MOSS,GRASS),part("BushB",(7,2.8,6),(34,1.4,1),MOSS,GRASS),
@@ -229,26 +228,64 @@ upgrades["Garden"]=(
      g("Roof",-15,14,-12,11,21,22,GREY_L,METAL),g("ShelfEast",-12,-9,-9,8,1,8,WOODC,WOOD),g("ShelfWest",8,11,-9,8,1,8,WOODC,WOOD),
      g("LemonTree",-5,4,6,9,1,14,c(110,190,80),GRASS),
      gl("LampFront",-1,-6,16,14,0.35),gl("LampBack",-1,0,16,14,0.35)])
-# 9 Radio tower (on the hill, top at y=8)
+# 9 Radio tower (on the hill, top at y=8): hut and mast
+h,hl=voxels((54.2,8,57),.4)
+m,ml=voxels((62.6,8,63.4),.5)
+BEACON=c(255,60,50)
 upgrades["RadioTower"]=(
-    [part("FallenMast",(1,1,14),(60,8.5,60),GREY,METAL),part("MastStump",(1.2,3,1.2),(60,9.5,66),GREY,METAL),
-     part("BrokenHut",(5,2,5),(54,9,56),GREY_D,BRICK)],
-    [part("Mast",(1,30,1),(60,23,62),GREY_L,METAL),
-     part("MastLight",(1.6,1.6,1.6),(60,38.8,62),c(255,60,60),NEON,children=[light(20,2,c(255,60,60))]),
-     part("Hut",(6,5,6),(53,10.5,56),GREY_L,BRICK),part("HutRoof",(7,1,7),(53,13.5,56),GREY_D,WOODPLANKS)])
+    [h("Floor",-9,8,-8,7,0,0,WOOD_D,WOODPLANKS),h("WallBack",-9,8,7,7,1,14,WOOD_D,WOODPLANKS),h("WallEast",-9,-9,-8,7,1,14,WOOD_D,WOODPLANKS),
+     h("WallWest",8,8,-8,7,1,8,WOOD_D,WOODPLANKS),h("Boards",-9,8,-10,-8,1,12,WOOD_D,WOOD),h("FallenRoof",2,15,-9,7,1,8,MOSS,GRASS),
+     m("MastStump",-8,7,-8,7,0,14,c(150,90,60),METAL),m("FallenMast",8,26,3,11,0,7,c(150,90,60),METAL)],
+    [h("Floor",-9,8,-8,7,0,0,WOODC,WOODPLANKS),h("WallBack",-9,8,7,7,1,20,c(47,95,144),WOODPLANKS),h("WallEast",-9,-9,-8,7,1,20,c(47,95,144),WOODPLANKS),
+     h("WallWest",8,8,-8,7,1,20,c(47,95,144),WOODPLANKS),h("FrontEast",-9,-4,-8,-8,1,20,c(47,95,144),WOODPLANKS),h("FrontWest",3,8,-8,-8,1,20,c(47,95,144),WOODPLANKS),
+     h("FrontTop",-3,2,-8,-8,17,20,c(47,95,144),WOODPLANKS),h("Roof",-11,10,-10,9,21,24,c(76,98,124),SLATE),
+     h("Table",-7,6,2,6,1,14,WOODC,WOODPLANKS),h("Crate",5,9,-13,-9,0,4,WOODC,WOOD),
+     hl("LampInside",0,-2,17,11,0.25),hl("LampDoor",-7,-11,14,12,0.3),hl("DialLight",-2,1,11,6,0.2,c(80,220,160)),
+     m("MastFoot",-8,7,-8,7,0,24,RED,METAL),m("MastMiddle",-5,4,-5,4,25,33,WHITE,METAL),m("Platform",-7,6,-7,6,34,34,WOODC,WOODPLANKS),
+     m("MastTop",-4,3,-4,3,35,74,RED,METAL),
+     ml("Beacon",0,0,83,16,0.35,BEACON),ml("MastLight",0,-13,40,24,0.3),ml("MastLightLow",0,-13,16,18,0.25)])
+# 10 Arsenal: you can walk in; the weapons on the racks: Config/LobbyModels
+b,l=voxels((17.2,0,14.5),.4)
+def arsenal(top,color):
+    west,east,front,back=top
+    return [b("Floor",-17,16,-15,14,0,0,GREY_D,COBBLE),b("Doorstep",-6,5,-18,-16,0,0,GREY_D,COBBLE),
+     b("WallBack",-17,16,12,14,1,back,color),b("WallEast",-17,-15,-15,14,1,east,color),b("WallWest",14,16,-15,14,1,west,color),
+     b("FrontEast",-17,-6,-15,-13,1,front,color),b("FrontWest",5,16,-15,-13,1,front,color)]+[
+     b(f"Tower{n}",i,i+3,j,j+3,1,front,color) for n,(i,j) in enumerate(((-18,-16),(14,-16),(-18,12),(14,12)))]
+upgrades["Arsenal"]=(
+    arsenal((8,12,9,13),GREY)+[b("Beam",-10,5,-3,2,1,9,WOOD_D,WOOD),b("CrateOld",3,8,1,7,1,6,WOOD_D,WOOD)],
+    arsenal((29,29,29,29),GREY_L)+[b("FrontTop",-5,4,-15,-13,19,29,GREY_L),b("Roof",-17,16,-15,14,25,26,GREY_L),
+     b("RackBack",-13,12,9,11,2,21,WOODC,WOODPLANKS),b("RackEast",-14,-12,-7,8,2,21,WOODC,WOODPLANKS),b("RackWest",11,13,-7,8,2,21,WOODC,WOODPLANKS),
+     b("Crates",-13,-9,-12,-8,1,8,WOODC,WOOD),b("Keg",7,12,-12,-7,1,7,WOODC,WOOD),
+     l("LampInside",0,-2,19,13,0.1),l("LampBack",0,5,14,11,0.04),l("LampEast",-8,-20,14,12,0.15),l("LampWest",7,-20,14,12,0.15)])
 # 11 Campfire plaza
+b,l=voxels((0,-0.08,-40),.4)
+PLAZA=[b("PlazaMiddle",-16,15,-16,15,0,0,c(150,140,120),COBBLE),b("PlazaNorthSouth",-9,8,-20,19,0,0,c(150,140,120),COBBLE),b("PlazaEastWest",-20,19,-9,8,0,0,c(150,140,120),COBBLE)]
+FIRE_PIT=b("FirePit",-6,5,-6,5,1,4,GREY,SLATE)
 upgrades["Campfire"]=(
-    [part("ScatteredStoneA",(2,1,2),(-3,0.5,-38),GREY,SLATE),part("ScatteredStoneB",(2,1,2),(4,0.5,-44),GREY,SLATE),
-     part("Overgrowth",(8,1.5,6),(0,0.75,-36),MOSS,GRASS)],
-    [part("Plaza",(18,0.3,14),(0,0.15,-40),c(150,140,120),COBBLE),
-     part("RingN",(4,1,1),(0,0.8,-38.5),GREY,SLATE),part("RingS",(4,1,1),(0,0.8,-41.5),GREY,SLATE),
-     part("RingE",(1,1,2),(1.5,0.8,-40),GREY,SLATE),part("RingW",(1,1,2),(-1.5,0.8,-40),GREY,SLATE),
-     part("Fire",(1.6,1.4,1.6),(0,1,-40),c(255,140,40),NEON,children=[light(24,2.5,c(255,150,60))]),
-     part("BenchWest",(1.5,1,6),(-6,0.8,-40),WOODC,WOOD),part("BenchEast",(1.5,1,6),(6,0.8,-40),WOODC,WOOD)])
-# 13 Cliff cannon (cliff top at y=8)
+    PLAZA+[FIRE_PIT,b("OldLogA",-17,-7,-16,-9,1,3,WOOD_D,WOOD),b("OldLogB",8,14,6,12,1,3,WOOD_D,WOOD),b("OldPost",13,14,13,14,1,12,WOOD_D,WOOD)],
+    PLAZA+[FIRE_PIT,b("FireLogs",-4,3,-4,3,5,16,WOOD_D,WOOD)]+
+    [b(f"Bench{n}",i,i+5,j,j+5,1,4,WOODC,WOOD) for n,(i,j) in enumerate(((7,7),(-13,7),(-13,-13),(7,-13)))]+
+    [b(f"LightPost{n}",i,i+1,j,j+1,1,21,WOOD_D,WOOD) for n,(i,j) in enumerate(((13,13),(-15,13),(-15,-15),(13,-15)))]+
+    [l("FireSpot",0,0,6,20,0.5,FIRE),l("SmokeSpot",0,0,19,0,0)]+
+    [l(f"StringLight{n}",i,j,14,13,0.2) for n,(i,j) in enumerate(((0,14),(0,-14),(14,0),(-14,0)))])
+# 13 Cliff cannon (cliff top at y=8), with stairs over the rock step
+b,l=voxels((75,7.92,-71),.4)
+def battery(high,low):
+    import math
+    walls=[]
+    for n in range(8): # the wall around the sea side
+        a=math.radians(188+n*23.4)
+        i,j=round(math.cos(a)*18.6),round(math.sin(a)*18.6)
+        walls.append(b(f"Wall{n}",i-3,i+2,j-3,j+2,2,low if n in (3,4) else high,GREY_L,BRICK))
+    return [b("Deck",-15,14,-15,14,0,1,GREY_D,COBBLE),b("DeckFront",-9,8,-20,19,0,1,GREY_D,COBBLE),b("DeckSide",-20,19,-9,8,0,1,GREY_D,COBBLE)]+walls
+CLIFF_STAIRS=stairs(75,0,-44.8,-1)+stairs(75,4,-51.8,-1)
 upgrades["CliffCannon"]=(
-    [part("RustyBarrel",(8,2,2),(75,9,-70),c(110,70,50),METAL),part("BrokenBase",(4,1,4),(72,8.5,-66),GREY_D,SLATE)],
-    [part("CannonBase",(5,2,5),(75,9,-70),GREY_D,METAL),part("Barrel",(2,2,9),(75,11,-72.5),c(40,40,45),METAL)])
+    CLIFF_STAIRS+battery(4,3)+[b("RustyBarrel",-9,6,-9,6,2,8,c(110,70,50),METAL),b("BrokenWheel",10,11,-8,0,2,8,WOOD_D,WOOD)],
+    CLIFF_STAIRS+battery(8,4)+[b("CannonBase",-10,9,-8,10,2,12,WOODC,WOODPLANKS),b("CannonRear",-5,4,0,15,8,18,c(184,105,60),METAL),b("Barrel",-4,3,-23,-1,14,24,c(184,105,60),METAL),
+     b("Balls",9,16,2,10,2,8,c(50,52,60),METAL),b("KegA",-17,-12,5,10,2,7,WOODC,WOOD),b("KegB",-17,-12,-2,3,2,7,WOODC,WOOD),b("FlagPole",11,12,13,14,2,43,WHITE,METAL),
+     l("LampEast",-12,-14,17,13,0.3),l("LampWest",11,-14,17,13,0.3)]+
+    [glow("StairLamp",(75+sx,y,z),12,0.3) for y,z in ((4.9,-41.6),(8.9,-48.6)) for sx in (-3.4,3.4)])
 
 BOARDS={"Harbor":(9,-104),"Smithy":(-28,-60),"Workbench":(-49.5,-33),"PathsAndStairs":(26,-8),
  "KeeperHouse":(62,-1),"Boathouse":(-18,-104),"LighthouseLamp":(11,-14),"Garden":(-44,17),"RadioTower":(52,32),
