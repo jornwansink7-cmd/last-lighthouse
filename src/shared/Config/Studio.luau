@@ -3,8 +3,8 @@
 -- nil = off: the player's saved data is used.
 
 local Studio = {
-	coins = 75000 :: number?, -- set the player's coins to exactly this when joining
-	upgradesBought = 11 :: number?, -- pretend the first N lobby upgrades are bought (0-15); 11 = Arsenal (2 slots)
+	coins = 100000 :: number?, -- set the player's coins to exactly this when joining
+	upgradesBought = 10 :: number?, -- pretend the first N lobby upgrades are bought (0-14); 10 = Arsenal (2 slots)
 	storyStageCleared = 15 :: number?, -- pretend story stages 1..N are cleared
 	survivorsRescued = true :: boolean?, -- pretend the survivors of stage 15 are rescued (they stand on the island)
 	-- Pretend these Defense locations are cleared (location id -> 1 Normal, 2 Hard, 3 Nightmare), e.g.

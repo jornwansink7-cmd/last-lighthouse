@@ -1,6 +1,6 @@
 --!strict
 -- The end screen of a match (Defense and Story): a coloured band with the result, three stat boxes,
--- what it unlocked, the boss attachment, and the buttons "Opnieuw spelen" and "Terug naar eiland".
+-- what it unlocked, the attachment for winning Defense, and the buttons "Opnieuw spelen" and "Terug naar eiland".
 -- The HUD of the mode fills it; the buttons only send requests.
 
 local Players = game:GetService("Players")
@@ -13,6 +13,7 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 
+local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local PlayerAttr = GameState.PlayerAttributes
 local colors = Theme.colors
 
@@ -139,6 +140,10 @@ function MatchEndScreen.create(menuName: string): EndScreen
 			end
 			if not MenuStack.isOpen(menuName) then
 				MenuStack.open(menuName)
+				if reward then
+					SoundPlayer.play("Loot")
+					UiKit.flash(rewardRow, AttachmentUtil.color(reward.attachment))
+				end
 			end
 		end,
 		close = function()

@@ -1,7 +1,7 @@
 --!strict
 -- The rotating light beam: which enemies stand in the light, and the Light Keeper.
--- The beam only works when someone in the server bought lobby upgrade "Lighthouse";
--- "PolishedLamp" and "GoldenLamp" give it more range (and GoldenLamp a wider cone).
+-- The beam always works; the lobby upgrades LighthouseLamp and Lighthouse give it more range
+-- (and Lighthouse a wider cone).
 -- Enemies in the beam get the "InLight" attribute and walk slower; CombatService reads the same
 -- attribute to give them extra damage. Clients draw the beam from the attributes on ReplicatedStorage.
 
@@ -28,7 +28,6 @@ local postPosition: Vector3
 local prompt: ProximityPrompt
 
 local yaw = 0 -- degrees, 0 = towards +Z
-local enabled = false -- someone in the server owns the Lighthouse upgrade
 local beamRange = Lighthouse.beamRange
 local beamAngle = Lighthouse.beamAngle
 local wantLightOn = true -- the keeper's on/off choice
@@ -43,7 +42,6 @@ local function setState(name: string, value: any)
 end
 
 local function publish()
-	setState(Attr.LightEnabled, enabled)
 	setState(Attr.LightOn, lightOn)
 	setState(Attr.BeamRange, beamRange)
 	setState(Attr.BeamAngle, beamAngle)
@@ -70,19 +68,17 @@ end
 
 -- The best lamp upgrade among the players in the server counts (the group shares one lighthouse).
 local function refreshUpgrades()
-	local anyLighthouse, anyPolished, anyGolden = false, false, false
+	local anyLamp, anyRestored = false, false
 	for _, player in Players:GetPlayers() do
-		anyLighthouse = anyLighthouse or DataService.hasUpgrade(player, "Lighthouse")
-		anyPolished = anyPolished or DataService.hasUpgrade(player, "PolishedLamp")
-		anyGolden = anyGolden or DataService.hasUpgrade(player, "GoldenLamp")
+		anyLamp = anyLamp or DataService.hasUpgrade(player, Lighthouse.lampUpgradeId)
+		anyRestored = anyRestored or DataService.hasUpgrade(player, Lighthouse.restoredUpgradeId)
 	end
-	enabled = anyLighthouse
-	local rangeBonus = if anyGolden
-		then Lighthouse.goldenLampRangeBonus
-		elseif anyPolished then Lighthouse.polishedLampRangeBonus
+	local rangeBonus = if anyRestored
+		then Lighthouse.restoredRangeBonus
+		elseif anyLamp then Lighthouse.lampRangeBonus
 		else 0
 	beamRange = Lighthouse.beamRange * (1 + rangeBonus)
-	beamAngle = Lighthouse.beamAngle + (if anyGolden then Lighthouse.goldenLampAngleBonus else 0)
+	beamAngle = Lighthouse.beamAngle + (if anyRestored then Lighthouse.restoredAngleBonus else 0)
 	publish()
 end
 
@@ -141,7 +137,7 @@ local function step(dt: number)
 		setKeeper(nil)
 	end
 
-	lightOn = enabled and wantLightOn and os.clock() >= knockedOutUntil
+	lightOn = wantLightOn and os.clock() >= knockedOutUntil
 
 	-- Rotation
 	if keeper and keeperTarget then

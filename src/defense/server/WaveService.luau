@@ -4,7 +4,8 @@
 --   * When every running wave is cleared, the next one starts by itself after a pause; shooting
 --     the bell starts it right away. At most Waves.maxActiveWaves waves run at the same time.
 --   * Lost when the lighthouse falls; won when the last wave is cleared.
---   * A win is saved for every player (DataService.markDefenseCleared: opens Hard, the next location).
+--   * A win is saved for every player (DataService.markDefenseCleared: opens Hard, the next location), and
+--     gives everyone a random attachment (chances in Config/Attachments).
 --   * After the match a player presses "Opnieuw spelen" (RestartMatch) or "Terug naar eiland"
 --     (ReturnToLobby, takes the whole party back to one lobby server).
 -- A boss wave (Config/Waves boss = true, wave 7) spawns the location's boss first; it counts for
@@ -20,6 +21,8 @@ local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
 local Studio = require(ReplicatedStorage.Shared.Config.Studio)
 local Waves = require(ReplicatedStorage.Shared.Config.Waves)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
+local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
+local DefenseProgress = require(ReplicatedStorage.Shared.DefenseProgress)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local WorldSound = require(script.Parent.Match.WorldSound)
@@ -160,12 +163,24 @@ local function startPause()
 	end)
 end
 
+-- The attachment for winning. With a full inventory it is dismantled for coins at once.
+local function giveAttachment(player: Player, locationId: string, difficultyId: string)
+	if not DataService.isLoaded(player) then
+		return
+	end
+	local rolled = AttachmentUtil.roll(DefenseProgress.locationIndex(locationId) or 1, difficultyId, random)
+	local stored, scrapCoins = DataService.grantAttachment(player, rolled)
+	local reward: AttachmentUtil.Reward = { attachment = stored or rolled, scrapCoins = scrapCoins }
+	player:SetAttribute(GameState.PlayerAttributes.MatchAttachment, AttachmentUtil.encodeReward(reward))
+end
+
 -- Saves the cleared location and difficulty for everyone and tells each player what opened.
 local function saveWin()
 	local locationId, difficultyId = DefenseMatchService.getLocationId(), DefenseMatchService.getDifficultyId()
 	for _, player in Players:GetPlayers() do
 		local unlocked = DataService.markDefenseCleared(player, locationId, difficultyId)
 		player:SetAttribute(GameState.PlayerAttributes.MatchUnlocks, table.concat(unlocked, "\n"))
+		giveAttachment(player, locationId, difficultyId)
 	end
 end
 

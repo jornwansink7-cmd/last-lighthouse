@@ -2,7 +2,7 @@
 -- The location menu at the harbour (lobby): the sea chart (ChartMenu) with the 10 lighthouses to
 -- defend. Opens when the server sends "OpenLocationMenu" (prompt "Uitvaren" at the motorboat).
 -- Shows the chosen location's rule, how much stronger the enemies are, its enemies and
--- boss in 3D, and the chances of every attachment rarity on the chosen difficulty.
+-- boss in 3D, and the chances of every attachment rarity on the chosen location and difficulty.
 -- Only asks the server ("StartDefense"); the progress comes from the DefenseCleared attribute.
 
 local Players = game:GetService("Players")
@@ -14,6 +14,7 @@ local DefenseLocations = require(ReplicatedStorage.Shared.Config.DefenseLocation
 local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
 local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
+local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
 local DefenseProgress = require(ReplicatedStorage.Shared.DefenseProgress)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
@@ -69,17 +70,17 @@ local function percent(value: number): string
 	return `{text}%`
 end
 
--- One row per rarity: its chance on this difficulty, or on which difficulties you can get it.
-local function chanceRows(difficultyId: string): { ChartMenu.ListRow }
+-- One row per rarity: its chance here on this difficulty, or on which difficulties you can get it.
+local function chanceRows(location: number, difficultyId: string): { ChartMenu.ListRow }
 	local rows: { ChartMenu.ListRow } = {}
 	for _, rarityId in Attachments.rarityOrder do
 		local rarity = Attachments.rarities[rarityId]
-		local chance = Attachments.chances[difficultyId][rarityId]
+		local chance = AttachmentUtil.chances(location, difficultyId)[rarityId]
 		local value = percent(chance)
 		if chance <= 0 then
 			local names = {}
 			for _, otherId in Difficulty.order do
-				if Attachments.chances[otherId][rarityId] > 0 then
+				if AttachmentUtil.chances(location, otherId)[rarityId] > 0 then
 					table.insert(names, Difficulty.list[otherId].displayName)
 				end
 			end
@@ -151,7 +152,7 @@ local function refresh()
 	local boss: EnemyPreview.Boss = { id = location.bossId or Bosses.default, name = location.bossName }
 	chart.setPreview(selectedLocation, EnemyPreview.items(location.names, location.models, boss, difficulty.enemyHealth * scaling.health))
 	chart.listNote.Text = `1 attachment per speler, kans op {difficulty.displayName}:`
-	chart.setList(chanceRows(selectedDifficulty))
+	chart.setList(chanceRows(DefenseProgress.locationIndex(selectedLocation) or 1, selectedDifficulty))
 
 	for position, other in DefenseLocations.list do
 		chart.setPoint(position, {
@@ -209,7 +210,7 @@ local function build()
 	chart.stats[2].caption.Text = "schade"
 	chart.stats[3].caption.Text = "coins"
 	chart.stats[3].value.TextColor3 = colors.coin
-	chart.listTitle.Text = "Beloning van de baas"
+	chart.listTitle.Text = "Beloning als je wint"
 	buildDifficulties(chart.board)
 	refreshParty = PartySlots.create(chart.board, Vector2.new(ChartMenu.EDGE, chart.bottomY), PARTY_WIDTH, chart.bottomHeight)
 	chart.start.Activated:Connect(function()

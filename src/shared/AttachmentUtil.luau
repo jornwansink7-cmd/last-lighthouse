@@ -32,8 +32,19 @@ export type Collection = {
 
 local AttachmentUtil = {}
 
-local function pickRarity(difficultyId: string, random: Random): string
-	local chances = Attachments.chances[difficultyId] or Attachments.chances[Attachments.storyDifficulty]
+-- The chance of every rarity (percent) for winning this location (its number) on this difficulty.
+function AttachmentUtil.chances(location: number, difficultyId: string): { [string]: number }
+	local groups = Attachments.chanceGroups
+	for _, group in groups do
+		if location <= group.lastLocation then
+			return group.chances[difficultyId]
+		end
+	end
+	return groups[#groups].chances[difficultyId]
+end
+
+local function pickRarity(location: number, difficultyId: string, random: Random): string
+	local chances = AttachmentUtil.chances(location, difficultyId)
 	local total = 0
 	for _, rarityId in Attachments.rarityOrder do
 		total += chances[rarityId] or 0
@@ -76,10 +87,9 @@ function AttachmentUtil.rollWithRarity(rarityId: string, random: Random): Attach
 	return attachment
 end
 
--- A new random attachment; its rarity follows the chances of the difficulty.
--- Story bosses use Attachments.storyDifficulty.
-function AttachmentUtil.roll(difficultyId: string, random: Random): Attachment
-	return AttachmentUtil.rollWithRarity(pickRarity(difficultyId, random), random)
+-- A new random attachment; its rarity follows the chances of the location and the difficulty.
+function AttachmentUtil.roll(location: number, difficultyId: string, random: Random): Attachment
+	return AttachmentUtil.rollWithRarity(pickRarity(location, difficultyId, random), random)
 end
 
 -- True when every field still matches the config (used when loading saved data).
@@ -266,7 +276,7 @@ function AttachmentUtil.decode(value: any): Collection
 	return { items = items, equipped = equipped, tiers = tiers }
 end
 
--- The boss reward of a match (MatchAttachment attribute): the attachment, and the coins it gave
+-- The reward for winning Defense (MatchAttachment attribute): the attachment, and the coins it gave
 -- instead when the inventory was full (0 = it went into the inventory). nil = no reward yet.
 export type Reward = { attachment: Attachment, scrapCoins: number }
 

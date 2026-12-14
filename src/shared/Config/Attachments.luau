@@ -1,6 +1,6 @@
 --!strict
--- Attachments: only dropped by bosses (Defense wave 7, story stages 5, 10 and 15).
--- Every player in the group gets one random attachment. Put on weapons at the workbench.
+-- Attachments: every player in the group gets one random attachment for winning Defense (all waves),
+-- every time again. Further locations and harder difficulties give better chances. Put on weapons at the workbench.
 -- An attachment fits every weapon, as long as the slot matches.
 
 export type StatId = "Accuracy" | "Range" | "Damage" | "Spread" | "MagazineSize" | "ReloadTime" | "FireRate" | "Recoil"
@@ -17,6 +17,12 @@ export type RarityConfig = {
 	maxBonus: number,
 	secondBonus: boolean, -- also rolls a second bonus from the same slot
 	scrapCoins: number, -- coins when dismantled at the workbench
+}
+
+-- The chances for locations up to `lastLocation` (number in DefenseLocations.list).
+export type ChanceGroup = {
+	lastLocation: number,
+	chances: { [string]: { [string]: number } }, -- difficulty -> rarity -> percent (together 100)
 }
 
 local Attachments = {
@@ -52,14 +58,33 @@ local Attachments = {
 		Mythic = { displayName = "Mythisch", color = Color3.fromRGB(235, 60, 90), minBonus = 0.23, maxBonus = 0.30, secondBonus = true, scrapCoins = 2000 },
 	} :: { [string]: RarityConfig },
 
-	-- Drop chances per difficulty, in percent (each column adds up to 100).
-	-- Story bosses use Normal.
-	chances = {
-		Normal = { Common = 50, Uncommon = 30, Rare = 15, Epic = 4.5, Legendary = 0.5, Mythic = 0 },
-		Hard = { Common = 25, Uncommon = 35, Rare = 25, Epic = 12, Legendary = 2.8, Mythic = 0.2 },
-		Nightmare = { Common = 0, Uncommon = 20, Rare = 35, Epic = 30, Legendary = 13, Mythic = 2 },
-	} :: { [string]: { [string]: number } },
-	storyDifficulty = "Normal",
+	-- Chances in percent, per group of locations.
+	chanceGroups = {
+		{
+			lastLocation = 3,
+			chances = {
+				Normal = { Common = 50, Uncommon = 30, Rare = 15, Epic = 4.5, Legendary = 0.5, Mythic = 0 },
+				Hard = { Common = 25, Uncommon = 35, Rare = 25, Epic = 12, Legendary = 2.8, Mythic = 0.2 },
+				Nightmare = { Common = 0, Uncommon = 20, Rare = 35, Epic = 30, Legendary = 13, Mythic = 2 },
+			},
+		},
+		{
+			lastLocation = 6,
+			chances = {
+				Normal = { Common = 40, Uncommon = 32, Rare = 20, Epic = 7, Legendary = 1, Mythic = 0 },
+				Hard = { Common = 18, Uncommon = 32, Rare = 29, Epic = 16, Legendary = 4.5, Mythic = 0.5 },
+				Nightmare = { Common = 0, Uncommon = 12, Rare = 33, Epic = 34, Legendary = 18, Mythic = 3 },
+			},
+		},
+		{
+			lastLocation = 10,
+			chances = {
+				Normal = { Common = 30, Uncommon = 33, Rare = 25, Epic = 10, Legendary = 1.9, Mythic = 0.1 },
+				Hard = { Common = 10, Uncommon = 30, Rare = 32, Epic = 20, Legendary = 7, Mythic = 1 },
+				Nightmare = { Common = 0, Uncommon = 5, Rare = 30, Epic = 37, Legendary = 23, Mythic = 5 },
+			},
+		},
+	} :: { ChanceGroup },
 }
 
 return Attachments

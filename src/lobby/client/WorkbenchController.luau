@@ -253,7 +253,7 @@ local function renderInventory(collection: AttachmentUtil.Collection)
 	local items = AttachmentUtil.inventory(collection)
 	inventoryTitle.Text = `Inventaris  {#items}/{Attachments.inventoryLimit}`
 	if #items == 0 then
-		local empty = newLabel(inventoryList, "Nog geen attachments. Versla een baas om er een te krijgen.", Theme.fonts.body, 18, colors.textMuted)
+		local empty = newLabel(inventoryList, "Nog geen attachments. Win een potje Verdedigen om er een te krijgen.", Theme.fonts.body, 18, colors.textMuted)
 		empty.TextWrapped = true
 		empty.TextTruncate = Enum.TextTruncate.None
 		empty.Size = UDim2.new(1, 0, 0, 60)

@@ -1,5 +1,5 @@
 --!strict
--- The title "Laatste Wachter" (Upgrades.effects.title) after upgrade GoldenLamp: a gold name tag
+-- The title "Laatste Wachter" (Upgrades.effects.title) after the last upgrade (Lighthouse): a gold name tag
 -- above the player's head, in the lobby and in matches. Other players see it; the player
 -- themself does not (it would float in front of the first-person camera).
 
@@ -11,7 +11,7 @@ local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 local DataService = require(script.Parent.DataService)
 
 local TAG_NAME = "TitleTag"
-local TITLE_UPGRADE_ID = "GoldenLamp"
+local TITLE_UPGRADE_ID = "Lighthouse"
 
 local TitleService = {}
 

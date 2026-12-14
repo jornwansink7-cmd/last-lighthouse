@@ -48,7 +48,7 @@ def house(x,z,w,h,d,y=0,color=GREY_L,roof=GREY_D):
     ]
 
 upgrades={}
-# 1 Lighthouse
+# 14 Lighthouse (broken until the very end; the lamp on top is upgrade 7)
 upgrades["Lighthouse"]=(
     [part("Base",(16,2,16),(0,1,0),GREY_D,COBBLE),
      part("WallNorth",(12,28,1.5),(0,16,5.25),GREY,BRICK),
@@ -65,18 +65,29 @@ upgrades["Lighthouse"]=(
      part("IvyC",(0.4,12,1),(-6.2,14,2),MOSS,GRASS),
      part("RubbleA",(3,2,3),(9,1,-7),GREY_D,SLATE),
      part("RubbleB",(2,1.5,2),(-9,0.75,7),GREY_D,SLATE),
-     part("RubbleC",(4,1,2),(7,0.5,8),GREY,BRICK),
-     part("DarkLamp",(4,3,4),(-3,31.5,3),GREY_D,METAL)],
+     part("RubbleC",(4,1,2),(7,0.5,8),GREY,BRICK)],
     [part("Base",(16,2,16),(0,1,0),GREY_D,COBBLE),
      part("Tower",(12,34,12),(0,19,0),WHITE,SMOOTH),
      part("Door",(4,7,0.4),(0,5.5,-6.2),WOODC,WOOD),
      part("StripeLow",(12.3,3,12.3),(0,14,0),RED,SMOOTH),
      part("StripeHigh",(12.3,3,12.3),(0,27,0),RED,SMOOTH),
-     part("Gallery",(16,1,16),(0,36.5,0),GREY_D,METAL),
+     part("Gallery",(16.4,1.2,16.4),(0,36.5,0),GOLD,METAL),
      part("LampHouse",(7,6,7),(0,40,0),c(200,220,230),GLASS,props={"Transparency":0.5}),
-     part("LampCore",(3,3,3),(0,40,0),WARM,NEON,children=[light(40,1.5,WARM)]),
-     part("Roof",(9,2,9),(0,44,0),RED,SMOOTH)])
-# 2 Harbor (south shore)
+     part("GoldStripe",(12.5,1,12.5),(0,20.5,0),GOLD,METAL),
+     part("LampCore",(3,3,3),(0,40,0),WARM,NEON,children=[light(50,0.4,WARM)]),
+     part("Roof",(9.4,2.2,9.4),(0,44,0),GOLD,METAL)])
+flowers=[(12,-20,c(255,120,170)),(-14,-22,c(255,220,90)),(30,30,c(200,120,255)),(-30,40,c(255,120,170)),(45,-20,c(255,220,90)),(-45,-10,c(120,200,255)),(-20,70,c(255,220,90)),(20,-70,c(255,120,170))]
+upgrades["Lighthouse"][1].extend([part(f"Flowers{i}",(3,1,3),(x,0.5,z),col,NEON) for i,(x,z,col) in enumerate(flowers)])
+# 7 Lamp: stands on the broken tower; everything stays inside the restored tower (y < 36), which hides it later
+upgrades["LighthouseLamp"]=(
+    [part("OldLamp",(3.4,3,3.4),(-2,31.5,3.5),GREY_D,METAL),
+     part("OldLampGlow",(1.4,1.2,0.4),(-2,31.6,1.7),WARM,NEON,children=[light(16,0.6,WARM)])],
+    [part("Deck",(11,0.6,11),(0,30.6,0),WOODC,WOODPLANKS),
+     part("LampGlass",(5.4,4.2,5.4),(0,33,0),c(200,220,230),GLASS,props={"Transparency":0.5}),
+     part("LampCore",(3,3,3),(0,32.8,0),WARM,NEON,children=[light(60,2.5,WARM)]),
+     part("LampRoof",(6.6,0.7,6.6),(0,35.45,0),RED,SMOOTH)])
+
+# 1 Harbor (south shore)
 upgrades["Harbor"]=(
     [part("PierStumpA",(1,4,1),(-3,-1,-112),WOOD_D,WOOD),part("PierStumpB",(1,4,1),(3,-1,-118),WOOD_D,WOOD),
      part("PierStumpC",(1,4,1),(-3,-1,-126),WOOD_D,WOOD),part("BrokenPlanks",(7,0.6,8),(0,-0.9,-114),WOOD_D,WOODPLANKS),
@@ -98,7 +109,7 @@ for uid,(x,z,w,h,d,y) in GEN.items():
     upgrades[uid]=(ruin(x,z,w,h,d,y),house(x,z,w,h,d,y))
 upgrades["Boathouse"][1].extend([part("BigBoatHull",(8,3,20),(-32,-1.8,-122),WOOD_D,WOODPLANKS),
     part("BigBoatMast",(0.8,12,0.8),(-32,5,-120),WOODC,WOOD),part("BigBoatSail",(0.3,8,8),(-32,6,-120),c(220,215,200),SMOOTH)])
-# 3 Chest stall (front faces -Z; a chest stands on ChestSpot while it opens)
+# 2 Chest stall (front faces -Z; a chest stands on ChestSpot while it opens)
 def crate(name,x,y,z,s,wood,metal):
     return [part(name,(1.8*s,1.1*s,1.2*s),(x,y+0.55*s,z),wood,WOODPLANKS),
             part(name+"Lid",(1.9*s,0.5*s,1.3*s),(x,y+1.35*s,z),wood,WOODPLANKS),
@@ -128,7 +139,7 @@ upgrades["ChestStall"]=(
     [part("LampLeft",(0.9,1.1,0.9),(SX-4.6,7.8,SZ-3.6),WARM,NEON,children=[light(16,1.4,WARM)]),
      part("LampRight",(0.9,1.1,0.9),(SX+4.6,7.8,SZ-3.6),WARM,NEON,children=[light(16,1.4,WARM)])])
 upgrades["Workbench"][1].append(part("Bench",(6,3,3),(-62,1.5,-31),WOODC,WOODPLANKS))
-# 5 Paths and stairs
+# 4 Paths and stairs
 upgrades["PathsAndStairs"]=(
     [part("BushA",(6,3,6),(60,1.5,34),MOSS,GRASS),part("BushB",(5,4,5),(30,2,0),MOSS,GRASS),
      part("BushC",(6,3,5),(-30,1.5,-20),MOSS,GRASS),part("FallenFence",(8,1,1),(40,0.5,-10),WOOD_D,WOOD)],
@@ -137,17 +148,7 @@ upgrades["PathsAndStairs"]=(
      part("StepLow",(6,2,4),(60,1,38),GREY_L,COBBLE),
      part("StepHigh",(6,2,4),(60,5,46),GREY_L,COBBLE),
      part("Fence",(8,2,0.5),(40,1,-10),WOODC,WOOD)])
-# 8 Polished lamp, 15 Golden lamp (on top of the restored lighthouse; nothing broken to show)
-upgrades["PolishedLamp"]=([],[
-    part("ShineRing",(8,0.6,8),(0,37.3,0),GOLD,METAL),
-    part("BrightLight",(1,1,1),(0,40,0),WARM,PLASTIC,props={"Transparency":1,"CanCollide":False},children=[light(60,3,WARM)])])
-flowers=[(12,-20,c(255,120,170)),(-14,-22,c(255,220,90)),(30,30,c(200,120,255)),(-30,40,c(255,120,170)),(45,-20,c(255,220,90)),(-45,-10,c(120,200,255)),(-20,70,c(255,220,90)),(20,-70,c(255,120,170))]
-upgrades["GoldenLamp"]=([],[
-    part("GoldGallery",(16.4,1.2,16.4),(0,36.5,0),GOLD,METAL),
-    part("GoldRoof",(9.4,2.2,9.4),(0,44,0),GOLD,METAL),
-    part("GoldStripe",(12.5,1,12.5),(0,20.5,0),GOLD,METAL)]+
-    [part(f"Flowers{i}",(3,1,3),(x,0.5,z),col,NEON) for i,(x,z,col) in enumerate(flowers)])
-# 9 Garden
+# 8 Garden
 upgrades["Garden"]=(
     [part("Weeds",(14,2,10),(-55,1,25),MOSS,GRASS),part("BrokenFence",(6,1,0.5),(-48,0.5,19),WOOD_D,WOOD)],
     [part("SoilA",(14,0.6,2),(-55,0.3,21),DIRT,GROUND),part("SoilB",(14,0.6,2),(-55,0.3,25),DIRT,GROUND),
@@ -155,14 +156,14 @@ upgrades["Garden"]=(
      part("CropsA",(13,1.2,1),(-55,1.2,21),c(110,190,80),GRASS),part("CropsB",(13,1.2,1),(-55,1.2,25),c(110,190,80),GRASS),
      part("CropsC",(13,1.2,1),(-55,1.2,29),c(110,190,80),GRASS),
      part("Greenhouse",(10,6,8),(-55,3,38),c(200,240,220),GLASS,props={"Transparency":0.5})])
-# 10 Radio tower (on the hill, top at y=8)
+# 9 Radio tower (on the hill, top at y=8)
 upgrades["RadioTower"]=(
     [part("FallenMast",(1,1,14),(60,8.5,60),GREY,METAL),part("MastStump",(1.2,3,1.2),(60,9.5,66),GREY,METAL),
      part("BrokenHut",(5,2,5),(54,9,56),GREY_D,BRICK)],
     [part("Mast",(1,30,1),(60,23,62),GREY_L,METAL),
      part("MastLight",(1.6,1.6,1.6),(60,38.8,62),c(255,60,60),NEON,children=[light(20,2,c(255,60,60))]),
      part("Hut",(6,5,6),(53,10.5,56),GREY_L,BRICK),part("HutRoof",(7,1,7),(53,13.5,56),GREY_D,WOODPLANKS)])
-# 12 Campfire plaza
+# 11 Campfire plaza
 upgrades["Campfire"]=(
     [part("ScatteredStoneA",(2,1,2),(-3,0.5,-38),GREY,SLATE),part("ScatteredStoneB",(2,1,2),(4,0.5,-44),GREY,SLATE),
      part("Overgrowth",(8,1.5,6),(0,0.75,-36),MOSS,GRASS)],
@@ -171,15 +172,15 @@ upgrades["Campfire"]=(
      part("RingE",(1,1,2),(1.5,0.8,-40),GREY,SLATE),part("RingW",(1,1,2),(-1.5,0.8,-40),GREY,SLATE),
      part("Fire",(1.6,1.4,1.6),(0,1,-40),c(255,140,40),NEON,children=[light(24,2.5,c(255,150,60))]),
      part("BenchWest",(1.5,1,6),(-6,0.8,-40),WOODC,WOOD),part("BenchEast",(1.5,1,6),(6,0.8,-40),WOODC,WOOD)])
-# 14 Cliff cannon (cliff top at y=8)
+# 13 Cliff cannon (cliff top at y=8)
 upgrades["CliffCannon"]=(
     [part("RustyBarrel",(8,2,2),(75,9,-70),c(110,70,50),METAL),part("BrokenBase",(4,1,4),(72,8.5,-66),GREY_D,SLATE)],
     [part("CannonBase",(5,2,5),(75,9,-70),GREY_D,METAL),part("Barrel",(2,2,9),(75,11,-72.5),c(40,40,45),METAL)])
 
-BOARDS={"Lighthouse":(-11,-14),"Harbor":(9,-104),"ChestStall":(-28,-60),"Workbench":(-54,-33),"PathsAndStairs":(26,-8),
- "KeeperHouse":(62,-1),"Boathouse":(-18,-104),"PolishedLamp":(11,-14),"Garden":(-44,17),"RadioTower":(52,32),
- "Arsenal":(28,6),"Campfire":(11,-46),"TrophyHall":(-36,54),"CliffCannon":(66,-48),"GoldenLamp":(-14,4)}
-ORDER=["Lighthouse","Harbor","ChestStall","Workbench","PathsAndStairs","KeeperHouse","Boathouse","PolishedLamp","Garden","RadioTower","Arsenal","Campfire","TrophyHall","CliffCannon","GoldenLamp"]
+BOARDS={"Harbor":(9,-104),"ChestStall":(-28,-60),"Workbench":(-54,-33),"PathsAndStairs":(26,-8),
+ "KeeperHouse":(62,-1),"Boathouse":(-18,-104),"LighthouseLamp":(11,-14),"Garden":(-44,17),"RadioTower":(52,32),
+ "Arsenal":(28,6),"Campfire":(11,-46),"TrophyHall":(-36,54),"CliffCannon":(66,-48),"Lighthouse":(-11,-14)}
+ORDER=["Harbor","ChestStall","Workbench","PathsAndStairs","KeeperHouse","Boathouse","LighthouseLamp","Garden","RadioTower","Arsenal","Campfire","TrophyHall","CliffCannon","Lighthouse"]
 upmodels=[]
 for uid in ORDER:
     broken,restored=upgrades[uid]

@@ -7,7 +7,6 @@ local GameState = {
 	Attributes = {
 		PlaceKind = "PlaceKind", -- one of GameState.PlaceKinds, set by the place's server script at startup
 		-- Written by LighthouseService (Defense)
-		LightEnabled = "LightEnabled", -- true when someone in the group owns the Lighthouse upgrade
 		LightOn = "LightOn", -- the beam is shining right now
 		BeamYaw = "BeamYaw", -- degrees; 0 points towards +Z (the sea)
 		BeamRange = "BeamRange", -- studs, including upgrade bonuses
@@ -74,7 +73,7 @@ local GameState = {
 		WeaponId = "WeaponId", -- the weapon in the player's hands
 		FireRate = "FireRate", -- the weapon's fire rate including attachments (for the client cooldown)
 		AttachmentData = "AttachmentData", -- JSON: the player's attachments and what sits on each weapon (see shared/AttachmentUtil)
-		MatchAttachment = "MatchAttachment", -- match: JSON of the attachment the boss dropped for this player ("" = none; see BossRewardService)
+		MatchAttachment = "MatchAttachment", -- match: JSON of the attachment this player got for winning Defense ("" = none; see WaveService)
 		PartyMembers = "PartyMembers", -- lobby, on a party leader: comma-separated user ids of the party (leader first; "" = no party)
 		PartyLeader = "PartyLeader", -- lobby, on a party member: user id of the leader who chooses (0 = not in a party)
 		TotalKills = "TotalKills", -- enemies this player finished off, all matches together

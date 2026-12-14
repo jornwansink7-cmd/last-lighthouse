@@ -375,7 +375,6 @@ local function startMatch()
 	loadMap()
 	for _, player in Players:GetPlayers() do
 		player:SetAttribute(PlayerAttr.MatchUnlocks, "")
-		player:SetAttribute(PlayerAttr.MatchAttachment, "")
 		task.spawn(function()
 			player:LoadCharacterAsync()
 		end)

@@ -84,7 +84,7 @@ Een eiland met in het midden de laatste vuurtoren. Aan het begin is alles oud, k
 - Upgrades gaan **in volgorde**; het volgende bord licht op.
 - Aan het begin kun je **story stage 1–5** spelen met een oude roeiboot aan de kapotte haven, en heb je een **pistool**.
 
-**Stand:** goedgekeurd op 14-12-2026, wordt gebouwd in vier stappen (zie hoofdstuk 5). Tot stap 3 klaar is, staat in het spel nog de oude lijst van 15 upgrades.
+**Stand:** goedgekeurd op 14-12-2026, gebouwd in stap 3 (zie hoofdstuk 5).
 
 | # | Upgrade | Prijs | Effect in het spel |
 | --- | --- | --- | --- |
@@ -154,7 +154,7 @@ Kansen in procenten:
 
 ## 6. Attachments: door te winnen in Verdedigen
 
-- Win je alle 7 waves in Verdedigen, dan krijgt elke speler in de groep **1 willekeurig attachment**, elke keer opnieuw. Verlies je, dan niets. Story-bosses geven er geen meer (stap 3; tot dan geeft elke boss er een).
+- Win je alle 7 waves in Verdedigen, dan krijgt elke speler in de groep **1 willekeurig attachment**, elke keer opnieuw. Verlies je, dan niets. Story-bosses geven er geen meer.
 - Hoe verder de locatie en hoe hoger de moeilijkheid, hoe beter de kans. Kans op Episch of hoger (Normaal / Hard / Nightmare): locatie 1–3: 5 / 15 / 45%, 4–6: 8 / 21 / 55%, 7–10: 12 / 28 / 65%. Mythisch: hooguit 0,1 / 1 / 5%.
 - op de **werkbank** zet je ze op je wapens; daarvoor blijven ze in je inventaris.
 - Een attachment past op elk wapen, zolang het slot klopt.
@@ -182,16 +182,19 @@ Kansen in procenten:
 
 (De ontmantelwaarden tussen Gewoon en Mythisch zijn een voorstel.)
 
-**Kansen per moeilijkheid** (story-bosses gebruiken Normaal):
+**Kansen in procenten** (locatiegroep en moeilijkheid):
 
-| Zeldzaamheid | Normaal | Hard | Nightmare |
-| --- | --- | --- | --- |
-| Gewoon | 50% | 25% | 0% |
-| Ongewoon | 30% | 35% | 20% |
-| Zeldzaam | 15% | 25% | 35% |
-| Episch | 4,5% | 12% | 30% |
-| Legendarisch | 0,5% | 2,8% | 13% |
-| Mythisch | 0% | 0,2% | 2% |
+| Locatie | Moeilijkheid | Gewoon | Ongewoon | Zeldzaam | Episch | Legendarisch | Mythisch |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1–3 | Normaal | 50 | 30 | 15 | 4,5 | 0,5 | 0 |
+| 1–3 | Hard | 25 | 35 | 25 | 12 | 2,8 | 0,2 |
+| 1–3 | Nightmare | 0 | 20 | 35 | 30 | 13 | 2 |
+| 4–6 | Normaal | 40 | 32 | 20 | 7 | 1 | 0 |
+| 4–6 | Hard | 18 | 32 | 29 | 16 | 4,5 | 0,5 |
+| 4–6 | Nightmare | 0 | 12 | 33 | 34 | 18 | 3 |
+| 7–10 | Normaal | 30 | 33 | 25 | 10 | 1,9 | 0,1 |
+| 7–10 | Hard | 10 | 30 | 32 | 20 | 7 | 1 |
+| 7–10 | Nightmare | 0 | 5 | 30 | 37 | 23 | 5 |
 
 ---
 

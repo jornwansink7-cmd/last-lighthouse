@@ -1,6 +1,5 @@
 --!strict
 -- Difficulty modes. Hard opens after Normal was cleared on that location, Nightmare after Hard.
--- Story bosses always roll attachments with Normal chances (see Config/Attachments).
 
 export type DifficultyConfig = {
 	displayName: string,

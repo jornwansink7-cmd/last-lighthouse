@@ -1,7 +1,7 @@
 --!strict
 -- Defense mode: the lighthouse you protect and its rotating light beam.
--- The beam only works when someone in the group bought lobby upgrade "Lighthouse";
--- "PolishedLamp" and "GoldenLamp" make it stronger.
+-- The beam always works, but is weak at first; the lobby upgrades "LighthouseLamp" and "Lighthouse"
+-- make it stronger (one player in the group who has them is enough).
 
 local Lighthouse = {
 	-- Lighthouse health (0 = the match is lost)
@@ -11,9 +11,11 @@ local Lighthouse = {
 	-- Beam (server logic)
 	beamRange = 120, -- studs, measured horizontally from the lamp
 	beamAngle = 30, -- full cone width in degrees
-	polishedLampRangeBonus = 0.25, -- upgrade PolishedLamp: +25% range
-	goldenLampRangeBonus = 0.5, -- upgrade GoldenLamp: +50% range (replaces the PolishedLamp bonus)
-	goldenLampAngleBonus = 15, -- upgrade GoldenLamp: degrees wider
+	lampUpgradeId = "LighthouseLamp",
+	lampRangeBonus = 0.25, -- upgrade LighthouseLamp: +25% range
+	restoredUpgradeId = "Lighthouse",
+	restoredRangeBonus = 0.5, -- upgrade Lighthouse: +50% range (replaces the lamp bonus)
+	restoredAngleBonus = 15, -- upgrade Lighthouse: degrees wider
 	autoRotationSpeed = 30, -- degrees per second when nobody steers it
 	keeperTurnSpeed = 120, -- max degrees per second when the Light Keeper aims it
 	lightSlowMultiplier = 0.6, -- enemies in the light walk at 60% speed (40% slower)
