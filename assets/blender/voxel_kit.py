@@ -193,12 +193,32 @@ STORY_COLORS = {
         ("SM_SPIRIT_LIGHT", "#D2F4FF"), ("SM_SPIRIT", "#93D8F2"), ("SM_SPIRIT_DARK", "#539FCC"), ("SM_SPIRIT_DEEP", "#2D6693"), ("SM_BEARD", "#F6FDFF"), ("SM_BEARD_DARK", "#BFE4F3"),
         ("SM_FORGE_GLOW", "#E8480C"), ("SM_EMBER_GLOW", "#FFA020"), ("SM_WINDOW_GLOW", "#D98A45"), ("SM_SPIRIT_GLOW", "#7CF0FF"),
     ],
+    "Chests": [  # the 15 weapon chests; they use only these colours
+        ("CH_DRIFT_LIGHT", "#C9BDA6"), ("CH_DRIFT", "#A39479"), ("CH_DRIFT_DARK", "#7D6E57"), ("CH_DRIFT_SEAM", "#4B4034"), ("CH_ROPE", "#CDAE70"), ("CH_ROPE_DARK", "#8F7442"),
+        ("CH_SHELL", "#F7E7D3"), ("CH_SHELL_PINK", "#E9A08E"), ("CH_CRAB_LIGHT", "#EF7A4C"), ("CH_CRAB", "#CF4530"), ("CH_CRAB_DARK", "#8C2A24"), ("CH_STAR", "#F2933A"), ("CH_WEED", "#4E8A44"),
+        ("CH_TWIG_LIGHT", "#B98F58"), ("CH_TWIG", "#8A6238"), ("CH_TWIG_DARK", "#4F361F"), ("CH_TWIG_GREY", "#968A78"), ("CH_EGG", "#A9D4D6"), ("CH_EGG_SPOT", "#5E7F86"), ("CH_FEATHER", "#FBFBF6"), ("CH_FEATHER_GREY", "#B5C0CC"), ("CH_FEATHER_DARK", "#3F4854"),
+        ("CH_BRASS", "#D6A53E"), ("CH_BRASS_DARK", "#8A6424"), ("CH_BLACK", "#1B1820"), ("CH_BONE", "#EFE5CC"),
+        ("CH_ROOT_LIGHT", "#8E6D49"), ("CH_ROOT", "#684B33"), ("CH_ROOT_DARK", "#3D2B20"), ("CH_MOSS_LIGHT", "#9CC04E"), ("CH_MOSS", "#669038"), ("CH_MOSS_DARK", "#3D6129"), ("CH_TOAD", "#C9542F"), ("CH_SWAMP_GLOW", "#6FBF2A"),
+        ("CH_OAK_LIGHT", "#A06A3A"), ("CH_OAK", "#7C4D2A"), ("CH_OAK_DARK", "#5E381F"), ("CH_OAK_SEAM", "#331E12"), ("CH_IRON_LIGHT", "#A7AFBA"), ("CH_IRON", "#646C7A"), ("CH_IRON_DARK", "#363B47"), ("CH_RUST", "#94512E"), ("CH_RUST_LIGHT", "#C27A46"),
+        ("CH_COFFIN_LIGHT", "#5C5570"), ("CH_COFFIN", "#423C54"), ("CH_COFFIN_SEAM", "#231F30"), ("CH_SOUL_GLOW", "#2FBF78"), ("CH_SILVER_LIGHT", "#E9EFF6"), ("CH_SILVER", "#B4BECC"), ("CH_SILVER_DARK", "#7B8699"),
+        ("CH_ORE_LIGHT", "#77727F"), ("CH_ORE", "#524E5C"), ("CH_ORE_DARK", "#33303B"), ("CH_GEM_GLOW", "#16A58C"), ("CH_AMETHYST", "#A05BD8"),
+        ("CH_ICE_LIGHT", "#CDEFFB"), ("CH_ICE", "#86C8E8"), ("CH_ICE_DARK", "#5AA3D0"), ("CH_ICE_DEEP", "#2F6C9C"), ("CH_SNOW", "#F6FAFF"), ("CH_SNOW_SHADE", "#CFE0EF"), ("CH_FROST_GLOW", "#3FA8E0"),
+        ("CH_RED_LIGHT", "#BE3A34"), ("CH_RED", "#982529"), ("CH_RED_DARK", "#56141C"), ("CH_GOLD_LIGHT", "#FFE48A"), ("CH_GOLD", "#EDB72F"), ("CH_GOLD_DARK", "#AE7A1C"), ("CH_RUBY", "#FF4468"),
+        ("CH_GLASS_LIGHT", "#A5E6E8"), ("CH_GLASS", "#3E8FA0"), ("CH_CORAL", "#F0765E"), ("CH_JELLY_LIGHT", "#F3C0F2"), ("CH_JELLY", "#C77BDD"), ("CH_JELLY_DARK", "#8447B0"), ("CH_JELLY_GLOW", "#D63AA8"),
+        ("CH_STEEL_LIGHT", "#8F9A94"), ("CH_STEEL", "#68736E"), ("CH_SLIME_LIGHT", "#B5D84A"), ("CH_SLIME", "#7AA52C"), ("CH_SLIME_GLOW", "#86C416"),
+        ("CH_STEM_LIGHT", "#F1E4D2"), ("CH_STEM", "#D3BFA8"), ("CH_STEM_DARK", "#957E70"), ("CH_CAP_LIGHT", "#A765D6"), ("CH_CAP", "#7B3DB4"), ("CH_CAP_DARK", "#4E2380"), ("CH_GILL", "#E6C6DC"), ("CH_SPORE_GLOW", "#25B8A0"),
+        ("CH_COPPER_LIGHT", "#F0A26C"), ("CH_COPPER", "#C26D3C"), ("CH_COPPER_DARK", "#743D25"), ("CH_PATINA", "#5EAE94"), ("CH_VOLT_GLOW", "#D6B41E"),
+        ("CH_BASALT_LIGHT", "#5C5258"), ("CH_BASALT", "#3C343B"), ("CH_BASALT_DARK", "#211C22"), ("CH_MAGMA_GLOW", "#E0440C"), ("CH_FLAME_GLOW", "#F09A18"),
+        ("CH_NIGHT", "#26304E"), ("CH_NIGHT_LIGHT", "#4B5C88"), ("CH_MOON_GLOW", "#6C9CE0"), ("CH_MIST", "#C3D4E2"), ("CH_MIST_LIGHT", "#EAF3FA"),
+        ("CH_WHITE", "#F7F3E6"), ("CH_WHITE_SHADE", "#D2CCBC"), ("CH_LAMP_GLOW", "#E8B030"), ("CH_SEA", "#2E86AE"), ("CH_FOAM", "#DDF4F8"),
+    ],
 }
 
 
 def use_story_palette(name):
     """Call this before importing the shape modules: they copy COLORS."""
-    PALETTE[:] = [(n, c) for n, c in PALETTE if not n.startswith(STORY_DROP)] + STORY_COLORS[name]
+    kept = [] if name == "Chests" else [(n, c) for n, c in PALETTE if not n.startswith(STORY_DROP)]
+    PALETTE[:] = kept + STORY_COLORS[name]
     assert len(PALETTE) <= GRID * GRID
     COLORS.clear()
     COLORS.update({n: i for i, (n, _) in enumerate(PALETTE)})

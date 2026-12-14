@@ -14,6 +14,7 @@ local TweenService = game:GetService("TweenService")
 
 local ChestUtil = require(ReplicatedStorage.Shared.ChestUtil)
 local Chests = require(ReplicatedStorage.Shared.Config.Chests)
+local ChestModels = require(script.Parent.ChestModels)
 local GhostSmith = require(script.Parent.GhostSmith)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
@@ -37,7 +38,7 @@ type Placed = { part: BasePart, offset: CFrame, size: Vector3 }
 type Blow = { start: number, impact: number, tier: number, step: boolean, lock: boolean }
 
 local MENU_NAME = "ForgeAnimation"
-local HINGE = CFrame.new(0, 1.1, 0.75) -- back edge of the chest, in chest space (front = -Z)
+local HINGE = CFrame.new(0, 1.1, 0.75) -- back edge of the simple chest, in chest space (front = -Z)
 local DROP_HEIGHT = 4
 local METAL_START, METAL_END = Vector3.new(0.6, 0.5, 0.6), Vector3.new(2.3, 0.2, 0.42) -- the metal before and after forging
 
@@ -73,11 +74,20 @@ local function newPart(parent: Instance, size: Vector3, color: Color3, material:
 	return part
 end
 
--- The chest of a stage as blocks: `body` relative to the anvil, `lid` relative to the hinge.
-local function buildChest(parent: Instance, stage: number): ({ Placed }, { Placed })
+-- The chest of a stage: `body` relative to the anvil, `lid` relative to the hinge (third result).
+local function buildChest(parent: Instance, stage: number): ({ Placed }, { Placed }, CFrame)
 	local look = Chests.list[stage]
 	local body: { Placed } = {}
 	local lid: { Placed } = {}
+	local chest = ChestModels.pieces(stage, parent)
+	if chest then
+		for list, pieces in { [body] = chest.body, [lid] = chest.lid } do
+			for _, piece in pieces do
+				table.insert(list, { part = piece.part, offset = CFrame.new(piece.offset), size = piece.part.Size })
+			end
+		end
+		return body, lid, CFrame.new(chest.hinge)
+	end
 	local function add(list: { Placed }, size: Vector3, offset: Vector3, color: Color3, material: Enum.Material)
 		table.insert(list, { part = newPart(parent, size, color, material), offset = CFrame.new(offset), size = size })
 	end
@@ -96,7 +106,7 @@ local function buildChest(parent: Instance, stage: number): ({ Placed }, { Place
 	add(lid, Vector3.new(2.36, 0.4, 1.56), Vector3.new(0, 0.2, -0.75), look.wood, wood)
 	add(lid, Vector3.new(2.1, 0.18, 1.1), Vector3.new(0, 0.48, -0.75), look.wood, wood)
 	add(lid, Vector3.new(0.42, 0.5, 0.14), Vector3.new(0, 0.02, -1.6), look.metal, metal) -- lock
-	return body, lid
+	return body, lid, HINGE
 end
 
 -- The weapon with its middle at the origin, so it turns around itself.
@@ -298,6 +308,7 @@ function ForgeAnimation.play(spot: BasePart, reward: Reward)
 	if not gui then
 		buildGui()
 	end
+	ChestModels.load(reward.stage, settings.loadTimeout)
 	local camera = workspace.CurrentCamera
 	local finalTier = WeaponTiers.list[reward.tier]
 	local finalIndex = tierIndex(reward.tier)
@@ -307,7 +318,7 @@ function ForgeAnimation.play(spot: BasePart, reward: Reward)
 	local folder = Instance.new("Folder")
 	folder.Name = "ForgeAnimation"
 	folder.Parent = workspace
-	local body, lid = buildChest(folder, reward.stage)
+	local body, lid, hinge = buildChest(folder, reward.stage)
 	local weapon = buildWeapon(folder, reward.weaponId, reward.tier)
 	setTransparency(weapon, 1)
 	local metal = newPart(folder, METAL_START, WeaponTiers.list.F.color, Enum.Material.Neon)
@@ -406,7 +417,7 @@ function ForgeAnimation.play(spot: BasePart, reward: Reward)
 		SoundPlayer.play("SmithBlow")
 		shake = math.max(shake, 0.25)
 		if blow.lock then
-			burst(folder, top + Vector3.new(0, 0.5, -0.8), Color3.fromRGB(255, 205, 120), 14, 8)
+			burst(folder, top + Vector3.new(0, 0.9, -1.2), Color3.fromRGB(255, 205, 120), 14, 8)
 			if number == settings.lockBlows then
 				SoundPlayer.play("ChestOpen")
 				burst(folder, top + Vector3.new(0, 0.5, 0), WeaponTiers.list.F.color, 30, 7)
@@ -466,6 +477,9 @@ function ForgeAnimation.play(spot: BasePart, reward: Reward)
 		local best = false -- the long swing towards one of the best tiers
 		if blow and time > blow.start then
 			raise = GhostSmith.swing((time - blow.start) / (blow.impact - blow.start))
+			if blow.lock then
+				raise = settings.lockRaise + (1 - settings.lockRaise) * raise
+			end
 			best = blow.step and blow.tier == finalIndex and settings.lastBlowTime[reward.tier] ~= nil
 		end
 		GhostSmith.control(raise)
@@ -498,10 +512,10 @@ function ForgeAnimation.play(spot: BasePart, reward: Reward)
 			local chest = base * CFrame.new(0, height, 0) * jolt
 			place(body, chest)
 			if gone <= 0 then
-				place(lid, chest * HINGE)
+				place(lid, chest * hinge)
 			else
 				local arc = Vector3.new(2.6 * gone, 7 * gone - 12 * gone * gone, 5 * gone)
-				place(lid, chest * CFrame.new(arc) * HINGE * CFrame.identity:Lerp(lidSpin, math.min(gone, 1)))
+				place(lid, chest * CFrame.new(arc) * hinge * CFrame.identity:Lerp(lidSpin, math.min(gone, 1)))
 				local clear = math.clamp((gone - 0.25) / 0.3, 0, 1)
 				setTransparency(body, clear)
 				setTransparency(lid, clear)

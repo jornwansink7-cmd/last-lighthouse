@@ -11,7 +11,7 @@ local MeshLoader = require(ReplicatedStorage.Shared.MeshLoader)
 local LobbyModelBuilder = {}
 
 -- The parts of one model, not parented yet. Yields; errors when a mesh cannot load.
-function LobbyModelBuilder.build(modelId: string, origin: CFrame): { [string]: MeshPart }
+function LobbyModelBuilder.build(modelId: string, origin: CFrame, texture: string?): { [string]: MeshPart }
 	local config = LobbyMeshParts[modelId]
 	assert(config, `No model "{modelId}" in Config/LobbyMeshParts`)
 	local meshes: { [string]: string } = {}
@@ -36,7 +36,7 @@ function LobbyModelBuilder.build(modelId: string, origin: CFrame): { [string]: M
 			part.CastShadow = false
 		else
 			part.Material = Enum.Material.SmoothPlastic
-			part.TextureID = LobbyModels.texture
+			part.TextureID = texture or LobbyModels.texture
 		end
 	end
 	return parts

@@ -8,6 +8,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local ChestModels = require(script.Parent.ChestModels)
 local ForgeAnimation = require(script.Parent.ForgeAnimation)
 local ChestUtil = require(ReplicatedStorage.Shared.ChestUtil)
 local Chests = require(ReplicatedStorage.Shared.Config.Chests)
@@ -32,10 +33,14 @@ local PADDING = 20
 local HEADER_HEIGHT = 70
 local ODDS_TOP = 118
 local ODDS_HEIGHT = 92
+local PREVIEW_WIDTH = 250
+local BUTTONS_HEIGHT = 128
+local SWAY, SWAY_SPEED = 0.55, 0.8 -- the big chest turns left and right (radians, speed)
+local LOAD_TIMEOUT = 20
 
 local player = Players.LocalPlayer
 
-type Row = { button: TextButton, border: UIStroke, status: TextLabel }
+type Row = { button: TextButton, border: UIStroke, status: TextLabel, icon: Frame, window: ViewportFrame }
 
 local ChestController = {}
 
@@ -50,6 +55,10 @@ local noteLabel: TextLabel
 local openButton: TextButton
 local buyButton: TextButton
 local rows: { Row } = {}
+local preview: ViewportFrame
+local turnPreview: ((angle: number) -> ())? = nil
+local previewStage = 0 -- the chest in the big window
+local loadStarted = false
 local oddsCells: { [string]: { percent: TextLabel, frame: Frame, tier: TextLabel } } = {}
 local selected = 1
 local openedAt: Vector3? = nil
@@ -88,10 +97,42 @@ local function percentText(percent: number): string
 	return `{(string.gsub(tostring(percent), "%.", ","))}%`
 end
 
+-- The big chest next to the note, as soon as it has loaded.
+local function refreshPreview()
+	if previewStage == selected then
+		return
+	end
+	turnPreview = ChestModels.show(preview, selected)
+	if turnPreview then
+		previewStage = selected
+	else
+		preview:ClearAllChildren()
+		previewStage = 0
+	end
+end
+
+-- Loads all chests the first time the menu opens; every row gets its own as soon as it is there.
+local function loadChests()
+	if loadStarted then
+		return
+	end
+	loadStarted = true
+	for stage, row in rows do
+		task.spawn(function()
+			if ChestModels.load(stage, LOAD_TIMEOUT) then
+				ChestModels.show(row.window, stage)
+				row.icon.Visible = false
+				refreshPreview()
+			end
+		end)
+	end
+end
+
 local function refreshDetail(counts: ChestUtil.Counts)
 	local config = Chests.list[selected]
 	local count = ChestUtil.count(counts, selected)
 	local forSale = ChestUtil.stageForSale(cleared())
+	refreshPreview()
 	nameLabel.Text = ChestUtil.displayName(selected)
 	placeLabel.Text = `Haal stage {selected}, {StoryStages.list[selected].displayName}, en je krijgt er {if ChestUtil.clearReward(selected) > 1 then "twee" else "één"}. Elke keer opnieuw.`
 	for tierId, cell in oddsCells do
@@ -190,21 +231,24 @@ local function buildList()
 		button.BorderSizePixel = 0
 		local border = UiKit.border(button, colors.goldDark, 1)
 		-- A small chest in the colours of this one.
-		local icon = UiKit.frame(button, "Icon", config.wood, UDim2.fromOffset(10, 13), UDim2.fromOffset(36, 28))
+		local icon = UiKit.frame(button, "Icon", config.wood, UDim2.fromOffset(12, 13), UDim2.fromOffset(36, 28))
 		UiKit.border(icon, config.metal, 2)
 		UiKit.frame(icon, "Seam", config.metal, UDim2.fromOffset(0, 10), UDim2.new(1, 0, 0, 3))
 		UiKit.frame(icon, "Lock", config.metal, UDim2.new(0.5, -4, 0, 8), UDim2.fromOffset(8, 10))
+		local window = ChestModels.newWindow(button, "Model")
+		window.Position = UDim2.fromOffset(3, 2)
+		window.Size = UDim2.fromOffset(54, ROW_HEIGHT - 4)
 		local name = UiKit.label(button, "Name", `{ChestUtil.displayName(stage)}  ·  {StoryStages.list[stage].displayName}`, Theme.fonts.title, 19, colors.text)
 		name.TextTruncate = Enum.TextTruncate.AtEnd
-		name.Position = UDim2.fromOffset(58, 3)
-		name.Size = UDim2.new(1, -64, 0, 26)
+		name.Position = UDim2.fromOffset(64, 3)
+		name.Size = UDim2.new(1, -70, 0, 26)
 		local status = UiKit.label(button, "Status", "", Theme.fonts.body, 17, colors.textMuted)
-		status.Position = UDim2.fromOffset(58, 28)
-		status.Size = UDim2.new(1, -64, 0, 20)
+		status.Position = UDim2.fromOffset(64, 28)
+		status.Size = UDim2.new(1, -70, 0, 20)
 		button.Activated:Connect(function()
 			select(stage)
 		end)
-		rows[stage] = { button = button, border = border, status = status }
+		rows[stage] = { button = button, border = border, status = status, icon = icon, window = window }
 	end
 end
 
@@ -249,7 +293,12 @@ local function buildDetail()
 		percent.Size = UDim2.new(1, 0, 0, 28)
 		oddsCells[tierId] = { percent = percent, frame = frame, tier = tier }
 	end
-	noteLabel = wrapped(panel, "Note", 19, colors.info, ODDS_TOP + ODDS_HEIGHT + 16, 70)
+	noteLabel = wrapped(panel, "Note", 19, colors.info, ODDS_TOP + ODDS_HEIGHT + 16, 110)
+	noteLabel.Size = UDim2.new(1, -PREVIEW_WIDTH - 12, 0, 110)
+	preview = ChestModels.newWindow(panel, "Chest")
+	preview.AnchorPoint = Vector2.new(1, 0)
+	preview.Position = UDim2.new(1, 0, 0, ODDS_TOP + ODDS_HEIGHT + 6)
+	preview.Size = UDim2.new(0, PREVIEW_WIDTH, 1, -(ODDS_TOP + ODDS_HEIGHT + 12 + BUTTONS_HEIGHT))
 
 	openButton = newButton(panel, "Open", 32)
 	openButton.AnchorPoint = Vector2.new(0, 1)
@@ -312,6 +361,7 @@ local function build()
 		gui.Enabled = visible
 		if visible then
 			UiKit.popIn(menu)
+			loadChests()
 		else
 			openedAt = nil
 		end
@@ -379,6 +429,9 @@ function ChestController:Start()
 	refresh()
 	-- Walking away closes the menu.
 	RunService.Heartbeat:Connect(function()
+		if gui.Enabled and turnPreview then
+			turnPreview(math.sin(os.clock() * SWAY_SPEED) * SWAY)
+		end
 		local from = openedAt
 		local position = rootPosition()
 		if from and position and (position - from).Magnitude > Lobby.smithyCloseDistance then
