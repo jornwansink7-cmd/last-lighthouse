@@ -13,11 +13,9 @@ local Attachments = require(ReplicatedStorage.Shared.Config.Attachments)
 local Bosses = require(ReplicatedStorage.Shared.Config.Bosses)
 local StoryStages = require(ReplicatedStorage.Shared.Config.StoryStages)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
-local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local StoryProgress = require(ReplicatedStorage.Shared.StoryProgress)
-local WeaponUtil = require(ReplicatedStorage.Shared.WeaponUtil)
 local ChartMenu = require(script.Parent.ChartMenu)
 local EnemyPreview = require(script.Parent.EnemyPreview)
 local PartySlots = require(script.Parent.PartySlots)
@@ -45,15 +43,9 @@ local function lockReason(target: Player, stage: number): string?
 	return StoryProgress.lockReason(stage, number(target, PlayerAttr.StoryStageCleared), number(target, PlayerAttr.UpgradesBought))
 end
 
--- What finishing the stage gives: new weapons in the shop, a boss attachment, a clue.
+-- What finishing the stage gives: a boss attachment, a clue.
 local function rewardRows(stage: number, config: StoryStages.StageConfig): { ChartMenu.ListRow }
 	local rows: { ChartMenu.ListRow } = {}
-	for _, weaponId in WeaponUtil.ordered() do
-		local weapon = Weapons[weaponId]
-		if weapon.unlockStage == stage then
-			table.insert(rows, { text = weapon.displayName, value = "te koop", color = colors.gold })
-		end
-	end
 	if config.bossName then
 		table.insert(rows, { text = "Attachment", value = "1 per speler", color = Attachments.rarities.Epic.color })
 	end

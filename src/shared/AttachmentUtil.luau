@@ -1,6 +1,6 @@
 --!strict
 -- Attachments (Config/Attachments): rolling a new one, describing it and adding the bonuses
--- to a weapon's stats. Shared, so the client shows exactly the numbers the server uses.
+-- and the weapon's tier to its stats. Shared, so the client shows exactly the numbers the server uses.
 -- The server sends a player's attachments to the client as the JSON attribute
 -- "AttachmentData" (see encode/decode and GameState.PlayerAttributes).
 
@@ -9,6 +9,7 @@ local HttpService = game:GetService("HttpService")
 local Attachments = require(script.Parent.Config.Attachments)
 local Weapons = require(script.Parent.Config.Weapons)
 local GameState = require(script.Parent.GameState)
+local WeaponUtil = require(script.Parent.WeaponUtil)
 
 export type Attachment = {
 	id: string,
@@ -26,6 +27,7 @@ export type Equipped = { [string]: { [string]: string } }
 export type Collection = {
 	items: { Attachment }, -- every attachment the player has, on a weapon or not
 	equipped: Equipped,
+	tiers: { [string]: string }, -- owned weapon id -> its tier (Config/WeaponTiers)
 }
 
 local AttachmentUtil = {}
@@ -204,10 +206,9 @@ function AttachmentUtil.bestRarity(collection: Collection, weaponId: string): st
 	return best
 end
 
--- The weapon's stats with the bonuses of its attachments. Bonuses of the same stat add up.
+-- The weapon's stats at the tier the player owns, with the bonuses of its attachments. Bonuses of the same stat add up.
 function AttachmentUtil.stats(collection: Collection, weaponId: string): Weapons.WeaponConfig
-	local base = Weapons[weaponId]
-	assert(base, `Unknown weapon id "{weaponId}": add it to Config/Weapons.luau`)
+	local base = WeaponUtil.atTier(weaponId, collection.tiers[weaponId])
 	local totals: { [string]: number } = {}
 	for _, attachment in AttachmentUtil.onWeapon(collection, weaponId) do
 		totals[attachment.stat] = (totals[attachment.stat] or 0) + attachment.bonus
@@ -241,7 +242,7 @@ function AttachmentUtil.stats(collection: Collection, weaponId: string): Weapons
 end
 
 function AttachmentUtil.empty(): Collection
-	return { items = {}, equipped = {} }
+	return { items = {}, equipped = {}, tiers = {} }
 end
 
 function AttachmentUtil.encode(collection: Collection): string
@@ -261,7 +262,8 @@ function AttachmentUtil.decode(value: any): Collection
 	end
 	local items = if typeof(decoded.items) == "table" then decoded.items else {}
 	local equipped = if typeof(decoded.equipped) == "table" then decoded.equipped else {}
-	return { items = items, equipped = equipped }
+	local tiers = if typeof(decoded.tiers) == "table" then decoded.tiers else {}
+	return { items = items, equipped = equipped, tiers = tiers }
 end
 
 -- The boss reward of a match (MatchAttachment attribute): the attachment, and the coins it gave

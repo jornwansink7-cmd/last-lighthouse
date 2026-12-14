@@ -75,7 +75,7 @@ Ook gedeeld (nog niet als bestand in de map): een boss met een ketting en de waa
 
 ## 4. De lobby: het eiland
 
-Een eiland met in het midden de laatste vuurtoren. Aan het begin is alles oud, kapot en overgroeid (klimop, gaten in muren, kapotte steigers, omgevallen hekken, mos). Je herstelt het met **15 upgrades**.
+Een eiland met in het midden de laatste vuurtoren. Aan het begin is alles oud, kapot en overgroeid (klimop, gaten in muren, kapotte steigers, omgevallen hekken, mos). Je herstelt het met **14 upgrades**.
 
 **Hoe het werkt:**
 - Bij elke plek staat een bouwbord met naam, prijs en een ProximityPrompt "Herstellen".
@@ -84,57 +84,79 @@ Een eiland met in het midden de laatste vuurtoren. Aan het begin is alles oud, k
 - Upgrades gaan **in volgorde**; het volgende bord licht op.
 - Aan het begin kun je **story stage 1–5** spelen met een oude roeiboot aan de kapotte haven, en heb je een **pistool**.
 
-| # | Upgrade | Prijs | Wat er verandert | Effect in het spel |
-| --- | --- | --- | --- | --- |
-| 1 | Vuurtoren herstellen | 250 | Gaten gedicht, begroeiing weg, lamp brandt zwak | Lichtbundel werkt in Verdedigen (daarvoor niet) |
-| 2 | Haven herstellen | 500 | Nieuwe steiger en een motorboot | Ontgrendelt de modus Verdedigen |
-| 3 | Wapenwinkel | 800 | Oude schuur wordt een winkel met wapenrek | Opent de wapenwinkel |
-| 4 | Werkbank | 1.200 | Werkplaats naast de winkel | Attachments op wapens zetten en wisselen |
-| 5 | Paden en trappen | 1.700 | Paden vrij, nieuwe trappen | +20% loopsnelheid in de lobby, nieuwe delen bereikbaar |
-| 6 | Wachtershuisje | 2.300 | Huisje van de wachter opgeknapt | +10% max HP in alle modes |
-| 7 | Botenhuis | 3.000 | Grotere boot | Story stages 6–10 bereikbaar |
-| 8 | Lamp oppoetsen | 4.000 | Lamp glanst, sterker licht | Lichtbundel +25% bereik |
-| 9 | Moestuin | 5.200 | Moestuin en kas | +5% coins per kill |
-| 10 | Radiotoren | 6.500 | Radiomast op de heuvel | Story stages 11–15 bereikbaar |
-| 11 | Arsenaal | 8.000 | Wapenkamer in de vuurtoren | Tweede wapenslot (wisselen in een potje) |
-| 12 | Kampvuurplein | 10.000 | Plein met kampvuur en bankjes | Tussen waves 15% HP terug |
-| 13 | Trofeeënhal | 12.500 | Hal met beelden van verslagen bosses | Toont bosses + ranglijst |
-| 14 | Klifkanon | 15.000 | Kanon op de klif | In Verdedigen schiet een kanon bij de vuurtoren zelf |
-| 15 | Gouden lamp | 20.000 | Vuurtoren volledig glorieus, eiland bloeit | Lichtbundel maximaal + titel "Laatste Wachter" |
+**Stand:** goedgekeurd op 14-12-2026, wordt gebouwd in vier stappen (zie hoofdstuk 5). Tot stap 3 klaar is, staat in het spel nog de oude lijst van 15 upgrades.
 
-Totaal ± 91.000 coins.
-
----
-
-## 5. Wapens: de wapenwinkel
-
-- Te koop in de **wapenwinkel** in de lobby (na upgrade 3).
-- Een wapen komt **pas in de winkel** als je een bepaalde story stage hebt gehaald.
-- Een gekocht wapen houd je voor altijd.
-- Je neemt 1 wapen mee in een potje (2 na upgrade 11).
-
-| Wapen | Prijs | Te koop na | Kenmerk |
+| # | Upgrade | Prijs | Effect in het spel |
 | --- | --- | --- | --- |
-| Pistool | gratis | start | Allround |
-| Revolver | 400 | stage 1 | Veel schade, traag |
-| SMG | 1.000 | stage 2 | Snelvuur, weinig schade |
-| Jachtgeweer | 1.800 | stage 4 | Shotgun, kort bereik |
-| Harpoengeweer | 3.000 | stage 5 | Doorboort meerdere vijanden |
-| Aanvalsgeweer | 4.500 | stage 7 | Allround sterk |
-| Signaalwerper | 6.500 | stage 9 | Vuurpijlen met brandschade |
-| Sluipschuttergeweer | 9.000 | stage 11 | Groot bereik, zwakke plekken, scope |
-| Minigun | 14.000 | stage 13 | Opwarmen, daarna extreem snel |
-| Vuurtorenstraal | 25.000 | stage 15 | Lichtstraal, vertraagt wat het raakt |
+| 1 | Haven herstellen | 250 | Ontgrendelt de modus Verdedigen |
+| 2 | Kistenkraampje | 500 | Kisten openen en kopen, wapens kiezen |
+| 3 | Werkbank | 800 | Attachments op wapens zetten en wisselen |
+| 4 | Paden en trappen | 1.200 | +20% loopsnelheid in de lobby |
+| 5 | Wachtershuisje | 1.700 | +10% max HP in alle modes |
+| 6 | Botenhuis | 2.300 | Story stages 6–10 bereikbaar |
+| 7 | Vuurtorenlamp repareren | 3.000 | Lichtbundel +25% bereik |
+| 8 | Moestuin | 4.000 | +5% coins per kill |
+| 9 | Radiotoren | 5.200 | Story stages 11–15 bereikbaar |
+| 10 | Arsenaal | 6.500 | Tweede wapenslot (wisselen in een potje) |
+| 11 | Kampvuurplein | 8.000 | Tussen waves 15% HP terug |
+| 12 | Trofeeënhal | 10.000 | Toont bosses + ranglijst |
+| 13 | Klifkanon | 12.500 | In Verdedigen schiet een kanon bij de vuurtoren zelf |
+| 14 | De vuurtoren | 20.000 | Vuurtoren volledig hersteld, eiland bloeit; lichtbundel maximaal + titel "Laatste Wachter" |
 
-Stats per wapen in `Config/Weapons.luau`: schade, vuursnelheid, magazijn, herlaadtijd, spreiding en bereik, plus extra's zoals hagel, doorboren, brand, opwarmtijd, vertraging en zoom.
+De lichtbundel werkt in Verdedigen vanaf het begin, maar zwak. Kisten die je verdient voordat het kraampje er is, blijven bewaard.
 
 ---
 
-## 6. Attachments: alleen van bosses
+## 5. Wapens, tiers en kisten
 
-- Alleen door een **boss** te verslaan: de wave 7-boss in Verdedigen en de bosses van story stage 5, 10 en 15.
-- Elke speler in de groep krijgt na de boss **1 willekeurig attachment**, met een beloningsscherm (attachment, zeldzaamheidskleur, bonus).
-- Op de **werkbank** (upgrade 4) zet je ze op je wapens; daarvoor blijven ze in je inventaris.
+Bouwvolgorde: (1) wapens met tiers, (2) kisten, kraampje en animatie, (3) nieuwe volgorde van upgrades en attachments door te winnen in Verdedigen, (4) 3D-modellen van wapens, kisten en kraampje. Bij stap 1 begint iedereen met een nieuw opgeslagen spel.
+
+- Wapens komen **alleen uit kisten**. Je hebt van elk wapen één exemplaar, met een **tier**: F, E, D, C, B, A, S, SS, SSS. Je begint met een pistool F en houdt wapens voor altijd.
+- Je neemt 1 wapen mee in een potje (2 na upgrade Arsenaal).
+- De tier vermenigvuldigt de schade (`Config/WeaponTiers`): ×1, 1,25, 1,55, 1,9, 2,4, 3, 3,7, 4,6, 5,8. Elke tier heeft een eigen kleur op het wapen en de wapenkaart.
+- Bij dezelfde tier zijn de negen gewone wapens ongeveer even sterk, maar schieten ze anders. De drie beste bestaan pas vanaf tier S en zijn iets sterker.
+
+| Vanaf tier F | Alleen S, SS en SSS |
+| --- | --- |
+| Pistool, Revolver, Kleine SMG, Zware SMG, Pompgeweer, Granaatwerper, Stormgeweer (type AK), Legergeweer (type M4), Gevechtsgeweer (type SCAR) | Sluipschuttergeweer, Lichte mitrailleur, Minigun |
+
+Echte wapennamen gebruiken we niet (vaak beschermde merken).
+
+### Kisten
+
+- Elke keer dat je een story stage haalt, krijgt iedereen in de groep de kist van die stage; stages met een boss (5, 10, 15) geven er twee. Ongeopende kisten blijven bewaard.
+- Met coins koop je bij het kraampje alleen de kist van de hoogste stage die je hebt gehaald. Coins zijn niet met Robux te koop; de kansen staan er altijd bij.
+- Een kist geeft altijd één wapen: eerst wordt de tier geloot (tabel), dan een wapen dat in die tier bestaat (elk evenveel kans).
+- Nieuw wapen: je krijgt het erbij. Hogere tier dan je had: je wapen wordt beter, attachments blijven erop. Dezelfde of een lagere tier: dubbel, je krijgt 10% van de kistprijs terug.
+- Openen gebeurt op het kraampje met een animatie: de kist schudt, licht in de tierkleur door de kieren, deksel open, wapen zweeft omhoog met naam, tier en nieuw/beter/dubbel. S en hoger is groter, met vuurwerk en eigen geluid. Overslaan kan met een klik.
+
+Kansen in procenten:
+
+| Stage | Prijs | F | E | D | C | B | A | S | SS | SSS |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 150 | 80 | 18 | 2 | | | | | | |
+| 2 | 200 | 65 | 28 | 6 | 1 | | | | | |
+| 3 | 300 | 50 | 33 | 14 | 3 | | | | | |
+| 4 | 400 | 35 | 36 | 21 | 7 | 1 | | | | |
+| 5 | 550 | 22 | 35 | 28 | 12 | 3 | | | | |
+| 6 | 700 | 12 | 30 | 32 | 19 | 6 | 1 | | | |
+| 7 | 900 | | 24 | 34 | 26 | 13 | 3 | | | |
+| 8 | 1.200 | | 14 | 31 | 31 | 18 | 5 | 1 | | |
+| 9 | 1.500 | | 6 | 25 | 33 | 24 | 10 | 2 | | |
+| 10 | 1.900 | | | 17 | 32 | 29 | 17 | 4,5 | 0,5 | |
+| 11 | 2.400 | | | 9 | 27 | 33 | 22 | 7,5 | 1,5 | |
+| 12 | 3.000 | | | | 20 | 33 | 30 | 13 | 3,5 | 0,5 |
+| 13 | 3.700 | | | | 12 | 29 | 34 | 18 | 6 | 1 |
+| 14 | 4.500 | | | | 5 | 23 | 36 | 24 | 10 | 2 |
+| 15 | 5.500 | | | | | 15 | 35 | 30 | 16 | 4 |
+
+---
+
+## 6. Attachments: door te winnen in Verdedigen
+
+- Win je alle 7 waves in Verdedigen, dan krijgt elke speler in de groep **1 willekeurig attachment**, elke keer opnieuw. Verlies je, dan niets. Story-bosses geven er geen meer (stap 3; tot dan geeft elke boss er een).
+- Hoe verder de locatie en hoe hoger de moeilijkheid, hoe beter de kans. Kans op Episch of hoger (Normaal / Hard / Nightmare): locatie 1–3: 5 / 15 / 45%, 4–6: 8 / 21 / 55%, 7–10: 12 / 28 / 65%. Mythisch: hooguit 0,1 / 1 / 5%.
+- op de **werkbank** zet je ze op je wapens; daarvoor blijven ze in je inventaris.
 - Een attachment past op elk wapen, zolang het slot klopt.
 - Inventaris: maximaal 30. Ontmantelen op de werkbank levert coins op (Gewoon 25 … Mythisch 2.000).
 

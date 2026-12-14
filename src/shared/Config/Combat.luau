@@ -3,6 +3,7 @@
 
 local Combat = {
 	starterWeaponId = "Pistol",
+	starterTier = "F",
 
 	-- Anti-exploit: a shot is accepted when at least this fraction of the weapon's
 	-- shot interval has passed (leaves room for network jitter).
@@ -19,7 +20,7 @@ local Combat = {
 	arsenalLoadoutSlots = 2,
 	arsenalUpgradeId = "Arsenal",
 
-	-- Burning (Signaalwerper): damage is dealt in ticks of this many seconds
+	-- Burning: damage is dealt in ticks of this many seconds
 	burnTickInterval = 0.5,
 
 	-- Spin-up (Minigun): the trigger counts as released when no shot came for this long
@@ -35,9 +36,7 @@ local Combat = {
 	-- How shots look per Config/Weapons.shotVisual (visual only)
 	shotVisuals = {
 		Tracer = { color = Color3.fromRGB(255, 220, 140), width = 0.12, lifetime = 0.06 },
-		Harpoon = { color = Color3.fromRGB(120, 95, 70), width = 0.2, lifetime = 0.25 },
-		Flare = { color = Color3.fromRGB(255, 90, 50), width = 0.3, lifetime = 0.15 },
-		Beam = { color = Color3.fromRGB(190, 250, 255), width = 0.45, lifetime = 0.09 },
+		Grenade = { color = Color3.fromRGB(150, 155, 120), width = 0.3, lifetime = 0.15 },
 	} :: { [string]: { color: Color3, width: number, lifetime: number } },
 
 	-- Moving training dummy in the Defense map (to see the slow and the burn)

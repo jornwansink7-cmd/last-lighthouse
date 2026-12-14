@@ -332,7 +332,7 @@ local function hitEnemy(player: Player, weapon: Weapons.WeaponConfig, enemy: Mod
 	return false
 end
 
--- Hits every living enemy within the weapon's explosion radius of `center` once (Signaalwerper), and
+-- Hits every living enemy within the weapon's explosion radius of `center` once (Granaatwerper), and
 -- always the one that was hit directly: a boss is much wider than its root.
 local function explode(player: Player, weapon: Weapons.WeaponConfig, center: Vector3, direct: Model?): (boolean, boolean)
 	local radius = weapon.explosionRadius

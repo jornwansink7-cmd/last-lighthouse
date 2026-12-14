@@ -1,22 +1,23 @@
 --!strict
 -- The weapon shop menu (lobby). Opens when the server sends "OpenShop" (prompt at the weapon rack).
--- Left: all weapons with their status. Right: the chosen weapon's stats and buttons to buy it or
+-- Left: all weapons with their status. Right: the chosen weapon's tier, stats and buttons to
 -- take it into a match (slot 1, or slot 2 after upgrade Arsenal).
--- Only asks the server ("BuyWeapon", "SetLoadout"); what you own comes back as Player attributes.
+-- Only asks the server ("SetLoadout"); what you own comes back as Player attributes.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Lobby = require(ReplicatedStorage.Shared.Config.Lobby)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
-local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
+local WeaponTiers = require(ReplicatedStorage.Shared.Config.WeaponTiers)
 local WeaponUtil = require(ReplicatedStorage.Shared.WeaponUtil)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 
@@ -39,9 +40,7 @@ local ShopController = {}
 
 local gui: ScreenGui
 local menu: Frame
-local detailPanel: Frame
 local coinsLabel: TextLabel
-local knownOwned: number? = nil
 local rows: { [string]: Row } = {}
 local selectedId: string = Combat.starterWeaponId
 local openedAt: Vector3? = nil
@@ -51,7 +50,7 @@ local detail: {
 	description: TextLabel,
 	features: TextLabel,
 	bars: { [string]: StatBar },
-	buy: TextButton,
+	tier: TextLabel,
 	slots: { TextButton },
 	loadout: TextLabel,
 }
@@ -137,10 +136,6 @@ local function getNumber(attribute: string): number
 	return if typeof(value) == "number" then value else 0
 end
 
-local function owned(): { string }
-	return WeaponUtil.splitList(player:GetAttribute(PlayerAttr.OwnedWeapons))
-end
-
 local function loadout(): { string }
 	return WeaponUtil.splitList(player:GetAttribute(PlayerAttr.Loadout))
 end
@@ -177,46 +172,39 @@ local function setEnabled(button: TextButton, enabled: boolean)
 	button.TextColor3 = if enabled then colors.buttonText else colors.textMuted
 end
 
--- Status of a weapon for this player: text and whether it can be bought now.
+-- Status of a weapon for this player.
 local function statusOf(weaponId: string): (string, Color3)
-	local weapon = Weapons[weaponId]
-	if table.find(owned(), weaponId) then
+	local tierId = AttachmentUtil.forPlayer(player).tiers[weaponId]
+	if tierId then
 		local slot = table.find(loadout(), weaponId)
-		return if slot then `In bezit · slot {slot}` else "In bezit", colors.good
+		return if slot then `Tier {tierId} · slot {slot}` else `Tier {tierId}`, WeaponTiers.list[tierId].color
 	end
-	if getNumber(PlayerAttr.StoryStageCleared) < weapon.unlockStage then
-		return `Te koop na stage {weapon.unlockStage}`, colors.textMuted
-	end
-	return `{UiKit.formatNumber(weapon.price)} coins`, if getNumber(PlayerAttr.Coins) >= weapon.price then colors.coin else colors.dangerText
+	return "Nog niet gevonden", colors.textMuted
 end
 
 local function refreshDetail()
-	local weapon = Weapons[selectedId]
+	-- With its tier, without attachments (those are on the workbench).
+	local weapon = WeaponUtil.atTier(selectedId, AttachmentUtil.forPlayer(player).tiers[selectedId])
 	detail.name.Text = weapon.displayName
 	detail.description.Text = weapon.description
 	detail.features.Text = featureText(weapon)
 	for _, stat in STATS do
 		local bar = detail.bars[stat.key]
 		local value = stat.get(weapon)
-		UiKit.setBar(bar.fill, math.max(value / statMax[stat.key], 0.03))
+		local ratio = value / statMax[stat.key]
+		if stat.key == "damage" then
+			ratio = math.sqrt(ratio) -- damage runs from 10 to almost 1000: keep low tiers visible
+		end
+		UiKit.setBar(bar.fill, math.clamp(ratio, 0.03, 1))
 		bar.value.Text = stat.format(value)
 	end
 
-	local isOwned = table.find(owned(), selectedId) ~= nil
-	local locked = getNumber(PlayerAttr.StoryStageCleared) < weapon.unlockStage
-	if isOwned then
-		detail.buy.Text = "In bezit"
-		setEnabled(detail.buy, false)
-	elseif locked then
-		detail.buy.Text = `Te koop na stage {weapon.unlockStage}`
-		setEnabled(detail.buy, false)
-	else
-		detail.buy.Text = `Kopen · {UiKit.formatNumber(weapon.price)} coins`
-		setEnabled(detail.buy, true)
-		if getNumber(PlayerAttr.Coins) < weapon.price then
-			detail.buy.BackgroundColor3 = colors.goldDark -- you can press it, the server says you are short
-		end
-	end
+	local tierId = AttachmentUtil.forPlayer(player).tiers[selectedId]
+	local isOwned = tierId ~= nil
+	local tier = WeaponTiers.list[tierId or weapon.minTier]
+	detail.tier.Text = if isOwned then `Tier {tierId}` else `Nog niet gevonden · {if weapon.minTier == WeaponTiers.order[1] then "zit in kisten" else `zit in kisten vanaf tier {weapon.minTier}`}`
+	detail.tier.BackgroundColor3 = if isOwned then tier.color else colors.buttonDisabled
+	detail.tier.TextColor3 = if isOwned then colors.text else colors.textMuted
 
 	local slots = getNumber(PlayerAttr.LoadoutSlots)
 	local current = loadout()
@@ -256,14 +244,6 @@ local function refresh()
 	end
 	coinsLabel.Text = `{UiKit.formatNumber(getNumber(PlayerAttr.Coins))} coins`
 	refreshDetail()
-	-- Something was bought while the menu is open: a gold flash.
-	local count = #owned()
-	if knownOwned and count > knownOwned and gui.Enabled then
-		SoundPlayer.play("Buy")
-		UiKit.flash(detailPanel)
-		UiKit.flash(rows[selectedId].button)
-	end
-	knownOwned = count
 end
 
 local function select(weaponId: string)
@@ -322,7 +302,6 @@ local function buildDetail(parent: Instance)
 	local x = PADDING * 2 + LIST_WIDTH
 	local frame = UiKit.frame(parent, "Detail", colors.panel, UDim2.fromOffset(x, HEADER_HEIGHT), UDim2.new(1, -x - PADDING, 1, -HEADER_HEIGHT - PADDING))
 	UiKit.addRivets(frame)
-	detailPanel = frame
 	local panel = Instance.new("Frame")
 	panel.Name = "Content"
 	panel.Position = UDim2.fromOffset(DETAIL_PADDING, DETAIL_PADDING / 2)
@@ -366,17 +345,14 @@ local function buildDetail(parent: Instance)
 	features.Size = UDim2.new(1, 0, 0, 48)
 	features.TextYAlignment = Enum.TextYAlignment.Top
 
-	local buy = newButton(panel, "")
-	buy.Name = "Buy"
-	buy.AnchorPoint = Vector2.new(0, 1)
-	buy.Position = UDim2.new(0, 0, 1, -64)
-	buy.Size = UDim2.new(1, 0, 0, 60)
-	buy.TextSize = 30
-	buy.Activated:Connect(function()
-		if buy.Active then
-			Remotes.get("BuyWeapon"):FireServer(selectedId)
-		end
-	end)
+	local tier = newLabel(panel, "", Theme.fonts.title, 30, colors.text)
+	tier.Name = "Tier"
+	tier.AnchorPoint = Vector2.new(0, 1)
+	tier.Position = UDim2.new(0, 0, 1, -64)
+	tier.Size = UDim2.new(1, 0, 0, 60)
+	tier.BackgroundTransparency = 0
+	tier.BorderSizePixel = 0
+	tier.TextXAlignment = Enum.TextXAlignment.Center
 
 	local slots: { TextButton } = {}
 	for slot = 1, Combat.arsenalLoadoutSlots do
@@ -405,7 +381,7 @@ local function buildDetail(parent: Instance)
 		description = description,
 		features = features,
 		bars = bars,
-		buy = buy,
+		tier = tier,
 		slots = slots,
 		loadout = loadoutLabel,
 	}
@@ -414,8 +390,8 @@ end
 local function build()
 	for _, stat in STATS do
 		local best = 0
-		for _, weapon in Weapons do
-			best = math.max(best, stat.get(weapon))
+		for weaponId in Weapons do
+			best = math.max(best, stat.get(WeaponUtil.atTier(weaponId, WeaponTiers.order[#WeaponTiers.order])))
 		end
 		statMax[stat.key] = math.max(best, 1)
 	end
@@ -427,7 +403,7 @@ local function build()
 
 	menu = UiKit.menuBoard(gui, Lobby.shopMenuSize)
 
-	local title = newLabel(menu, "Wapenwinkel", Theme.fonts.title, 44, colors.gold)
+	local title = newLabel(menu, "Je wapens", Theme.fonts.title, 44, colors.gold)
 	title.Position = UDim2.fromOffset(PADDING, 8)
 	title.Size = UDim2.new(0.5, 0, 0, 54)
 	coinsLabel = newLabel(menu, "", Theme.fonts.title, 30, colors.coin)
@@ -473,7 +449,7 @@ function ShopController:Start()
 	build()
 	Remotes.get("OpenShop").OnClientEvent:Connect(open)
 	for _, attribute in
-		{ PlayerAttr.Coins, PlayerAttr.OwnedWeapons, PlayerAttr.Loadout, PlayerAttr.LoadoutSlots, PlayerAttr.StoryStageCleared }
+		{ PlayerAttr.Coins, PlayerAttr.AttachmentData, PlayerAttr.Loadout, PlayerAttr.LoadoutSlots }
 	do
 		player:GetAttributeChangedSignal(attribute):Connect(refresh)
 	end

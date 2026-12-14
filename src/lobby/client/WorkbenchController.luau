@@ -20,6 +20,7 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
+local WeaponTiers = require(ReplicatedStorage.Shared.Config.WeaponTiers)
 local WeaponUtil = require(ReplicatedStorage.Shared.WeaponUtil)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 
@@ -154,6 +155,14 @@ local function renderWeapons(collection: AttachmentUtil.Collection)
 		local name = newLabel(button, Weapons[weaponId].displayName, Theme.fonts.title, 22, if selected then colors.buttonText else colors.text)
 		name.Position = UDim2.fromOffset(12, 0)
 		name.Size = UDim2.new(1, -40, 1, 0)
+		local tierId = collection.tiers[weaponId]
+		if tierId then
+			local tier = newLabel(button, tierId, Theme.fonts.title, 20, if selected then colors.buttonText else WeaponTiers.list[tierId].color)
+			tier.AnchorPoint = Vector2.new(1, 0)
+			tier.Position = UDim2.new(1, -32, 0, 0)
+			tier.Size = UDim2.new(0, 50, 1, 0)
+			tier.TextXAlignment = Enum.TextXAlignment.Right
+		end
 		-- A dot in the colour of the best attachment on it.
 		local best = AttachmentUtil.bestRarity(collection, weaponId)
 		if best then
@@ -222,7 +231,7 @@ local function renderSlots(collection: AttachmentUtil.Collection)
 	end
 
 	-- Stats: base → with attachments (green when better).
-	local base = Weapons[selectedWeapon]
+	local base = WeaponUtil.atTier(selectedWeapon, collection.tiers[selectedWeapon])
 	local current = AttachmentUtil.stats(collection, selectedWeapon)
 	local lines: { string } = {}
 	local good = colors.good

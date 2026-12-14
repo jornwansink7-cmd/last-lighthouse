@@ -6,13 +6,17 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 local Viewmodel = require(ReplicatedStorage.Shared.Config.Viewmodel)
+local WeaponTiers = require(ReplicatedStorage.Shared.Config.WeaponTiers)
+local WeaponUtil = require(ReplicatedStorage.Shared.WeaponUtil)
 local DataService = require(script.Parent.Parent.Common.DataService)
 
 local HELD_NAME = "HeldWeapon"
+local TIER_ATTRIBUTE = "Tier" -- on the held model
 
 local PlayerService = {}
 
@@ -32,6 +36,12 @@ local function applyHealth(player: Player, refill: boolean)
 	if refill or wasFull then
 		humanoid.Health = humanoid.MaxHealth
 	end
+end
+
+-- The tier of the weapon in the player's hands; "" while their data is not loaded.
+local function heldTier(player: Player): string
+	local weaponId = player:GetAttribute(GameState.PlayerAttributes.WeaponId)
+	return if typeof(weaponId) == "string" then AttachmentUtil.forPlayer(player).tiers[weaponId] or "" else ""
 end
 
 local function attachHeldWeapon(player: Player)
@@ -55,12 +65,16 @@ local function attachHeldWeapon(player: Player)
 	model.Name = HELD_NAME
 	-- Grip point: in the palm, pointing forward along the hand.
 	local gripCFrame = hand.CFrame * CFrame.new(0, -hand.Size.Y / 2, -0.2) * CFrame.Angles(math.rad(-90), 0, 0)
+	local tierId = heldTier(player)
+	model:SetAttribute(TIER_ATTRIBUTE, tierId)
+	local tier = WeaponTiers.list[tierId]
 	for _, block in shape.blocks do
+		local color, material = WeaponUtil.blockLook(block, tier)
 		local part = Instance.new("Part")
 		part.Name = block.name
 		part.Size = block.size
-		part.Color = block.color
-		part.Material = block.material
+		part.Color = color
+		part.Material = material
 		part.CanCollide = false
 		part.CanQuery = false
 		part.CanTouch = false
@@ -99,6 +113,10 @@ function PlayerService:Init()
 	-- Data loads after the character spawns: apply the KeeperHouse bonus once it is there.
 	DataService.Changed.Event:Connect(function(player: Player)
 		applyHealth(player, false)
+		local held = player.Character and player.Character:FindFirstChild(HELD_NAME)
+		if held and held:GetAttribute(TIER_ATTRIBUTE) ~= heldTier(player) then
+			attachHeldWeapon(player)
+		end
 	end)
 	Players.PlayerAdded:Connect(onPlayerAdded)
 	for _, player in Players:GetPlayers() do

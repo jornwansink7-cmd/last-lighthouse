@@ -3,8 +3,8 @@
 -- (tag "Enemy"), show damage numbers and stand up again a few seconds after they fall.
 --   * A still dummy on a post (Config/Combat.trainingDummy).
 --   * A walking dummy that paces back and forth (Config/Combat.movingDummy). It has a
---     BaseWalkSpeed like an enemy, so the light beam and the Vuurtorenstraal visibly slow it,
---     and burning (Signaalwerper) shows on it.
+--     BaseWalkSpeed like an enemy, so the light beam and slowing weapons visibly slow it,
+--     and burning shows on it.
 -- They only stand there before the first wave: during a match they would block shots.
 
 local CollectionService = game:GetService("CollectionService")

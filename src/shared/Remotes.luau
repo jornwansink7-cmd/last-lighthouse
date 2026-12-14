@@ -24,7 +24,6 @@ local EVENT_NAMES: { string } = {
 	"SwitchWeapon", -- client -> server: (slot: number) switch to the weapon in this loadout slot
 	-- Weapon shop (lobby)
 	"OpenShop", -- server -> one client: open the weapon shop menu
-	"BuyWeapon", -- client -> server: (weaponId: string) buy a weapon
 	"SetLoadout", -- client -> server: (slot: number, weaponId: string) take a weapon into a match
 	-- Workbench (lobby)
 	"OpenWorkbench", -- server -> one client: open the workbench menu

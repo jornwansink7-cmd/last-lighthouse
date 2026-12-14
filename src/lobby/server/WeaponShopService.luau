@@ -1,8 +1,7 @@
 --!strict
 -- The weapon shop in the lobby: opens at the weapon rack once upgrade WeaponShop is restored.
--- Buying and choosing the loadout are checked here; the client (ShopController) only asks.
---   Buy: the weapon exists, is not owned yet, its story stage is cleared and the player can pay.
---   Loadout: the weapon is owned and the slot exists (slot 2 needs upgrade Arsenal).
+-- Choosing the loadout is checked here; the client (ShopController) only asks: the weapon must be
+-- owned and the slot must exist (slot 2 needs upgrade Arsenal). Weapons come out of chests.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -35,30 +34,6 @@ local function canUseShop(player: Player): boolean
 		return false
 	end
 	return true
-end
-
-local function onBuy(player: Player, weaponId: any)
-	if typeof(weaponId) ~= "string" or not canUseShop(player) then
-		return
-	end
-	local weapon = Weapons[weaponId]
-	if not weapon then
-		return
-	end
-	if DataService.ownsWeapon(player, weaponId) then
-		toast(player, `{weapon.displayName} heb je al`, Kinds.Info)
-		return
-	end
-	if DataService.getStoryStageCleared(player) < weapon.unlockStage then
-		toast(player, `{weapon.displayName} is te koop na story stage {weapon.unlockStage}`, Kinds.Bad)
-		return
-	end
-	if not DataService.trySpendCoins(player, weapon.price) then
-		toast(player, `Niet genoeg coins: je hebt er {weapon.price} nodig`, Kinds.Bad)
-		return
-	end
-	DataService.addWeapon(player, weaponId)
-	toast(player, `Gekocht: {weapon.displayName}!`, Kinds.Good)
 end
 
 local function onSetLoadout(player: Player, slot: any, weaponId: any)
@@ -105,7 +80,6 @@ local function addPrompt()
 end
 
 function WeaponShopService:Init()
-	Remotes.get("BuyWeapon").OnServerEvent:Connect(onBuy)
 	Remotes.get("SetLoadout").OnServerEvent:Connect(onSetLoadout)
 end
 

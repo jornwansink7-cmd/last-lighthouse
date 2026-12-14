@@ -8,7 +8,6 @@
 
 local StoryStages = require(script.Parent.Config.StoryStages)
 local Upgrades = require(script.Parent.Config.Upgrades)
-local Weapons = require(script.Parent.Config.Weapons)
 
 local StoryProgress = {}
 
@@ -42,18 +41,6 @@ function StoryProgress.unlocksAfterWin(cleared: number, stage: number): { string
 	local texts: { string } = {}
 	if stage <= cleared then
 		return texts
-	end
-	local weaponIds: { string } = {}
-	for weaponId, weapon in Weapons do
-		if weapon.unlockStage == stage then
-			table.insert(weaponIds, weaponId)
-		end
-	end
-	table.sort(weaponIds, function(a: string, b: string)
-		return Weapons[a].order < Weapons[b].order
-	end)
-	for _, weaponId in weaponIds do
-		table.insert(texts, `{Weapons[weaponId].displayName} is nu te koop in de wapenwinkel!`)
 	end
 	local nextStage = StoryStages.list[stage + 1]
 	if nextStage then

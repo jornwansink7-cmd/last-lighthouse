@@ -22,19 +22,20 @@ local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
 local DefenseProgress = require(ReplicatedStorage.Shared.DefenseProgress)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local StoryProgress = require(ReplicatedStorage.Shared.StoryProgress)
+local WeaponUtil = require(ReplicatedStorage.Shared.WeaponUtil)
 local ProfileStore = require(script.Parent.Packages.ProfileStore)
 
 local PlayerAttr = GameState.PlayerAttributes
 
--- A new name starts everyone with fresh data (v1 belonged to the old game design).
-local STORE_NAME = "PlayerData_v2"
+-- A new name starts everyone with fresh data (v1: the old game design, v2: weapons without tiers).
+local STORE_NAME = "PlayerData_v3"
 
 export type Attachment = AttachmentUtil.Attachment
 
 export type PlayerData = {
 	Coins: number,
 	UpgradesBought: number, -- lobby upgrades go in order, so this many from the start of the list
-	Weapons: { string }, -- owned weapon ids
+	Weapons: { [string]: string }, -- owned weapon id -> its tier (Config/WeaponTiers)
 	Loadout: { string }, -- weapons taken into a match: one, or two after upgrade Arsenal
 	Attachments: { Attachment },
 	WeaponAttachments: { [string]: { [string]: string } }, -- weapon id -> slot -> attachment id
@@ -51,7 +52,7 @@ local function makeTemplate(): PlayerData
 	return {
 		Coins = 0,
 		UpgradesBought = 0,
-		Weapons = { Combat.starterWeaponId },
+		Weapons = { [Combat.starterWeaponId] = Combat.starterTier },
 		Loadout = { Combat.starterWeaponId },
 		Attachments = {},
 		WeaponAttachments = {},
@@ -73,6 +74,20 @@ DataService.Changed = Instance.new("BindableEvent")
 local store: any = ProfileStore.New(STORE_NAME, makeTemplate())
 local profiles: { [Player]: any } = {}
 
+local function ownedWeaponIds(data: PlayerData): { string }
+	local ids: { string } = {}
+	for _, weaponId in WeaponUtil.ordered() do
+		if data.Weapons[weaponId] then
+			table.insert(ids, weaponId)
+		end
+	end
+	return ids
+end
+
+local function collection(data: PlayerData): AttachmentUtil.Collection
+	return { items = data.Attachments, equipped = data.WeaponAttachments, tiers = data.Weapons }
+end
+
 -- How many weapons the player may take into a match: one, or two after upgrade Arsenal.
 local function loadoutSlots(data: PlayerData): number
 	local arsenal = Upgrades.byId[Combat.arsenalUpgradeId]
@@ -83,12 +98,12 @@ end
 local function publish(player: Player, data: PlayerData)
 	player:SetAttribute(PlayerAttr.Coins, data.Coins)
 	player:SetAttribute(PlayerAttr.UpgradesBought, data.UpgradesBought)
-	player:SetAttribute(PlayerAttr.OwnedWeapons, table.concat(data.Weapons, ","))
+	player:SetAttribute(PlayerAttr.OwnedWeapons, table.concat(ownedWeaponIds(data), ","))
 	player:SetAttribute(PlayerAttr.Loadout, table.concat(data.Loadout, ","))
 	player:SetAttribute(PlayerAttr.LoadoutSlots, loadoutSlots(data))
 	player:SetAttribute(PlayerAttr.StoryStageCleared, data.StoryStageCleared)
 	player:SetAttribute(PlayerAttr.DefenseCleared, DefenseProgress.encode(data.DefenseCleared))
-	player:SetAttribute(PlayerAttr.AttachmentData, AttachmentUtil.encode({ items = data.Attachments, equipped = data.WeaponAttachments }))
+	player:SetAttribute(PlayerAttr.AttachmentData, AttachmentUtil.encode(collection(data)))
 	player:SetAttribute(PlayerAttr.TotalKills, data.TotalKills)
 	player:SetAttribute(PlayerAttr.BossesDefeated, HttpService:JSONEncode(data.BossesDefeated))
 	player:SetAttribute(PlayerAttr.SurvivorsRescued, data.SurvivorsRescued)
@@ -113,10 +128,6 @@ local function cleanDefenseCleared(cleared: { [string]: number }): { [string]: n
 	return result
 end
 
-local function collection(data: PlayerData): AttachmentUtil.Collection
-	return { items = data.Attachments, equipped = data.WeaponAttachments }
-end
-
 -- Attachments in the inventory (not on a weapon); the limit (Config/Attachments) counts these.
 local function inventoryCount(data: PlayerData): number
 	return #AttachmentUtil.inventory(collection(data))
@@ -138,7 +149,7 @@ local function cleanAttachments(data: PlayerData)
 	local equipped: { [string]: { [string]: string } } = {}
 	local used: { [string]: boolean } = {}
 	for weaponId, slots in data.WeaponAttachments do
-		if WeaponConfigs[weaponId] and table.find(data.Weapons, weaponId) and typeof(slots) == "table" then
+		if WeaponConfigs[weaponId] and data.Weapons[weaponId] and typeof(slots) == "table" then
 			for slotId, id in slots do
 				local attachment = seen[id]
 				if attachment and attachment.slot == slotId and not used[id] then
@@ -173,20 +184,18 @@ end
 
 -- Removes anything that no longer exists in the config (renamed weapons and so on).
 local function clean(data: PlayerData)
-	local weapons: { string } = {}
-	for _, id in data.Weapons do
-		if WeaponConfigs[id] and not table.find(weapons, id) then
-			table.insert(weapons, id)
+	local weapons: { [string]: string } = {}
+	for id, tier in data.Weapons do
+		if WeaponUtil.hasTier(id, tier) then
+			weapons[id] = tier
 		end
 	end
-	if not table.find(weapons, Combat.starterWeaponId) then
-		table.insert(weapons, 1, Combat.starterWeaponId)
-	end
+	weapons[Combat.starterWeaponId] = weapons[Combat.starterWeaponId] or Combat.starterTier
 	data.Weapons = weapons
 
 	local loadout: { string } = {}
 	for _, id in data.Loadout do
-		if table.find(weapons, id) and not table.find(loadout, id) then
+		if weapons[id] and not table.find(loadout, id) then
 			table.insert(loadout, id)
 		end
 	end
@@ -244,12 +253,18 @@ local function applyStudioSettings(data: PlayerData)
 	local studioLoadout = Studio.loadout
 	if studioLoadout then
 		local loadout: { string } = {}
-		for _, id in studioLoadout do
-			if WeaponConfigs[id] and not table.find(loadout, id) then
+		for _, text in studioLoadout do
+			local id, tier = WeaponUtil.parseTiered(text)
+			local weapon = WeaponConfigs[id]
+			if weapon and not table.find(loadout, id) then
 				table.insert(loadout, id)
-				if not table.find(data.Weapons, id) then
-					table.insert(data.Weapons, id)
+				if tier and WeaponUtil.hasTier(id, tier) then
+					data.Weapons[id] = tier
+				else
+					data.Weapons[id] = data.Weapons[id] or weapon.minTier
 				end
+			else
+				warn(`[DataService] Config/Studio.loadout: unknown or double weapon "{text}"`)
 			end
 		end
 		if #loadout > 0 then
@@ -420,16 +435,23 @@ end
 
 function DataService.ownsWeapon(player: Player, weaponId: string): boolean
 	local data = DataService.getData(player)
-	return data ~= nil and table.find(data.Weapons, weaponId) ~= nil
+	return data ~= nil and data.Weapons[weaponId] ~= nil
 end
 
-function DataService.addWeapon(player: Player, weaponId: string)
+-- Gives a weapon in a tier. "New": the player did not have it; "Upgrade": it was a lower tier and is
+-- replaced (its attachments stay on it); "Duplicate": they had this tier or better, nothing changes.
+function DataService.grantWeapon(player: Player, weaponId: string, tierId: string): string?
 	local data = DataService.getData(player)
-	if not data or table.find(data.Weapons, weaponId) or not WeaponConfigs[weaponId] then
-		return
+	if not data or not WeaponUtil.hasTier(weaponId, tierId) then
+		return nil
 	end
-	table.insert(data.Weapons, weaponId)
+	local current = data.Weapons[weaponId]
+	if current and WeaponUtil.tierRank(current) >= WeaponUtil.tierRank(tierId) then
+		return "Duplicate"
+	end
+	data.Weapons[weaponId] = tierId
 	changed(player, data)
+	return if current then "Upgrade" else "New"
 end
 
 -- The weapons the player takes into a match (the starter weapon while data is not loaded).
@@ -447,7 +469,7 @@ end
 -- Returns whether it worked (the caller shows the reason).
 function DataService.setLoadout(player: Player, slot: number, weaponId: string): boolean
 	local data = DataService.getData(player)
-	if not data or not table.find(data.Weapons, weaponId) then
+	if not data or not data.Weapons[weaponId] then
 		return false
 	end
 	if slot < 1 or slot > loadoutSlots(data) or slot % 1 ~= 0 then
@@ -509,7 +531,7 @@ function DataService.equipAttachment(player: Player, weaponId: string, attachmen
 	if not data then
 		return "Je gegevens worden nog geladen"
 	end
-	if not table.find(data.Weapons, weaponId) then
+	if not data.Weapons[weaponId] then
 		return "Dat wapen heb je niet"
 	end
 	local all = collection(data)

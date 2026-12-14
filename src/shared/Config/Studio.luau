@@ -5,7 +5,7 @@
 local Studio = {
 	coins = 75000 :: number?, -- set the player's coins to exactly this when joining
 	upgradesBought = 11 :: number?, -- pretend the first N lobby upgrades are bought (0-15); 11 = Arsenal (2 slots)
-	storyStageCleared = 15 :: number?, -- pretend story stages 1..N are cleared (unlocks weapons in the shop)
+	storyStageCleared = 15 :: number?, -- pretend story stages 1..N are cleared
 	survivorsRescued = true :: boolean?, -- pretend the survivors of stage 15 are rescued (they stand on the island)
 	-- Pretend these Defense locations are cleared (location id -> 1 Normal, 2 Hard, 3 Nightmare), e.g.
 	-- { NeonLighthouse = 1 } opens Hard there and the Vulkaanvuurtoren. nil = your saved progress.
@@ -13,8 +13,8 @@ local Studio = {
 	-- Give these test attachments (rarity ids, random slot and bonus) when you have none at all,
 	-- e.g. { "Common", "Rare", "Epic", "Mythic" } to try the workbench. nil = your saved attachments.
 	attachments = nil :: { string }?,
-	-- Take these weapons into a match (slot 1, slot 2), owned or not. Handy to test weapons in the
-	-- Defense place without buying them first, e.g. { "SniperRifle", "Minigun" }. nil = your own loadout.
+	-- Take these weapons into a match (slot 1, slot 2), owned or not, with a tier after the colon, e.g.
+	-- { "StormRifle:C", "Minigun:SSS" } (ids in Config/Weapons). nil = your own loadout.
 	loadout = nil :: { string }?,
 
 	-- Match places started directly in Studio (without teleport data from the lobby):

@@ -14,6 +14,8 @@ local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Viewmodel = require(ReplicatedStorage.Shared.Config.Viewmodel)
+local WeaponTiers = require(ReplicatedStorage.Shared.Config.WeaponTiers)
+local WeaponUtil = require(ReplicatedStorage.Shared.WeaponUtil)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 
 local player = Players.LocalPlayer
@@ -37,6 +39,7 @@ local bobTime = 0
 local recoil = 0
 local reloadStarted: number? = nil
 local currentWeaponId: string? = nil
+local currentTier: string? = nil -- its tier (Config/WeaponTiers); known once the data is loaded
 local lastRootCFrame = CFrame.new()
 local spinAxis = Vector3.zero
 local spin = 0 -- 0..1, set by WeaponController
@@ -80,6 +83,7 @@ local function build(weaponId: string)
 	end
 	table.clear(placed)
 	currentWeaponId = weaponId
+	currentTier = AttachmentUtil.forPlayer(player).tiers[weaponId]
 	local shape = Viewmodel.shapes[weaponId] or Viewmodel.shapes.Pistol
 
 	local newModel = Instance.new("Model")
@@ -87,8 +91,10 @@ local function build(weaponId: string)
 	model = newModel
 
 	spinAxis = shape.spinAxis or Vector3.zero
+	local tier = WeaponTiers.list[currentTier or ""]
 	for _, block in shape.blocks do
-		addPart(block.name, block.size, CFrame.new(block.offset), block.color, block.material, block.spin)
+		local color, material = WeaponUtil.blockLook(block, tier)
+		addPart(block.name, block.size, CFrame.new(block.offset), color, material, block.spin)
 	end
 	-- Arms reach from below the screen to the grip.
 	local right = Viewmodel.rightArm
@@ -235,7 +241,7 @@ local function step(dt: number)
 	local camera = workspace.CurrentCamera
 	local weapon = getWeapon()
 	local weaponId = player:GetAttribute(GameState.PlayerAttributes.WeaponId)
-	if typeof(weaponId) == "string" and weaponId ~= currentWeaponId then
+	if typeof(weaponId) == "string" and (weaponId ~= currentWeaponId or currentTier == nil and AttachmentUtil.forPlayer(player).tiers[weaponId]) then
 		build(weaponId)
 	end
 	local current = model

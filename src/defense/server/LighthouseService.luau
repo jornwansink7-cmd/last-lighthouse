@@ -131,7 +131,7 @@ local function updateEnemies()
 			model:SetAttribute(EnemyAttr.InLight, inLight)
 		end
 
-		EnemySpeed.refresh(model) -- combines the light with weapon slows (Vuurtorenstraal)
+		EnemySpeed.refresh(model) -- combines the light with weapon slows
 	end
 end
 

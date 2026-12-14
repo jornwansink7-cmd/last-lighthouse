@@ -11,7 +11,6 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
-local Attachments = require(ReplicatedStorage.Shared.Config.Attachments)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
@@ -19,6 +18,7 @@ local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
+local WeaponTiers = require(ReplicatedStorage.Shared.Config.WeaponTiers)
 local WeaponUtil = require(ReplicatedStorage.Shared.WeaponUtil)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
@@ -48,8 +48,8 @@ local crosshairBars: { Frame } = {}
 local ammoLabel: TextLabel
 local ammoMaxLabel: TextLabel
 local weaponLabel: TextLabel
-local rarityLabel: TextLabel
-local rarityGradient: UIGradient
+local tierLabel: TextLabel
+local tierGradient: UIGradient
 local healthFill: Frame
 local healthLabel: TextLabel
 local random = Random.new()
@@ -113,20 +113,20 @@ local function buildBottomRight(parent: Instance)
 	card.BackgroundTransparency = 0.12
 	UiKit.addRivets(card)
 
-	-- Top strip: weapon name and rarity on a rarity-coloured gradient.
-	local strip = UiKit.frame(card, "RarityStrip", Color3.new(1, 1, 1), UDim2.new(), UDim2.new(1, 0, 0, STRIP_HEIGHT))
-	rarityGradient = Instance.new("UIGradient")
-	rarityGradient.Parent = strip
+	-- Top strip: weapon name and tier on a tier-coloured gradient.
+	local strip = UiKit.frame(card, "TierStrip", Color3.new(1, 1, 1), UDim2.new(), UDim2.new(1, 0, 0, STRIP_HEIGHT))
+	tierGradient = Instance.new("UIGradient")
+	tierGradient.Parent = strip
 
 	weaponLabel = newLabel(strip, "WeaponName", Theme.fonts.title, 22, Theme.colors.text)
 	weaponLabel.Position = UDim2.fromOffset(12, 0)
 	weaponLabel.Size = UDim2.new(0.6, -12, 1, 0)
 	weaponLabel.TextXAlignment = Enum.TextXAlignment.Left
-	rarityLabel = newLabel(strip, "Rarity", Theme.fonts.title, 20, Theme.colors.text)
-	rarityLabel.AnchorPoint = Vector2.new(1, 0)
-	rarityLabel.Position = UDim2.new(1, -12, 0, 0)
-	rarityLabel.Size = UDim2.new(0.4, 0, 1, 0)
-	rarityLabel.TextXAlignment = Enum.TextXAlignment.Right
+	tierLabel = newLabel(strip, "Tier", Theme.fonts.title, 20, Theme.colors.text)
+	tierLabel.AnchorPoint = Vector2.new(1, 0)
+	tierLabel.Position = UDim2.new(1, -12, 0, 0)
+	tierLabel.Size = UDim2.new(0.4, 0, 1, 0)
+	tierLabel.TextXAlignment = Enum.TextXAlignment.Right
 
 	-- Ammo: the maximum sits against the right edge, the number left of it however wide it is.
 	local ammo = Instance.new("Frame")
@@ -280,17 +280,14 @@ local function getLoadout(): { string }
 	return WeaponUtil.splitList(player:GetAttribute(GameState.PlayerAttributes.Loadout))
 end
 
--- The card shows the best attachment rarity on the weapon (a plain strip without one).
+-- The card shows the tier of the weapon, in its colour.
 local function refreshWeaponCard()
 	local weapon = getWeapon()
 	weaponLabel.Text = if weapon then weapon.displayName else ""
 	local heldId = player:GetAttribute(GameState.PlayerAttributes.WeaponId)
-	local best = if typeof(heldId) == "string"
-		then AttachmentUtil.bestRarity(AttachmentUtil.forPlayer(player), heldId)
-		else nil
-	local rarity = Attachments.rarities[best or Attachments.rarityOrder[1]]
-	rarityLabel.Text = if best then rarity.displayName else ""
-	rarityGradient.Color = ColorSequence.new(Theme.colors.row, if best then rarity.color else Theme.colors.row)
+	local tierId = if typeof(heldId) == "string" then AttachmentUtil.forPlayer(player).tiers[heldId] else nil
+	tierLabel.Text = if tierId then `Tier {tierId}` else ""
+	tierGradient.Color = ColorSequence.new(Theme.colors.row, if tierId then WeaponTiers.list[tierId].color else Theme.colors.row)
 
 	-- Only with two weapons is there something to switch between.
 	local loadout = getLoadout()
