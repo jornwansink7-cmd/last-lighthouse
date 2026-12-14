@@ -94,7 +94,7 @@ CELL = 16  # pixels per cell: big cells keep the colours apart after Roblox comp
 COLORS = {name: i for i, (name, _) in enumerate(PALETTE)}
 
 # The Story models have their own imported texture, so their palette may differ: the colours of
-# STORY_DROP make room for STORY_COLORS.
+# STORY_DROP make room for STORY_COLORS. The bosses (BossA, ...) work the same way.
 STORY_DROP = ("NEON_", "MOON_", "XENO_", "OBSIDIAN_", "POLICE", "SCARAB_", "COBRA_", "SCORP_", "JACKAL_", "FOX_", "SHADE_", "VOID_",
               "VIOLET_", "WITCH_", "JAGUAR_", "GORILLA_", "APE_", "TEMPLE_", "VIPER_", "PETAL_", "CLAY_", "PARROT_", "FAIRY_", "ARMOR_")
 STORY_COLORS = {
@@ -150,6 +150,17 @@ STORY_COLORS = {
         ("TORT_LIGHT", "#B8A26A"), ("TORT_MID", "#7E7048"), ("TORT_DARK", "#4C4630"), ("MOSS", "#6E9A46"),
         ("MIST_LIGHT", "#EAF4F2"), ("MIST_MID", "#B4CCD0"), ("MIST_DARK", "#7796A4"), ("MIST_DEEP", "#44606E"), ("DRIFT_LIGHT", "#C8B8A0"), ("DRIFT_MID", "#968672"), ("DRIFT_DARK", "#5E5348"),
         ("MASK", "#FBF6E6"), ("MASK_DARK", "#CFC4AA"), ("MIST_GLOW", "#9CFFE8"), ("VEIL_LIGHT", "#D8C8F0"), ("VEIL_MID", "#A48FCC"), ("VEIL_DARK", "#665490"), ("KELP_LIGHT", "#4E8A6E"), ("KELP_DARK", "#28504A"),
+    ],
+    "BossA": [  # bosses of Defense locations 1-5
+        ("KOLOS_YELLOW", "#F2B21E"), ("KOLOS_YELLOW_DARK", "#B87A12"), ("KOLOS_BLACK", "#22242C"), ("HULL_STEEL_LIGHT", "#8E9AAC"), ("HULL_STEEL_MID", "#596478"), ("HULL_STEEL_DARK", "#343C4E"),
+        ("CONTAINER_RED", "#B8402E"), ("CONTAINER_RED_DARK", "#84291F"), ("CONTAINER_BLUE", "#2C6C9E"), ("CONTAINER_BLUE_DARK", "#1C486E"), ("SIGN_BOARD", "#181A28"),
+        ("SIGN_PINK_GLOW", "#FF46DC"), ("SIGN_CYAN_GLOW", "#3CF0FF"), ("SIGN_YELLOW_GLOW", "#FFD23C"), ("KOLOS_GLOW", "#46EBE1"),
+        ("DRAKE_LIGHT", "#5A4648"), ("DRAKE_MID", "#352A30"), ("DRAKE_DARK", "#1D171D"), ("DRAKE_BELLY", "#8A4632"), ("DRAKE_BELLY_DARK", "#5E2B24"), ("DRAKE_HORN", "#D8C4A0"), ("DRAKE_HORN_DARK", "#94795A"),
+        ("WING_LIGHT", "#B4432A"), ("WING_MID", "#7C2822"), ("WING_DARK", "#48181C"), ("DRAKE_LAVA_GLOW", "#FF6420"), ("DRAKE_CORE_GLOW", "#FFC83C"),
+        ("WORM_LIGHT", "#D9C6CC"), ("WORM_MID", "#A98C9C"), ("WORM_DARK", "#6E5468"), ("WORM_GROOVE", "#42304A"), ("WORM_PLATE", "#8C93A8"), ("WORM_PLATE_DARK", "#565D74"), ("GUM", "#B83E5E"), ("GUM_DARK", "#6C1E3A"),
+        ("REGOLITH_LIGHT", "#C4C8D0"), ("REGOLITH_MID", "#8E939F"), ("REGOLITH_DARK", "#5A5F6C"), ("WORM_GLOW", "#AAFF50"),
+        ("MAMMOTH_LIGHT", "#A87A54"), ("MAMMOTH_MID", "#74503A"), ("MAMMOTH_DARK", "#462F27"), ("MAMMOTH_SKIN", "#8C7468"), ("SNOW", "#F2F8FC"), ("SNOW_SHADE", "#C2D8E8"), ("SAIL_LIGHT", "#D8D4C4"), ("SAIL_DARK", "#9E9C94"), ("FROST_GLOW", "#50C8FF"),
+        ("KRAKEN_LIGHT", "#C05A8C"), ("KRAKEN_MID", "#84305F"), ("KRAKEN_DARK", "#4C1C44"), ("KRAKEN_SPOT", "#E08A5A"), ("SUCKER_LIGHT", "#F4CDB8"), ("SUCKER_DARK", "#C08C86"), ("KRAKEN_GLOW", "#FFF078"),
     ],
 }
 

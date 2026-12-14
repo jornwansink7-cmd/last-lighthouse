@@ -1,5 +1,5 @@
 # Builds a set of voxel enemies: Enemies (enemy_shapes.py), ThemesA (Neon, Volcano, Moon), ThemesB
-# (Polar, Underwater, Desert), ThemesC (Ghost, Jungle), ThemesD (Cloud, Abyss), StoryA (Story stages 1-5), StoryB (6-10) and StoryC (11-14), each with its own palette; see SETS below.
+# (Polar, Underwater, Desert), ThemesC (Ghost, Jungle), ThemesD (Cloud, Abyss), StoryA (Story stages 1-5), StoryB (6-10), StoryC (11-14) and BossA (bosses of Defense locations 1-5), each with its own palette; see SETS below.
 #   blender -b --factory-startup --python assets/blender/build_enemies.py -- <set> [--render <folder>] [--export]
 # --render writes preview pictures (one sheet with the front and one with the back of every enemy).
 # --export writes assets/models/enemies/<set>.fbx (all enemies in a row, objects named
@@ -24,18 +24,22 @@ SETS = {"Enemies": ["enemy_shapes"], "ThemesA": ["theme_shapes_a", "theme_shapes
         "ThemesD": ["theme_shapes_d_cloud", "theme_shapes_d_abyss"],
         "StoryA": ["story_shapes_a1", "story_shapes_a2"],
         "StoryB": ["story_shapes_b1", "story_shapes_b2"],
-        "StoryC": ["story_shapes_c1", "story_shapes_c2"]}
+        "StoryC": ["story_shapes_c1", "story_shapes_c2"],
+        "BossA": ["boss_shapes_a1", "boss_shapes_a2"]}
 args = sys.argv[sys.argv.index("--") + 1:]
 SET = args[0]
 if SET in kit.STORY_COLORS:
     kit.use_story_palette(SET)
 TEXTURE = SET if SET in kit.STORY_COLORS else "Enemies"
 ROLES = [role for module in SETS[SET] for role in importlib.import_module(module).ROLES]
-GLOW = {"Eyes", "Fuse", "Lantern", "Cross", "Drips", "ShieldCracks"}
+GLOW = {"Core", "LeftVent", "RightVent", "Eyes", "Fuse", "Lantern", "Cross", "Drips", "ShieldCracks"}
 
 MODELS = os.path.join(os.path.dirname(HERE), "models", "enemies")
 SPACING, GIANT_SPACING = 6, 10
-TILE = 480
+BOSSES = SET.startswith("Boss")  # very big voxels, several glowing colours per part
+if BOSSES:
+    SPACING = 60
+TILE = 480 if "--large" not in args else 900
 
 
 def material(img, name, glow):
@@ -54,18 +58,29 @@ def material(img, name, glow):
     return mat
 
 
+def bury_glow(vox, glowing):
+    """Glow that lies inside a thick body becomes ordinary: nobody sees it and it costs triangles."""
+    around = [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)]
+    plain = next((c for c in vox.values() if c not in glowing), None)
+    if plain is not None:
+        for p in [p for p, c in vox.items() if c in glowing and all(tuple(p[n] + d[n] for n in range(3)) in vox for d in around)]:
+            vox[p] = plain
+
+
 def split_glow(parts):
     """Moves the voxels in a glowing colour to their own part <Part>Glow."""
     glowing = {kit.COLORS[name] for name in kit.GLOWING}
     result = {}
     for name, (vox, joint) in parts.items():
+        if BOSSES:
+            bury_glow(vox, glowing)
         glow = {p: c for p, c in vox.items() if c in glowing}
         if not glow or name in GLOW:
             result[name] = (vox, joint)
             continue
         # one glowing colour per part; a second one becomes part of the first
         colors = sorted(set(glow.values()), key=lambda c: -sum(1 for v in glow.values() if v == c))
-        assert len(colors) == 1 or name == "Head", f"{name}: more than one glowing colour"
+        assert len(colors) == 1 or name == "Head" or BOSSES, f"{name}: more than one glowing colour"
         result[name] = ({p: c for p, c in vox.items() if p not in glow}, joint)
         for n, c in enumerate(colors):
             result[name + "Glow" + ("" if n == 0 else str(n + 1))] = ({p: v for p, v in glow.items() if v == c}, joint)
@@ -141,11 +156,15 @@ def render(folder, info):
             top = max(p["center"][1] + p["size"][1] / 2 for p in parts)
             wide = 2 * max(abs(p["center"][a]) + p["size"][a] / 2 for p in parts for a in (0, 2))
             cam.data.ortho_scale = max(top, wide * 1.1) * 1.15
+            if BOSSES:  # long bodies: frame what the camera sees
+                lo, hi = (f(f(p["center"][0] - p["size"][0] / 2, p["center"][0] + p["size"][0] / 2) for p in parts) for f in (min, max))
+                cam.data.ortho_scale = max(top * 1.2, (hi - lo) * 1.15, wide * .75)
             target.location = (info[role]["x"], 0, top / 2)
             for other, _, _ in ROLES:
                 bpy.data.collections[other].hide_render = other != role
             a = math.radians(angle)
-            cam.location = (info[role]["x"] + math.sin(a) * 40, -math.cos(a) * 40, top / 2 + 12)
+            reach = 90 if BOSSES else 40
+            cam.location = (info[role]["x"] + math.sin(a) * reach, -math.cos(a) * reach, top / 2 + reach * .3)
             path = os.path.join(folder, f"{role}_{view}.png")
             scene.render.filepath = path
             bpy.ops.render.render(write_still=True)
