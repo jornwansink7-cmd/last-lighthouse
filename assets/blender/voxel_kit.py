@@ -232,6 +232,11 @@ STORY_COLORS = {
 
 
 STORY_COLORS["IslandA"] = [c for c in STORY_COLORS["Smithy"] if not c[0].startswith("SM_SPIRIT") and not c[0].startswith("SM_BEARD")] + STORY_COLORS["IslandA"]
+STORY_COLORS["IslandB"] = STORY_COLORS["IslandA"] + [  # keeper's house, boathouse, garden
+    ("IB_NAVY", "#2F5F90"), ("IB_NAVY_DARK", "#1F3F63"), ("IB_SAIL", "#EADFC2"), ("IB_SAIL_DARK", "#C9B88F"),
+    ("IB_SOIL_LIGHT", "#76533A"), ("IB_SOIL", "#593C2B"), ("IB_ORANGE", "#E8862E"), ("IB_ORANGE_DARK", "#B85F1D"), ("IB_STRAW", "#DDBB62"),
+    ("IB_GLASS", "#A9DCE0"), ("IB_SEA", "#4E9FB8"), ("IB_LAND", "#B7A35E"),
+]
 
 
 def use_story_palette(name):

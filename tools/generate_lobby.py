@@ -105,15 +105,58 @@ upgrades["Harbor"]=(
      part("MotorboatEngine",(2.4,3,1.2),(11,-1.2,-122.5),GREY_D,METAL),
      glow("BoatLamp",(11,3,-133),16,0.4)])
 GEN={ # id: (x,z,w,h,d,y)
- "KeeperHouse":(50,10,14,9,12,0),
- "Boathouse":(-32,-100,16,8,12,-1),
  "Arsenal":(18,14,10,8,8,0),
  "TrophyHall":(-50,65,20,12,14,0),
 }
 for uid,(x,z,w,h,d,y) in GEN.items():
     upgrades[uid]=(ruin(x,z,w,h,d,y),house(x,z,w,h,d,y))
-upgrades["Boathouse"][1].extend([part("BigBoatHull",(8,3,20),(-32,-1.8,-122),WOOD_D,WOODPLANKS),
-    part("BigBoatMast",(0.8,12,0.8),(-32,5,-120),WOODC,WOOD),part("BigBoatSail",(0.3,8,8),(-32,6,-120),c(220,215,200),SMOOTH)])
+# Blocks that follow a voxel model: from-to in its own voxels (assets/blender/island_shapes_b.py; Roblox x = -i).
+def voxels(origin,size):
+    def block(name,i0,i1,j0,j1,k0,k1,color=GREY,material=BRICK):
+        mid=lambda a,b: (a+b+1)/2*size
+        return part(name,[round((b-a+1)*size,3) for a,b in ((i0,i1),(k0,k1),(j0,j1))],
+            [round(v,3) for v in (origin[0]-mid(i0,i1),origin[1]+mid(k0,k1),origin[2]+mid(j0,j1))],color,material)
+    def lamp(name,i,j,k,rng,bright,color=WARM):
+        return glow(name,[round(v,3) for v in (origin[0]-(i+.5)*size,origin[1]+(k+.5)*size,origin[2]+(j+.5)*size)],rng,bright,color)
+    return block,lamp
+FIRE=c(255,140,50)
+# 5 Keeper's house: you can walk in
+b,l=voxels((50,0,10),.4)
+upgrades["KeeperHouse"]=(
+    [b("Floor",-22,21,-19,18,0,0,GREY_D,COBBLE),b("WallBack",-22,21,16,18,1,15),b("WallEast",-22,-20,-19,18,1,26),b("WallWest",19,21,-19,18,1,11),
+     b("FrontEast",-22,-7,-19,-17,1,15),b("FrontWest",6,21,-19,-17,1,11),b("Boards",-9,8,-21,-20,1,16,WOOD_D,WOOD),
+     b("Hearth",12,18,-5,8,1,14),b("Chimney",15,20,-2,5,15,34),b("Bed",-19,-9,0,15,1,4,WOOD_D,WOOD),b("Roof",-25,-12,-22,21,27,29,MOSS,GRASS)],
+    [b("Floor",-22,21,-19,18,0,0,GREY_D,COBBLE),b("Doorstep",-7,6,-23,-20,0,0,GREY_D,COBBLE),
+     b("WallBack",-22,21,16,18,1,24,GREY_L),b("WallEast",-22,-20,-16,15,1,24,GREY_L),b("WallWest",19,21,-16,15,1,24,GREY_L),
+     b("FrontEast",-22,-7,-19,-17,1,24,GREY_L),b("FrontWest",6,21,-19,-17,1,24,GREY_L),b("FrontTop",-6,5,-19,-17,19,24,GREY_L),
+     b("Roof",-25,24,-22,21,25,27,c(76,98,124),SLATE),b("Door",7,7,-32,-20,1,18,c(47,95,144),WOOD),
+     b("Hearth",11,18,-6,9,1,24),b("Chimney",15,20,-2,5,28,46),b("Bed",-19,-9,-2,15,1,5,WOODC,WOOD),b("NightStand",-7,-3,11,15,1,5,WOODC,WOOD),
+     b("Table",1,14,8,15,1,7,WOODC,WOODPLANKS),b("BookCase",-19,-17,-15,-6,1,19,WOOD_D,WOOD),b("ArmChair",5,12,-15,-8,1,5,RED,WOOD),
+     b("FireWood",14,18,10,15,1,6,WOODC,WOOD),
+     l("FireLight",10,1,6,14,0.45,FIRE),l("LampInside",0,0,14,14,0.2),l("LampBed",-5,9,9,8,0.2),l("LampDoor",-11,-26,15,14,0.3)])
+# 6 Boathouse: open to the sea, with a jetty and the sailing boat
+b,l=voxels((-33,-1,-99.2),.4)
+jetty,jl=voxels((-33,-5.4,-120),.4)
+boat,bl=voxels((-30.5,-5,-128),.4)
+wreck,_=voxels((-31,-5.4,-127),.4)
+upgrades["Boathouse"]=(
+    [b("Floor",-24,23,-20,19,0,0,GREY_D,WOODPLANKS),b("WallBack",-22,24,18,19,1,20,WOOD_D,WOODPLANKS),b("WallEast",-22,-20,-20,19,1,24,WOOD_D,WOODPLANKS),
+     b("WallWest",24,26,-20,19,1,12,WOOD_D,WOODPLANKS),b("FrontEast",-23,-17,-20,-19,1,24,WOOD_D,WOODPLANKS),b("FrontWest",18,25,-20,-19,1,10,WOOD_D,WOODPLANKS),
+     b("Roof",-25,3,-13,20,30,32,MOSS,GRASS),b("Crate",8,14,6,12,1,7,WOOD_D,WOOD),
+     wreck("SunkenHull",-9,9,-24,24,2,10,WOOD_D,WOODPLANKS)],
+    [b("Floor",-24,23,-20,19,0,0,WOODC,WOODPLANKS),b("WallBack",-24,23,18,19,1,25,RED,WOODPLANKS),b("WallEast",-24,-23,-18,17,1,24,RED,WOODPLANKS),
+     b("WallWest",22,23,-18,17,1,24,RED,WOODPLANKS),b("FrontEast",-24,-18,-20,-19,1,24,RED,WOODPLANKS),b("FrontWest",17,23,-20,-19,1,24,RED,WOODPLANKS),
+     b("FrontTop",-17,16,-20,-19,22,30,RED,WOODPLANKS),b("Roof",-27,26,-23,21,31,33,c(76,98,124),SLATE),
+     b("SmallBoat",-16,-5,-14,15,1,10,WOODC,WOODPLANKS),b("Bench",14,19,-2,13,1,8,WOODC,WOODPLANKS),b("Crates",14,19,-15,-10,1,9,WOODC,WOOD),
+     b("Barrel",-21,-16,-17,-12,1,7,WOODC,WOOD),
+     l("LampFront",3,-6,16,16,0.35),l("LampBack",3,8,16,16,0.35),l("LampEast",-21,-26,14,12,0.25),l("LampWest",20,-26,14,12,0.25),
+     jetty("Jetty",6,17,-44,31,10,11,WOODC,WOODPLANKS)]+
+    [jetty(f"JettyPost{n}",i-1,i+1,j-1,j+1,0,16,WOOD_D,WOOD) for n,(i,j) in enumerate([(i,j) for i in (6,17) for j in (-42,-24,-6,12)])]+
+    [jl("JettyLampA",15,-42,24,12,0.3),jl("JettyLampB",15,12,24,12,0.3),
+     boat("SailboatDeck",-8,7,-20,25,0,5,WOODC,WOODPLANKS),boat("SailboatBow",-5,4,-27,-10,0,10,c(47,95,144),WOODPLANKS),
+     boat("SailboatEast",-10,-9,-18,26,0,10,c(47,95,144),WOODPLANKS),boat("SailboatWest",8,9,-18,26,0,10,c(47,95,144),WOODPLANKS),
+     boat("SailboatStern",-8,7,26,26,0,10,c(47,95,144),WOODPLANKS),boat("SailboatCabin",-6,5,-9,3,6,15,WHITE,WOODPLANKS),
+     boat("SailboatMast",-1,0,-13,-12,11,66,WOODC,WOOD),bl("SailboatLamp",0,22,17,12,0.3)])
 # 2 Smithy: the voxel model (Config/LobbyModels) hides these blocks; they stay for collisions, lights and prompts
 SX,SZ=-40,-52
 def smithy(name,size,off,color,material=PLASTIC,**kw): return part(name,size,(SX+off[0],off[1],SZ+off[2]),color,material,**kw)
@@ -168,14 +211,24 @@ upgrades["PathsAndStairs"]=(
      part("PathHill",(32,0.2,5),(47,0.05,26.5),c(150,140,120),COBBLE),part("PathWest",(56,0.2,5),(-31,0.05,-37),c(150,140,120),COBBLE)]+
     [part("Fence",(8.4,3,0.8),(x,1.5,z),WOODC,WOOD) for x,z in ((41,-10),(49,-10),(-20,-30))]+
     [glow("StairLamp",(60+sx,y,z),12,0.3) for y,z in ((4.9,33.6),(8.9,41.6)) for sx in (-3.4,3.4)])
-# 8 Garden
+# 8 Garden with a greenhouse behind it
+b,l=voxels((-55.4,0,26),.3)
+g,gl=voxels((-55.4,0,39),.4)
+BEDS=[(i,j) for j in (-21,-6,9) for i in (7,-23)]
+def fence(n,*where): return b(f"Fence{n}",*where,0,9,WOODC,WOOD)
 upgrades["Garden"]=(
-    [part("Weeds",(14,2,10),(-55,1,25),MOSS,GRASS),part("BrokenFence",(6,1,0.5),(-48,0.5,19),WOOD_D,WOOD)],
-    [part("SoilA",(14,0.6,2),(-55,0.3,21),DIRT,GROUND),part("SoilB",(14,0.6,2),(-55,0.3,25),DIRT,GROUND),
-     part("SoilC",(14,0.6,2),(-55,0.3,29),DIRT,GROUND),
-     part("CropsA",(13,1.2,1),(-55,1.2,21),c(110,190,80),GRASS),part("CropsB",(13,1.2,1),(-55,1.2,25),c(110,190,80),GRASS),
-     part("CropsC",(13,1.2,1),(-55,1.2,29),c(110,190,80),GRASS),
-     part("Greenhouse",(10,6,8),(-55,3,38),c(200,240,220),GLASS,props={"Transparency":0.5})])
+    [b(f"Bed{n}",i,i+16,j,j+11,0,1,MOSS,GRASS) for n,(i,j) in enumerate(BEDS)]+
+    [fence(1,-25,-8,-25,-24),fence(2,7,24,23,24),fence(3,24,24,-24,23),
+     g("Floor",-14,13,-11,10,0,0,GREY_D,COBBLE),g("BaseEast",-14,-14,-11,10,1,16,c(110,70,50),METAL),g("BaseBack",-14,13,10,10,1,4,GREY,BRICK),
+     g("Bramble",-11,-2,-2,7,1,7,MOSS,GRASS)],
+    [b(f"Bed{n}",i,i+16,j,j+11,0,2,DIRT,GROUND) for n,(i,j) in enumerate(BEDS)]+
+    [fence(1,-25,-8,-25,-24),fence(2,7,24,-25,-24),fence(3,-25,-8,23,24),fence(4,7,24,23,24),fence(5,-25,-25,-24,23),fence(6,24,24,-24,23),
+     b("Scarecrow",-18,-11,-1,2,3,21,RED,WOOD),b("Tomatoes",9,21,-3,2,3,14,c(110,190,80),GRASS),b("Sunflowers",9,21,12,17,3,14,c(110,190,80),GRASS),
+     g("Floor",-14,13,-11,10,0,0,GREY_D,COBBLE),g("WallEast",-14,-14,-11,10,1,16,GREY_L,BRICK),g("WallWest",13,13,-11,10,1,16,GREY_L,BRICK),
+     g("WallBack",-13,12,10,10,1,20,GREY_L,BRICK),g("FrontEast",-13,-7,-11,-11,1,20,GREY_L,BRICK),g("FrontWest",6,12,-11,-11,1,20,GREY_L,BRICK),
+     g("Roof",-15,14,-12,11,21,22,GREY_L,METAL),g("ShelfEast",-12,-9,-9,8,1,8,WOODC,WOOD),g("ShelfWest",8,11,-9,8,1,8,WOODC,WOOD),
+     g("LemonTree",-5,4,6,9,1,14,c(110,190,80),GRASS),
+     gl("LampFront",-1,-6,16,14,0.35),gl("LampBack",-1,0,16,14,0.35)])
 # 9 Radio tower (on the hill, top at y=8)
 upgrades["RadioTower"]=(
     [part("FallenMast",(1,1,14),(60,8.5,60),GREY,METAL),part("MastStump",(1.2,3,1.2),(60,9.5,66),GREY,METAL),

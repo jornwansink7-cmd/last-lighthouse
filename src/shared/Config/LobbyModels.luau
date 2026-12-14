@@ -1,7 +1,7 @@
 --!strict
 -- The voxel 3D models of the lobby: which models stand on the spot of an upgrade, abandoned and
 -- restored. Shapes: assets/blender/smithy_shapes.py and
--- island_shapes_a.py; parts: LobbyMeshParts (generated).
+-- island_shapes_a.py and _b.py; parts: LobbyMeshParts (generated).
 -- The blocks in Lobby.model.json stay there invisibly: you walk against those, they carry the lights
 -- and prompts, and they show when a model cannot load.
 
@@ -33,6 +33,7 @@ export type NatureItem = {
 local v = Vector3.new
 
 local ISLAND_TEXTURE = "rbxassetid://80049236405908" -- the palette (assets/models/lobby/IslandA_texture.png) as imported with IslandA.fbx
+local ISLAND_B_TEXTURE = "rbxassetid://73824405304057" -- same for IslandB.fbx; starts with the colours of IslandA, so it also fits those models
 
 -- A straight path of `count` strips of 8 studs, the first one at (x, z). `along`: "x" or "z".
 local function path(list: { Placement }, model: string, x: number, z: number, along: string, count: number)
@@ -101,7 +102,40 @@ local LobbyModels = {
 			}),
 			restored = paths("PathNew", "Stairs", "FenceNew", {}),
 		},
+		KeeperHouse = {
+			position = v(50, 0, 10),
+			texture = ISLAND_B_TEXTURE,
+			broken = {
+				{ model = "KeeperHouseRuin" },
+				{ model = "PathOld", offset = v(-9, -0.16, -11.5), turn = 90 },
+				{ model = "PathOld", offset = v(-1, -0.15, -11.5), turn = 90 },
+			},
+			restored = {
+				{ model = "KeeperHouse" },
+				{ model = "PathNew", offset = v(-9, -0.16, -11.5), turn = 90 },
+				{ model = "PathNew", offset = v(-1, -0.15, -11.5), turn = 90 },
+			},
+		},
+		Boathouse = {
+			position = v(-33, -1, -99.2), -- on the beach
+			texture = ISLAND_B_TEXTURE,
+			broken = { { model = "BoathouseRuin" }, { model = "SunkenWreck", offset = v(2, -4.4, -27.8) } },
+			restored = {
+				{ model = "Boathouse" },
+				{ model = "BoatJetty", offset = v(0, -4.4, -20.8) },
+				{ model = "Sailboat", offset = v(2.5, -4.4, -28.8) },
+			},
+		},
+		Garden = {
+			position = v(-55.4, 0, 26),
+			texture = ISLAND_B_TEXTURE,
+			broken = { { model = "GardenRuin" }, { model = "GreenhouseRuin", offset = v(0, 0, 13) } },
+			restored = { { model = "Garden" }, { model = "Greenhouse", offset = v(0, 0, 13) } },
+		},
 	} :: { [string]: Spot },
+
+	-- Parts with this name are see-through (0..1)
+	transparency = { Glass = 0.6 } :: { [string]: number },
 
 	-- The island itself (lobby/client/IslandNature): withered at first, more alive with every upgrade
 	islandTexture = ISLAND_TEXTURE,

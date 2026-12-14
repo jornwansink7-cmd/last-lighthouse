@@ -37,6 +37,7 @@ function LobbyModelBuilder.build(modelId: string, origin: CFrame, texture: strin
 		else
 			part.Material = Enum.Material.SmoothPlastic
 			part.TextureID = texture or LobbyModels.texture
+			part.Transparency = LobbyModels.transparency[name] or 0
 		end
 	end
 	return parts
