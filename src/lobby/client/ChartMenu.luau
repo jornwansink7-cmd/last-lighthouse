@@ -1,8 +1,8 @@
 --!strict
 -- The menu at a boat: a sea chart on a wooden board. Used by LocationMenuController (10 lighthouses)
 -- and StoryMenuController (15 islands); those fill it, this module only draws.
---   Page: name, special rule, three stat boxes and status on the left, a 3D view of the boss (or an
---   enemy) in the middle, a list with rewards on the right.
+--   Page: name, special rule, three stat boxes and status on the left, a 3D view of the enemies
+--   (EnemyPreview) in the middle, a list with rewards on the right.
 --   Sea: a route of diamonds, one per destination (cleared = gold, chosen = burning, locked = dark).
 --   Wood at the bottom: party slots, room for choice buttons, and "Vertrekken".
 -- Opening, closing (also by walking away) and ending the party are handled here too.
@@ -13,10 +13,10 @@ local RunService = game:GetService("RunService")
 
 local Lobby = require(ReplicatedStorage.Shared.Config.Lobby)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
-local EnemyShapes = require(ReplicatedStorage.Shared.EnemyShapes)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
+local EnemyPreview = require(script.Parent.EnemyPreview)
 
 local colors = Theme.colors
 local INK = colors.parchmentText
@@ -27,7 +27,6 @@ local PAGE = Vector2.new(1152, 582)
 local LAND_HEIGHT = 370 -- the parchment above the sea
 local LEFT_X, LEFT_WIDTH = 32, 400
 local VIEW_X, VIEW_SIZE = 462, Vector2.new(300, 316)
-local PLATE_HEIGHT = 62
 local RIGHT_X, RIGHT_WIDTH = 796, 324
 local LIST_ROWS = 6
 local GRID = 96
@@ -36,9 +35,6 @@ local ROUTE_Y = 470
 local ROUTE_WAVE = { 0, 50, -15, 45, -8, 50, -14, 46, -12, 42 } -- y offset per diamond, repeating
 local BIG_SIZE, SMALL_SIZE = 64, 44 -- sides of the chosen and the other diamonds
 local DASH, DASH_GAP = 10, 9
-local PREVIEW_SWAY = 0.45 -- radians the view turns left and right
-local PREVIEW_SPEED = 0.7
-local PREVIEW_FOV = 35
 
 local player = Players.LocalPlayer
 
@@ -56,8 +52,6 @@ export type ChartMenu = {
 	stats: { { value: TextLabel, caption: TextLabel } },
 	enemies: TextLabel,
 	status: TextLabel,
-	viewName: TextLabel,
-	viewNote: TextLabel,
 	listTitle: TextLabel,
 	listNote: TextLabel,
 	start: TextButton,
@@ -67,7 +61,7 @@ export type ChartMenu = {
 	setPoint: (index: number, state: PointState) -> (),
 	setList: (rows: { ListRow }) -> (),
 	setStartEnabled: (enabled: boolean) -> (),
-	setPreview: (roleId: string, bossId: string?) -> (),
+	setPreview: (key: string, items: { EnemyPreview.Item }) -> (), -- see EnemyPreview
 	open: () -> (),
 }
 
@@ -147,57 +141,6 @@ local function newPoint(page: Frame, index: number, position: Vector2, onClick: 
 	return { diamond = body, gradient = gradient, border = border, glow = glow, number = number, cleared = cleared }
 end
 
--- The dark window with the 3D model. Returns the window and the function that swaps the model.
-local function newPreview(page: Frame, gui: ScreenGui): (Frame, (string, string?) -> ())
-	local window = UiKit.frame(page, "View", colors.panel, UDim2.fromOffset(VIEW_X, 24), UDim2.fromOffset(VIEW_SIZE.X, VIEW_SIZE.Y))
-	UiKit.gradient(window, colors.panel, colors.sea)
-	UiKit.border(window, colors.gold, 3)
-	local viewport = Instance.new("ViewportFrame")
-	viewport.Name = "Model"
-	viewport.BackgroundTransparency = 1
-	viewport.Size = UDim2.new(1, 0, 1, -PLATE_HEIGHT)
-	viewport.Ambient = Color3.fromRGB(150, 150, 165)
-	viewport.LightColor = Color3.fromRGB(255, 236, 200)
-	viewport.LightDirection = Vector3.new(-0.6, -0.8, 1)
-	viewport.Parent = window
-	local camera = Instance.new("Camera")
-	camera.FieldOfView = PREVIEW_FOV
-	camera.Parent = viewport
-	viewport.CurrentCamera = camera
-
-	local shown = ""
-	local centre, distance = Vector3.zero, 10
-	RunService.RenderStepped:Connect(function()
-		if gui.Enabled then
-			local angle = math.sin(os.clock() * PREVIEW_SPEED) * PREVIEW_SWAY
-			-- Bodies face -Z, so the camera stands there.
-			local direction = Vector3.new(math.sin(angle), 0.12, -math.cos(angle)).Unit
-			camera.CFrame = CFrame.lookAt(centre + direction * distance, centre)
-		end
-	end)
-
-	local function setPreview(roleId: string, bossId: string?)
-		local key = `{roleId}/{bossId or ""}`
-		if key == shown then
-			return
-		end
-		shown = key
-		local old = viewport:FindFirstChildOfClass("Model")
-		if old then
-			old:Destroy()
-		end
-		local model = EnemyShapes.build(roleId, bossId)
-		local boxCFrame, boxSize = model:GetBoundingBox()
-		centre = boxCFrame.Position
-		-- Far enough for the whole body, also while the view turns.
-		local aspect = VIEW_SIZE.X / (VIEW_SIZE.Y - PLATE_HEIGHT)
-		local needed = math.max(boxSize.Y, math.max(boxSize.X, boxSize.Z) * 1.1 / aspect)
-		distance = needed / 2 / math.tan(math.rad(PREVIEW_FOV / 2)) * 1.12 + boxSize.Z / 2
-		model.Parent = viewport
-	end
-	return window, setPreview
-end
-
 -- Builds the whole menu. `onSelect` is called with the number of the clicked diamond.
 function ChartMenu.create(menuName: string, count: number, onSelect: (number) -> ()): ChartMenu
 	local gui = Instance.new("ScreenGui")
@@ -254,17 +197,8 @@ function ChartMenu.create(menuName: string, count: number, onSelect: (number) ->
 	local enemies = text("Enemies", Theme.fonts.body, 18, LEFT_X, 282, LEFT_WIDTH, 42)
 	local status = text("Status", Theme.fonts.title, 22, LEFT_X, 330, LEFT_WIDTH, 28)
 
-	-- Middle: the 3D view with its name plate.
-	local window, setPreview = newPreview(page, gui)
-	local plate = UiKit.frame(window, "Plate", colors.textStroke, UDim2.new(0, 0, 1, -PLATE_HEIGHT), UDim2.new(1, 0, 0, PLATE_HEIGHT))
-	local viewName = UiKit.label(plate, "Name", "", Theme.fonts.title, 30, colors.text)
-	viewName.TextXAlignment = Enum.TextXAlignment.Center
-	viewName.Position = UDim2.fromOffset(0, 2)
-	viewName.Size = UDim2.new(1, 0, 0, 34)
-	local viewNote = UiKit.label(plate, "Note", "", Theme.fonts.body, 18, colors.textMuted)
-	viewNote.TextXAlignment = Enum.TextXAlignment.Center
-	viewNote.Position = UDim2.fromOffset(0, 34)
-	viewNote.Size = UDim2.new(1, 0, 0, 22)
+	-- Middle: the 3D view of the enemies.
+	local setPreview = EnemyPreview.create(page, gui, UDim2.fromOffset(VIEW_X, 24), VIEW_SIZE)
 
 	-- Right: the list.
 	local listTitle = text("ListTitle", Theme.fonts.title, 30, RIGHT_X, 22, RIGHT_WIDTH, 36)
@@ -346,8 +280,6 @@ function ChartMenu.create(menuName: string, count: number, onSelect: (number) ->
 		stats = stats,
 		enemies = enemies,
 		status = status,
-		viewName = viewName,
-		viewNote = viewNote,
 		listTitle = listTitle,
 		listNote = listNote,
 		start = start,

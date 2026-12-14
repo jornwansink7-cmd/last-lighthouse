@@ -1,8 +1,8 @@
 --!strict
 -- The location menu at the harbour (lobby): the sea chart (ChartMenu) with the 10 lighthouses to
 -- defend. Opens when the server sends "OpenLocationMenu" (prompt "Uitvaren" at the motorboat).
--- Shows the chosen location's rule, how much stronger the enemies are, its boss, and the chances of
--- every attachment rarity on the chosen difficulty.
+-- Shows the chosen location's rule, how much stronger the enemies are, its enemies and
+-- boss in 3D, and the chances of every attachment rarity on the chosen difficulty.
 -- Only asks the server ("StartDefense"); the progress comes from the DefenseCleared attribute.
 
 local Players = game:GetService("Players")
@@ -19,6 +19,7 @@ local GameState = require(ReplicatedStorage.Shared.GameState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local ChartMenu = require(script.Parent.ChartMenu)
+local EnemyPreview = require(script.Parent.EnemyPreview)
 local PartySlots = require(script.Parent.PartySlots)
 
 local PlayerAttr = GameState.PlayerAttributes
@@ -147,11 +148,8 @@ local function refresh()
 	chart.stats[2].value.Text = ChartMenu.times(difficulty.enemyDamage * scaling.damage)
 	chart.stats[3].value.Text = ChartMenu.times(difficulty.coins * scaling.coins)
 
-	local bossId = location.bossId or Bosses.default
-	local bossHealth = Enemies.roles.Boss.maxHealth * Bosses.list[bossId].healthScale * difficulty.enemyHealth * scaling.health
-	chart.setPreview("Boss", bossId)
-	chart.viewName.Text = location.bossName
-	chart.viewNote.Text = `{UiKit.formatNumber(bossHealth)} HP in wave 7`
+	local boss: EnemyPreview.Boss = { id = location.bossId or Bosses.default, name = location.bossName }
+	chart.setPreview(selectedLocation, EnemyPreview.items(location.names, location.models, boss, difficulty.enemyHealth * scaling.health))
 	chart.listNote.Text = `1 attachment per speler, kans op {difficulty.displayName}:`
 	chart.setList(chanceRows(selectedDifficulty))
 

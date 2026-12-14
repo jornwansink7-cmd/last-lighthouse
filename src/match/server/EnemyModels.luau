@@ -7,17 +7,16 @@
 -- (enemies are moved by the server and only hit by raycasts). Placeholders are anchored completely;
 -- a model with joints (Motor6D) only has an anchored root, so the client can swing the rest.
 
-local AssetService = game:GetService("AssetService")
 local ServerStorage = game:GetService("ServerStorage")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
 local EnemyMeshes = require(ReplicatedStorage.Shared.Config.EnemyMeshes)
+local EnemyMeshBuilder = require(ReplicatedStorage.Shared.EnemyMeshBuilder)
 local EnemyShapes = require(ReplicatedStorage.Shared.EnemyShapes)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 
 local MODELS_FOLDER = "EnemyModels"
-local ROOT_HEIGHT_ATTRIBUTE = "RootHeight" -- on a template: studs from the feet to the root's centre
 
 local makePart = EnemyShapes.makePart
 
@@ -125,79 +124,6 @@ function EnemyModels.setModels(models: { [string]: string }?)
 	modelIds = models or {}
 end
 
--- One jointed model from Config/EnemyMeshes, standing at the origin. Yields while the meshes load.
-local function buildTemplate(modelId: string, config: EnemyMeshes.ModelConfig): Model
-	local model = Instance.new("Model")
-	model.Name = modelId
-	model:SetAttribute(GameState.EnemyAttributes.ModelId, modelId)
-	local root = makePart(model, "HumanoidRootPart", config.rootSize, Vector3.new(0, config.rootHeight, 0), Color3.new())
-	root.Transparency = 1
-	root.CastShadow = false
-	model.PrimaryPart = root
-	model:SetAttribute(ROOT_HEIGHT_ATTRIBUTE, config.rootHeight)
-
-	-- All meshes at the same time: one by one would take many seconds.
-	local loaded: { [string]: MeshPart } = {}
-	local waiting, failure = 0, nil :: string?
-	local thread = coroutine.running()
-	for name, partConfig in config.parts do
-		waiting += 1
-		task.defer(function()
-			local ok, result = pcall(function()
-				return AssetService:CreateMeshPartAsync(Content.fromUri(partConfig.mesh), {
-					CollisionFidelity = Enum.CollisionFidelity.Box,
-				})
-			end)
-			if ok then
-				loaded[name] = result
-			else
-				failure = `{name}: {result}`
-			end
-			waiting -= 1
-			if waiting == 0 then
-				task.spawn(thread)
-			end
-		end)
-	end
-	coroutine.yield()
-	assert(not failure, failure)
-
-	local parts: { [string]: BasePart } = {}
-	for name, partConfig in config.parts do
-		local part = loaded[name]
-		part.Name = name
-		part.Size = partConfig.size
-		part.CFrame = CFrame.new(partConfig.center)
-		if partConfig.glow then
-			part.Material = Enum.Material.Neon
-			part.Color = partConfig.glow
-			part.CastShadow = false
-			part.CanQuery = false
-		else
-			part.Material = Enum.Material.SmoothPlastic
-			part.TextureID = config.texture
-		end
-		if EnemyMeshes.hiddenParts[name] then
-			part.Transparency = 1
-		end
-		part.Parent = model
-		parts[name] = part
-	end
-	for name, partConfig in config.parts do
-		local parentName = config.parents[name] or string.match(name, "^(.+)Glow%d?$")
-		local parent = if parentName then parts[parentName] else root
-		assert(parent, `EnemyMeshes.{modelId}.{name}: no part "{parentName}" to hang on`)
-		local motor = Instance.new("Motor6D")
-		motor.Name = `{name}Joint`
-		motor.Part0 = parent
-		motor.Part1 = parts[name]
-		motor.C0 = parent.CFrame:ToObjectSpace(CFrame.new(partConfig.joint))
-		motor.C1 = parts[name].CFrame:ToObjectSpace(CFrame.new(partConfig.joint))
-		motor.Parent = parts[name]
-	end
-	return model
-end
-
 -- Starts loading the voxel models of this match (one per role) into ServerStorage.EnemyModels. The
 -- place calls it once it knows the location or stage. Until a model is ready, or when it cannot load, the role keeps its placeholder.
 function EnemyModels.load()
@@ -209,11 +135,10 @@ function EnemyModels.load()
 	end
 	for _, roleId in Enemies.order do
 		local modelId = modelIds[roleId] or roleId
-		local config = EnemyMeshes.models[modelId]
-		if config and not loading[modelId] then
+		if EnemyMeshes.models[modelId] and not loading[modelId] then
 			loading[modelId] = true
 			task.spawn(function()
-				local ok, result = pcall(buildTemplate, modelId, config)
+				local ok, result = pcall(EnemyMeshBuilder.build, modelId)
 				if ok then
 					result.Parent = folder
 				else
@@ -250,7 +175,7 @@ function EnemyModels.build(roleId: string): (Model, CFrame)
 	assert(root and root:IsA("BasePart"), `Enemy model "{roleId}" needs a HumanoidRootPart`)
 	model.PrimaryPart = root
 
-	local rootHeight = model:GetAttribute(ROOT_HEIGHT_ATTRIBUTE)
+	local rootHeight = model:GetAttribute(EnemyMeshBuilder.ROOT_HEIGHT_ATTRIBUTE)
 	if typeof(rootHeight) == "number" then
 		return model, CFrame.new(0, rootHeight, 0)
 	end
