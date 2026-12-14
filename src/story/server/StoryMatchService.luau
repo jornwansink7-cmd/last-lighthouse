@@ -144,10 +144,10 @@ local function endMatch(result: string)
 	if result == States.Won then
 		for _, player in Players:GetPlayers() do
 			local unlocked = DataService.markStoryStageCleared(player, stage)
-			-- The chest of this stage, every time it is won; it waits at the stall on the island.
+			-- The chest of this stage, every time it is won; it waits at the smithy on the island.
 			local chests = ChestUtil.clearReward(stage)
 			DataService.addChests(player, stage, chests)
-			table.insert(unlocked, `Je krijgt {if chests > 1 then `{chests}× ` else ""}{ChestUtil.displayName(stage)}. Open {if chests > 1 then "ze" else "hem"} bij het kraampje op je eiland!`)
+			table.insert(unlocked, `Je krijgt {if chests > 1 then `{chests}× ` else ""}{ChestUtil.displayName(stage)}. Open {if chests > 1 then "ze" else "hem"} bij de smid op je eiland!`)
 			player:SetAttribute(PlayerAttr.MatchUnlocks, table.concat(unlocked, "\n"))
 		end
 	end

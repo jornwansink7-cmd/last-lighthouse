@@ -9,8 +9,8 @@ local Lobby = {
 	promptDistance = 10, -- studs
 	nextBoardGlowColor = Color3.fromRGB(255, 205, 110),
 
-	-- Menus of the chest stall (see Config/Chests)
-	stallCloseDistance = 16, -- studs: the menu closes when you walk this far from where you opened it
+	-- Menus of the smithy (see Config/Chests)
+	smithyCloseDistance = 16, -- studs: the menu closes when you walk this far from where you opened it
 
 	-- Location menu at the harbour (opens after upgrade Harbor)
 	harborUpgradeId = "Harbor",

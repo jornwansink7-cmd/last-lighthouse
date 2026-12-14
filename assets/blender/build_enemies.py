@@ -1,5 +1,5 @@
 # Builds a set of voxel enemies: Enemies (enemy_shapes.py), ThemesA (Neon, Volcano, Moon), ThemesB
-# (Polar, Underwater, Desert), ThemesC (Ghost, Jungle), ThemesD (Cloud, Abyss), StoryA (Story stages 1-5), StoryB (6-10), StoryC (11-14) BossA, BossB and BossC (bosses of Defense locations 1-5, 6-10 and of Story), each with its own palette; see SETS below.
+# (Polar, Underwater, Desert), ThemesC (Ghost, Jungle), ThemesD (Cloud, Abyss), StoryA (Story stages 1-5), StoryB (6-10), StoryC (11-14) BossA, BossB and BossC (bosses of Defense locations 1-5, 6-10 and of Story), Smithy (lobby), each with its own palette; see SETS below.
 #   blender -b --factory-startup --python assets/blender/build_enemies.py -- <set> [--render <folder>] [--export]
 # --render writes preview pictures (one sheet with the front and one with the back of every enemy).
 # --export writes assets/models/enemies/<set>.fbx (all enemies in a row, objects named
@@ -27,7 +27,9 @@ SETS = {"Enemies": ["enemy_shapes"], "ThemesA": ["theme_shapes_a", "theme_shapes
         "StoryC": ["story_shapes_c1", "story_shapes_c2"],
         "BossA": ["boss_shapes_a1", "boss_shapes_a2"],
         "BossB": ["boss_shapes_b1", "boss_shapes_b2"],
-        "BossC": ["boss_shapes_c1"]}
+        "BossC": ["boss_shapes_c1"],
+        "Smithy": ["smithy_shapes"]}
+LOBBY_SETS = {"Smithy"}  # buildings, go to assets/models/lobby
 args = sys.argv[sys.argv.index("--") + 1:]
 SET = args[0]
 if SET in kit.STORY_COLORS:
@@ -36,9 +38,9 @@ TEXTURE = SET if SET in kit.STORY_COLORS else "Enemies"
 ROLES = [role for module in SETS[SET] for role in importlib.import_module(module).ROLES]
 GLOW = {"Core", "LeftVent", "RightVent", "Eyes", "Fuse", "Lantern", "Cross", "Drips", "ShieldCracks"}
 
-MODELS = os.path.join(os.path.dirname(HERE), "models", "enemies")
+MODELS = os.path.join(os.path.dirname(HERE), "models", "lobby" if SET in LOBBY_SETS else "enemies")
 SPACING, GIANT_SPACING = 6, 10
-BOSSES = SET.startswith("Boss")  # very big voxels, several glowing colours per part
+BOSSES = SET.startswith("Boss") or SET in LOBBY_SETS  # very big voxels, several glowing colours per part
 if BOSSES:
     SPACING = 60
 TILE = 480 if "--large" not in args else 900
@@ -150,6 +152,7 @@ def render(folder, info):
     track = cam.constraints.new("TRACK_TO")
     track.target = target
     track.track_axis, track.up_axis = "TRACK_NEGATIVE_Z", "UP_Y"
+    reach = 90 if BOSSES else 40
     for view, angle in (("front", 30), ("back", 205)):
         rows = (len(ROLES) + 3) // 4
         sheet = [0.0] * (TILE * 4 * TILE * rows * 4)
@@ -165,7 +168,6 @@ def render(folder, info):
             for other, _, _ in ROLES:
                 bpy.data.collections[other].hide_render = other != role
             a = math.radians(angle)
-            reach = 90 if BOSSES else 40
             cam.location = (info[role]["x"] + math.sin(a) * reach, -math.cos(a) * reach, top / 2 + reach * .3)
             path = os.path.join(folder, f"{role}_{view}.png")
             scene.render.filepath = path

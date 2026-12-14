@@ -1,6 +1,6 @@
 --!strict
--- The 15 weapon chests, one per story stage. Clearing a stage gives its chest; at the stall
--- (upgrade ChestStall) you open them and buy the chest of your highest cleared stage.
+-- The 15 weapon chests, one per story stage. Clearing a stage gives its chest; at the smithy
+-- (upgrade Smithy) you open them and buy the chest of your highest cleared stage.
 -- A chest rolls a tier (`odds`, in percent), then a weapon that exists in that tier (equal chances).
 
 local WeaponTiers = require(script.Parent.WeaponTiers)
@@ -26,7 +26,7 @@ local function odds(...: number): { [string]: number }
 end
 
 local Chests = {
-	upgradeId = "ChestStall",
+	upgradeId = "Smithy",
 	perClear = 1, -- chests for clearing a stage, for everyone in the group
 	perBossClear = 2, -- the same for a stage with a boss
 	duplicateRefund = 0.1, -- part of the chest's price you get back for a weapon you already have
@@ -50,28 +50,46 @@ local Chests = {
 		{ price = 5500, odds = odds(0, 0, 0, 0, 15, 35, 30, 16, 4), wood = rgb(120, 28, 38), metal = rgb(255, 205, 80) },
 	} :: { ChestConfig },
 
-	-- The stall in the lobby (Lobby.Upgrades.ChestStall.Restored)
-	spotPartName = "ChestSpot", -- on the counter: the chest stands here, with the "Kisten" prompt
+	-- The smithy in the lobby (Lobby.Upgrades.Smithy.Restored)
+	spotPartName = "ChestSpot", -- on the anvil: the chest stands here, with the "Kisten" prompt
 	menuSize = Vector2.new(980, 600), -- pixels (shrinks on small screens)
 
 	-- The opening animation (client only), in seconds
 	animation = {
-		drop = 0.35, -- the chest falls onto the counter
-		shake = 1.2,
-		bestShake = { S = 1.8, SS = 2.3, SSS = 2.9 } :: { [string]: number }, -- longer for the best tiers
-		open = 0.45, -- the lid swings open
+		drop = 0.35, -- the chest falls onto the anvil
+		pause = 0.25, -- before the smith starts
+		lockBlows = 2, -- blows that break the lock
+		lockBlowTime = 0.6,
+		pour = 0.75, -- the chest is gone and the glowing metal lies on the anvil
+		-- Forging: every blow can lift the colour one tier; in between some blows do nothing, so you
+		-- never know whether it goes on.
+		blowTime = 0.5,
+		slowBlowTime = 0.8, -- blows that lead to tier A and higher
+		lastBlowTime = { S = 1.2, SS = 1.6, SSS = 2.6 } :: { [string]: number }, -- the blow that makes one of the best tiers
+		dudChance = 0.3, -- chance of a blow without effect before every step
+		duds = 2, -- blows on metal that stays tier F
+		hold = 0.5, -- after the last blow
+		fly = 0.35, -- the metal goes into the water
+		quench = 0.8, -- it hisses in the water
 		rise = 0.8, -- the weapon floats up
 		fireworks = { S = 5, SS = 8, SSS = 14 } :: { [string]: number }, -- number of bursts
 		fireworkGap = 0.22,
 		spinSpeed = 45, -- degrees per second the weapon turns
 		weaponScale = 1.7, -- the weapon is shown bigger than in your hand
-		lidAngle = 108, -- degrees
-		cameraOffset = Vector3.new(0, 3.4, -8.6), -- from the spot, in front of the stall (-Z)
-		lookOffset = Vector3.new(0, 1.7, 0),
+		cameraOffset = Vector3.new(0, 3.1, -8.4), -- from the spot, in front of the smithy (-Z)
+		lookOffset = Vector3.new(0, 1.35, 0),
 		fieldOfView = 50,
-		seamLight = 0.8, -- brightness of the light that leaks out while it shakes
-		openLight = 0.9, -- extra brightness once it is open
-		frontLight = 0.5, -- soft light on the weapon from the front
+		zoomFieldOfView = 36, -- while the hammer goes up for one of the best tiers
+		weaponOffset = Vector3.new(0, 2, -2.8), -- from the spot: where the finished weapon floats
+		metalLight = 0.5, -- brightness of the light of the glowing metal
+		flashLight = 2.5, -- extra at every step up
+		-- What a step up looks like, from this tier on
+		firesFrom = "A", -- flames out of the furnace and a white flash
+		lightningFrom = "S",
+		darkFrom = "SS", -- the world goes dark and the screen shakes
+		pillarFrom = "SSS", -- a pillar of light through the roof
+		shakeAmount = 0.22, -- studs
+		frontLight = 0.2, -- soft light on the weapon from the front
 		hideRange = 14, -- studs: characters this close to the chest are hidden while it plays
 	},
 }

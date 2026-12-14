@@ -89,7 +89,7 @@ Een eiland met in het midden de laatste vuurtoren. Aan het begin is alles oud, k
 | # | Upgrade | Prijs | Effect in het spel |
 | --- | --- | --- | --- |
 | 1 | Haven herstellen | 250 | Ontgrendelt de modus Verdedigen |
-| 2 | Kistenkraampje | 500 | Kisten openen en kopen, wapens kiezen |
+| 2 | Smederij (met spooksmid) | 500 | Kisten laten smeden en kopen, wapens kiezen |
 | 3 | Werkbank | 800 | Attachments op wapens zetten en wisselen |
 | 4 | Paden en trappen | 1.200 | +20% loopsnelheid in de lobby |
 | 5 | Wachtershuisje | 1.700 | +10% max HP in alle modes |
@@ -103,13 +103,13 @@ Een eiland met in het midden de laatste vuurtoren. Aan het begin is alles oud, k
 | 13 | Klifkanon | 12.500 | In Verdedigen schiet een kanon bij de vuurtoren zelf |
 | 14 | De vuurtoren | 20.000 | Vuurtoren volledig hersteld, eiland bloeit; lichtbundel maximaal + titel "Laatste Wachter" |
 
-De lichtbundel werkt in Verdedigen vanaf het begin, maar zwak. Kisten die je verdient voordat het kraampje er is, blijven bewaard.
+De lichtbundel werkt in Verdedigen vanaf het begin, maar zwak. Kisten die je verdient voordat de smederij er is, blijven bewaard.
 
 ---
 
 ## 5. Wapens, tiers en kisten
 
-Bouwvolgorde: (1) wapens met tiers, (2) kisten, kraampje en animatie, (3) nieuwe volgorde van upgrades en attachments door te winnen in Verdedigen, (4) 3D-modellen van wapens, kisten en kraampje. Bij stap 1 begint iedereen met een nieuw opgeslagen spel.
+Bouwvolgorde: (1) wapens met tiers, (2) kisten, kraampje en animatie, (3) nieuwe volgorde van upgrades en attachments door te winnen in Verdedigen, (4) uiterlijk: smederij met spooksmid en smeed-animatie, daarna 15 themakisten (elke stage een eigen kist), dan 3D-modellen van de wapens, dan de rest van de lobby (elke plek eerst verlaten, na de upgrade opgeknapt). Bij stap 1 begint iedereen met een nieuw opgeslagen spel.
 
 - Wapens komen **alleen uit kisten**. Je hebt van elk wapen één exemplaar, met een **tier**: F, E, D, C, B, A, S, SS, SSS. Je begint met een pistool F en houdt wapens voor altijd.
 - Je neemt 1 wapen mee in een potje (2 na upgrade Arsenaal).
@@ -125,10 +125,10 @@ Echte wapennamen gebruiken we niet (vaak beschermde merken).
 ### Kisten
 
 - Elke keer dat je een story stage haalt, krijgt iedereen in de groep de kist van die stage; stages met een boss (5, 10, 15) geven er twee. Ongeopende kisten blijven bewaard.
-- Met coins koop je bij het kraampje alleen de kist van de hoogste stage die je hebt gehaald. Coins zijn niet met Robux te koop; de kansen staan er altijd bij.
+- Met coins koop je bij de smid alleen de kist van de hoogste stage die je hebt gehaald. Coins zijn niet met Robux te koop; de kansen staan er altijd bij.
 - Een kist geeft altijd één wapen: eerst wordt de tier geloot (tabel), dan een wapen dat in die tier bestaat (elk evenveel kans).
 - Nieuw wapen: je krijgt het erbij. Hogere tier dan je had: je wapen wordt beter, attachments blijven erop. Dezelfde of een lagere tier: dubbel, je krijgt 10% van de kistprijs terug.
-- Openen gebeurt op het kraampje met een animatie: de kist schudt, licht in de tierkleur door de kieren, deksel open, wapen zweeft omhoog met naam, tier en nieuw/beter/dubbel. S en hoger is groter, met vuurwerk en eigen geluid. Overslaan kan met een klik.
+- Openen gebeurt op het aambeeld: de spooksmid slaat het slot kapot, er komt gloeiend metaal uit en hij smeedt het. Bij elke klap kan de kleur een tier omhoog springen; pas aan het eind zie je waar het stopt. Dan sist het in het water en zweeft het wapen in beeld met naam, tier en nieuw, beter of dubbel. Hoe beter de tier, hoe groter: A vlammen en een witte flits, S bliksem en vuurwerk, SS donker met een schuddend beeld, SSS een lichtzuil door het dak. Overslaan kan met een klik.
 
 Kansen in procenten:
 

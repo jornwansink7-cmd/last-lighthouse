@@ -2,12 +2,11 @@
 -- Builds the voxel model of an enemy from Config/EnemyMeshes. Used by the server (match/server/EnemyModels,
 -- one template per model) and by the boat menus in the lobby (lobby/client/EnemyPreview).
 
-local AssetService = game:GetService("AssetService")
-
 local Bosses = require(script.Parent.Config.Bosses)
 local EnemyMeshes = require(script.Parent.Config.EnemyMeshes)
 local EnemyShapes = require(script.Parent.EnemyShapes)
 local GameState = require(script.Parent.GameState)
+local MeshLoader = require(script.Parent.MeshLoader)
 
 local EnemyMeshBuilder = {}
 
@@ -30,33 +29,15 @@ function EnemyMeshBuilder.build(modelId: string): Model
 	model.PrimaryPart = root
 	model:SetAttribute(EnemyMeshBuilder.ROOT_HEIGHT_ATTRIBUTE, config.rootHeight)
 
-	-- All meshes at the same time: one by one would take many seconds.
-	local loaded: { [string]: MeshPart } = {}
-	local waiting, failure = 0, nil :: string?
-	local thread = coroutine.running()
+	local meshes: { [string]: string } = {}
 	for name, partConfig in config.parts do
-		waiting += 1
-		task.defer(function()
-			local ok, result = pcall(function()
-				return AssetService:CreateMeshPartAsync(Content.fromUri(partConfig.mesh), {
-					CollisionFidelity = if config.precise and not partConfig.glow
-						then Enum.CollisionFidelity.PreciseConvexDecomposition
-						else Enum.CollisionFidelity.Box,
-				})
-			end)
-			if ok then
-				loaded[name] = result
-			else
-				failure = `{name}: {result}`
-			end
-			waiting -= 1
-			if waiting == 0 then
-				task.spawn(thread)
-			end
-		end)
+		meshes[name] = partConfig.mesh
 	end
-	coroutine.yield()
-	assert(not failure, failure)
+	local loaded = MeshLoader.load(meshes, function(name: string): Enum.CollisionFidelity
+		return if config.precise and not config.parts[name].glow
+			then Enum.CollisionFidelity.PreciseConvexDecomposition
+			else Enum.CollisionFidelity.Box
+	end)
 
 	local parts: { [string]: BasePart } = {}
 	for name, partConfig in config.parts do

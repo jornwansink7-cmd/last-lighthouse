@@ -21,8 +21,8 @@ local Upgrades = {
 	},
 	list = {
 		{ id = "Harbor", displayName = "Haven herstellen", price = 250, change = "Nieuwe steiger en een motorboot", effect = "Ontgrendelt de modus Verdedigen" },
-		{ id = "ChestStall", displayName = "Kistenkraampje", price = 500, change = "Ingestort kraampje wordt weer een kraam vol kisten", effect = "Kisten openen en kopen, wapens kiezen" },
-		{ id = "Workbench", displayName = "Werkbank", price = 800, change = "Werkplaats naast het kraampje", effect = "Attachments op wapens zetten en wisselen" },
+		{ id = "Smithy", displayName = "Smederij", price = 500, change = "Ingestorte smederij brandt weer, met een spooksmid", effect = "De smid smeedt wapens uit je kisten" },
+		{ id = "Workbench", displayName = "Werkbank", price = 800, change = "Werkplaats naast de smederij", effect = "Attachments op wapens zetten en wisselen" },
 		{ id = "PathsAndStairs", displayName = "Paden en trappen", price = 1200, change = "Overgroeide paden vrij, nieuwe trappen", effect = "+20% loopsnelheid in de lobby, nieuwe delen bereikbaar" },
 		{ id = "KeeperHouse", displayName = "Wachtershuisje", price = 1700, change = "Huisje van de wachter opgeknapt", effect = "+10% max HP in alle modes" },
 		{ id = "Boathouse", displayName = "Botenhuis", price = 2300, change = "Grotere boot", effect = "Story stages 6–10 bereikbaar" },

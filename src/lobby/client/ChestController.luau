@@ -1,14 +1,14 @@
 --!strict
--- The chest menu of the stall (lobby). Opens when the server sends "OpenChestStall" (prompt on the
--- counter). Left: the 15 chests and how many you have. Right: the odds of the chosen chest, open it or
+-- The chest menu of the smithy (lobby). Opens when the server sends "OpenSmithy" (prompt on the
+-- anvil). Left: the 15 chests and how many you have. Right: the odds of the chosen chest, open it or
 -- buy it (only the chest of your highest cleared stage is for sale). "Je wapens" opens the weapon menu.
--- Only asks the server ("BuyChest", "OpenChest"); "ChestOpened" plays the animation (ChestOpening).
+-- Only asks the server ("BuyChest", "OpenChest"); "ChestOpened" plays the animation (ForgeAnimation).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
-local ChestOpening = require(script.Parent.ChestOpening)
+local ForgeAnimation = require(script.Parent.ForgeAnimation)
 local ChestUtil = require(ReplicatedStorage.Shared.ChestUtil)
 local Chests = require(ReplicatedStorage.Shared.Config.Chests)
 local GameState = require(ReplicatedStorage.Shared.GameState)
@@ -350,10 +350,10 @@ end
 
 local function onOpened(reward: any)
 	local spot = workspace.Lobby.Upgrades[Chests.upgradeId]:FindFirstChild("Restored")
-	local counter = spot and spot:FindFirstChild(Chests.spotPartName)
-	if counter and counter:IsA("BasePart") then
+	local anvil = spot and spot:FindFirstChild(Chests.spotPartName)
+	if anvil and anvil:IsA("BasePart") then
 		waiting = true
-		ChestOpening.play(counter, reward)
+		ForgeAnimation.play(anvil, reward)
 	end
 	waiting = false
 	if MenuStack.isAnyOpen() then
@@ -371,7 +371,7 @@ end
 function ChestController:Start()
 	build()
 	WeaponMenuController.onChests = open
-	Remotes.get("OpenChestStall").OnClientEvent:Connect(open)
+	Remotes.get("OpenSmithy").OnClientEvent:Connect(open)
 	Remotes.get("ChestOpened").OnClientEvent:Connect(onOpened)
 	for _, attribute in { PlayerAttr.Coins, PlayerAttr.Chests, PlayerAttr.StoryStageCleared } do
 		player:GetAttributeChangedSignal(attribute):Connect(refresh)
@@ -381,7 +381,7 @@ function ChestController:Start()
 	RunService.Heartbeat:Connect(function()
 		local from = openedAt
 		local position = rootPosition()
-		if from and position and (position - from).Magnitude > Lobby.stallCloseDistance then
+		if from and position and (position - from).Magnitude > Lobby.smithyCloseDistance then
 			MenuStack.close(MENU_NAME)
 		end
 	end)

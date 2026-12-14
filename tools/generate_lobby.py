@@ -109,35 +109,32 @@ for uid,(x,z,w,h,d,y) in GEN.items():
     upgrades[uid]=(ruin(x,z,w,h,d,y),house(x,z,w,h,d,y))
 upgrades["Boathouse"][1].extend([part("BigBoatHull",(8,3,20),(-32,-1.8,-122),WOOD_D,WOODPLANKS),
     part("BigBoatMast",(0.8,12,0.8),(-32,5,-120),WOODC,WOOD),part("BigBoatSail",(0.3,8,8),(-32,6,-120),c(220,215,200),SMOOTH)])
-# 2 Chest stall (front faces -Z; a chest stands on ChestSpot while it opens)
-def crate(name,x,y,z,s,wood,metal):
-    return [part(name,(1.8*s,1.1*s,1.2*s),(x,y+0.55*s,z),wood,WOODPLANKS),
-            part(name+"Lid",(1.9*s,0.5*s,1.3*s),(x,y+1.35*s,z),wood,WOODPLANKS),
-            part(name+"Band",(0.3*s,1.65*s,1.34*s),(x,y+0.8*s,z),metal,METAL)]
+# 2 Smithy: the voxel model (Config/LobbyModels) hides these blocks; they stay for collisions, lights and prompts
 SX,SZ=-40,-52
-upgrades["ChestStall"]=(
-    [part("Floor",(13,0.4,9),(SX,0.2,SZ),WOOD_D,WOODPLANKS),
-     part("PostA",(0.6,4,0.6),(SX-6,2.4,SZ-4),WOOD_D,WOOD),part("PostB",(0.6,7,0.6),(SX+6,3.9,SZ+4),WOOD_D,WOOD),
-     part("PostC",(0.6,2,0.6),(SX+6,1.4,SZ-4),WOOD_D,WOOD),
-     part("FallenAwning",(9,0.5,6),(SX-1,1.2,SZ+1),c(120,60,55),WOODPLANKS),
-     part("BrokenCounter",(5,1.8,2),(SX-3,1.3,SZ-2.5),WOODC,WOODPLANKS),
-     part("Weeds",(4,1.6,3),(SX+3.5,1.2,SZ-1),MOSS,GRASS),part("Moss",(5,0.3,2),(SX-2,1.6,SZ+2),MOSS,GRASS)],
-    [part("Floor",(13,0.4,9),(SX,0.2,SZ),WOODC,WOODPLANKS)]+
-    [part(f"Post{i}",(0.6,9,0.6),(SX+dx,4.9,SZ+dz),WOOD_D,WOOD) for i,(dx,dz) in enumerate([(-6,-4),(6,-4),(-6,4),(6,4)])]+
-    [part(f"AwningBack{i}",(2,0.4,5),(SX-6+i*2,9.8,SZ+2.5),RED if i%2==0 else WHITE,SMOOTH) for i in range(7)]+
-    [part(f"AwningFront{i}",(2,0.4,5),(SX-6+i*2,9.4,SZ-2.5),RED if i%2==0 else WHITE,SMOOTH) for i in range(7)]+
-    [part(f"AwningEdge{i}",(2,0.9 if i%2==0 else 1.3,0.3),(SX-6+i*2,8.9 if i%2==0 else 8.7,SZ-5),RED if i%2==0 else WHITE,SMOOTH) for i in range(7)]+
-    [part("BackWall",(12.6,7,0.4),(SX,3.9,SZ+4.2),WOOD_D,WOODPLANKS),
-     part("Counter",(11.4,2.2,1.8),(SX,1.5,SZ-3),WOODC,WOODPLANKS),
-     part("CounterTop",(12,0.3,2.4),(SX,2.75,SZ-3),WOOD_D,WOOD),
-     part("ChestSpot",(1,0.2,1),(SX,3,SZ-3),WOODC,WOOD,props={"Transparency":1,"CanCollide":False,"CanQuery":False}),
-     part("Shelf",(11,0.3,1.8),(SX,4.2,SZ+3.1),WOODC,WOOD)]+
-    crate("CrateA",SX-4,0.4,SZ+2.6,1.4,c(124,104,84),c(96,92,88))+crate("CrateB",SX-0.5,0.4,SZ+2.8,1.2,c(62,84,92),c(160,110,66))+
-    crate("CrateC",SX+3.6,0.4,SZ+2.6,1.5,c(104,50,40),c(205,170,90))+
-    crate("CrateD",SX-3.2,4.35,SZ+3.1,1,c(86,48,104),c(150,210,160))+crate("CrateE",SX+0.4,4.35,SZ+3.1,1.1,c(120,28,38),GOLD)+
-    crate("CrateF",SX+3.8,4.35,SZ+3.1,1,c(46,56,96),c(235,215,110))+
-    [part("LampLeft",(0.9,1.1,0.9),(SX-4.6,7.8,SZ-3.6),WARM,NEON,children=[light(16,1.4,WARM)]),
-     part("LampRight",(0.9,1.1,0.9),(SX+4.6,7.8,SZ-3.6),WARM,NEON,children=[light(16,1.4,WARM)])])
+def smithy(name,size,off,color,material=PLASTIC,**kw): return part(name,size,(SX+off[0],off[1],SZ+off[2]),color,material,**kw)
+def lamp(name,off,rng,bright,color): return smithy(name,(0.2,0.2,0.2),off,color,NEON,props={"Transparency":1,"CanCollide":False,"CanQuery":False},children=[light(rng,bright,color)])
+HIDDEN={"Transparency":1,"CanCollide":False,"CanQuery":False}
+upgrades["Smithy"]=(
+    [smithy("Floor",(16,0.4,12.8),(0,0.2,0),GREY_D,COBBLE),
+     smithy("WallBack",(16,4,1.2),(0,2.4,5.8),GREY,BRICK),
+     smithy("WallLeft",(1.2,3.6,6.8),(-7.4,2.2,1.8),GREY,BRICK),smithy("WallRight",(1.2,6,6.8),(7.4,3.4,1.8),GREY,BRICK),
+     smithy("PostLeft",(1.2,4.4,1.2),(-7.4,2.6,-6),WOOD_D,WOOD),smithy("PostRight",(1.2,10,1.2),(7.4,5.4,-6),WOOD_D,WOOD),
+     smithy("Furnace",(5.6,5,4.4),(4.2,2.9,3),GREY_D,BRICK),
+     smithy("Rubble",(5,1.4,4),(-2,1.1,-1),MOSS,GRASS)],
+    [smithy("Floor",(16,0.4,12.8),(0,0.2,0),GREY_D,COBBLE),
+     smithy("WallBack",(16,10.4,1.2),(0,5.6,5.8),GREY_L,BRICK),
+     smithy("WallLeft",(1.2,10.4,6.8),(-7.4,5.6,1.8),GREY_L,BRICK),smithy("WallRight",(1.2,10.4,6.8),(7.4,5.6,1.8),GREY_L,BRICK),
+     smithy("PostLeft",(1.2,10.4,1.2),(-7.4,5.6,-6),WOOD_D,WOOD),smithy("PostRight",(1.2,10.4,1.2),(7.4,5.6,-6),WOOD_D,WOOD),
+     smithy("Roof",(18.4,1,16.4),(0,12,-0.4),c(76,98,124),SLATE),
+     smithy("Furnace",(5.6,5.8,4.4),(4.2,3.3,3),c(150,80,60),BRICK),smithy("Chimney",(3.2,13,2.8),(4.2,12.7,3.8),c(150,80,60),BRICK),
+     smithy("Bellows",(2.2,3,4),(0.2,1.9,3.2),WOODC,WOOD),smithy("Bench",(5.2,2.6,2),(-4.2,1.7,4.2),WOODC,WOODPLANKS),
+     smithy("WaterBarrel",(3.4,2.8,3.4),(-5,1.8,-3.2),WOODC,WOOD),smithy("IronBarrel",(2.2,3.2,2.2),(6,2,-2.8),WOODC,WOOD),
+     smithy("Anvil",(3.4,2.6,1.8),(0,1.7,-3.2),c(90,95,108),METAL),
+     smithy("ChestSpot",(1,0.2,1),(0,3.1,-3.2),WOODC,WOOD,props=HIDDEN),
+     smithy("QuenchSpot",(0.2,0.2,0.2),(-5,3,-3.2),WOODC,WOOD,props=HIDDEN),
+     smithy("SmokeSpot",(0.6,0.2,0.6),(4.2,19.2,3.8),WOODC,WOOD,props=HIDDEN),
+     lamp("FireSpot",(4.2,3,1.4),16,0.45,c(255,140,50)),
+     lamp("LampLeft",(-5.6,7,-6.2),12,0.16,WARM),lamp("LampRight",(5.6,7,-6.2),12,0.16,WARM)])
 upgrades["Workbench"][1].append(part("Bench",(6,3,3),(-62,1.5,-31),WOODC,WOODPLANKS))
 # 4 Paths and stairs
 upgrades["PathsAndStairs"]=(
@@ -177,10 +174,10 @@ upgrades["CliffCannon"]=(
     [part("RustyBarrel",(8,2,2),(75,9,-70),c(110,70,50),METAL),part("BrokenBase",(4,1,4),(72,8.5,-66),GREY_D,SLATE)],
     [part("CannonBase",(5,2,5),(75,9,-70),GREY_D,METAL),part("Barrel",(2,2,9),(75,11,-72.5),c(40,40,45),METAL)])
 
-BOARDS={"Harbor":(9,-104),"ChestStall":(-28,-60),"Workbench":(-54,-33),"PathsAndStairs":(26,-8),
+BOARDS={"Harbor":(9,-104),"Smithy":(-28,-60),"Workbench":(-54,-33),"PathsAndStairs":(26,-8),
  "KeeperHouse":(62,-1),"Boathouse":(-18,-104),"LighthouseLamp":(11,-14),"Garden":(-44,17),"RadioTower":(52,32),
  "Arsenal":(28,6),"Campfire":(11,-46),"TrophyHall":(-36,54),"CliffCannon":(66,-48),"Lighthouse":(-11,-14)}
-ORDER=["Harbor","ChestStall","Workbench","PathsAndStairs","KeeperHouse","Boathouse","LighthouseLamp","Garden","RadioTower","Arsenal","Campfire","TrophyHall","CliffCannon","Lighthouse"]
+ORDER=["Harbor","Smithy","Workbench","PathsAndStairs","KeeperHouse","Boathouse","LighthouseLamp","Garden","RadioTower","Arsenal","Campfire","TrophyHall","CliffCannon","Lighthouse"]
 upmodels=[]
 for uid in ORDER:
     broken,restored=upgrades[uid]

@@ -109,8 +109,10 @@ local Sounds = {
 		Equip = { id = 9116524151, volume = 0.4, start = 0.38, length = 0.9, limit = 1 },
 		Coins = { id = 127645268874265, volume = 0.6, length = 0.5, pitchSpread = 0.05, limit = 2, gap = 0.15 },
 		Loot = { id = 9125492333, volume = 0.6, pitch = 1.25, limit = 1 },
+		SmithIdle = { id = 9113445305, volume = 0.25, length = 1.2, pitchSpread = 0.06, limit = 2, distance = 60 }, -- the smith works on his own
+		SmithBlow = { id = 9113445305, volume = 0.6, length = 1.4, pitchSpread = 0.04, limit = 4 },
+		SmithQuench = { id = 9120591870, volume = 0.6, length = 1.3, pitch = 1.25, limit = 1 }, -- hot metal in the water
 		ChestLand = { id = 9120915564, volume = 0.8, length = 0.8, limit = 1 },
-		ChestShake = { id = 9120829478, volume = 0.9, pitch = 1.15, limit = 1 },
 		ChestOpen = { id = 9114493393, volume = 1.2, limit = 1 },
 		ChestReveal = { id = 9125492333, volume = 0.6, pitch = 1.1, limit = 1 },
 		ChestBest = { id = 1847564204, volume = 0.45, limit = 1 }, -- tier S and higher

@@ -1,5 +1,5 @@
 --!strict
--- The menu with all weapons (lobby). Opens from the chest menu at the stall (ChestController).
+-- The menu with all weapons (lobby). Opens from the chest menu at the smithy (ChestController).
 -- Left: all weapons with their status. Right: the chosen weapon's tier, stats and buttons to
 -- take it into a match (slot 1, or slot 2 after upgrade Arsenal).
 -- Only asks the server ("SetLoadout"); what you own comes back as Player attributes.
@@ -471,7 +471,7 @@ function WeaponMenuController:Start()
 	RunService.Heartbeat:Connect(function()
 		local from = openedAt
 		local position = rootPosition()
-		if from and position and (position - from).Magnitude > Lobby.stallCloseDistance then
+		if from and position and (position - from).Magnitude > Lobby.smithyCloseDistance then
 			MenuStack.close(MENU_NAME)
 		end
 	end)

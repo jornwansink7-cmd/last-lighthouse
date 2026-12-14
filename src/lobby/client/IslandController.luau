@@ -10,7 +10,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local Chests = require(ReplicatedStorage.Shared.Config.Chests)
 local Lobby = require(ReplicatedStorage.Shared.Config.Lobby)
+local LobbyModelBuilder = require(script.Parent.LobbyModelBuilder)
+local SmithyScene = require(script.Parent.SmithyScene)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
@@ -32,7 +35,6 @@ type Spot = {
 	glow: Highlight,
 	signLight: PointLight,
 	labels: { { title: TextLabel, price: TextLabel, status: TextLabel } },
-	transparency: { [BasePart]: number }, -- original transparency of the restored parts
 }
 
 local IslandController = {}
@@ -167,11 +169,15 @@ local function playRestoreEffect(spot: Spot)
 
 	task.delay(Lobby.restoreEffectTime, function()
 		setShown(spot, spot.broken, false)
-		for part in spot.transparency do
-			part.Transparency = 1
+		local transparency: { [BasePart]: number } = {} -- as it was
+		for _, descendant in spot.restored:GetDescendants() do
+			if descendant:IsA("BasePart") then
+				transparency[descendant] = descendant.Transparency
+				descendant.Transparency = 1
+			end
 		end
 		setShown(spot, spot.restored, true)
-		for part, original in spot.transparency do
+		for part, original in transparency do
 			TweenService:Create(part, TweenInfo.new(Lobby.restoreFadeTime), { Transparency = original }):Play()
 		end
 		SoundPlayer.play("IslandDone", { position = anchor.Position })
@@ -225,11 +231,9 @@ local function findSpot(folder: Instance, index: number, upgrade: Upgrades.Upgra
 	signLight.Enabled = false
 	signLight.Parent = sign
 
-	local transparency: { [BasePart]: number } = {}
-	for _, descendant in restored:GetDescendants() do
-		if descendant:IsA("BasePart") then
-			transparency[descendant] = descendant.Transparency
-		end
+	LobbyModelBuilder.dress(upgrade.id, broken, restored)
+	if upgrade.id == Chests.upgradeId then
+		SmithyScene.start(restored)
 	end
 
 	local spot: Spot = {
@@ -243,7 +247,6 @@ local function findSpot(folder: Instance, index: number, upgrade: Upgrades.Upgra
 		glow = glow,
 		signLight = signLight,
 		labels = {},
-		transparency = transparency,
 	}
 	buildSignGui(spot)
 	-- The prompt is made by the server and may arrive a moment later.

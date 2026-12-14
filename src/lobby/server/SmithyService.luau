@@ -1,5 +1,5 @@
 --!strict
--- The chest stall in the lobby (upgrade ChestStall): open the chests you earned in Story, buy the chest
+-- The smithy in the lobby (upgrade Smithy): open the chests you earned in Story, buy the chest
 -- of your highest cleared stage, and choose the weapons you take into a match.
 -- The clients (ChestController, WeaponMenuController) only ask; everything is checked and rolled here.
 -- A chest is opened the moment the server rolls it: the animation only shows the result.
@@ -21,7 +21,7 @@ local Kinds = GameState.AnnouncementKinds
 
 local PROMPT_NAME = "ChestPrompt"
 
-local ChestStallService = {}
+local SmithyService = {}
 
 local random = Random.new()
 local openedAt: { [Player]: number } = {}
@@ -30,7 +30,7 @@ local function toast(player: Player, text: string, kind: string)
 	Remotes.get("Toast"):FireClient(player, text, kind)
 end
 
-local function canUseStall(player: Player): boolean
+local function canUseSmithy(player: Player): boolean
 	if not DataService.isLoaded(player) then
 		toast(player, "Je gegevens worden nog geladen", Kinds.Bad)
 		return false
@@ -43,7 +43,7 @@ local function canUseStall(player: Player): boolean
 end
 
 local function onBuyChest(player: Player)
-	if not canUseStall(player) then
+	if not canUseSmithy(player) then
 		return
 	end
 	local stage = ChestUtil.stageForSale(DataService.getStoryStageCleared(player))
@@ -61,7 +61,7 @@ local function onBuyChest(player: Player)
 end
 
 local function onOpenChest(player: Player, stage: any)
-	if typeof(stage) ~= "number" or not Chests.list[stage] or not canUseStall(player) then
+	if typeof(stage) ~= "number" or not Chests.list[stage] or not canUseSmithy(player) then
 		return
 	end
 	local now = os.clock()
@@ -92,7 +92,7 @@ local function onOpenChest(player: Player, stage: any)
 end
 
 local function onSetLoadout(player: Player, slot: any, weaponId: any)
-	if typeof(slot) ~= "number" or typeof(weaponId) ~= "string" or not canUseStall(player) then
+	if typeof(slot) ~= "number" or typeof(weaponId) ~= "string" or not canUseSmithy(player) then
 		return
 	end
 	local weapon = Weapons[weaponId]
@@ -113,7 +113,7 @@ local function addPrompt()
 	local spot = workspace:WaitForChild("Lobby"):WaitForChild("Upgrades"):WaitForChild(Chests.upgradeId)
 		:WaitForChild("Restored")
 		:WaitForChild(Chests.spotPartName)
-	-- The stall only shows (and so the prompt) for players who restored it; IslandController hides the
+	-- The smithy only shows (and so the prompt) for players who restored it; IslandController hides the
 	-- Restored model for everyone else. The server checks again anyway.
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = PROMPT_NAME
@@ -124,13 +124,13 @@ local function addPrompt()
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = spot
 	prompt.Triggered:Connect(function(player: Player)
-		if canUseStall(player) then
-			Remotes.get("OpenChestStall"):FireClient(player)
+		if canUseSmithy(player) then
+			Remotes.get("OpenSmithy"):FireClient(player)
 		end
 	end)
 end
 
-function ChestStallService:Init()
+function SmithyService:Init()
 	Remotes.get("BuyChest").OnServerEvent:Connect(onBuyChest)
 	Remotes.get("OpenChest").OnServerEvent:Connect(onOpenChest)
 	Remotes.get("SetLoadout").OnServerEvent:Connect(onSetLoadout)
@@ -139,8 +139,8 @@ function ChestStallService:Init()
 	end)
 end
 
-function ChestStallService:Start()
+function SmithyService:Start()
 	addPrompt()
 end
 
-return ChestStallService
+return SmithyService
