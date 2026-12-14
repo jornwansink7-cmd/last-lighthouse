@@ -119,6 +119,24 @@ STORY_COLORS = {
         ("SPECTRE_LIGHT", "#C8FFF0"), ("SPECTRE_MID", "#7FDCCB"), ("SPECTRE_DARK", "#3F9C98"), ("SPECTRE_DEEP", "#1F5E6A"), ("SPECTRE_GLOW", "#7CFFDC"),
         ("GHOST_COAT", "#34557E"), ("GHOST_COAT_DARK", "#20364F"),
     ],
+    "StoryB": [  # stages 6-10
+        ("SOOT_LIGHT", "#B8B0A4"), ("SOOT_MID", "#857C72"), ("SOOT_DARK", "#4A443F"), ("COAL", "#211F24"), ("DENIM_LIGHT", "#5C7FA8"), ("DENIM_DARK", "#324A6B"),
+        ("HELMET_LIGHT", "#F26B3A"), ("HELMET_DARK", "#B23E1E"),
+        ("MOTH_LIGHT", "#E8D3A8"), ("MOTH_MID", "#B58E5E"), ("MOTH_DARK", "#6E4A34"), ("MOTH_RED", "#A8433E"), ("MOTH_FUR", "#F7EBD2"),
+        ("CAVE_LIGHT", "#8C8FA0"), ("CAVE_MID", "#5C6074"), ("CAVE_DARK", "#363A4B"), ("GEM_GLOW", "#4DFFB0"),
+        ("COAT_LIGHT", "#F0883A"), ("COAT_MID", "#C65A22"), ("COAT_DARK", "#7E3518"), ("FUR", "#D9C6A8"), ("FUR_DARK", "#A08A6A"), ("COLD_SKIN", "#9CC4DC"), ("COLD_SKIN_DARK", "#5E8BAA"),
+        ("SEAL_LIGHT", "#C9D3D8"), ("SEAL_MID", "#7F909C"), ("SEAL_DARK", "#485764"), ("SEAL_SPOT", "#2C3742"),
+        ("BEAR_LIGHT", "#FFFBEF"), ("BEAR_MID", "#E8DFC8"), ("BEAR_DARK", "#B8AC92"),
+        ("CRIMSON", "#A3263A"), ("CRIMSON_DARK", "#641728"), ("HAT_BLACK", "#26242E"),
+        ("CROW_LIGHT", "#56607E"), ("CROW_MID", "#2E344A"), ("CROW_DARK", "#181B28"), ("RUBY", "#FF3B5C"),
+        ("CANNON_LIGHT", "#7C8290"), ("CANNON_MID", "#4C515E"), ("CANNON_DARK", "#2C303A"), ("LINEN", "#E6DCC6"), ("LINEN_DARK", "#B3A688"),
+        ("FIRE_LIGHT", "#FFD166"), ("FIRE_MID", "#FF8A3C"), ("FIRE_DARK", "#D6452B"), ("FIRE_DEEP", "#8A2230"), ("FLAME_GLOW", "#FFB52E"),
+        ("VOLT_LIGHT", "#7C78D8"), ("VOLT_MID", "#40389A"), ("VOLT_DARK", "#241E5C"), ("VOLT_BELLY", "#F2B98C"), ("VOLT_GLOW", "#5CE6FF"),
+        ("SHIRT_PINK", "#FF5E7A"), ("SHIRT_DARK", "#C23A5C"), ("KHAKI", "#C9B27A"), ("KHAKI_DARK", "#94804E"), ("LAGOON_SKIN", "#7CC7B0"), ("LAGOON_DARK", "#46897C"), ("JELLY_GLOW", "#FF8AE0"),
+        ("CITY_LIGHT", "#CFCBAA"), ("CITY_MID", "#A19C7C"), ("CITY_DARK", "#69664F"), ("TWEED", "#5A5E70"), ("TWEED_LIGHT", "#80859A"), ("TWEED_DARK", "#393C4A"),
+        ("RAT_LIGHT", "#A08C80"), ("RAT_MID", "#6E5C54"), ("RAT_DARK", "#41352F"), ("RAT_PINK", "#E8A09A"), ("RAT_PINK_DARK", "#B4686A"), ("TIN", "#C8D0D6"),
+        ("GAS_LIGHT", "#C8D46A"), ("GAS_MID", "#8FA03E"), ("GAS_DARK", "#586628"), ("GAS_GLOW", "#C8FF3C"), ("RUBBER", "#34383A"), ("RUBBER_LIGHT", "#565C5E"),
+    ],
 }
 
 
