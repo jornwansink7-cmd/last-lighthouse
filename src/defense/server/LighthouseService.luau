@@ -162,7 +162,9 @@ function LighthouseService.knockOut(duration: number): boolean
 	return wasOn
 end
 
-function LighthouseService:Init()
+-- Waits for the map: in the real game DefenseMatchService puts it there only in Start, after the
+-- first player's teleport data, so this must not run in Init (that blocked every Start).
+local function setup()
 	local lighthouse = workspace:WaitForChild("Map"):WaitForChild("Lighthouse")
 	lampPosition = (lighthouse:WaitForChild("Lamp") :: BasePart).Position
 	local post = lighthouse:WaitForChild("LightPost") :: BasePart
@@ -223,6 +225,7 @@ function LighthouseService:Init()
 end
 
 function LighthouseService:Start()
+	setup()
 	local last = os.clock()
 	while true do
 		task.wait(Lighthouse.updateInterval)
