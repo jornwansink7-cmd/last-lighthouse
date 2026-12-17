@@ -158,6 +158,11 @@ local function isClear(x: number, z: number): boolean
 			return false
 		end
 	end
+	for _, area in LobbyModels.scatter.keepClearRound do
+		if (x - area.x) ^ 2 + (z - area.z) ^ 2 < area.radius ^ 2 then
+			return false
+		end
+	end
 	return true
 end
 

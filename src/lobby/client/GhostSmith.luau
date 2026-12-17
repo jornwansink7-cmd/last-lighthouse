@@ -18,8 +18,8 @@ local controlled: number? = nil -- how high his hammer is, while ForgeAnimation 
 local look = 0 -- degrees, smoothed
 
 -- Loads him into `parent`. Yields; errors when he cannot load.
-function GhostSmith.load(parent: Instance, smithyPosition: Vector3)
-	home = CFrame.new(smithyPosition + config.offset)
+function GhostSmith.load(parent: Instance, smithy: CFrame)
+	home = smithy * CFrame.new(config.offset)
 	local loaded = LobbyModelBuilder.build(config.model, home)
 	local model = Instance.new("Model")
 	model.Name = config.model

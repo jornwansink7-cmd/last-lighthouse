@@ -32,7 +32,7 @@ function SmithyScene.start(model: Instance)
 	local anvil = model:WaitForChild(Chests.spotPartName) :: BasePart
 	FireEffect.start(model)
 	task.spawn(function()
-		local ok, err = (pcall :: any)(GhostSmith.load, model, spot.position)
+		local ok, err = (pcall :: any)(GhostSmith.load, model, LobbyModels.frame(spot))
 		if not ok then
 			warn(`[SmithyScene] no smith: {err}`)
 		end

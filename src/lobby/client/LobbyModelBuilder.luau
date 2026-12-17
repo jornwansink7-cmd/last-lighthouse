@@ -97,7 +97,7 @@ local function dressModel(model: Model, spot: LobbyModels.Spot, placements: { Lo
 	end
 	local built: { Model } = {}
 	for _, placement in placements do
-		local origin = CFrame.new(spot.position + (placement.offset or Vector3.zero)) * CFrame.Angles(0, math.rad(placement.turn or 0), 0)
+		local origin = LobbyModels.frame(spot) * CFrame.new(placement.offset or Vector3.zero) * CFrame.Angles(0, math.rad(placement.turn or 0), 0)
 		table.insert(built, LobbyModelBuilder.place(placement.model, origin, spot.texture))
 	end
 	for _, holder in built do
@@ -110,7 +110,7 @@ local function dressModel(model: Model, spot: LobbyModels.Spot, placements: { Lo
 end
 
 -- The weapons on the racks, all in one model (the building goes up piece by piece, they come as one).
-local function hangWeapons(model: Model, position: Vector3, weapons: { LobbyModels.RackWeapon })
+local function hangWeapons(model: Model, frame: CFrame, weapons: { LobbyModels.RackWeapon })
 	local holder = Instance.new("Model")
 	holder.Name = "Weapons"
 	for _, rack in weapons do
@@ -124,7 +124,7 @@ local function hangWeapons(model: Model, position: Vector3, weapons: { LobbyMode
 			high = high:Max(piece.offset + piece.part.Size / 2)
 		end
 		local grip = Vector3.new(-(low.X + high.X) / 2, -low.Y, -(low.Z + high.Z) / 2)
-		local origin = CFrame.new(position + rack.at) * CFrame.Angles(0, math.rad(rack.turn), 0)
+		local origin = frame * CFrame.new(rack.at) * CFrame.Angles(0, math.rad(rack.turn), 0)
 		for _, piece in pieces do
 			piece.part.CFrame = origin * CFrame.new(grip + piece.offset)
 			piece.part.Parent = holder
@@ -145,7 +145,7 @@ function LobbyModelBuilder.dress(upgradeId: string, broken: Model, restored: Mod
 			if not ok then
 				warn(`[LobbyModelBuilder] {upgradeId}.{model.Name} keeps its blocks: {err}`)
 			elseif model == restored and spot.weapons then
-				hangWeapons(model, spot.position, spot.weapons)
+				hangWeapons(model, LobbyModels.frame(spot), spot.weapons)
 			end
 		end)
 	end

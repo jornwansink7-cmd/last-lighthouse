@@ -303,7 +303,7 @@ end
 -- A block at `name` in the smithy, or a place next to the anvil when it is missing.
 local function spotNear(spot: BasePart, name: string, otherwise: Vector3): Vector3
 	local part = spot.Parent and spot.Parent:FindFirstChild(name)
-	return if part and part:IsA("BasePart") then part.Position else spot.Position + otherwise
+	return if part and part:IsA("BasePart") then part.Position else spot.CFrame:PointToWorldSpace(otherwise)
 end
 
 -- Plays the animation on top of `spot` (the anvil); yields until the player closes it.
@@ -317,7 +317,7 @@ function ForgeAnimation.play(spot: BasePart, reward: Reward)
 	local camera = workspace.CurrentCamera
 	local finalTier = WeaponTiers.list[reward.tier]
 	local finalIndex = tierIndex(reward.tier)
-	local base = CFrame.new(spot.Position - Vector3.new(0, spot.Size.Y / 2, 0))
+	local base = spot.CFrame * CFrame.new(0, -spot.Size.Y / 2, 0) -- turns with the smithy
 	local water = spotNear(spot, "QuenchSpot", Vector3.new(-5, 0, 0))
 	local furnace = spotNear(spot, "FireSpot", Vector3.new(4, 0, 4))
 	local folder = Instance.new("Folder")
@@ -335,7 +335,7 @@ function ForgeAnimation.play(spot: BasePart, reward: Reward)
 	-- Soft light from the camera's side, so the weapon is not a dark shape.
 	local lampPart = newPart(folder, Vector3.one * 0.1, Color3.new(1, 1, 1), Enum.Material.SmoothPlastic)
 	lampPart.Transparency = 1
-	lampPart.Position = base.Position + Vector3.new(-1.5, 3.5, -5)
+	lampPart.Position = base:PointToWorldSpace(Vector3.new(-1.5, 3.5, -5))
 	local lamp = Instance.new("PointLight")
 	lamp.Color = Color3.fromRGB(255, 235, 205)
 	lamp.Range = 14
@@ -364,7 +364,7 @@ function ForgeAnimation.play(spot: BasePart, reward: Reward)
 	end
 	local oldType, oldFov, oldFrame = camera.CameraType, camera.FieldOfView, camera.CFrame
 	camera.CameraType = Enum.CameraType.Scriptable
-	local view = CFrame.lookAt(base.Position + settings.cameraOffset, base.Position + settings.lookOffset)
+	local view = CFrame.lookAt(base:PointToWorldSpace(settings.cameraOffset), base:PointToWorldSpace(settings.lookOffset))
 	ProximityPromptService.Enabled = false
 	MenuStack.open(MENU_NAME)
 
@@ -580,12 +580,12 @@ function ForgeAnimation.play(spot: BasePart, reward: Reward)
 			end
 			local progress = math.clamp((time - riseStart) / settings.rise, 0, 1)
 			local eased = TweenService:GetValue(progress, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
-			local target = base.Position + settings.weaponOffset
+			local target = base:PointToWorldSpace(settings.weaponOffset)
 			local position = water:Lerp(target, eased) + Vector3.new(0, math.sin(progress * math.pi) * 1.2, 0)
 			local bob = if progress >= 1 then math.sin((time - riseStart) * 2) * 0.06 else 0
 			-- Its side faces the camera at the moment it has risen.
 			local turn = math.rad(90 + settings.spinSpeed * (time - riseStart - settings.rise * 0.8))
-			place(weapon, CFrame.new(position + Vector3.new(0, bob, 0)) * CFrame.Angles(0, turn, 0), 0.35 + 0.65 * math.max(eased, 0))
+			place(weapon, CFrame.new(position + Vector3.new(0, bob, 0)) * base.Rotation * CFrame.Angles(0, turn, 0), 0.35 + 0.65 * math.max(eased, 0))
 			if progress >= 1 and not revealed then
 				revealed = true
 				card.Visible = true
@@ -598,7 +598,7 @@ function ForgeAnimation.play(spot: BasePart, reward: Reward)
 			nextFirework = time + settings.fireworkGap
 			local side = if fireworksLeft % 2 == 0 then 1 else -1
 			local offset = Vector3.new(side * random:NextNumber(1.2, 3.2), random:NextNumber(2, 4.4), random:NextNumber(-3, -1))
-			burst(folder, base.Position + offset, finalTier.color:Lerp(Color3.fromHSV(random:NextNumber(), 0.6, 1), 0.4), 45, 7)
+			burst(folder, base:PointToWorldSpace(offset), finalTier.color:Lerp(Color3.fromHSV(random:NextNumber(), 0.6, 1), 0.4), 45, 7)
 			SoundPlayer.play("Firework")
 		end
 	end

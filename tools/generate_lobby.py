@@ -58,7 +58,7 @@ def voxels(origin,size):
     return block,lamp
 FIRE=c(255,140,50)
 # 5 Keeper's house: you can walk in
-b,l=voxels((50,0,10),.4)
+b,l=voxels((0,0,0),.4) # in its own space: moved and turned to its spot at the end (LOCAL)
 upgrades["KeeperHouse"]=(
     [b("Floor",-22,21,-19,18,0,0,GREY_D,COBBLE),b("WallBack",-22,21,16,18,1,15),b("WallEast",-22,-20,-19,18,1,26),b("WallWest",19,21,-19,18,1,11),
      b("FrontEast",-22,-7,-19,-17,1,15),b("FrontWest",6,21,-19,-17,1,11),b("Boards",-9,8,-21,-20,1,16,WOOD_D,WOOD),
@@ -95,7 +95,7 @@ upgrades["Boathouse"]=(
      boat("SailboatStern",-8,7,26,26,0,10,c(47,95,144),WOODPLANKS),boat("SailboatCabin",-6,5,-9,3,6,15,WHITE,WOODPLANKS),
      boat("SailboatMast",-1,0,-13,-12,11,66,WOODC,WOOD),bl("SailboatLamp",0,22,17,12,0.3)])
 # 2 Smithy: the voxel model (Config/LobbyModels) hides these blocks; they stay for collisions, lights and prompts
-SX,SZ=-40,-52
+SX,SZ=0,0 # in its own space (LOCAL)
 def smithy(name,size,off,color,material=PLASTIC,**kw): return part(name,size,(SX+off[0],off[1],SZ+off[2]),color,material,**kw)
 def lamp(name,off,rng,bright,color): return smithy(name,(0.2,0.2,0.2),off,color,NEON,props={"Transparency":1,"CanCollide":False,"CanQuery":False},children=[light(rng,bright,color)])
 HIDDEN={"Transparency":1,"CanCollide":False,"CanQuery":False}
@@ -121,7 +121,7 @@ upgrades["Smithy"]=(
      lamp("FireSpot",(4.2,3,1.4),16,0.45,c(255,140,50)),
      lamp("LampLeft",(-5.6,7,-6.2),12,0.16,WARM),lamp("LampRight",(5.6,7,-6.2),12,0.16,WARM)])
 # 3 Workbench: an open shed
-WX,WZ=-62,-25
+WX,WZ=0,0 # in its own space (LOCAL)
 def shed(name,size,off,color,material=WOOD): return part(name,size,(WX+off[0],off[1],WZ+off[2]),color,material)
 upgrades["Workbench"]=(
     [shed("Floor",(14,0.4,11.2),(0,0.2,0),GREY_D,COBBLE),shed("WallBack",(14,4.4,1.2),(0,2.4,5),GREY,BRICK),
@@ -140,17 +140,23 @@ def stairs(x,y,z,up=1): # climbs towards +Z, or -Z with up=-1
     s=[part(f"Step{n}",(5.6,0.8,3.2+2.8-n*1.2),(x,y+0.4+n*0.8,round(z+up*(3.2-2.8+n*1.2)/2,3)),GREY_L,COBBLE) for n in range(5)]
     return s+[part("StairSide",(1.2,3,6.8),(x+sx,y+1.5,round(z-up*0.2,3)),GREY_L,COBBLE) for sx in (-3.4,3.4)]
 STAIRS=stairs(60,0,36.8)+stairs(60,4,44.8)
+import math
+def yawed(p,deg): # turns a part around its own middle
+    a=math.radians(deg); cs,sn=math.cos(a),math.sin(a)
+    p["Properties"]["CFrame"]["CFrame"]["orientation"]=[[round(cs,6),0,round(sn,6)],[0,1,0],[round(-sn,6),0,round(cs,6)]]
+    return p
+def lane_block(name,x0,z0,x1,z1,color,material,width=5):
+    length=math.hypot(x1-x0,z1-z0)
+    return yawed(part(name,(width,0.2,length),((x0+x1)/2,0.05,(z0+z1)/2),color,material),math.degrees(math.atan2(x1-x0,z1-z0)))
+# The three lanes from the square (radius 38 around the lighthouse); same lines as paths() in Config/LobbyModels
+LANES=[("LaneSouth",0,-63,0,-39),("LaneHill",27,27,60,30),("LaneCliff",27,-27,75,-39)]
 upgrades["PathsAndStairs"]=(
-    STAIRS+[part("BushA",(7,2.8,6),(60,1.4,31),MOSS,GRASS),part("BushB",(7,2.8,6),(34,1.4,1),MOSS,GRASS),
-     part("BushC",(7,2.8,6),(-28,1.4,-37),MOSS,GRASS)]+
-    [part("FallenFence",(8,1,1),(x,0.5,z),WOOD_D,WOOD) for x,z in ((41,-10),(49,-10),(-20,-30))],
-    STAIRS+[part("PathEast",(5,0.2,50),(34,0.05,1),c(150,140,120),COBBLE),part("PathSouth",(34,0.2,5),(20,0.05,-20),c(150,140,120),COBBLE),
-     part("PathHill",(32,0.2,5),(47,0.05,26.5),c(150,140,120),COBBLE),part("PathWest",(56,0.2,5),(-31,0.05,-37),c(150,140,120),COBBLE)]+
-    [part("Fence",(8.4,3,0.8),(x,1.5,z),WOODC,WOOD) for x,z in ((41,-10),(49,-10),(-20,-30))]+
+    STAIRS+[yawed(part("ThicketHill",(7,2.8,6),(56,1.4,30),MOSS,GRASS),85),yawed(part("ThicketCliff",(7,2.8,6),(51,1.4,-33),MOSS,GRASS),104)],
+    STAIRS+[lane_block(*lane,c(150,140,120),COBBLE) for lane in LANES]+
     [glow("StairLamp",(60+sx,y,z),12,0.3) for y,z in ((4.9,33.6),(8.9,41.6)) for sx in (-3.4,3.4)])
 # 8 Garden with a greenhouse behind it
-b,l=voxels((-55.4,0,26),.3)
-g,gl=voxels((-55.4,0,39),.4)
+b,l=voxels((0,0,0),.3) # in its own space (LOCAL)
+g,gl=voxels((0,0,13),.4)
 BEDS=[(i,j) for j in (-21,-6,9) for i in (7,-23)]
 def fence(n,*where): return b(f"Fence{n}",*where,0,9,WOODC,WOOD)
 upgrades["Garden"]=(
@@ -183,7 +189,7 @@ upgrades["RadioTower"]=(
      m("MastTop",-4,3,-4,3,35,74,RED,METAL),
      ml("Beacon",0,0,83,16,0.35,BEACON),ml("MastLight",0,-13,40,24,0.3),ml("MastLightLow",0,-13,16,18,0.25)])
 # 10 Arsenal: you can walk in; the weapons on the racks: Config/LobbyModels
-b,l=voxels((17.2,0,14.5),.4)
+b,l=voxels((0,0,0),.4) # in its own space (LOCAL)
 def arsenal(top,color):
     west,east,front,back=top
     return [b("Floor",-17,16,-15,14,0,0,GREY_D,COBBLE),b("Doorstep",-6,5,-18,-16,0,0,GREY_D,COBBLE),
@@ -197,7 +203,7 @@ upgrades["Arsenal"]=(
      b("Crates",-13,-9,-12,-8,1,8,WOODC,WOOD),b("Keg",7,12,-12,-7,1,7,WOODC,WOOD),
      l("LampInside",0,-2,19,13,0.1),l("LampBack",0,5,14,11,0.04),l("LampEast",-8,-20,14,12,0.15),l("LampWest",7,-20,14,12,0.15)])
 # 11 Campfire plaza
-b,l=voxels((0,-0.08,-40),.4)
+b,l=voxels((0,0,0),.4) # in its own space (LOCAL)
 PLAZA=[b("PlazaMiddle",-16,15,-16,15,0,0,c(150,140,120),COBBLE),b("PlazaNorthSouth",-9,8,-20,19,0,0,c(150,140,120),COBBLE),b("PlazaEastWest",-20,19,-9,8,0,0,c(150,140,120),COBBLE)]
 FIRE_PIT=b("FirePit",-6,5,-6,5,1,4,GREY,SLATE)
 upgrades["Campfire"]=(
@@ -245,7 +251,7 @@ upgrades["LighthouseLamp"]=(
     [b("Deck",-12,11,-12,11,0,1,WOODC,WOODPLANKS),b("LampGlass",-5,4,-5,4,2,11,c(200,220,230),GLASS),b("LampRoof",-6,5,-6,5,12,15,RED,SMOOTH),
      l("LampCore",0,0,8,16,0.6)]) # weak: it sits inside the restored tower and lit it far too bright
 # 12 Trophy hall: you can walk in; the statues on the plinths and the ranking: TrophyHallController
-b,l=voxels((-51,0,64),.4)
+b,l=voxels((0,0,0),.4) # in its own space (LOCAL)
 PLINTHS=[(i,j) for i in (-22,17) for j in (-19,-11,-3,5,13)]+[(i,19) for i in (-15,-3,9)]
 def hall(top,back,left,right):
     return [b("Floor",-25,25,-28,27,0,0,GREY_D,COBBLE),b("WallBack",-25,25,25,27,1,back,top),b("WallLeft",-25,-23,-28,24,1,left,top),
@@ -257,17 +263,43 @@ upgrades["TrophyHall"]=(
     [l(f"Lantern{n}",i,j,19,16,0.25) for n,(i,j) in enumerate(((-12,-16),(12,-16),(-12,6),(12,6)))]+
     [l("LampDoorLeft",-6,-30,9,12,0.3),l("LampDoorRight",6,-30,9,12,0.3)])
 
-BOARDS={"Harbor":(9,-104),"Smithy":(-28,-60),"Workbench":(-49.5,-33),"PathsAndStairs":(26,-8),
- "KeeperHouse":(62,-1),"Boathouse":(-18,-104),"LighthouseLamp":(11,-14),"Garden":(-44,17),"RadioTower":(52,32),
- "Arsenal":(28,6),"Campfire":(11,-46),"TrophyHall":(-36,54),"CliffCannon":(66,-48),"Lighthouse":(-11,-14)}
+# Boards: world (x, z), or for a LOCAL spot in its own space (in front of the door, on the square)
+BOARDS={"Harbor":(9,-104),"Smithy":(6.5,-9.5),"Workbench":(5.5,-8.5),"PathsAndStairs":(8,-44),
+ "KeeperHouse":(6,-12),"Boathouse":(-18,-104),"LighthouseLamp":(11,-14),"Garden":(6,-10),"RadioTower":(52,32),
+ "Arsenal":(6.5,-10),"Campfire":(-11,-6),"TrophyHall":(8,-15),"CliffCannon":(66,-48),"Lighthouse":(-11,-14)}
 ORDER=["Harbor","Smithy","Workbench","PathsAndStairs","KeeperHouse","Boathouse","LighthouseLamp","Garden","RadioTower","Arsenal","Campfire","TrophyHall","CliffCannon","Lighthouse"]
+# Spots that are built in their own space get the position and turn of Config/LobbyModels (one source)
+import re
+LOCAL={"Smithy","Workbench","KeeperHouse","Garden","Arsenal","Campfire","TrophyHall"}
+import os
+CONFIG=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","src","shared","Config","LobbyModels.luau"),encoding="utf-8").read()
+def spot_of(uid):
+    m=re.search(r"\n\t\t"+uid+r" = \{\s*\n\t\t\tposition = v\(([^)]*)\)[^\n]*\n(?:\t\t\tturn = ([-\d.]+))?",CONFIG)
+    assert m,uid
+    return [float(n) for n in m.group(1).split(",")],float(m.group(2) or 0)
+def moved(item,pos,deg):
+    a=math.radians(deg); cs,sn=math.cos(a),math.sin(a)
+    ry=[[cs,0,sn],[0,1,0],[-sn,0,cs]]
+    props=item.get("Properties",{})
+    if "CFrame" in props:
+        cf=props["CFrame"]["CFrame"]; x,y,z=cf["position"]; r=cf["orientation"]
+        cf["position"]=[round(pos[0]+cs*x+sn*z,3),round(pos[1]+y,3),round(pos[2]-sn*x+cs*z,3)]
+        cf["orientation"]=[[round(sum(ry[i][k]*r[k][j] for k in range(3)),6) for j in range(3)] for i in range(3)]
+    for child in item.get("Children",[]):
+        moved(child,pos,deg)
+    return item
 upmodels=[]
 for uid in ORDER:
     broken,restored=upgrades[uid]
     bx,bz=BOARDS[uid]
-    upmodels.append(model(uid,[model("Broken",broken),model("Restored",restored),board(bx,bz)]))
+    spot=model(uid,[model("Broken",broken),model("Restored",restored),board(bx,bz)])
+    if uid in LOCAL:
+        for child in spot["Children"]:
+            moved(child,*spot_of(uid))
+    upmodels.append(spot)
 
-lanterns=[(-5,-62),(5,-62),(-5,-28),(5,-28),(-14,-112),(14,-112),(-46,-42),(46,-30),(58,22),(-64,36),(-40,76),(36,44),(70,-52),(-24,12),(18.5,-11),(-52,-14)]
+# Along the lane to the harbour, at the harbour, beside the lanes to the hill and cliff, on the edge of the square
+lanterns=[(-5,-62),(5,-62),(-5,-46),(5,-46),(-14,-112),(14,-112),(22.2,28.4),(28.4,22.2),(28.4,-22.2),(22.2,-28.4),(-12.7,31.5),(-29.5,20.6),(70,-52),(12.7,31.5),(33.5,-12),(-26.8,-24.1)]
 lant=[]
 for i,(x,z) in enumerate(lanterns):
     lant.append(model(f"Lantern{i+1}",[part("Post",(0.6,6,0.6),(x,3,z),WOOD_D,WOOD),

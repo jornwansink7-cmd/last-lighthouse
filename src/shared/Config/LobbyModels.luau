@@ -19,7 +19,8 @@ export type RackWeapon = {
 }
 
 export type Spot = {
-	position: Vector3, -- middle of the plot, on the ground; the front faces -Z
+	position: Vector3, -- middle of the plot, on the ground; the front faces -Z before turning
+	turn: number?, -- degrees around Y (like CFrame.Angles); 90 = the front faces -X. tools/generate_lobby.py reads it too
 	broken: { Placement },
 	restored: { Placement },
 	texture: string?, -- default: LobbyModels.texture (the smithy)
@@ -43,35 +44,25 @@ local v = Vector3.new
 local ISLAND_TEXTURE = "rbxassetid://80049236405908" -- the palette (assets/models/lobby/IslandA_texture.png) as imported with IslandA.fbx
 local ISLAND_B_TEXTURE = "rbxassetid://73824405304057" -- same for IslandB.fbx; starts with the colours of IslandA, so it also fits those models; IslandC.fbx and IslandD.fbx use the same colours
 
--- A straight path of `count` strips of 8 studs, the first one at (x, z). `along`: "x" or "z".
-local function path(list: { Placement }, model: string, x: number, z: number, along: string, count: number)
+-- A lane of `count` strips of 8 studs from (x0, z0) to (x1, z1), on the ground.
+local function lane(list: { Placement }, model: string, x0: number, z0: number, x1: number, z1: number, count: number)
+	local turn = math.deg(math.atan2(x1 - x0, z1 - z0))
 	for n = 0, count - 1 do
+		local t = (n + 0.5) / count
 		local y = -0.15 + (#list % 3) * 0.012 -- strips that cross are never exactly level (no flicker)
-		table.insert(list, {
-			model = model,
-			offset = if along == "x" then v(x + n * 8, y, z) else v(x, y, z + n * 8),
-			turn = if along == "x" then 90 else 0,
-		})
+		table.insert(list, { model = model, offset = v(x0 + (x1 - x0) * t, y, z0 + (z1 - z0) * t), turn = turn })
 	end
 end
 
--- Both states of the paths have the same layout.
-local function paths(strip: string, stairs: string, fence: string, extra: { Placement }): { Placement }
+-- Both states of the paths have the same layout: three lanes from the square (radius 38 around the
+-- lighthouse): to the spawn and the harbour, to the hill and to the cliff. Same lines in tools/generate_lobby.py.
+local function paths(strip: string, stairs: string, extra: { Placement }): { Placement }
 	local list: { Placement } = {}
-	path(list, strip, 0, -59, "z", 6) -- from the spawn to the lighthouse
-	path(list, strip, -7, -37, "x", 1)
-	for n = 1, 6 do -- to the workbench
-		path(list, strip, -7 - n * 8, -37, "x", 1)
-	end
-	path(list, strip, 6.8, -20, "x", 4) -- to the keeper's house
-	path(list, strip, 34, -18.8, "z", 6)
-	path(list, strip, 35.2, 26.5, "x", 4) -- to the hill
-	path(list, strip, 60, 29.3, "z", 1)
+	lane(list, strip, 0, -63, 0, -39, 3)
+	lane(list, strip, 27, 27, 60, 30, 4)
+	lane(list, strip, 27, -27, 75, -39, 6)
 	table.insert(list, { model = stairs, offset = v(60, 0, 36.8) })
 	table.insert(list, { model = stairs, offset = v(60, 4, 44.8) })
-	for _, spot in { v(41, 0, -10), v(49, 0, -10), v(-20, 0, -30) } do
-		table.insert(list, { model = fence, offset = spot })
-	end
 	for _, placement in extra do
 		table.insert(list, placement)
 	end
@@ -84,7 +75,8 @@ local LobbyModels = {
 	-- Upgrade id -> what stands there
 	spots = {
 		Smithy = {
-			position = v(-40, 0, -52),
+			position = v(-40.2, 0, -18.8), -- on the ring around the square: the front faces its middle
+			turn = 245,
 			broken = { { model = "SmithyRuin" } },
 			restored = { { model = "Smithy" }, { model = "Anvil", offset = v(0, 0.4, -3.2) } },
 		},
@@ -95,7 +87,8 @@ local LobbyModels = {
 			restored = { { model = "Harbor" }, { model = "Motorboat", offset = v(11, 0.8, -3) } },
 		},
 		Workbench = {
-			position = v(-62, 0, -25),
+			position = v(-21.8, 0, -37.8),
+			turn = 210,
 			texture = ISLAND_TEXTURE,
 			broken = { { model = "WorkbenchRuin" } },
 			restored = { { model = "Workbench" } },
@@ -103,26 +96,18 @@ local LobbyModels = {
 		PathsAndStairs = {
 			position = v(0, 0, 0),
 			texture = ISLAND_TEXTURE,
-			broken = paths("PathOld", "StairsRuin", "FenceOld", {
-				{ model = "Thicket", offset = v(60, 0, 31) },
-				{ model = "Thicket", offset = v(34, 0, 1), turn = 90 },
-				{ model = "Thicket", offset = v(-28, 0, -37) },
+			broken = paths("PathOld", "StairsRuin", {
+				{ model = "Thicket", offset = v(56, 0, 30), turn = 85 },
+				{ model = "Thicket", offset = v(51, 0, -33), turn = 104 },
 			}),
-			restored = paths("PathNew", "Stairs", "FenceNew", {}),
+			restored = paths("PathNew", "Stairs", {}),
 		},
 		KeeperHouse = {
-			position = v(50, 0, 10),
+			position = v(47.2, 0, 0),
+			turn = 90,
 			texture = ISLAND_B_TEXTURE,
-			broken = {
-				{ model = "KeeperHouseRuin" },
-				{ model = "PathOld", offset = v(-9, -0.16, -11.5), turn = 90 },
-				{ model = "PathOld", offset = v(-1, -0.15, -11.5), turn = 90 },
-			},
-			restored = {
-				{ model = "KeeperHouse" },
-				{ model = "PathNew", offset = v(-9, -0.16, -11.5), turn = 90 },
-				{ model = "PathNew", offset = v(-1, -0.15, -11.5), turn = 90 },
-			},
+			broken = { { model = "KeeperHouseRuin" } },
+			restored = { { model = "KeeperHouse" } },
 		},
 		Boathouse = {
 			position = v(-33, -1, -99.2), -- on the beach
@@ -135,7 +120,8 @@ local LobbyModels = {
 			},
 		},
 		Garden = {
-			position = v(-55.4, 0, 26),
+			position = v(-26.4, 0, 37.7),
+			turn = 325,
 			texture = ISLAND_B_TEXTURE,
 			broken = { { model = "GardenRuin" }, { model = "GreenhouseRuin", offset = v(0, 0, 13) } },
 			restored = { { model = "Garden" }, { model = "Greenhouse", offset = v(0, 0, 13) } },
@@ -147,18 +133,11 @@ local LobbyModels = {
 			restored = { { model = "RadioHut", offset = v(-5.8, 0, -3) }, { model = "RadioMast", offset = v(2.6, 0, 3.4) } },
 		},
 		Arsenal = {
-			position = v(17.2, 0, 14.5),
+			position = v(-43.7, 0, 11.7),
+			turn = 285,
 			texture = ISLAND_B_TEXTURE,
-			broken = {
-				{ model = "ArsenalRuin" },
-				{ model = "PathOld", offset = v(10.3, -0.16, -11.3), turn = 90 },
-				{ model = "PathOld", offset = v(2.3, -0.15, -11.3), turn = 90 },
-			},
-			restored = {
-				{ model = "Arsenal" },
-				{ model = "PathNew", offset = v(10.3, -0.16, -11.3), turn = 90 },
-				{ model = "PathNew", offset = v(2.3, -0.15, -11.3), turn = 90 },
-			},
+			broken = { { model = "ArsenalRuin" } },
+			restored = { { model = "Arsenal" } },
 			-- On three walls: a shelf for the short ones, hooks for the long ones
 			weapons = {
 				{ weapon = "Revolver", at = v(2.4, 2.4, 3.9), turn = 90 },
@@ -176,7 +155,7 @@ local LobbyModels = {
 			},
 		},
 		Campfire = {
-			position = v(0, -0.08, -40), -- just above the path
+			position = v(0, -0.08, -26), -- on the square, by the lane to the harbour
 			texture = ISLAND_B_TEXTURE,
 			broken = { { model = "CampfireRuin" } },
 			restored = { { model = "Campfire" } },
@@ -202,7 +181,7 @@ local LobbyModels = {
 			restored = { { model = "LampNew" } },
 		},
 		TrophyHall = {
-			position = v(-51, 0, 64), -- the statues on its plinths: Lobby.trophyPlinths
+			position = v(0, 0, 51), -- the statues on its plinths: Lobby.trophyPlinths
 			texture = ISLAND_B_TEXTURE,
 			broken = { { model = "TrophyHallRuin" } },
 			restored = { { model = "TrophyHall" } },
@@ -241,7 +220,7 @@ local LobbyModels = {
 			-- Trees
 			{ before = "TreeDead", after = "Tree", x = 17, z = -84, stage = 1 },
 			{ before = "TreeDead", after = "Tree", x = 18, z = -36, stage = 2, turn = 200 },
-			{ before = "TreeDead", after = "Tree", x = -20, z = -20, stage = 3, turn = 70, scale = 1.1 },
+			{ before = "TreeDead", after = "Tree", x = -58, z = -42, stage = 3, turn = 70, scale = 1.1 },
 			{ before = "PineDead", after = "Pine", x = -78, z = -40, stage = 3 },
 			{ before = "TreeDead", after = "Tree", x = -82, z = -16, stage = 3, turn = 130 },
 			{ before = "PineDead", after = "Pine", x = 66, z = -28, stage = 4, turn = 90 },
@@ -252,42 +231,42 @@ local LobbyModels = {
 			{ before = "TreeDead", after = "Tree", x = -16, z = -84, stage = 6, turn = 160 },
 			{ before = "PineDead", after = "Pine", x = -82, z = -64, stage = 6, scale = 1.2 },
 			{ before = "TreeDead", after = "Tree", x = -62, z = -78, stage = 6, turn = 220 },
-			{ before = "TreeDead", after = "Tree", x = -18, z = 32, stage = 7, turn = 20 },
-			{ before = "TreeDead", after = "Tree", x = -30, z = 2, stage = 8, turn = 100, scale = 1.1 },
+			{ before = "TreeDead", after = "Tree", x = -48, z = 52, stage = 7, turn = 20 },
+			{ before = "TreeDead", after = "Tree", x = -62, z = 4, stage = 8, turn = 100, scale = 1.1 },
 			{ before = "TreeDead", after = "Tree", x = -76, z = 16, stage = 8, turn = 250 },
 			{ before = "PineDead", after = "Pine", x = -80, z = 44, stage = 8 },
 			{ before = "PineDead", after = "Pine", x = 34, z = 54, stage = 9, scale = 1.1 },
 			{ before = "PineDead", after = "Pine", x = 75, z = 75, stage = 9 },
 			{ before = "PineDead", after = "Pine", x = 46, z = 76, stage = 9, scale = 0.9 },
 			{ before = "PineDead", after = "Pine", x = 84, z = 30, stage = 9, scale = 1.15 },
-			{ before = "TreeDead", after = "Tree", x = 16, z = 36, stage = 10, turn = 310 },
+			{ before = "TreeDead", after = "Tree", x = 22, z = 48, stage = 10, turn = 310 },
 			{ before = "TreeDead", after = "Tree", x = 20, z = 74, stage = 11, turn = 30 },
 			{ before = "PineDead", after = "Pine", x = -72, z = 84, stage = 12, scale = 1.2 },
 			{ before = "PineDead", after = "Pine", x = -84, z = 68, stage = 12 },
 			{ before = "TreeDead", after = "Tree", x = -22, z = 80, stage = 12, turn = 280, scale = 1.1 },
 			{ before = "PineDead", after = "Pine", x = 44, z = -80, stage = 13, scale = 1.1 },
 			{ before = "PineDead", after = "Pine", x = 52, z = -68, stage = 13, scale = 0.9 },
-			{ before = "TreeDead", after = "Tree", x = -4, z = 56, stage = 14, turn = 80, scale = 1.2 },
+			{ before = "TreeDead", after = "Tree", x = -14, z = 70, stage = 14, turn = 80, scale = 1.2 },
 			-- Bushes near the buildings
 			{ before = "BushDead", after = "Bush", x = 9, z = -74, stage = 1 },
-			{ before = "BushDead", after = "Bush", x = -26, z = -46, stage = 2, turn = 90 },
+			{ before = "BushDead", after = "Bush", x = -32, z = -50, stage = 2, turn = 90 },
 			{ before = "BushDead", after = "Bush", x = -52, z = -64, stage = 2 },
 			{ before = "BushDead", after = "Bush", x = -72, z = -26, stage = 3, turn = 90 },
 			{ before = "BushDead", after = "Bush", x = -51, z = -27, stage = 3, turn = 180 },
-			{ before = "BushDead", after = "Bush", x = 28, z = -27, stage = 4 },
+			{ before = "BushDead", after = "Bush", x = 20, z = -44, stage = 4 },
 			{ before = "BushDead", after = "Bush", x = 68, z = 35, stage = 4, turn = 180 },
 			{ before = "BushDead", after = "Bush", x = 52, z = 36, stage = 4 },
 			{ before = "BushDead", after = "Bush", x = 61, z = 14, stage = 5, turn = 90 },
 			{ before = "BushDead", after = "Bush", x = -46, z = -86, stage = 6 },
-			{ before = "BushDead", after = "Bush", x = 15, z = -10, stage = 7, turn = 90 },
-			{ before = "BushDead", after = "Bush", x = -15, z = 10, stage = 7, turn = 90 },
+			{ before = "BushDead", after = "Bush", x = 60, z = -14, stage = 7, turn = 90 },
+			{ before = "BushDead", after = "Bush", x = -60, z = 24, stage = 7, turn = 90 },
 			{ before = "BushDead", after = "Bush", x = -66, z = 32, stage = 8, turn = 90 },
-			{ before = "BushDead", after = "Bush", x = 10, z = 22, stage = 10 },
-			{ before = "BushDead", after = "Bush", x = 13, z = -30, stage = 11 },
+			{ before = "BushDead", after = "Bush", x = -56, z = -6, stage = 10 },
+			{ before = "BushDead", after = "Bush", x = 12, z = -48, stage = 11 },
 			{ before = "BushDead", after = "Bush", x = -13, z = -48, stage = 11, turn = 180 },
 			{ before = "BushDead", after = "Bush", x = -34, z = 66, stage = 12, turn = 90 },
 			{ before = "BushDead", after = "Bush", x = 60, z = -50, stage = 13 },
-			{ before = "BushDead", after = "Bush", x = 6, z = 19, stage = 14 },
+			{ before = "BushDead", after = "Bush", x = 34, z = 40, stage = 14 },
 			-- Rocks stay
 			{ before = "RockTall", x = 30, z = -80, y = 0, blocks = { "MossRockA" } },
 			{ before = "RockTall", x = -80, z = 0, y = 0, turn = 90, scale = 1.1, blocks = { "MossRockB" } },
@@ -306,13 +285,13 @@ local LobbyModels = {
 			-- Rubbish that washed up: cleared away
 			{ before = "Wreckage", x = 26, z = -98, stage = 1, turn = 30 },
 			{ before = "Driftwood", x = 21, z = -107, stage = 1, turn = 20 },
-			{ before = "Wreckage", x = -32, z = -24, stage = 3, turn = 120 },
+			{ before = "Wreckage", x = -50, z = -30, stage = 3, turn = 120 },
 			{ before = "Wreckage", x = 44, z = -18, stage = 4, turn = 200 },
 			{ before = "Driftwood", x = 104, z = -10, stage = 5, turn = 80 },
 			{ before = "Wreckage", x = -54, z = -98, stage = 6, turn = 250 },
 			{ before = "Driftwood", x = -74, z = -103, stage = 6, turn = 160 },
 			{ before = "Driftwood", x = -103, z = -40, stage = 8, turn = 100 },
-			{ before = "Wreckage", x = 12, z = 46, stage = 10, turn = 60 },
+			{ before = "Wreckage", x = 30, z = 72, stage = 10, turn = 60 },
 			{ before = "Driftwood", x = 40, z = -104, stage = 11, turn = 340 },
 			{ before = "Driftwood", x = 10, z = 103, stage = 12, turn = 10 },
 			{ before = "FenceOld", after = "FenceNew", x = -20, z = -70, y = 0, stage = 4, blocks = { "FallenFenceA" } },
@@ -330,24 +309,28 @@ local LobbyModels = {
 		} :: { { before: string?, after: { string }, count: number } },
 		-- Nothing grows here (x, z): paths, plots, boards, survivors
 		keepClear = {
-			Rect.new(-5, -90, 5, -14), -- main path
-			Rect.new(-64, -42, 0, -32), -- west path
-			Rect.new(0, -25, 39, -15), -- east path
-			Rect.new(29, -25, 39, 32),
-			Rect.new(29, 21, 68, 50),
-			Rect.new(-52, -64, -24, -42), -- smithy
-			Rect.new(-73, -37, -48, -15), -- workbench
-			Rect.new(-16, -18, 16, 14), -- lighthouse
-			Rect.new(-13, -51, 14, -30), -- campfire
-			Rect.new(39, -4, 68, 20), -- keeper's house
-			Rect.new(8, 0, 32, 24), -- arsenal
-			Rect.new(-67, 13, -40, 46), -- garden
-			Rect.new(-66, 44, -32, 78), -- trophy hall
-			Rect.new(45, 45, 72, 74), -- radio tower
+			Rect.new(-5, -90, 5, -36), -- lane to the harbour
 			Rect.new(58, -90, 90, -38), -- cliff
-			Rect.new(-46, -22, -42, -18), -- survivors
-			Rect.new(-38, 27, -34, 31),
+			Rect.new(54, 30, 66, 50), -- stairs to the hill
 		},
+		-- Round areas (x, z, radius): the square, the buildings around it, the lanes, the survivors
+		keepClearRound = {
+			{ x = 0, z = 0, radius = 39 }, -- the square
+			{ x = 0, z = 51, radius = 15 }, -- trophy hall
+			{ x = -29.3, z = 41.8, radius = 15 }, -- garden and greenhouse
+			{ x = -43.7, z = 11.7, radius = 11.5 }, -- arsenal
+			{ x = -40.2, z = -18.8, radius = 11.5 }, -- smithy
+			{ x = -21.8, z = -37.8, radius = 10 }, -- workbench
+			{ x = 45.5, z = 0, radius = 12.5 }, -- keeper's house
+			{ x = 60, z = 60, radius = 14 }, -- radio tower
+			{ x = 36, z = 28, radius = 5 }, -- lane to the hill
+			{ x = 44, z = 29, radius = 5 },
+			{ x = 52, z = 29.5, radius = 5 },
+			{ x = 35, z = -29, radius = 5 }, -- lane to the cliff
+			{ x = 43, z = -31, radius = 5 },
+			{ x = 51, z = -33, radius = 5 },
+			{ x = 59, z = -35, radius = 5 },
+		} :: { { x: number, z: number, radius: number } },
 	},
 	lanterns = {
 		-- Lantern1..16: upgrades needed before it stands straight and burns
@@ -386,5 +369,10 @@ local LobbyModels = {
 		smokePerSecond = 3,
 	},
 }
+
+-- Where a spot stands and which way it faces: placements, racks and plinths are measured from here.
+function LobbyModels.frame(spot: Spot): CFrame
+	return CFrame.new(spot.position) * CFrame.Angles(0, math.rad(spot.turn or 0), 0)
+end
 
 return LobbyModels

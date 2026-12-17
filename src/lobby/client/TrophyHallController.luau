@@ -168,12 +168,12 @@ local function makeStatue(pedestal: Pedestal): Model?
 	return statue
 end
 
-local function buildBoard(origin: Vector3)
+local function buildBoard(origin: CFrame)
 	local spec = Lobby.rankingBoard
 	local board = newPart(
 		"RankingBoard",
 		Vector3.new(spec.size.X, spec.size.Y, 0.1),
-		CFrame.new(origin + spec.at + Vector3.new(0, 0, 0.05)),
+		origin * CFrame.new(spec.at + Vector3.new(0, 0, 0.05)),
 		colors.panel,
 		display
 	)
@@ -260,8 +260,8 @@ local function loadStatues()
 end
 
 local function build()
-	local origin = LobbyModels.spots[Lobby.trophyHallUpgradeId].position
-	hallPosition = origin
+	local origin = LobbyModels.frame(LobbyModels.spots[Lobby.trophyHallUpgradeId])
+	hallPosition = origin.Position
 	display = Instance.new("Folder")
 	display.Name = "TrophyDisplay"
 	for index, boss in allBosses() do
@@ -270,7 +270,7 @@ local function build()
 			warn(`[TrophyHallController] no plinth for boss {boss.name}: add one to Lobby.trophyPlinths`)
 			continue
 		end
-		local top = CFrame.new(origin + plinth.at) * CFrame.Angles(0, math.rad(plinth.turn), 0)
+		local top = origin * CFrame.new(plinth.at) * CFrame.Angles(0, math.rad(plinth.turn), 0)
 		table.insert(pedestals, buildPedestal(boss, top))
 	end
 	buildBoard(origin)

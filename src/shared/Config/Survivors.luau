@@ -44,21 +44,21 @@ local Survivors = {
 			id = "Ilse",
 			name = "Ilse",
 			shirt = rgb(220, 170, 50),
-			islandPosition = Vector3.new(-44, 0, -20), -- by the workbench (away from its sign)
+			islandPosition = Vector3.new(-14, 0, -32), -- by the workbench (away from its sign)
 			islandLine = "Een Grip op je geweer helpt echt tegen de terugslag. Probeer maar.",
 		},
 		{
 			id = "Tobias",
 			name = "Tobias",
 			shirt = rgb(70, 160, 90),
-			islandPosition = Vector3.new(-36, 0, 29), -- in the garden
+			islandPosition = Vector3.new(-22, 0, 27), -- in front of the garden
 			islandLine = "De tomaten groeien goed. Net als jouw coins, met die moestuin.",
 		},
 		{
 			id = "Noor",
 			name = "Noor",
 			shirt = rgb(170, 90, 200),
-			islandPosition = Vector3.new(3, 0, -30), -- at the campfire
+			islandPosition = Vector3.new(4, 0, -17), -- at the campfire
 			islandLine = "Toen ik het licht van de vuurtoren zag, wist ik dat iemand ons zou komen halen.",
 		},
 	} :: { Survivor },
