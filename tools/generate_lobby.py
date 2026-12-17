@@ -329,8 +329,6 @@ for i,(x,z) in enumerate(lanterns):
         part("LanternGlow",(1.4,1.4,1.4),(x,6.6,z),WARM if i%2==0 else TURQ,NEON,children=[light(18,1.5,WARM if i%2==0 else TURQ)])]))
 
 island=[
- part("Grass",(180,4,180),(0,-2,0),c(78,98,64),GRASS),
- part("Beach",(232,3,232),(0,-2.5,0),c(196,178,130),SAND),
  part("Sea",(1400,1,1400),(0,-3.5,0),c(30,150,150),GLASS,props={"Transparency":0.25}),
  part("SeaGlow",(1400,1,1400),(0,-7,0),c(10,80,85),NEON),
  part("Path",(6,0.2,48),(0,0.1,-40),DIRT,GROUND),
@@ -346,6 +344,21 @@ island=[
  part("MossRockB",(6,4,5),(-80,2,0),GREY,SLATE),
  part("Spawn",(8,1,8),(0,0.5,-64),GREY_L,PLASTIC,cls="SpawnLocation",props={"Neutral":True,"Duration":0}),
 ]
+# The ground: columns from tools/island_ground.py, merged into blocks (grass keeps its tween in IslandNature)
+import sys
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import island_ground
+grass,sand=[],[]
+for kind,top,i0,j0,i1,j1 in island_ground.rectangles():
+    C=island_ground.CELL; bottom=-6
+    size=((i1-i0+1)*C,top-bottom,(j1-j0+1)*C)
+    pos=((i0+i1+1)*C/2,(top+bottom)/2,(j0+j1+1)*C/2)
+    if kind=="grass":
+        grass.append(part("Grass",size,pos,c(78,98,64),GRASS))
+    else:
+        colour=c(214,196,146) if top>=-1 else (c(196,178,130) if top>=-2.5 else c(160,140,100))
+        sand.append(part("Sand",size,pos,colour,SAND))
+island+=[model("Ground",grass,{"ModelStreamingMode":{"Enum":2}}),model("Beach",sand,{"ModelStreamingMode":{"Enum":2}})] # always there: the nature stands on it
 lobby={"ClassName":"Folder","Children":[
   model("Island",island),
   model("Lanterns",lant),

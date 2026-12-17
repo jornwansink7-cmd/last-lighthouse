@@ -35,6 +35,12 @@ local function groundAt(x: number, z: number): number
 	return if hit then hit.Position.Y else 0
 end
 
+-- Grass and flowers grow on the grass only, not on the beach.
+local function onGrass(x: number, z: number): boolean
+	local hit = workspace:Raycast(Vector3.new(x, 80, z), Vector3.new(0, -200, 0), rayParams)
+	return hit ~= nil and table.find(LobbyModels.ground.parts, hit.Instance.Name) ~= nil
+end
+
 -- Grows out of the ground or shrinks away.
 local function grow(model: Model, up: boolean, delay: number)
 	local time = LobbyModels.nature.growTime
@@ -175,7 +181,7 @@ local function scatter()
 			local x, z = 0, 0
 			repeat
 				x, z = random:NextNumber(-config.reach, config.reach), random:NextNumber(-config.reach, config.reach)
-			until isClear(x, z)
+			until isClear(x, z) and onGrass(x, z)
 			buildItem({
 				before = kind.before,
 				after = kind.after[(n - 1) % #kind.after + 1],
@@ -232,8 +238,12 @@ function IslandNature.start()
 	local lobby = workspace:WaitForChild("Lobby")
 	local island = lobby:WaitForChild("Island")
 	local lanterns = lobby:WaitForChild("Lanterns")
-	for _, name in LobbyModels.ground.parts do
-		table.insert(ground, island:WaitForChild(name) :: BasePart)
+	island:WaitForChild("Ground")
+	island:WaitForChild("HillHigh")
+	for _, part in island:GetDescendants() do
+		if part:IsA("BasePart") and table.find(LobbyModels.ground.parts, part.Name) then
+			table.insert(ground, part)
+		end
 	end
 	colourGround(bought or 0, false)
 	rayParams.FilterType = Enum.RaycastFilterType.Include

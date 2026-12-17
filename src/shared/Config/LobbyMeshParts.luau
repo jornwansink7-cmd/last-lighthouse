@@ -168,6 +168,9 @@ return {
 	Driftwood = {
 		Body = { mesh = "rbxassetid://116108517265738", size = Vector3.new(9.2, 2.8, 3.6), center = Vector3.new(0.2, 1.4, 0.2), joint = Vector3.new(0, 0, 0) },
 	},
+	DuneGrass = {
+		Body = { mesh = "rbxassetid://116069178545666", size = Vector3.new(1.4, 2.4, 1.8), center = Vector3.new(-0.3, 1.2, 0.1), joint = Vector3.new(0, 0, 0) },
+	},
 	FenceNew = {
 		Body = { mesh = "rbxassetid://78145038751785", size = Vector3.new(8.4, 3.6, 0.8), center = Vector3.new(0.2, 1.8, 0), joint = Vector3.new(0, 0, 0) },
 	},
@@ -371,6 +374,18 @@ return {
 		Mast = { mesh = "rbxassetid://78255375445329", size = Vector3.new(7.2, 24.8, 14.4), center = Vector3.new(0, 15.2, 2), joint = Vector3.new(0, 0.4, 0) },
 		Sails = { mesh = "rbxassetid://72440149446034", size = Vector3.new(2.8, 16.8, 21.2), center = Vector3.new(-0.2, 16.4, -2.6), joint = Vector3.new(0, 0.4, 0) },
 	},
+	Seaweed = {
+		Body = { mesh = "rbxassetid://132003263602000", size = Vector3.new(2.7, 0.6, 2.4), center = Vector3.new(-0.45, 0.3, 0), joint = Vector3.new(0, 0, 0) },
+	},
+	Shells = {
+		Body = { mesh = "rbxassetid://119247782060355", size = Vector3.new(3.6, 0.4, 4.2), center = Vector3.new(-0.4, 0.2, -0.1), joint = Vector3.new(0, 0, 0) },
+	},
+	ShoreRocks = {
+		Body = { mesh = "rbxassetid://102254085162204", size = Vector3.new(4, 2.5, 7), center = Vector3.new(0, 1.25, 0), joint = Vector3.new(0, 0, 0) },
+	},
+	ShoreRocksB = {
+		Body = { mesh = "rbxassetid://80612113684918", size = Vector3.new(7.5, 2.5, 4.5), center = Vector3.new(-0.25, 1.25, 0.25), joint = Vector3.new(0, 0, 0) },
+	},
 	Smithy = {
 		Forge = { mesh = "rbxassetid://77100025256881", size = Vector3.new(5.6, 18.8, 5.2), center = Vector3.new(4, 9.8, 3), joint = Vector3.new(0, 0, 0) },
 		ForgeGlow = { mesh = "rbxassetid://132596290929280", size = Vector3.new(2.8, 2.8, 2.4), center = Vector3.new(4.2, 3.4, 2.4), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#E8480C") },
@@ -400,6 +415,9 @@ return {
 	},
 	Thicket = {
 		Body = { mesh = "rbxassetid://72228270851150", size = Vector3.new(7.6, 3.2, 7.2), center = Vector3.new(0.2, 1.6, 0), joint = Vector3.new(0, 0, 0) },
+	},
+	TidePool = {
+		Body = { mesh = "rbxassetid://89499054979899", size = Vector3.new(7.8, 1.2, 6), center = Vector3.new(0, 0.6, 0), joint = Vector3.new(0, 0, 0) },
 	},
 	Tree = {
 		Body = { mesh = "rbxassetid://133991382854714", size = Vector3.new(11.4, 14.4, 10.8), center = Vector3.new(-0.3, 7.2, 0), joint = Vector3.new(0, 0, 0) },
