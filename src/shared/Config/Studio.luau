@@ -10,8 +10,9 @@ local Studio = {
 	-- Pretend these Defense locations are cleared (location id -> 1 Normal, 2 Hard, 3 Nightmare), e.g.
 	-- { NeonLighthouse = 1 } opens Hard there and the Vulkaanvuurtoren. nil = your saved progress.
 	defenseCleared = nil :: { [string]: number }?,
-	-- Give these test attachments (rarity ids, random slot and bonus) when you have none at all,
-	-- e.g. { "Common", "Rare", "Epic", "Mythic" } to try the workbench. nil = your saved attachments.
+	-- Give these test attachments (rarity id, optionally ":" and a tier; random slot and bonus) when you
+	-- have none at all, e.g. { "Common", "Rare:S", "Epic:B", "Mythic:SSS" } to try the workbench.
+	-- nil = your saved attachments.
 	attachments = nil :: { string }?,
 	-- Take these weapons into a match (slot 1, slot 2), owned or not, with a tier after the colon, e.g.
 	-- { "StormRifle:C", "Minigun:SSS" } (ids in Config/Weapons). nil = your own loadout.

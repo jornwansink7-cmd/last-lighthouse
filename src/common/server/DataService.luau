@@ -144,6 +144,7 @@ local function cleanAttachments(data: PlayerData)
 	local seen: { [string]: Attachment } = {}
 	for _, attachment in data.Attachments do
 		if AttachmentUtil.isValid(attachment) and not seen[attachment.id] then
+			attachment.tier = AttachmentUtil.tierOf(attachment) -- saved before tiers existed: F
 			seen[attachment.id] = attachment
 			table.insert(items, attachment)
 		end
@@ -248,9 +249,12 @@ local function applyStudioSettings(data: PlayerData)
 	local studioAttachments = Studio.attachments
 	if studioAttachments and #data.Attachments == 0 then
 		local random = Random.new()
-		for _, rarityId in studioAttachments do
-			if Attachments.rarities[rarityId] then
-				storeAttachment(data, AttachmentUtil.rollWithRarity(rarityId, random))
+		for _, entry in studioAttachments do
+			-- "Rare" (tier F) or "Rare:S"
+			local rarityId, tierId = string.match(entry, "^([^:]+):?(.*)$")
+			if rarityId and Attachments.rarities[rarityId] then
+				local tier = if tierId and Attachments.tierFactors[tierId] then tierId else "F"
+				storeAttachment(data, AttachmentUtil.rollWithRarity(rarityId, tier, random))
 			end
 		end
 	end
@@ -530,7 +534,7 @@ function DataService.grantAttachment(player: Player, attachment: Attachment): (A
 		return nil, 0
 	end
 	if inventoryCount(data) >= Attachments.inventoryLimit then
-		local coins = Attachments.rarities[attachment.rarity].scrapCoins
+		local coins = AttachmentUtil.scrapCoins(attachment)
 		data.Coins += coins
 		changed(player, data)
 		return nil, coins
@@ -599,7 +603,7 @@ function DataService.scrapAttachment(player: Player, attachmentId: string): numb
 		return 0
 	end
 	table.remove(data.Attachments, table.find(data.Attachments, attachment) :: number)
-	local coins = Attachments.rarities[attachment.rarity].scrapCoins
+	local coins = AttachmentUtil.scrapCoins(attachment)
 	data.Coins += coins
 	changed(player, data)
 	return coins

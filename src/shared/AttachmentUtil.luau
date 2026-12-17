@@ -7,6 +7,7 @@
 local HttpService = game:GetService("HttpService")
 
 local Attachments = require(script.Parent.Config.Attachments)
+local WeaponTiers = require(script.Parent.Config.WeaponTiers)
 local Weapons = require(script.Parent.Config.Weapons)
 local GameState = require(script.Parent.GameState)
 local WeaponUtil = require(script.Parent.WeaponUtil)
@@ -15,8 +16,9 @@ export type Attachment = {
 	id: string,
 	slot: string, -- key in Config/Attachments.slots
 	rarity: string, -- key in Config/Attachments.rarities
+	tier: string, -- F..SSS (Config/WeaponTiers.order): multiplies the bonuses (Attachments.tierFactors)
 	stat: string, -- one of the slot's stats
-	bonus: number, -- fraction, 0.05 = 5%
+	bonus: number, -- fraction, 0.05 = 5%, before the tier (see AttachmentUtil.bonusOf)
 	stat2: string, -- Mythic only: the slot's other stat; "" otherwise
 	bonus2: number,
 }
@@ -59,14 +61,50 @@ local function pickRarity(location: number, difficultyId: string, random: Random
 	return Attachments.rarityOrder[1]
 end
 
+-- A tier with the chances of this difficulty (Config/Attachments.tierChances).
+function AttachmentUtil.rollTier(difficultyId: string, random: Random): string
+	local chances = Attachments.tierChances[difficultyId] or Attachments.tierChances.Normal
+	local total = 0
+	for _, tierId in WeaponTiers.order do
+		total += chances[tierId] or 0
+	end
+	local roll = random:NextNumber(0, total)
+	for _, tierId in WeaponTiers.order do
+		roll -= chances[tierId] or 0
+		if roll <= 0 and (chances[tierId] or 0) > 0 then
+			return tierId
+		end
+	end
+	return WeaponTiers.order[1]
+end
+
+-- The tier of an attachment; one saved before tiers existed counts as F.
+function AttachmentUtil.tierOf(attachment: Attachment): string
+	local tier = (attachment :: any).tier
+	return if typeof(tier) == "string" and Attachments.tierFactors[tier] then tier else WeaponTiers.order[1]
+end
+
+-- The bonuses with the tier counted: (first, second).
+function AttachmentUtil.bonusOf(attachment: Attachment): (number, number)
+	local factor = Attachments.tierFactors[AttachmentUtil.tierOf(attachment)]
+	return attachment.bonus * factor, attachment.bonus2 * factor
+end
+
+-- Coins for dismantling it: the rarity's coins times the tier.
+function AttachmentUtil.scrapCoins(attachment: Attachment): number
+	local rarity = Attachments.rarities[attachment.rarity]
+	local coins = if rarity then rarity.scrapCoins else 0
+	return math.floor(coins * Attachments.tierFactors[AttachmentUtil.tierOf(attachment)] + 0.5)
+end
+
 -- A bonus between the rarity's min and max, in whole percents.
 local function rollBonus(rarity: Attachments.RarityConfig, random: Random): number
 	local low, high = math.floor(rarity.minBonus * 100 + 0.5), math.floor(rarity.maxBonus * 100 + 0.5)
 	return random:NextInteger(low, high) / 100
 end
 
--- A new random attachment of this rarity (id still empty: DataService gives it one when saving).
-function AttachmentUtil.rollWithRarity(rarityId: string, random: Random): Attachment
+-- A new random attachment of this rarity and tier (id still empty: DataService gives it one when saving).
+function AttachmentUtil.rollWithRarity(rarityId: string, tierId: string, random: Random): Attachment
 	local rarity = Attachments.rarities[rarityId]
 	local slotId = Attachments.slotOrder[random:NextInteger(1, #Attachments.slotOrder)]
 	local stats = Attachments.slots[slotId].stats
@@ -75,6 +113,7 @@ function AttachmentUtil.rollWithRarity(rarityId: string, random: Random): Attach
 		id = "",
 		slot = slotId,
 		rarity = rarityId,
+		tier = tierId,
 		stat = stats[first],
 		bonus = rollBonus(rarity, random),
 		stat2 = "",
@@ -87,9 +126,11 @@ function AttachmentUtil.rollWithRarity(rarityId: string, random: Random): Attach
 	return attachment
 end
 
--- A new random attachment; its rarity follows the chances of the location and the difficulty.
+-- A new random attachment; its rarity follows the chances of the location and the difficulty, its tier
+-- (rolled apart) those of the difficulty.
 function AttachmentUtil.roll(location: number, difficultyId: string, random: Random): Attachment
-	return AttachmentUtil.rollWithRarity(pickRarity(location, difficultyId, random), random)
+	local rarityId = pickRarity(location, difficultyId, random)
+	return AttachmentUtil.rollWithRarity(rarityId, AttachmentUtil.rollTier(difficultyId, random), random)
 end
 
 -- True when every field still matches the config (used when loading saved data).
@@ -105,6 +146,9 @@ function AttachmentUtil.isValid(attachment: any): boolean
 		return false
 	end
 	if attachment.bonus < 0 or attachment.bonus > 1 then
+		return false
+	end
+	if attachment.tier ~= nil and not Attachments.tierFactors[attachment.tier] then
 		return false
 	end
 	if attachment.stat2 ~= "" and (not table.find(slot.stats, attachment.stat2) or typeof(attachment.bonus2) ~= "number") then
@@ -123,11 +167,12 @@ function AttachmentUtil.bonusText(stat: string, bonus: number): string
 	return `{if info.less then "-" else "+"}{percent}% {info.displayName}`
 end
 
--- All bonuses of an attachment, e.g. "+25% bereik, +24% nauwkeurigheid".
+-- All bonuses of an attachment with its tier counted, e.g. "+25% bereik, +24% nauwkeurigheid".
 function AttachmentUtil.describe(attachment: Attachment): string
-	local text = AttachmentUtil.bonusText(attachment.stat, attachment.bonus)
+	local bonus, bonus2 = AttachmentUtil.bonusOf(attachment)
+	local text = AttachmentUtil.bonusText(attachment.stat, bonus)
 	if attachment.stat2 ~= "" then
-		text ..= ", " .. AttachmentUtil.bonusText(attachment.stat2, attachment.bonus2)
+		text ..= ", " .. AttachmentUtil.bonusText(attachment.stat2, bonus2)
 	end
 	return text
 end
@@ -137,6 +182,15 @@ function AttachmentUtil.title(attachment: Attachment): string
 	local rarity = Attachments.rarities[attachment.rarity]
 	local slot = Attachments.slots[attachment.slot]
 	return `{if rarity then rarity.displayName else attachment.rarity} {if slot then string.lower(slot.displayName) else attachment.slot}`
+end
+
+-- The colour of its tier letter (Config/WeaponTiers).
+function AttachmentUtil.tierColor(attachment: Attachment): Color3
+	return WeaponTiers.list[AttachmentUtil.tierOf(attachment)].color
+end
+
+function AttachmentUtil.tierRank(attachment: Attachment): number
+	return table.find(WeaponTiers.order, AttachmentUtil.tierOf(attachment)) or 0
 end
 
 function AttachmentUtil.color(attachment: Attachment): Color3
@@ -169,7 +223,7 @@ function AttachmentUtil.equippedOn(collection: Collection, attachmentId: string)
 	return nil, nil
 end
 
--- Attachments not on a weapon, best rarity first.
+-- Attachments not on a weapon, best rarity first, then best tier.
 function AttachmentUtil.inventory(collection: Collection): { Attachment }
 	local list: { Attachment } = {}
 	for _, attachment in collection.items do
@@ -181,6 +235,10 @@ function AttachmentUtil.inventory(collection: Collection): { Attachment }
 		local rankA, rankB = AttachmentUtil.rarityRank(a.rarity), AttachmentUtil.rarityRank(b.rarity)
 		if rankA ~= rankB then
 			return rankA > rankB
+		end
+		local tierA, tierB = AttachmentUtil.tierRank(a), AttachmentUtil.tierRank(b)
+		if tierA ~= tierB then
+			return tierA > tierB
 		end
 		if a.slot ~= b.slot then
 			return (table.find(Attachments.slotOrder, a.slot) or 0) < (table.find(Attachments.slotOrder, b.slot) or 0)
@@ -216,14 +274,16 @@ function AttachmentUtil.bestRarity(collection: Collection, weaponId: string): st
 	return best
 end
 
--- The weapon's stats at the tier the player owns, with the bonuses of its attachments. Bonuses of the same stat add up.
+-- The weapon's stats at the tier the player owns, with the bonuses of its attachments (their tiers
+-- counted). Bonuses of the same stat add up.
 function AttachmentUtil.stats(collection: Collection, weaponId: string): Weapons.WeaponConfig
 	local base = WeaponUtil.atTier(weaponId, collection.tiers[weaponId])
 	local totals: { [string]: number } = {}
 	for _, attachment in AttachmentUtil.onWeapon(collection, weaponId) do
-		totals[attachment.stat] = (totals[attachment.stat] or 0) + attachment.bonus
+		local bonus, bonus2 = AttachmentUtil.bonusOf(attachment)
+		totals[attachment.stat] = (totals[attachment.stat] or 0) + bonus
 		if attachment.stat2 ~= "" then
-			totals[attachment.stat2] = (totals[attachment.stat2] or 0) + attachment.bonus2
+			totals[attachment.stat2] = (totals[attachment.stat2] or 0) + bonus2
 		end
 	end
 	if next(totals) == nil then
@@ -297,13 +357,13 @@ function AttachmentUtil.decodeReward(value: any): Reward?
 	return { attachment = decoded.attachment, scrapCoins = tonumber(decoded.scrapCoins) or 0 }
 end
 
--- One line for the end screen, e.g. "Attachment: Episch vizier (+14% bereik)".
+-- One line for the end screen, e.g. "Attachment: Episch vizier · A (+20% bereik)".
 function AttachmentUtil.rewardText(reward: Reward): string
 	local attachment = reward.attachment
 	if reward.scrapCoins > 0 then
 		return `Inventaris vol: {AttachmentUtil.title(attachment)} ontmanteld (+{reward.scrapCoins} coins)`
 	end
-	return `Attachment: {AttachmentUtil.title(attachment)} ({AttachmentUtil.describe(attachment)})`
+	return `Attachment: {AttachmentUtil.title(attachment)} · {AttachmentUtil.tierOf(attachment)} ({AttachmentUtil.describe(attachment)})`
 end
 
 -- A player's attachments as the server published them (client and server).

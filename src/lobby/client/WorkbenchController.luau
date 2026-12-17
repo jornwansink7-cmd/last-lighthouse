@@ -289,7 +289,7 @@ local function renderInventory(collection: AttachmentUtil.Collection)
 			Remotes.get("EquipAttachment"):FireServer(selectedWeapon, attachment.id)
 		end)
 
-		local coins = Attachments.rarities[attachment.rarity].scrapCoins
+		local coins = AttachmentUtil.scrapCoins(attachment)
 		local confirming = confirmingScrap == attachment.id
 		local scrap = newButton(row, if confirming then `Zeker? +{coins}` else `Ontmantel +{coins}`, 18)
 		scrap.Name = "Scrap"

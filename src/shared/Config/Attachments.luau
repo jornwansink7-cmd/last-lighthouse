@@ -2,6 +2,8 @@
 -- Attachments: every player in the group gets one random attachment for winning Defense (all waves),
 -- every time again. Further locations and harder difficulties give better chances. Put on weapons at the workbench.
 -- An attachment fits every weapon, as long as the slot matches.
+-- Every attachment has a rarity and, rolled apart from it, a tier (F..SSS, the letters and colours of
+-- Config/WeaponTiers): the rarity sets the bonus, the tier multiplies it (tierFactors).
 
 export type StatId = "Accuracy" | "Range" | "Damage" | "Spread" | "MagazineSize" | "ReloadTime" | "FireRate" | "Recoil"
 
@@ -58,6 +60,14 @@ local Attachments = {
 		Mythic = { displayName = "Mythisch", color = Color3.fromRGB(235, 60, 90), minBonus = 0.23, maxBonus = 0.30, secondBonus = true, scrapCoins = 2000 },
 	} :: { [string]: RarityConfig },
 
+	-- The tier multiplies the rarity's bonus: Common F +4% becomes Common S +6%.
+	tierFactors = { F = 1, E = 1.08, D = 1.16, C = 1.25, B = 1.33, A = 1.42, S = 1.5, SS = 1.75, SSS = 2 } :: { [string]: number },
+	-- Chances of every tier in percent (together 100), per difficulty; rolled apart from the rarity.
+	tierChances = {
+		Normal = { F = 30, E = 22, D = 17, C = 12, B = 8, A = 5, S = 3.5, SS = 1.8, SSS = 0.7 },
+		Hard = { F = 22, E = 21, D = 18, C = 14, B = 10, A = 7, S = 4.6, SS = 2.4, SSS = 1 },
+		Nightmare = { F = 14, E = 18, D = 18, C = 16, B = 13, A = 9.5, S = 6.5, SS = 3.5, SSS = 1.5 },
+	} :: { [string]: { [string]: number } },
 	-- Chances in percent, per group of locations.
 	chanceGroups = {
 		{
