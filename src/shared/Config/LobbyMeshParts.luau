@@ -195,6 +195,15 @@ return {
 		Ground = { mesh = "rbxassetid://76576230318531", size = Vector3.new(14.1, 0.6, 15), center = Vector3.new(-0.15, 0.3, 0), joint = Vector3.new(0, 0, 0) },
 		Scarecrow = { mesh = "rbxassetid://94746240640216", size = Vector3.new(6.6, 6, 4.8), center = Vector3.new(4.2, 3, -1.8), joint = Vector3.new(0, 0, 0) },
 	},
+	GhostFisher = {
+		Crate = { mesh = "rbxassetid://116202831502803", size = Vector3.new(4.2, 2.24, 2.24), center = Vector3.new(-0.14, 1.12, 0), joint = Vector3.new(0, 0, 0) },
+		Eyes = { mesh = "rbxassetid://119243444824412", size = Vector3.new(0.56, 0.28, 0.28), center = Vector3.new(0, 6.02, -0.7), joint = Vector3.new(0, 5.32, 0), glow = Color3.fromHex("#7CF0FF") },
+		Head = { mesh = "rbxassetid://140270750565704", size = Vector3.new(1.96, 2.66, 3.08), center = Vector3.new(0, 5.81, 0), joint = Vector3.new(0, 5.32, 0) },
+		HeadGlow = { mesh = "rbxassetid://118371918772167", size = Vector3.new(0.14, 0.14, 0.14), center = Vector3.new(-0.63, 5.81, -1.33), joint = Vector3.new(0, 5.32, 0), glow = Color3.fromHex("#FFA020") },
+		LeftArm = { mesh = "rbxassetid://88283376365482", size = Vector3.new(1.26, 2.52, 2.1), center = Vector3.new(-1.05, 3.92, -0.63), joint = Vector3.new(-1.204, 4.76, 0) },
+		RightArm = { mesh = "rbxassetid://103374779088293", size = Vector3.new(1.26, 3.36, 6.72), center = Vector3.new(1.19, 4.34, -2.94), joint = Vector3.new(1.204, 4.76, 0) },
+		Torso = { mesh = "rbxassetid://139903152226165", size = Vector3.new(2.24, 5.32, 2.94), center = Vector3.new(0, 2.66, -0.49), joint = Vector3.new(0, 2.24, 0) },
+	},
 	GhostSmith = {
 		Eyes = { mesh = "rbxassetid://126136533993450", size = Vector3.new(1.12, 0.28, 0.28), center = Vector3.new(0, 5.74, -0.84), joint = Vector3.new(0, 4.9, 0), glow = Color3.fromHex("#7CF0FF") },
 		Head = { mesh = "rbxassetid://115290311368098", size = Vector3.new(1.82, 3.22, 2.52), center = Vector3.new(-0.07, 4.83, 0), joint = Vector3.new(0, 4.9, 0) },

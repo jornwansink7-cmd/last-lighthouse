@@ -427,6 +427,35 @@ local LobbyModels = {
 		offColor = Color3.fromRGB(52, 56, 66),
 	},
 
+	-- The ghost fisherman by the lighthouse door (lobby/client/GhostFisher): talk to him to restore the
+	-- island (UpgradeMenuController, the server checks the distance in UpgradeService)
+	fisher = {
+		model = "GhostFisher",
+		position = v(-6, 0, -14), -- the middle of his crate, on the ground (tools/generate_lobby.py reads this line)
+		turn = 0, -- degrees: 0 = he looks south, to the campfire and the harbour
+		transparency = 0.22,
+		distance = 90, -- studs from the camera: further away he stands still
+		hover = 0.06, -- studs up and down
+		hoverSpeed = 1.2, -- radians per second
+		lookRange = 20, -- studs: closer than this he looks at you
+		lookAngle = 50, -- degrees he turns his head at most
+		light = { color = Color3.fromRGB(125, 220, 255), range = 9, brightness = 0.25 },
+		promptDistance = 10, -- studs
+		menuDistance = 18, -- studs: walk further away and his menu closes; the server allows 4 more
+		greetDistance = 16, -- studs: closer than this he says something
+		talkTime = 5, -- seconds a line stays
+		lines = { -- what he says when you come near; {next} = the next upgrade
+			"Ahoy, wachter. Dit eiland was ooit prachtig...",
+			"Kom maar praten, dan zeg ik wat er hersteld moet worden.",
+			"Als je genoeg coins hebt: {next}. Dat zou mooi zijn.",
+			"Ik vis hier al honderd jaar. Er bijt nooit wat.",
+		},
+		doneLines = { -- after the last upgrade
+			"Het eiland is weer heel. Dank je, wachter.",
+			"Kijk die toren eens stralen. Nu kan ik rusten.",
+		},
+	},
+
 	-- The ghost smith (lobby/client/GhostSmith), from the middle of the smithy
 	smith = {
 		model = "GhostSmith",

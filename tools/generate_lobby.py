@@ -20,13 +20,6 @@ def model(name,children,props=None):
     if props: m["Properties"]=props
     return m
 
-def board(x,z,y=0):
-    return model("Board",[
-        part("PostLeft",(0.5,5,0.5),(x-3,y+2.5,z),WOOD_D,WOOD),
-        part("PostRight",(0.5,5,0.5),(x+3,y+2.5,z),WOOD_D,WOOD),
-        part("Sign",(7.5,4,0.4),(x,y+4.5,z),WOODC,WOODPLANKS),
-    ])
-
 upgrades={}
 # 1 Harbor (south shore)
 # The voxel models (Config/LobbyModels) hide these blocks; they stay for collisions, lights and prompts.
@@ -263,10 +256,6 @@ upgrades["TrophyHall"]=(
     [l(f"Lantern{n}",i,j,19,16,0.25) for n,(i,j) in enumerate(((-12,-16),(12,-16),(-12,6),(12,6)))]+
     [l("LampDoorLeft",-6,-30,9,12,0.3),l("LampDoorRight",6,-30,9,12,0.3)])
 
-# Boards: world (x, z), or for a LOCAL spot in its own space (in front of the door, on the square)
-BOARDS={"Harbor":(9,-104),"Smithy":(6.5,-9.5),"Workbench":(5.5,-8.5),"PathsAndStairs":(8,-44),
- "KeeperHouse":(6,-12),"Boathouse":(-18,-104),"LighthouseLamp":(11,-14),"Garden":(6,-10),"RadioTower":(52,32),
- "Arsenal":(6.5,-10),"Campfire":(-11,-6),"TrophyHall":(8,-15),"CliffCannon":(66,-48),"Lighthouse":(-11,-14)}
 ORDER=["Harbor","Smithy","Workbench","PathsAndStairs","KeeperHouse","Boathouse","LighthouseLamp","Garden","RadioTower","Arsenal","Campfire","TrophyHall","CliffCannon","Lighthouse"]
 # Spots that are built in their own space get the position and turn of Config/LobbyModels (one source)
 import re
@@ -312,8 +301,7 @@ def square_blocks(uid):
 upmodels=[]
 for uid in ORDER:
     broken,restored=upgrades[uid]
-    bx,bz=BOARDS[uid]
-    spot=model(uid,[model("Broken",broken),model("Restored",restored),board(bx,bz)])
+    spot=model(uid,[model("Broken",broken),model("Restored",restored)])
     if uid in LOCAL:
         for child in spot["Children"]:
             moved(child,*spot_of(uid))
@@ -328,10 +316,13 @@ for i,(x,z) in enumerate(lanterns):
     lant.append(model(f"Lantern{i+1}",[part("Post",(0.6,6,0.6),(x,3,z),WOOD_D,WOOD),
         part("LanternGlow",(1.4,1.4,1.4),(x,6.6,z),WARM if i%2==0 else TURQ,NEON,children=[light(18,1.5,WARM if i%2==0 else TURQ)])]))
 
+# The ghost fisherman by the lighthouse door (LobbyModels.fisher): his crate is solid
+FISHER=[float(n) for n in re.search(r"\n\tfisher = \{\s*\n\t\tmodel = [^\n]*\n\t\tposition = v\(([^)]*)\)",CONFIG).group(1).split(",")]
 island=[
  part("Sea",(1400,1,1400),(0,-3.5,0),c(30,150,150),GLASS,props={"Transparency":0.25}),
  part("SeaGlow",(1400,1,1400),(0,-7,0),c(10,80,85),NEON),
  part("Path",(6,0.2,48),(0,0.1,-40),DIRT,GROUND),
+ part("FisherCrate",(2.6,2.25,2.1),(FISHER[0],FISHER[1]+1.12,FISHER[2]),WOOD_D,WOOD,props={"Transparency":1}), # the ghost fisherman sits on it (lobby/client/GhostFisher)
  part("OldRowboat",(4,1.4,9),(-10,-2.4,-120),WOOD_D,WOODPLANKS),
  part("RowboatSeat",(4,0.4,1),(-10,-1.2,-120),WOODC,WOOD),
  glow("RowboatLamp",(-10,1.4,-124.6),16,0.6),

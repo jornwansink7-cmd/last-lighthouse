@@ -5,9 +5,7 @@ local Lobby = {
 	theme = "Lobby", -- key in Config/Themes
 
 	-- Upgrade boards
-	promptHoldTime = 0.6, -- seconds to hold "Herstellen"
 	promptDistance = 10, -- studs
-	nextBoardGlowColor = Color3.fromRGB(255, 205, 110),
 
 	-- Menus of the smithy (see Config/Chests)
 	smithyCloseDistance = 16, -- studs: the menu closes when you walk this far from where you opened it
@@ -27,6 +25,7 @@ local Lobby = {
 	workbenchUpgradeId = "Workbench",
 	benchPartName = "Bench", -- part in Lobby.Upgrades.Workbench.Restored with the "Werkbank" prompt
 	workbenchMenuSize = Vector2.new(1120, 640), -- pixels (shrinks on small screens)
+	upgradeMenuSize = Vector2.new(820, 600), -- pixels: the menu of the ghost fisherman (UpgradeMenuController)
 	workbenchCloseDistance = 16, -- studs
 	scrapConfirmSeconds = 3, -- seconds the "Zeker?" button stays before it resets
 

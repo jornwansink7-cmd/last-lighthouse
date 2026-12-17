@@ -29,8 +29,8 @@ SETS = {"Enemies": ["enemy_shapes"], "ThemesA": ["theme_shapes_a", "theme_shapes
         "BossB": ["boss_shapes_b1", "boss_shapes_b2"],
         "BossC": ["boss_shapes_c1"],
         "Smithy": ["smithy_shapes"], "Chests": ["chest_shapes"], "Weapons": ["weapon_shapes"],
-        "IslandA": ["island_shapes_a"], "IslandB": ["island_shapes_b"], "IslandC": ["island_shapes_c"], "IslandD": ["island_shapes_d"], "IslandE": ["island_shapes_e"], "IslandF": ["island_shapes_f"]}
-FOLDERS = {"Smithy": "lobby", "Chests": "lobby", "Weapons": "weapons", "IslandA": "lobby", "IslandB": "lobby", "IslandC": "lobby", "IslandD": "lobby", "IslandE": "lobby", "IslandF": "lobby"}  # in assets/models; the others are enemies
+        "IslandA": ["island_shapes_a"], "IslandB": ["island_shapes_b"], "IslandC": ["island_shapes_c"], "IslandD": ["island_shapes_d"], "IslandE": ["island_shapes_e"], "IslandF": ["island_shapes_f"], "Keeper": ["keeper_shapes"]}
+FOLDERS = {"Smithy": "lobby", "Chests": "lobby", "Weapons": "weapons", "IslandA": "lobby", "IslandB": "lobby", "IslandC": "lobby", "IslandD": "lobby", "IslandE": "lobby", "IslandF": "lobby", "Keeper": "lobby"}  # in assets/models; the others are enemies
 args = sys.argv[sys.argv.index("--") + 1:]
 SET = args[0]
 if SET in kit.STORY_COLORS:

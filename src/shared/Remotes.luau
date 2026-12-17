@@ -28,6 +28,8 @@ local EVENT_NAMES: { string } = {
 	"OpenChest", -- client -> server: (stage: number) open one of your chests of this stage
 	"ChestOpened", -- server -> one client: (reward: { stage, weaponId, tier, result, previousTier?, refund }) play the animation
 	"SetLoadout", -- client -> server: (slot: number, weaponId: string) take a weapon into a match
+	-- Upgrades (lobby)
+	"BuyUpgrade", -- client -> server: (index: number) restore the next upgrade, at the ghost fisherman
 	-- Workbench (lobby)
 	"OpenWorkbench", -- server -> one client: open the workbench menu
 	"EquipAttachment", -- client -> server: (weaponId: string, attachmentId: string) put an inventory attachment on a weapon

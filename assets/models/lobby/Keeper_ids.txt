@@ -1,0 +1,7 @@
+GhostFisher_Crate 116202831502803
+GhostFisher_Eyes 119243444824412
+GhostFisher_Head 140270750565704
+GhostFisher_HeadGlow 118371918772167
+GhostFisher_LeftArm 88283376365482
+GhostFisher_RightArm 103374779088293
+GhostFisher_Torso 139903152226165
