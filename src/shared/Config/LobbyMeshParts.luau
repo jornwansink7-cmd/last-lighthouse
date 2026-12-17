@@ -316,12 +316,12 @@ return {
 		Floor = { mesh = "rbxassetid://87842144890138", size = Vector3.new(21, 0.5, 22.5), center = Vector3.new(0, 0.25, 27.25), joint = Vector3.new(0, 0, 0) },
 	},
 	PlazaOld = {
-		Floor = { mesh = "rbxassetid://130113809170669", size = Vector3.new(20.5, 0.5, 22), center = Vector3.new(0.25, 0.25, 27), joint = Vector3.new(0, 0, 0) },
-		Gear = { mesh = "rbxassetid://90774325879474", size = Vector3.new(16, 0.5, 22), center = Vector3.new(0, 0.75, 27.5), joint = Vector3.new(0, 0, 0) },
+		Floor = { mesh = "rbxassetid://72133297789603", size = Vector3.new(20.5, 0.5, 22), center = Vector3.new(0.25, 0.25, 27), joint = Vector3.new(0, 0, 0) },
+		Gear = { mesh = "rbxassetid://121100360348647", size = Vector3.new(16, 0.5, 22), center = Vector3.new(0, 0.75, 27.5), joint = Vector3.new(0, 0, 0) },
 	},
 	PlazaOldB = {
-		Floor = { mesh = "rbxassetid://106766021986654", size = Vector3.new(20.5, 0.5, 22.5), center = Vector3.new(0.25, 0.25, 27.25), joint = Vector3.new(0, 0, 0) },
-		Gear = { mesh = "rbxassetid://80671309520714", size = Vector3.new(18.5, 0.5, 22), center = Vector3.new(-1.25, 0.75, 27.5), joint = Vector3.new(0, 0, 0) },
+		Floor = { mesh = "rbxassetid://85221166430366", size = Vector3.new(20.5, 0.5, 22.5), center = Vector3.new(0.25, 0.25, 27.25), joint = Vector3.new(0, 0, 0) },
+		Gear = { mesh = "rbxassetid://81328163502838", size = Vector3.new(18.5, 0.5, 22), center = Vector3.new(-1.25, 0.75, 27.5), joint = Vector3.new(0, 0, 0) },
 	},
 	RadioHut = {
 		Floor = { mesh = "rbxassetid://131750671336316", size = Vector3.new(7.2, 0.4, 6.4), center = Vector3.new(0, 0.2, 0), joint = Vector3.new(0, 0, 0) },

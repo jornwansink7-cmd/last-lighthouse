@@ -226,6 +226,15 @@ local LobbyModels = {
 			RockTall = v(5, 4, 4),
 		} :: { [string]: Vector3 },
 		items = {
+			-- Around the square, between the buildings and the lanes (radius 41.5)
+			{ before = "BushDead", after = "Bush", x = 15.5, z = 38.5, stage = 4, turn = 30 },
+			{ after = "FlowersWarm", x = 38.5, z = 15.5, stage = 4 },
+			{ before = "BushDead", after = "Bush", x = 38.5, z = -15.5, stage = 4, turn = 120 },
+			{ after = "FlowersCool", x = 15.5, z = -38.5, stage = 4 },
+			{ before = "BushDead", after = "Bush", x = -30.8, z = -27.8, stage = 2, turn = 220 },
+			{ after = "FlowersWarm", x = -41.3, z = -3.6, stage = 10 },
+			{ before = "BushDead", after = "Bush", x = -34, z = 23.8, stage = 10, turn = 300 },
+			{ after = "FlowersCool", x = -10.7, z = 40.1, stage = 12 },
 			-- Trees
 			{ before = "TreeDead", after = "Tree", x = 17, z = -84, stage = 1 },
 			{ before = "TreeDead", after = "Tree", x = 18, z = -36, stage = 2, turn = 200 },

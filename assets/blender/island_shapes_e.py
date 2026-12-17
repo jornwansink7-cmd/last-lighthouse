@@ -44,7 +44,7 @@ def stone_at(r, a):
     for n, (r0, r1, count) in enumerate(BANDS):
         if r0 <= r < r1:
             if count == 0:
-                return n, 0, False
+                return n, math.floor(a / 5) % 6, False  # pieces of the inlay, so a ruin can lose some
             step = 360 / count
             s = (a + (step / 2 if n % 2 else 0)) / step
             seam = r - r0 < SQUARE * .9 or (s - math.floor(s)) * step * math.radians(1) * r < SQUARE * .9
