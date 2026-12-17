@@ -77,6 +77,18 @@ local Lobby = {
 		dustPerPiece = 8,
 		blowGap = 0.3, -- seconds between two hammer blows at least
 	},
+	-- After buying at the ghost fisherman the camera flies to the building (lobby/client/RestoreCamera)
+	restoreCamera = {
+		flyTime = 1.2, -- seconds to the building
+		holdTime = 1.2, -- seconds it looks at the finished building
+		backTime = 1, -- seconds back to the player
+		elevation = 24, -- degrees the camera looks down
+		sizeFactor = 1.15, -- distance = the biggest side of the building times this, plus padding
+		padding = 10, -- studs
+		minDistance = 24, -- studs
+		middleRadius = 8, -- studs: a spot this close to the middle of the island is watched from the south
+		focusRadius = 30, -- studs around the spot: further pieces (a slice of the square) do not count
+	},
 	dustColor = Color3.fromRGB(190, 175, 150),
 	sparkColor = Color3.fromRGB(255, 210, 120),
 }

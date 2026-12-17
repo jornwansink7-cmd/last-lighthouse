@@ -109,12 +109,21 @@ local function buildRow(index: number, upgrade: Upgrades.UpgradeConfig): Row
 	return { frame = frame, badge = badge, title = title, info = info, price = price, button = button }
 end
 
+local wantScroll = false -- scroll to the next upgrade as soon as the list knows its height
+
+local function applyScroll()
+	local row = rows[math.min(bought() + 1, #rows)]
+	if not wantScroll or not row or list.CanvasSize.Y.Offset <= 0 then
+		return
+	end
+	wantScroll = false
+	list.CanvasPosition = Vector2.new(0, math.max(0, (row.frame.LayoutOrder - 3) * (ROW_HEIGHT + 6))) -- Roblox keeps it inside the canvas
+end
+
 -- Scrolls so the next upgrade is in view.
 local function scrollToNext()
-	local row = rows[math.min(bought() + 1, #rows)]
-	if row then
-		list.CanvasPosition = Vector2.new(0, math.max(0, (row.frame.LayoutOrder - 3) * (ROW_HEIGHT + 6)))
-	end
+	wantScroll = true
+	applyScroll()
 end
 
 function UpgradeMenuController.refresh()
@@ -184,7 +193,6 @@ local function build()
 	list.Size = UDim2.new(1, -2 * PADDING, 1, -(HEADER_HEIGHT + PADDING))
 	list.ScrollBarThickness = 6
 	list.ScrollBarImageColor3 = colors.gold
-	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	list.CanvasSize = UDim2.new()
 	list.Parent = menu
 	local layout = Instance.new("UIListLayout")
@@ -195,7 +203,17 @@ local function build()
 	pad.PaddingTop = UDim.new(0, 2)
 	pad.PaddingLeft = UDim.new(0, 2)
 	pad.PaddingRight = UDim.new(0, 12)
+	pad.PaddingBottom = UDim.new(0, 4)
 	pad.Parent = list
+	-- The canvas is as high as the rows (AutomaticCanvasSize cut off the last one).
+	local function fitCanvas()
+		local fit = menu:FindFirstChildOfClass("UIScale") -- the menu shrinks on small screens
+		local scale = if fit and fit.Scale > 0 then fit.Scale else 1
+		list.CanvasSize = UDim2.fromOffset(0, layout.AbsoluteContentSize.Y / scale + 6)
+		applyScroll()
+	end
+	layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fitCanvas)
+	fitCanvas()
 
 	for index, upgrade in Upgrades.list do
 		table.insert(rows, buildRow(index, upgrade))
@@ -209,7 +227,7 @@ local function build()
 		if visible then
 			UpgradeMenuController.refresh()
 			UiKit.popIn(menu)
-			task.defer(scrollToNext)
+			task.delay(Theme.openTime + 0.05, scrollToNext) -- after it has popped open (earlier it stays on top)
 		end
 	end)
 end

@@ -11,9 +11,12 @@ local GameState = require(ReplicatedStorage.Shared.GameState)
 local Chests = require(ReplicatedStorage.Shared.Config.Chests)
 local IslandNature = require(script.Parent.IslandNature)
 local LobbyModelBuilder = require(script.Parent.LobbyModelBuilder)
+local LobbyModels = require(ReplicatedStorage.Shared.Config.LobbyModels)
 local FireEffect = require(script.Parent.FireEffect)
 local RestoreAnimation = require(script.Parent.RestoreAnimation)
+local RestoreCamera = require(script.Parent.RestoreCamera)
 local SmithyScene = require(script.Parent.SmithyScene)
+local UpgradeMenuController = require(script.Parent.UpgradeMenuController)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 
 local PlayerAttr = GameState.PlayerAttributes
@@ -40,12 +43,23 @@ local function setShown(spot: Spot, model: Model, shown: boolean)
 	model.Parent = if shown then spot.folder else nil
 end
 
+-- Bought at the ghost fisherman (his menu is open): the menu closes, the camera flies to the spot to
+-- watch, and afterwards the menu opens again.
 local function playRestoreEffect(spot: Spot)
+	local watching = UpgradeMenuController.isOpen()
+	if watching then
+		UpgradeMenuController.close()
+		RestoreCamera.start(spot.broken, spot.restored, LobbyModels.spots[spot.upgrade.id].position)
+	end
 	RestoreAnimation.play(spot.broken, spot.restored, function()
 		setShown(spot, spot.broken, false)
 	end, function()
 		setShown(spot, spot.restored, true)
 	end)
+	if watching then
+		RestoreCamera.finish()
+		UpgradeMenuController.open()
+	end
 end
 
 local function refresh()
