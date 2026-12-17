@@ -1,11 +1,11 @@
 --!strict
 -- The Trofeeënhal (upgrade TrophyHall), only for players who restored it (like the rest of their
 -- island, built locally):
---   * In front of the hall: one pedestal per boss of the game (Defense locations and story
---     bosses). A boss you helped defeat (attribute BossesDefeated) gets a small statue (its own
---     voxel model; a gold placeholder while it loads) and its name; the others stay an empty grey
---     pedestal with "???".
---   * On the hall's east wall: the kills ranking (ReplicatedStorage attribute KillsLeaderboard,
+--   * Inside the hall: one plinth per boss of the game (Defense locations and story bosses; the
+--     plinths are part of the hall's model, places in Lobby.trophyPlinths). A boss you helped
+--     defeat (attribute BossesDefeated) gets a small statue (its own voxel model; a gold placeholder
+--     while it loads) and its name; the other plinths stay empty with "???".
+--   * On the hall's back wall: the kills ranking (ReplicatedStorage attribute KillsLeaderboard,
 --     written by the server's LeaderboardService).
 
 local HttpService = game:GetService("HttpService")
@@ -15,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Bosses = require(ReplicatedStorage.Shared.Config.Bosses)
 local DefenseLocations = require(ReplicatedStorage.Shared.Config.DefenseLocations)
 local Lobby = require(ReplicatedStorage.Shared.Config.Lobby)
+local LobbyModels = require(ReplicatedStorage.Shared.Config.LobbyModels)
 local StoryStages = require(ReplicatedStorage.Shared.Config.StoryStages)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
@@ -30,7 +31,7 @@ type Boss = { name: string, modelId: string? }
 type Pedestal = {
 	name: string,
 	modelId: string?, -- nil: this boss has no voxel model
-	top: Vector3, -- middle of the pedestal's top
+	top: CFrame, -- middle of the plinth's top, turned the way the statue looks
 	statue: Model,
 	isReal: boolean, -- the voxel model was loaded (or tried) already
 	label: TextLabel,
@@ -97,39 +98,28 @@ local function newPart(name: string, size: Vector3, cframe: CFrame, color: Color
 	return part
 end
 
--- The ground height under a point (the island is uneven), ignoring the display itself. With
--- streaming the island may not be loaded yet: then `fallback` (the bottom of the hall).
-local function groundAt(position: Vector3, fallback: number): number
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = { display }
-	local result = workspace:Raycast(position + Vector3.new(0, 30, 0), Vector3.new(0, -80, 0), params)
-	return if result then result.Position.Y else fallback
-end
-
-local function buildPedestal(boss: Boss, at: Vector3, floorY: number, height: number): Pedestal
-	local size = Vector3.new(Lobby.pedestalSize.X, height, Lobby.pedestalSize.Y)
-	local base = groundAt(at, floorY)
-	local pedestal = newPart("Pedestal", size, CFrame.new(at.X, base + size.Y / 2, at.Z), Lobby.emptyPedestalColor, display)
-	pedestal.Material = Enum.Material.Slate
-
+local function buildPedestal(boss: Boss, top: CFrame): Pedestal
 	-- Placeholder statue: a body and a head, until the real one is loaded.
 	local statue = Instance.new("Model")
 	statue.Name = "Statue"
-	local top = base + size.Y
-	newPart("Body", Vector3.new(1.2, 2, 1.2), CFrame.new(at.X, top + 1, at.Z), Lobby.statueColor, statue)
-	newPart("Head", Vector3.new(0.9, 0.9, 0.9), CFrame.new(at.X, top + 2.45, at.Z), Lobby.statueColor, statue)
+	newPart("Body", Vector3.new(1.2, 2, 1.2), top * CFrame.new(0, 1, 0), Lobby.statueColor, statue)
+	newPart("Head", Vector3.new(0.9, 0.9, 0.9), top * CFrame.new(0, 2.45, 0), Lobby.statueColor, statue)
 	for _, part in statue:GetChildren() do
 		(part :: Part).Material = Enum.Material.Metal
 	end
 	statue.Parent = display
-
+	-- The name hangs on an invisible point above the plinth.
+	local point = newPart("NamePoint", Vector3.one * 0.2, top, Lobby.statueColor, display)
+	point.Transparency = 1
+	point.CanCollide = false
+	point.CanQuery = false
+	point.CanTouch = false
 	local tag = Instance.new("BillboardGui")
 	tag.Name = "NameTag"
 	tag.Size = UDim2.fromOffset(160, 30)
-	tag.StudsOffset = Vector3.new(0, height / 2 + Lobby.statueSize.Y + 0.5, 0)
-	tag.MaxDistance = 40
-	tag.Adornee = pedestal
+	tag.StudsOffset = Vector3.new(0, Lobby.statueSize.Y + 0.5, 0)
+	tag.MaxDistance = 30
+	tag.Adornee = point
 	local label = Instance.new("TextLabel")
 	label.BackgroundTransparency = 1
 	label.Size = UDim2.fromScale(1, 1)
@@ -137,11 +127,11 @@ local function buildPedestal(boss: Boss, at: Vector3, floorY: number, height: nu
 	label.TextSize = 16
 	label.TextStrokeTransparency = 0.4
 	label.Parent = tag
-	tag.Parent = pedestal
+	tag.Parent = point
 	return {
 		name = boss.name,
 		modelId = boss.modelId,
-		top = Vector3.new(at.X, top, at.Z),
+		top = top,
 		statue = statue,
 		isReal = boss.modelId == nil,
 		label = label,
@@ -171,24 +161,27 @@ local function makeStatue(pedestal: Pedestal): Model?
 	local _, size = statue:GetBoundingBox()
 	statue:ScaleTo(math.min(Lobby.statueSize.X / math.max(size.X, size.Z), Lobby.statueSize.Y / size.Y))
 	local box, scaled = statue:GetBoundingBox()
-	statue:PivotTo(CFrame.new(pedestal.top + Vector3.new(0, scaled.Y / 2, 0) - box.Position) * statue:GetPivot())
+	-- Turn it first (around its own middle), then put the bottom of its box on the plinth.
+	statue:PivotTo(pedestal.top.Rotation * CFrame.new(-box.Position) * statue:GetPivot())
+	box, scaled = statue:GetBoundingBox()
+	statue:PivotTo(CFrame.new(pedestal.top.Position + Vector3.new(0, scaled.Y / 2, 0) - box.Position) * statue:GetPivot())
 	return statue
 end
 
-local function buildBoard(body: BasePart)
-	local size = Lobby.rankingBoardSize
-	local east = body.Position + Vector3.new(body.Size.X / 2 + 0.15, 0, 0)
-	local y = body.Position.Y - body.Size.Y / 2 + size.Y / 2 + 1.5
+local function buildBoard(origin: Vector3)
+	local spec = Lobby.rankingBoard
 	local board = newPart(
 		"RankingBoard",
-		Vector3.new(0.3, size.Y, size.X),
-		CFrame.new(east.X, y, east.Z),
+		Vector3.new(spec.size.X, spec.size.Y, 0.1),
+		CFrame.new(origin + spec.at + Vector3.new(0, 0, 0.05)),
 		colors.panel,
 		display
 	)
+	board.CanCollide = false
+	board.CanQuery = false
 	local gui = Instance.new("SurfaceGui")
-	gui.Face = Enum.NormalId.Right
-	gui.PixelsPerStud = 40
+	gui.Face = Enum.NormalId.Front
+	gui.PixelsPerStud = 50
 	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
 	gui.Parent = board
 	local title = Instance.new("TextLabel")
@@ -204,7 +197,7 @@ local function buildBoard(body: BasePart)
 	rankingText.BackgroundTransparency = 1
 	rankingText.FontFace = Theme.fonts.body
 	rankingText.TextColor3 = colors.text
-	rankingText.TextSize = 22
+	rankingText.TextScaled = true
 	rankingText.TextXAlignment = Enum.TextXAlignment.Left
 	rankingText.TextYAlignment = Enum.TextYAlignment.Top
 	rankingText.Position = UDim2.fromScale(0.06, 0.2)
@@ -266,47 +259,26 @@ local function loadStatues()
 	isLoading = false
 end
 
-local function build(body: BasePart)
-	hallPosition = body.Position
+local function build()
+	local origin = LobbyModels.spots[Lobby.trophyHallUpgradeId].position
+	hallPosition = origin
 	display = Instance.new("Folder")
 	display.Name = "TrophyDisplay"
-	display.Parent = workspace -- parented while building, so the ground raycasts can skip it
-
-	local bosses = allBosses()
-	local rows = Lobby.trophyRowDistances
-	local perRow = math.ceil(#bosses / #rows)
-	local frontZ = body.Position.Z - body.Size.Z / 2 -- the hall's door side faces -Z
-	for index, boss in bosses do
-		local row = math.ceil(index / perRow)
-		local column = (index - 1) % perRow
-		local countInRow = math.min(perRow, #bosses - (row - 1) * perRow)
-		local x = body.Position.X + Lobby.trophyOffset + (column - (countInRow - 1) / 2) * Lobby.trophySpacing
-		local z = frontZ - rows[row]
-		table.insert(pedestals, buildPedestal(boss, Vector3.new(x, body.Position.Y, z), body.Position.Y - body.Size.Y / 2, Lobby.trophyRowHeights[row]))
+	for index, boss in allBosses() do
+		local plinth = Lobby.trophyPlinths[index]
+		if not plinth then
+			warn(`[TrophyHallController] no plinth for boss {boss.name}: add one to Lobby.trophyPlinths`)
+			continue
+		end
+		local top = CFrame.new(origin + plinth.at) * CFrame.Angles(0, math.rad(plinth.turn), 0)
+		table.insert(pedestals, buildPedestal(boss, top))
 	end
-	local light = Lobby.trophyLight
-	local at = Vector3.new(body.Position.X + Lobby.trophyOffset, body.Position.Y - body.Size.Y / 2 + light.height, frontZ - light.distance)
-	local holder = newPart("Light", Vector3.one, CFrame.new(at), light.color, display)
-	holder.Transparency = 1
-	holder.CanCollide = false
-	holder.CanQuery = false
-	local lamp = Instance.new("PointLight")
-	lamp.Color = light.color
-	lamp.Brightness = light.brightness
-	lamp.Range = light.range
-	lamp.Parent = holder
-	buildBoard(body)
+	buildBoard(origin)
 end
 
 function TrophyHallController:Start()
 	task.spawn(function()
-		local hall = workspace:WaitForChild("Lobby"):WaitForChild("Upgrades"):WaitForChild(Lobby.trophyHallUpgradeId)
-		local body = hall:WaitForChild("Restored"):WaitForChild("Body", 10)
-		if not body or not body:IsA("BasePart") then
-			warn("[TrophyHallController] Lobby.Upgrades.TrophyHall.Restored.Body is missing")
-			return
-		end
-		build(body)
+		build()
 		refresh()
 		refreshRanking()
 		player:GetAttributeChangedSignal(PlayerAttr.UpgradesBought):Connect(refresh)

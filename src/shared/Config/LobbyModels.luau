@@ -1,7 +1,7 @@
 --!strict
 -- The voxel 3D models of the lobby: which models stand on the spot of an upgrade, abandoned and
 -- restored. Shapes: assets/blender/smithy_shapes.py and
--- island_shapes_a.py, _b.py and _c.py; parts: LobbyMeshParts (generated).
+-- island_shapes_a.py, _b.py, _c.py and _d.py; parts: LobbyMeshParts (generated).
 -- The blocks in Lobby.model.json stay there invisibly: you walk against those, they carry the lights
 -- and prompts, and they show when a model cannot load.
 
@@ -41,7 +41,7 @@ export type NatureItem = {
 local v = Vector3.new
 
 local ISLAND_TEXTURE = "rbxassetid://80049236405908" -- the palette (assets/models/lobby/IslandA_texture.png) as imported with IslandA.fbx
-local ISLAND_B_TEXTURE = "rbxassetid://73824405304057" -- same for IslandB.fbx; starts with the colours of IslandA, so it also fits those models; IslandC.fbx uses the same colours
+local ISLAND_B_TEXTURE = "rbxassetid://73824405304057" -- same for IslandB.fbx; starts with the colours of IslandA, so it also fits those models; IslandC.fbx and IslandD.fbx use the same colours
 
 -- A straight path of `count` strips of 8 studs, the first one at (x, z). `along`: "x" or "z".
 local function path(list: { Placement }, model: string, x: number, z: number, along: string, count: number)
@@ -195,6 +195,24 @@ local LobbyModels = {
 				{ model = "Stairs", offset = v(0, -3.92, 19.2), turn = 180 },
 			},
 		},
+		LighthouseLamp = {
+			position = v(0, 39.65, 0), -- on the rim of the broken tower; later hidden inside the restored one
+			texture = ISLAND_B_TEXTURE,
+			broken = { { model = "LampOld" } },
+			restored = { { model = "LampNew" } },
+		},
+		TrophyHall = {
+			position = v(-51, 0, 64), -- the statues on its plinths: Lobby.trophyPlinths
+			texture = ISLAND_B_TEXTURE,
+			broken = { { model = "TrophyHallRuin" } },
+			restored = { { model = "TrophyHall" } },
+		},
+		Lighthouse = {
+			position = v(0, 0, 0),
+			texture = ISLAND_B_TEXTURE,
+			broken = { { model = "LighthouseRuin" } },
+			restored = { { model = "Lighthouse" } },
+		},
 	} :: { [string]: Spot },
 
 	-- Parts with this name are see-through (0..1)
@@ -261,8 +279,8 @@ local LobbyModels = {
 			{ before = "BushDead", after = "Bush", x = 52, z = 36, stage = 4 },
 			{ before = "BushDead", after = "Bush", x = 61, z = 14, stage = 5, turn = 90 },
 			{ before = "BushDead", after = "Bush", x = -46, z = -86, stage = 6 },
-			{ before = "BushDead", after = "Bush", x = 12, z = -8, stage = 7, turn = 90 },
-			{ before = "BushDead", after = "Bush", x = -12, z = 8, stage = 7, turn = 90 },
+			{ before = "BushDead", after = "Bush", x = 15, z = -10, stage = 7, turn = 90 },
+			{ before = "BushDead", after = "Bush", x = -15, z = 10, stage = 7, turn = 90 },
 			{ before = "BushDead", after = "Bush", x = -66, z = 32, stage = 8, turn = 90 },
 			{ before = "BushDead", after = "Bush", x = 10, z = 22, stage = 10 },
 			{ before = "BushDead", after = "Bush", x = 13, z = -30, stage = 11 },
@@ -319,7 +337,7 @@ local LobbyModels = {
 			Rect.new(29, 21, 68, 50),
 			Rect.new(-52, -64, -24, -42), -- smithy
 			Rect.new(-73, -37, -48, -15), -- workbench
-			Rect.new(-14, -18, 15, 11), -- lighthouse
+			Rect.new(-16, -18, 16, 14), -- lighthouse
 			Rect.new(-13, -51, 14, -30), -- campfire
 			Rect.new(39, -4, 68, 20), -- keeper's house
 			Rect.new(8, 0, 32, 24), -- arsenal

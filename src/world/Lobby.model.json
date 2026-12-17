@@ -15172,21 +15172,73 @@
        "ClassName": "Model",
        "Children": [
         {
+         "Name": "Boards",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           11.44,
+           0.52,
+           2.08
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             0.0,
+             39.91,
+             0.0
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
          "Name": "OldLamp",
          "ClassName": "Part",
          "Properties": {
           "Anchored": true,
           "Size": [
-           3.4,
-           3,
-           3.4
+           3.12,
+           5.2,
+           3.12
           ],
           "CFrame": {
            "CFrame": {
             "position": [
-             -2,
-             31.5,
-             3.5
+             0.0,
+             42.77,
+             4.68
             ],
             "orientation": [
              [
@@ -15229,16 +15281,16 @@
          "Properties": {
           "Anchored": true,
           "Size": [
-           1.4,
-           1.2,
-           0.4
+           0.2,
+           0.2,
+           0.2
           ],
           "CFrame": {
            "CFrame": {
             "position": [
-             -2,
-             31.6,
-             1.7
+             0.26,
+             41.99,
+             2.86
             ],
             "orientation": [
              [
@@ -15272,7 +15324,10 @@
           },
           "BottomSurface": {
            "Enum": 0
-          }
+          },
+          "Transparency": 1,
+          "CanCollide": false,
+          "CanQuery": false
          },
          "Children": [
           {
@@ -15303,16 +15358,16 @@
          "Properties": {
           "Anchored": true,
           "Size": [
-           11,
-           0.6,
-           11
+           12.48,
+           1.04,
+           12.48
           ],
           "CFrame": {
            "CFrame": {
             "position": [
-             0,
-             30.6,
-             0
+             0.0,
+             40.17,
+             0.0
             ],
             "orientation": [
              [
@@ -15355,16 +15410,16 @@
          "Properties": {
           "Anchored": true,
           "Size": [
-           5.4,
-           4.2,
-           5.4
+           5.2,
+           5.2,
+           5.2
           ],
           "CFrame": {
            "CFrame": {
             "position": [
-             0,
-             33,
-             0
+             0.0,
+             43.29,
+             0.0
             ],
             "orientation": [
              [
@@ -15398,77 +15453,8 @@
           },
           "BottomSurface": {
            "Enum": 0
-          },
-          "Transparency": 0.5
+          }
          }
-        },
-        {
-         "Name": "LampCore",
-         "ClassName": "Part",
-         "Properties": {
-          "Anchored": true,
-          "Size": [
-           3,
-           3,
-           3
-          ],
-          "CFrame": {
-           "CFrame": {
-            "position": [
-             0,
-             32.8,
-             0
-            ],
-            "orientation": [
-             [
-              1,
-              0,
-              0
-             ],
-             [
-              0,
-              1,
-              0
-             ],
-             [
-              0,
-              0,
-              1
-             ]
-            ]
-           }
-          },
-          "Color": [
-           1.0,
-           0.803921568627451,
-           0.43137254901960786
-          ],
-          "Material": {
-           "Enum": 288
-          },
-          "TopSurface": {
-           "Enum": 0
-          },
-          "BottomSurface": {
-           "Enum": 0
-          }
-         },
-         "Children": [
-          {
-           "Name": "Light",
-           "ClassName": "PointLight",
-           "Properties": {
-            "Range": 60,
-            "Brightness": 1,
-            "Color": [
-             1.0,
-             0.803921568627451,
-             0.43137254901960786
-            ],
-            "Shadows": false
-           }
-          }
-         ]
         },
         {
          "Name": "LampRoof",
@@ -15476,16 +15462,16 @@
          "Properties": {
           "Anchored": true,
           "Size": [
-           6.6,
-           0.7,
-           6.6
+           6.24,
+           2.08,
+           6.24
           ],
           "CFrame": {
            "CFrame": {
             "position": [
-             0,
-             35.45,
-             0
+             0.0,
+             46.93,
+             0.0
             ],
             "orientation": [
              [
@@ -15521,6 +15507,77 @@
            "Enum": 0
           }
          }
+        },
+        {
+         "Name": "LampCore",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           0.2,
+           0.2,
+           0.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -0.26,
+             44.07,
+             0.26
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           1.0,
+           0.803921568627451,
+           0.43137254901960786
+          ],
+          "Material": {
+           "Enum": 288
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          },
+          "Transparency": 1,
+          "CanCollide": false,
+          "CanQuery": false
+         },
+         "Children": [
+          {
+           "Name": "Light",
+           "ClassName": "PointLight",
+           "Properties": {
+            "Range": 16,
+            "Brightness": 0.6,
+            "Color": [
+             1.0,
+             0.803921568627451,
+             0.43137254901960786
+            ],
+            "Shadows": false
+           }
+          }
+         ]
         }
        ]
       },
@@ -23472,16 +23529,16 @@
          "Properties": {
           "Anchored": true,
           "Size": [
-           20,
-           1,
-           14
+           20.4,
+           0.4,
+           22.4
           ],
           "CFrame": {
            "CFrame": {
             "position": [
-             -50,
-             0.5,
-             65
+             -51.2,
+             0.2,
+             64.0
             ],
             "orientation": [
              [
@@ -23519,125 +23576,21 @@
          }
         },
         {
-         "Name": "WallPiece",
+         "Name": "WallBack",
          "ClassName": "Part",
          "Properties": {
           "Anchored": true,
           "Size": [
-           12.0,
-           5.4,
-           1
-          ],
-          "CFrame": {
-           "CFrame": {
-            "position": [
-             -54.0,
-             3.7,
-             71.5
-            ],
-            "orientation": [
-             [
-              1,
-              0,
-              0
-             ],
-             [
-              0,
-              1,
-              0
-             ],
-             [
-              0,
-              0,
-              1
-             ]
-            ]
-           }
-          },
-          "Color": [
-           0.47058823529411764,
-           0.47058823529411764,
-           0.48627450980392156
-          ],
-          "Material": {
-           "Enum": 848
-          },
-          "TopSurface": {
-           "Enum": 0
-          },
-          "BottomSurface": {
-           "Enum": 0
-          }
-         }
-        },
-        {
-         "Name": "WallStump",
-         "ClassName": "Part",
-         "Properties": {
-          "Anchored": true,
-          "Size": [
-           1,
-           3.5999999999999996,
-           7.0
-          ],
-          "CFrame": {
-           "CFrame": {
-            "position": [
-             -40.5,
-             2.8,
-             65
-            ],
-            "orientation": [
-             [
-              1,
-              0,
-              0
-             ],
-             [
-              0,
-              1,
-              0
-             ],
-             [
-              0,
-              0,
-              1
-             ]
-            ]
-           }
-          },
-          "Color": [
-           0.47058823529411764,
-           0.47058823529411764,
-           0.48627450980392156
-          ],
-          "Material": {
-           "Enum": 848
-          },
-          "TopSurface": {
-           "Enum": 0
-          },
-          "BottomSurface": {
-           "Enum": 0
-          }
-         }
-        },
-        {
-         "Name": "Moss",
-         "ClassName": "Part",
-         "Properties": {
-          "Anchored": true,
-          "Size": [
-           12.2,
-           0.4,
+           20.4,
+           5.6,
            1.2
           ],
           "CFrame": {
            "CFrame": {
             "position": [
-             -54.0,
-             6.6000000000000005,
-             71.5
+             -51.2,
+             3.2,
+             74.6
             ],
             "orientation": [
              [
@@ -23659,12 +23612,12 @@
            }
           },
           "Color": [
-           0.27450980392156865,
-           0.4117647058823529,
-           0.21568627450980393
+           0.47058823529411764,
+           0.47058823529411764,
+           0.48627450980392156
           ],
           "Material": {
-           "Enum": 1280
+           "Enum": 848
           },
           "TopSurface": {
            "Enum": 0
@@ -23675,21 +23628,229 @@
          }
         },
         {
-         "Name": "Rubble",
+         "Name": "WallLeft",
          "ClassName": "Part",
          "Properties": {
           "Anchored": true,
           "Size": [
-           2.5,
-           1.6,
-           2
+           1.2,
+           6.4,
+           21.2
           ],
           "CFrame": {
            "CFrame": {
             "position": [
-             -46.0,
-             1.8,
-             62.2
+             -41.6,
+             3.6,
+             63.4
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.47058823529411764,
+           0.47058823529411764,
+           0.48627450980392156
+          ],
+          "Material": {
+           "Enum": 848
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "WallRight",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           1.2,
+           3.2,
+           21.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -60.8,
+             2.0,
+             63.4
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.47058823529411764,
+           0.47058823529411764,
+           0.48627450980392156
+          ],
+          "Material": {
+           "Enum": 848
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "FrontLeft",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           8.4,
+           3.2,
+           1.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -45.2,
+             2.0,
+             53.4
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.47058823529411764,
+           0.47058823529411764,
+           0.48627450980392156
+          ],
+          "Material": {
+           "Enum": 848
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "FrontRight",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           8.4,
+           3.2,
+           1.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -57.2,
+             2.0,
+             53.4
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.47058823529411764,
+           0.47058823529411764,
+           0.48627450980392156
+          ],
+          "Material": {
+           "Enum": 848
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "Plinth0",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           2.4,
+           1.6,
+           2.4
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -43.4,
+             1.2,
+             57.6
             ],
             "orientation": [
              [
@@ -23727,21 +23888,21 @@
          }
         },
         {
-         "Name": "Weeds",
+         "Name": "Plinth1",
          "ClassName": "Part",
          "Properties": {
           "Anchored": true,
           "Size": [
-           3,
-           1.5,
-           3
+           2.4,
+           0.4,
+           2.4
           ],
           "CFrame": {
            "CFrame": {
             "position": [
-             -55.0,
-             1.75,
-             61.5
+             -43.4,
+             0.6,
+             60.8
             ],
             "orientation": [
              [
@@ -23763,12 +23924,584 @@
            }
           },
           "Color": [
-           0.27450980392156865,
-           0.4117647058823529,
-           0.21568627450980393
+           0.3137254901960784,
+           0.3137254901960784,
+           0.33725490196078434
           ],
           "Material": {
-           "Enum": 1280
+           "Enum": 800
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "Plinth2",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           2.4,
+           1.6,
+           2.4
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -43.4,
+             1.2,
+             64.0
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.3137254901960784,
+           0.3137254901960784,
+           0.33725490196078434
+          ],
+          "Material": {
+           "Enum": 800
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "Plinth3",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           2.4,
+           1.6,
+           2.4
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -43.4,
+             1.2,
+             67.2
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.3137254901960784,
+           0.3137254901960784,
+           0.33725490196078434
+          ],
+          "Material": {
+           "Enum": 800
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "Plinth4",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           2.4,
+           0.4,
+           2.4
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -43.4,
+             0.6,
+             70.4
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.3137254901960784,
+           0.3137254901960784,
+           0.33725490196078434
+          ],
+          "Material": {
+           "Enum": 800
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "Plinth5",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           2.4,
+           1.6,
+           2.4
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -59.0,
+             1.2,
+             57.6
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.3137254901960784,
+           0.3137254901960784,
+           0.33725490196078434
+          ],
+          "Material": {
+           "Enum": 800
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "Plinth6",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           2.4,
+           1.6,
+           2.4
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -59.0,
+             1.2,
+             60.8
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.3137254901960784,
+           0.3137254901960784,
+           0.33725490196078434
+          ],
+          "Material": {
+           "Enum": 800
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "Plinth7",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           2.4,
+           0.4,
+           2.4
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -59.0,
+             0.6,
+             64.0
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.3137254901960784,
+           0.3137254901960784,
+           0.33725490196078434
+          ],
+          "Material": {
+           "Enum": 800
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "Plinth8",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           2.4,
+           1.6,
+           2.4
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -59.0,
+             1.2,
+             67.2
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.3137254901960784,
+           0.3137254901960784,
+           0.33725490196078434
+          ],
+          "Material": {
+           "Enum": 800
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "Plinth9",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           2.4,
+           1.6,
+           2.4
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -59.0,
+             1.2,
+             70.4
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.3137254901960784,
+           0.3137254901960784,
+           0.33725490196078434
+          ],
+          "Material": {
+           "Enum": 800
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "Plinth10",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           2.4,
+           0.4,
+           2.4
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -46.2,
+             0.6,
+             72.8
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.3137254901960784,
+           0.3137254901960784,
+           0.33725490196078434
+          ],
+          "Material": {
+           "Enum": 800
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "Plinth11",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           2.4,
+           1.6,
+           2.4
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -51.0,
+             1.2,
+             72.8
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.3137254901960784,
+           0.3137254901960784,
+           0.33725490196078434
+          ],
+          "Material": {
+           "Enum": 800
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "Plinth12",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           2.4,
+           1.6,
+           2.4
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -55.8,
+             1.2,
+             72.8
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.3137254901960784,
+           0.3137254901960784,
+           0.33725490196078434
+          ],
+          "Material": {
+           "Enum": 800
           },
           "TopSurface": {
            "Enum": 0
@@ -23790,16 +24523,16 @@
          "Properties": {
           "Anchored": true,
           "Size": [
-           20,
-           1,
-           14
+           20.4,
+           0.4,
+           22.4
           ],
           "CFrame": {
            "CFrame": {
             "position": [
-             -50,
-             0.5,
-             65
+             -51.2,
+             0.2,
+             64.0
             ],
             "orientation": [
              [
@@ -23837,21 +24570,281 @@
          }
         },
         {
-         "Name": "Body",
+         "Name": "WallBack",
          "ClassName": "Part",
          "Properties": {
           "Anchored": true,
           "Size": [
-           20,
-           12,
-           14
+           20.4,
+           11.6,
+           1.2
           ],
           "CFrame": {
            "CFrame": {
             "position": [
-             -50,
-             7.0,
-             65
+             -51.2,
+             6.2,
+             74.6
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.6470588235294118,
+           0.6470588235294118,
+           0.6588235294117647
+          ],
+          "Material": {
+           "Enum": 848
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "WallLeft",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           1.2,
+           11.6,
+           21.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -41.6,
+             6.2,
+             63.4
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.6470588235294118,
+           0.6470588235294118,
+           0.6588235294117647
+          ],
+          "Material": {
+           "Enum": 848
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "WallRight",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           1.2,
+           11.6,
+           21.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -60.8,
+             6.2,
+             63.4
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.6470588235294118,
+           0.6470588235294118,
+           0.6588235294117647
+          ],
+          "Material": {
+           "Enum": 848
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "FrontLeft",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           8.4,
+           11.6,
+           1.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -45.2,
+             6.2,
+             53.4
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.6470588235294118,
+           0.6470588235294118,
+           0.6588235294117647
+          ],
+          "Material": {
+           "Enum": 848
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "FrontRight",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           8.4,
+           11.6,
+           1.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -57.2,
+             6.2,
+             53.4
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.6470588235294118,
+           0.6470588235294118,
+           0.6588235294117647
+          ],
+          "Material": {
+           "Enum": 848
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "FrontTop",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           3.6,
+           4.8,
+           1.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -51.2,
+             9.6,
+             53.4
             ],
             "orientation": [
              [
@@ -23894,16 +24887,68 @@
          "Properties": {
           "Anchored": true,
           "Size": [
-           21.5,
-           1.5,
-           15.5
+           22.0,
+           1.6,
+           24.0
           ],
           "CFrame": {
            "CFrame": {
             "position": [
-             -50,
-             13.75,
-             65
+             -51.2,
+             12.8,
+             64.0
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2980392156862745,
+           0.3843137254901961,
+           0.48627450980392156
+          ],
+          "Material": {
+           "Enum": 800
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "Plinth0",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           2.4,
+           1.6,
+           2.4
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -43.4,
+             1.2,
+             57.6
             ],
             "orientation": [
              [
@@ -23930,7 +24975,7 @@
            0.33725490196078434
           ],
           "Material": {
-           "Enum": 528
+           "Enum": 800
           },
           "TopSurface": {
            "Enum": 0
@@ -23941,21 +24986,21 @@
          }
         },
         {
-         "Name": "Door",
+         "Name": "Plinth1",
          "ClassName": "Part",
          "Properties": {
           "Anchored": true,
           "Size": [
-           3,
-           5,
-           0.3
+           2.4,
+           1.6,
+           2.4
           ],
           "CFrame": {
            "CFrame": {
             "position": [
-             -50,
-             3.5,
-             57.85
+             -43.4,
+             1.2,
+             60.8
             ],
             "orientation": [
              [
@@ -23977,12 +25022,12 @@
            }
           },
           "Color": [
-           0.43137254901960786,
            0.3137254901960784,
-           0.20392156862745098
+           0.3137254901960784,
+           0.33725490196078434
           ],
           "Material": {
-           "Enum": 512
+           "Enum": 800
           },
           "TopSurface": {
            "Enum": 0
@@ -23993,21 +25038,593 @@
          }
         },
         {
-         "Name": "WindowLeft",
+         "Name": "Plinth2",
          "ClassName": "Part",
          "Properties": {
           "Anchored": true,
           "Size": [
-           2,
-           2,
-           0.3
+           2.4,
+           1.6,
+           2.4
           ],
           "CFrame": {
            "CFrame": {
             "position": [
-             -55.5,
-             8.2,
-             57.85
+             -43.4,
+             1.2,
+             64.0
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.3137254901960784,
+           0.3137254901960784,
+           0.33725490196078434
+          ],
+          "Material": {
+           "Enum": 800
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "Plinth3",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           2.4,
+           1.6,
+           2.4
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -43.4,
+             1.2,
+             67.2
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.3137254901960784,
+           0.3137254901960784,
+           0.33725490196078434
+          ],
+          "Material": {
+           "Enum": 800
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "Plinth4",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           2.4,
+           1.6,
+           2.4
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -43.4,
+             1.2,
+             70.4
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.3137254901960784,
+           0.3137254901960784,
+           0.33725490196078434
+          ],
+          "Material": {
+           "Enum": 800
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "Plinth5",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           2.4,
+           1.6,
+           2.4
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -59.0,
+             1.2,
+             57.6
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.3137254901960784,
+           0.3137254901960784,
+           0.33725490196078434
+          ],
+          "Material": {
+           "Enum": 800
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "Plinth6",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           2.4,
+           1.6,
+           2.4
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -59.0,
+             1.2,
+             60.8
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.3137254901960784,
+           0.3137254901960784,
+           0.33725490196078434
+          ],
+          "Material": {
+           "Enum": 800
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "Plinth7",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           2.4,
+           1.6,
+           2.4
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -59.0,
+             1.2,
+             64.0
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.3137254901960784,
+           0.3137254901960784,
+           0.33725490196078434
+          ],
+          "Material": {
+           "Enum": 800
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "Plinth8",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           2.4,
+           1.6,
+           2.4
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -59.0,
+             1.2,
+             67.2
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.3137254901960784,
+           0.3137254901960784,
+           0.33725490196078434
+          ],
+          "Material": {
+           "Enum": 800
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "Plinth9",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           2.4,
+           1.6,
+           2.4
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -59.0,
+             1.2,
+             70.4
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.3137254901960784,
+           0.3137254901960784,
+           0.33725490196078434
+          ],
+          "Material": {
+           "Enum": 800
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "Plinth10",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           2.4,
+           1.6,
+           2.4
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -46.2,
+             1.2,
+             72.8
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.3137254901960784,
+           0.3137254901960784,
+           0.33725490196078434
+          ],
+          "Material": {
+           "Enum": 800
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "Plinth11",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           2.4,
+           1.6,
+           2.4
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -51.0,
+             1.2,
+             72.8
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.3137254901960784,
+           0.3137254901960784,
+           0.33725490196078434
+          ],
+          "Material": {
+           "Enum": 800
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "Plinth12",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           2.4,
+           1.6,
+           2.4
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -55.8,
+             1.2,
+             72.8
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.3137254901960784,
+           0.3137254901960784,
+           0.33725490196078434
+          ],
+          "Material": {
+           "Enum": 800
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "Lantern0",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           0.2,
+           0.2,
+           0.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -46.4,
+             7.8,
+             57.8
             ],
             "orientation": [
              [
@@ -24041,25 +25658,44 @@
           },
           "BottomSurface": {
            "Enum": 0
+          },
+          "Transparency": 1,
+          "CanCollide": false,
+          "CanQuery": false
+         },
+         "Children": [
+          {
+           "Name": "Light",
+           "ClassName": "PointLight",
+           "Properties": {
+            "Range": 16,
+            "Brightness": 0.25,
+            "Color": [
+             1.0,
+             0.803921568627451,
+             0.43137254901960786
+            ],
+            "Shadows": false
+           }
           }
-         }
+         ]
         },
         {
-         "Name": "WindowRight",
+         "Name": "Lantern1",
          "ClassName": "Part",
          "Properties": {
           "Anchored": true,
           "Size": [
-           2,
-           2,
-           0.3
+           0.2,
+           0.2,
+           0.2
           ],
           "CFrame": {
            "CFrame": {
             "position": [
-             -44.5,
-             8.2,
-             57.85
+             -56.0,
+             7.8,
+             57.8
             ],
             "orientation": [
              [
@@ -24093,8 +25729,311 @@
           },
           "BottomSurface": {
            "Enum": 0
+          },
+          "Transparency": 1,
+          "CanCollide": false,
+          "CanQuery": false
+         },
+         "Children": [
+          {
+           "Name": "Light",
+           "ClassName": "PointLight",
+           "Properties": {
+            "Range": 16,
+            "Brightness": 0.25,
+            "Color": [
+             1.0,
+             0.803921568627451,
+             0.43137254901960786
+            ],
+            "Shadows": false
+           }
           }
-         }
+         ]
+        },
+        {
+         "Name": "Lantern2",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           0.2,
+           0.2,
+           0.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -46.4,
+             7.8,
+             66.6
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           1.0,
+           0.803921568627451,
+           0.43137254901960786
+          ],
+          "Material": {
+           "Enum": 288
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          },
+          "Transparency": 1,
+          "CanCollide": false,
+          "CanQuery": false
+         },
+         "Children": [
+          {
+           "Name": "Light",
+           "ClassName": "PointLight",
+           "Properties": {
+            "Range": 16,
+            "Brightness": 0.25,
+            "Color": [
+             1.0,
+             0.803921568627451,
+             0.43137254901960786
+            ],
+            "Shadows": false
+           }
+          }
+         ]
+        },
+        {
+         "Name": "Lantern3",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           0.2,
+           0.2,
+           0.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -56.0,
+             7.8,
+             66.6
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           1.0,
+           0.803921568627451,
+           0.43137254901960786
+          ],
+          "Material": {
+           "Enum": 288
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          },
+          "Transparency": 1,
+          "CanCollide": false,
+          "CanQuery": false
+         },
+         "Children": [
+          {
+           "Name": "Light",
+           "ClassName": "PointLight",
+           "Properties": {
+            "Range": 16,
+            "Brightness": 0.25,
+            "Color": [
+             1.0,
+             0.803921568627451,
+             0.43137254901960786
+            ],
+            "Shadows": false
+           }
+          }
+         ]
+        },
+        {
+         "Name": "LampDoorLeft",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           0.2,
+           0.2,
+           0.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -48.8,
+             3.8,
+             52.2
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           1.0,
+           0.803921568627451,
+           0.43137254901960786
+          ],
+          "Material": {
+           "Enum": 288
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          },
+          "Transparency": 1,
+          "CanCollide": false,
+          "CanQuery": false
+         },
+         "Children": [
+          {
+           "Name": "Light",
+           "ClassName": "PointLight",
+           "Properties": {
+            "Range": 12,
+            "Brightness": 0.3,
+            "Color": [
+             1.0,
+             0.803921568627451,
+             0.43137254901960786
+            ],
+            "Shadows": false
+           }
+          }
+         ]
+        },
+        {
+         "Name": "LampDoorRight",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           0.2,
+           0.2,
+           0.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -53.6,
+             3.8,
+             52.2
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           1.0,
+           0.803921568627451,
+           0.43137254901960786
+          ],
+          "Material": {
+           "Enum": 288
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          },
+          "Transparency": 1,
+          "CanCollide": false,
+          "CanQuery": false
+         },
+         "Children": [
+          {
+           "Name": "Light",
+           "ClassName": "PointLight",
+           "Properties": {
+            "Range": 12,
+            "Brightness": 0.3,
+            "Color": [
+             1.0,
+             0.803921568627451,
+             0.43137254901960786
+            ],
+            "Shadows": false
+           }
+          }
+         ]
         }
        ]
       },
@@ -27950,26 +29889,26 @@
          "Properties": {
           "Anchored": true,
           "Size": [
-           16,
-           2,
-           16
+           2.6,
+           20.8,
+           20.8
           ],
           "CFrame": {
            "CFrame": {
             "position": [
              0,
-             1,
+             1.3,
              0
             ],
             "orientation": [
              [
-              1,
               0,
+              -1,
               0
              ],
              [
-              0,
               1,
+              0,
               0
              ],
              [
@@ -27993,811 +29932,28 @@
           },
           "BottomSurface": {
            "Enum": 0
+          },
+          "Shape": {
+           "Enum": 2
           }
          }
         },
         {
-         "Name": "WallNorth",
+         "Name": "Steps",
          "ClassName": "Part",
          "Properties": {
           "Anchored": true,
           "Size": [
-           12,
-           28,
-           1.5
+           6.5,
+           1.3,
+           1.95
           ],
           "CFrame": {
            "CFrame": {
             "position": [
-             0,
-             16,
-             5.25
-            ],
-            "orientation": [
-             [
-              1,
-              0,
-              0
-             ],
-             [
-              0,
-              1,
-              0
-             ],
-             [
-              0,
-              0,
-              1
-             ]
-            ]
-           }
-          },
-          "Color": [
-           0.47058823529411764,
-           0.47058823529411764,
-           0.48627450980392156
-          ],
-          "Material": {
-           "Enum": 848
-          },
-          "TopSurface": {
-           "Enum": 0
-          },
-          "BottomSurface": {
-           "Enum": 0
-          }
-         }
-        },
-        {
-         "Name": "WallSouthLeft",
-         "ClassName": "Part",
-         "Properties": {
-          "Anchored": true,
-          "Size": [
-           4,
-           28,
-           1.5
-          ],
-          "CFrame": {
-           "CFrame": {
-            "position": [
-             -4,
-             16,
-             -5.25
-            ],
-            "orientation": [
-             [
-              1,
-              0,
-              0
-             ],
-             [
-              0,
-              1,
-              0
-             ],
-             [
-              0,
-              0,
-              1
-             ]
-            ]
-           }
-          },
-          "Color": [
-           0.47058823529411764,
-           0.47058823529411764,
-           0.48627450980392156
-          ],
-          "Material": {
-           "Enum": 848
-          },
-          "TopSurface": {
-           "Enum": 0
-          },
-          "BottomSurface": {
-           "Enum": 0
-          }
-         }
-        },
-        {
-         "Name": "WallSouthRight",
-         "ClassName": "Part",
-         "Properties": {
-          "Anchored": true,
-          "Size": [
-           4,
-           28,
-           1.5
-          ],
-          "CFrame": {
-           "CFrame": {
-            "position": [
-             4,
-             16,
-             -5.25
-            ],
-            "orientation": [
-             [
-              1,
-              0,
-              0
-             ],
-             [
-              0,
-              1,
-              0
-             ],
-             [
-              0,
-              0,
-              1
-             ]
-            ]
-           }
-          },
-          "Color": [
-           0.47058823529411764,
-           0.47058823529411764,
-           0.48627450980392156
-          ],
-          "Material": {
-           "Enum": 848
-          },
-          "TopSurface": {
-           "Enum": 0
-          },
-          "BottomSurface": {
-           "Enum": 0
-          }
-         }
-        },
-        {
-         "Name": "WallSouthTop",
-         "ClassName": "Part",
-         "Properties": {
-          "Anchored": true,
-          "Size": [
-           4,
-           10,
-           1.5
-          ],
-          "CFrame": {
-           "CFrame": {
-            "position": [
-             0,
-             25,
-             -5.25
-            ],
-            "orientation": [
-             [
-              1,
-              0,
-              0
-             ],
-             [
-              0,
-              1,
-              0
-             ],
-             [
-              0,
-              0,
-              1
-             ]
-            ]
-           }
-          },
-          "Color": [
-           0.47058823529411764,
-           0.47058823529411764,
-           0.48627450980392156
-          ],
-          "Material": {
-           "Enum": 848
-          },
-          "TopSurface": {
-           "Enum": 0
-          },
-          "BottomSurface": {
-           "Enum": 0
-          }
-         }
-        },
-        {
-         "Name": "WallEast",
-         "ClassName": "Part",
-         "Properties": {
-          "Anchored": true,
-          "Size": [
-           1.5,
-           20,
-           9
-          ],
-          "CFrame": {
-           "CFrame": {
-            "position": [
-             5.25,
-             12,
-             0
-            ],
-            "orientation": [
-             [
-              1,
-              0,
-              0
-             ],
-             [
-              0,
-              1,
-              0
-             ],
-             [
-              0,
-              0,
-              1
-             ]
-            ]
-           }
-          },
-          "Color": [
-           0.47058823529411764,
-           0.47058823529411764,
-           0.48627450980392156
-          ],
-          "Material": {
-           "Enum": 848
-          },
-          "TopSurface": {
-           "Enum": 0
-          },
-          "BottomSurface": {
-           "Enum": 0
-          }
-         }
-        },
-        {
-         "Name": "WallWest",
-         "ClassName": "Part",
-         "Properties": {
-          "Anchored": true,
-          "Size": [
-           1.5,
-           28,
-           9
-          ],
-          "CFrame": {
-           "CFrame": {
-            "position": [
-             -5.25,
-             16,
-             0
-            ],
-            "orientation": [
-             [
-              1,
-              0,
-              0
-             ],
-             [
-              0,
-              1,
-              0
-             ],
-             [
-              0,
-              0,
-              1
-             ]
-            ]
-           }
-          },
-          "Color": [
-           0.47058823529411764,
-           0.47058823529411764,
-           0.48627450980392156
-          ],
-          "Material": {
-           "Enum": 848
-          },
-          "TopSurface": {
-           "Enum": 0
-          },
-          "BottomSurface": {
-           "Enum": 0
-          }
-         }
-        },
-        {
-         "Name": "BrokenGallery",
-         "ClassName": "Part",
-         "Properties": {
-          "Anchored": true,
-          "Size": [
-           10,
-           1,
-           4
-          ],
-          "CFrame": {
-           "CFrame": {
-            "position": [
-             0,
-             30.5,
-             4
-            ],
-            "orientation": [
-             [
-              1,
-              0,
-              0
-             ],
-             [
-              0,
-              1,
-              0
-             ],
-             [
-              0,
-              0,
-              1
-             ]
-            ]
-           }
-          },
-          "Color": [
-           0.3137254901960784,
-           0.3137254901960784,
-           0.33725490196078434
-          ],
-          "Material": {
-           "Enum": 528
-          },
-          "TopSurface": {
-           "Enum": 0
-          },
-          "BottomSurface": {
-           "Enum": 0
-          }
-         }
-        },
-        {
-         "Name": "MossLow",
-         "ClassName": "Part",
-         "Properties": {
-          "Anchored": true,
-          "Size": [
-           12.4,
-           2,
-           1.8
-          ],
-          "CFrame": {
-           "CFrame": {
-            "position": [
-             0,
-             4,
-             5.3
-            ],
-            "orientation": [
-             [
-              1,
-              0,
-              0
-             ],
-             [
-              0,
-              1,
-              0
-             ],
-             [
-              0,
-              0,
-              1
-             ]
-            ]
-           }
-          },
-          "Color": [
-           0.27450980392156865,
-           0.4117647058823529,
-           0.21568627450980393
-          ],
-          "Material": {
-           "Enum": 1280
-          },
-          "TopSurface": {
-           "Enum": 0
-          },
-          "BottomSurface": {
-           "Enum": 0
-          }
-         }
-        },
-        {
-         "Name": "MossWest",
-         "ClassName": "Part",
-         "Properties": {
-          "Anchored": true,
-          "Size": [
-           1.8,
-           3,
-           9.4
-          ],
-          "CFrame": {
-           "CFrame": {
-            "position": [
-             -5.3,
-             9,
-             0
-            ],
-            "orientation": [
-             [
-              1,
-              0,
-              0
-             ],
-             [
-              0,
-              1,
-              0
-             ],
-             [
-              0,
-              0,
-              1
-             ]
-            ]
-           }
-          },
-          "Color": [
-           0.27450980392156865,
-           0.4117647058823529,
-           0.21568627450980393
-          ],
-          "Material": {
-           "Enum": 1280
-          },
-          "TopSurface": {
-           "Enum": 0
-          },
-          "BottomSurface": {
-           "Enum": 0
-          }
-         }
-        },
-        {
-         "Name": "IvyA",
-         "ClassName": "Part",
-         "Properties": {
-          "Anchored": true,
-          "Size": [
-           1,
-           14,
-           0.4
-          ],
-          "CFrame": {
-           "CFrame": {
-            "position": [
-             -5,
-             10,
-             -6.2
-            ],
-            "orientation": [
-             [
-              1,
-              0,
-              0
-             ],
-             [
-              0,
-              1,
-              0
-             ],
-             [
-              0,
-              0,
-              1
-             ]
-            ]
-           }
-          },
-          "Color": [
-           0.27450980392156865,
-           0.4117647058823529,
-           0.21568627450980393
-          ],
-          "Material": {
-           "Enum": 1280
-          },
-          "TopSurface": {
-           "Enum": 0
-          },
-          "BottomSurface": {
-           "Enum": 0
-          }
-         }
-        },
-        {
-         "Name": "IvyB",
-         "ClassName": "Part",
-         "Properties": {
-          "Anchored": true,
-          "Size": [
-           1,
-           9,
-           0.4
-          ],
-          "CFrame": {
-           "CFrame": {
-            "position": [
-             3,
-             7.5,
-             -6.2
-            ],
-            "orientation": [
-             [
-              1,
-              0,
-              0
-             ],
-             [
-              0,
-              1,
-              0
-             ],
-             [
-              0,
-              0,
-              1
-             ]
-            ]
-           }
-          },
-          "Color": [
-           0.27450980392156865,
-           0.4117647058823529,
-           0.21568627450980393
-          ],
-          "Material": {
-           "Enum": 1280
-          },
-          "TopSurface": {
-           "Enum": 0
-          },
-          "BottomSurface": {
-           "Enum": 0
-          }
-         }
-        },
-        {
-         "Name": "IvyC",
-         "ClassName": "Part",
-         "Properties": {
-          "Anchored": true,
-          "Size": [
-           0.4,
-           12,
-           1
-          ],
-          "CFrame": {
-           "CFrame": {
-            "position": [
-             -6.2,
-             14,
-             2
-            ],
-            "orientation": [
-             [
-              1,
-              0,
-              0
-             ],
-             [
-              0,
-              1,
-              0
-             ],
-             [
-              0,
-              0,
-              1
-             ]
-            ]
-           }
-          },
-          "Color": [
-           0.27450980392156865,
-           0.4117647058823529,
-           0.21568627450980393
-          ],
-          "Material": {
-           "Enum": 1280
-          },
-          "TopSurface": {
-           "Enum": 0
-          },
-          "BottomSurface": {
-           "Enum": 0
-          }
-         }
-        },
-        {
-         "Name": "RubbleA",
-         "ClassName": "Part",
-         "Properties": {
-          "Anchored": true,
-          "Size": [
-           3,
-           2,
-           3
-          ],
-          "CFrame": {
-           "CFrame": {
-            "position": [
-             9,
-             1,
-             -7
-            ],
-            "orientation": [
-             [
-              1,
-              0,
-              0
-             ],
-             [
-              0,
-              1,
-              0
-             ],
-             [
-              0,
-              0,
-              1
-             ]
-            ]
-           }
-          },
-          "Color": [
-           0.3137254901960784,
-           0.3137254901960784,
-           0.33725490196078434
-          ],
-          "Material": {
-           "Enum": 800
-          },
-          "TopSurface": {
-           "Enum": 0
-          },
-          "BottomSurface": {
-           "Enum": 0
-          }
-         }
-        },
-        {
-         "Name": "RubbleB",
-         "ClassName": "Part",
-         "Properties": {
-          "Anchored": true,
-          "Size": [
-           2,
-           1.5,
-           2
-          ],
-          "CFrame": {
-           "CFrame": {
-            "position": [
-             -9,
-             0.75,
-             7
-            ],
-            "orientation": [
-             [
-              1,
-              0,
-              0
-             ],
-             [
-              0,
-              1,
-              0
-             ],
-             [
-              0,
-              0,
-              1
-             ]
-            ]
-           }
-          },
-          "Color": [
-           0.3137254901960784,
-           0.3137254901960784,
-           0.33725490196078434
-          ],
-          "Material": {
-           "Enum": 800
-          },
-          "TopSurface": {
-           "Enum": 0
-          },
-          "BottomSurface": {
-           "Enum": 0
-          }
-         }
-        },
-        {
-         "Name": "RubbleC",
-         "ClassName": "Part",
-         "Properties": {
-          "Anchored": true,
-          "Size": [
-           4,
-           1,
-           2
-          ],
-          "CFrame": {
-           "CFrame": {
-            "position": [
-             7,
-             0.5,
-             8
-            ],
-            "orientation": [
-             [
-              1,
-              0,
-              0
-             ],
-             [
-              0,
-              1,
-              0
-             ],
-             [
-              0,
-              0,
-              1
-             ]
-            ]
-           }
-          },
-          "Color": [
-           0.47058823529411764,
-           0.47058823529411764,
-           0.48627450980392156
-          ],
-          "Material": {
-           "Enum": 848
-          },
-          "TopSurface": {
-           "Enum": 0
-          },
-          "BottomSurface": {
-           "Enum": 0
-          }
-         }
-        }
-       ]
-      },
-      {
-       "Name": "Restored",
-       "ClassName": "Model",
-       "Children": [
-        {
-         "Name": "Base",
-         "ClassName": "Part",
-         "Properties": {
-          "Anchored": true,
-          "Size": [
-           16,
-           2,
-           16
-          ],
-          "CFrame": {
-           "CFrame": {
-            "position": [
-             0,
-             1,
-             0
+             0.0,
+             0.65,
+             -11.375
             ],
             "orientation": [
              [
@@ -28840,16 +29996,71 @@
          "Properties": {
           "Anchored": true,
           "Size": [
-           12,
-           34,
-           12
+           37.05,
+           15.6,
+           15.6
           ],
           "CFrame": {
            "CFrame": {
             "position": [
              0,
-             19,
+             21.125,
              0
+            ],
+            "orientation": [
+             [
+              0,
+              -1,
+              0
+             ],
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.47058823529411764,
+           0.47058823529411764,
+           0.48627450980392156
+          ],
+          "Material": {
+           "Enum": 848
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          },
+          "Shape": {
+           "Enum": 2
+          }
+         }
+        },
+        {
+         "Name": "Door",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           5.2,
+           9.75,
+           1.3
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             0.0,
+             7.475,
+             -7.8
             ],
             "orientation": [
              [
@@ -28860,6 +30071,171 @@
              [
               0,
               1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        }
+       ]
+      },
+      {
+       "Name": "Restored",
+       "ClassName": "Model",
+       "Children": [
+        {
+         "Name": "Base",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           2.6,
+           20.8,
+           20.8
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             0,
+             1.3,
+             0
+            ],
+            "orientation": [
+             [
+              0,
+              -1,
+              0
+             ],
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.3137254901960784,
+           0.3137254901960784,
+           0.33725490196078434
+          ],
+          "Material": {
+           "Enum": 880
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          },
+          "Shape": {
+           "Enum": 2
+          }
+         }
+        },
+        {
+         "Name": "Steps",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           6.5,
+           1.3,
+           1.95
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             0.0,
+             0.65,
+             -11.375
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.3137254901960784,
+           0.3137254901960784,
+           0.33725490196078434
+          ],
+          "Material": {
+           "Enum": 880
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "Tower",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           44.199999999999996,
+           15.6,
+           15.6
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             0,
+             24.7,
+             0
+            ],
+            "orientation": [
+             [
+              0,
+              -1,
+              0
+             ],
+             [
+              1,
+              0,
               0
              ],
              [
@@ -28883,6 +30259,9 @@
           },
           "BottomSurface": {
            "Enum": 0
+          },
+          "Shape": {
+           "Enum": 2
           }
          }
         },
@@ -28892,16 +30271,16 @@
          "Properties": {
           "Anchored": true,
           "Size": [
-           4,
-           7,
-           0.4
+           5.2,
+           9.75,
+           1.3
           ],
           "CFrame": {
            "CFrame": {
             "position": [
-             0,
-             5.5,
-             -6.2
+             0.0,
+             7.475,
+             -7.8
             ],
             "orientation": [
              [
@@ -28939,135 +30318,31 @@
          }
         },
         {
-         "Name": "StripeLow",
-         "ClassName": "Part",
-         "Properties": {
-          "Anchored": true,
-          "Size": [
-           12.3,
-           3,
-           12.3
-          ],
-          "CFrame": {
-           "CFrame": {
-            "position": [
-             0,
-             14,
-             0
-            ],
-            "orientation": [
-             [
-              1,
-              0,
-              0
-             ],
-             [
-              0,
-              1,
-              0
-             ],
-             [
-              0,
-              0,
-              1
-             ]
-            ]
-           }
-          },
-          "Color": [
-           0.6666666666666666,
-           0.19607843137254902,
-           0.17647058823529413
-          ],
-          "Material": {
-           "Enum": 272
-          },
-          "TopSurface": {
-           "Enum": 0
-          },
-          "BottomSurface": {
-           "Enum": 0
-          }
-         }
-        },
-        {
-         "Name": "StripeHigh",
-         "ClassName": "Part",
-         "Properties": {
-          "Anchored": true,
-          "Size": [
-           12.3,
-           3,
-           12.3
-          ],
-          "CFrame": {
-           "CFrame": {
-            "position": [
-             0,
-             27,
-             0
-            ],
-            "orientation": [
-             [
-              1,
-              0,
-              0
-             ],
-             [
-              0,
-              1,
-              0
-             ],
-             [
-              0,
-              0,
-              1
-             ]
-            ]
-           }
-          },
-          "Color": [
-           0.6666666666666666,
-           0.19607843137254902,
-           0.17647058823529413
-          ],
-          "Material": {
-           "Enum": 272
-          },
-          "TopSurface": {
-           "Enum": 0
-          },
-          "BottomSurface": {
-           "Enum": 0
-          }
-         }
-        },
-        {
          "Name": "Gallery",
          "ClassName": "Part",
          "Properties": {
           "Anchored": true,
           "Size": [
-           16.4,
-           1.2,
-           16.4
+           1.3000000000000043,
+           20.8,
+           20.8
           ],
           "CFrame": {
            "CFrame": {
             "position": [
              0,
-             36.5,
+             47.45,
              0
             ],
             "orientation": [
              [
-              1,
               0,
+              -1,
               0
              ],
              [
-              0,
               1,
+              0,
               0
              ],
              [
@@ -29091,6 +30366,9 @@
           },
           "BottomSurface": {
            "Enum": 0
+          },
+          "Shape": {
+           "Enum": 2
           }
          }
         },
@@ -29100,26 +30378,26 @@
          "Properties": {
           "Anchored": true,
           "Size": [
-           7,
-           6,
-           7
+           8.449999999999996,
+           9.1,
+           9.1
           ],
           "CFrame": {
            "CFrame": {
             "position": [
              0,
-             40,
+             52.325,
              0
             ],
             "orientation": [
              [
-              1,
               0,
+              -1,
               0
              ],
              [
-              0,
               1,
+              0,
               0
              ],
              [
@@ -29144,35 +30422,38 @@
           "BottomSurface": {
            "Enum": 0
           },
-          "Transparency": 0.5
+          "Transparency": 0.5,
+          "Shape": {
+           "Enum": 2
+          }
          }
         },
         {
-         "Name": "GoldStripe",
+         "Name": "Roof",
          "ClassName": "Part",
          "Properties": {
           "Anchored": true,
           "Size": [
-           12.5,
-           1,
-           12.5
+           5.850000000000001,
+           9.8,
+           9.8
           ],
           "CFrame": {
            "CFrame": {
             "position": [
              0,
-             20.5,
+             59.474999999999994,
              0
             ],
             "orientation": [
              [
-              1,
               0,
+              -1,
               0
              ],
              [
-              0,
               1,
+              0,
               0
              ],
              [
@@ -29196,6 +30477,9 @@
           },
           "BottomSurface": {
            "Enum": 0
+          },
+          "Shape": {
+           "Enum": 2
           }
          }
         },
@@ -29205,16 +30489,16 @@
          "Properties": {
           "Anchored": true,
           "Size": [
-           3,
-           3,
-           3
+           0.2,
+           0.2,
+           0.2
           ],
           "CFrame": {
            "CFrame": {
             "position": [
-             0,
-             40,
-             0
+             -0.325,
+             52.975,
+             0.325
             ],
             "orientation": [
              [
@@ -29248,14 +30532,17 @@
           },
           "BottomSurface": {
            "Enum": 0
-          }
+          },
+          "Transparency": 1,
+          "CanCollide": false,
+          "CanQuery": false
          },
          "Children": [
           {
            "Name": "Light",
            "ClassName": "PointLight",
            "Properties": {
-            "Range": 50,
+            "Range": 60,
             "Brightness": 0.4,
             "Color": [
              1.0,
@@ -29266,58 +30553,6 @@
            }
           }
          ]
-        },
-        {
-         "Name": "Roof",
-         "ClassName": "Part",
-         "Properties": {
-          "Anchored": true,
-          "Size": [
-           9.4,
-           2.2,
-           9.4
-          ],
-          "CFrame": {
-           "CFrame": {
-            "position": [
-             0,
-             44,
-             0
-            ],
-            "orientation": [
-             [
-              1,
-              0,
-              0
-             ],
-             [
-              0,
-              1,
-              0
-             ],
-             [
-              0,
-              0,
-              1
-             ]
-            ]
-           }
-          },
-          "Color": [
-           0.8627450980392157,
-           0.6862745098039216,
-           0.3137254901960784
-          ],
-          "Material": {
-           "Enum": 1088
-          },
-          "TopSurface": {
-           "Enum": 0
-          },
-          "BottomSurface": {
-           "Enum": 0
-          }
-         }
         }
        ]
       },
