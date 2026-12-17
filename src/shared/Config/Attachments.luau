@@ -5,19 +5,22 @@
 -- Every attachment has a rarity and, rolled apart from it, a tier (F..SSS, the letters and colours of
 -- Config/WeaponTiers): the rarity sets the bonus, the tier multiplies it (tierFactors).
 
-export type StatId = "Accuracy" | "Range" | "Damage" | "Spread" | "MagazineSize" | "ReloadTime" | "FireRate" | "Recoil"
+export type StatId = "Accuracy" | "Damage" | "MagazineSize" | "ReloadTime" | "FireRate" | "Stability" | "CritChance"
 
 export type SlotConfig = {
 	displayName: string,
-	stats: { StatId }, -- one of these is rolled as the bonus
+	neuter: boolean, -- "het"-word: "Episch vizier"; otherwise "Epische loop"
+	stat: StatId, -- the bonus of this slot
+	mythicStat: StatId, -- Mythic only: a second, smaller bonus that fits the slot (mythicFactor)
 }
 
 export type RarityConfig = {
-	displayName: string,
+	displayName: string, -- before a "het"-word (Gewoon magazijn)
+	deName: string, -- before a "de"-word (Gewone kolf)
 	color: Color3,
 	minBonus: number, -- fraction, 0.02 = 2%
 	maxBonus: number,
-	secondBonus: boolean, -- also rolls a second bonus from the same slot
+	secondBonus: boolean, -- also rolls the slot's mythicStat
 	scrapCoins: number, -- coins when dismantled at the workbench
 }
 
@@ -30,34 +33,54 @@ export type ChanceGroup = {
 local Attachments = {
 	inventoryLimit = 30,
 
-	slotOrder = { "Sight", "Barrel", "Magazine", "Grip" },
+	-- Seven slots on every weapon, each with its own bonus.
+	slotOrder = { "Sight", "Barrel", "Magazine", "Foregrip", "RearGrip", "Stock", "Laser" },
 	slots = {
-		Sight = { displayName = "Vizier", stats = { "Accuracy", "Range" } },
-		Barrel = { displayName = "Loop", stats = { "Damage", "Spread" } },
-		Magazine = { displayName = "Magazijn", stats = { "MagazineSize", "ReloadTime" } },
-		Grip = { displayName = "Grip", stats = { "FireRate", "Recoil" } },
+		Sight = { displayName = "Vizier", neuter = true, stat = "Accuracy", mythicStat = "CritChance" },
+		Barrel = { displayName = "Loop", neuter = false, stat = "Damage", mythicStat = "Stability" },
+		Magazine = { displayName = "Magazijn", neuter = true, stat = "MagazineSize", mythicStat = "ReloadTime" },
+		Foregrip = { displayName = "Voorgreep", neuter = false, stat = "Stability", mythicStat = "Accuracy" },
+		RearGrip = { displayName = "Achtergreep", neuter = false, stat = "ReloadTime", mythicStat = "Stability" },
+		Stock = { displayName = "Kolf", neuter = false, stat = "FireRate", mythicStat = "Accuracy" },
+		Laser = { displayName = "Laser", neuter = false, stat = "CritChance", mythicStat = "Accuracy" },
 	} :: { [string]: SlotConfig },
+	mythicFactor = 0.5, -- the Mythic second bonus is this part of a normal roll
 
 	-- How each stat is shown. "less" stats lower the weapon value (e.g. -8% reload time).
+	-- Accuracy lowers spread (hip and aiming), Stability the recoil, CritChance is the chance of a
+	-- critical hit (criticalMultiplier damage, at most maxCritChance).
 	stats = {
 		Accuracy = { displayName = "nauwkeurigheid", less = false },
-		Range = { displayName = "bereik", less = false },
 		Damage = { displayName = "schade", less = false },
-		Spread = { displayName = "spreiding", less = true },
 		MagazineSize = { displayName = "magazijn", less = false },
 		ReloadTime = { displayName = "herlaadtijd", less = true },
 		FireRate = { displayName = "vuursnelheid", less = false },
-		Recoil = { displayName = "terugslag", less = true },
+		Stability = { displayName = "stabiliteit", less = false },
+		CritChance = { displayName = "kans op kritiek", less = false },
 	} :: { [StatId]: { displayName: string, less: boolean } },
+	criticalMultiplier = 2,
+	maxCritChance = 0.75,
+
+	-- Attachments saved with the old four slots ("slot/stat" -> new slot and stat); same rarity, tier and bonus.
+	legacy = {
+		["Sight/Accuracy"] = { slot = "Sight", stat = "Accuracy" },
+		["Sight/Range"] = { slot = "Sight", stat = "Accuracy" },
+		["Barrel/Damage"] = { slot = "Barrel", stat = "Damage" },
+		["Barrel/Spread"] = { slot = "Barrel", stat = "Damage" },
+		["Magazine/MagazineSize"] = { slot = "Magazine", stat = "MagazineSize" },
+		["Magazine/ReloadTime"] = { slot = "RearGrip", stat = "ReloadTime" },
+		["Grip/FireRate"] = { slot = "Stock", stat = "FireRate" },
+		["Grip/Recoil"] = { slot = "Foregrip", stat = "Stability" },
+	} :: { [string]: { slot: string, stat: StatId } },
 
 	rarityOrder = { "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic" },
 	rarities = {
-		Common = { displayName = "Gewoon", color = Color3.fromRGB(190, 190, 190), minBonus = 0.02, maxBonus = 0.05, secondBonus = false, scrapCoins = 25 },
-		Uncommon = { displayName = "Ongewoon", color = Color3.fromRGB(110, 200, 90), minBonus = 0.05, maxBonus = 0.08, secondBonus = false, scrapCoins = 60 },
-		Rare = { displayName = "Zeldzaam", color = Color3.fromRGB(70, 140, 235), minBonus = 0.08, maxBonus = 0.12, secondBonus = false, scrapCoins = 150 },
-		Epic = { displayName = "Episch", color = Color3.fromRGB(170, 90, 230), minBonus = 0.12, maxBonus = 0.17, secondBonus = false, scrapCoins = 400 },
-		Legendary = { displayName = "Legendarisch", color = Color3.fromRGB(245, 170, 40), minBonus = 0.17, maxBonus = 0.23, secondBonus = false, scrapCoins = 900 },
-		Mythic = { displayName = "Mythisch", color = Color3.fromRGB(235, 60, 90), minBonus = 0.23, maxBonus = 0.30, secondBonus = true, scrapCoins = 2000 },
+		Common = { displayName = "Gewoon", deName = "Gewone", color = Color3.fromRGB(190, 190, 190), minBonus = 0.02, maxBonus = 0.05, secondBonus = false, scrapCoins = 25 },
+		Uncommon = { displayName = "Ongewoon", deName = "Ongewone", color = Color3.fromRGB(110, 200, 90), minBonus = 0.05, maxBonus = 0.08, secondBonus = false, scrapCoins = 60 },
+		Rare = { displayName = "Zeldzaam", deName = "Zeldzame", color = Color3.fromRGB(70, 140, 235), minBonus = 0.08, maxBonus = 0.12, secondBonus = false, scrapCoins = 150 },
+		Epic = { displayName = "Episch", deName = "Epische", color = Color3.fromRGB(170, 90, 230), minBonus = 0.12, maxBonus = 0.17, secondBonus = false, scrapCoins = 400 },
+		Legendary = { displayName = "Legendarisch", deName = "Legendarische", color = Color3.fromRGB(245, 170, 40), minBonus = 0.17, maxBonus = 0.23, secondBonus = false, scrapCoins = 900 },
+		Mythic = { displayName = "Mythisch", deName = "Mythische", color = Color3.fromRGB(235, 60, 90), minBonus = 0.23, maxBonus = 0.30, secondBonus = true, scrapCoins = 2000 },
 	} :: { [string]: RarityConfig },
 
 	-- The tier multiplies the rarity's bonus: Common F +4% becomes Common S +6%.

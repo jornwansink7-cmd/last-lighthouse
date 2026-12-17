@@ -14,6 +14,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
+local Attachments = require(ReplicatedStorage.Shared.Config.Attachments)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local Bosses = require(ReplicatedStorage.Shared.Config.Bosses)
 local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
@@ -212,8 +213,8 @@ end
 
 -- Deals damage to an enemy, with the light bonus when it stands in the beam. Returns true on a kill.
 -- `from` is where an area hit (explosion) comes from: a shield facing it blocks the damage.
--- `weakPoint`: the hit landed on a boss weak point (the damage number shows it).
-function CombatService.damageEnemy(enemy: Model, baseDamage: number, attacker: Player?, from: Vector3?, weakPoint: boolean?): boolean
+-- `weakPoint`: the hit landed on a boss weak point; `critical`: a critical hit (the damage number shows both).
+function CombatService.damageEnemy(enemy: Model, baseDamage: number, attacker: Player?, from: Vector3?, weakPoint: boolean?, critical: boolean?): boolean
 	local humanoid = enemy:FindFirstChildOfClass("Humanoid")
 	if not humanoid or humanoid.Health <= 0 then
 		return false
@@ -233,7 +234,7 @@ function CombatService.damageEnemy(enemy: Model, baseDamage: number, attacker: P
 	if attacker then
 		local root = enemy.PrimaryPart or enemy:FindFirstChild("Head") or enemy:FindFirstChild("HumanoidRootPart")
 		if root and root:IsA("BasePart") then
-			Remotes.get("DamageNumber"):FireClient(attacker, root.Position + Vector3.new(0, root.Size.Y / 2 + 1, 0), damage, weakPoint == true)
+			Remotes.get("DamageNumber"):FireClient(attacker, root.Position + Vector3.new(0, root.Size.Y / 2 + 1, 0), damage, weakPoint == true, nil, critical == true)
 		end
 	end
 
@@ -319,7 +320,12 @@ local function hitEnemy(player: Player, weapon: Weapons.WeaponConfig, enemy: Mod
 		return false
 	end
 	local damage = if weakPoint then weapon.damage * weapon.weakSpotMultiplier else weapon.damage
-	local killed = CombatService.damageEnemy(enemy, damage, player, nil, weakPoint)
+	-- Laser attachments: a chance of a critical hit (also on top of a weak point).
+	local critical = weapon.critChance > 0 and random:NextNumber() < weapon.critChance
+	if critical then
+		damage *= Attachments.criticalMultiplier
+	end
+	local killed = CombatService.damageEnemy(enemy, damage, player, nil, weakPoint, critical)
 	if killed then
 		return true
 	end

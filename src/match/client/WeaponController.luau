@@ -216,7 +216,7 @@ local function showHitmarker(killed: boolean)
 end
 
 -- A number that floats up from where an enemy was hit.
-local function showDamageNumber(position: Vector3, damage: number, weakPoint: boolean?, shieldHitsLeft: number?)
+local function showDamageNumber(position: Vector3, damage: number, weakPoint: boolean?, shieldHitsLeft: number?, critical: boolean?)
 	local anchor = Instance.new("Part")
 	anchor.Anchored = true
 	anchor.CanCollide = false
@@ -243,10 +243,16 @@ local function showDamageNumber(position: Vector3, damage: number, weakPoint: bo
 		billboard.Size = UDim2.fromOffset(180, 30)
 	elseif weakPoint then
 		SoundPlayer.play("WeakPoint")
-		-- A boss weak point (more damage).
-		label.Text = `Zwakke plek! {math.floor(damage + 0.5)}`
+		-- A boss weak point (more damage), maybe also critical.
+		label.Text = `{if critical then "Kritiek! " else ""}Zwakke plek! {math.floor(damage + 0.5)}`
 		label.TextColor3 = Theme.colors.weakPoint
-		billboard.Size = UDim2.fromOffset(180, 30)
+		billboard.Size = UDim2.fromOffset(if critical then 260 else 180, 30)
+	elseif critical then
+		-- A critical hit (Laser attachment).
+		SoundPlayer.play("WeakPoint")
+		label.Text = `Kritiek! {math.floor(damage + 0.5)}`
+		label.TextColor3 = Theme.colors.critical
+		billboard.Size = UDim2.fromOffset(160, 30)
 	else
 		label.Text = tostring(math.floor(damage + 0.5))
 	end

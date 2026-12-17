@@ -107,21 +107,20 @@ end
 function AttachmentUtil.rollWithRarity(rarityId: string, tierId: string, random: Random): Attachment
 	local rarity = Attachments.rarities[rarityId]
 	local slotId = Attachments.slotOrder[random:NextInteger(1, #Attachments.slotOrder)]
-	local stats = Attachments.slots[slotId].stats
-	local first = random:NextInteger(1, #stats)
+	local slot = Attachments.slots[slotId]
 	local attachment: Attachment = {
 		id = "",
 		slot = slotId,
 		rarity = rarityId,
 		tier = tierId,
-		stat = stats[first],
+		stat = slot.stat,
 		bonus = rollBonus(rarity, random),
 		stat2 = "",
 		bonus2 = 0,
 	}
-	if rarity.secondBonus and #stats > 1 then
-		attachment.stat2 = stats[(first % #stats) + 1]
-		attachment.bonus2 = rollBonus(rarity, random)
+	if rarity.secondBonus then
+		attachment.stat2 = slot.mythicStat
+		attachment.bonus2 = math.floor(rollBonus(rarity, random) * Attachments.mythicFactor * 100 + 0.5) / 100
 	end
 	return attachment
 end
@@ -133,6 +132,29 @@ function AttachmentUtil.roll(location: number, difficultyId: string, random: Ran
 	return AttachmentUtil.rollWithRarity(rarityId, AttachmentUtil.rollTier(difficultyId, random), random)
 end
 
+-- Moves an attachment saved with the old four slots (Config/Attachments.legacy) to its new slot,
+-- keeping rarity, tier and bonus. Returns true when it changed.
+function AttachmentUtil.migrate(attachment: any): boolean
+	if typeof(attachment) ~= "table" then
+		return false
+	end
+	local changed = false
+	local target = Attachments.legacy[`{attachment.slot}/{attachment.stat}`]
+	if target and (target.slot ~= attachment.slot or target.stat ~= attachment.stat) then
+		attachment.slot = target.slot
+		attachment.stat = target.stat
+		changed = true
+	end
+	local slot = Attachments.slots[attachment.slot]
+	-- Old Mythics had the slot's other stat at full size as their second bonus.
+	if slot and typeof(attachment.stat2) == "string" and attachment.stat2 ~= "" and attachment.stat2 ~= slot.mythicStat then
+		attachment.stat2 = slot.mythicStat
+		attachment.bonus2 = math.floor((tonumber(attachment.bonus2) or 0) * Attachments.mythicFactor * 100 + 0.5) / 100
+		changed = true
+	end
+	return changed
+end
+
 -- True when every field still matches the config (used when loading saved data).
 function AttachmentUtil.isValid(attachment: any): boolean
 	if typeof(attachment) ~= "table" or typeof(attachment.id) ~= "string" or attachment.id == "" then
@@ -142,7 +164,7 @@ function AttachmentUtil.isValid(attachment: any): boolean
 	if not slot or not Attachments.rarities[attachment.rarity] then
 		return false
 	end
-	if not table.find(slot.stats, attachment.stat) or typeof(attachment.bonus) ~= "number" then
+	if attachment.stat ~= slot.stat or typeof(attachment.bonus) ~= "number" then
 		return false
 	end
 	if attachment.bonus < 0 or attachment.bonus > 1 then
@@ -151,7 +173,7 @@ function AttachmentUtil.isValid(attachment: any): boolean
 	if attachment.tier ~= nil and not Attachments.tierFactors[attachment.tier] then
 		return false
 	end
-	if attachment.stat2 ~= "" and (not table.find(slot.stats, attachment.stat2) or typeof(attachment.bonus2) ~= "number") then
+	if attachment.stat2 ~= "" and (attachment.stat2 ~= slot.mythicStat or typeof(attachment.bonus2) ~= "number") then
 		return false
 	end
 	return true
@@ -181,7 +203,8 @@ end
 function AttachmentUtil.title(attachment: Attachment): string
 	local rarity = Attachments.rarities[attachment.rarity]
 	local slot = Attachments.slots[attachment.slot]
-	return `{if rarity then rarity.displayName else attachment.rarity} {if slot then string.lower(slot.displayName) else attachment.slot}`
+	local adjective = if not rarity then attachment.rarity elseif slot and not slot.neuter then rarity.deName else rarity.displayName
+	return `{adjective} {if slot then string.lower(slot.displayName) else attachment.slot}`
 end
 
 -- The colour of its tier letter (Config/WeaponTiers).
@@ -297,12 +320,12 @@ function AttachmentUtil.stats(collection: Collection, weaponId: string): Weapons
 	end
 	local stats = table.clone(base)
 	stats.damage = base.damage * more("Damage")
-	stats.range = base.range * more("Range")
 	stats.aimSpread = base.aimSpread * less("Accuracy")
-	stats.spread = base.spread * less("Spread")
+	stats.spread = base.spread * less("Accuracy")
 	stats.fireRate = base.fireRate * more("FireRate")
 	stats.reloadTime = base.reloadTime * less("ReloadTime")
-	stats.recoil = base.recoil * less("Recoil")
+	stats.recoil = base.recoil * less("Stability")
+	stats.critChance = math.min(Attachments.maxCritChance, base.critChance + (totals.CritChance or 0))
 	local extra = totals.MagazineSize or 0
 	if extra > 0 then
 		-- At least one bullet more, so a small magazine also gains something.

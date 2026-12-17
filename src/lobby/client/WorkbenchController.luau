@@ -33,7 +33,9 @@ local HEADER_HEIGHT = 66
 local WEAPON_COLUMN = 220
 local SLOT_COLUMN = 440
 local WEAPON_ROW = 44
-local SLOT_ROW = 64
+local SLOT_ROW = 52
+local SLOT_GAP = 5
+local SLOTS_HEIGHT = #Attachments.slotOrder * (SLOT_ROW + SLOT_GAP)
 local ITEM_ROW = 94
 local SMALL_BUTTON = Vector2.new(120, 30)
 
@@ -59,6 +61,7 @@ local STAT_LINES: { StatLine } = {
 	{ label = "Spreiding (richten)", get = function(w) return w.aimSpread end, format = function(v) return `{trim(v, 2)}°` end, lowerIsBetter = true },
 	{ label = "Bereik", get = function(w) return w.range end, format = function(v) return `{trim(v, 0)} studs` end, lowerIsBetter = false },
 	{ label = "Terugslag", get = function(w) return w.recoil end, format = function(v) return `{trim(v * 100, 0)}%` end, lowerIsBetter = true },
+	{ label = "Kritiek", get = function(w) return w.critChance end, format = function(v) return `{trim(v * 100, 0)}%` end, lowerIsBetter = false },
 }
 
 local TIER_BADGE = 36 -- width of the tier letter in front of an attachment's name
@@ -69,6 +72,7 @@ local gui: ScreenGui
 local weaponList: ScrollingFrame
 local slotsFrame: Frame
 local statsLabel: TextLabel
+local statsLabelRight: TextLabel -- second column of the stats
 local weaponTitle: TextLabel
 local inventoryTitle: TextLabel
 local inventoryList: ScrollingFrame
@@ -193,24 +197,25 @@ local function renderSlots(collection: AttachmentUtil.Collection)
 		local row = Instance.new("Frame")
 		row.Name = slotId
 		row.BackgroundColor3 = colors.panel
-		row.Position = UDim2.fromOffset(0, (index - 1) * (SLOT_ROW + 8))
+		row.Position = UDim2.fromOffset(0, (index - 1) * (SLOT_ROW + SLOT_GAP))
 		row.Size = UDim2.new(1, 0, 0, SLOT_ROW)
 		row.Parent = slotsFrame
-		local slotName = newLabel(row, Attachments.slots[slotId].displayName, Theme.fonts.body, 18, colors.textMuted)
-		slotName.Position = UDim2.fromOffset(12, 4)
-		slotName.Size = UDim2.new(1, -150, 0, 20)
+		local slotName = newLabel(row, Attachments.slots[slotId].displayName, Theme.fonts.body, 16, colors.textMuted)
+		slotName.Position = UDim2.fromOffset(12, 2)
+		slotName.Size = UDim2.new(1, -150, 0, 16)
 
 		local attachment = onWeapon[slotId]
 		local title = newLabel(row, if attachment then AttachmentUtil.title(attachment) else "Leeg", Theme.fonts.title, 22, if attachment then AttachmentUtil.color(attachment) else colors.textMuted)
-		title.Position = UDim2.fromOffset(12, 22)
-		title.Size = UDim2.new(1, -150, 0, 22)
+		title.TextSize = 20
+		title.Position = UDim2.fromOffset(12, 17)
+		title.Size = UDim2.new(1, -150, 0, 20)
 		if attachment then
-			UiKit.tierBadge(row, AttachmentUtil.tierOf(attachment), AttachmentUtil.tierColor(attachment), UDim2.fromOffset(12, 23), UDim2.fromOffset(TIER_BADGE, 20))
-			title.Position = UDim2.fromOffset(18 + TIER_BADGE, 22)
+			UiKit.tierBadge(row, AttachmentUtil.tierOf(attachment), AttachmentUtil.tierColor(attachment), UDim2.fromOffset(12, 18), UDim2.fromOffset(TIER_BADGE, 18))
+			title.Position = UDim2.fromOffset(18 + TIER_BADGE, 17)
 		end
-		local bonus = newLabel(row, if attachment then AttachmentUtil.describe(attachment) else "", Theme.fonts.body, 18, colors.text)
-		bonus.Position = UDim2.fromOffset(12, 42)
-		bonus.Size = UDim2.new(1, -150, 0, 18)
+		local bonus = newLabel(row, if attachment then AttachmentUtil.describe(attachment) else "", Theme.fonts.body, 16, colors.text)
+		bonus.Position = UDim2.fromOffset(12, 35)
+		bonus.Size = UDim2.new(1, -150, 0, 16)
 
 		local key = `{selectedWeapon}/{slotId}`
 		local id = if attachment then attachment.id else ""
@@ -250,7 +255,9 @@ local function renderSlots(collection: AttachmentUtil.Collection)
 		end
 		table.insert(lines, text)
 	end
-	statsLabel.Text = table.concat(lines, "\n")
+	local half = math.ceil(#lines / 2)
+	statsLabel.Text = table.concat(lines, "\n", 1, half)
+	statsLabelRight.Text = table.concat(lines, "\n", half + 1)
 	weaponTitle.Text = base.displayName
 end
 
@@ -373,15 +380,22 @@ local function build()
 	slotsFrame.Name = "Slots"
 	slotsFrame.BackgroundTransparency = 1
 	slotsFrame.Position = UDim2.fromOffset(middleX, top + 34)
-	slotsFrame.Size = UDim2.fromOffset(SLOT_COLUMN, 4 * (SLOT_ROW + 8))
+	slotsFrame.Size = UDim2.fromOffset(SLOT_COLUMN, SLOTS_HEIGHT)
 	slotsFrame.Parent = menu
-	statsLabel = newLabel(menu, "", Theme.fonts.body, 18, colors.text)
-	statsLabel.RichText = true
-	statsLabel.TextYAlignment = Enum.TextYAlignment.Top
-	statsLabel.TextTruncate = Enum.TextTruncate.None
-	statsLabel.Position = UDim2.fromOffset(middleX, top + 34 + 4 * (SLOT_ROW + 8) + 4)
-	statsLabel.Size = UDim2.new(0, SLOT_COLUMN, 1, -(top + 34 + 4 * (SLOT_ROW + 8) + 4 + PADDING))
-	statsLabel.LineHeight = 1.05
+	-- Stats in two columns under the seven slots.
+	local statsTop = top + 34 + SLOTS_HEIGHT + 4
+	local function statsColumn(x: number): TextLabel
+		local label = newLabel(menu, "", Theme.fonts.body, 17, colors.text)
+		label.RichText = true
+		label.TextYAlignment = Enum.TextYAlignment.Top
+		label.TextTruncate = Enum.TextTruncate.None
+		label.Position = UDim2.fromOffset(x, statsTop)
+		label.Size = UDim2.new(0, SLOT_COLUMN / 2 - 6, 1, -(statsTop + PADDING))
+		label.LineHeight = 1.05
+		return label
+	end
+	statsLabel = statsColumn(middleX)
+	statsLabelRight = statsColumn(middleX + SLOT_COLUMN / 2 + 6)
 
 	local rightX = middleX + SLOT_COLUMN + PADDING
 	inventoryTitle = newLabel(menu, "", Theme.fonts.title, 22, colors.text)

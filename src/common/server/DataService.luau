@@ -143,6 +143,7 @@ local function cleanAttachments(data: PlayerData)
 	local items: { Attachment } = {}
 	local seen: { [string]: Attachment } = {}
 	for _, attachment in data.Attachments do
+		AttachmentUtil.migrate(attachment) -- saved with the old four slots
 		if AttachmentUtil.isValid(attachment) and not seen[attachment.id] then
 			attachment.tier = AttachmentUtil.tierOf(attachment) -- saved before tiers existed: F
 			seen[attachment.id] = attachment
@@ -155,9 +156,11 @@ local function cleanAttachments(data: PlayerData)
 	local used: { [string]: boolean } = {}
 	for weaponId, slots in data.WeaponAttachments do
 		if WeaponConfigs[weaponId] and data.Weapons[weaponId] and typeof(slots) == "table" then
-			for slotId, id in slots do
+			for _, id in slots do
+				-- Its own slot, not the saved key: a migrated attachment moved slot.
 				local attachment = seen[id]
-				if attachment and attachment.slot == slotId and not used[id] then
+				local slotId = attachment and attachment.slot
+				if attachment and slotId and not used[id] and not (equipped[weaponId] and equipped[weaponId][slotId]) then
 					used[id] = true
 					equipped[weaponId] = equipped[weaponId] or {}
 					equipped[weaponId][slotId] = id

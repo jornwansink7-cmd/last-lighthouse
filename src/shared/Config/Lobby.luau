@@ -24,7 +24,7 @@ local Lobby = {
 	-- Workbench (opens after upgrade Workbench): attachments on weapons
 	workbenchUpgradeId = "Workbench",
 	benchPartName = "Bench", -- part in Lobby.Upgrades.Workbench.Restored with the "Werkbank" prompt
-	workbenchMenuSize = Vector2.new(1120, 640), -- pixels (shrinks on small screens)
+	workbenchMenuSize = Vector2.new(1120, 680), -- pixels (shrinks on small screens)
 	upgradeMenuSize = Vector2.new(820, 600), -- pixels: the menu of the ghost fisherman (UpgradeMenuController)
 	workbenchCloseDistance = 16, -- studs
 	scrapConfirmSeconds = 3, -- seconds the "Zeker?" button stays before it resets
