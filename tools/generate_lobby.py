@@ -321,7 +321,7 @@ FISHER=[float(n) for n in re.search(r"\n\tfisher = \{\s*\n\t\tmodel = [^\n]*\n\t
 island=[
  part("Sea",(1400,1,1400),(0,-3.5,0),c(30,150,150),GLASS,props={"Transparency":0.25}),
  part("SeaGlow",(1400,1,1400),(0,-7,0),c(10,80,85),NEON),
- part("Path",(6,0.2,48),(0,0.1,-40),DIRT,GROUND),
+ part("Path",(6,0.2,26),(0,0.1,-51),DIRT,GROUND), # the lane to the harbour, from the edge of the square
  part("FisherCrate",(2.6,2.25,2.1),(FISHER[0],FISHER[1]+1.12,FISHER[2]),WOOD_D,WOOD,props={"Transparency":1}), # the ghost fisherman sits on it (lobby/client/GhostFisher)
  part("OldRowboat",(4,1.4,9),(-10,-2.4,-120),WOOD_D,WOODPLANKS),
  part("RowboatSeat",(4,0.4,1),(-10,-1.2,-120),WOODC,WOOD),

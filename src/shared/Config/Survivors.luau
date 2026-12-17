@@ -58,7 +58,7 @@ local Survivors = {
 			id = "Noor",
 			name = "Noor",
 			shirt = rgb(170, 90, 200),
-			islandPosition = Vector3.new(4, 0, -17), -- at the campfire
+			islandPosition = Vector3.new(8.5, 0, -50), -- at the campfire
 			islandLine = "Toen ik het licht van de vuurtoren zag, wist ik dat iemand ons zou komen halen.",
 		},
 	} :: { Survivor },

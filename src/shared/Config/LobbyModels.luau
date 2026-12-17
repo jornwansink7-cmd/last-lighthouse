@@ -164,7 +164,7 @@ local LobbyModels = {
 			},
 		},
 		Campfire = {
-			position = v(0, -0.08, -26), -- on the square, by the lane to the harbour
+			position = v(15, -0.08, -56), -- beside the lane to the harbour (on the right, seen from the lighthouse)
 			texture = ISLAND_B_TEXTURE,
 			broken = { { model = "CampfireRuin" } },
 			restored = { { model = "Campfire" } },
@@ -347,7 +347,7 @@ local LobbyModels = {
 			{ before = "BushDead", after = "Bush", x = -60, z = 24, stage = 7, turn = 90 },
 			{ before = "BushDead", after = "Bush", x = -66, z = 32, stage = 8, turn = 90 },
 			{ before = "BushDead", after = "Bush", x = -56, z = -6, stage = 10 },
-			{ before = "BushDead", after = "Bush", x = 12, z = -48, stage = 11 },
+			{ before = "BushDead", after = "Bush", x = 26, z = -65, stage = 11 },
 			{ before = "BushDead", after = "Bush", x = -13, z = -48, stage = 11, turn = 180 },
 			{ before = "BushDead", after = "Bush", x = -34, z = 66, stage = 12, turn = 90 },
 			{ before = "BushDead", after = "Bush", x = 60, z = -50, stage = 13 },
@@ -406,6 +406,7 @@ local LobbyModels = {
 			{ x = -43.7, z = 11.7, radius = 11.5 }, -- arsenal
 			{ x = -40.2, z = -18.8, radius = 11.5 }, -- smithy
 			{ x = -21.8, z = -37.8, radius = 10 }, -- workbench
+			{ x = 15, z = -56, radius = 9.5 }, -- campfire
 			{ x = 45.5, z = 0, radius = 12.5 }, -- keeper's house
 			{ x = 60, z = 60, radius = 14 }, -- radio tower
 			{ x = 36, z = 28, radius = 5 }, -- lane to the hill
