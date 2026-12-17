@@ -34,6 +34,7 @@ local Expeditions = {
 		Pile = { min = 4, max = 8, displayName = "Schroothoop" },
 		Crate = { min = 10, max = 16, displayName = "Krat" },
 		Wreck = { min = 18, max = 28, displayName = "Wrak" },
+		Safe = { min = 45, max = 65, displayName = "Kluis" }, -- the boss guards these
 	} :: { [string]: LootKind },
 	searchTime = 2.5, -- seconds holding the prompt
 	promptDistance = 9, -- studs
@@ -65,7 +66,7 @@ local Expeditions = {
 			rule = "Lege straten en oude huizen: een goede plek om te beginnen.",
 			enemies = "Rondzwervende groepjes; lawaai trekt ze aan.",
 			map = "Outskirts",
-			theme = "StoryCoast",
+			theme = "Outskirts",
 			names = { Walker = "Zwerver", Runner = "Renner", Spitter = "Spuger", Exploder = "Ontploffer", Giant = "Reus" },
 			roleWeights = { Walker = 6, Runner = 3, Spitter = 2, Exploder = 1, Giant = 0.3 },
 			health = 1.2,

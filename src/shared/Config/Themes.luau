@@ -96,6 +96,8 @@ local Themes: { [string]: ThemeConfig } = {
 	Abyss = night({ sky = rgb(10, 5, 20), mist = rgb(50, 20, 70), tint = rgb(235, 220, 255), water = rgb(140, 60, 255), lanterns = { rgb(170, 80, 255), rgb(255, 60, 90) }, density = 0.6, saturation = 0.05, contrast = 0, ambient = rgb(14, 8, 24), brightness = 0.7 }),
 
 	-- Extra moods for story islands
+	-- Schrootexpeditie
+	Outskirts = night({ sky = rgb(30, 32, 48), mist = rgb(85, 85, 100), tint = rgb(235, 225, 210), water = rgb(70, 120, 150), lanterns = { WARM, rgb(255, 150, 70) }, density = 0.45, saturation = -0.1 }),
 	StoryCoast = night({ sky = rgb(35, 40, 85), mist = rgb(70, 90, 140), tint = rgb(220, 235, 255), water = TURQUOISE }),
 	StorySwamp = night({ sky = rgb(25, 40, 30), mist = rgb(80, 110, 70), tint = rgb(230, 255, 210), water = rgb(120, 220, 90), density = 0.55 }),
 	StoryMine = night({ sky = rgb(20, 18, 25), mist = rgb(60, 50, 45), tint = rgb(255, 235, 210), water = rgb(70, 160, 170), lanterns = { WARM }, density = 0.5 }),
