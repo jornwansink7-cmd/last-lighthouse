@@ -243,12 +243,14 @@ STORY_COLORS["IslandC"] = STORY_COLORS["IslandB"] + [  # radio tower, arsenal, c
 STORY_COLORS["IslandD"] = STORY_COLORS["IslandC"]  # lighthouse, lamp, trophy hall: the same colours, so the texture of IslandB still fits
 STORY_COLORS["IslandE"] = STORY_COLORS["IslandC"]  # the square, benches, planters: the same colours, so the texture of IslandB still fits
 STORY_COLORS["IslandF"] = STORY_COLORS["IslandC"]  # rocks, shells and plants along the coast: the same colours
+STORY_COLORS["Attachments"] = STORY_COLORS["Weapons"]  # the seven attachments: the weapon texture fits
+STORY_COLORS["AttachPreview"] = STORY_COLORS["Weapons"]
 STORY_COLORS["Keeper"] = STORY_COLORS["Smithy"]  # the ghost fisherman: the colours of the smithy, so its texture fits
 
 
 def use_story_palette(name):
     """Call this before importing the shape modules: they copy COLORS."""
-    kept = [] if name in ("Chests", "Weapons") or name.startswith("Island") else [(n, c) for n, c in PALETTE if not n.startswith(STORY_DROP)]
+    kept = [] if name in ("Chests", "Weapons", "Attachments", "AttachPreview") or name.startswith("Island") else [(n, c) for n, c in PALETTE if not n.startswith(STORY_DROP)]
     PALETTE[:] = kept + STORY_COLORS[name]
     assert len(PALETTE) <= GRID * GRID
     COLORS.clear()

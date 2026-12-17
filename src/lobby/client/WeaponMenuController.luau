@@ -199,13 +199,20 @@ end
 
 -- Shows a weapon in its tier, when that is not what the window already shows (`shown`).
 local function showWeapon(window: ViewportFrame, shown: string, weaponId: string, angle: number): (string, ((angle: number) -> ())?)
-	local tierId = AttachmentUtil.forPlayer(player).tiers[weaponId]
-	local key = `{weaponId}:{tierId}:{WeaponModels.isLoaded(weaponId)}`
+	local collection = AttachmentUtil.forPlayer(player)
+	local tierId = collection.tiers[weaponId]
+	local worn = AttachmentUtil.onWeapon(collection, weaponId)
+	local ids: { string } = {}
+	for slotId, attachment in worn do
+		table.insert(ids, `{slotId}={attachment.id}`)
+	end
+	table.sort(ids)
+	local key = `{weaponId}:{tierId}:{WeaponModels.isLoaded(weaponId)}:{table.concat(ids, ",")}`
 	if key == shown then
 		return key, nil
 	end
 	local model = Instance.new("Model")
-	for _, piece in WeaponModels.build(weaponId, tierId) do
+	for _, piece in WeaponModels.build(weaponId, tierId, worn) do
 		piece.part.CFrame = CFrame.new(piece.offset)
 		piece.part.Parent = model
 	end

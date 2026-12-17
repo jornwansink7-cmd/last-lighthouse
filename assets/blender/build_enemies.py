@@ -29,8 +29,9 @@ SETS = {"Enemies": ["enemy_shapes"], "ThemesA": ["theme_shapes_a", "theme_shapes
         "BossB": ["boss_shapes_b1", "boss_shapes_b2"],
         "BossC": ["boss_shapes_c1"],
         "Smithy": ["smithy_shapes"], "Chests": ["chest_shapes"], "Weapons": ["weapon_shapes"],
-        "IslandA": ["island_shapes_a"], "IslandB": ["island_shapes_b"], "IslandC": ["island_shapes_c"], "IslandD": ["island_shapes_d"], "IslandE": ["island_shapes_e"], "IslandF": ["island_shapes_f"], "Keeper": ["keeper_shapes"]}
-FOLDERS = {"Smithy": "lobby", "Chests": "lobby", "Weapons": "weapons", "IslandA": "lobby", "IslandB": "lobby", "IslandC": "lobby", "IslandD": "lobby", "IslandE": "lobby", "IslandF": "lobby", "Keeper": "lobby"}  # in assets/models; the others are enemies
+        "IslandA": ["island_shapes_a"], "IslandB": ["island_shapes_b"], "IslandC": ["island_shapes_c"], "IslandD": ["island_shapes_d"], "IslandE": ["island_shapes_e"], "IslandF": ["island_shapes_f"], "Keeper": ["keeper_shapes"],
+        "Attachments": ["attachment_shapes"], "AttachPreview": ["attachment_preview"]}
+FOLDERS = {"Smithy": "lobby", "Chests": "lobby", "Weapons": "weapons", "IslandA": "lobby", "IslandB": "lobby", "IslandC": "lobby", "IslandD": "lobby", "IslandE": "lobby", "IslandF": "lobby", "Keeper": "lobby", "Attachments": "weapons", "AttachPreview": "weapons"}  # in assets/models; the others are enemies
 args = sys.argv[sys.argv.index("--") + 1:]
 SET = args[0]
 if SET in kit.STORY_COLORS:
@@ -44,6 +45,7 @@ SPACING, GIANT_SPACING = 6, 10
 BOSSES = SET.startswith("Boss") or SET in FOLDERS  # very big voxels, several glowing colours per part
 if BOSSES:
     SPACING = 60
+WEAPON_LIKE = ("Weapons", "Attachments", "AttachPreview")
 TILE = 480 if "--large" not in args else 900
 
 
@@ -154,7 +156,7 @@ def render(folder, info):
     track.target = target
     track.track_axis, track.up_axis = "TRACK_NEGATIVE_Z", "UP_Y"
     reach = 90 if BOSSES else 40
-    views = (("side", -70), ("back", 160)) if SET == "Weapons" else (("front", 30), ("back", 205))
+    views = (("side", -70), ("back", 160)) if SET in WEAPON_LIKE else (("front", 30), ("back", 205))
     for view, angle in views:
         rows = (len(ROLES) + 3) // 4
         sheet = [0.0] * (TILE * 4 * TILE * rows * 4)
@@ -167,7 +169,7 @@ def render(folder, info):
                 lo, hi = (f(f(p["center"][0] - p["size"][0] / 2, p["center"][0] + p["size"][0] / 2) for p in parts) for f in (min, max))
                 cam.data.ortho_scale = max(top * 1.2, (hi - lo) * 1.15, wide * .75)
             middle = 0
-            if SET == "Weapons":  # long and lying down
+            if SET in WEAPON_LIKE:  # long and lying down
                 lo, hi = (f(f(p["center"][2] - p["size"][2] / 2, p["center"][2] + p["size"][2] / 2) for p in parts) for f in (min, max))
                 middle = (lo + hi) / 2
                 cam.data.ortho_scale = max(top * 1.4, (hi - lo) * 1.08)

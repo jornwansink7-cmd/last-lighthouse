@@ -11,6 +11,34 @@ export type Part = {
 }
 
 return {
+	AttachmentBarrel = {
+		Body = { mesh = "rbxassetid://111519869638103", size = Vector3.new(0.16, 0.16, 0.48), center = Vector3.new(0, 0.08, -0.2), joint = Vector3.new(0, 0.08, 0) },
+		BodyGlow = { mesh = "rbxassetid://126325973753282", size = Vector3.new(0.16, 0.16, 0.08), center = Vector3.new(0, 0.08, -0.2), joint = Vector3.new(0, 0.08, 0), glow = Color3.fromHex("#7864F0") },
+	},
+	AttachmentForegrip = {
+		Body = { mesh = "rbxassetid://119297459661868", size = Vector3.new(0.08, 0.4, 0.2), center = Vector3.new(0, 0.2, 0.02), joint = Vector3.new(0, 0.4, 0) },
+		BodyGlow = { mesh = "rbxassetid://135781970627451", size = Vector3.new(0.16, 0.04, 0.12), center = Vector3.new(0, 0.22, 0.02), joint = Vector3.new(0, 0.4, 0), glow = Color3.fromHex("#7864F0") },
+	},
+	AttachmentLaser = {
+		Body = { mesh = "rbxassetid://111092253195880", size = Vector3.new(0.12, 0.08, 0.36), center = Vector3.new(-0.06, 0.04, -0.02), joint = Vector3.new(0, 0.04, 0) },
+		BodyGlow = { mesh = "rbxassetid://74206602450954", size = Vector3.new(0.04, 0.04, 0.16), center = Vector3.new(-0.1, 0.06, 0), joint = Vector3.new(0, 0.04, 0), glow = Color3.fromHex("#7864F0") },
+	},
+	AttachmentMagazine = {
+		Body = { mesh = "rbxassetid://70639090752460", size = Vector3.new(0.16, 0.2, 0.24), center = Vector3.new(0, 0.1, 0), joint = Vector3.new(0, 0.2, 0) },
+		BodyGlow = { mesh = "rbxassetid://119252321645311", size = Vector3.new(0.24, 0.08, 0.08), center = Vector3.new(0, 0.12, 0), joint = Vector3.new(0, 0.2, 0), glow = Color3.fromHex("#7864F0") },
+	},
+	AttachmentRearGrip = {
+		Body = { mesh = "rbxassetid://89781867137763", size = Vector3.new(0.24, 0.32, 0.08), center = Vector3.new(0, 0.16, 0.08), joint = Vector3.new(0, 0.16, 0) },
+		BodyGlow = { mesh = "rbxassetid://128873258046109", size = Vector3.new(0.24, 0.08, 0.04), center = Vector3.new(0, 0.16, 0.1), joint = Vector3.new(0, 0.16, 0), glow = Color3.fromHex("#7864F0") },
+	},
+	AttachmentSight = {
+		Body = { mesh = "rbxassetid://89483176861278", size = Vector3.new(0.32, 0.28, 0.28), center = Vector3.new(0, 0.14, 0.02), joint = Vector3.new(0, 0, 0) },
+		BodyGlow = { mesh = "rbxassetid://94996652130209", size = Vector3.new(0.16, 0.28, 0.28), center = Vector3.new(0, 0.14, 0.02), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#7864F0") },
+	},
+	AttachmentStock = {
+		Body = { mesh = "rbxassetid://87872146656897", size = Vector3.new(0.16, 0.32, 0.12), center = Vector3.new(0, 0.16, 0.1), joint = Vector3.new(0, 0.16, 0) },
+		BodyGlow = { mesh = "rbxassetid://92306350105563", size = Vector3.new(0.16, 0.32, 0.04), center = Vector3.new(0, 0.16, 0.1), joint = Vector3.new(0, 0.16, 0), glow = Color3.fromHex("#7864F0") },
+	},
 	BattleRifle = {
 		Body = { mesh = "rbxassetid://113818685326287", size = Vector3.new(0.32, 1.04, 2.84), center = Vector3.new(-0.04, 0.52, -0.26), joint = Vector3.new(0, 0.64, 0) },
 		BodyGlow = { mesh = "rbxassetid://76548631818521", size = Vector3.new(0.24, 0.28, 2.2), center = Vector3.new(0, 0.86, -0.02), joint = Vector3.new(0, 0.64, 0), glow = Color3.fromHex("#7864F0") },

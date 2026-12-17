@@ -43,6 +43,22 @@ local function heldTier(player: Player): string
 	return if typeof(weaponId) == "string" then AttachmentUtil.forPlayer(player).tiers[weaponId] or "" else ""
 end
 
+-- The attachments on the weapon in the player's hands, and a key of the whole look (tier + attachments)
+-- to see when it has to be rebuilt.
+local function heldAttachments(player: Player): ({ [string]: AttachmentUtil.Attachment }, string)
+	local weaponId = player:GetAttribute(GameState.PlayerAttributes.WeaponId)
+	local worn: { [string]: AttachmentUtil.Attachment } = {}
+	if typeof(weaponId) == "string" then
+		worn = AttachmentUtil.onWeapon(AttachmentUtil.forPlayer(player), weaponId)
+	end
+	local ids: { string } = {}
+	for slotId, attachment in worn do
+		table.insert(ids, `{slotId}={attachment.id}`)
+	end
+	table.sort(ids)
+	return worn, heldTier(player) .. "|" .. table.concat(ids, ",")
+end
+
 local attachHeldWeapon: (player: Player) -> ()
 function attachHeldWeapon(player: Player)
 	local character = player.Character
@@ -73,8 +89,9 @@ function attachHeldWeapon(player: Player)
 	-- Grip point: in the palm, pointing forward along the hand.
 	local gripCFrame = hand.CFrame * CFrame.new(0, -hand.Size.Y / 2, -0.2) * CFrame.Angles(math.rad(-90), 0, 0)
 	local tierId = heldTier(player)
-	model:SetAttribute(TIER_ATTRIBUTE, tierId)
-	for _, piece in WeaponModels.build(weaponId, tierId) do
+	local worn, look = heldAttachments(player)
+	model:SetAttribute(TIER_ATTRIBUTE, look)
+	for _, piece in WeaponModels.build(weaponId, tierId, worn) do
 		local part = piece.part
 		part.Anchored = false
 		part.Massless = true
@@ -113,7 +130,7 @@ function PlayerService:Init()
 	DataService.Changed.Event:Connect(function(player: Player)
 		applyHealth(player, false)
 		local held = player.Character and player.Character:FindFirstChild(HELD_NAME)
-		if held and held:GetAttribute(TIER_ATTRIBUTE) ~= heldTier(player) then
+		if held and held:GetAttribute(TIER_ATTRIBUTE) ~= select(2, heldAttachments(player)) then
 			attachHeldWeapon(player)
 		end
 	end)

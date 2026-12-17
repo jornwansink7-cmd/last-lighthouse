@@ -118,7 +118,8 @@ function build(weaponId: string)
 
 	spinAxis = shape.spinAxis or Vector3.zero
 	sparks = nil
-	for _, piece in WeaponModels.build(weaponId, currentTier) do
+	local worn = AttachmentUtil.onWeapon(AttachmentUtil.forPlayer(player), weaponId)
+	for _, piece in WeaponModels.build(weaponId, currentTier, worn) do
 		sparks = sparks or piece.part:FindFirstChildOfClass("ParticleEmitter")
 		addPiece(piece.part, CFrame.new(piece.offset), piece.spin)
 	end
@@ -133,7 +134,7 @@ function build(weaponId: string)
 	fill.Range = look.range
 	fill.Parent = holder
 
-	muzzleOffset = CFrame.new(shape.muzzle)
+	muzzleOffset = CFrame.new(shape.muzzle + WeaponModels.muzzleShift(worn)) -- in front of a barrel attachment
 	local newFlash = Instance.new("Part")
 	flash = newFlash
 	newFlash.Name = "MuzzleFlash"
