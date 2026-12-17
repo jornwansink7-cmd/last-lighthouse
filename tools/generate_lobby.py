@@ -67,6 +67,7 @@ upgrades["KeeperHouse"]=(
 # 6 Boathouse: open to the sea, with a jetty and the sailing boat
 b,l=voxels((-33,-1,-99.2),.4)
 jetty,jl=voxels((-33,-5.4,-120),.4)
+jetty2,jl2=voxels((-18.3,-5.4,-120),.4) # second jetty east of the sailboat (Schrootexpeditie)
 boat,bl=voxels((-30.5,-5,-128),.4)
 wreck,_=voxels((-31,-5.4,-127),.4)
 upgrades["Boathouse"]=(
@@ -82,6 +83,9 @@ upgrades["Boathouse"]=(
      l("LampFront",3,-6,16,16,0.35),l("LampBack",3,8,16,16,0.35),l("LampEast",-21,-26,14,12,0.25),l("LampWest",20,-26,14,12,0.25),
      jetty("Jetty",6,17,-44,31,10,11,WOODC,WOODPLANKS)]+
     [jetty(f"JettyPost{n}",i-1,i+1,j-1,j+1,0,16,WOOD_D,WOOD) for n,(i,j) in enumerate([(i,j) for i in (6,17) for j in (-42,-24,-6,12)])]+
+    [jetty2("JettyEast",6,17,-44,31,10,11,WOODC,WOODPLANKS)]+
+    [jetty2(f"JettyEastPost{n}",i-1,i+1,j-1,j+1,0,16,WOOD_D,WOOD) for n,(i,j) in enumerate([(i,j) for i in (6,17) for j in (-42,-24,-6,12)])]+
+    [jl2("JettyEastLampA",15,-42,24,12,0.3),jl2("JettyEastLampB",15,12,24,12,0.3)]+
     [jl("JettyLampA",15,-42,24,12,0.3),jl("JettyLampB",15,12,24,12,0.3),
      boat("SailboatDeck",-8,7,-20,25,0,5,WOODC,WOODPLANKS),boat("SailboatBow",-5,4,-27,-10,0,10,c(47,95,144),WOODPLANKS),
      boat("SailboatEast",-10,-9,-18,26,0,10,c(47,95,144),WOODPLANKS),boat("SailboatWest",8,9,-18,26,0,10,c(47,95,144),WOODPLANKS),

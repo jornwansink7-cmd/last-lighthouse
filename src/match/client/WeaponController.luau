@@ -403,7 +403,7 @@ local function tryFire()
 	if not weapon or not camera or not isAlive() or isReloading() or getAmmo() <= 0 or MenuStack.isAnyOpen() then
 		return
 	end
-	if player:GetAttribute(GameState.PlayerAttributes.IsLightKeeper) == true then
+	if player:GetAttribute(GameState.PlayerAttributes.IsLightKeeper) == true or player:GetAttribute(GameState.PlayerAttributes.Downed) == true then
 		return -- the Light Keeper steers the beam instead of shooting
 	end
 	local fireRate = player:GetAttribute(GameState.PlayerAttributes.FireRate)

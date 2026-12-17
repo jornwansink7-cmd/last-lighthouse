@@ -110403,6 +110403,616 @@
          }
         },
         {
+         "Name": "JettyEast",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           4.8,
+           0.8,
+           30.4
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -23.1,
+             -1.0,
+             -122.4
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.43137254901960786,
+           0.3137254901960784,
+           0.20392156862745098
+          ],
+          "Material": {
+           "Enum": 528
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "JettyEastPost0",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           1.2,
+           6.8,
+           1.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -20.9,
+             -2.0,
+             -136.6
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "JettyEastPost1",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           1.2,
+           6.8,
+           1.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -20.9,
+             -2.0,
+             -129.4
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "JettyEastPost2",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           1.2,
+           6.8,
+           1.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -20.9,
+             -2.0,
+             -122.2
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "JettyEastPost3",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           1.2,
+           6.8,
+           1.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -20.9,
+             -2.0,
+             -115.0
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "JettyEastPost4",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           1.2,
+           6.8,
+           1.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -25.3,
+             -2.0,
+             -136.6
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "JettyEastPost5",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           1.2,
+           6.8,
+           1.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -25.3,
+             -2.0,
+             -129.4
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "JettyEastPost6",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           1.2,
+           6.8,
+           1.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -25.3,
+             -2.0,
+             -122.2
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "JettyEastPost7",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           1.2,
+           6.8,
+           1.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -25.3,
+             -2.0,
+             -115.0
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "JettyEastLampA",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           0.2,
+           0.2,
+           0.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -24.5,
+             4.4,
+             -136.6
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           1.0,
+           0.803921568627451,
+           0.43137254901960786
+          ],
+          "Material": {
+           "Enum": 288
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          },
+          "Transparency": 1,
+          "CanCollide": false,
+          "CanQuery": false
+         },
+         "Children": [
+          {
+           "Name": "Light",
+           "ClassName": "PointLight",
+           "Properties": {
+            "Range": 12,
+            "Brightness": 0.3,
+            "Color": [
+             1.0,
+             0.803921568627451,
+             0.43137254901960786
+            ],
+            "Shadows": false
+           }
+          }
+         ]
+        },
+        {
+         "Name": "JettyEastLampB",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           0.2,
+           0.2,
+           0.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -24.5,
+             4.4,
+             -115.0
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           1.0,
+           0.803921568627451,
+           0.43137254901960786
+          ],
+          "Material": {
+           "Enum": 288
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          },
+          "Transparency": 1,
+          "CanCollide": false,
+          "CanQuery": false
+         },
+         "Children": [
+          {
+           "Name": "Light",
+           "ClassName": "PointLight",
+           "Properties": {
+            "Range": 12,
+            "Brightness": 0.3,
+            "Color": [
+             1.0,
+             0.803921568627451,
+             0.43137254901960786
+            ],
+            "Shadows": false
+           }
+          }
+         ]
+        },
+        {
          "Name": "JettyLampA",
          "ClassName": "Part",
          "Properties": {

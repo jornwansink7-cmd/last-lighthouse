@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Attachments = require(ReplicatedStorage.Shared.Config.Attachments)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
+local Expeditions = require(ReplicatedStorage.Shared.Config.Expeditions)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Studio = require(ReplicatedStorage.Shared.Config.Studio)
 local StoryStages = require(ReplicatedStorage.Shared.Config.StoryStages)
@@ -21,6 +22,7 @@ local WeaponConfigs = require(ReplicatedStorage.Shared.Config.Weapons)
 local ChestUtil = require(ReplicatedStorage.Shared.ChestUtil)
 local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
 local DefenseProgress = require(ReplicatedStorage.Shared.DefenseProgress)
+local ExpeditionProgress = require(ReplicatedStorage.Shared.ExpeditionProgress)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local StoryProgress = require(ReplicatedStorage.Shared.StoryProgress)
 local WeaponUtil = require(ReplicatedStorage.Shared.WeaponUtil)
@@ -45,6 +47,8 @@ export type PlayerData = {
 	StoryStageCleared: number, -- highest story stage cleared (0 = none)
 	DefenseCleared: { [string]: number }, -- location id -> difficulties cleared (1 Normal, 2 Hard, 3 Nightmare)
 	SurvivorsRescued: boolean,
+	Scrap: number, -- Schroot, from the Schrootexpeditie
+	ExpeditionCleared: number, -- how many expedition areas the player got away from (they open in order)
 	TotalKills: number, -- enemies this player finished off, in every match (Trofeeënhal ranking)
 	BossesDefeated: { string }, -- boss names (as shown in the boss bar) this player helped defeat
 	Volumes: { [string]: number }, -- Config/Sounds group -> 0..1
@@ -63,6 +67,8 @@ local function makeTemplate(): PlayerData
 		StoryStageCleared = 0,
 		DefenseCleared = {},
 		SurvivorsRescued = false,
+		Scrap = 0,
+		ExpeditionCleared = 0,
 		TotalKills = 0,
 		BossesDefeated = {},
 		Volumes = table.clone(Sounds.defaultVolumes),
@@ -111,6 +117,8 @@ local function publish(player: Player, data: PlayerData)
 	player:SetAttribute(PlayerAttr.TotalKills, data.TotalKills)
 	player:SetAttribute(PlayerAttr.BossesDefeated, HttpService:JSONEncode(data.BossesDefeated))
 	player:SetAttribute(PlayerAttr.SurvivorsRescued, data.SurvivorsRescued)
+	player:SetAttribute(PlayerAttr.Scrap, data.Scrap)
+	player:SetAttribute(PlayerAttr.ExpeditionCleared, data.ExpeditionCleared)
 	for _, group in Sounds.groups do
 		player:SetAttribute(GameState.VolumeAttributes[group], data.Volumes[group])
 	end
@@ -214,6 +222,8 @@ local function clean(data: PlayerData)
 
 	data.UpgradesBought = math.clamp(data.UpgradesBought, 0, #Upgrades.list)
 	data.StoryStageCleared = math.clamp(data.StoryStageCleared, 0, #StoryStages.list)
+	data.Scrap = math.max(0, math.floor(data.Scrap))
+	data.ExpeditionCleared = math.clamp(math.floor(data.ExpeditionCleared), 0, #Expeditions.list)
 	data.DefenseCleared = cleanDefenseCleared(data.DefenseCleared)
 	data.Volumes = cleanVolumes(data.Volumes)
 	cleanAttachments(data)
@@ -243,6 +253,12 @@ local function applyStudioSettings(data: PlayerData)
 	end
 	if Studio.survivorsRescued ~= nil then
 		data.SurvivorsRescued = Studio.survivorsRescued
+	end
+	if Studio.scrap then
+		data.Scrap = Studio.scrap
+	end
+	if Studio.expeditionCleared then
+		data.ExpeditionCleared = math.clamp(Studio.expeditionCleared, 0, #Expeditions.list)
 	end
 	local studioCleared = Studio.defenseCleared
 	if studioCleared then
@@ -660,6 +676,49 @@ function DataService.markStoryStageCleared(player: Player, stage: number): { str
 		data.StoryStageCleared = stage
 		changed(player, data)
 	end
+	return unlocked
+end
+
+function DataService.getScrap(player: Player): number
+	local data = DataService.getData(player)
+	return if data then data.Scrap else 0
+end
+
+function DataService.addScrap(player: Player, amount: number)
+	local data = DataService.getData(player)
+	if not data or amount <= 0 then
+		return
+	end
+	data.Scrap += math.floor(amount)
+	changed(player, data)
+end
+
+-- Removes scrap if the player has enough. Returns whether it succeeded.
+function DataService.trySpendScrap(player: Player, amount: number): boolean
+	local data = DataService.getData(player)
+	if not data or amount < 0 or data.Scrap < amount then
+		return false
+	end
+	data.Scrap -= amount
+	changed(player, data)
+	return true
+end
+
+function DataService.getExpeditionCleared(player: Player): number
+	local data = DataService.getData(player)
+	return if data then data.ExpeditionCleared else 0
+end
+
+-- Saves that the player got away from an area. Returns what it newly opened (texts for the end screen).
+function DataService.markExpeditionCleared(player: Player, areaId: string): { string }
+	local data = DataService.getData(player)
+	local index = Expeditions.index(areaId)
+	if not data or not index then
+		return {}
+	end
+	local unlocked = ExpeditionProgress.unlocksAfterEscape(data.ExpeditionCleared, areaId)
+	data.ExpeditionCleared = math.max(data.ExpeditionCleared, index)
+	changed(player, data)
 	return unlocked
 end
 

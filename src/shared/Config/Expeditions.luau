@@ -1,0 +1,117 @@
+--!strict
+-- Schrootexpeditie: a fourth place. You sail with the sailboat at the boathouse to an abandoned area,
+-- search piles and crates for Schroot (scrap) and get away with the boat at the extraction point.
+-- What you find goes into your backpack; it is only yours once you get away. Fall and a teammate can
+-- help you up; nobody does in time and you are out, keeping deathKeep of your backpack.
+-- Areas open one after another: an area opens once you got away from the one before.
+
+export type LootKind = { min: number, max: number, displayName: string }
+
+export type AreaConfig = {
+	id: string,
+	displayName: string,
+	rule: string, -- one line for the menu
+	enemies: string, -- one line about its enemies for the menu
+	map: string?, -- ServerStorage.ExpeditionMaps.<map>; nil = not built yet
+	theme: string, -- Config/Themes
+	names: { [string]: string }, -- role id -> enemy name (also: which roles appear)
+	models: { [string]: string }?, -- role id -> model id (Config/EnemyMeshes); nil = the shared models
+	roleWeights: { [string]: number }, -- how often each role comes in a group
+	health: number, -- enemy health and damage compared to the base values
+	damage: number,
+	scrap: number, -- multiplies the scrap of every pile
+	groupSize: number, -- enemies in a roaming group
+	groupInterval: number, -- seconds between two roaming groups
+	maxAlive: number, -- roaming enemies at the same time at most (extraction waves come on top)
+}
+
+local Expeditions = {
+	upgradeId = "Boathouse", -- the sailboat at the boathouse is where you leave
+	boatPartName = "SailboatDeck", -- in Lobby.Upgrades.Boathouse.Restored: gets the prompt
+
+	-- Piles in Map.Loot are named after their kind.
+	loot = {
+		Pile = { min = 4, max = 8, displayName = "Schroothoop" },
+		Crate = { min = 10, max = 16, displayName = "Krat" },
+		Wreck = { min = 18, max = 28, displayName = "Wrak" },
+	} :: { [string]: LootKind },
+	searchTime = 2.5, -- seconds holding the prompt
+	promptDistance = 9, -- studs
+	noiseChance = 0.35, -- chance a search brings a group to that spot
+	noiseGroupSize = 3,
+
+	spawnMinDistance = 60, -- roaming groups appear at Map.Spawns points at least this far from every player
+	huntRange = 400, -- studs: enemies see players this far
+
+	-- Extraction: call the boat at Map.Extraction.Beacon, hold out, then step into Map.Extraction.Zone.
+	extractionTime = 60, -- seconds until the boat arrives
+	extractionGroupInterval = 8, -- seconds between groups while you wait
+	extractionGroupSize = 3,
+	boatWait = 20, -- seconds the boat waits; whoever is not in the zone stays behind (and can call again)
+
+	-- Falling down
+	downedTime = 30, -- seconds a fallen player can be helped up
+	reviveTime = 3, -- seconds holding the prompt
+	reviveDistance = 8, -- studs
+	reviveHealth = 0.4, -- part of max health after being helped up
+	downedWalkSpeed = 3, -- crawling
+	deathKeep = 0.5, -- part of the backpack you keep when you are out
+
+	order = { "Outskirts", "Factory", "Military" },
+	list = {
+		{
+			id = "Outskirts",
+			displayName = "Verlaten buitenwijk",
+			rule = "Lege straten en oude huizen: een goede plek om te beginnen.",
+			enemies = "Rondzwervende groepjes; lawaai trekt ze aan.",
+			map = "Outskirts",
+			theme = "StoryCoast",
+			names = { Walker = "Zwerver", Runner = "Renner", Spitter = "Spuger", Exploder = "Ontploffer", Giant = "Reus" },
+			roleWeights = { Walker = 6, Runner = 3, Spitter = 2, Exploder = 1, Giant = 0.3 },
+			health = 1.2,
+			damage = 1.1,
+			scrap = 1,
+			groupSize = 4,
+			groupInterval = 25,
+			maxAlive = 18,
+		},
+		{
+			id = "Factory",
+			displayName = "Industriële fabriek",
+			rule = "Hallen vol machines en giftige plassen. Meer schroot, sterkere vijanden.",
+			enemies = "Grotere groepen, ook in de hallen.",
+			map = nil,
+			theme = "StoryCoast",
+			names = { Walker = "Fabrieksarbeider", Runner = "Renner", Spitter = "Spuger", Exploder = "Ontploffer", ShieldBearer = "Schildrager", Giant = "Reus" },
+			roleWeights = { Walker = 5, Runner = 3, Spitter = 2, Exploder = 1, ShieldBearer = 1, Giant = 0.5 },
+			health = 1.8,
+			damage = 1.35,
+			scrap = 1.6,
+			groupSize = 5,
+			groupInterval = 22,
+			maxAlive = 22,
+		},
+		{
+			id = "Military",
+			displayName = "Militair onderzoekscomplex",
+			rule = "Het gevaarlijkste gebied, met het meeste schroot.",
+			enemies = "Snel en in grote groepen.",
+			map = nil,
+			theme = "StoryCoast",
+			names = { Walker = "Soldaat", Runner = "Renner", Flyer = "Vlieger", Spitter = "Spuger", Exploder = "Ontploffer", ShieldBearer = "Schildrager", Healer = "Genezer", Giant = "Reus" },
+			roleWeights = { Walker = 5, Runner = 3, Flyer = 2, Spitter = 2, Exploder = 1, ShieldBearer = 1, Healer = 1, Giant = 0.6 },
+			health = 2.6,
+			damage = 1.6,
+			scrap = 2.4,
+			groupSize = 6,
+			groupInterval = 20,
+			maxAlive = 26,
+		},
+	} :: { AreaConfig },
+}
+
+function Expeditions.index(areaId: string): number?
+	return table.find(Expeditions.order, areaId)
+end
+
+return Expeditions

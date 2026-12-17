@@ -50,6 +50,9 @@ local EVENT_NAMES: { string } = {
 	"StartStory", -- client -> server: (stage: number) sail to a story stage
 	-- Story match
 	"StoryText", -- server -> all clients: (text: string) a story or tutorial line in the middle of the screen
+	-- Schrootexpeditie
+	"OpenExpeditionMenu", -- server -> one client: open the expedition menu at the sailboat (lobby)
+	"StartExpedition", -- client -> server: (areaId: string) sail to an expedition area
 	"CloseBoatMenu", -- client -> server: the party leader closed the location or story menu (ends the party)
 	"TeleportScreen", -- server -> one client: (destination: string) show the travel screen ("" = the teleport failed, hide it)
 	-- Sound

@@ -7,6 +7,8 @@ local Studio = {
 	upgradesBought = 10 :: number?, -- pretend the first N lobby upgrades are bought (0-14); 10 = Arsenal (2 slots)
 	storyStageCleared = 15 :: number?, -- pretend story stages 1..N are cleared
 	survivorsRescued = true :: boolean?, -- pretend the survivors of stage 15 are rescued (they stand on the island)
+	scrap = nil :: number?, -- set the player's Schroot to exactly this when joining
+	expeditionCleared = nil :: number?, -- pretend you got away from expedition areas 1..N (0-3)
 	-- Pretend these Defense locations are cleared (location id -> 1 Normal, 2 Hard, 3 Nightmare), e.g.
 	-- { NeonLighthouse = 1 } opens Hard there and the Vulkaanvuurtoren. nil = your saved progress.
 	defenseCleared = nil :: { [string]: number }?,
@@ -25,6 +27,7 @@ local Studio = {
 	defenseLocation = "NeonLighthouse", -- key in Config/DefenseLocations
 	difficulty = "Normal", -- key in Config/Difficulty
 	storyStage = 1,
+	expeditionArea = "Outskirts", -- key in Config/Expeditions
 	startWave = 1, -- Defense: begin at this wave
 	wavePause = 3 :: number?, -- Defense: seconds between waves instead of Config/Waves.pauseBetweenWaves (nil = normal)
 

@@ -103,6 +103,9 @@ end
 
 -- A living player's root part and humanoid, or nil.
 function EnemyAI.playerBody(player: Player): (BasePart?, Humanoid?)
+	if player:GetAttribute(GameState.PlayerAttributes.Untargetable) == true then
+		return nil, nil -- downed or got away (Schrootexpeditie)
+	end
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local root = character and character:FindFirstChild("HumanoidRootPart")
@@ -214,9 +217,22 @@ function EnemyAI.attackReady(enemy: Enemy): boolean
 	return os.clock() - enemy.lastAttack >= enemy.config.attackInterval
 end
 
+-- A place can take over what happens to a player's damage (Schrootexpeditie: falling down instead of
+-- dying). The handler returns true when it dealt with the damage.
+type DamageHandler = (player: Player, humanoid: Humanoid, damage: number) -> boolean
+local damageHandler: DamageHandler? = nil
+
+function EnemyAI.setPlayerDamageHandler(handler: DamageHandler?)
+	damageHandler = handler
+end
+
 function EnemyAI.damagePlayer(player: Player, damage: number)
 	local _, humanoid = EnemyAI.playerBody(player)
 	if humanoid then
+		local handler = damageHandler
+		if handler and handler(player, humanoid, damage) then
+			return
+		end
 		humanoid:TakeDamage(damage)
 	end
 end

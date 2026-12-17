@@ -465,8 +465,8 @@ local function onFire(player: Player, direction: any, aiming: any, from: any)
 	if not isValidDirection(direction) then
 		return
 	end
-	-- The Light Keeper steers the beam and cannot shoot.
-	if player:GetAttribute(GameState.PlayerAttributes.IsLightKeeper) == true then
+	-- The Light Keeper steers the beam and cannot shoot; nor can a fallen player (Schrootexpeditie).
+	if player:GetAttribute(GameState.PlayerAttributes.IsLightKeeper) == true or player:GetAttribute(GameState.PlayerAttributes.Downed) == true then
 		return
 	end
 

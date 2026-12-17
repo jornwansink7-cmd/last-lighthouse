@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds all three places with Rojo and type-checks each one with luau-lsp.
+# Builds all four places with Rojo and type-checks each one with luau-lsp.
 # Usage: tools/check.sh <path to globalTypes.d.luau>
 #   Get the definitions from https://github.com/JohnnyMorganz/luau-lsp (scripts/globalTypes.d.luau).
 set -u
@@ -14,9 +14,10 @@ declare -A DIRS=(
 	[lobby]="src/shared src/first src/common src/lobby"
 	[defense]="src/shared src/first src/common src/match src/defense"
 	[story]="src/shared src/first src/common src/match src/story"
+	[expedition]="src/shared src/first src/common src/match src/expedition"
 )
 
-for place in lobby defense story; do
+for place in lobby defense story expedition; do
 	echo "== $place"
 	if ! rojo build "$place.project.json" -o "$OUT/$place.rbxl" >/dev/null; then
 		echo "rojo build failed"

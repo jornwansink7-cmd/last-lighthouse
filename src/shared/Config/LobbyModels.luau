@@ -125,6 +125,7 @@ local LobbyModels = {
 			restored = {
 				{ model = "Boathouse" },
 				{ model = "BoatJetty", offset = v(0, -4.4, -20.8) },
+				{ model = "BoatJetty", offset = v(14.7, -4.4, -20.8) }, -- east of the sailboat: Schrootexpeditie
 				{ model = "Sailboat", offset = v(2.5, -4.4, -28.8) },
 			},
 		},

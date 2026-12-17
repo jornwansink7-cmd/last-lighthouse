@@ -11,6 +11,7 @@ local RunService = game:GetService("RunService")
 local DefenseLocations = require(ReplicatedStorage.Shared.Config.DefenseLocations)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local StoryStages = require(ReplicatedStorage.Shared.Config.StoryStages)
+local Expeditions = require(ReplicatedStorage.Shared.Config.Expeditions)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
@@ -71,6 +72,9 @@ local function currentTheme(): string?
 	elseif place == GameState.PlaceKinds.Story then
 		local stage = StoryStages.list[stateNumber(Attr.StoryStage)]
 		return if stage then stage.theme else nil
+	elseif place == GameState.PlaceKinds.Expedition then
+		local index = Expeditions.index(state(Attr.ExpeditionArea) or "")
+		return if index then Expeditions.list[index].theme else nil
 	end
 	return nil
 end
@@ -122,7 +126,7 @@ local function wantedMusic(): string?
 		return "Boss"
 	elseif place == GameState.PlaceKinds.Defense then
 		return if state(Attr.MatchState) == States.Playing then "Battle" else "Lobby"
-	elseif place == GameState.PlaceKinds.Story then
+	elseif place == GameState.PlaceKinds.Story or place == GameState.PlaceKinds.Expedition then
 		return "Story"
 	elseif place == GameState.PlaceKinds.Lobby then
 		return "Lobby"
@@ -236,7 +240,7 @@ function SoundController:Start()
 	task.spawn(watchButtons)
 
 	watchMatch()
-	for _, name in { Attr.PlaceKind, Attr.LocationId, Attr.StoryStage } do
+	for _, name in { Attr.PlaceKind, Attr.LocationId, Attr.StoryStage, Attr.ExpeditionArea } do
 		ReplicatedStorage:GetAttributeChangedSignal(name):Connect(refreshAmbience)
 	end
 	for _, name in { Attr.PlaceKind, Attr.BossName } do

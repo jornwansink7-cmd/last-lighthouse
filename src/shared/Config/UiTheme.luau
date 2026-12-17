@@ -33,6 +33,7 @@ local UiTheme = {
 		critical = Color3.fromRGB(255, 150, 40), -- damage numbers of a critical hit (Laser attachment)
 		kill = Color3.fromRGB(230, 70, 60),
 		coin = Color3.fromRGB(255, 200, 70),
+		scrap = Color3.fromRGB(150, 158, 170), -- Schroot (Schrootexpeditie)
 		wave = Color3.fromRGB(245, 140, 30), -- the wave diamond
 		waveLight = Color3.fromRGB(255, 196, 74), -- light side of the lantern, glow, light beam
 		boss = Color3.fromRGB(220, 60, 50),

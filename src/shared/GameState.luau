@@ -23,6 +23,11 @@ local GameState = {
 		StoryStage = "StoryStage", -- stage number being played
 		StoryStageName = "StoryStageName",
 		Objective = "Objective", -- what to do now, shown at the top of the screen
+		-- Written by ExpeditionMatchService (Schrootexpeditie); it also writes MatchState, Objective, MatchKills and MatchCoins
+		ExpeditionArea = "ExpeditionArea", -- area id being played (Config/Expeditions)
+		ExpeditionAreaName = "ExpeditionAreaName",
+		ExtractionEndsAt = "ExtractionEndsAt", -- workspace:GetServerTimeNow() when the called boat arrives (0 = not called)
+		BoatLeavesAt = "BoatLeavesAt", -- workspace:GetServerTimeNow() when the waiting boat leaves (0 = no boat)
 		-- Written by WaveService (Defense)
 		MatchState = "MatchState", -- one of GameState.MatchStates
 		Wave = "Wave", -- highest wave started so far (0 before the first)
@@ -79,6 +84,15 @@ local GameState = {
 		TotalKills = "TotalKills", -- enemies this player finished off, all matches together
 		BossesDefeated = "BossesDefeated", -- JSON list of boss names this player helped defeat (Trofeeënhal statues)
 		SurvivorsRescued = "SurvivorsRescued", -- true once story stage 15 is won: the survivors live on the island
+		Scrap = "Scrap", -- Schroot: the second currency, from the Schrootexpeditie
+		ExpeditionCleared = "ExpeditionCleared", -- how many expedition areas the player got away from (they open in order)
+		-- Schrootexpeditie match
+		Backpack = "Backpack", -- scrap carried this run, not saved until you get away
+		Downed = "Downed", -- true while the player lies down and can be helped up
+		DownedEndsAt = "DownedEndsAt", -- workspace:GetServerTimeNow() when a fallen player is out
+		RunResult = "RunResult", -- "" while playing, "Extracted" (got away) or "Out" (fell)
+		RunScrap = "RunScrap", -- scrap saved at the end of the run
+		Untargetable = "Untargetable", -- true: enemies ignore and cannot hurt this player (downed, got away)
 	},
 	-- On players: the saved volumes (0..1), one per group of Config/Sounds
 	VolumeAttributes = {
@@ -96,6 +110,7 @@ local GameState = {
 		Lobby = "Lobby",
 		Defense = "Defense",
 		Story = "Story",
+		Expedition = "Expedition",
 	},
 	AnnouncementKinds = {
 		Info = "Info",

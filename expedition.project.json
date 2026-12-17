@@ -1,0 +1,60 @@
+{
+  "name": "Last Lighthouse Expedition",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": {
+        "$path": "src/shared"
+      }
+    },
+    "ReplicatedFirst": {
+      "ArrivalScreen": {
+        "$path": "src/first/ArrivalScreen.client.luau"
+      }
+    },
+    "ServerScriptService": {
+      "Server": {
+        "$path": "src/expedition/server",
+        "Common": {
+          "$path": "src/common/server"
+        },
+        "Match": {
+          "$path": "src/match/server"
+        }
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "Client": {
+          "$path": "src/expedition/client",
+          "Common": {
+            "$path": "src/common/client"
+          },
+          "Match": {
+            "$path": "src/match/client"
+          }
+        }
+      },
+      "$properties": {
+        "CameraMode": {
+          "Enum": 1
+        }
+      }
+    },
+    "ServerStorage": {
+      "ExpeditionMaps": {
+        "$path": "src/world/ExpeditionMaps"
+      }
+    },
+    "Workspace": {
+      "$properties": {
+        "FilteringEnabled": true
+      }
+    },
+    "SoundService": {
+      "$properties": {
+        "RespectFilteringEnabled": true
+      }
+    }
+  }
+}
