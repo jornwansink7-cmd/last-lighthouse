@@ -288,6 +288,27 @@ def moved(item,pos,deg):
     for child in item.get("Children",[]):
         moved(child,pos,deg)
     return item
+# The square around the lighthouse: what you walk against (benches, planters, lamps) and the lamp lights,
+# from the items of LobbyModels.square (the floor itself is flat, it needs no blocks)
+SQUARE=[(m.group(1),m.group(2),float(m.group(3)),float(m.group(4) or 0)) for m in
+    re.finditer(r'\{ spot = "(\w+)", kind = "(\w+)", at = ([-\d.]+)(?:, r = ([-\d.]+))? \}',CONFIG)]
+def square_blocks(uid):
+    broken,restored=[],[]
+    for spot,kind,at,r in SQUARE:
+        if spot!=uid: continue
+        a=math.radians(at); x,z=round(math.sin(a)*r,3),round(math.cos(a)*r,3)
+        if kind=="Planter":
+            for state in (broken,restored):
+                state.append(yawed(part("SquarePlanter",(4.2,1.5,4.2),(x,0.75,z),GREY,BRICK),at))
+                state.append(part("SquareTree",(1,7,1),(x,4,z),WOOD_D,WOOD))
+        elif kind=="Bench":
+            for state in (broken,restored):
+                state.append(yawed(part("SquareBench",(5.2,1.5,1.6),(x,0.75,z),WOOD_D,WOOD),at))
+        elif kind=="Lamp":
+            for state in (broken,restored):
+                state.append(part("SquareLampPost",(0.6,6,0.6),(x,3,z),WOOD_D,WOOD))
+            restored.append(glow("SquareLamp",(x,6.6,z),16,0.6))
+    return broken,restored
 upmodels=[]
 for uid in ORDER:
     broken,restored=upgrades[uid]
@@ -296,6 +317,8 @@ for uid in ORDER:
     if uid in LOCAL:
         for child in spot["Children"]:
             moved(child,*spot_of(uid))
+    for state,blocks in zip(("Broken","Restored"),square_blocks(uid)):
+        [c for c in spot["Children"] if c["Name"]==state][0]["Children"].extend(blocks)
     upmodels.append(spot)
 
 # Along the lane to the harbour, at the harbour, beside the lanes to the hill and cliff, on the edge of the square

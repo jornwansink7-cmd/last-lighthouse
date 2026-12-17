@@ -1,7 +1,7 @@
 --!strict
 -- The voxel 3D models of the lobby: which models stand on the spot of an upgrade, abandoned and
 -- restored. Shapes: assets/blender/smithy_shapes.py and
--- island_shapes_a.py, _b.py, _c.py and _d.py; parts: LobbyMeshParts (generated).
+-- island_shapes_a.py, _b.py, _c.py, _d.py and _e.py (the square); parts: LobbyMeshParts (generated).
 -- The blocks in Lobby.model.json stay there invisibly: you walk against those, they carry the lights
 -- and prompts, and they show when a model cannot load.
 
@@ -9,6 +9,15 @@ export type Placement = {
 	model: string, -- in LobbyMeshParts
 	offset: Vector3?, -- from the spot's position
 	turn: number?, -- degrees
+	texture: string?, -- default: the spot's texture
+}
+
+-- Something on the square, owned by the upgrade of `spot` (see LobbyModels.square)
+export type SquareItem = {
+	spot: string, -- id of the upgrade: abandoned before it, restored after it
+	kind: string, -- Plaza (a slice of 30 degrees), Ring (around the lighthouse), Planter (with a tree), Bench, Lamp
+	at: number, -- compass angle from the lighthouse: 0 = north (+Z), 90 = east (+X); a slice points that way
+	r: number?, -- studs from the lighthouse; benches and planters face the lighthouse
 }
 
 -- A weapon on a rack (shared/WeaponModels)
@@ -42,7 +51,7 @@ export type NatureItem = {
 local v = Vector3.new
 
 local ISLAND_TEXTURE = "rbxassetid://80049236405908" -- the palette (assets/models/lobby/IslandA_texture.png) as imported with IslandA.fbx
-local ISLAND_B_TEXTURE = "rbxassetid://73824405304057" -- same for IslandB.fbx; starts with the colours of IslandA, so it also fits those models; IslandC.fbx and IslandD.fbx use the same colours
+local ISLAND_B_TEXTURE = "rbxassetid://73824405304057" -- same for IslandB.fbx; starts with the colours of IslandA, so it also fits those models; IslandC.fbx, IslandD.fbx and IslandE.fbx use the same colours
 
 -- A lane of `count` strips of 8 studs from (x0, z0) to (x1, z1), on the ground.
 local function lane(list: { Placement }, model: string, x0: number, z0: number, x1: number, z1: number, count: number)
@@ -370,9 +379,81 @@ local LobbyModels = {
 	},
 }
 
+-- The square around the lighthouse (radius 38): every piece is abandoned until the upgrade of its spot,
+-- then restored with it. tools/generate_lobby.py reads these lines too (blocks and lamp lights), so keep
+-- one item per line in this form.
+LobbyModels.square = {
+	-- Model names: abandoned, restored; `y` lifts the model (slices next to each other differ a little: no flicker)
+	kinds = {
+		Plaza = { old = { "PlazaOld", "PlazaOldB" }, new = "PlazaNew", y = -0.4 },
+		Ring = { old = { "RingOld" }, new = "RingNew", y = -0.35 },
+		Planter = { old = { "PlanterOld" }, new = "PlanterNew", tree = { "TreeDead", "Tree" }, treeY = 1.1 },
+		Bench = { old = { "BenchOld" }, new = "BenchNew" },
+		Lamp = { old = { "LanternOld" }, new = "LanternNew" },
+	} :: { [string]: { old: { string }, new: string, y: number?, tree: { string }?, treeY: number? } },
+	items = {
+		{ spot = "Lighthouse", kind = "Ring", at = 0 },
+		{ spot = "Lighthouse", kind = "Lamp", at = 45, r = 15.5 },
+		{ spot = "Lighthouse", kind = "Lamp", at = 135, r = 15.5 },
+		{ spot = "Lighthouse", kind = "Lamp", at = 225, r = 15.5 },
+		{ spot = "Lighthouse", kind = "Lamp", at = 315, r = 15.5 },
+		{ spot = "TrophyHall", kind = "Plaza", at = 0 },
+		{ spot = "TrophyHall", kind = "Planter", at = 350, r = 31 },
+		{ spot = "TrophyHall", kind = "Planter", at = 10, r = 31 },
+		{ spot = "PathsAndStairs", kind = "Plaza", at = 30 },
+		{ spot = "PathsAndStairs", kind = "Plaza", at = 60 },
+		{ spot = "PathsAndStairs", kind = "Plaza", at = 120 },
+		{ spot = "PathsAndStairs", kind = "Plaza", at = 150 },
+		{ spot = "PathsAndStairs", kind = "Bench", at = 28, r = 30 },
+		{ spot = "PathsAndStairs", kind = "Bench", at = 62, r = 30 },
+		{ spot = "PathsAndStairs", kind = "Bench", at = 118, r = 30 },
+		{ spot = "PathsAndStairs", kind = "Bench", at = 152, r = 30 },
+		{ spot = "KeeperHouse", kind = "Plaza", at = 90 },
+		{ spot = "KeeperHouse", kind = "Planter", at = 79, r = 31 },
+		{ spot = "KeeperHouse", kind = "Planter", at = 101, r = 31 },
+		{ spot = "Campfire", kind = "Plaza", at = 180 },
+		{ spot = "Workbench", kind = "Plaza", at = 210 },
+		{ spot = "Workbench", kind = "Lamp", at = 197, r = 33 },
+		{ spot = "Workbench", kind = "Planter", at = 225, r = 31 },
+		{ spot = "Smithy", kind = "Plaza", at = 240 },
+		{ spot = "Smithy", kind = "Lamp", at = 258, r = 33 },
+		{ spot = "Arsenal", kind = "Plaza", at = 270 },
+		{ spot = "Arsenal", kind = "Plaza", at = 300 },
+		{ spot = "Arsenal", kind = "Planter", at = 270, r = 31 },
+		{ spot = "Arsenal", kind = "Bench", at = 300, r = 30 },
+		{ spot = "Garden", kind = "Plaza", at = 330 },
+		{ spot = "Garden", kind = "Lamp", at = 313, r = 33 },
+		{ spot = "Garden", kind = "Planter", at = 337, r = 30 },
+	} :: { SquareItem },
+}
+
 -- Where a spot stands and which way it faces: placements, racks and plinths are measured from here.
 function LobbyModels.frame(spot: Spot): CFrame
 	return CFrame.new(spot.position) * CFrame.Angles(0, math.rad(spot.turn or 0), 0)
+end
+
+-- The square's pieces become placements of their spot, measured from the spot (it may be turned).
+do
+	local square = LobbyModels.square
+	for n, item in square.items do
+		local spot = LobbyModels.spots[item.spot]
+		local kind = square.kinds[item.kind]
+		assert(spot and kind, item.spot .. " " .. item.kind)
+		local frame = LobbyModels.frame(spot)
+		local angle = math.rad(item.at)
+		local r = item.r or 0
+		local y = (kind.y or 0) + (n % 2) * 0.015
+		local offset = frame:PointToObjectSpace(v(math.sin(angle) * r, y, math.cos(angle) * r))
+		local turn = item.at - (spot.turn or 0) -- a slice points outwards, the rest faces the lighthouse
+		local old = kind.old[n % #kind.old + 1]
+		table.insert(spot.broken, { model = old, offset = offset, turn = turn, texture = ISLAND_B_TEXTURE })
+		table.insert(spot.restored, { model = kind.new, offset = offset, turn = turn, texture = ISLAND_B_TEXTURE })
+		if kind.tree then
+			local up = v(0, kind.treeY or 0, 0)
+			table.insert(spot.broken, { model = kind.tree[1], offset = offset + up, turn = turn + n * 47, texture = ISLAND_B_TEXTURE })
+			table.insert(spot.restored, { model = kind.tree[2], offset = offset + up, turn = turn + n * 47, texture = ISLAND_B_TEXTURE })
+		end
+	end
 end
 
 return LobbyModels

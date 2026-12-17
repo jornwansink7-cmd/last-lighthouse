@@ -5509,6 +5509,58 @@
            "Enum": 0
           }
          }
+        },
+        {
+         "Name": "SquareLampPost",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           0.6,
+           6,
+           0.6
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -32.279,
+             3,
+             -6.861
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
         }
        ]
       },
@@ -6621,6 +6673,129 @@
            }
           }
          ]
+        },
+        {
+         "Name": "SquareLampPost",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           0.6,
+           6,
+           0.6
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -32.279,
+             3,
+             -6.861
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquareLamp",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           0.2,
+           0.2,
+           0.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -32.279,
+             6.6,
+             -6.861
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           1.0,
+           0.803921568627451,
+           0.43137254901960786
+          ],
+          "Material": {
+           "Enum": 288
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          },
+          "Transparency": 1,
+          "CanCollide": false,
+          "CanQuery": false
+         },
+         "Children": [
+          {
+           "Name": "Light",
+           "ClassName": "PointLight",
+           "Properties": {
+            "Range": 16,
+            "Brightness": 0.6,
+            "Color": [
+             1.0,
+             0.803921568627451,
+             0.43137254901960786
+            ],
+            "Shadows": false
+           }
+          }
+         ]
         }
        ]
       },
@@ -7151,6 +7326,162 @@
           ],
           "Material": {
            "Enum": 1280
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquareLampPost",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           0.6,
+           6,
+           0.6
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -9.648,
+             3,
+             -31.558
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquarePlanter",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           4.2,
+           1.5,
+           4.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -21.92,
+             0.75,
+             -21.92
+            ],
+            "orientation": [
+             [
+              -0.707107,
+              0,
+              -0.707107
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0.707107,
+              0,
+              -0.707107
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.47058823529411764,
+           0.47058823529411764,
+           0.48627450980392156
+          ],
+          "Material": {
+           "Enum": 848
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquareTree",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           1,
+           7,
+           1
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -21.92,
+             4,
+             -21.92
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
           },
           "TopSurface": {
            "Enum": 0
@@ -7827,6 +8158,233 @@
            }
           }
          ]
+        },
+        {
+         "Name": "SquareLampPost",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           0.6,
+           6,
+           0.6
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -9.648,
+             3,
+             -31.558
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquareLamp",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           0.2,
+           0.2,
+           0.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -9.648,
+             6.6,
+             -31.558
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           1.0,
+           0.803921568627451,
+           0.43137254901960786
+          ],
+          "Material": {
+           "Enum": 288
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          },
+          "Transparency": 1,
+          "CanCollide": false,
+          "CanQuery": false
+         },
+         "Children": [
+          {
+           "Name": "Light",
+           "ClassName": "PointLight",
+           "Properties": {
+            "Range": 16,
+            "Brightness": 0.6,
+            "Color": [
+             1.0,
+             0.803921568627451,
+             0.43137254901960786
+            ],
+            "Shadows": false
+           }
+          }
+         ]
+        },
+        {
+         "Name": "SquarePlanter",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           4.2,
+           1.5,
+           4.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -21.92,
+             0.75,
+             -21.92
+            ],
+            "orientation": [
+             [
+              -0.707107,
+              0,
+              -0.707107
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0.707107,
+              0,
+              -0.707107
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.47058823529411764,
+           0.47058823529411764,
+           0.48627450980392156
+          ],
+          "Material": {
+           "Enum": 848
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquareTree",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           1,
+           7,
+           1
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -21.92,
+             4,
+             -21.92
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
         }
        ]
       },
@@ -8825,6 +9383,214 @@
           ],
           "Material": {
            "Enum": 1280
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquareBench",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           5.2,
+           1.5,
+           1.6
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             14.084,
+             0.75,
+             26.488
+            ],
+            "orientation": [
+             [
+              0.882948,
+              0,
+              0.469472
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              -0.469472,
+              0,
+              0.882948
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquareBench",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           5.2,
+           1.5,
+           1.6
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             26.488,
+             0.75,
+             14.084
+            ],
+            "orientation": [
+             [
+              0.469472,
+              0,
+              0.882948
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              -0.882948,
+              0,
+              0.469472
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquareBench",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           5.2,
+           1.5,
+           1.6
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             26.488,
+             0.75,
+             -14.084
+            ],
+            "orientation": [
+             [
+              -0.469472,
+              0,
+              0.882948
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              -0.882948,
+              0,
+              -0.469472
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquareBench",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           5.2,
+           1.5,
+           1.6
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             14.084,
+             0.75,
+             -26.488
+            ],
+            "orientation": [
+             [
+              -0.882948,
+              0,
+              0.469472
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              -0.469472,
+              0,
+              -0.882948
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
           },
           "TopSurface": {
            "Enum": 0
@@ -10007,6 +10773,214 @@
            }
           }
          ]
+        },
+        {
+         "Name": "SquareBench",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           5.2,
+           1.5,
+           1.6
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             14.084,
+             0.75,
+             26.488
+            ],
+            "orientation": [
+             [
+              0.882948,
+              0,
+              0.469472
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              -0.469472,
+              0,
+              0.882948
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquareBench",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           5.2,
+           1.5,
+           1.6
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             26.488,
+             0.75,
+             14.084
+            ],
+            "orientation": [
+             [
+              0.469472,
+              0,
+              0.882948
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              -0.882948,
+              0,
+              0.469472
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquareBench",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           5.2,
+           1.5,
+           1.6
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             26.488,
+             0.75,
+             -14.084
+            ],
+            "orientation": [
+             [
+              -0.469472,
+              0,
+              0.882948
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              -0.882948,
+              0,
+              -0.469472
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquareBench",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           5.2,
+           1.5,
+           1.6
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             14.084,
+             0.75,
+             -26.488
+            ],
+            "orientation": [
+             [
+              -0.882948,
+              0,
+              0.469472
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              -0.469472,
+              0,
+              -0.882948
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
         }
        ]
       },
@@ -10745,6 +11719,214 @@
           ],
           "Material": {
            "Enum": 1280
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquarePlanter",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           4.2,
+           1.5,
+           4.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             30.43,
+             0.75,
+             5.915
+            ],
+            "orientation": [
+             [
+              0.190809,
+              0,
+              0.981627
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              -0.981627,
+              0,
+              0.190809
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.47058823529411764,
+           0.47058823529411764,
+           0.48627450980392156
+          ],
+          "Material": {
+           "Enum": 848
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquareTree",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           1,
+           7,
+           1
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             30.43,
+             4,
+             5.915
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquarePlanter",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           4.2,
+           1.5,
+           4.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             30.43,
+             0.75,
+             -5.915
+            ],
+            "orientation": [
+             [
+              -0.190809,
+              0,
+              0.981627
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              -0.981627,
+              0,
+              -0.190809
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.47058823529411764,
+           0.47058823529411764,
+           0.48627450980392156
+          ],
+          "Material": {
+           "Enum": 848
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquareTree",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           1,
+           7,
+           1
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             30.43,
+             4,
+             -5.915
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
           },
           "TopSurface": {
            "Enum": 0
@@ -11979,6 +13161,214 @@
            }
           }
          ]
+        },
+        {
+         "Name": "SquarePlanter",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           4.2,
+           1.5,
+           4.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             30.43,
+             0.75,
+             5.915
+            ],
+            "orientation": [
+             [
+              0.190809,
+              0,
+              0.981627
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              -0.981627,
+              0,
+              0.190809
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.47058823529411764,
+           0.47058823529411764,
+           0.48627450980392156
+          ],
+          "Material": {
+           "Enum": 848
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquareTree",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           1,
+           7,
+           1
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             30.43,
+             4,
+             5.915
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquarePlanter",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           4.2,
+           1.5,
+           4.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             30.43,
+             0.75,
+             -5.915
+            ],
+            "orientation": [
+             [
+              -0.190809,
+              0,
+              0.981627
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              -0.981627,
+              0,
+              -0.190809
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.47058823529411764,
+           0.47058823529411764,
+           0.48627450980392156
+          ],
+          "Material": {
+           "Enum": 848
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquareTree",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           1,
+           7,
+           1
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             30.43,
+             4,
+             -5.915
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
         }
        ]
       },
@@ -16012,6 +17402,162 @@
            "Enum": 0
           }
          }
+        },
+        {
+         "Name": "SquareLampPost",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           0.6,
+           6,
+           0.6
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -24.135,
+             3,
+             22.506
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquarePlanter",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           4.2,
+           1.5,
+           4.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -11.722,
+             0.75,
+             27.615
+            ],
+            "orientation": [
+             [
+              0.920505,
+              0,
+              -0.390731
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0.390731,
+              0,
+              0.920505
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.47058823529411764,
+           0.47058823529411764,
+           0.48627450980392156
+          ],
+          "Material": {
+           "Enum": 848
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquareTree",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           1,
+           7,
+           1
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -11.722,
+             4,
+             27.615
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
         }
        ]
       },
@@ -17460,6 +19006,233 @@
            }
           }
          ]
+        },
+        {
+         "Name": "SquareLampPost",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           0.6,
+           6,
+           0.6
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -24.135,
+             3,
+             22.506
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquareLamp",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           0.2,
+           0.2,
+           0.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -24.135,
+             6.6,
+             22.506
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           1.0,
+           0.803921568627451,
+           0.43137254901960786
+          ],
+          "Material": {
+           "Enum": 288
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          },
+          "Transparency": 1,
+          "CanCollide": false,
+          "CanQuery": false
+         },
+         "Children": [
+          {
+           "Name": "Light",
+           "ClassName": "PointLight",
+           "Properties": {
+            "Range": 16,
+            "Brightness": 0.6,
+            "Color": [
+             1.0,
+             0.803921568627451,
+             0.43137254901960786
+            ],
+            "Shadows": false
+           }
+          }
+         ]
+        },
+        {
+         "Name": "SquarePlanter",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           4.2,
+           1.5,
+           4.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -11.722,
+             0.75,
+             27.615
+            ],
+            "orientation": [
+             [
+              0.920505,
+              0,
+              -0.390731
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0.390731,
+              0,
+              0.920505
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.47058823529411764,
+           0.47058823529411764,
+           0.48627450980392156
+          ],
+          "Material": {
+           "Enum": 848
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquareTree",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           1,
+           7,
+           1
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -11.722,
+             4,
+             27.615
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
         }
        ]
       },
@@ -20060,6 +21833,162 @@
            "Enum": 0
           }
          }
+        },
+        {
+         "Name": "SquarePlanter",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           4.2,
+           1.5,
+           4.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -31.0,
+             0.75,
+             -0.0
+            ],
+            "orientation": [
+             [
+              -0.0,
+              0,
+              -1.0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              1.0,
+              0,
+              -0.0
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.47058823529411764,
+           0.47058823529411764,
+           0.48627450980392156
+          ],
+          "Material": {
+           "Enum": 848
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquareTree",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           1,
+           7,
+           1
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -31.0,
+             4,
+             -0.0
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquareBench",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           5.2,
+           1.5,
+           1.6
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -25.981,
+             0.75,
+             15.0
+            ],
+            "orientation": [
+             [
+              0.5,
+              0,
+              -0.866025
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0.866025,
+              0,
+              0.5
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
         }
        ]
       },
@@ -21286,6 +23215,162 @@
            }
           }
          ]
+        },
+        {
+         "Name": "SquarePlanter",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           4.2,
+           1.5,
+           4.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -31.0,
+             0.75,
+             -0.0
+            ],
+            "orientation": [
+             [
+              -0.0,
+              0,
+              -1.0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              1.0,
+              0,
+              -0.0
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.47058823529411764,
+           0.47058823529411764,
+           0.48627450980392156
+          ],
+          "Material": {
+           "Enum": 848
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquareTree",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           1,
+           7,
+           1
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -31.0,
+             4,
+             -0.0
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquareBench",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           5.2,
+           1.5,
+           1.6
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -25.981,
+             0.75,
+             15.0
+            ],
+            "orientation": [
+             [
+              0.5,
+              0,
+              -0.866025
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0.866025,
+              0,
+              0.5
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
         }
        ]
       },
@@ -24094,6 +26179,214 @@
            "Enum": 0
           }
          }
+        },
+        {
+         "Name": "SquarePlanter",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           4.2,
+           1.5,
+           4.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -5.383,
+             0.75,
+             30.529
+            ],
+            "orientation": [
+             [
+              0.984808,
+              0,
+              -0.173648
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0.173648,
+              0,
+              0.984808
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.47058823529411764,
+           0.47058823529411764,
+           0.48627450980392156
+          ],
+          "Material": {
+           "Enum": 848
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquareTree",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           1,
+           7,
+           1
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -5.383,
+             4,
+             30.529
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquarePlanter",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           4.2,
+           1.5,
+           4.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             5.383,
+             0.75,
+             30.529
+            ],
+            "orientation": [
+             [
+              0.984808,
+              0,
+              0.173648
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              -0.173648,
+              0,
+              0.984808
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.47058823529411764,
+           0.47058823529411764,
+           0.48627450980392156
+          ],
+          "Material": {
+           "Enum": 848
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquareTree",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           1,
+           7,
+           1
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             5.383,
+             4,
+             30.529
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
         }
        ]
       },
@@ -25618,6 +27911,214 @@
            }
           }
          ]
+        },
+        {
+         "Name": "SquarePlanter",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           4.2,
+           1.5,
+           4.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -5.383,
+             0.75,
+             30.529
+            ],
+            "orientation": [
+             [
+              0.984808,
+              0,
+              -0.173648
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0.173648,
+              0,
+              0.984808
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.47058823529411764,
+           0.47058823529411764,
+           0.48627450980392156
+          ],
+          "Material": {
+           "Enum": 848
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquareTree",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           1,
+           7,
+           1
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -5.383,
+             4,
+             30.529
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquarePlanter",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           4.2,
+           1.5,
+           4.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             5.383,
+             0.75,
+             30.529
+            ],
+            "orientation": [
+             [
+              0.984808,
+              0,
+              0.173648
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              -0.173648,
+              0,
+              0.984808
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.47058823529411764,
+           0.47058823529411764,
+           0.48627450980392156
+          ],
+          "Material": {
+           "Enum": 848
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquareTree",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           1,
+           7,
+           1
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             5.383,
+             4,
+             30.529
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
         }
        ]
       },
@@ -29680,6 +32181,214 @@
            "Enum": 0
           }
          }
+        },
+        {
+         "Name": "SquareLampPost",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           0.6,
+           6,
+           0.6
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             10.96,
+             3,
+             10.96
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquareLampPost",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           0.6,
+           6,
+           0.6
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             10.96,
+             3,
+             -10.96
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquareLampPost",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           0.6,
+           6,
+           0.6
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -10.96,
+             3,
+             -10.96
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquareLampPost",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           0.6,
+           6,
+           0.6
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -10.96,
+             3,
+             10.96
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
         }
        ]
       },
@@ -30128,6 +32837,498 @@
            "Properties": {
             "Range": 60,
             "Brightness": 0.4,
+            "Color": [
+             1.0,
+             0.803921568627451,
+             0.43137254901960786
+            ],
+            "Shadows": false
+           }
+          }
+         ]
+        },
+        {
+         "Name": "SquareLampPost",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           0.6,
+           6,
+           0.6
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             10.96,
+             3,
+             10.96
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquareLamp",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           0.2,
+           0.2,
+           0.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             10.96,
+             6.6,
+             10.96
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           1.0,
+           0.803921568627451,
+           0.43137254901960786
+          ],
+          "Material": {
+           "Enum": 288
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          },
+          "Transparency": 1,
+          "CanCollide": false,
+          "CanQuery": false
+         },
+         "Children": [
+          {
+           "Name": "Light",
+           "ClassName": "PointLight",
+           "Properties": {
+            "Range": 16,
+            "Brightness": 0.6,
+            "Color": [
+             1.0,
+             0.803921568627451,
+             0.43137254901960786
+            ],
+            "Shadows": false
+           }
+          }
+         ]
+        },
+        {
+         "Name": "SquareLampPost",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           0.6,
+           6,
+           0.6
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             10.96,
+             3,
+             -10.96
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquareLamp",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           0.2,
+           0.2,
+           0.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             10.96,
+             6.6,
+             -10.96
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           1.0,
+           0.803921568627451,
+           0.43137254901960786
+          ],
+          "Material": {
+           "Enum": 288
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          },
+          "Transparency": 1,
+          "CanCollide": false,
+          "CanQuery": false
+         },
+         "Children": [
+          {
+           "Name": "Light",
+           "ClassName": "PointLight",
+           "Properties": {
+            "Range": 16,
+            "Brightness": 0.6,
+            "Color": [
+             1.0,
+             0.803921568627451,
+             0.43137254901960786
+            ],
+            "Shadows": false
+           }
+          }
+         ]
+        },
+        {
+         "Name": "SquareLampPost",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           0.6,
+           6,
+           0.6
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -10.96,
+             3,
+             -10.96
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquareLamp",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           0.2,
+           0.2,
+           0.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -10.96,
+             6.6,
+             -10.96
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           1.0,
+           0.803921568627451,
+           0.43137254901960786
+          ],
+          "Material": {
+           "Enum": 288
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          },
+          "Transparency": 1,
+          "CanCollide": false,
+          "CanQuery": false
+         },
+         "Children": [
+          {
+           "Name": "Light",
+           "ClassName": "PointLight",
+           "Properties": {
+            "Range": 16,
+            "Brightness": 0.6,
+            "Color": [
+             1.0,
+             0.803921568627451,
+             0.43137254901960786
+            ],
+            "Shadows": false
+           }
+          }
+         ]
+        },
+        {
+         "Name": "SquareLampPost",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           0.6,
+           6,
+           0.6
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -10.96,
+             3,
+             10.96
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           0.2823529411764706,
+           0.21176470588235294,
+           0.14901960784313725
+          ],
+          "Material": {
+           "Enum": 512
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          }
+         }
+        },
+        {
+         "Name": "SquareLamp",
+         "ClassName": "Part",
+         "Properties": {
+          "Anchored": true,
+          "Size": [
+           0.2,
+           0.2,
+           0.2
+          ],
+          "CFrame": {
+           "CFrame": {
+            "position": [
+             -10.96,
+             6.6,
+             10.96
+            ],
+            "orientation": [
+             [
+              1,
+              0,
+              0
+             ],
+             [
+              0,
+              1,
+              0
+             ],
+             [
+              0,
+              0,
+              1
+             ]
+            ]
+           }
+          },
+          "Color": [
+           1.0,
+           0.803921568627451,
+           0.43137254901960786
+          ],
+          "Material": {
+           "Enum": 288
+          },
+          "TopSurface": {
+           "Enum": 0
+          },
+          "BottomSurface": {
+           "Enum": 0
+          },
+          "Transparency": 1,
+          "CanCollide": false,
+          "CanQuery": false
+         },
+         "Children": [
+          {
+           "Name": "Light",
+           "ClassName": "PointLight",
+           "Properties": {
+            "Range": 16,
+            "Brightness": 0.6,
             "Color": [
              1.0,
              0.803921568627451,

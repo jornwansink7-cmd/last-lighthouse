@@ -29,6 +29,14 @@ return {
 		Racks = { mesh = "rbxassetid://125579518669103", size = Vector3.new(11.2, 5.2, 8), center = Vector3.new(0, 3.4, 0.8), joint = Vector3.new(0, 0, 0) },
 		Walls = { mesh = "rbxassetid://136587593027808", size = Vector3.new(15.2, 13.6, 13.6), center = Vector3.new(0, 7.2, 0), joint = Vector3.new(0, 0, 0) },
 	},
+	BenchNew = {
+		Feet = { mesh = "rbxassetid://100992478891737", size = Vector3.new(4.6, 3.6, 1.8), center = Vector3.new(-0.1, 1.8, 0.1), joint = Vector3.new(0, 0, 0) },
+		Seat = { mesh = "rbxassetid://94676004097507", size = Vector3.new(5.2, 2.2, 1.6), center = Vector3.new(0, 2.5, 0), joint = Vector3.new(0, 0, 0) },
+	},
+	BenchOld = {
+		Feet = { mesh = "rbxassetid://79960329091454", size = Vector3.new(4.6, 3.6, 1.8), center = Vector3.new(-0.1, 1.8, 0.1), joint = Vector3.new(0, 0, 0) },
+		Seat = { mesh = "rbxassetid://111937787584516", size = Vector3.new(5.2, 3.6, 2.2), center = Vector3.new(0, 1.8, -0.3), joint = Vector3.new(0, 0, 0) },
+	},
 	BoatJetty = {
 		Deck = { mesh = "rbxassetid://104158198415577", size = Vector3.new(4.4, 2, 30.4), center = Vector3.new(-5, 5, -2.4), joint = Vector3.new(0, 0, 0) },
 		Posts = { mesh = "rbxassetid://99387193809053", size = Vector3.new(5.6, 10.8, 22.8), center = Vector3.new(-4.8, 5.4, -5.8), joint = Vector3.new(0, 0, 0) },
@@ -296,6 +304,25 @@ return {
 	PineDead = {
 		Body = { mesh = "rbxassetid://109933106489049", size = Vector3.new(7.2, 15, 7.2), center = Vector3.new(0, 7.5, 0), joint = Vector3.new(0, 0, 0) },
 	},
+	PlanterNew = {
+		Planter = { mesh = "rbxassetid://131941720772046", size = Vector3.new(4.2, 1.5, 4.2), center = Vector3.new(0, 0.75, 0), joint = Vector3.new(0, 0, 0) },
+		Soil = { mesh = "rbxassetid://137117052049775", size = Vector3.new(3.6, 0.6, 3.6), center = Vector3.new(0, 1.2, 0), joint = Vector3.new(0, 0, 0) },
+	},
+	PlanterOld = {
+		Planter = { mesh = "rbxassetid://88115742027961", size = Vector3.new(4.2, 1.5, 4.2), center = Vector3.new(0, 0.75, 0), joint = Vector3.new(0, 0, 0) },
+		Soil = { mesh = "rbxassetid://81503079794626", size = Vector3.new(4.2, 1.5, 4.2), center = Vector3.new(-0.3, 0.75, -0.3), joint = Vector3.new(0, 0, 0) },
+	},
+	PlazaNew = {
+		Floor = { mesh = "rbxassetid://87842144890138", size = Vector3.new(21, 0.5, 22.5), center = Vector3.new(0, 0.25, 27.25), joint = Vector3.new(0, 0, 0) },
+	},
+	PlazaOld = {
+		Floor = { mesh = "rbxassetid://130113809170669", size = Vector3.new(20.5, 0.5, 22), center = Vector3.new(0.25, 0.25, 27), joint = Vector3.new(0, 0, 0) },
+		Gear = { mesh = "rbxassetid://90774325879474", size = Vector3.new(16, 0.5, 22), center = Vector3.new(0, 0.75, 27.5), joint = Vector3.new(0, 0, 0) },
+	},
+	PlazaOldB = {
+		Floor = { mesh = "rbxassetid://106766021986654", size = Vector3.new(20.5, 0.5, 22.5), center = Vector3.new(0.25, 0.25, 27.25), joint = Vector3.new(0, 0, 0) },
+		Gear = { mesh = "rbxassetid://80671309520714", size = Vector3.new(18.5, 0.5, 22), center = Vector3.new(-1.25, 0.75, 27.5), joint = Vector3.new(0, 0, 0) },
+	},
 	RadioHut = {
 		Floor = { mesh = "rbxassetid://131750671336316", size = Vector3.new(7.2, 0.4, 6.4), center = Vector3.new(0, 0.2, 0), joint = Vector3.new(0, 0, 0) },
 		Gear = { mesh = "rbxassetid://126328593125155", size = Vector3.new(7.2, 10, 8), center = Vector3.new(-0.4, 5, -1.2), joint = Vector3.new(0, 0, 0) },
@@ -318,6 +345,13 @@ return {
 	RadioMastRuin = {
 		Frame = { mesh = "rbxassetid://110684954174258", size = Vector3.new(24, 10, 9.5), center = Vector3.new(-8, 5, 0.75), joint = Vector3.new(0, 0, 0) },
 		Gear = { mesh = "rbxassetid://106842573237064", size = Vector3.new(11.5, 6.5, 11.5), center = Vector3.new(-0.25, 3.25, -0.25), joint = Vector3.new(0, 0, 0) },
+	},
+	RingNew = {
+		Floor = { mesh = "rbxassetid://86703911341568", size = Vector3.new(34, 0.5, 34), center = Vector3.new(0, 0.25, 0), joint = Vector3.new(0, 0, 0) },
+	},
+	RingOld = {
+		Floor = { mesh = "rbxassetid://123134239136246", size = Vector3.new(34, 0.5, 34), center = Vector3.new(0, 0.25, 0), joint = Vector3.new(0, 0, 0) },
+		Gear = { mesh = "rbxassetid://110805462115261", size = Vector3.new(30, 0.5, 31), center = Vector3.new(1.5, 0.75, 1), joint = Vector3.new(0, 0, 0) },
 	},
 	RockFlat = {
 		Body = { mesh = "rbxassetid://73249129223752", size = Vector3.new(6, 2, 4.4), center = Vector3.new(-0.6, 1, 0.2), joint = Vector3.new(0, 0, 0) },

@@ -98,7 +98,7 @@ local function dressModel(model: Model, spot: LobbyModels.Spot, placements: { Lo
 	local built: { Model } = {}
 	for _, placement in placements do
 		local origin = LobbyModels.frame(spot) * CFrame.new(placement.offset or Vector3.zero) * CFrame.Angles(0, math.rad(placement.turn or 0), 0)
-		table.insert(built, LobbyModelBuilder.place(placement.model, origin, spot.texture))
+		table.insert(built, LobbyModelBuilder.place(placement.model, origin, placement.texture or spot.texture))
 	end
 	for _, holder in built do
 		holder.Parent = model
