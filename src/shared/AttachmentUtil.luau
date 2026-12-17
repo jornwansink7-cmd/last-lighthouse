@@ -189,6 +189,14 @@ function AttachmentUtil.bonusText(stat: string, bonus: number): string
 	return `{if info.less then "-" else "+"}{percent}% {info.displayName}`
 end
 
+-- "+2-5% schade" or "-2-5% herlaadtijd": the range of a bonus.
+function AttachmentUtil.rangeText(stat: string, low: number, high: number): string
+	local info = (Attachments.stats :: any)[stat]
+	local from, to = math.floor(low * 100 + 0.5), math.floor(high * 100 + 0.5)
+	local sign = if info and info.less then "-" else "+"
+	return `{sign}{from}–{to}% {if info then info.displayName else stat}`
+end
+
 -- All bonuses of an attachment with its tier counted, e.g. "+25% bereik, +24% nauwkeurigheid".
 function AttachmentUtil.describe(attachment: Attachment): string
 	local bonus, bonus2 = AttachmentUtil.bonusOf(attachment)

@@ -12,6 +12,7 @@ export type SlotConfig = {
 	neuter: boolean, -- "het"-word: "Episch vizier"; otherwise "Epische loop"
 	stat: StatId, -- the bonus of this slot
 	mythicStat: StatId, -- Mythic only: a second, smaller bonus that fits the slot (mythicFactor)
+	summary: string, -- what it does, for the list of all attachments
 }
 
 export type RarityConfig = {
@@ -36,13 +37,13 @@ local Attachments = {
 	-- Seven slots on every weapon, each with its own bonus.
 	slotOrder = { "Sight", "Barrel", "Magazine", "Foregrip", "RearGrip", "Stock", "Laser" },
 	slots = {
-		Sight = { displayName = "Vizier", neuter = true, stat = "Accuracy", mythicStat = "CritChance" },
-		Barrel = { displayName = "Loop", neuter = false, stat = "Damage", mythicStat = "Stability" },
-		Magazine = { displayName = "Magazijn", neuter = true, stat = "MagazineSize", mythicStat = "ReloadTime" },
-		Foregrip = { displayName = "Voorgreep", neuter = false, stat = "Stability", mythicStat = "Accuracy" },
-		RearGrip = { displayName = "Achtergreep", neuter = false, stat = "ReloadTime", mythicStat = "Stability" },
-		Stock = { displayName = "Kolf", neuter = false, stat = "FireRate", mythicStat = "Accuracy" },
-		Laser = { displayName = "Laser", neuter = false, stat = "CritChance", mythicStat = "Accuracy" },
+		Sight = { displayName = "Vizier", neuter = true, stat = "Accuracy", mythicStat = "CritChance", summary = "Je kogels gaan rechter, met en zonder richten. Bij richten kijk je door de ring." },
+		Barrel = { displayName = "Loop", neuter = false, stat = "Damage", mythicStat = "Stability", summary = "Een demper op de loop: meer schade per kogel." },
+		Magazine = { displayName = "Magazijn", neuter = true, stat = "MagazineSize", mythicStat = "ReloadTime", summary = "Een groter magazijn: meer kogels voor je moet herladen." },
+		Foregrip = { displayName = "Voorgreep", neuter = false, stat = "Stability", mythicStat = "Accuracy", summary = "Een handvat onder de loop: je wapen springt minder omhoog bij elk schot." },
+		RearGrip = { displayName = "Achtergreep", neuter = false, stat = "ReloadTime", mythicStat = "Stability", summary = "Een rubberen greep: je herlaadt sneller." },
+		Stock = { displayName = "Kolf", neuter = false, stat = "FireRate", mythicStat = "Accuracy", summary = "Een stootkussen achterop: je schiet sneller." },
+		Laser = { displayName = "Laser", neuter = false, stat = "CritChance", mythicStat = "Accuracy", summary = "Een laser op de zijkant: kans op een kritieke treffer, die dubbele schade doet." },
 	} :: { [string]: SlotConfig },
 	mythicFactor = 0.5, -- the Mythic second bonus is this part of a normal roll
 

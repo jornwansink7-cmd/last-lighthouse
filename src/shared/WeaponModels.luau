@@ -175,6 +175,31 @@ local function addSparks(part: BasePart, tier: WeaponTiers.TierConfig)
 	sparks.Parent = part
 end
 
+-- One attachment alone (for the list of all attachments), in the colour of a rarity; nil until loaded.
+-- Offsets are from the attachment's own origin.
+function WeaponModels.buildAttachment(slotId: string, rarityId: string, tierId: string): { Piece }?
+	local id = attachmentModel(slotId)
+	local parts = loaded[id]
+	if not parts then
+		return nil
+	end
+	local config = WeaponMeshParts[id]
+	local rarity = Attachments.rarities[rarityId]
+	local tier = WeaponTiers.list[tierId] or WeaponTiers.list[WeaponTiers.order[1]]
+	local pieces: { Piece } = {}
+	for name, original in parts do
+		local part = original:Clone()
+		if config[name].glow and rarity then
+			part.Color = rarity.color
+			if tier.glow then
+				part.Material = Enum.Material.Neon
+			end
+		end
+		table.insert(pieces, { part = part :: BasePart, offset = config[name].center - config[name].joint, spin = false })
+	end
+	return pieces
+end
+
 -- The parts of a weapon in the look of a tier (nil: no tier known yet), with its attachments by slot
 -- (only on the voxel model, not on the simple blocks).
 function WeaponModels.build(weaponId: string, tierId: string?, attachments: { [string]: WornAttachment }?): { Piece }

@@ -21,6 +21,7 @@ local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local WeaponTiers = require(ReplicatedStorage.Shared.Config.WeaponTiers)
+local AttachmentCatalog = require(script.Parent.AttachmentCatalog)
 local WeaponUtil = require(ReplicatedStorage.Shared.WeaponUtil)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 
@@ -360,7 +361,21 @@ local function build()
 	title.Size = UDim2.fromOffset(300, 46)
 	local hint = newLabel(menu, "Zet attachments op je wapens: elk slot past één attachment van dat soort.", Theme.fonts.body, 19, colors.text)
 	hint.Position = UDim2.fromOffset(250, 24)
-	hint.Size = UDim2.new(1, -300, 0, 24)
+	hint.Size = UDim2.new(1, -(250 + 270), 0, 24)
+	local catalog = newButton(menu, "Alle attachments", 20)
+	catalog.Name = "Catalog"
+	catalog.AnchorPoint = Vector2.new(1, 0)
+	catalog.Position = UDim2.new(1, -40, 0, 16)
+	catalog.Size = UDim2.fromOffset(210, 40)
+	catalog.Activated:Connect(function()
+		local from = openedAt
+		AttachmentCatalog.open(function()
+			-- Back to the workbench, still closing when you walk away from where it opened.
+			WorkbenchController.refresh()
+			MenuStack.open(MENU_NAME)
+			openedAt = from
+		end)
+	end)
 
 	UiKit.closeButton(menu, function()
 		MenuStack.close(MENU_NAME)
