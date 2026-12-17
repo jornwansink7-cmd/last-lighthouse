@@ -30,7 +30,7 @@ local Places = {
 	lobbyPlaceId = 138910589005143, -- the start place (your island)
 	defensePlaceId = 121335218863833, -- Defense mode
 	storyPlaceId = 126080234990352, -- Story mode
-	expeditionPlaceId = 0, -- Schrootexpeditie (0 = place not made yet: sailing gives a message)
+	expeditionPlaceId = 121803059000903, -- Schrootexpeditie (0 = place not made yet: sailing gives a message)
 
 	maxPartySize = 4,
 	-- Party = everyone standing this close to the boat while the leader has the menu open.
