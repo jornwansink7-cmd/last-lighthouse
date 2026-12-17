@@ -168,6 +168,22 @@ function UiKit.label(parent: Instance, name: string, text: string, font: Font, s
 	return label
 end
 
+-- A small block with a tier letter (F..SSS) on its tier colour, e.g. for attachments.
+function UiKit.tierBadge(parent: Instance, tierId: string, color: Color3, position: UDim2, size: UDim2): TextLabel
+	local badge = UiKit.label(parent, "Tier", tierId, Theme.fonts.title, math.floor(size.Y.Offset * 0.8), colors.buttonText)
+	badge.TextXAlignment = Enum.TextXAlignment.Center
+	badge.BackgroundTransparency = 0
+	badge.BackgroundColor3 = color
+	badge.BorderSizePixel = 0
+	badge.Position = position
+	badge.Size = size
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 4)
+	corner.Parent = badge
+	addStroke(badge, color:Lerp(Color3.new(0, 0, 0), 0.45), 1) -- own border: skin leaves it alone
+	return badge
+end
+
 function UiKit.frame(parent: Instance, name: string, color: Color3, position: UDim2, size: UDim2): Frame
 	local frame = Instance.new("Frame")
 	frame.Name = name

@@ -61,6 +61,8 @@ local STAT_LINES: { StatLine } = {
 	{ label = "Terugslag", get = function(w) return w.recoil end, format = function(v) return `{trim(v * 100, 0)}%` end, lowerIsBetter = true },
 }
 
+local TIER_BADGE = 36 -- width of the tier letter in front of an attachment's name
+
 local WorkbenchController = {}
 
 local gui: ScreenGui
@@ -202,6 +204,10 @@ local function renderSlots(collection: AttachmentUtil.Collection)
 		local title = newLabel(row, if attachment then AttachmentUtil.title(attachment) else "Leeg", Theme.fonts.title, 22, if attachment then AttachmentUtil.color(attachment) else colors.textMuted)
 		title.Position = UDim2.fromOffset(12, 22)
 		title.Size = UDim2.new(1, -150, 0, 22)
+		if attachment then
+			UiKit.tierBadge(row, AttachmentUtil.tierOf(attachment), AttachmentUtil.tierColor(attachment), UDim2.fromOffset(12, 23), UDim2.fromOffset(TIER_BADGE, 20))
+			title.Position = UDim2.fromOffset(18 + TIER_BADGE, 22)
+		end
 		local bonus = newLabel(row, if attachment then AttachmentUtil.describe(attachment) else "", Theme.fonts.body, 18, colors.text)
 		bonus.Position = UDim2.fromOffset(12, 42)
 		bonus.Size = UDim2.new(1, -150, 0, 18)
@@ -274,8 +280,9 @@ local function renderInventory(collection: AttachmentUtil.Collection)
 		stripe.Parent = row
 
 		local title = newLabel(row, AttachmentUtil.title(attachment), Theme.fonts.title, 22, AttachmentUtil.color(attachment))
-		title.Position = UDim2.fromOffset(14, 6)
-		title.Size = UDim2.new(1, -24, 0, 24)
+		UiKit.tierBadge(row, AttachmentUtil.tierOf(attachment), AttachmentUtil.tierColor(attachment), UDim2.fromOffset(14, 8), UDim2.fromOffset(TIER_BADGE, 20))
+		title.Position = UDim2.fromOffset(20 + TIER_BADGE, 6)
+		title.Size = UDim2.new(1, -30 - TIER_BADGE, 0, 24)
 		local bonus = newLabel(row, AttachmentUtil.describe(attachment), Theme.fonts.body, 18, colors.text)
 		bonus.Position = UDim2.fromOffset(14, 30)
 		bonus.Size = UDim2.new(1, -24, 0, 18)

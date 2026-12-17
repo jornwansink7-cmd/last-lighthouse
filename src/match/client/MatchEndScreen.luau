@@ -104,7 +104,8 @@ function MatchEndScreen.create(menuName: string): EndScreen
 	local rewardText = UiKit.label(rewardRow, "Text", "", Theme.fonts.title, 20, colors.text)
 	rewardText.TextWrapped = true
 	rewardText.Position = UDim2.fromOffset(20, 0)
-	rewardText.Size = UDim2.new(1, -30, 1, 0)
+	rewardText.Size = UDim2.new(1, -80, 1, 0)
+	local rewardTier = UiKit.tierBadge(rewardRow, "F", colors.gold, UDim2.new(1, -54, 0.5, -13), UDim2.fromOffset(44, 26))
 
 	newButton(menu, "PlayAgain", "Opnieuw spelen", true, "RestartMatch")
 	newButton(menu, "ReturnToLobby", "Terug naar eiland", false, "ReturnToLobby")
@@ -137,6 +138,12 @@ function MatchEndScreen.create(menuName: string): EndScreen
 			if reward then
 				rewardText.Text = AttachmentUtil.rewardText(reward)
 				rewardStripe.BackgroundColor3 = AttachmentUtil.color(reward.attachment)
+				rewardTier.Text = AttachmentUtil.tierOf(reward.attachment)
+				rewardTier.BackgroundColor3 = AttachmentUtil.tierColor(reward.attachment)
+				local stroke = rewardTier:FindFirstChildOfClass("UIStroke")
+				if stroke then
+					stroke.Color = rewardTier.BackgroundColor3:Lerp(Color3.new(0, 0, 0), 0.45)
+				end
 			end
 			if not MenuStack.isOpen(menuName) then
 				MenuStack.open(menuName)

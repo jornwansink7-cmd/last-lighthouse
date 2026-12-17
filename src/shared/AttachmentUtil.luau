@@ -357,13 +357,13 @@ function AttachmentUtil.decodeReward(value: any): Reward?
 	return { attachment = decoded.attachment, scrapCoins = tonumber(decoded.scrapCoins) or 0 }
 end
 
--- One line for the end screen, e.g. "Attachment: Episch vizier · A (+20% bereik)".
+-- One line for the end screen, e.g. "Attachment: Episch vizier (+20% bereik)"; the tier has its own badge.
 function AttachmentUtil.rewardText(reward: Reward): string
 	local attachment = reward.attachment
 	if reward.scrapCoins > 0 then
 		return `Inventaris vol: {AttachmentUtil.title(attachment)} ontmanteld (+{reward.scrapCoins} coins)`
 	end
-	return `Attachment: {AttachmentUtil.title(attachment)} · {AttachmentUtil.tierOf(attachment)} ({AttachmentUtil.describe(attachment)})`
+	return `Attachment: {AttachmentUtil.title(attachment)} ({AttachmentUtil.describe(attachment)})`
 end
 
 -- A player's attachments as the server published them (client and server).
