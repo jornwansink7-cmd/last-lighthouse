@@ -283,6 +283,16 @@ local LobbyModels = {
 			{ before = "Seaweed", x = 107.7, z = -45.7, turn = 221, scale = 1.4 },
 			{ before = "Seaweed", x = -101.5, z = -65.9, turn = 129, scale = 1.4 },
 			{ before = "Seaweed", x = -109.5, z = -3.8, turn = 196, scale = 1.4 },
+			-- Rubbish of the abandoned island: gone with the harbour (beach), the radio tower (hill), the cliff cannon (cliff)
+			{ before = "RustyBarrels", x = 14, z = -100, stage = 1, turn = 40, scale = 1.6 },
+			{ before = "NetPile", x = -16, z = -104, stage = 1, turn = 15, scale = 1.6 },
+			{ before = "NetPile", x = 38, z = -100, stage = 1, turn = 290, scale = 1.4 },
+			{ before = "RubbleHeap", x = 42, z = 62, stage = 9, turn = 70, scale = 1.5 },
+			{ before = "RubbleHeap", x = 70, z = 72, stage = 9, turn = 200, scale = 1.3 },
+			{ before = "RustyBarrels", x = 68, z = 48, stage = 9, turn = 120, scale = 1.6 },
+			{ before = "RubbleHeap", x = 84, z = -62, stage = 13, turn = 330, scale = 1.5 },
+			{ before = "RubbleHeap", x = 64, z = -64, stage = 13, turn = 100, scale = 1.3 },
+			{ before = "RustyBarrels", x = 90, z = -78, stage = 13, turn = 250, scale = 1.6 },
 			-- Around the square, between the buildings and the lanes (radius 41.5)
 			{ before = "BushDead", after = "Bush", x = 15.5, z = 38.5, stage = 4, turn = 30 },
 			{ after = "FlowersWarm", x = 38.5, z = 15.5, stage = 4 },

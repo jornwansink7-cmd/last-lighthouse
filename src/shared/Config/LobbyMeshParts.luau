@@ -295,6 +295,9 @@ return {
 		CabinGlow2 = { mesh = "rbxassetid://113668501772670", size = Vector3.new(1.2, 0.9, 0.3), center = Vector3.new(0, 7.05, -2.55), joint = Vector3.new(0, 0.6, 0), glow = Color3.fromHex("#DE8A2C") },
 		Engine = { mesh = "rbxassetid://115322159955388", size = Vector3.new(2.4, 5.1, 1.2), center = Vector3.new(0, 2.55, 7.5), joint = Vector3.new(0, 0.6, 0) },
 	},
+	NetPile = {
+		Body = { mesh = "rbxassetid://121946652519780", size = Vector3.new(5.2, 1, 2.8), center = Vector3.new(-0.8, 0.5, 0), joint = Vector3.new(0, 0, 0) },
+	},
 	PathNew = {
 		Body = { mesh = "rbxassetid://112935548227067", size = Vector3.new(5.6, 0.4, 8), center = Vector3.new(0, 0.2, 0), joint = Vector3.new(0, 0, 0) },
 	},
@@ -365,6 +368,12 @@ return {
 	Rowboat = {
 		Body = { mesh = "rbxassetid://127599397720227", size = Vector3.new(6, 4.2, 9), center = Vector3.new(0, 2.1, 0), joint = Vector3.new(0, 0, 0) },
 		BodyGlow = { mesh = "rbxassetid://100949946533259", size = Vector3.new(0.6, 0.9, 0.6), center = Vector3.new(0, 3.45, -4.2), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#DE8A2C") },
+	},
+	RubbleHeap = {
+		Body = { mesh = "rbxassetid://73536838955726", size = Vector3.new(6, 1.2, 3.9), center = Vector3.new(0, 0.6, 0.15), joint = Vector3.new(0, 0, 0) },
+	},
+	RustyBarrels = {
+		Body = { mesh = "rbxassetid://103824164428885", size = Vector3.new(3.8, 1.8, 1.6), center = Vector3.new(-0.5, 0.9, 0.2), joint = Vector3.new(0, 0, 0) },
 	},
 	Sailboat = {
 		Body = { mesh = "rbxassetid://85589058322373", size = Vector3.new(8, 8, 25.6), center = Vector3.new(0, 4, -1.2), joint = Vector3.new(0, 0.4, 0) },
