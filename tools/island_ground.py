@@ -54,8 +54,63 @@ def snap(h):
     return round(h / STEP) * STEP
 
 
+def blob(x, z, cx, cz, half, wobble, seed):
+    """How far (x, z) is inside a square with round corners around (cx, cz): > 0 inside, in studs."""
+    dx, dz = x - cx, z - cz
+    a = math.atan2(dx, dz)
+    r = half + wobble * (math.sin(3 * a + seed) * .6 + math.sin(7 * a + seed * 2) * .4)
+    size = (abs(dx / r) ** 4 + abs(dz / r) ** 4) ** .25
+    return (1 - size) * r
+
+
+HILL = (57.5, 61.5)  # the radio tower and its hut stand on the top (y 8)
+CLIFF = (75, -70)  # the cannon stands on the top (y 8)
+CLIFF_SEA = (89, -84)  # the part that sticks out into the sea
+STACKS = [(106, -78, 3, 6.0), (99, -103, 2.2, 3.0), (110, -92, 1.6, 1.0)]  # rock pillars in the sea
+
+
+def hill(x, z):
+    if 56 <= x <= 64 and 32 <= z <= 50:  # the two stairs: ground, a landing at 4, the top from z 48
+        return 8.0 if z >= 48 else (4.0 if z >= 40 else None)
+    if blob(x, z, *HILL, 14, 1, .4) > 0:
+        return 8.0
+    inside = blob(x, z, *HILL, 20, 1.5, 1.9)
+    if inside > 0:
+        return 4.0
+    if inside > -4:  # rocky steps down to the grass
+        return float(math.ceil(4 + inside))
+    return None
+
+
+def cliff(x, z, on_land):
+    if 71 <= x <= 79 and -57 <= z <= -40:  # the two stairs: ground, a landing at 4, the top from z -55
+        return 8.0 if z <= -55 else (4.0 if z <= -48 else None)
+    if blob(x, z, *CLIFF, 15.5, 1.5, 2.6) > 0 or blob(x, z, *CLIFF_SEA, 12, 2, 1.1) > 0:
+        return 8.0  # on the sea side it drops straight into the water
+    if blob(x, z, *CLIFF_SEA, 15, 2.5, 4.2) > 0 and not on_land:
+        return 2.0 if blob(x, z, *CLIFF_SEA, 15, 2.5, 4.2) > 1.6 else -1.0  # a rocky foot in the surf
+    for cx, cz, r, h in STACKS:
+        if math.hypot(x - cx, z - cz) < r:
+            return h
+    if on_land:
+        inside = blob(x, z, *CLIFF, 21, 2, .8)
+        if inside > 0:
+            return 4.0 if inside > 2.5 else 2.0
+    return None
+
+
 def ground(x, z):
-    """('grass' | 'sand' | None, height of the top) for the column at (x, z)."""
+    """('grass' | 'sand' | 'rock' | None, height of the top) for the column at (x, z)."""
+    kind, top = lowland(x, z)
+    high = hill(x, z)
+    if high is None:
+        high = cliff(x, z, kind == "grass")
+    if high is not None and (top is None or high > top):
+        return "rock", high
+    return kind, top
+
+
+def lowland(x, z):
     a = math.atan2(x, z)
     d = math.hypot(x, z)
     edge = grass_edge(a)

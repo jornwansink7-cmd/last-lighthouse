@@ -239,7 +239,6 @@ function IslandNature.start()
 	local island = lobby:WaitForChild("Island")
 	local lanterns = lobby:WaitForChild("Lanterns")
 	island:WaitForChild("Ground")
-	island:WaitForChild("HillHigh")
 	for _, part in island:GetDescendants() do
 		if part:IsA("BasePart") and table.find(LobbyModels.ground.parts, part.Name) then
 			table.insert(ground, part)

@@ -209,7 +209,7 @@ local LobbyModels = {
 	-- The island itself (lobby/client/IslandNature): withered at first, more alive with every upgrade
 	islandTexture = ISLAND_B_TEXTURE, -- starts with the colours of IslandA, so it fits those models too
 	ground = {
-		parts = { "Grass", "HillLow", "HillHigh" }, -- every part with this name in Lobby.Island (the ground: tools/island_ground.py)
+		parts = { "Grass" }, -- every part with this name in Lobby.Island (the ground: tools/island_ground.py)
 		withered = Color3.fromRGB(104, 98, 66),
 		lush = Color3.fromRGB(74, 122, 58),
 		fadeTime = 3, -- seconds

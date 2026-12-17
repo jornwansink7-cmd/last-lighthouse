@@ -332,10 +332,6 @@ island=[
  part("Sea",(1400,1,1400),(0,-3.5,0),c(30,150,150),GLASS,props={"Transparency":0.25}),
  part("SeaGlow",(1400,1,1400),(0,-7,0),c(10,80,85),NEON),
  part("Path",(6,0.2,48),(0,0.1,-40),DIRT,GROUND),
- part("HillLow",(40,4,40),(60,2,60),c(78,98,64),GRASS),
- part("HillHigh",(24,4,24),(60,6,60),c(78,98,64),GRASS),
- part("CliffStep",(8,4,8),(75,2,-52),c(99,95,98),SLATE),
- part("Cliff",(30,8,30),(75,4,-70),c(99,95,98),SLATE),
  part("OldRowboat",(4,1.4,9),(-10,-2.4,-120),WOOD_D,WOODPLANKS),
  part("RowboatSeat",(4,0.4,1),(-10,-1.2,-120),WOODC,WOOD),
  glow("RowboatLamp",(-10,1.4,-124.6),16,0.6),
@@ -348,17 +344,24 @@ island=[
 import sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import island_ground
-grass,sand=[],[]
+grass,sand,rock=[],[],[]
 for kind,top,i0,j0,i1,j1 in island_ground.rectangles():
     C=island_ground.CELL; bottom=-6
     size=((i1-i0+1)*C,top-bottom,(j1-j0+1)*C)
     pos=((i0+i1+1)*C/2,(top+bottom)/2,(j0+j1+1)*C/2)
     if kind=="grass":
         grass.append(part("Grass",size,pos,c(78,98,64),GRASS))
+    elif kind=="rock": # rock in layers, with grass on top
+        x0,x1,z0,z1=i0*C,(i1+1)*C,j0*C,(j1+1)*C
+        grass.append(part("Grass",(x1-x0,1,z1-z0),((x0+x1)/2,top-0.5,(z0+z1)/2),c(78,98,64),GRASS))
+        cuts=[bottom]+[y for y in (-2,1.5,4.5) if bottom<y<top-1]+[top-1]
+        for n,(y0,y1) in enumerate(zip(cuts,cuts[1:])):
+            colour=(c(118,112,114),c(150,142,134),c(132,126,126),c(162,154,142))[n%4]
+            rock.append(part("Rock",(x1-x0,y1-y0,z1-z0),((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),colour,SLATE))
     else:
         colour=c(214,196,146) if top>=-1 else (c(196,178,130) if top>=-2.5 else c(160,140,100))
         sand.append(part("Sand",size,pos,colour,SAND))
-island+=[model("Ground",grass,{"ModelStreamingMode":{"Enum":2}}),model("Beach",sand,{"ModelStreamingMode":{"Enum":2}})] # always there: the nature stands on it
+island+=[model("Ground",grass,{"ModelStreamingMode":{"Enum":2}}),model("Beach",sand,{"ModelStreamingMode":{"Enum":2}}),model("Rock",rock,{"ModelStreamingMode":{"Enum":2}})] # always there: the nature stands on it
 lobby={"ClassName":"Folder","Children":[
   model("Island",island),
   model("Lanterns",lant),
