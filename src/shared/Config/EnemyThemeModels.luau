@@ -15,6 +15,7 @@ local TEXTURE_D = "rbxassetid://83278088823667"
 local TEXTURE_STORY_A = "rbxassetid://102147600468288" -- Story sets have their own colours
 local TEXTURE_STORY_B = "rbxassetid://128757975801477"
 local TEXTURE_STORY_C = "rbxassetid://73049667743361"
+local TEXTURE_EXPEDITION_A = "rbxassetid://139795237244511" -- Schrootexpeditie areas have their own colours too
 
 local ROTOR: EnemyMotions.Motion = { spin = v(0, 1100, 0) }
 
@@ -44,6 +45,10 @@ end
 
 local function storyC(id: string, kind: string, changes: EnemyMotions.Changes?): EnemyMotions.ModelConfig
 	return EnemyMotions.model(id, kind, TEXTURE_STORY_C, changes)
+end
+
+local function expeditionA(id: string, kind: string, changes: EnemyMotions.Changes?): EnemyMotions.ModelConfig
+	return EnemyMotions.model(id, kind, TEXTURE_EXPEDITION_A, changes)
 end
 
 return {
@@ -688,5 +693,36 @@ return {
 			LeftArm = { idle = v(8, 0, 0), attack = v(35, 0, 0) },
 			RightArm = { idle = v(-10, 0, 6), attack = v(60, 0, 0) },
 		},
+	}),
+
+	-- Schrootexpeditie area 1: Verlaten buitenwijk
+	Resident = expeditionA("Resident", "zombie", { -- shuffles in its slippers; throws the mug arm forward
+		motions = {
+			LeftLeg = { walk = v(18, 0, 0) },
+			RightLeg = { walk = v(-18, 0, 0) },
+			RightArm = { walk = v(6, 0, 0), idle = v(-3, 0, 0), attack = v(85, 0, 0) },
+		},
+	}),
+	StrayDog = expeditionA("StrayDog", "galloper", { -- lunges and snaps
+		rootSize = v(1.4, 2, 3.4),
+		rootHeight = 1.6,
+		strideLength = 7,
+		motions = {
+			Head = { walk = v(-6, 0, 0), idle = v(4, 8, 0), attack = v(-28, 0, 0) },
+			Tail = { idle = v(0, 30, 0), idleSpeed = 9 },
+		},
+	}),
+	Gardener = expeditionA("Gardener", "spitter", { -- aims the spray wand
+		motions = { RightArm = { idle = v(-3, 0, 0), attack = v(12, 0, 0), attackMove = v(0, 0, -0.3) } },
+	}),
+	BagMan = expeditionA("BagMan", "waddler", { rootSize = v(2.6, 3.4, 2.4), rootHeight = 2.4 }),
+	RiotCop = expeditionA("RiotCop", "shieldBearer", { -- hits with the baton from behind the shield
+		motions = { RightArm = { walk = v(10, 0, 0), idle = v(-3, 0, 0), attack = v(90, 0, 0) } },
+	}),
+	BinGiant = expeditionA("BinGiant", "giant", { -- the container on its back sways with each heavy step
+		scale = 0.7,
+		rootSize = v(6, 10, 4),
+		rootHeight = 7,
+		motions = { Torso = { walk = v(0, 4, 4), attack = v(-14, 0, 0) } },
 	}),
 } :: { [string]: EnemyMotions.ModelConfig }

@@ -25,6 +25,7 @@ SETS = {"Enemies": ["enemy_shapes"], "ThemesA": ["theme_shapes_a", "theme_shapes
         "StoryA": ["story_shapes_a1", "story_shapes_a2"],
         "StoryB": ["story_shapes_b1", "story_shapes_b2"],
         "StoryC": ["story_shapes_c1", "story_shapes_c2"],
+        "ExpeditionA": ["expedition_shapes_a"],
         "BossA": ["boss_shapes_a1", "boss_shapes_a2"],
         "BossB": ["boss_shapes_b1", "boss_shapes_b2"],
         "BossC": ["boss_shapes_c1"],

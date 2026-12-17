@@ -231,6 +231,19 @@ STORY_COLORS = {
 }
 
 
+STORY_COLORS["ExpeditionA"] = [  # Schrootexpeditie area 1: the abandoned suburb
+    ("EX_SKIN_LIGHT", "#A9B89A"), ("EX_SKIN_MID", "#7E9070"), ("EX_SKIN_DARK", "#546449"), ("EX_MOUTH", "#2A1A1E"), ("EX_TOOTH", "#E6DDB8"), ("EX_HAIR", "#5E554C"),
+    ("EX_ROBE_LIGHT", "#D69AC0"), ("EX_ROBE_MID", "#A8668F"), ("EX_ROBE_DARK", "#6C3E62"), ("EX_GOWN", "#DED6C4"), ("EX_SLIPPER", "#E8D8AE"), ("EX_SLIPPER_DARK", "#B8A47A"),
+    ("EX_CURLER", "#5FA8D8"), ("EX_CURLER_PINK", "#F08AB0"), ("EX_COFFEE", "#5A3A24"), ("EX_MUG", "#E8E4DA"),
+    ("EX_FUR_LIGHT", "#A88A62"), ("EX_FUR_MID", "#78603F"), ("EX_FUR_DARK", "#4A3A28"), ("EX_FUR_PALE", "#D2C2A0"), ("EX_SCAB", "#9A4A44"), ("EX_NOSE", "#241E1E"), ("EX_COLLAR", "#C23A32"), ("EX_TAG", "#E0B040"),
+    ("EX_OVERALL", "#4F6F3C"), ("EX_OVERALL_DARK", "#344A28"), ("EX_SHIRT", "#C9B47A"), ("EX_CHECK", "#A0463A"), ("EX_STRAW", "#E2C46A"), ("EX_STRAW_DARK", "#B08E3E"),
+    ("EX_HOSE", "#3E9A48"), ("EX_HOSE_DARK", "#276B30"), ("EX_TANK", "#D8D4C8"), ("EX_TANK_DARK", "#8E8A80"), ("EX_SPRAY_GLOW", "#A6FF4A"), ("EX_BOOT", "#3A3430"), ("EX_GLOVE", "#3C3C44"),
+    ("EX_BAG", "#2C2F36"), ("EX_BAG_LIGHT", "#4A4F5A"), ("EX_BAG_SHINE", "#7C8290"), ("EX_BAG_GREEN", "#3F5A3A"), ("EX_TRASH", "#E0C040"), ("EX_TRASH_RED", "#C0402E"), ("EX_CAN", "#B8BEC4"),
+    ("EX_FLY", "#121214"), ("EX_ROT", "#7A8A3A"), ("EX_GASKIN", "#8DA36A"), ("EX_ROT_GLOW", "#C4FF3A"),
+    ("EX_UNIFORM", "#28344F"), ("EX_UNIFORM_DARK", "#18203A"), ("EX_VEST", "#1E2228"), ("EX_HELMET", "#1A1E28"), ("EX_VISOR", "#6E8CA8"), ("EX_VISOR_LIGHT", "#B4CCE0"),
+    ("EX_BADGE", "#E0C050"), ("EX_POLICE_WHITE", "#E8ECF0"), ("EX_BATON", "#141418"), ("EX_SHIELD", "#5A7894"), ("EX_SHIELD_DARK", "#344A62"), ("EX_SHIELD_LIGHT", "#94B4CE"),
+    ("EX_HIVIS", "#F07A1E"), ("EX_HIVIS_DARK", "#B4531A"), ("EX_REFLECT", "#E8E8D8"), ("EX_DUMP_GREEN", "#3C6A44"), ("EX_DUMP_DARK", "#24442C"), ("EX_DUMP_LID", "#2A2E30"), ("EX_TIRE", "#161616"),
+]
 STORY_COLORS["IslandA"] = [c for c in STORY_COLORS["Smithy"] if not c[0].startswith("SM_SPIRIT") and not c[0].startswith("SM_BEARD")] + STORY_COLORS["IslandA"]
 STORY_COLORS["IslandB"] = STORY_COLORS["IslandA"] + [  # keeper's house, boathouse, garden
     ("IB_NAVY", "#2F5F90"), ("IB_NAVY_DARK", "#1F3F63"), ("IB_SAIL", "#EADFC2"), ("IB_SAIL_DARK", "#C9B88F"),
