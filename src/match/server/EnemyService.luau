@@ -64,6 +64,7 @@ local NO_SCALING: Difficulty.Scaling = { health = 1, damage = 1, coins = 1 }
 local scaling = NO_SCALING -- of the Defense location or story stage
 local expectedPlayers = 1 -- co-op: how many players the lobby sent along (see setExpectedPlayers)
 local spawnPoints: { Vector3 } = {}
+local dropHeight = 0 -- studs: enemies from a spawn point fall in from this high (Map.EnemySpawns.DropHeight)
 local folder: Folder
 local random = Random.new()
 
@@ -212,6 +213,11 @@ function EnemyService.spawn(roleId: string, position: Vector3?): Model?
 	local start = position or randomSpawnPoint()
 	local feet = EnemyAI.groundAt(start) or start
 	feet += Vector3.new(0, role.spawnHeight or 0, 0)
+	local landing: Vector3? = nil
+	if position == nil and dropHeight > 0 and not role.spawnHeight and roleId ~= "Boss" then
+		landing = feet
+		feet += Vector3.new(0, dropHeight, 0)
+	end
 	local goal = EnemyAI.getGoal()
 	local towards = if goal then goal.position - feet else Vector3.new(0, 0, -1)
 	local flatTowards = Vector3.new(towards.X, 0, towards.Z)
@@ -235,6 +241,10 @@ function EnemyService.spawn(roleId: string, position: Vector3?): Model?
 		noReward = false,
 		state = {},
 	}
+	if landing then
+		enemy.state.dropTo = landing
+		enemy.state.dropSpeed = 0
+	end
 
 	model:SetAttribute(GameState.EnemyAttributes.Role, roleId)
 	model:SetAttribute(GameState.EnemyAttributes.BaseWalkSpeed, config.walkSpeed)
@@ -268,6 +278,18 @@ local function step(dt: number)
 	for _, enemy in alive do
 		if enemy.humanoid.Health <= 0 or not enemy.model.Parent then
 			onDeath(enemy, nil)
+		elseif enemy.state.dropTo then
+			-- Falling in from the clouds or over the edge of the pit: no walking or attacking yet.
+			local landing = enemy.state.dropTo :: Vector3
+			enemy.state.dropSpeed += Enemies.dropGravity * dt
+			local y = enemy.feet.Y - enemy.state.dropSpeed * dt
+			if y <= landing.Y then
+				enemy.feet = landing
+				enemy.state.dropTo = nil
+			else
+				enemy.feet = Vector3.new(landing.X, y, landing.Z)
+			end
+			EnemyAI.place(enemy)
 		else
 			roles[enemy.roleId].step(enemy, dt)
 		end
@@ -313,6 +335,8 @@ function EnemyService:Start()
 		EnemyRoute.setMoat(map:FindFirstChild("Moat"))
 		local spawns = map:FindFirstChild("EnemySpawns")
 		if spawns and #spawnPoints == 0 then
+			local drop = spawns:FindFirstChild("DropHeight")
+			dropHeight = if drop and drop:IsA("NumberValue") then drop.Value else 0
 			for _, part in spawns:GetDescendants() do
 				if part:IsA("BasePart") then
 					table.insert(spawnPoints, part.Position)

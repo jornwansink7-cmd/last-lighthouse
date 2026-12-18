@@ -94,11 +94,17 @@ def wave_bell():
     bell=load("WaveBell.model.json"); bell["Name"]="WaveBell"
     return raise_all(bell,RISE)
 
-def enemy_spawns():
+def enemy_spawns(front=None,sides=None,drop=None):
+    """Spawn points: in the sea (or `front`) and on the flanks (or `sides`). With `drop` the enemies
+    appear that many studs higher and fall down (EnemyService, NumberValue DropHeight)."""
     hidden={"Transparency":1,"CanCollide":False,"CanQuery":False,"CanTouch":False}
-    sea=[part(f"Spawn{i+1}",(4,1,4),(x,3.2,130),c(255,80,80),props=hidden) for i,x in enumerate((-50,0,50))]
-    cliffs=[part(n,(4,1,4),(x,3.2,30),c(255,80,80),props=hidden) for n,x in (("CliffLeft",-95),("CliffRight",95))]
-    return folder("EnemySpawns",[folder("Sea",sea),folder("Cliffs",cliffs)])
+    front=front or [(-50,130),(0,130),(50,130)]
+    sides=sides or [(-95,30),(95,30)]
+    sea=[part(f"Spawn{i+1}",(4,1,4),(x,3.2,z),c(255,80,80),props=hidden) for i,(x,z) in enumerate(front)]
+    cliffs=[part(f"Cliff{i+1}",(4,1,4),(x,3.2,z),c(255,80,80),props=hidden) for i,(x,z) in enumerate(sides)]
+    children=[folder("Sea",sea),folder("Cliffs",cliffs)]
+    if drop: children.append({"Name":"DropHeight","ClassName":"NumberValue","Properties":{"Value":drop}})
+    return folder("EnemySpawns",children)
 
 def hill_r(x,z): return math.hypot(x-HILL_CENTER[0],z-HILL_CENTER[1])
 
@@ -226,14 +232,17 @@ def lanterns(points,post,y_of):
         ]))
     return out
 
-def walls(color,material,height):
-    """Invisible walls round the field (the border of build() is what you see); shots pass through."""
+def walls(color,material,height,front=False):
+    """Invisible walls round the field (the border of build() is what you see); shots pass through.
+    `front`: also one on the sea side (Wolkeneiland, De Afgrond: no sea to come from)."""
     hidden={"Transparency":1,"CanQuery":False,"CastShadow":False}
-    return model("Walls",[
+    out=[
         part("WallLeft",(4,80,300),(-124,40,25),color,material,hidden),
         part("WallRight",(4,80,300),(124,40,25),color,material,hidden),
         part("WallBack",(252,80,4),(0,40,-98),color,material,hidden),
-    ])
+    ]
+    if front: out.append(part("WallFront",(252,80,4),(0,40,94),color,material,hidden))
+    return model("Walls",out)
 
 def moat_info(bridge_parts):
     cx,cz=HILL_CENTER
@@ -547,14 +556,26 @@ def clouds():
     for i,(x,z,t) in enumerate([(0,90,0),(-90,-70,60),(92,-66,-60)]):
         props.append(prop("MarbleArch",x,z,t,[part("ArchLeft",(2.5,11,2),(x-math.cos(math.radians(t))*6.5,GROUND_Y+5.5,z+math.sin(math.radians(t))*6.5),MARBLE,MARBLE_MAT,turn=t),
             part("ArchRight",(2.5,11,2),(x+math.cos(math.radians(t))*6.5,GROUND_Y+5.5,z-math.sin(math.radians(t))*6.5),MARBLE,MARBLE_MAT,turn=t)]))
-    for i,(x,y,z,t) in enumerate([(-190,-10,60,20),(195,0,110,100),(-60,-14,220,0),(80,-8,260,60),(-150,30,280,140),(0,-16,-170,0),(210,40,-40,80)]):
+    for i,(x,y,z,t) in enumerate([(-200,-30,60,20),(205,-20,110,100),(-60,-40,230,0),(80,-30,260,60),(-150,30,280,140),(0,-40,-180,0),(215,40,-40,80)]):
         props.append(box_prop("CloudPuff",x,z,t,(90,30,46),CLOUD,SMOOTH,solid=False,y=y))
     for i,(x,y,z,t) in enumerate([(-170,60,170,0),(160,75,210,90),(30,105,320,40)]):
         props.append(box_prop("FloatingIslet",x,z,t,(40,40,40),c(150,145,135),SLATE,solid=False,y=y))
+    # enemies fall out of little clouds over the edge of the island
+    front=[(-60,80),(0,84),(60,80)]; sides=[(-108,30),(108,30),(-108,-60),(108,-60)]
+    puffs=[]
+    for i,(x,z) in enumerate(front+sides):
+        for j,(ox,oy,oz,d) in enumerate([(0,0,0,11),(-6,-1,2,8),(6,-1,-2,8),(2,2,3,7)]):
+            puffs.append(ball(f"SpawnCloud{i+1}_{j+1}",d,(x+ox,GROUND_Y+46+oy,z+oz),c(244,246,252),SMOOTH,dict(GHOST,Transparency=0.08)))
+    cloud_floor=[]
+    for i in range(46):  # a sea of round clouds far below the island
+        a=i*137.5; r=60+(i*53)%230
+        x,z=math.sin(math.radians(a))*r,math.cos(math.radians(a))*r-10
+        d=40+(i*29)%45
+        cloud_floor.append(ball(f"CloudBank{i+1}",d,(x,-95-(i*17)%30,z),c(238,242,250) if i%3 else c(220,228,240),SMOOTH,dict(GHOST,Transparency=0.05)))
     lh=lighthouse(c(235,235,245),c(90,130,215))
-    return [lh,wave_bell(),enemy_spawns(),player_spawn(),moat_info(br),folder("Props",props),
-        model("Ground",ground+[part("CloudSea",(1800,0.2,1800),(0,-2,25),c(208,216,230),SMOOTH,GHOST)]),folder("Water",water),
-        model("Decor",br_decor),model("Lanterns",lanterns(LANTERN_POINTS,MARBLE_S,ON_FIELD_HILL)),walls(CLOUD,SMOOTH,9)]
+    return [lh,wave_bell(),enemy_spawns(front,sides,drop=44),player_spawn(),moat_info(br),folder("Props",props),
+        model("Ground",ground+island_rim(GRASSC,c(122,92,62),c(150,145,135),c(118,112,104))),folder("Water",water),
+        model("Decor",br_decor+puffs+cloud_floor),model("Lanterns",lanterns(LANTERN_POINTS,MARBLE_S,ON_FIELD_HILL)),walls(CLOUD,SMOOTH,9,front=True)]
 
 # ---------------------------------------------------------------------------------------------
 # 10 De Afgrond: black stone with glowing cracks (dark, ghosts: DefenseLocations), the moat is a rift
@@ -575,14 +596,62 @@ def abyss():
         props.append(box_prop("Crystal" if i%2 else "CrystalB",x,z,i*43,(4,7,3),RIFT,NEON))
     for i,(x,z) in enumerate([(-100,40),(102,30),(-40,85),(42,80),(-110,-60),(108,-58)]):
         props.append(box_prop("Spire",x,z,i*57,(4.5,19,4.5),VOID,BASALT))
-    for i,(x,y,z,t) in enumerate([(-120,75,190,0),(110,60,170,90),(20,110,260,30)]):
+    for i,(x,y,z,t) in enumerate([(-150,95,190,0),(140,85,170,90),(20,120,260,30)]):
         props.append(box_prop("TornRock",x,z,t,(46,40,46),VOID,BASALT,solid=False,y=y))
     sky=[part("Rift",(10,150,2),(0,110,420),RIFT,NEON,GHOST),part("RiftLeft",(5,90,2),(-9,100,421),c(255,60,90),NEON,GHOST),
          part("RiftRight",(5,100,2),(9,125,421),c(255,60,90),NEON,GHOST)]
+    # enemies drop in over the rim of the pit (they appear at the top of the wall and fall)
+    front=[(-60,86),(0,88),(60,86)]; sides=[(-116,40),(116,40),(-116,-50),(116,-50)]
     lh=lighthouse(c(50,45,60),c(120,50,190))
-    return [lh,wave_bell(),enemy_spawns(),player_spawn(),moat_info(br),folder("Props",props),
-        model("Ground",ground+[part("Void",(1800,0.2,1800),(0,-3,25),c(8,5,14),SMOOTH,GHOST)]),folder("Lava",rift),
-        model("Decor",br_decor),model("Sky",sky),model("Lanterns",lanterns([(-22,-6),(22,-6)],VOID_D,ON_FIELD_HILL)),walls(VOID_D,BASALT,20)]
+    return [lh,wave_bell(),enemy_spawns(front,sides,drop=50),player_spawn(),moat_info(br),folder("Props",props),
+        model("Ground",ground),folder("Lava",rift),
+        model("Decor",br_decor),model("Sky",sky),model("Lanterns",lanterns([(-22,-6),(22,-6)],VOID_D,ON_FIELD_HILL)),walls(VOID_D,BASALT,20,front=True)]
+
+def island_inside(x,z):
+    """How far (studs) a point lies inside the floating island (negative = outside): the field
+    rectangle plus a ragged fringe of 3-15 studs."""
+    d=min(x-FIELD_X[0],FIELD_X[1]-x,z-FIELD_Z[0],FIELD_Z[1]-z)
+    return d+3+12*noise(x,z,14,31)
+
+def island_rim(grass,dirt,rock,rock_d):
+    """Wolkeneiland: the ragged grass edge round the field and the rocky underside, narrowing in
+    layers down to a point (it floats above the clouds)."""
+    out=[]; cell=6
+    top=Rects()
+    for zc in range(FIELD_Z[0]-18,FIELD_Z[1]+18,cell):
+        run=None
+        for xc in range(FIELD_X[0]-18,FIELD_X[1]+18+cell,cell):
+            x,z=xc+cell/2,zc+cell/2
+            inside_rect=FIELD_X[0]<=xc and xc+cell<=FIELD_X[1] and FIELD_Z[0]<=zc and zc+cell<=FIELD_Z[1]
+            key="g" if xc<FIELD_X[1]+18 and not inside_rect and island_inside(x,z)>0 else None
+            if run and key==run[0]: run[2]=xc+cell
+            else:
+                if run: top.add(run[0],run[1],run[2],zc,zc+cell)
+                run=[key,xc,xc+cell] if key else None
+    for _,x0,x1,z0,z1 in top.all():
+        out.append(part("IslandEdge",(x1-x0,1,z1-z0),((x0+x1)/2,GROUND_Y-0.5,(z0+z1)/2),grass,GRASS,{"CastShadow":False}))
+        out.append(part("IslandEdgeDirt",(x1-x0,11,z1-z0),((x0+x1)/2,GROUND_Y-6.5,(z0+z1)/2),dirt,GROUND,GHOST))
+    # underside: layers of 7 studs, each one ~13 studs smaller all round
+    cell=12; y=-12; layer=0
+    while True:
+        shrink=layer*10
+        rects=Rects(); count=0
+        for zc in range(FIELD_Z[0]-16,FIELD_Z[1]+16,cell):
+            run=None
+            for xc in range(FIELD_X[0]-16,FIELD_X[1]+16+cell,cell):
+                x,z=xc+cell/2,zc+cell/2
+                key=None
+                if xc<FIELD_X[1]+16 and island_inside(x,z)-shrink*(0.85+0.3*noise(x,z,9,layer))>0:
+                    key=tuple(rock if layer%2 else rock_d)
+                if run and key==run[0]: run[2]=xc+cell
+                else:
+                    if run: rects.add(run[0],run[1],run[2],zc,zc+cell); count+=1
+                    run=[key,xc,xc+cell] if key else None
+        if count==0: break
+        for rgb,x0,x1,z0,z1 in rects.all():
+            out.append(part("Underside",(x1-x0,7,z1-z0),((x0+x1)/2,y-3.5,(z0+z1)/2),list(rgb),SLATE,GHOST))
+        y-=7; layer+=1
+    return out
 
 def fence():
     """An iron graveyard fence along the field edge (sides and back)."""
@@ -613,11 +682,14 @@ BORDER_X=(122,174); BORDER_BACK=(-96,-150); BORDER_FRONT=210
 def border_height(x,z,look):
     ax=abs(x)
     d=max(ax-BORDER_X[0],-96-z,0)
+    closed=look.get("closed")
+    if closed: d=max(d,z-FIELD_Z[1]-2)  # a pit: the wall runs round the front too
     if d<=0: return None
     rise,top_h,rough=look.get("rise",0.55),look.get("height",22),look.get("rough",8)
     n=noise(x,z,look.get("scale",18),look.get("seed",1))
-    h=min(top_h,rise*d+2)*(0.55+0.45*n)+rough*noise(x,z,7,look.get("seed",1)+5)
-    if z>FIELD_Z[1]:  # run down into the sea in front
+    low=look.get("low",0.55)
+    h=min(top_h,rise*d+2)*(low+(1-low)*n)+rough*noise(x,z,7,look.get("seed",1)+5)
+    if z>FIELD_Z[1] and not closed:  # run down into the sea in front
         h*=max(0,1-(z-FIELD_Z[1])/(BORDER_FRONT-FIELD_Z[1]))
         if h<2: return None
     q=look.get("quant",2.0)
@@ -625,6 +697,7 @@ def border_height(x,z,look):
 
 def border(look):
     out=[]; deco=[]
+    if look["kind"]=="none": return out,deco
     layers=look["layers"]  # [(rgb, material)], low to high
     bottom=-10
     def cell_color(x,z,h):
@@ -652,7 +725,7 @@ def border(look):
         return out,deco
     # terrain: rows along X merged when height and colour match, then equal rows merged
     rects=Rects()
-    for zc in range(BORDER_BACK[1],BORDER_FRONT,BCELL):
+    for zc in range(BORDER_BACK[1],look.get("front",BORDER_FRONT),BCELL):
         z=zc+BCELL/2; run=None
         xs=list(range(-BORDER_X[1],BORDER_X[1]+BCELL,BCELL))
         for xc in xs:
@@ -734,6 +807,13 @@ LOOK={
     "GhostLighthouse":{"kind":"terrain","seed":19,"height":18,"rough":5,"bumps":True,"path":(c(70,60,48),GROUND),"fence":True,
         "layers":[(c(48,58,44),GRASS),(c(40,48,38),GRASS),(c(56,56,58),SLATE)],
         "props":[("Tombstone",(3,4,1.2),c(110,110,116),SLATE),("TombCross",(2.5,5,1),c(100,100,106),SLATE),("DeadTree",(6,14,6),c(60,50,44),WOOD)]},
+    "CloudIsland":{"kind":"none","seed":29,"bumps":True,"path":(c(232,228,222),MARBLE_MAT),"bump_layers":(0,1),
+        "layers":[(c(112,190,92),GRASS),(c(96,170,80),GRASS)]},
+    "TheAbyss":{"kind":"terrain","closed":True,"front":146,"seed":37,"height":56,"rise":3.2,"low":0.8,"rough":5,"scale":12,"bumps":True,
+        "path":(c(26,22,34),SLATE),"bump_layers":(0,1),
+        "layers":[(c(42,36,52),BASALT),(c(34,28,44),BASALT),(c(52,44,64),SLATE),(c(26,22,34),BASALT)],
+        "stream":lambda x,z: noise(x,z,5,41)>0.82,"stream_color":(c(150,70,230),NEON),
+        "props":[("Crystal",(4,7,3),c(180,90,255),NEON),("Spire",(4.5,19,4.5),c(42,36,52),BASALT)],"per_prop":5},
     "JungleTemple":{"kind":"terrain","seed":23,"height":34,"rough":8,"rise":0.8,"bumps":True,"path":(c(112,84,56),MUD),
         "layers":[(c(70,110,52),GRASS),(c(58,96,44),GRASS),(c(46,82,40),GRASS),(c(90,100,80),COBBLE)],
         "props":[("JungleTree",(8,18,8),c(46,90,40),GRASS),("Fern",(4,3,4),c(70,140,60),GRASS),("MossRock",(6,4,6),c(80,96,70),COBBLE)],"per_prop":7},

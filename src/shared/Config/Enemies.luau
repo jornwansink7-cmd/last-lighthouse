@@ -38,6 +38,9 @@ local Enemies = {
 	thinkInterval = 0.25, -- seconds between target choices
 	goalSpread = 6, -- studs: enemies pick a random spot this far around the goal so they don't stack
 	spawnSpread = 5, -- studs around a spawn point
+	-- Maps with a NumberValue Map.EnemySpawns.DropHeight (Wolkeneiland, De Afgrond): enemies appear
+	-- that high above their spawn point and fall down with this gravity (studs/s²).
+	dropGravity = 36,
 	corpseTime = 1.2, -- seconds a defeated enemy takes to fade away
 	groundProbeHeight = 4, -- studs above the feet where the ground ray starts (highest step they walk up)
 
