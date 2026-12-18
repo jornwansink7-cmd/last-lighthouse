@@ -102,33 +102,78 @@ def enemy_spawns():
 
 def hill_r(x,z): return math.hypot(x-HILL_CENTER[0],z-HILL_CENTER[1])
 
+# Low bumps on the field (0, 0.5 or 1 stud) and paths, set per map by build() (see LOOK below):
+# never near the moat, the field edge, a prop, a lantern or decoration on the ground.
+BUMPS={"on":False,"clear":[],"paths":[],"seed":0}
+
+def noise(x,z,scale,seed=0):
+    """Smooth value noise in 0..1."""
+    def h(i,j):
+        n=(i*374761393+j*668265263+seed*1442695041)&0xffffffff
+        n=((n^(n>>13))*1274126177)&0xffffffff
+        return (n&0xffff)/0xffff
+    fx,fz=x/scale,z/scale; i,j=math.floor(fx),math.floor(fz); u,v=fx-i,fz-j
+    u,v=u*u*(3-2*u),v*v*(3-2*v)
+    a=h(i,j)+(h(i+1,j)-h(i,j))*u; b=h(i,j+1)+(h(i+1,j+1)-h(i,j+1))*u
+    return a+(b-a)*v
+
+def on_path(x,z):
+    for (ax,az,bx,bz,w) in BUMPS["paths"]:
+        dx,dz=bx-ax,bz-az; L=dx*dx+dz*dz
+        t=max(0,min(1,((x-ax)*dx+(z-az)*dz)/L)) if L>0 else 0
+        if math.hypot(x-(ax+dx*t),z-(az+dz*t))<=w/2: return True
+    return False
+
+def bump(x,z):
+    if not BUMPS["on"] or on_path(x,z): return 0
+    if hill_r(x,z)<OUTER+6 or x<FIELD_X[0]+6 or x>FIELD_X[1]-6 or z<FIELD_Z[0]+6 or z>FIELD_Z[1]-4: return 0
+    for (cx,cz,r) in BUMPS["clear"]:
+        if (x-cx)**2+(z-cz)**2<r*r: return 0
+    n=noise(x,z,26,BUMPS["seed"])
+    return STEP*(2 if n>0.78 else (1 if n>0.62 else 0))
+
 def top_at(x,z,moat_floor):
     r=hill_r(x,z)
-    if r>OUTER: return GROUND_Y
+    if r>OUTER: return GROUND_Y+bump(x,z)
     if r>INNER: return moat_floor
     return GROUND_Y+STEP*min(STEPS,int(INNER-r)+1)
 
+class Rects:
+    """Collects row runs (key, x0, x1, z0, z1) and merges equal runs of consecutive rows."""
+    def __init__(self): self.open={}; self.done=[]
+    def add(self,key,x0,x1,z0,z1):
+        k=(key,x0,x1); r=self.open.get(k)
+        if r and abs(r[4]-z0)<1e-6: r[4]=z1
+        else:
+            if r: self.done.append(r)
+            self.open[k]=[key,x0,x1,z0,z1]
+    def all(self): return self.done+list(self.open.values())
+
 def ground_grid(moat_floor,colors,bottom=-12):
     """Columns of CELL studs merged along X per row: (name, x0, x1, z, top). `colors(top, x, z)` -> (rgb, material)."""
-    parts=[]; n=0
+    rects=Rects()
     z=FIELD_Z[0]
     while z<FIELD_Z[1]:
         zc=z+CELL/2; x=FIELD_X[0]; run=None
         while x<=FIELD_X[1]:
             if x<FIELD_X[1]:
                 xc=x+CELL/2; top=top_at(xc,zc,moat_floor); col=colors(top,xc,zc)
+                if BUMPS.get("path_color") and hill_r(xc,zc)>OUTER and on_path(xc,zc): col=BUMPS["path_color"]
+                elif top>GROUND_Y+0.01 and hill_r(xc,zc)>OUTER and BUMPS.get("bump_color"): col=BUMPS["bump_color"](top,xc,zc)
                 key=(top,tuple(col[0]),col[1])
             else: key=None
             if run and key==run[0]: run[2]=x+CELL
             else:
-                if run:
-                    (top,rgb,mat),x0,x1=run
-                    n+=1
-                    kind="Hill" if top>GROUND_Y+0.01 else ("MoatFloor" if top<GROUND_Y-0.01 else "Field")
-                    parts.append(part(kind,(x1-x0,top-bottom,CELL),((x0+x1)/2,(top+bottom)/2,zc),list(rgb),mat))
+                if run: rects.add(run[0],run[1],run[2],z,z+CELL)
                 run=[key,x,x+CELL] if key else None
             x+=CELL
         z+=CELL
+    parts=[]
+    for (top,rgb,mat),x0,x1,z0,z1 in rects.all():
+        xm,zm=(x0+x1)/2,(z0+z1)/2
+        far=min(hill_r(xx,zz) for xx in (x0,x1) for zz in (z0,z1))
+        kind="Field" if top>GROUND_Y+0.01 and far>OUTER else "Hill" if top>GROUND_Y+0.01 else ("MoatFloor" if top<GROUND_Y-0.01 else "Field")
+        parts.append(part(kind,(x1-x0,top-bottom,z1-z0),(xm,(top+bottom)/2,zm),list(rgb),mat))
     return parts
 
 def moat_fill(surface,name,color,material,props,cell=CELL,bottom=None):
@@ -182,11 +227,12 @@ def lanterns(points,post,y_of):
     return out
 
 def walls(color,material,height):
-    y=height/2
+    """Invisible walls round the field (the border of build() is what you see); shots pass through."""
+    hidden={"Transparency":1,"CanQuery":False,"CastShadow":False}
     return model("Walls",[
-        part("WallLeft",(20,height,250),(-132,y,25),color,material),
-        part("WallRight",(20,height,250),(132,y,25),color,material),
-        part("WallBack",(284,height,14),(0,y,-103),color,material),
+        part("WallLeft",(4,80,300),(-124,40,25),color,material,hidden),
+        part("WallRight",(4,80,300),(124,40,25),color,material,hidden),
+        part("WallBack",(252,80,4),(0,40,-98),color,material,hidden),
     ])
 
 def moat_info(bridge_parts):
@@ -231,11 +277,7 @@ def neon():
             a=math.radians(k*10+5)
             decor.append(part(f"Ring{i}_{k}",(0.6,0.12,2*r*math.sin(math.radians(5))+0.2),
                 (HILL_CENTER[0]+math.sin(a)*r,(GROUND_Y+STEP if i==0 else GROUND_Y)+0.06,HILL_CENTER[1]+math.cos(a)*r),CYAN,NEON,GHOST,turn=k*10+5))
-    # skyline behind the walls
-    for i,(x,z,w,h) in enumerate([(-150,-60,24,70),(-150,0,20,50),(-150,60,26,90),(150,-40,22,80),(150,30,24,60),(150,90,20,45),(-70,-125,30,65),(0,-130,26,95),(70,-125,30,55)]):
-        decor.append(part(f"Tower{i}",(w,h,w),(x,h/2,z),c(28,30,42),METAL,GHOST))
-        for k in range(int(h//12)):
-            decor.append(part(f"Window{i}_{k}",(w+0.2,0.6,w+0.2),(x,8+k*12,z),PINK if (i+k)%3==0 else CYAN,NEON,GHOST))
+    # the skyline is the border of LOOK (city blocks with neon windows)
     props=[]
     for i,(x,z,t) in enumerate([(-45,70,0),(45,70,180),(-95,-40,90),(92,45,270)]):
         props.append(prop("NeonCrates",x,z,t,[part("Crates",(6,5.5,3.5),(x,GROUND_Y+2.75,z),c(70,74,92),METAL,turn=t)]))
@@ -542,9 +584,160 @@ def abyss():
         model("Ground",ground+[part("Void",(1800,0.2,1800),(0,-3,25),c(8,5,14),SMOOTH,GHOST)]),folder("Lava",rift),
         model("Decor",br_decor),model("Sky",sky),model("Lanterns",lanterns([(-22,-6),(22,-6)],VOID_D,ON_FIELD_HILL)),walls(VOID_D,BASALT,20)]
 
+def fence():
+    """An iron graveyard fence along the field edge (sides and back)."""
+    out=[]; iron=c(30,30,34)
+    for x in (-121,121):
+        for z in range(-94,92,4):
+            out.append(part("FencePost",(0.4,4,0.4),(x,GROUND_Y+2,z),iron,METAL,GHOST))
+        out.append(part("FenceRail",(0.3,0.3,186),(x,GROUND_Y+3.4,-1),iron,METAL,GHOST))
+        out.append(part("FenceRail",(0.3,0.3,186),(x,GROUND_Y+1.2,-1),iron,METAL,GHOST))
+    for x in range(-120,122,4):
+        out.append(part("FencePost",(0.4,4,0.4),(x,GROUND_Y+2,-95),iron,METAL,GHOST))
+    out.append(part("FenceRail",(242,0.3,0.3),(0,GROUND_Y+3.4,-95),iron,METAL,GHOST))
+    out.append(part("FenceRail",(242,0.3,0.3),(0,GROUND_Y+1.2,-95),iron,METAL,GHOST))
+    return out
+
 def ON_FIELD_HILL(x,z):
     t=top_at(x,z,-4)
     return t if t>=GROUND_Y else GROUND_Y
+
+# ---------------------------------------------------------------------------------------------
+# The border round the field: instead of flat walls, a themed rim of voxel columns (cells of BCELL)
+# that rises away from the field (sides, back, and the side corners running into the sea).
+# Invisible walls (walls()) keep everyone on the field. LOOK per map: field bumps, path colour and
+# the border: "terrain" (noisy slopes in coloured layers) or "blocks" (a city of blocks).
+BCELL=6
+BORDER_X=(122,174); BORDER_BACK=(-96,-150); BORDER_FRONT=210
+
+def border_height(x,z,look):
+    ax=abs(x)
+    d=max(ax-BORDER_X[0],-96-z,0)
+    if d<=0: return None
+    rise,top_h,rough=look.get("rise",0.55),look.get("height",22),look.get("rough",8)
+    n=noise(x,z,look.get("scale",18),look.get("seed",1))
+    h=min(top_h,rise*d+2)*(0.55+0.45*n)+rough*noise(x,z,7,look.get("seed",1)+5)
+    if z>FIELD_Z[1]:  # run down into the sea in front
+        h*=max(0,1-(z-FIELD_Z[1])/(BORDER_FRONT-FIELD_Z[1]))
+        if h<2: return None
+    q=look.get("quant",2.0)
+    return max(q,round(h/q)*q)
+
+def border(look):
+    out=[]; deco=[]
+    layers=look["layers"]  # [(rgb, material)], low to high
+    bottom=-10
+    def cell_color(x,z,h):
+        if look.get("stream") and look["stream"](x,z): return look["stream_color"]
+        i=min(len(layers)-1,int(h/look.get("height",22)*len(layers)))
+        if look.get("mix"): i=min(len(layers)-1,max(0,i+(1 if noise(x,z,5,9)>0.7 else 0)))
+        return layers[i]
+    if look["kind"]=="blocks":
+        size=12
+        for zc in range(BORDER_BACK[1],BORDER_FRONT,size):
+            for xc in range(-BORDER_X[1],BORDER_X[1],size):
+                x,z=xc+size/2,zc+size/2
+                inside=abs(x)<BORDER_X[0]+size/2 and z>BORDER_BACK[0]
+                if inside or abs(x)>BORDER_X[1]: continue
+                if z>FIELD_Z[1] and abs(x)<BORDER_X[0]: continue
+                n=noise(x,z,1.3,look.get("seed",1))
+                h=8+round(n*44/4)*4
+                if z>FIELD_Z[1]: h=max(4,h*max(0,1-(z-FIELD_Z[1])/(BORDER_FRONT-FIELD_Z[1])))
+                rgb,mat=layers[int(n*len(layers))%len(layers)]
+                out.append(part("Block",(size-0.4,h-bottom,size-0.4),(x,(h+bottom)/2,z),rgb,mat))
+                for k in range(int(h//9)):
+                    if noise(x+k*13,z,0.7,3)>0.6:
+                        glow=look["glow"][(int(x)+k)%len(look["glow"])]
+                        deco.append(part("Window",(size-0.2,0.6,size-0.2),(x,6+k*9,z),glow,NEON,GHOST))
+        return out,deco
+    # terrain: rows along X merged when height and colour match, then equal rows merged
+    rects=Rects()
+    for zc in range(BORDER_BACK[1],BORDER_FRONT,BCELL):
+        z=zc+BCELL/2; run=None
+        xs=list(range(-BORDER_X[1],BORDER_X[1]+BCELL,BCELL))
+        for xc in xs:
+            x=xc+BCELL/2
+            h=border_height(x,z,look) if xc<BORDER_X[1] else None
+            key=None
+            if h is not None:
+                rgb,mat=cell_color(x,z,h); key=(h,tuple(rgb),mat)
+            if run and key==run[0]: run[2]=xc+BCELL
+            else:
+                if run: rects.add(run[0],run[1],run[2],zc,zc+BCELL)
+                run=[key,xc,xc+BCELL] if key else None
+    for (hh,rgb,mat),x0,x1,z0,z1 in rects.all():
+        out.append(part("Rim",(x1-x0,hh-bottom,z1-z0),((x0+x1)/2,(hh+bottom)/2,(z0+z1)/2),list(rgb),mat))
+    return out,deco
+
+def border_props(look):
+    """Voxel props on the rim (markers at the rim top; ghost placeholder blocks)."""
+    props=[]
+    for i,(kind,size,color,mat) in enumerate(look.get("props",[])):
+        for j in range(look.get("per_prop",4)):
+            k=i*7+j
+            side=-1 if k%3==0 else 1
+            if k%3==2:  # on the back rim
+                x=-100+((k*37)%200); z=-104-((k*13)%20)
+            else:
+                x=side*(128+((k*11)%18)); z=-80+((k*53)%250)
+            h=border_height(x,z,look)
+            if h is None: continue
+            y=h
+            props.append(box_prop(kind,x,z,(k*47)%360,size,color,mat,solid=False,y=y))
+    return props
+
+def bridge_paths(children,width):
+    """Paths from the outer end of each bridge straight out to the field edge."""
+    moat=next(ch for ch in children if ch["Name"]=="Moat")
+    bridges_=next(ch for ch in moat["Children"] if ch["Name"]=="Bridges")["Children"]
+    out=[]
+    for b in bridges_:
+        x,_,z=b["Properties"]["CFrame"]["CFrame"]["position"]
+        dx,dz=x-HILL_CENTER[0],z-HILL_CENTER[1]; L=math.hypot(dx,dz); dx,dz=dx/L,dz/L
+        ax,az=HILL_CENTER[0]+dx*(OUTER-1),HILL_CENTER[1]+dz*(OUTER-1)
+        out.append((ax,az,ax+dx*200,az+dz*200,width))
+    return out
+
+def keep_clear(children):
+    """Places on the field where no bump may grow: props, lanterns and flat decoration."""
+    out=[]
+    def walk(node,skip):
+        if node.get("Name") in ("Ground","Moat","Water","Lava","PoisonClouds","Lighthouse","WaveBell","EnemySpawns","Walls","Sky"): return
+        p=node.get("Properties",{})
+        if node.get("ClassName")=="Part" and "Size" in p:
+            x,y,z=p["CFrame"]["CFrame"]["position"]; sz=p["Size"]
+            if FIELD_X[0]<x<FIELD_X[1] and FIELD_Z[0]<z<FIELD_Z[1] and y-max(sz)/2<GROUND_Y+2:
+                out.append((x,z,min(22,max(sz[0],sz[2])/2+4)))
+        for ch in node.get("Children",[]): walk(ch,skip)
+    for ch in children: walk(ch,False)
+    return out
+
+LOOK={
+    "NeonLighthouse":{"kind":"blocks","seed":3,"layers":[(c(30,32,44),METAL),(c(38,40,54),METAL),(c(24,26,36),METAL)],
+        "glow":[c(60,230,255),c(255,70,200),c(255,200,80)]},
+    "VolcanoLighthouse":{"kind":"terrain","seed":5,"height":30,"rough":7,"bumps":True,"path":(c(30,26,28),BASALT),
+        "layers":[(c(42,36,38),BASALT),(c(56,48,48),BASALT),(c(70,60,58),ROCK),(c(38,32,34),BASALT)],
+        "stream":lambda x,z: (int((z+400)//6)%11==0 and abs(x)>126) or (int((x+400)//6)%13==0 and z<-100),"stream_color":(c(255,110,30),NEON),
+        "props":[("LavaRock",(8,7,8),c(70,60,58),ROCK),("Obsidian",(4,7,3.5),c(30,26,40),BASALT)]},
+    "MoonBase":{"kind":"terrain","seed":7,"height":20,"rough":6,"scale":14,"bumps":True,"path":(c(120,120,130),SLATE),
+        "layers":[(c(125,125,135),SLATE),(c(150,150,160),SLATE),(c(175,175,185),SLATE)],
+        "props":[("MoonRock",(7,3.4,5.5),c(125,125,135),SLATE)]},
+    "PolarLighthouse":{"kind":"terrain","seed":11,"bump_layers":(1,2),"height":24,"rough":6,"bumps":True,"path":(c(200,212,226),SNOW),
+        "layers":[(c(150,190,220),GLACIER),(c(220,232,242),SNOW),(c(245,248,252),SNOW)],
+        "props":[("SnowPine",(4,12,4),c(40,90,70),GRASS),("IceSpike",(3,9,3),c(160,210,240),GLACIER),("Igloo",(9,5,9),c(235,242,250),SNOW)]},
+    "UnderwaterDome":{"kind":"terrain","seed":13,"bump_layers":(0,0),"height":20,"rough":8,"mix":True,"bumps":True,"path":(c(210,190,140),SAND),
+        "layers":[(c(196,176,128),SAND),(c(120,110,104),ROCK),(c(230,110,120),SMOOTH),(c(240,150,70),SMOOTH),(c(150,90,200),SMOOTH)],
+        "props":[("Coral",(5,6,5),c(230,110,120),SMOOTH),("CoralB",(5,5,5),c(240,150,70),SMOOTH),("Kelp",(2,12,2),c(60,140,70),GRASS),("Clam",(4,2.5,4),c(200,190,210),SMOOTH)]},
+    "DesertLighthouse":{"kind":"terrain","seed":17,"bump_layers":(1,2),"height":18,"rough":3,"scale":30,"quant":1.0,"bumps":True,"path":(c(176,150,110),SANDSTONE),
+        "layers":[(c(222,190,128),SAND),(c(232,202,140),SAND),(c(240,214,156),SAND)],
+        "props":[("Palm",(3,14,3),c(120,90,50),WOOD),("Column",(3,10,3),c(214,190,140),SANDSTONE)]},
+    "GhostLighthouse":{"kind":"terrain","seed":19,"height":18,"rough":5,"bumps":True,"path":(c(70,60,48),GROUND),"fence":True,
+        "layers":[(c(48,58,44),GRASS),(c(40,48,38),GRASS),(c(56,56,58),SLATE)],
+        "props":[("Tombstone",(3,4,1.2),c(110,110,116),SLATE),("TombCross",(2.5,5,1),c(100,100,106),SLATE),("DeadTree",(6,14,6),c(60,50,44),WOOD)]},
+    "JungleTemple":{"kind":"terrain","seed":23,"height":34,"rough":8,"rise":0.8,"bumps":True,"path":(c(112,84,56),MUD),
+        "layers":[(c(70,110,52),GRASS),(c(58,96,44),GRASS),(c(46,82,40),GRASS),(c(90,100,80),COBBLE)],
+        "props":[("JungleTree",(8,18,8),c(46,90,40),GRASS),("Fern",(4,3,4),c(70,140,60),GRASS),("MossRock",(6,4,6),c(80,96,70),COBBLE)],"per_prop":7},
+}
 
 MAPS={"NeonLighthouse":neon,"VolcanoLighthouse":volcano,"MoonBase":moon,
       "PolarLighthouse":polar,"UnderwaterDome":underwater,"DesertLighthouse":desert,
@@ -556,7 +749,22 @@ if __name__=="__main__":
     only=sys.argv[1:]
     for name,build in MAPS.items():
         if only and name not in only: continue
+        look=LOOK.get(name)
+        BUMPS.update(on=False,clear=[],paths=[],seed=0,path_color=None,bump_color=None)
         children=build()
+        if look:
+            # second pass: now that props and bridges are known, grow bumps and paths round them
+            BUMPS.update(on=bool(look.get("bumps")),clear=keep_clear(children),paths=bridge_paths(children,7),
+                         seed=look.get("seed",0),path_color=look.get("path"),
+                         bump_color=(lambda lay,idx: (lambda top,x,z: lay[idx[0] if top<GROUND_Y+STEP*1.5 else idx[1]]))(look["layers"],look.get("bump_layers",(0,1))) if look.get("bumps") else None)
+            children=build()
+            rim,glow=border(look)
+            extra=[model("Border",rim+glow)]
+            if look.get("fence"):
+                extra.append(model("Fence",fence()))
+            props=next(ch for ch in children if ch["Name"]=="Props")
+            props["Children"]+=border_props(look)
+            children+=extra
         n=sum(1 for _ in json.dumps(children).split('"ClassName": "Part"'))-1
         with open(os.path.join(OUT,name+".model.json"),"w",encoding="utf-8",newline="\n") as f:
             json.dump({"ClassName":"Model","Children":children},f,separators=(",",":"))
