@@ -82,6 +82,11 @@ local function loadMap()
 	local map = template:Clone()
 	map.Name = "Map"
 	map:SetAttribute("MapId", template.Name) -- defense/client/DefenseMapModels dresses it by this name
+	-- The whole map at once: the client lays voxel models over its markers and blocks, and a marker
+	-- that streams out and back in would show its block again.
+	if map:IsA("Model") then
+		map.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
+	end
 	map.Parent = workspace
 	-- Maps with a hill say where players start (Map.PlayerSpawn): move the place's spawn there.
 	local playerSpawn = map:FindFirstChild("PlayerSpawn")

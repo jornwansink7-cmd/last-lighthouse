@@ -21,10 +21,10 @@ local DefenseMapModels = {
 	lighthouseHide = { "Tower", "StripeLow", "StripeHigh", "Gallery", "Roof", "Door" },
 	bellHide = { "Post", "Arm", "Bell", "Trim" },
 	bridgeDepth = 2, -- studs from a bridge model's feet to the top of its deck (BRIDGE_DEPTH)
-	TEXTURE_A = "", -- fill in after importing assets/models/defense/DefenseA.fbx
-	TEXTURE_B = "", -- fill in after importing assets/models/defense/DefenseB.fbx
-	TEXTURE_C = "", -- fill in after importing assets/models/defense/DefenseC.fbx
-	TEXTURE_D = "", -- fill in after importing assets/models/defense/DefenseD.fbx
+	TEXTURE_A = "rbxassetid://140469955211025", -- texture of the import of assets/models/defense/DefenseA.fbx
+	TEXTURE_B = "rbxassetid://104320290040093", -- texture of the import of assets/models/defense/DefenseB.fbx
+	TEXTURE_C = "rbxassetid://137340582252619", -- texture of the import of assets/models/defense/DefenseC.fbx
+	TEXTURE_D = "rbxassetid://133563044107864", -- texture of the import of assets/models/defense/DefenseD.fbx
 }
 
 DefenseMapModels.maps = {

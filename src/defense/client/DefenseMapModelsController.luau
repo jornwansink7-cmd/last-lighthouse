@@ -110,23 +110,30 @@ local function onMap(map: Instance)
 
 	local moat = map:FindFirstChild("Moat")
 	local bridges = moat and moat:FindFirstChild("Bridges")
-	if bridges then
-		for _, bridge in bridges:GetChildren() do
-			if bridge:IsA("BasePart") then
-				local top = bridge.CFrame * CFrame.new(0, bridge.Size.Y / 2 - DefenseMapModels.bridgeDepth, 0)
-				dress(config.bridge, top, config.texture, folder, { bridge })
+	-- With streaming, far bridges and markers arrive later: dress each one when it comes in.
+	local function each(container: Instance?, fn: (BasePart) -> ())
+		if not container then
+			return
+		end
+		local done: { [Instance]: boolean } = {}
+		local function visit(child: Instance)
+			if child:IsA("BasePart") and not done[child] then
+				done[child] = true
+				fn(child)
 			end
 		end
-	end
-
-	local props = map:FindFirstChild("Props")
-	if props then
-		for _, marker in props:GetChildren() do
-			if marker:IsA("BasePart") then
-				dress(marker.Name, marker.CFrame, config.texture, folder, { marker })
-			end
+		for _, child in container:GetChildren() do
+			visit(child)
 		end
+		container.ChildAdded:Connect(visit)
 	end
+	each(bridges, function(bridge)
+		local top = bridge.CFrame * CFrame.new(0, bridge.Size.Y / 2 - DefenseMapModels.bridgeDepth, 0)
+		dress(config.bridge, top, config.texture, folder, { bridge })
+	end)
+	each(map:FindFirstChild("Props"), function(marker)
+		dress(marker.Name, marker.CFrame, config.texture, folder, { marker })
+	end)
 end
 
 function DefenseMapModelsController:Start()
