@@ -39,20 +39,6 @@ local Combat = {
 		Grenade = { color = Color3.fromRGB(150, 155, 120), width = 0.3, lifetime = 0.15 },
 	} :: { [string]: { color: Color3, width: number, lifetime: number } },
 
-	-- Moving training dummy in the Defense map (to see the slow and the burn)
-	movingDummy = {
-		from = Vector3.new(-12, 0.2, 40),
-		to = Vector3.new(12, 0.2, 40),
-		walkSpeed = 8, -- studs per second; slows like an enemy
-		maxHealth = 1500,
-	},
-
-	-- Training dummy in the Defense map (to test weapons)
-	trainingDummy = {
-		position = Vector3.new(0, 0.2, 25), -- feet on the sand, between the lighthouse and the sea
-		maxHealth = 1000,
-		respawnTime = 3, -- seconds after it falls
-	},
 	damageNumberTime = 0.8, -- seconds a damage number floats
 
 	hitmarkerTime = 0.12, -- seconds the crosshair stays coloured after a hit
