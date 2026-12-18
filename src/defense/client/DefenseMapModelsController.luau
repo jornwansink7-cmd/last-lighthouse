@@ -127,9 +127,15 @@ local function onMap(map: Instance)
 		end
 		container.ChildAdded:Connect(visit)
 	end
+	-- A crossing may name its own model (StringValue Model: a gate, a rope bridge); an opening
+	-- without a model (Gap) stays as it is.
 	each(bridges, function(bridge)
-		local top = bridge.CFrame * CFrame.new(0, bridge.Size.Y / 2 - DefenseMapModels.bridgeDepth, 0)
-		dress(config.bridge, top, config.texture, folder, { bridge })
+		local own = bridge:FindFirstChild("Model")
+		local modelId = if own and own:IsA("StringValue") then own.Value elseif bridge.Name:match("^Bridge") then config.bridge else nil
+		if modelId then
+			local top = bridge.CFrame * CFrame.new(0, bridge.Size.Y / 2 - DefenseMapModels.bridgeDepth, 0)
+			dress(modelId, top, DefenseMapModels.textureOf(config, modelId), folder, { bridge })
+		end
 	end)
 	each(map:FindFirstChild("Props"), function(marker)
 		dress(marker.Name, marker.CFrame, DefenseMapModels.textureOf(config, marker.Name), folder, { marker })

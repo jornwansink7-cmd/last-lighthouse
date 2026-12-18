@@ -62,7 +62,7 @@ function EnemyArrival.setMap(map: Instance, spawns: Instance)
 	end
 end
 
-local function splash(position: Vector3)
+local function splash(position: Vector3, color: Color3?)
 	local part = Instance.new("Part")
 	part.Name = "ArrivalSplash"
 	part.Anchored = true
@@ -73,7 +73,7 @@ local function splash(position: Vector3)
 	part.Size = Vector3.new(1, 1, 1)
 	part.Position = position
 	local emitter = Instance.new("ParticleEmitter")
-	emitter.Color = ColorSequence.new(riseColor)
+	emitter.Color = ColorSequence.new(color or riseColor)
 	emitter.LightEmission = 0.3
 	emitter.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.9), NumberSequenceKeypoint.new(1, 0.2) })
 	emitter.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(1, 1) })
@@ -152,6 +152,14 @@ function EnemyArrival.begin(enemy: EnemyAI.Enemy, point: Vector3)
 		enemy.feet -= Vector3.new(0, SETTINGS.riseDepth, 0)
 		splash(enemy.state.riseTo :: Vector3)
 	end
+end
+
+-- Lets a new enemy climb up out of a hole in the ground (Map.EnemySpawns.Holes: manholes, lava cracks,
+-- ice holes, graves) with a splash of `color`.
+function EnemyArrival.rise(enemy: EnemyAI.Enemy, color: Color3)
+	enemy.state.riseTo = enemy.feet
+	enemy.feet -= Vector3.new(0, SETTINGS.riseDepth, 0)
+	splash(enemy.state.riseTo :: Vector3, color)
 end
 
 -- Moves an enemy that is still arriving. Returns false when it walks on its own (again).

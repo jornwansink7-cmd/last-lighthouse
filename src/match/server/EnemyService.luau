@@ -66,6 +66,7 @@ local scaling = NO_SCALING -- of the Defense location or story stage
 local expectedPlayers = 1 -- co-op: how many players the lobby sent along (see setExpectedPlayers)
 local spawnPoints: { Vector3 } = {}
 local seaPoints: { [number]: boolean } = {} -- indexes in spawnPoints that lie in Map.EnemySpawns.Sea (EnemyArrival)
+local holePoints: { [number]: Color3 } = {} -- indexes in spawnPoints in Map.EnemySpawns.Holes whose enemies rise out (splash colour)
 local glow: Enemies.EnemyGlow? = nil -- light round every enemy (setGlow)
 local dropHeight = 0 -- studs: enemies from a spawn point fall in from this high (Map.EnemySpawns.DropHeight)
 local folder: Folder
@@ -178,15 +179,19 @@ local function onDeath(enemy: EnemyAI.Enemy, killer: Player?)
 end
 
 -- A spot near a random spawn point, and that point when it lies in the sea (for EnemyArrival).
-local function randomSpawnPoint(): (Vector3, Vector3?)
+local function randomSpawnPoint(): (Vector3, Vector3?, Color3?)
 	if #spawnPoints == 0 then
-		return Vector3.zero, nil
+		return Vector3.zero, nil, nil
 	end
 	local index = random:NextInteger(1, #spawnPoints)
 	local point = spawnPoints[index]
 	local angle = random:NextNumber(0, 2 * math.pi)
 	local distance = random:NextNumber(0, Enemies.spawnSpread)
-	return point + Vector3.new(math.cos(angle) * distance, 0, math.sin(angle) * distance), if seaPoints[index] then point else nil
+	local hole = holePoints[index]
+	if hole then
+		return point, nil, hole -- out of the middle of the hole, crack or grave
+	end
+	return point + Vector3.new(math.cos(angle) * distance, 0, math.sin(angle) * distance), if seaPoints[index] then point else nil, nil
 end
 
 -- Spawns an enemy of this role at `position` (nil = a random spawn point).
@@ -220,9 +225,9 @@ function EnemyService.spawn(roleId: string, position: Vector3?): Model?
 	humanoid.NameDisplayDistance = 60
 	humanoid.Parent = model
 
-	local start, seaPoint = randomSpawnPoint()
+	local start, seaPoint, holeSplash = randomSpawnPoint()
 	if position then
-		start, seaPoint = position, nil
+		start, seaPoint, holeSplash = position, nil, nil
 	end
 	local feet = EnemyAI.groundAt(start) or start
 	feet += Vector3.new(0, role.spawnHeight or 0, 0)
@@ -259,6 +264,8 @@ function EnemyService.spawn(roleId: string, position: Vector3?): Model?
 		enemy.state.dropSpeed = 0
 	elseif seaPoint and not role.spawnHeight and roleId ~= "Boss" then
 		EnemyArrival.begin(enemy, seaPoint) -- climbs out of the water or comes in by boat
+	elseif holeSplash and not role.spawnHeight and roleId ~= "Boss" then
+		EnemyArrival.rise(enemy, holeSplash) -- climbs out of a manhole, crack, ice hole or grave
 	end
 
 	model:SetAttribute(GameState.EnemyAttributes.Role, roleId)
@@ -366,8 +373,16 @@ function EnemyService:Start()
 			for _, part in spawns:GetDescendants() do
 				if part:IsA("BasePart") then
 					table.insert(spawnPoints, part.Position)
-					if part.Parent and part.Parent.Name == "Sea" then
+					local group = part.Parent
+					if group and group.Name == "Sea" then
 						seaPoints[#spawnPoints] = true
+					elseif group and group.Name == "Holes" then
+						-- StringValue Mode "rise" (climb out) or "walk"; Color3Value Splash
+						local mode = group:FindFirstChild("Mode")
+						local splash = group:FindFirstChild("Splash")
+						if mode and mode:IsA("StringValue") and mode.Value == "rise" then
+							holePoints[#spawnPoints] = if splash and splash:IsA("Color3Value") then splash.Value else Color3.new(0.5, 0.5, 0.5)
+						end
 					end
 				end
 			end

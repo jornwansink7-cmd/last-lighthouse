@@ -26,6 +26,7 @@ local DefenseMapModels = {
 	TEXTURE_C = "rbxassetid://137340582252619", -- texture of the import of assets/models/defense/DefenseC.fbx
 	TEXTURE_D = "rbxassetid://133563044107864", -- texture of the import of assets/models/defense/DefenseD.fbx
 	TEXTURE_E = "rbxassetid://107761552464908", -- texture of the import of assets/models/defense/DefenseE.fbx (decoration of every map, the zombie boat)
+	TEXTURE_F = "", -- texture of the import of assets/models/defense/DefenseF.fbx (spawn holes, gate, jungle bridges, void path)
 }
 
 DefenseMapModels.maps = {
@@ -47,9 +48,21 @@ for _, id in { "Anchor", "Balloon", "BambooScaffold", "BrokenScaffold", "CagePos
 	decor[id] = true
 end
 
+-- The models of set DefenseF (where enemies come out, the cemetery gate, the jungle bridges and the
+-- narrow path over the Abyss): they use TEXTURE_F.
+local holes: { [string]: boolean } = {}
+for _, id in { "SewerManhole", "LavaCrack", "CrashPod", "IceHole", "BubbleVent", "SandSwirl", "OpenGrave", "JungleBush", "VoidRift", "GraveGate", "LogBridge", "RopeBridge", "VoidPath" } do
+	holes[id] = true
+end
+
 -- The texture of a model on this map.
 function DefenseMapModels.textureOf(config: MapModels, modelId: string): string
-	return if decor[modelId] then DefenseMapModels.TEXTURE_E else config.texture
+	if decor[modelId] then
+		return DefenseMapModels.TEXTURE_E
+	elseif holes[modelId] then
+		return DefenseMapModels.TEXTURE_F
+	end
+	return config.texture
 end
 
 return DefenseMapModels

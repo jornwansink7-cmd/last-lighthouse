@@ -104,14 +104,15 @@ def wave_bell():
     return raise_all(bell,RISE)
 
 def enemy_spawns(front=None,sides=None,drop=None,rise=0,boat=0,splash=None):
+    # sides=[]: no spawn points at the sides (the holes of HOLES take their place)
     """Spawn points: in the sea (or `front`) and diagonally in front (or `sides`), so the enemies
     come from where you look. With `drop` they appear that many studs higher and fall down
     (EnemyService, NumberValue DropHeight). From the sea points a share `rise` climbs out of the
     water/lava/sand with a splash of colour `splash` and a share `boat` comes in on a boat
     (match/server/EnemyArrival, NumberValues RiseChance and BoatChance, Color3Value RiseColor)."""
     hidden={"Transparency":1,"CanCollide":False,"CanQuery":False,"CanTouch":False}
-    front=front or [(-50,130),(0,130),(50,130)]
-    sides=sides or [(-100,80),(100,80)]
+    front=[(-50,130),(0,130),(50,130)] if front is None else front
+    sides=[(-100,80),(100,80)] if sides is None else sides
     sea=[part(f"Spawn{i+1}",(4,1,4),(x,3.2,z),c(255,80,80),props=hidden) for i,(x,z) in enumerate(front)]
     cliffs=[part(f"Cliff{i+1}",(4,1,4),(x,3.2,z),c(255,80,80),props=hidden) for i,(x,z) in enumerate(sides)]
     children=[folder("Sea",sea),folder("Cliffs",cliffs)]
@@ -153,10 +154,36 @@ def bump(x,z):
     n=noise(x,z,26,BUMPS["seed"])
     return STEP*(2 if n>0.78 else (1 if n>0.62 else 0))
 
+# What lies between the hill and the field (set per map by its build function, see ring()):
+#   moat   a ditch of water, lava or void (moat_floor), crossed over bridges
+#   rim    a wall between radius `from` and `to` of `height` studs (Maan: crater rim, Pool: ice
+#          wall), only open at the gaps; the rest of the band is field
+#   open   flat field (Spook: the iron fence stands on it)
+#   trench a dry ditch (moat_floor) filled up to the field at the gaps (Woestijn)
+RING={"kind":"moat","gaps":[]}
+
+def ring(kind,gaps=(),**extra):
+    """Sets RING; gaps = [(compass angle, width)] where enemies get across."""
+    RING.clear(); RING.update(kind=kind,gaps=list(gaps),**extra)
+
+def in_gap(x,z,margin=0):
+    dx,dz=x-HILL_CENTER[0],z-HILL_CENTER[1]
+    for a,w in RING["gaps"]:
+        ux,uz=math.sin(math.radians(a)),math.cos(math.radians(a))
+        if dx*ux+dz*uz>0 and abs(dx*uz-dz*ux)<w/2+margin: return True
+    return False
+
 def top_at(x,z,moat_floor):
     r=hill_r(x,z)
     if r>OUTER: return GROUND_Y+bump(x,z)
-    if r>INNER: return moat_floor
+    if r>INNER:
+        kind=RING["kind"]
+        if kind=="moat": return moat_floor
+        if kind=="trench": return GROUND_Y if in_gap(x,z) else moat_floor
+        if kind=="rim" and RING["from"]<=r<=RING["to"] and not in_gap(x,z):
+            rough=RING.get("rough",0)
+            return GROUND_Y+RING["height"]+STEP*round(noise(x,z,5,9)*rough*2-rough)
+        return GROUND_Y
     return GROUND_Y+STEP*min(STEPS,int(INNER-r)+1)
 
 class Rects:
@@ -212,23 +239,54 @@ def moat_fill(surface,name,color,material,props,cell=CELL,bottom=None):
         z+=cell
     return parts
 
-def bridges(angles,deck,deck_mat,rail,rail_mat,moat_floor):
+def bridges(angles,deck,deck_mat,rail,rail_mat,moat_floor,models=None,width=None):
+    """A bridge per compass angle (0 = towards the sea). `models`: per bridge its own model id
+    (StringValue Model, see DefenseMapModelsController); `width` narrower bridges (De Afgrond).
+    Sets the gaps of RING."""
     out=[]; decor=[]
+    BW=width or BRIDGE_WIDTH
     length=OUTER-INNER+8; mid=(INNER+OUTER)/2
+    RING["gaps"]=[(a,BW) for a in angles]
     for i,a in enumerate(angles):
         dx,dz=math.sin(math.radians(a)),math.cos(math.radians(a))
         cx,cz=HILL_CENTER[0]+dx*mid,HILL_CENTER[1]+dz*mid
         inside=[]  # rails and posts: hidden with the bridge block when its model loads
         for s in (-1,1):
-            px,pz=cx+dz*s*(BRIDGE_WIDTH/2+0.4),cz-dx*s*(BRIDGE_WIDTH/2+0.4)
+            px,pz=cx+dz*s*(BW/2+0.4),cz-dx*s*(BW/2+0.4)
             inside.append(part("Rail",(0.8,1.2,length-6),(px,GROUND_Y+0.85,pz),rail,rail_mat,turn=a))
             for k in (-1,1):
                 ex,ez=px+dx*k*(length/2-3),pz+dz*k*(length/2-3)
                 inside.append(part("Post",(1.4,2.6,1.4),(ex,GROUND_Y+1.3,ez),rail,rail_mat,turn=a))
             # pillars under the bridge
             decor.append(part(f"Pillar{i+1}",(1.6,abs(moat_floor)+0.5,1.6),(px-dx*0,moat_floor/2,pz),rail,rail_mat,turn=a))
-        out.append(part(f"Bridge{i+1}",(BRIDGE_WIDTH,1,length),(cx,GROUND_Y+0.25-0.5,cz),deck,deck_mat,children=inside,turn=a))
+        own=[{"Name":"Model","ClassName":"StringValue","Properties":{"Value":models[i]}}] if models and models[i] else []
+        out.append(part(f"Bridge{i+1}",(BW,1,length),(cx,GROUND_Y+0.25-0.5,cz),deck,deck_mat,children=inside+own,turn=a))
     return out,decor
+
+def gaps(angles,width=BRIDGE_WIDTH,model_id=None):
+    """Openings in a wall, fence or trench (no bridge): invisible markers in Map.Moat.Bridges for
+    EnemyRoute, with an optional model on them (a gate). Sets the gaps of RING."""
+    out=[]; length=OUTER-INNER+8; mid=(INNER+OUTER)/2
+    RING["gaps"]=[(a,width) for a in angles]
+    hidden={"Transparency":1,"CanCollide":False,"CanQuery":False,"CanTouch":False}
+    for i,a in enumerate(angles):
+        dx,dz=math.sin(math.radians(a)),math.cos(math.radians(a))
+        r=RING.get("at",mid)
+        own=[{"Name":"Model","ClassName":"StringValue","Properties":{"Value":model_id}}] if model_id else []
+        # the marker's centre lies bridgeDepth - 0.5 above the ground, so a model stands on the ground
+        out.append(part(f"Gap{i+1}",(width,1,length),(HILL_CENTER[0]+dx*r,GROUND_Y+1.5,HILL_CENTER[1]+dz*r),c(255,80,80),PLASTIC,hidden,own,turn=a))
+    return out
+
+def ring_parts(radius,step,make,skip=0):
+    """Calls make(x, z, turn, i) every `step` studs along a circle round the hill, except in the gaps
+    (plus `skip` studs either side)."""
+    out=[]; n=int(2*math.pi*radius/step)
+    for i in range(n):
+        a=360*(i+0.5)/n
+        x,z=HILL_CENTER[0]+math.sin(math.radians(a))*radius,HILL_CENTER[1]+math.cos(math.radians(a))*radius
+        if in_gap(x,z,skip): continue
+        out+=make(x,z,a,i)
+    return out
 
 def prop(model_id,x,z,turn,placeholders,y=None):
     """A marker for a voxel model of Config/DefenseMapModels (its feet at the marker); the blocks
@@ -310,7 +368,7 @@ def neon():
         props.append(prop("NeonSign",x,z,t,[part("SignBoard",(12,6,1),(x,GROUND_Y+11,z),c(40,42,56),METAL,turn=t),
             part("SignLegs",(10,8,1),(x,GROUND_Y+4,z),c(40,42,56),METAL,dict(GHOST,Transparency=1),turn=t)]))
     lh=lighthouse(c(225,228,240),c(40,150,170))
-    return [lh,wave_bell(),enemy_spawns(rise=0.25,boat=0.3,splash=c(80,200,230)),player_spawn(),moat_info(br),folder("Props",props),
+    return [lh,wave_bell(),enemy_spawns(sides=[],rise=0.25,boat=0.3,splash=c(80,200,230)),player_spawn(),moat_info(br),folder("Props",props),
         model("Ground",ground+[sea(c(15,30,55),SMOOTH,{"Transparency":0.1})]),folder("Water",water),
         model("Decor",br_decor+decor),model("Lanterns",lanterns(LANTERN_POINTS,c(50,52,64),ON_FIELD_HILL)),walls(c(30,32,44),METAL,18)]
 
@@ -343,7 +401,7 @@ def volcano():
         w,h,d=sizes[kind]
         props.append(prop(kind,x,z,i*23,[part("Rock",(w*0.8,h*0.9,d*0.8),(x,GROUND_Y+h*0.45,z),BAS_L,ROCK,turn=i*23)]))
     lh=lighthouse(c(60,55,55),c(200,70,40))
-    return [lh,wave_bell(),enemy_spawns(rise=0.35,splash=c(255,120,40)),player_spawn(),moat_info(br),folder("Props",props),
+    return [lh,wave_bell(),enemy_spawns(sides=[],rise=0.35,splash=c(255,120,40)),player_spawn(),moat_info(br),folder("Props",props),
         model("Ground",ground+[sea(c(160,50,20),CRACKED_LAVA)]),folder("Lava",lava),
         model("Decor",br_decor+decor),model("Lanterns",lanterns(LANTERN_POINTS,c(50,45,45),ON_FIELD_HILL)),walls(BAS,BASALT,18)]
 
@@ -354,11 +412,15 @@ def moon():
     GLASSC=c(170,220,255); PANEL=c(220,222,228); EARTH=c(60,120,220)
     def colors(top,x,z):
         if top<GROUND_Y-0.01: return (FLOOR,SLATE)
+        if top>GROUND_Y+2 and INNER<hill_r(x,z)<=OUTER: return (DUST_D if noise(x,z,4,5)>0.5 else c(110,110,120), ROCK)  # the crater rim
         if top>GROUND_Y+0.01: return (RIM if int(round((top-GROUND_Y)/STEP))%2 else DUST, SLATE)
+        if in_gap(x,z) and INNER<hill_r(x,z)<=OUTER+2: return (c(120,120,130),SLATE)  # the passes
         return (DUST_D if int(z//6)%4==0 else DUST, SLATE)
     floor=-9
+    ring("rim",**{"from":INNER,"to":OUTER,"height":4,"rough":1})
+    passes=gaps([-70,70],width=12)
     ground=ground_grid(floor,colors,bottom=-14)
-    br,br_decor=bridges([-70,70],PANEL,METAL,c(110,115,125),METAL,floor)
+    br,br_decor=passes,[]
     decor=[]
     for i,(x,z,r) in enumerate([(-80,60,12),(70,75,9),(-60,-70,8),(85,-55,10),(30,120,7),(-100,10,6)]):
         decor.append(cylinder(f"CraterRim{i}",1.4,r,(x,GROUND_Y,z),RIM,SLATE))
@@ -374,7 +436,7 @@ def moon():
     props.append(prop("Rover",60,100,35,[part("Rover",(8,7,9),(60,GROUND_Y+3.5,100),PANEL,METAL,turn=35)]))
     sky=[ball("Earth",60,(-120,220,420),EARTH,SMOOTH,GHOST),ball("EarthCloud",61,(-118,222,418),c(240,245,255),SMOOTH,dict(GHOST,Transparency=0.6))]
     lh=lighthouse(c(225,225,230),c(120,125,135))
-    return [lh,wave_bell(),enemy_spawns(rise=0.3,splash=c(190,190,205)),player_spawn(),moat_info(br),folder("Props",props),
+    return [lh,wave_bell(),enemy_spawns(sides=[],rise=0.3,splash=c(190,190,205)),player_spawn(),moat_info(br),folder("Props",props),
         model("Ground",ground+[sea(DUST,SLATE)]),
         model("Decor",br_decor+decor),model("Sky",sky),model("Lanterns",lanterns(LANTERN_POINTS,c(110,115,125),ON_FIELD_HILL)),walls(DUST_D,SLATE,18)]
 
@@ -406,13 +468,16 @@ def polar():
     ICE_RECTS=[(-34,34,58,90),(-96,-58,-4,40),(58,96,-4,40)]
     def colors(top,x,z):
         if top<GROUND_Y-0.01: return (FLOOR,GLACIER)
+        if top>GROUND_Y+2 and INNER<hill_r(x,z)<=OUTER:  # the ice wall
+            return ((c(150,205,235),c(190,228,246),c(120,180,220))[int(noise(x,z,3,4)*3)%3], GLACIER)
         if top>GROUND_Y+0.01: return (SNOW_D if int(round((top-GROUND_Y)/STEP))%2 else SNOWC, SNOW)
         if in_rect(x,z,ICE_RECTS): return (ICEC,ICE)
         return (SNOW_D if int(z//8)%3==0 else SNOWC, SNOW)
     floor=-4
+    ring("rim",**{"from":INNER+3,"to":OUTER-3,"height":7,"rough":3})
+    br=gaps([-50,50],width=12); br_decor=[]
     ground=ground_grid(floor,colors)
-    water=moat_fill(-1.2,"Water",c(120,190,230),SMOOTH,dict(GHOST,Transparency=0.3),bottom=floor)
-    br,br_decor=bridges([-50,50],c(122,86,52),WOOD,c(78,54,32),WOOD,floor)
+    water=[]
     props=[]
     for i,(x,z,t) in enumerate([(-98,-62,40),(98,-58,320)]):
         props.append(prop("Igloo",x,z,t,[ball("Dome",15,(x,GROUND_Y,z),SNOWC,SNOW),part("Tunnel",(4,3.5,4),(x,GROUND_Y+1.75,z),SNOWC,SNOW,turn=t)]))
@@ -423,7 +488,7 @@ def polar():
     for i,(x,z,t) in enumerate([(-80,200,20),(50,230,140),(120,180,260)]):
         props.append(box_prop("Iceberg",x,z,t,(50,50,34),ICEC,GLACIER,solid=False,y=GROUND_Y-2))
     lh=lighthouse(c(235,238,242),c(190,40,45))
-    return [lh,wave_bell(),enemy_spawns(rise=0.3,splash=c(210,240,255)),player_spawn(),moat_info(br),folder("Props",props),
+    return [lh,wave_bell(),enemy_spawns(sides=[],rise=0.3,splash=c(210,240,255)),player_spawn(),moat_info(br),folder("Props",props),
         model("Ground",ground+[sea(c(200,225,240),GLACIER)]),folder("Water",water),
         model("Decor",br_decor),model("Lanterns",lanterns(LANTERN_POINTS,c(70,74,84),ON_FIELD_HILL)),walls(c(170,205,230),GLACIER,16)]
 
@@ -436,7 +501,7 @@ def underwater():
         if top<GROUND_Y-0.01: return (FLOOR,ROCK)
         if top>GROUND_Y+0.01: return (REEF if int(round((top-GROUND_Y)/STEP))%2 else REEF_L, ROCK)
         return (SAND_D if int(z//6)%4==0 else SANDC, SAND)
-    floor=-5
+    floor=-8
     ground=ground_grid(floor,colors)
     water=moat_fill(-1.0,"Water",c(40,120,170),SMOOTH,dict(GHOST,Transparency=0.35),bottom=floor)
     for i,(w,d,x,z) in enumerate([(30,30,-90,60),(30,30,90,60)]):
@@ -452,7 +517,7 @@ def underwater():
     whale=[part("WhaleBody",(30,26,80),(-210,110,120),c(40,60,80),SMOOTH,GHOST),
            part("WhaleTail",(46,5,18),(-210,114,70),c(40,60,80),SMOOTH,GHOST)]
     lh=lighthouse(c(200,215,215),c(40,130,140))
-    return [lh,wave_bell(),enemy_spawns(rise=0.35,splash=c(215,195,150)),player_spawn(),moat_info(br),folder("Props",props),
+    return [lh,wave_bell(),enemy_spawns(sides=[],rise=0.35,splash=c(215,195,150)),player_spawn(),moat_info(br),folder("Props",props),
         model("Ground",ground+[sea(c(30,50,70),SAND)]),folder("Water",water),
         model("Decor",br_decor+whale),model("Dome",roll_dome(FIELD_X[1]+20,FIELD_Z[0]+1,FIELD_Z[1]+60,c(120,200,230),c(60,80,90))),
         model("Lanterns",lanterns(LANTERN_POINTS,c(62,90,102),ON_FIELD_HILL)),walls(REEF,ROCK,10)]
@@ -463,13 +528,25 @@ def underwater():
 def desert():
     SANDC=c(222,196,140); SAND_D=c(200,172,118); STONE=c(210,180,122); STONE_D=c(166,138,86); QUICK=c(170,130,80)
     def colors(top,x,z):
-        if top<GROUND_Y-0.01: return (STONE_D,SANDSTONE)
+        if top<GROUND_Y-0.01: return (c(176,150,104),SAND)  # the trench floor
         if top>GROUND_Y+0.01: return (STONE if int(round((top-GROUND_Y)/STEP))%2 else STONE_D, SANDSTONE)
         return (SAND_D if int(z//7)%4==0 else SANDC, SAND)
-    floor=-4
+    floor=-3
+    ring("trench")
+    br=gaps([-80,0,80],width=12)
     ground=ground_grid(floor,colors)
-    water=moat_fill(-0.8,"Water",QUICK,SAND,dict(GHOST),bottom=floor)
-    br,br_decor=bridges([-80,0,80],STONE,SANDSTONE,STONE_D,SANDSTONE,floor)
+    water=[]
+    BAG=c(186,160,110); BAG_D=c(160,136,92)
+    def bags(x,z,a,i):
+        return [part("Sandbags",(2.2,1.1,1.2),(x,GROUND_Y+0.55,z),BAG if i%2 else BAG_D,SAND,turn=a+90),
+                part("Sandbags",(2.2,1.0,1.2),(x,GROUND_Y+1.55,z),BAG_D if i%2 else BAG,SAND,turn=a+90)] if i%3 else \
+               [part("Sandbags",(2.2,1.1,1.2),(x,GROUND_Y+0.55,z),BAG,SAND,turn=a+90)]
+    br_decor=ring_parts(OUTER+1,2.2,bags,skip=1)+ring_parts(INNER-0.6,2.2,bags,skip=1)
+    for i,(a,w) in enumerate(RING["gaps"]):  # wooden steps down into the trench at both sides of each entrance
+        for s_ in (-1,1):
+            ox,oz=math.sin(math.radians(a)),math.cos(math.radians(a)); px,pz=oz*s_,-ox*s_
+            r=(INNER+OUTER)/2; x=HILL_CENTER[0]+ox*r+px*(w/2+0.6); z=HILL_CENTER[1]+oz*r+pz*(w/2+0.6)
+            br_decor.append(part("TrenchPlank",(0.6,abs(floor)+GROUND_Y,OUTER-INNER),(x,(floor+GROUND_Y)/2,z),c(120,90,60),WOOD,turn=a))
     props=[]
     for i,(x,z) in enumerate([(-28,80),(28,80),(-75,-5),(75,-8)]):
         props.append(box_prop("Obelisk",x,z,0,(4,20,4),STONE,SANDSTONE))
@@ -482,7 +559,7 @@ def desert():
         layers=[part(f"Layer{k+1}",(110-k*20,10,110-k*20),(x,GROUND_Y+5+k*10,z),STONE if k%2 else STONE_D,SANDSTONE,dict(GHOST),turn=t) for k in range(6)]
         props.append(prop("Pyramid",x,z,t,layers))
     lh=lighthouse(c(215,190,140),c(50,130,140))
-    return [lh,wave_bell(),enemy_spawns(rise=0.35,splash=c(230,200,140)),player_spawn(),moat_info(br),folder("Props",props),
+    return [lh,wave_bell(),enemy_spawns(sides=[],rise=0.35,splash=c(230,200,140)),player_spawn(),moat_info(br),folder("Props",props),
         model("Ground",ground+[sea(SANDC,SAND),part("FarSand",(900,0.2,500),(0,0.02,395),SANDC,SAND,GHOST)]),folder("Water",water),
         model("Decor",br_decor+oasis),model("Lanterns",lanterns(LANTERN_POINTS,STONE_D,ON_FIELD_HILL)),walls(STONE_D,SANDSTONE,16)]
 
@@ -495,14 +572,25 @@ def ghost():
     def colors(top,x,z):
         if top<GROUND_Y-0.01: return (FLOOR,GROUND)
         if top>GROUND_Y+0.01: return (HILLC if int(round((top-GROUND_Y)/STEP))%2 else HILL_D, SLATE)
-        if abs(x)<7 and z>OUTER+HILL_CENTER[1]: return (c(62,50,40),GROUND)  # the path to the bridge
+
         return (GRASS_D if int(z//6)%3==0 else GRASSC, GRASS)
     floor=-4
+    ring("open",at=47)
+    br=gaps([-60,60],width=10,model_id="GraveGate")
     ground=ground_grid(floor,colors)
-    water=moat_fill(-1.2,"Water",c(30,44,40),SMOOTH,dict(GHOST,Transparency=0.15),bottom=floor)
-    mist=[part(f"Mist{k}",(14,0.6,14),(HILL_CENTER[0]+math.sin(math.radians(k*30))*46,0.1,HILL_CENTER[1]+math.cos(math.radians(k*30))*46),
-               MIST,NEON,dict(GHOST,Transparency=0.85),turn=k*30) for k in range(12)]
-    br,br_decor=bridges([-90,0,90],c(94,80,70),WOOD,c(58,48,40),WOOD,floor)
+    water=[]
+    mist=[part(f"Mist{k}",(14,0.6,14),(HILL_CENTER[0]+math.sin(math.radians(k*30))*46,GROUND_Y+0.4,HILL_CENTER[1]+math.cos(math.radians(k*30))*46),
+               MIST,NEON,dict(GHOST,Transparency=0.94),turn=k*30) for k in range(12)]
+    IRON=c(30,30,34)
+    def railing(x,z,a,i):
+        out=[part("FenceBar",(0.3,5.5 if i%4 else 6.5,0.3),(x,GROUND_Y+(2.75 if i%4 else 3.25),z),IRON,METAL,GHOST)]
+        if i%2==0:
+            out.append(part("FenceRail",(1.8,0.25,0.25),(x,GROUND_Y+4.6,z),IRON,METAL,GHOST,turn=a+90))
+            out.append(part("FenceRail",(1.8,0.25,0.25),(x,GROUND_Y+1.2,z),IRON,METAL,GHOST,turn=a+90))
+        return out
+    def block(x,z,a,i):  # what you bump into: invisible, shots pass through
+        return [part("FenceWall",(3.2,7,0.6),(x,GROUND_Y+3.5,z),IRON,METAL,{"Transparency":1,"CanQuery":False,"CastShadow":False},turn=a+90)]
+    br_decor=ring_parts(47,0.9,railing,skip=0.2)+ring_parts(47,3,block,skip=0.4)
     props=[]
     n=0
     for z in (60,74,88):
@@ -516,7 +604,7 @@ def ghost():
         props.append(box_prop("Pumpkin",x,z,i*47+180,(4,4,4),c(210,112,30),SMOOTH))
     moon=[ball("PaleMoon",90,(180,320,800),c(220,230,210),NEON,GHOST)]
     lh=lighthouse(c(95,100,105),c(45,70,65))
-    return [lh,wave_bell(),enemy_spawns(rise=0.3,boat=0.3,splash=c(120,255,190)),player_spawn(),moat_info(br),folder("Props",props),
+    return [lh,wave_bell(),enemy_spawns(sides=[],rise=0.3,boat=0.3,splash=c(120,255,190)),player_spawn(),moat_info(br),folder("Props",props),
         model("Ground",ground+[sea(c(20,26,30),SMOOTH)]),folder("Water",water),
         model("Decor",br_decor+mist),model("Sky",moon),model("Lanterns",lanterns([(-22,-6),(22,-6)],c(40,40,44),ON_FIELD_HILL)),walls(c(48,50,54),SLATE,14)]
 
@@ -533,7 +621,7 @@ def jungle():
     ground=ground_grid(floor,colors)
     poison=moat_fill(-1.2,"Poison",POISON,NEON,dict(GHOST,Transparency=0.45),bottom=floor)
     for k in range(0,len(poison),8): poison[k]["Children"]=[light(26,0.6,POISON)]
-    br,br_decor=bridges([-35,35,150],c(106,74,46),WOOD,c(176,148,102),WOOD,floor)
+    br,br_decor=bridges([-30,65],c(106,74,46),WOOD,c(176,148,102),WOOD,floor,models=["LogBridge","RopeBridge"])
     props=[]
     for i,(x,z) in enumerate([(-100,10),(102,15),(-80,-75),(82,-78),(-108,80),(110,84),(-60,72),(62,70)]):
         props.append(prop("JungleTree",x,z,i*41,[part("Trunk",(4,30,4),(x,GROUND_Y+15,z),c(106,74,46),WOOD,turn=i*41),
@@ -547,7 +635,7 @@ def jungle():
     temple=[part(f"Step{k+1}",(144-k*20,12,100-k*14),(0,GROUND_Y+6+k*12,250),HILLC if k%2 else HILL_D,COBBLE,dict(GHOST)) for k in range(6)]
     props.append(prop("TempleBack",0,250,180,temple))
     lh=lighthouse(c(135,140,110),c(70,120,60))
-    return [lh,wave_bell(),enemy_spawns(rise=0.3,splash=c(95,75,50)),player_spawn(),moat_info(br),folder("Props",props),
+    return [lh,wave_bell(),enemy_spawns(sides=[],rise=0.3,splash=c(95,75,50)),player_spawn(),moat_info(br),folder("Props",props),
         model("Ground",ground+[sea(FLOORC,GRASS),part("FarJungle",(700,0.2,400),(0,0.02,345),FLOOR_D,GRASS,GHOST)]),
         folder("PoisonClouds",poison),
         model("Decor",br_decor),model("Lanterns",lanterns(LANTERN_POINTS,c(106,74,46),ON_FIELD_HILL)),walls(HILL_D,COBBLE,18)]
@@ -564,7 +652,7 @@ def clouds():
     floor=-4
     ground=ground_grid(floor,colors)
     water=moat_fill(-1.0,"Water",CLOUD,SMOOTH,dict(GHOST,Transparency=0.2),bottom=floor)
-    br,br_decor=bridges([-45,45,-135,135],MARBLE,MARBLE_MAT,c(216,174,64),METAL,floor)
+    br,br_decor=bridges([0,-120,120],MARBLE,MARBLE_MAT,c(216,174,64),METAL,floor)
     props=[]
     for i,(x,z,broken) in enumerate([(-36,48,0),(36,48,0),(-36,78,1),(36,78,0),(-70,100,1),(70,100,0),(-78,-15,0),(78,-20,1),(-100,40,1),(100,45,0)]):
         kind="MarbleColumnB" if broken else "MarbleColumn"
@@ -606,7 +694,7 @@ def abyss():
     ground=ground_grid(floor,colors)
     rift=moat_fill(-1.8,"Lava",RIFT,NEON,dict(GHOST,Transparency=0.4),bottom=floor)
     for k in range(0,len(rift),8): rift[k]["Children"]=[light(30,0.8,RIFT)]
-    br,br_decor=bridges([0,90,-90,180],VOID_L,BASALT,VOID_D,BASALT,floor)
+    br,br_decor=bridges([-30,30],VOID_L,BASALT,VOID_D,BASALT,floor,models=["VoidPath","VoidPath"],width=5)
     props=[]
     for i,(x,z) in enumerate([(-60,40),(62,48),(-95,90),(98,95),(-65,-62),(70,-65),(-30,95),(30,92)]):
         props.append(box_prop("Crystal" if i%2 else "CrystalB",x,z,i*43,(4,7,3),RIFT,NEON))
@@ -616,10 +704,9 @@ def abyss():
         props.append(box_prop("TornRock",x,z,t,(46,40,46),VOID,BASALT,solid=False,y=y))
     sky=[part("Rift",(10,150,2),(0,110,420),RIFT,NEON,GHOST),part("RiftLeft",(5,90,2),(-9,100,421),c(255,60,90),NEON,GHOST),
          part("RiftRight",(5,100,2),(9,125,421),c(255,60,90),NEON,GHOST)]
-    # enemies drop in over the rim of the pit (they appear at the top of the wall and fall)
-    front=[(-60,86),(0,88),(60,86)]; sides=[(-116,40),(116,40),(-100,75),(100,75)]
+    # enemies fall out of the rifts of HOLES (they appear in the rift and drop to the ground)
     lh=lighthouse(c(50,45,60),c(120,50,190))
-    return [lh,wave_bell(),enemy_spawns(front,sides,drop=50),player_spawn(),moat_info(br),folder("Props",props),
+    return [lh,wave_bell(),enemy_spawns([],[],drop=14),player_spawn(),moat_info(br),folder("Props",props),
         model("Ground",ground),folder("Lava",rift),
         model("Decor",br_decor),model("Sky",sky),model("Lanterns",lanterns([(-22,-6),(22,-6)],VOID_D,ON_FIELD_HILL)),walls(VOID_D,BASALT,20,front=True)]
 
@@ -884,6 +971,70 @@ DECOR={
         ("BrokenScaffold",-40,76,0),("BrokenScaffold",102,0,90),("CagePost",62,-76,0),("CagePost",-102,16,90)],
 }
 
+# ---------------------------------------------------------------------------------------------
+# Where enemies come out of the ground (voxel set DefenseF): per map a model, wish spots (design
+# coordinates, like DECOR) and how they come out: "rise" = climb up out of it with a splash of
+# `splash` (EnemyArrival.rise), "walk" = just walk out (bushes; the rifts of De Afgrond: they fall
+# out, Map.EnemySpawns.DropHeight). `r` = radius kept free; `slow` = a pad of Map.Water on it.
+SPOTS=[(-92,74),(92,74),(-104,8),(104,2),(-44,90),(46,88)]
+HOLES={
+    "NeonLighthouse":{"model":"SewerManhole","mode":"rise","splash":c(60,140,90),"r":5,"spots":SPOTS},
+    "VolcanoLighthouse":{"model":"LavaCrack","mode":"rise","splash":c(255,120,40),"r":6,"spots":SPOTS},
+    "MoonBase":{"model":"CrashPod","mode":"rise","splash":c(190,190,205),"r":5,"spots":SPOTS},
+    "PolarLighthouse":{"model":"IceHole","mode":"rise","splash":c(210,240,255),"r":6,"spots":SPOTS},
+    "UnderwaterDome":{"model":"BubbleVent","mode":"rise","splash":c(220,245,255),"r":4,"spots":SPOTS},
+    "DesertLighthouse":{"model":"SandSwirl","mode":"rise","splash":c(230,200,140),"r":5,"spots":SPOTS,"slow":c(190,160,110)},
+    "GhostLighthouse":{"model":"OpenGrave","mode":"rise","splash":c(120,255,190),"r":6,"spots":[(-92,74),(92,74),(-104,8),(104,2),(-70,-60),(72,-62)]},
+    "JungleTemple":{"model":"JungleBush","mode":"walk","r":5,"spots":SPOTS+[(-80,-70),(82,-72)]},
+    "TheAbyss":{"model":"VoidRift","mode":"walk","r":4,"lift":7,"spots":[(-60,86),(0,90),(60,86),(-104,40),(104,40),(-96,-30),(96,-30)]},
+}
+
+def place_holes(name,children,decor):
+    """The spawn holes of HOLES: a marker in Map.Props (the model) and a spawn point in
+    Map.EnemySpawns.Holes, shifted off whatever is already there."""
+    spec=HOLES.get(name)
+    if not spec: return []
+    taken=keep_clear(children+[folder("Decor",decor)])
+    paths=bridge_paths(children,9)
+    def seg_dist(x,z,a):
+        ax,az,bx,bz,_=a; dx,dz=bx-ax,bz-az; L2=dx*dx+dz*dz
+        t=max(0,min(1,((x-ax)*dx+(z-az)*dz)/L2)); return math.hypot(x-ax-dx*t,z-az-dz*t)
+    r=spec["r"]
+    def free(x,z):
+        if x<FIELD_X[0]+r+4 or x>FIELD_X[1]-r-4 or z<FIELD_Z[0]+r+4 or z>FIELD_Z[1]-r-2: return False
+        if hill_r(x,z)<OUTER+r+12: return False
+        if any(math.hypot(x-tx,z-tz)<r+tr for (tx,tz,tr) in taken): return False
+        if any(seg_dist(x,z,p)<r+p[4]/2 for p in paths): return False
+        return True
+    hidden={"Transparency":1,"CanCollide":False,"CanQuery":False,"CanTouch":False}
+    markers=[]; points=[]; pads=[]
+    for n,(x0,z0) in enumerate(spec["spots"]):
+        x0,z0=spread_xz(x0,z0); spot=None
+        for ringno in range(0,8):
+            for k in range(max(1,ringno*6)):
+                a=2*math.pi*k/max(1,ringno*6)
+                x,z=x0+math.cos(a)*ringno*4,z0+math.sin(a)*ringno*4
+                if free(x,z): spot=(x,z); break
+            if spot: break
+        if not spot:
+            print("  hole skipped",x0,z0); continue
+        x,z=spot; turn=(n*67)%360; y=GROUND_Y+spec.get("lift",0)
+        look=[part("Hole",(r*1.6,0.2,r*1.6),(x,GROUND_Y+0.1,z),c(20,20,24),PLASTIC,dict(GHOST),turn=turn)]
+        markers.append(prop(spec["model"],x,z,turn,look,y=y))
+        points.append(part(f"Hole{n+1}",(4,1,4),(x,GROUND_Y+3,z),c(255,80,80),PLASTIC,hidden))
+        if spec.get("slow"):
+            pads.append(part("Quicksand",(r*1.8,0.4,r*1.8),(x,GROUND_Y+0.1,z),spec["slow"],SAND,dict(GHOST,Transparency=1),turn=turn))
+        taken.append((x,z,r+2))
+    values=[{"Name":"Mode","ClassName":"StringValue","Properties":{"Value":spec["mode"]}}]
+    if spec.get("splash"): values.append({"Name":"Splash","ClassName":"Color3Value","Properties":{"Value":spec["splash"]}})
+    spawns=next(ch for ch in children if ch["Name"]=="EnemySpawns")
+    spawns["Children"].append(folder("Holes",points+values))
+    if pads:
+        water=next((ch for ch in children if ch["Name"]=="Water"),None)
+        if water is None: water=folder("Water",[]); children.append(water)
+        water["Children"]+=pads
+    return markers
+
 RIGID_SKIP=("Lighthouse","WaveBell","PlayerSpawn","Moat","Ground","Walls","Dome")
 
 def _parts(node):
@@ -987,14 +1138,17 @@ if __name__=="__main__":
         if only and name not in only: continue
         look=LOOK.get(name)
         BUMPS.update(on=False,clear=[],paths=[],seed=0,path_color=None,bump_color=None)
+        ring("moat")
         children=spread_map(build())
         if not look: show_water(children)
         decor=place_decor(name,children)
         if look:
             # second pass: now that props and bridges are known, grow bumps and paths round them
-            BUMPS.update(on=bool(look.get("bumps")),clear=keep_clear(children+[folder("Decor",decor)]),paths=bridge_paths(children,7),
+            holes=place_holes(name,children,decor)  # (first pass: only to keep bumps off the holes)
+            BUMPS.update(on=bool(look.get("bumps")),clear=keep_clear(children+[folder("Decor",decor+holes)]),paths=bridge_paths(children,7),
                          seed=look.get("seed",0),path_color=look.get("path"),
                          bump_color=(lambda lay,idx: (lambda top,x,z: lay[idx[0] if top<GROUND_Y+STEP*1.5 else idx[1]]))(look["layers"],look.get("bump_layers",(0,1))) if look.get("bumps") else None)
+            ring("moat")
             children=spread_map(build())
             show_water(children)
             rim,glow=border(look)
@@ -1002,7 +1156,7 @@ if __name__=="__main__":
             if look.get("fence"):
                 extra.append(model("Fence",fence()))
             props=next(ch for ch in children if ch["Name"]=="Props")
-            props["Children"]+=border_props(look)+decor
+            props["Children"]+=border_props(look)+decor+place_holes(name,children,decor)
             children+=extra
         n=sum(1 for _ in json.dumps(children).split('"ClassName": "Part"'))-1
         with open(os.path.join(OUT,name+".model.json"),"w",encoding="utf-8",newline="\n") as f:

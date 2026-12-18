@@ -363,6 +363,17 @@ STORY_COLORS["DefenseE"] = [  # Defense maps, extra decoration of all ten maps a
     ("DE_MARBLE", "#EEEAE4"), ("DE_MARBLE_SHADE", "#C8C2BA"), ("DE_BALLOON_A", "#D84A4A"), ("DE_BALLOON_B", "#F0D060"), ("DE_SKY_GLOW", "#9AD8FF"),
     ("DE_VOID", "#2A2434"), ("DE_VOID_DARK", "#16121E"), ("DE_VOID_LIGHT", "#3E3650"), ("DE_RIFT_GLOW", "#B45AFF"),
 ]
+STORY_COLORS["DefenseF"] = [  # Defense maps: spawn holes, gates and the new bridges of block 2
+    ("DF_IRON", "#3C3E44"), ("DF_IRON_DARK", "#24262A"), ("DF_STONE", "#7A7E84"), ("DF_STONE_DARK", "#4E5258"),
+    ("DF_DIRT", "#5E4632"), ("DF_DIRT_DARK", "#3E2E22"), ("DF_WOOD", "#7A5636"), ("DF_WOOD_DARK", "#4E3622"), ("DF_WOOD_LIGHT", "#9E7448"),
+    ("DF_ROPE", "#B8996A"), ("DF_HOLE", "#121216"), ("DF_SEWER_GLOW", "#2E7A4E"), ("DF_BASALT", "#3A3436"), ("DF_BASALT_DARK", "#262224"),
+    ("DF_LAVA_GLOW", "#FF7A22"), ("DF_LAVA_CORE_GLOW", "#FFC250"), ("DF_METAL", "#B4B8C0"), ("DF_METAL_DARK", "#6A6E78"), ("DF_HATCH_GLOW", "#4AB8D8"),
+    ("DF_ICE", "#A8D8F0"), ("DF_ICE_LIGHT", "#D8F0FA"), ("DF_SNOW", "#F2F6FA"), ("DF_WATER_DARK", "#1E3E5A"),
+    ("DF_ROCK", "#5A5E66"), ("DF_ROCK_DARK", "#3A3E46"), ("DF_BUBBLE", "#DFF6FF"), ("DF_SAND", "#D8BE88"), ("DF_SAND_DARK", "#B49A66"),
+    ("DF_SAND_LIGHT", "#ECD6A4"), ("DF_LEAF", "#3E7A34"), ("DF_LEAF_DARK", "#2A5A26"), ("DF_LEAF_LIGHT", "#5E9E44"), ("DF_BARK", "#5E4630"),
+    ("DF_VOID", "#2A2236"), ("DF_VOID_DARK", "#18141F"), ("DF_RIFT_GLOW", "#A050F0"), ("DF_RIFT_CORE_GLOW", "#F0C8FF"),
+    ("DF_CANDLE_GLOW", "#FFC24A"), ("DF_MOSS", "#4A5E3A"), ("DF_RUST", "#8A4E2E"), ("DF_RED", "#B83A32"), ("DF_FLOWER", "#D85A8A"),
+]
 STORY_COLORS["AttachPreview"] = STORY_COLORS["Weapons"]
 STORY_COLORS["Keeper"] = STORY_COLORS["Smithy"]  # the ghost fisherman: the colours of the smithy, so its texture fits
 
