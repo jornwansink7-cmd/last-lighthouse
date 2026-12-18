@@ -329,6 +329,15 @@ STORY_COLORS["DefenseB"] = [  # Defense maps Pool, Onderwater, Woestijn: lightho
     ("DB_TURQUOISE", "#3AA8A0"), ("DB_DOOR_WOOD", "#5A3A22"), ("DB_GLYPH", "#6A5230"), ("DB_TRUNK", "#8A6A40"), ("DB_TRUNK_DARK", "#5E4628"),
     ("DB_PALM", "#4E9A3A"), ("DB_PALM_DARK", "#327028"), ("DB_GOLD_GLOW", "#FFD24A"),
 ]
+STORY_COLORS["DefenseC"] = [  # Defense maps Spook, Jungle: lighthouses, bridges and props
+    ("DC_STONE", "#6E7276"), ("DC_STONE_LIGHT", "#8E9294"), ("DC_STONE_DARK", "#45494E"), ("DC_MORTAR", "#2A2C30"), ("DC_MOSS", "#4A5E3A"),
+    ("DC_PURPLE_DARK", "#3E2E4A"), ("DC_IRON", "#2E2E34"), ("DC_DEAD_WOOD", "#5E5046"), ("DC_DEAD_DARK", "#3A3028"), ("DC_ROT", "#4A4A36"),
+    ("DC_DIRT", "#3E3228"), ("DC_PUMPKIN", "#D2701E"), ("DC_PUMPKIN_DARK", "#9A4E14"),
+    ("DC_SPIRIT_GLOW", "#78FFBE"), ("DC_CANDLE_GLOW", "#FFC24A"),
+    ("DC_TEMPLE", "#8A8A6E"), ("DC_TEMPLE_DARK", "#5E5E48"), ("DC_MOSS_LIGHT", "#6E8E4A"), ("DC_JADE", "#2E8A62"),
+    ("DC_TRUNK", "#6A4A2E"), ("DC_TRUNK_DARK", "#463020"), ("DC_ROPE", "#B09466"),
+    ("DC_LEAF", "#3A7A32"), ("DC_LEAF_DARK", "#245622"), ("DC_LEAF_LIGHT", "#5EA244"), ("DC_JEWEL_GLOW", "#5AFF8A"),
+]
 STORY_COLORS["AttachPreview"] = STORY_COLORS["Weapons"]
 STORY_COLORS["Keeper"] = STORY_COLORS["Smithy"]  # the ghost fisherman: the colours of the smithy, so its texture fits
 

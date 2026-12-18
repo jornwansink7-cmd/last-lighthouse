@@ -21,6 +21,7 @@ local DefenseMapModels = {
 	bridgeDepth = 2, -- studs from a bridge model's feet to the top of its deck (BRIDGE_DEPTH)
 	TEXTURE_A = "", -- fill in after importing assets/models/defense/DefenseA.fbx
 	TEXTURE_B = "", -- fill in after importing assets/models/defense/DefenseB.fbx
+	TEXTURE_C = "", -- fill in after importing assets/models/defense/DefenseC.fbx
 }
 
 DefenseMapModels.maps = {
@@ -30,6 +31,8 @@ DefenseMapModels.maps = {
 	PolarLighthouse = { texture = DefenseMapModels.TEXTURE_B, lighthouse = "PolarTower", bridge = "PolarBridge" },
 	UnderwaterDome = { texture = DefenseMapModels.TEXTURE_B, lighthouse = "DomeTower", bridge = "DomeBridge" },
 	DesertLighthouse = { texture = DefenseMapModels.TEXTURE_B, lighthouse = "DesertTower", bridge = "DesertBridge" },
+	GhostLighthouse = { texture = DefenseMapModels.TEXTURE_C, lighthouse = "GhostTower", bridge = "GhostBridge" },
+	JungleTemple = { texture = DefenseMapModels.TEXTURE_C, lighthouse = "JungleTower", bridge = "JungleBridge" },
 } :: { [string]: MapModels }
 
 return DefenseMapModels

@@ -835,10 +835,8 @@ function TheAbyss() {
 
 # ---------------------------------------------------------------------------------------------
 
-# Locations 1-6 now have a hill and a moat: tools/generate_defense_maps.py.
+# Locations 1-8 now have a hill and a moat: tools/generate_defense_maps.py.
 $maps = [ordered]@{
-    GhostLighthouse   = ${function:GhostLighthouse}
-    JungleTemple      = ${function:JungleTemple}
     CloudIsland       = ${function:CloudIsland}
     TheAbyss          = ${function:TheAbyss}
 }

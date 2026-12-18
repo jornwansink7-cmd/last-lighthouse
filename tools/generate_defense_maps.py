@@ -1,6 +1,6 @@
 # Generates the Defense maps with a hill and a moat: src/world/DefenseMaps/<LocationId>.model.json
 # Run: python tools/generate_defense_maps.py            (Blender's python.exe works too)
-# Locations 7-10 still come from tools/generate_defense_maps.ps1 until they get a hill.
+# Locations 9-10 still come from tools/generate_defense_maps.ps1 until they get a hill.
 #
 # Layout (Roblox: +Z towards the sea, where the enemies come from):
 #   the lighthouse stands at HILL_CENTER on a round hill of terraces (0.5 studs a step) with a flat
@@ -23,7 +23,7 @@ OUT = os.path.join(WORLD, "DefenseMaps")
 
 PLASTIC=256; SMOOTH=272; NEON=288; WOOD=512; PLANKS=528; SLATE=800; BASALT=788; CRACKED_LAVA=804
 CONCRETE=816; COBBLE=880; ROCK=896; DIAMOND=1056; METAL=1088; GRASS=1280; SAND=1296; GROUND=1360
-GLASS=1568; ASPHALT=1376; FOIL=1040
+GLASS=1568; ASPHALT=1376; FOIL=1040; MUD=1344
 ICE=1536; SNOW=1328; GLACIER=1552; LIMESTONE=820; SANDSTONE=912
 CYLINDER=2; BALL=0
 
@@ -419,12 +419,79 @@ def desert():
         model("Ground",ground+[sea(SANDC,SAND),part("FarSand",(900,0.2,500),(0,0.02,395),SANDC,SAND,GHOST)]),folder("Water",water),
         model("Decor",br_decor+oasis),model("Lanterns",lanterns(LANTERN_POINTS,STONE_D,ON_FIELD_HILL)),walls(STONE_D,SANDSTONE,16)]
 
+# ---------------------------------------------------------------------------------------------
+# 7 Spookvuurtoren: a dark graveyard (everyone has a flashlight), the moat is black swamp water
+# (slows) with mist, three rotten bridges; rows of graves, a crypt, dead trees and pumpkins.
+def ghost():
+    GRASSC=c(52,64,50); GRASS_D=c(42,52,42); HILLC=c(60,62,64); HILL_D=c(48,50,54); FLOOR=c(20,24,22)
+    MIST=c(140,200,170)
+    def colors(top,x,z):
+        if top<GROUND_Y-0.01: return (FLOOR,GROUND)
+        if top>GROUND_Y+0.01: return (HILLC if int(round((top-GROUND_Y)/STEP))%2 else HILL_D, SLATE)
+        if abs(x)<7 and z>OUTER+HILL_CENTER[1]: return (c(62,50,40),GROUND)  # the path to the bridge
+        return (GRASS_D if int(z//6)%3==0 else GRASSC, GRASS)
+    floor=-4
+    ground=ground_grid(floor,colors)
+    water=moat_fill(-1.2,"Water",c(30,44,40),SMOOTH,dict(GHOST,Transparency=0.15),bottom=floor)
+    mist=[part(f"Mist{k}",(14,0.6,14),(HILL_CENTER[0]+math.sin(math.radians(k*30))*46,0.1,HILL_CENTER[1]+math.cos(math.radians(k*30))*46),
+               MIST,NEON,dict(GHOST,Transparency=0.85),turn=k*30) for k in range(12)]
+    br,br_decor=bridges([-90,0,90],c(94,80,70),WOOD,c(58,48,40),WOOD,floor)
+    props=[]
+    n=0
+    for z in (60,74,88):
+        for x in (-92,-76,-60,-44,-28,28,44,60,76,92):
+            n+=1
+            props.append(box_prop("TombCross" if n%3==0 else "Tombstone",x+(n*7%5)-2,z,(n*13)%11-5,(3,4.5,1),c(110,114,118),SLATE))
+    props.append(box_prop("Crypt",-90,-62,90,(25,15,19),c(70,74,78),SLATE))
+    for i,(x,z) in enumerate([(-108,20),(106,8),(82,-70),(-40,-90),(112,70),(-112,76)]):
+        props.append(box_prop("DeadTree",x,z,i*61,(2,14,2),c(94,80,70),WOOD))
+    for i,(x,z) in enumerate([(-20,96),(18,92),(-104,-30),(100,-40),(70,30)]):
+        props.append(box_prop("Pumpkin",x,z,i*47+180,(4,4,4),c(210,112,30),SMOOTH))
+    moon=[ball("PaleMoon",90,(180,320,800),c(220,230,210),NEON,GHOST)]
+    lh=lighthouse(c(95,100,105),c(45,70,65))
+    return [lh,wave_bell(),enemy_spawns(),player_spawn(),moat_info(br),folder("Props",props),
+        model("Ground",ground+[sea(c(20,26,30),SMOOTH)]),folder("Water",water),
+        model("Decor",br_decor+mist),model("Sky",moon),model("Lanterns",lanterns([(-22,-6),(22,-6)],c(40,40,44),ON_FIELD_HILL)),walls(c(48,50,54),SLATE,14)]
+
+# ---------------------------------------------------------------------------------------------
+# 8 Jungletempel: a clearing in the jungle, the moat is a poison swamp (Map.PoisonClouds: hurts
+# players), three bridges (one at the back); big trees, totems, ferns, and the temple far away.
+def jungle():
+    FLOORC=c(70,100,52); FLOOR_D=c(58,84,44); HILLC=c(138,138,110); HILL_D=c(100,104,78); POISON=c(140,230,60)
+    def colors(top,x,z):
+        if top<GROUND_Y-0.01: return (c(50,60,30),MUD)
+        if top>GROUND_Y+0.01: return (HILLC if int(round((top-GROUND_Y)/STEP))%2 else HILL_D, COBBLE)
+        return (FLOOR_D if int(z//6)%3==0 else FLOORC, GRASS)
+    floor=-4
+    ground=ground_grid(floor,colors)
+    poison=moat_fill(-1.2,"Poison",POISON,NEON,dict(GHOST,Transparency=0.45),bottom=floor)
+    for k in range(0,len(poison),8): poison[k]["Children"]=[light(26,0.6,POISON)]
+    br,br_decor=bridges([-35,35,150],c(106,74,46),WOOD,c(176,148,102),WOOD,floor)
+    props=[]
+    for i,(x,z) in enumerate([(-100,10),(102,15),(-80,-75),(82,-78),(-108,80),(110,84),(-60,72),(62,70)]):
+        props.append(prop("JungleTree",x,z,i*41,[part("Trunk",(4,30,4),(x,GROUND_Y+15,z),c(106,74,46),WOOD,turn=i*41),
+            part("Crown",(22,8,22),(x,GROUND_Y+32,z),c(58,122,50),GRASS,dict(GHOST),turn=i*41)]))
+    for i,(x,z) in enumerate([(-32,72),(32,72),(-75,-20),(75,-22)]):
+        props.append(box_prop("Totem",x,z,0,(5,13,4),c(138,138,110),COBBLE))
+    for i,(x,z) in enumerate([(-20,86),(22,84),(-92,40),(90,44),(-48,-88),(50,-90),(0,70),(-110,-40),(108,-44)]):
+        props.append(box_prop("Fern",x,z,i*29,(6,2,6),c(94,162,68),GRASS,solid=False))
+    for i,(x,z) in enumerate([(-70,40),(68,42),(-30,-92)]):
+        props.append(box_prop("MossRock",x,z,i*73,(6.5,3.5,5),HILLC,COBBLE))
+    temple=[part(f"Step{k+1}",(144-k*20,12,100-k*14),(0,GROUND_Y+6+k*12,250),HILLC if k%2 else HILL_D,COBBLE,dict(GHOST)) for k in range(6)]
+    props.append(prop("TempleBack",0,250,180,temple))
+    lh=lighthouse(c(135,140,110),c(70,120,60))
+    return [lh,wave_bell(),enemy_spawns(),player_spawn(),moat_info(br),folder("Props",props),
+        model("Ground",ground+[sea(FLOORC,GRASS),part("FarJungle",(700,0.2,400),(0,0.02,345),FLOOR_D,GRASS,GHOST)]),
+        folder("PoisonClouds",poison),
+        model("Decor",br_decor),model("Lanterns",lanterns(LANTERN_POINTS,c(106,74,46),ON_FIELD_HILL)),walls(HILL_D,COBBLE,18)]
+
 def ON_FIELD_HILL(x,z):
     t=top_at(x,z,-4)
     return t if t>=GROUND_Y else GROUND_Y
 
 MAPS={"NeonLighthouse":neon,"VolcanoLighthouse":volcano,"MoonBase":moon,
-      "PolarLighthouse":polar,"UnderwaterDome":underwater,"DesertLighthouse":desert}
+      "PolarLighthouse":polar,"UnderwaterDome":underwater,"DesertLighthouse":desert,
+      "GhostLighthouse":ghost,"JungleTemple":jungle}
 
 if __name__=="__main__":
     import sys
