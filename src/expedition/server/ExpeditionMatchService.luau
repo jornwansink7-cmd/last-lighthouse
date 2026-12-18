@@ -79,6 +79,13 @@ local function backpack(player: Player): number
 	return if typeof(value) == "number" then value else 0
 end
 
+-- Puts scrap in the backpack up to its size; returns how much fitted.
+local function addToBackpack(player: Player, amount: number): number
+	local fits = math.clamp(Expeditions.capacity(areaId) - backpack(player), 0, amount)
+	player:SetAttribute(PlayerAttr.Backpack, backpack(player) + fits)
+	return fits
+end
+
 local function objective(): string
 	if state == States.Won then
 		return "Ontsnapt!"
@@ -237,11 +244,19 @@ local function onSearch(player: Player, part: BasePart, prompt: ProximityPrompt)
 	if not kind then
 		return
 	end
+	if backpack(player) >= Expeditions.capacity(areaId) then
+		toast(player, "Je rugzak is vol: roep de boot!", Kinds.Bad) -- the pile stays for someone else
+		return
+	end
 	prompt.Enabled = false
 	part.Color = part.Color:Lerp(Color3.new(0, 0, 0), 0.5)
 	local amount = math.max(1, math.floor(random:NextInteger(kind.min, kind.max) * area.scrap + 0.5))
-	player:SetAttribute(PlayerAttr.Backpack, backpack(player) + amount)
-	toast(player, `+{amount} schroot ({kind.displayName})`, Kinds.Good)
+	local fitted = addToBackpack(player, amount)
+	if fitted < amount then
+		toast(player, `+{fitted} schroot ({kind.displayName}), je rugzak is vol: roep de boot!`, Kinds.Good)
+	else
+		toast(player, `+{amount} schroot ({kind.displayName})`, Kinds.Good)
+	end
 	if random:NextNumber() < Expeditions.noiseChance then
 		local point = pickSpawn(pointsIn(mapChild({ "Spawns" })), NOISE_MIN_DISTANCE, part.Position)
 		if point then
@@ -505,7 +520,7 @@ local function onEnemyKilled(_model: Model, roleId: string, _killer: Player?, co
 		-- A big pile of scrap for everyone still in the run.
 		for _, player in Players:GetPlayers() do
 			if result(player) == "" then
-				player:SetAttribute(PlayerAttr.Backpack, backpack(player) + area.boss.scrap)
+				addToBackpack(player, area.boss.scrap)
 			end
 		end
 		Remotes.get("StoryText"):FireAllClients(`{area.boss.name} is verslagen! Iedereen krijgt {area.boss.scrap} schroot in zijn rugzak.`)

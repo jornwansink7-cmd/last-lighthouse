@@ -64,6 +64,7 @@ local Expeditions = {
 	reviveHealth = 0.4, -- part of max health after being helped up
 	downedWalkSpeed = 3, -- crawling
 	deathKeep = 0.5, -- part of the backpack you keep when you are out
+	backpackSize = 250, -- most scrap you can carry in area 1; other areas multiply it by their `scrap` (full = time to call the boat)
 
 	order = { "Outskirts", "Factory", "Military" },
 	list = {
@@ -122,6 +123,13 @@ local Expeditions = {
 
 function Expeditions.index(areaId: string): number?
 	return table.find(Expeditions.order, areaId)
+end
+
+-- Most scrap a backpack holds in this area.
+function Expeditions.capacity(areaId: string): number
+	local index = Expeditions.index(areaId)
+	local factor = if index then Expeditions.list[index].scrap else 1
+	return math.floor(Expeditions.backpackSize * factor + 0.5)
 end
 
 return Expeditions

@@ -138,7 +138,7 @@ local function refresh()
 	local index = Expeditions.index(areaId) or 1
 	areaLabel.Text = `Schrootexpeditie {index}  ·  {attr(Attr.ExpeditionAreaName, "")}`
 	objectiveLabel.Text = attr(Attr.Objective, "")
-	statsLabel.Text = `Rugzak: {UiKit.formatNumber(mine(PlayerAttr.Backpack, 0))} schroot  ·  {attr(Attr.MatchKills, 0)} verslagen`
+	statsLabel.Text = `Rugzak: {UiKit.formatNumber(mine(PlayerAttr.Backpack, 0))}/{UiKit.formatNumber(Expeditions.capacity(areaId))} schroot  ·  {attr(Attr.MatchKills, 0)} verslagen`
 
 	local result = mine(PlayerAttr.RunResult, "")
 	if result ~= "" then
