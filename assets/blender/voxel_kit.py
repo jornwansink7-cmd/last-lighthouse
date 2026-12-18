@@ -338,6 +338,13 @@ STORY_COLORS["DefenseC"] = [  # Defense maps Spook, Jungle: lighthouses, bridges
     ("DC_TRUNK", "#6A4A2E"), ("DC_TRUNK_DARK", "#463020"), ("DC_ROPE", "#B09466"),
     ("DC_LEAF", "#3A7A32"), ("DC_LEAF_DARK", "#245622"), ("DC_LEAF_LIGHT", "#5EA244"), ("DC_JEWEL_GLOW", "#5AFF8A"),
 ]
+STORY_COLORS["DefenseD"] = [  # Defense maps Wolken, Afgrond: lighthouses, bridges and props
+    ("DD_MARBLE", "#EEEAE4"), ("DD_MARBLE_SHADE", "#C8C2BA"), ("DD_MARBLE_VEIN", "#A8B0C4"), ("DD_GOLD", "#D8AE40"), ("DD_SKY_BLUE", "#5A8ADA"),
+    ("DD_SKY_DARK", "#2E4E8A"), ("DD_CLOUD", "#F6F8FC"), ("DD_CLOUD_SHADE", "#D0D8E6"), ("DD_GRASS", "#6EBE5A"), ("DD_DIRT", "#7A5A3E"),
+    ("DD_ROCK", "#9A9488"), ("DD_ROCK_DARK", "#6E685E"), ("DD_SKY_GLOW", "#9AD8FF"),
+    ("DD_VOID", "#2A2434"), ("DD_VOID_DARK", "#16121E"), ("DD_VOID_LIGHT", "#3E3650"), ("DD_VOID_PURPLE", "#4E2A6A"),
+    ("DD_RIFT_GLOW", "#B45AFF"), ("DD_CRYSTAL_GLOW", "#E07AFF"),
+]
 STORY_COLORS["AttachPreview"] = STORY_COLORS["Weapons"]
 STORY_COLORS["Keeper"] = STORY_COLORS["Smithy"]  # the ghost fisherman: the colours of the smithy, so its texture fits
 

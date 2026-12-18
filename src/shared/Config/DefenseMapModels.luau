@@ -22,6 +22,7 @@ local DefenseMapModels = {
 	TEXTURE_A = "", -- fill in after importing assets/models/defense/DefenseA.fbx
 	TEXTURE_B = "", -- fill in after importing assets/models/defense/DefenseB.fbx
 	TEXTURE_C = "", -- fill in after importing assets/models/defense/DefenseC.fbx
+	TEXTURE_D = "", -- fill in after importing assets/models/defense/DefenseD.fbx
 }
 
 DefenseMapModels.maps = {
@@ -33,6 +34,8 @@ DefenseMapModels.maps = {
 	DesertLighthouse = { texture = DefenseMapModels.TEXTURE_B, lighthouse = "DesertTower", bridge = "DesertBridge" },
 	GhostLighthouse = { texture = DefenseMapModels.TEXTURE_C, lighthouse = "GhostTower", bridge = "GhostBridge" },
 	JungleTemple = { texture = DefenseMapModels.TEXTURE_C, lighthouse = "JungleTower", bridge = "JungleBridge" },
+	CloudIsland = { texture = DefenseMapModels.TEXTURE_D, lighthouse = "CloudTower", bridge = "CloudBridge" },
+	TheAbyss = { texture = DefenseMapModels.TEXTURE_D, lighthouse = "AbyssTower", bridge = "AbyssBridge" },
 } :: { [string]: MapModels }
 
 return DefenseMapModels

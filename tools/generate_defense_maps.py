@@ -1,6 +1,6 @@
 # Generates the Defense maps with a hill and a moat: src/world/DefenseMaps/<LocationId>.model.json
 # Run: python tools/generate_defense_maps.py            (Blender's python.exe works too)
-# Locations 9-10 still come from tools/generate_defense_maps.ps1 until they get a hill.
+# All ten locations come from here (tools/generate_defense_maps.ps1 is the old generator).
 #
 # Layout (Roblox: +Z towards the sea, where the enemies come from):
 #   the lighthouse stands at HILL_CENTER on a round hill of terraces (0.5 studs a step) with a flat
@@ -23,7 +23,7 @@ OUT = os.path.join(WORLD, "DefenseMaps")
 
 PLASTIC=256; SMOOTH=272; NEON=288; WOOD=512; PLANKS=528; SLATE=800; BASALT=788; CRACKED_LAVA=804
 CONCRETE=816; COBBLE=880; ROCK=896; DIAMOND=1056; METAL=1088; GRASS=1280; SAND=1296; GROUND=1360
-GLASS=1568; ASPHALT=1376; FOIL=1040; MUD=1344
+GLASS=1568; ASPHALT=1376; FOIL=1040; MUD=1344; MARBLE_MAT=784
 ICE=1536; SNOW=1328; GLACIER=1552; LIMESTONE=820; SANDSTONE=912
 CYLINDER=2; BALL=0
 
@@ -485,13 +485,71 @@ def jungle():
         folder("PoisonClouds",poison),
         model("Decor",br_decor),model("Lanterns",lanterns(LANTERN_POINTS,c(106,74,46),ON_FIELD_HILL)),walls(HILL_D,COBBLE,18)]
 
+# ---------------------------------------------------------------------------------------------
+# 9 Wolkeneiland: a marble island above the clouds (lightning: DefenseLocations storm), the moat is
+# thick cloud (slows), four marble bridges; columns, arches, and islets floating in the sky.
+def clouds():
+    GRASSC=c(112,190,92); GRASS_D=c(96,170,80); MARBLE=c(238,234,228); MARBLE_S=c(200,194,186); CLOUD=c(240,244,250)
+    def colors(top,x,z):
+        if top<GROUND_Y-0.01: return (c(190,200,215),SMOOTH)
+        if top>GROUND_Y+0.01: return (MARBLE if int(round((top-GROUND_Y)/STEP))%2 else MARBLE_S, MARBLE_MAT)
+        return (GRASS_D if int(z//6)%3==0 else GRASSC, GRASS)
+    floor=-4
+    ground=ground_grid(floor,colors)
+    water=moat_fill(-1.0,"Water",CLOUD,SMOOTH,dict(GHOST,Transparency=0.2),bottom=floor)
+    br,br_decor=bridges([-45,45,-135,135],MARBLE,MARBLE_MAT,c(216,174,64),METAL,floor)
+    props=[]
+    for i,(x,z,broken) in enumerate([(-36,48,0),(36,48,0),(-36,78,1),(36,78,0),(-70,100,1),(70,100,0),(-78,-15,0),(78,-20,1),(-100,40,1),(100,45,0)]):
+        kind="MarbleColumnB" if broken else "MarbleColumn"
+        props.append(box_prop(kind,x,z,i*31,(3.5,13 if not broken else 8,3.5),MARBLE,MARBLE_MAT))
+    for i,(x,z,t) in enumerate([(0,90,0),(-90,-70,60),(92,-66,-60)]):
+        props.append(prop("MarbleArch",x,z,t,[part("ArchLeft",(2.5,11,2),(x-math.cos(math.radians(t))*6.5,GROUND_Y+5.5,z+math.sin(math.radians(t))*6.5),MARBLE,MARBLE_MAT,turn=t),
+            part("ArchRight",(2.5,11,2),(x+math.cos(math.radians(t))*6.5,GROUND_Y+5.5,z-math.sin(math.radians(t))*6.5),MARBLE,MARBLE_MAT,turn=t)]))
+    for i,(x,y,z,t) in enumerate([(-190,-10,60,20),(195,0,110,100),(-60,-14,220,0),(80,-8,260,60),(-150,30,280,140),(0,-16,-170,0),(210,40,-40,80)]):
+        props.append(box_prop("CloudPuff",x,z,t,(90,30,46),CLOUD,SMOOTH,solid=False,y=y))
+    for i,(x,y,z,t) in enumerate([(-170,60,170,0),(160,75,210,90),(30,105,320,40)]):
+        props.append(box_prop("FloatingIslet",x,z,t,(40,40,40),c(150,145,135),SLATE,solid=False,y=y))
+    lh=lighthouse(c(235,235,245),c(90,130,215))
+    return [lh,wave_bell(),enemy_spawns(),player_spawn(),moat_info(br),folder("Props",props),
+        model("Ground",ground+[part("CloudSea",(1800,0.2,1800),(0,-2,25),c(208,216,230),SMOOTH,GHOST)]),folder("Water",water),
+        model("Decor",br_decor),model("Lanterns",lanterns(LANTERN_POINTS,MARBLE_S,ON_FIELD_HILL)),walls(CLOUD,SMOOTH,9)]
+
+# ---------------------------------------------------------------------------------------------
+# 10 De Afgrond: black stone with glowing cracks (dark, ghosts: DefenseLocations), the moat is a rift
+# of void energy (Map.Lava: hurts), four stone bridges; crystals, spires and torn rocks in the air.
+def abyss():
+    VOID=c(42,36,52); VOID_D=c(26,22,34); VOID_L=c(60,52,74); RIFT=c(180,90,255)
+    def colors(top,x,z):
+        if top<GROUND_Y-0.01: return (c(60,20,90),NEON)
+        if top>GROUND_Y+0.01: return (VOID if int(round((top-GROUND_Y)/STEP))%2 else VOID_L, BASALT)
+        return (VOID_D if int(z//6)%3==0 else VOID, SLATE)
+    floor=-5
+    ground=ground_grid(floor,colors)
+    rift=moat_fill(-1.8,"Lava",RIFT,NEON,dict(GHOST,Transparency=0.4),bottom=floor)
+    for k in range(0,len(rift),8): rift[k]["Children"]=[light(30,0.8,RIFT)]
+    br,br_decor=bridges([0,90,-90,180],VOID_L,BASALT,VOID_D,BASALT,floor)
+    props=[]
+    for i,(x,z) in enumerate([(-60,40),(62,48),(-95,90),(98,95),(-65,-62),(70,-65),(-30,95),(30,92)]):
+        props.append(box_prop("Crystal" if i%2 else "CrystalB",x,z,i*43,(4,7,3),RIFT,NEON))
+    for i,(x,z) in enumerate([(-100,40),(102,30),(-40,85),(42,80),(-110,-60),(108,-58)]):
+        props.append(box_prop("Spire",x,z,i*57,(4.5,19,4.5),VOID,BASALT))
+    for i,(x,y,z,t) in enumerate([(-120,75,190,0),(110,60,170,90),(20,110,260,30)]):
+        props.append(box_prop("TornRock",x,z,t,(46,40,46),VOID,BASALT,solid=False,y=y))
+    sky=[part("Rift",(10,150,2),(0,110,420),RIFT,NEON,GHOST),part("RiftLeft",(5,90,2),(-9,100,421),c(255,60,90),NEON,GHOST),
+         part("RiftRight",(5,100,2),(9,125,421),c(255,60,90),NEON,GHOST)]
+    lh=lighthouse(c(50,45,60),c(120,50,190))
+    return [lh,wave_bell(),enemy_spawns(),player_spawn(),moat_info(br),folder("Props",props),
+        model("Ground",ground+[part("Void",(1800,0.2,1800),(0,-3,25),c(8,5,14),SMOOTH,GHOST)]),folder("Lava",rift),
+        model("Decor",br_decor),model("Sky",sky),model("Lanterns",lanterns([(-22,-6),(22,-6)],VOID_D,ON_FIELD_HILL)),walls(VOID_D,BASALT,20)]
+
 def ON_FIELD_HILL(x,z):
     t=top_at(x,z,-4)
     return t if t>=GROUND_Y else GROUND_Y
 
 MAPS={"NeonLighthouse":neon,"VolcanoLighthouse":volcano,"MoonBase":moon,
       "PolarLighthouse":polar,"UnderwaterDome":underwater,"DesertLighthouse":desert,
-      "GhostLighthouse":ghost,"JungleTemple":jungle}
+      "GhostLighthouse":ghost,"JungleTemple":jungle,
+      "CloudIsland":clouds,"TheAbyss":abyss}
 
 if __name__=="__main__":
     import sys

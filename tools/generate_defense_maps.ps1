@@ -835,10 +835,8 @@ function TheAbyss() {
 
 # ---------------------------------------------------------------------------------------------
 
-# Locations 1-8 now have a hill and a moat: tools/generate_defense_maps.py.
+# Not used any more: all ten maps now come from tools/generate_defense_maps.py (hill and moat).
 $maps = [ordered]@{
-    CloudIsland       = ${function:CloudIsland}
-    TheAbyss          = ${function:TheAbyss}
 }
 foreach ($id in $maps.Keys) {
     if ($Location -eq "" -or $Location -eq $id) {
