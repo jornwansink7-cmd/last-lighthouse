@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local EnemyRoute = require(script.Parent.EnemyRoute)
 local WorldSound = require(script.Parent.WorldSound)
 
 local ENEMY_TAG = "Enemy"
@@ -192,10 +193,23 @@ function EnemyAI.face(enemy: Enemy, point: Vector3)
 end
 
 -- Walks over the ground towards `point` at the humanoid's WalkSpeed and stops `stopDistance`
--- studs short of it. Returns the horizontal distance that is left.
+-- studs short of it. Returns the horizontal distance that is left. Across a moat it walks to a
+-- bridge first (EnemyRoute); the returned distance is then still the straight one to `point`.
 function EnemyAI.walkTowards(enemy: Enemy, point: Vector3, dt: number, stopDistance: number): number
 	local toPoint = flat(point - enemy.feet)
 	local distance = toPoint.Magnitude
+	local waypoint = if distance > stopDistance then EnemyRoute.waypoint(enemy.feet, point, enemy.state) else nil
+	if waypoint then
+		local toWaypoint = flat(waypoint - enemy.feet)
+		local left = toWaypoint.Magnitude
+		if left > 0.01 then
+			enemy.facing = toWaypoint.Unit
+			local nextFeet = enemy.feet + toWaypoint.Unit * math.min(enemy.humanoid.WalkSpeed * dt, left)
+			enemy.feet = EnemyAI.groundAt(nextFeet) or nextFeet
+		end
+		EnemyAI.place(enemy)
+		return distance
+	end
 	if distance > 0.01 then
 		enemy.facing = toPoint.Unit
 	end

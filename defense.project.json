@@ -45,13 +45,7 @@
       "DefenseMaps": {
         "$className": "Folder",
         "NeonLighthouse": {
-          "$path": "src/world/Defense.model.json",
-          "WaveBell": {
-            "$path": "src/world/WaveBell.model.json"
-          },
-          "NeonDecor": {
-            "$path": "src/world/NeonDecor.model.json"
-          }
+          "$path": "src/world/DefenseMaps/NeonLighthouse.model.json"
         },
         "VolcanoLighthouse": {
           "$path": "src/world/DefenseMaps/VolcanoLighthouse.model.json"

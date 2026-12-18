@@ -25,6 +25,7 @@ local WorldSound = require(script.Parent.WorldSound)
 local DataService = require(script.Parent.Parent.Common.DataService)
 local CombatService = require(script.Parent.CombatService)
 local EnemyAI = require(script.Parent.EnemyAI)
+local EnemyRoute = require(script.Parent.EnemyRoute)
 local BossAttacks = require(script.Parent.BossAttacks)
 local EnemyModels = require(script.Parent.EnemyModels)
 local EnemySpeed = require(script.Parent.EnemySpeed)
@@ -309,6 +310,7 @@ function EnemyService:Start()
 	-- The map may be cloned in later (Defense: once the location is known).
 	local function useMap(map: Instance)
 		EnemyAI.setGround({ map, workspace.Terrain })
+		EnemyRoute.setMoat(map:FindFirstChild("Moat"))
 		local spawns = map:FindFirstChild("EnemySpawns")
 		if spawns and #spawnPoints == 0 then
 			for _, part in spawns:GetDescendants() do

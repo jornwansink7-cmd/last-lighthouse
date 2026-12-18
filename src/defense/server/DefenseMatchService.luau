@@ -82,6 +82,28 @@ local function loadMap()
 	local map = template:Clone()
 	map.Name = "Map"
 	map.Parent = workspace
+	-- Maps with a hill say where players start (Map.PlayerSpawn): move the place's spawn there.
+	local playerSpawn = map:FindFirstChild("PlayerSpawn")
+	if playerSpawn and playerSpawn:IsA("BasePart") then
+		for _, child in workspace:GetChildren() do
+			if child:IsA("SpawnLocation") then
+				child.CFrame = playerSpawn.CFrame
+			end
+		end
+		for _, player in Players:GetPlayers() do
+			local character = player.Character
+			if character then
+				character:PivotTo(playerSpawn.CFrame + Vector3.new(0, 3, 0))
+			end
+		end
+	end
+	-- The place's Baseplate lies at y 0 and would cover the moat: maps with a moat do not need it.
+	if map:FindFirstChild("Moat") then
+		local baseplate = workspace:FindFirstChild("Baseplate")
+		if baseplate then
+			baseplate:Destroy()
+		end
+	end
 	workspace.Gravity = location.gravity or normalGravity
 	local jumpHeight = location.jumpHeight
 	if jumpHeight then
