@@ -317,6 +317,18 @@ STORY_COLORS["DefenseA"] = [  # Defense maps Neon, Vulkaan, Maan: lighthouses, b
     ("DA_MOONROCK", "#8E8E98"), ("DA_MOONROCK_LIGHT", "#AEAEB8"), ("DA_MOONROCK_DARK", "#64646E"),
     ("DA_ALIEN_GREEN_GLOW", "#78FF78"), ("DA_SIGNAL_GLOW", "#FF3A3A"),
 ]
+STORY_COLORS["DefenseB"] = [  # Defense maps Pool, Onderwater, Woestijn: lighthouses, bridges and props
+    ("DB_SNOW", "#EEF4FA"), ("DB_SNOW_SHADE", "#C8D6E6"), ("DB_ICE", "#9CD2EE"), ("DB_ICE_LIGHT", "#CDEBFA"), ("DB_ICE_DARK", "#5E9CC6"),
+    ("DB_WHITE", "#E8E8EC"), ("DB_WHITE_SHADE", "#BCC0C8"), ("DB_RED", "#C2343A"), ("DB_RED_DARK", "#82222A"), ("DB_STEEL", "#6A7280"), ("DB_STEEL_DARK", "#3E4450"),
+    ("DB_WOOD", "#7A5634"), ("DB_WOOD_DARK", "#4E3620"), ("DB_DOOR_DARK", "#1E2430"), ("DB_PINE", "#2E5A42"), ("DB_PINE_DARK", "#1E3E2E"),
+    ("DB_HULL", "#3E5A66"), ("DB_HULL_DARK", "#263C46"), ("DB_RIVET", "#1A2A32"), ("DB_TEAL", "#2E8A8C"), ("DB_BRASS", "#B08A3A"), ("DB_GRATE", "#5A7480"),
+    ("DB_WEED", "#3E8A4A"), ("DB_WEED_DARK", "#24603A"), ("DB_REEF", "#5A5260"), ("DB_CORAL_PINK", "#E0608A"), ("DB_CORAL_ORANGE", "#E8823A"),
+    ("DB_SHELL", "#C8A8C8"), ("DB_SHELL_DARK", "#8E6E92"),
+    ("DB_PORTHOLE_GLOW", "#7AF0FF"), ("DB_CORAL_GLOW", "#FF8AC8"), ("DB_SEA_GLOW", "#5AFFD0"), ("DB_PEARL_GLOW", "#F4F0FF"),
+    ("DB_SANDSTONE", "#D2B47A"), ("DB_SANDSTONE_LIGHT", "#E6CC94"), ("DB_SANDSTONE_DARK", "#A68A56"), ("DB_GOLD", "#D8A838"), ("DB_LAPIS", "#2A4A9A"),
+    ("DB_TURQUOISE", "#3AA8A0"), ("DB_DOOR_WOOD", "#5A3A22"), ("DB_GLYPH", "#6A5230"), ("DB_TRUNK", "#8A6A40"), ("DB_TRUNK_DARK", "#5E4628"),
+    ("DB_PALM", "#4E9A3A"), ("DB_PALM_DARK", "#327028"), ("DB_GOLD_GLOW", "#FFD24A"),
+]
 STORY_COLORS["AttachPreview"] = STORY_COLORS["Weapons"]
 STORY_COLORS["Keeper"] = STORY_COLORS["Smithy"]  # the ghost fisherman: the colours of the smithy, so its texture fits
 

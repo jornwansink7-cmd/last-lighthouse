@@ -1,6 +1,6 @@
 # Generates the Defense maps with a hill and a moat: src/world/DefenseMaps/<LocationId>.model.json
 # Run: python tools/generate_defense_maps.py            (Blender's python.exe works too)
-# The other locations still come from tools/generate_defense_maps.ps1 until they get a hill.
+# Locations 7-10 still come from tools/generate_defense_maps.ps1 until they get a hill.
 #
 # Layout (Roblox: +Z towards the sea, where the enemies come from):
 #   the lighthouse stands at HILL_CENTER on a round hill of terraces (0.5 studs a step) with a flat
@@ -24,6 +24,7 @@ OUT = os.path.join(WORLD, "DefenseMaps")
 PLASTIC=256; SMOOTH=272; NEON=288; WOOD=512; PLANKS=528; SLATE=800; BASALT=788; CRACKED_LAVA=804
 CONCRETE=816; COBBLE=880; ROCK=896; DIAMOND=1056; METAL=1088; GRASS=1280; SAND=1296; GROUND=1360
 GLASS=1568; ASPHALT=1376; FOIL=1040
+ICE=1536; SNOW=1328; GLACIER=1552; LIMESTONE=820; SANDSTONE=912
 CYLINDER=2; BALL=0
 
 def c(r,g,b): return [r/255,g/255,b/255]
@@ -310,11 +311,120 @@ def moon():
         model("Ground",ground+[sea(DUST,SLATE)]),
         model("Decor",br_decor+decor),model("Sky",sky),model("Lanterns",lanterns(LANTERN_POINTS,c(110,115,125),ON_FIELD_HILL)),walls(DUST_D,SLATE,18)]
 
+def box_prop(kind,x,z,turn,size,color,material,solid=True,y=None):
+    """A prop with one block of `size` (its feet at the marker) as placeholder and collision."""
+    y=GROUND_Y if y is None else y
+    props=None if solid else dict(GHOST)
+    return prop(kind,x,z,turn,[part(kind+"Block",size,(x,y+size[1]/2,z),color,material,props,turn=turn)],y=y)
+
+def roll_dome(radius,from_z,to_z,glass,rib):
+    """Half a tube over the field from flat panels (a ball is invisible from inside)."""
+    out=[]; count=10; step=180/count
+    width=round(2*radius*math.tan(math.radians(step/2))+0.5,2); mid=(from_z+to_z)/2
+    for i in range(count):
+        a=step*(i+0.5); x=radius*math.cos(math.radians(a)); y=radius*math.sin(math.radians(a))
+        out.append(part(f"Glass{i+1}",(width,0.6,to_z-from_z),(x,y,mid),glass,SMOOTH,dict(GHOST,Transparency=0.7),roll=a+90))
+        for z in (from_z,mid,to_z):
+            out.append(part(f"Rib{i+1}",(width,2.5,3),(x,y,z),rib,METAL,dict(GHOST),roll=a+90))
+    return out
+
+def in_rect(x,z,rects):
+    return any(x0<=x<=x1 and z0<=z<=z1 for x0,x1,z0,z1 in rects)
+
+# ---------------------------------------------------------------------------------------------
+# 4 Poolvuurtoren: snow with slippery ice fields (material Ice), a moat of freezing water (slows
+# you), two wooden bridges; igloos, pines and icebergs in the frozen sea.
+def polar():
+    SNOWC=c(236,242,248); SNOW_D=c(205,215,228); ICEC=c(160,210,236); FLOOR=c(60,110,150)
+    ICE_RECTS=[(-34,34,58,90),(-96,-58,-4,40),(58,96,-4,40)]
+    def colors(top,x,z):
+        if top<GROUND_Y-0.01: return (FLOOR,GLACIER)
+        if top>GROUND_Y+0.01: return (SNOW_D if int(round((top-GROUND_Y)/STEP))%2 else SNOWC, SNOW)
+        if in_rect(x,z,ICE_RECTS): return (ICEC,ICE)
+        return (SNOW_D if int(z//8)%3==0 else SNOWC, SNOW)
+    floor=-4
+    ground=ground_grid(floor,colors)
+    water=moat_fill(-1.2,"Water",c(120,190,230),SMOOTH,dict(GHOST,Transparency=0.3),bottom=floor)
+    br,br_decor=bridges([-50,50],c(122,86,52),WOOD,c(78,54,32),WOOD,floor)
+    props=[]
+    for i,(x,z,t) in enumerate([(-98,-62,40),(98,-58,320)]):
+        props.append(prop("Igloo",x,z,t,[ball("Dome",15,(x,GROUND_Y,z),SNOWC,SNOW),part("Tunnel",(4,3.5,4),(x,GROUND_Y+1.75,z),SNOWC,SNOW,turn=t)]))
+    for i,(x,z,t) in enumerate([(-40,80,10),(46,84,200),(-108,66,90),(112,70,30)]):
+        props.append(box_prop("IceSpike",x,z,t,(4,10,4),ICEC,GLACIER))
+    for i,(x,z) in enumerate([(-112,-30),(-104,10),(110,-20),(106,20),(-60,-88),(60,-90),(-20,-92),(25,-90)]):
+        props.append(box_prop("SnowPine",x,z,i*37,(2,12,2),c(46,90,66),WOOD))
+    for i,(x,z,t) in enumerate([(-80,200,20),(50,230,140),(120,180,260)]):
+        props.append(box_prop("Iceberg",x,z,t,(50,50,34),ICEC,GLACIER,solid=False,y=GROUND_Y-2))
+    lh=lighthouse(c(235,238,242),c(190,40,45))
+    return [lh,wave_bell(),enemy_spawns(),player_spawn(),moat_info(br),folder("Props",props),
+        model("Ground",ground+[sea(c(200,225,240),GLACIER)]),folder("Water",water),
+        model("Decor",br_decor),model("Lanterns",lanterns(LANTERN_POINTS,c(70,74,84),ON_FIELD_HILL)),walls(c(170,205,230),GLACIER,16)]
+
+# ---------------------------------------------------------------------------------------------
+# 5 Onderwaterkoepel: the sea floor under a glass dome; the moat is a deep trench of water (slows),
+# leaking pools on the field slow too (Map.Water), three metal bridges; coral, kelp and clams.
+def underwater():
+    SANDC=c(180,160,120); SAND_D=c(150,132,100); REEF=c(90,82,96); REEF_L=c(120,108,124); FLOOR=c(40,50,70)
+    def colors(top,x,z):
+        if top<GROUND_Y-0.01: return (FLOOR,ROCK)
+        if top>GROUND_Y+0.01: return (REEF if int(round((top-GROUND_Y)/STEP))%2 else REEF_L, ROCK)
+        return (SAND_D if int(z//6)%4==0 else SANDC, SAND)
+    floor=-5
+    ground=ground_grid(floor,colors)
+    water=moat_fill(-1.0,"Water",c(40,120,170),SMOOTH,dict(GHOST,Transparency=0.35),bottom=floor)
+    for i,(w,d,x,z) in enumerate([(30,30,-90,60),(30,30,90,60)]):
+        water.append(part(f"Pool{i+1}",(w,0.6,d),(x,GROUND_Y+0.1,z),c(60,150,200),SMOOTH,dict(GHOST,Transparency=0.35,Attributes={"SlowWater":True})))
+    br,br_decor=bridges([-60,0,60],c(62,90,102),METAL,c(176,138,58),METAL,floor)
+    props=[]
+    for i,(x,z) in enumerate([(-70,20),(72,15),(-45,-70),(60,-72),(-100,110),(105,115),(-30,88),(34,90)]):
+        props.append(box_prop("Coral" if i%2 else "CoralB",x,z,i*41,(3,7,3),c(224,96,138),SMOOTH))
+    for i,(x,z) in enumerate([(-108,-10),(-104,30),(108,-6),(104,32),(-80,-88),(82,-86)]):
+        props.append(box_prop("Kelp",x,z,i*53,(3,14,2),c(62,138,74),SMOOTH,solid=False))
+    for i,(x,z,t) in enumerate([(-112,80,60),(112,82,300)]):
+        props.append(box_prop("Clam",x,z,t,(8,3,7),c(200,168,200),SMOOTH))
+    whale=[part("WhaleBody",(30,26,80),(-210,110,120),c(40,60,80),SMOOTH,GHOST),
+           part("WhaleTail",(46,5,18),(-210,114,70),c(40,60,80),SMOOTH,GHOST)]
+    lh=lighthouse(c(200,215,215),c(40,130,140))
+    return [lh,wave_bell(),enemy_spawns(),player_spawn(),moat_info(br),folder("Props",props),
+        model("Ground",ground+[sea(c(30,50,70),SAND)]),folder("Water",water),
+        model("Decor",br_decor+whale),model("Dome",roll_dome(140,-95,145,c(120,200,230),c(60,80,90))),
+        model("Lanterns",lanterns(LANTERN_POINTS,c(62,90,102),ON_FIELD_HILL)),walls(REEF,ROCK,10)]
+
+# ---------------------------------------------------------------------------------------------
+# 6 Woestijnvuurtoren: sand and sandstone, the moat is quicksand (slows), three stone bridges;
+# obelisks, ruins, an oasis with palms and pyramids far away. Sandstorms: DefenseLocations.
+def desert():
+    SANDC=c(222,196,140); SAND_D=c(200,172,118); STONE=c(210,180,122); STONE_D=c(166,138,86); QUICK=c(170,130,80)
+    def colors(top,x,z):
+        if top<GROUND_Y-0.01: return (STONE_D,SANDSTONE)
+        if top>GROUND_Y+0.01: return (STONE if int(round((top-GROUND_Y)/STEP))%2 else STONE_D, SANDSTONE)
+        return (SAND_D if int(z//7)%4==0 else SANDC, SAND)
+    floor=-4
+    ground=ground_grid(floor,colors)
+    water=moat_fill(-0.8,"Water",QUICK,SAND,dict(GHOST),bottom=floor)
+    br,br_decor=bridges([-80,0,80],STONE,SANDSTONE,STONE_D,SANDSTONE,floor)
+    props=[]
+    for i,(x,z) in enumerate([(-28,80),(28,80),(-75,-5),(75,-8)]):
+        props.append(box_prop("Obelisk",x,z,0,(4,20,4),STONE,SANDSTONE))
+    for i,(x,z) in enumerate([(-45,55),(45,58),(-100,40),(98,48)]):
+        props.append(box_prop("Column",x,z,i*67,(6,9,6),STONE,SANDSTONE))
+    oasis=[part("OasisWater",(28,0.2,20),(88,GROUND_Y+0.05,-62),c(60,170,180),NEON,GHOST)]
+    for i,(x,z) in enumerate([(72,-70),(104,-55),(92,-80),(100,-38),(-96,-70)]):
+        props.append(box_prop("Palm",x,z,i*71,(1.6,13,1.6),c(138,106,64),WOOD))
+    for i,(x,z,t) in enumerate([(0,320,0),(-170,270,30),(165,280,-20)]):
+        layers=[part(f"Layer{k+1}",(110-k*20,10,110-k*20),(x,GROUND_Y+5+k*10,z),STONE if k%2 else STONE_D,SANDSTONE,dict(GHOST),turn=t) for k in range(6)]
+        props.append(prop("Pyramid",x,z,t,layers))
+    lh=lighthouse(c(215,190,140),c(50,130,140))
+    return [lh,wave_bell(),enemy_spawns(),player_spawn(),moat_info(br),folder("Props",props),
+        model("Ground",ground+[sea(SANDC,SAND),part("FarSand",(900,0.2,500),(0,0.02,395),SANDC,SAND,GHOST)]),folder("Water",water),
+        model("Decor",br_decor+oasis),model("Lanterns",lanterns(LANTERN_POINTS,STONE_D,ON_FIELD_HILL)),walls(STONE_D,SANDSTONE,16)]
+
 def ON_FIELD_HILL(x,z):
     t=top_at(x,z,-4)
     return t if t>=GROUND_Y else GROUND_Y
 
-MAPS={"NeonLighthouse":neon,"VolcanoLighthouse":volcano,"MoonBase":moon}
+MAPS={"NeonLighthouse":neon,"VolcanoLighthouse":volcano,"MoonBase":moon,
+      "PolarLighthouse":polar,"UnderwaterDome":underwater,"DesertLighthouse":desert}
 
 if __name__=="__main__":
     import sys

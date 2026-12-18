@@ -835,11 +835,8 @@ function TheAbyss() {
 
 # ---------------------------------------------------------------------------------------------
 
-# NeonLighthouse, VolcanoLighthouse and MoonBase now have a hill and a moat: tools/generate_defense_maps.py.
+# Locations 1-6 now have a hill and a moat: tools/generate_defense_maps.py.
 $maps = [ordered]@{
-    PolarLighthouse   = ${function:PolarLighthouse}
-    UnderwaterDome    = ${function:UnderwaterDome}
-    DesertLighthouse  = ${function:DesertLighthouse}
     GhostLighthouse   = ${function:GhostLighthouse}
     JungleTemple      = ${function:JungleTemple}
     CloudIsland       = ${function:CloudIsland}
