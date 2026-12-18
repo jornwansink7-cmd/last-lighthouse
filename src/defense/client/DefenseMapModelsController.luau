@@ -4,6 +4,7 @@
 -- the light beam. Models that are not imported yet leave the blocks as they are.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local DefenseMapModels = require(ReplicatedStorage.Shared.Config.DefenseMapModels)
 local DefenseMeshParts = require(ReplicatedStorage.Shared.Config.DefenseMeshParts)
@@ -25,8 +26,8 @@ local function hide(instance: Instance)
 	end
 end
 
--- Places `modelId` at `origin` in `parent`; hides `blocks` when it has loaded.
-local function dress(modelId: string?, origin: CFrame, texture: string, parent: Instance, blocks: { Instance })
+-- Places `modelId` at `origin` in `parent`; hides `blocks` when it has loaded, then calls `loaded`.
+local function dress(modelId: string?, origin: CFrame, texture: string, parent: Instance, blocks: { Instance }, loaded: ((Model) -> ())?)
 	if not modelId or not MapModelBuilder.has(DefenseMeshParts, modelId) then
 		return
 	end
@@ -39,6 +40,29 @@ local function dress(modelId: string?, origin: CFrame, texture: string, parent: 
 		result.Parent = parent
 		for _, block in blocks do
 			hide(block)
+		end
+		if loaded then
+			loaded(result)
+		end
+	end)
+end
+
+-- The bell meshes (Bell, BellGlow) follow the Bell block, which the server swings when it is hit.
+local function followBell(model: Model, bellBlock: BasePart)
+	local followers: { { part: BasePart, offset: CFrame } } = {}
+	for _, part in model:GetChildren() do
+		if part:IsA("BasePart") and string.sub(part.Name, 1, 4) == "Bell" then
+			table.insert(followers, { part = part, offset = bellBlock.CFrame:ToObjectSpace(part.CFrame) })
+		end
+	end
+	local connection
+	connection = RunService.RenderStepped:Connect(function()
+		if not model.Parent then
+			connection:Disconnect()
+			return
+		end
+		for _, follower in followers do
+			follower.part.CFrame = bellBlock.CFrame * follower.offset
 		end
 	end)
 end
@@ -65,6 +89,23 @@ local function onMap(map: Instance)
 			end
 		end
 		dress(config.lighthouse, CFrame.new(feet) * CFrame.Angles(0, math.rad(DefenseMapModels.lighthouseTurn), 0), config.texture, folder, blocks)
+	end
+
+	local waveBell = map:FindFirstChild("WaveBell")
+	local post = waveBell and waveBell:FindFirstChild("Post")
+	local bellBlock = waveBell and waveBell:FindFirstChild("Bell")
+	if waveBell and post and post:IsA("BasePart") and bellBlock and bellBlock:IsA("BasePart") then
+		local blocks = {}
+		for _, name in DefenseMapModels.bellHide do
+			local block = waveBell:FindFirstChild(name)
+			if block then
+				table.insert(blocks, block)
+			end
+		end
+		local feet = CFrame.new(post.Position - Vector3.new(0, post.Size.Y / 2, 0))
+		dress(config.bell, feet, config.texture, folder, blocks, function(model)
+			followBell(model, bellBlock)
+		end)
 	end
 
 	local moat = map:FindFirstChild("Moat")

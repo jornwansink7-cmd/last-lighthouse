@@ -4,7 +4,7 @@
 import math
 
 import voxel_kit as kit
-from defense_shapes_a import FINE, TOWER, angle_of, disc, lighthouse_frame, parts, plank_deck, polar
+from defense_shapes_a import FINE, TOWER, angle_of, disc, lighthouse_frame, parts, plank_deck, polar, wave_bell
 from island_shapes_a import wave
 from voxel_kit import box, ellipsoid
 
@@ -224,7 +224,27 @@ def moss_rock():
     return parts(Body=grounded(vox))
 
 
+def ghost_bell():
+    def deco(frame, bell):
+        box(frame, -2, 1, -2, 1, 23, 24, DC_IRON)
+        frame[(-1, -2, 23)] = DC_SPIRIT_GLOW
+        for k in range(2, 12):
+            if wave(0, 0, k) > 0:
+                frame[(-1, -2, k)] = DC_MOSS
+    return wave_bell(DC_DEAD_WOOD, DC_IRON, DC_STONE_DARK, DC_MOSS, DC_STONE, deco=deco)
+
+
+def jungle_bell():
+    def deco(frame, bell):
+        for k in range(2, 22, 4):
+            box(frame, -1, 0, -1, 0, k, k, DC_LEAF_DARK)
+        for k in range(8, 21):
+            frame[(1, 0, k)] = DC_LEAF
+    return wave_bell(DC_TRUNK, DC_ROPE, DC_JADE, DC_TEMPLE_DARK, DC_TEMPLE, deco=deco)
+
+
 ROLES = [
+    ("GhostBell", ghost_bell, FINE), ("JungleBell", jungle_bell, FINE),
     ("GhostTower", ghost_tower, TOWER), ("GhostBridge", ghost_bridge, FINE), ("Tombstone", lambda: tombstone(False), FINE),
     ("TombCross", lambda: tombstone(True), FINE), ("Crypt", crypt, FINE), ("DeadTree", dead_tree, FINE), ("Pumpkin", pumpkin, FINE),
     ("JungleTower", jungle_tower, TOWER), ("JungleBridge", jungle_bridge, FINE), ("JungleTree", jungle_tree, TOWER),

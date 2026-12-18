@@ -13,11 +13,13 @@ export type MapModels = {
 	texture: string, -- the texture of the Studio import of that set
 	lighthouse: string?,
 	bridge: string?,
+	bell: string?, -- over Map.WaveBell (feet at the foot of the Post); its Bell part swings with the Bell block
 }
 
 local DefenseMapModels = {
 	lighthouseTurn = 180,
 	lighthouseHide = { "Tower", "StripeLow", "StripeHigh", "Gallery", "Roof", "Door" },
+	bellHide = { "Post", "Arm", "Bell", "Trim" },
 	bridgeDepth = 2, -- studs from a bridge model's feet to the top of its deck (BRIDGE_DEPTH)
 	TEXTURE_A = "", -- fill in after importing assets/models/defense/DefenseA.fbx
 	TEXTURE_B = "", -- fill in after importing assets/models/defense/DefenseB.fbx
@@ -26,16 +28,16 @@ local DefenseMapModels = {
 }
 
 DefenseMapModels.maps = {
-	NeonLighthouse = { texture = DefenseMapModels.TEXTURE_A, lighthouse = "NeonTower", bridge = "NeonBridge" },
-	VolcanoLighthouse = { texture = DefenseMapModels.TEXTURE_A, lighthouse = "VolcanoTower", bridge = "VolcanoBridge" },
-	MoonBase = { texture = DefenseMapModels.TEXTURE_A, lighthouse = "MoonTower", bridge = "MoonBridge" },
-	PolarLighthouse = { texture = DefenseMapModels.TEXTURE_B, lighthouse = "PolarTower", bridge = "PolarBridge" },
-	UnderwaterDome = { texture = DefenseMapModels.TEXTURE_B, lighthouse = "DomeTower", bridge = "DomeBridge" },
-	DesertLighthouse = { texture = DefenseMapModels.TEXTURE_B, lighthouse = "DesertTower", bridge = "DesertBridge" },
-	GhostLighthouse = { texture = DefenseMapModels.TEXTURE_C, lighthouse = "GhostTower", bridge = "GhostBridge" },
-	JungleTemple = { texture = DefenseMapModels.TEXTURE_C, lighthouse = "JungleTower", bridge = "JungleBridge" },
-	CloudIsland = { texture = DefenseMapModels.TEXTURE_D, lighthouse = "CloudTower", bridge = "CloudBridge" },
-	TheAbyss = { texture = DefenseMapModels.TEXTURE_D, lighthouse = "AbyssTower", bridge = "AbyssBridge" },
+	NeonLighthouse = { texture = DefenseMapModels.TEXTURE_A, lighthouse = "NeonTower", bridge = "NeonBridge", bell = "NeonBell" },
+	VolcanoLighthouse = { texture = DefenseMapModels.TEXTURE_A, lighthouse = "VolcanoTower", bridge = "VolcanoBridge", bell = "VolcanoBell" },
+	MoonBase = { texture = DefenseMapModels.TEXTURE_A, lighthouse = "MoonTower", bridge = "MoonBridge", bell = "MoonBell" },
+	PolarLighthouse = { texture = DefenseMapModels.TEXTURE_B, lighthouse = "PolarTower", bridge = "PolarBridge", bell = "PolarBell" },
+	UnderwaterDome = { texture = DefenseMapModels.TEXTURE_B, lighthouse = "DomeTower", bridge = "DomeBridge", bell = "DomeBell" },
+	DesertLighthouse = { texture = DefenseMapModels.TEXTURE_B, lighthouse = "DesertTower", bridge = "DesertBridge", bell = "DesertBell" },
+	GhostLighthouse = { texture = DefenseMapModels.TEXTURE_C, lighthouse = "GhostTower", bridge = "GhostBridge", bell = "GhostBell" },
+	JungleTemple = { texture = DefenseMapModels.TEXTURE_C, lighthouse = "JungleTower", bridge = "JungleBridge", bell = "JungleBell" },
+	CloudIsland = { texture = DefenseMapModels.TEXTURE_D, lighthouse = "CloudTower", bridge = "CloudBridge", bell = "CloudBell" },
+	TheAbyss = { texture = DefenseMapModels.TEXTURE_D, lighthouse = "AbyssTower", bridge = "AbyssBridge", bell = "AbyssBell" },
 } :: { [string]: MapModels }
 
 return DefenseMapModels

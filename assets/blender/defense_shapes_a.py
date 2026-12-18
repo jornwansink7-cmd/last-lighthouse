@@ -83,6 +83,41 @@ def lighthouse_frame(wall, gallery_c, rail_c, frame_c, roof_c, door_c, door_glow
     return tower, gallery, frame, roof
 
 
+# --- The wave bell ---------------------------------------------------------------------------------
+# Over Map.WaveBell: the model's feet are at the foot of the Post; the bell hangs 3 studs to the side
+# (-X in Blender = +X in Roblox), its middle 8.4 studs up. Voxel FINE. The part "Bell" (and BellGlow)
+# follows the swinging Bell block (defense/client/DefenseMapModelsController).
+def _fill(fn):
+    return fn if callable(fn) else (lambda i, j, k: fn)
+
+
+def wave_bell(post, arm, bell_c, lip, base=None, second_post=False, deco=None):
+    frame, bell = {}, {}
+    post, arm, bell_c, lip = _fill(post), _fill(arm), _fill(bell_c), _fill(lip)
+    box(frame, -3, 2, -3, 2, 0, 1, _fill(base) if base else post)
+    box(frame, -1, 0, -1, 0, 2, 22, post)
+    if second_post:
+        box(frame, -15, -10, -3, 2, 0, 1, _fill(base) if base else post)
+        box(frame, -13, -12, -1, 0, 2, 22, post)
+        box(frame, -14, 1, -1, 0, 21, 22, arm)
+    else:
+        box(frame, -8, 0, -1, 0, 21, 22, arm)
+    for k in range(13, 21):
+        r = 0 if k == 13 else (3.4 if k == 14 else (1.9 if k == 20 else 3.1 - (k - 15) * .2))
+        for i in range(-10, -2):
+            for j in range(-4, 4):
+                d = math.hypot(i + .5 + 6, j + .5)
+                if k == 13:
+                    if d < 1:
+                        bell[(i, j, k)] = bell_c(i, j, k)
+                elif d <= r and (k > 15 or d > r - 1.2):
+                    bell[(i, j, k)] = lip(i, j, k) if k == 14 else bell_c(i, j, k)
+    box(bell, -7, -6, -1, 0, 21, 20 + 1, arm)
+    if deco:
+        deco(frame, bell)
+    return parts(Frame=frame, Bell=bell)
+
+
 # --- Neon ------------------------------------------------------------------------------------------
 def neon_wall(i, j, k):
     a = angle_of(i, j)
@@ -310,7 +345,27 @@ def rover():
     return parts(Body=body)
 
 
+def neon_bell():
+    def deco(frame, bell):
+        for k in (6, 12, 18):
+            box(frame, -1, 0, -2, -2, k, k + 1, DA_NEON_PINK_GLOW)
+    return wave_bell(DA_PLATE_DARK, DA_PLATE, DA_PLATE_LIGHT, DA_NEON_CYAN_GLOW, DA_PLATE_SEAM, deco=deco)
+
+
+def volcano_bell():
+    return wave_bell(basalt, DA_IRON, DA_IRON, DA_LAVA_GLOW, DA_BASALT_DARK, second_post=True)
+
+
+def moon_bell():
+    def deco(frame, bell):
+        box(frame, -1, 0, -1, 0, 23, 28, DA_PANEL_GREY)
+        frame[(0, 0, 29)] = DA_SIGNAL_GLOW
+        box(frame, 1, 4, -2, 1, 10, 10, lambda i, j, k: DA_SOLAR if (i + j) % 2 else DA_PANEL_SEAM)
+    return wave_bell(DA_PANEL_WHITE, DA_PANEL_GREY, DA_PANEL_GREY, DA_ALIEN_GREEN_GLOW, DA_PANEL_DARK, deco=deco)
+
+
 ROLES = [
+    ("NeonBell", neon_bell, FINE), ("VolcanoBell", volcano_bell, FINE), ("MoonBell", moon_bell, FINE),
     ("NeonTower", neon_tower, TOWER), ("NeonBridge", neon_bridge, FINE), ("NeonCrates", neon_crates, FINE), ("NeonSign", neon_sign, FINE),
     ("VolcanoTower", volcano_tower, TOWER), ("VolcanoBridge", volcano_bridge, FINE),
     ("LavaRock", lambda: lava_rock(1, 12), FINE), ("LavaRockB", lambda: lava_rock(4, 8), FINE), ("Obsidian", obsidian, FINE),

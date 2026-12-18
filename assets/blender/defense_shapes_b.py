@@ -4,7 +4,7 @@
 import math
 
 import voxel_kit as kit
-from defense_shapes_a import FINE, TOWER, angle_of, disc, lighthouse_frame, parts, plank_deck, polar
+from defense_shapes_a import FINE, TOWER, angle_of, disc, lighthouse_frame, parts, plank_deck, polar, wave_bell
 from island_shapes_a import wave
 from voxel_kit import box, ellipsoid
 
@@ -289,7 +289,29 @@ def pyramid():
     return parts(Body=vox)
 
 
+def polar_bell():
+    def deco(frame, bell):
+        box(frame, -9, 1, -2, 1, 23, 23, DB_SNOW)
+        for i in (-8, -4, -1):
+            frame[(i, 0, 20)] = DB_ICE_LIGHT
+    return wave_bell(DB_WOOD, DB_STEEL_DARK, DB_STEEL, DB_STEEL_DARK, DB_SNOW, deco=deco)
+
+
+def dome_bell():
+    def deco(frame, bell):
+        for k in range(4, 20, 3):
+            frame[(-2, 0, k)] = DB_RIVET
+    return wave_bell(DB_HULL, DB_BRASS, DB_BRASS, DB_GOLD, DB_HULL_DARK, deco=deco)
+
+
+def desert_bell():
+    def deco(frame, bell):
+        box(frame, -14, 1, -1, 0, 23, 23, DB_LAPIS)
+    return wave_bell(sandstone, DB_GOLD, DB_GOLD, DB_SANDSTONE_DARK, DB_SANDSTONE_DARK, second_post=True, deco=deco)
+
+
 ROLES = [
+    ("PolarBell", polar_bell, FINE), ("DomeBell", dome_bell, FINE), ("DesertBell", desert_bell, FINE),
     ("PolarTower", polar_tower, TOWER), ("PolarBridge", polar_bridge, FINE), ("Igloo", igloo, FINE),
     ("IceSpike", ice_spike, FINE), ("Iceberg", iceberg, BIG), ("SnowPine", snow_pine, FINE),
     ("DomeTower", dome_tower, TOWER), ("DomeBridge", dome_bridge, FINE), ("Coral", lambda: coral(0.3, DB_CORAL_PINK, DB_CORAL_GLOW), FINE),

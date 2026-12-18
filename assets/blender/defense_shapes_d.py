@@ -4,7 +4,7 @@
 import math
 
 import voxel_kit as kit
-from defense_shapes_a import FINE, TOWER, angle_of, disc, lighthouse_frame, parts, plank_deck, polar
+from defense_shapes_a import FINE, TOWER, angle_of, disc, lighthouse_frame, parts, plank_deck, polar, wave_bell
 from island_shapes_a import wave
 from voxel_kit import box, ellipsoid
 
@@ -171,7 +171,23 @@ def torn_rock():
     return parts(Body=vox)
 
 
+def cloud_bell():
+    def deco(frame, bell):
+        for side in (1, -1):  # little wings on the post
+            for n in range(4):
+                box(frame, -1 if side < 0 else 0, -1 if side < 0 else 0, side * (1 + n) - (1 if side < 0 else 0), side * (1 + n) - (1 if side < 0 else 0), 16 - n, 18, DD_GOLD)
+    return wave_bell(marble, DD_GOLD, DD_GOLD, DD_SKY_GLOW, DD_MARBLE_SHADE, deco=deco)
+
+
+def abyss_bell():
+    def deco(frame, bell):
+        for k in (5, 11, 17):
+            frame[(-1, -2, k)] = DD_RIFT_GLOW
+    return wave_bell(void_stone, DD_VOID_DARK, DD_VOID_DARK, DD_RIFT_GLOW, DD_VOID_DARK, deco=deco)
+
+
 ROLES = [
+    ("CloudBell", cloud_bell, FINE), ("AbyssBell", abyss_bell, FINE),
     ("CloudTower", cloud_tower, TOWER), ("CloudBridge", cloud_bridge, FINE), ("MarbleColumn", lambda: marble_column(False), FINE),
     ("MarbleColumnB", lambda: marble_column(True), FINE), ("MarbleArch", marble_arch, FINE), ("CloudPuff", cloud_puff, BIG),
     ("FloatingIslet", floating_islet, BIG),
