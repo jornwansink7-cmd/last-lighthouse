@@ -278,6 +278,48 @@ local Bosses = {
 			markerRadius = 2,
 			text = "{boss} roept door zijn megafoon: de ploeg komt eraan!",
 		} :: SummonConfig,
+		-- De Proefreus (Schrootexpeditie area 3)
+		LabStomp = {
+			kind = "Stomp",
+			color = rgb(140, 255, 70),
+			windup = 1.1,
+			radius = 44,
+			travelTime = 0.9,
+			ringWidth = 3,
+			damage = 36,
+			text = "{boss} stampt op de grond: spring over de gifgolf!",
+		} :: StompConfig,
+		ToxicBeam = {
+			kind = "Laser",
+			color = rgb(150, 255, 90),
+			windup = 1.2,
+			sweepTime = 1.2,
+			sweepAngle = 170,
+			length = 36,
+			width = 7,
+			damage = 42,
+			text = "{boss} spuit een gifstraal: ga uit de groene baan!",
+		} :: LaserConfig,
+		GrenadeVolley = {
+			kind = "RocketRain",
+			color = rgb(255, 120, 50),
+			windup = 1.6,
+			rocketsPerPlayer = 5,
+			spread = 11,
+			radius = 6,
+			fallTime = 0.5,
+			damage = 30,
+			text = "{boss} gooit een handvol granaten: weg uit de rode cirkels!",
+		} :: RocketRainConfig,
+		CallSoldiers = {
+			kind = "Summon",
+			windup = 1.2,
+			roleId = "Walker",
+			count = 6,
+			distance = 9,
+			markerRadius = 2,
+			text = "{boss} brult: de soldaten komen uit de kazernes!",
+		} :: SummonConfig,
 		-- De Leviathan (story stage 15)
 		FloodWave = {
 			kind = "Stomp",
@@ -743,6 +785,18 @@ local Bosses = {
 			healthScale = 0.26, -- about 7.000 HP in area 2 (x1.8), more with more players
 			bodyColor = rgb(220, 115, 40),
 			guardRadius = 45, -- stays at the vault
+			guardAnger = 10,
+		},
+		Proefreus = {
+			attacks = { "LabStomp", "ToxicBeam", "GrenadeVolley", "CallSoldiers" },
+			specialRange = 60,
+			firstSpecialAfter = 3,
+			specialInterval = 4,
+			weakPointColor = rgb(120, 255, 60),
+			accentColor = rgb(220, 180, 40),
+			healthScale = 0.25, -- about 9.750 HP in area 3 (x2.6), more with more players
+			bodyColor = rgb(210, 175, 45),
+			guardRadius = 45, -- stays at the lab entrance
 			guardAnger = 10,
 		},
 		Rioolreus = {

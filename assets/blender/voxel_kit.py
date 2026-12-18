@@ -284,6 +284,27 @@ STORY_COLORS["BossExpB"] = [  # De Ploegbaas, boss of Schrootexpeditie area 2
     ("PB_HIVIS", "#E8E040"), ("PB_REFLECT", "#D8D8CC"), ("PB_MEGAPHONE_RIM", "#C83A2A"),
     ("PB_CORE_GLOW", "#FF5A2A"), ("PB_VENT_GLOW", "#FFC040"), ("PB_EYE_GLOW", "#FF3A2A"), ("PB_LIGHT_GLOW", "#FFF0B0"), ("PB_BEACON_GLOW", "#FF9A20"),
 ]
+STORY_COLORS["ExpeditionC"] = [  # Schrootexpeditie area 3: the military research complex
+    ("MC_SKIN_LIGHT", "#A2B496"), ("MC_SKIN_MID", "#78896C"), ("MC_SKIN_DARK", "#4E5E46"), ("MC_MOUTH", "#2A1A1E"), ("MC_TOOTH", "#E2D8B2"), ("MC_HAIR", "#3E3832"),
+    ("MC_CAMO", "#5E6A44"), ("MC_CAMO_DARK", "#3C4430"), ("MC_CAMO_TAN", "#8A7E58"), ("MC_BOOT", "#2A2622"), ("MC_STRAP", "#2E3024"), ("MC_VEST", "#4A5236"), ("MC_POUCH", "#6A6448"),
+    ("MC_PATCH", "#C83A2A"), ("MC_BEDROLL", "#7A6A4A"), ("MC_HELMET", "#4E5838"), ("MC_NET", "#2E3424"), ("MC_GUN", "#24262A"), ("MC_GUN_WOOD", "#6A4A2E"),
+    ("MC_MASK", "#2E3236"), ("MC_MASK_FILTER", "#5A5E62"),
+    ("MC_FUR", "#8A6A40"), ("MC_FUR_DARK", "#5E462A"), ("MC_FUR_LIGHT", "#B08A58"), ("MC_FUR_BLACK", "#1E1A18"), ("MC_NOSE", "#141212"), ("MC_COLLAR", "#3A2A20"), ("MC_STEEL_LIGHT", "#C2C8CE"),
+    ("MC_DRONE", "#5A6440"), ("MC_DRONE_DARK", "#3A4028"), ("MC_STEEL_DARK", "#3E444C"), ("MC_GRENADE", "#4A5230"), ("MC_ROTOR", "#1C1C1E"), ("MC_CAMERA_GLOW", "#FF3A2A"),
+    ("MC_SUIT", "#8A8270"), ("MC_SUIT_DARK", "#5E584A"), ("MC_SOOT", "#1A1818"), ("MC_TANK", "#B2462E"), ("MC_TANK_BAND", "#E0C040"), ("MC_HOSE", "#2A2C30"), ("MC_GLOVE", "#3C3C40"),
+    ("MC_FLAME_GLOW", "#FF8A1E"),
+    ("MC_BLOAT", "#8AA068"), ("MC_BLOAT_DARK", "#5A6E44"), ("MC_BLOAT_LIGHT", "#AABE88"), ("MC_MINE", "#4E5634"), ("MC_MINE_DARK", "#30361F"), ("MC_FUSE_GLOW", "#FF2A2A"),
+    ("MC_ARMOUR", "#22262C"), ("MC_ARMOUR_LIGHT", "#3C424A"), ("MC_MP_WHITE", "#E8ECF0"), ("MC_VISOR", "#1A2A36"), ("MC_SHIELD", "#3A4048"), ("MC_SHIELD_DARK", "#22262C"), ("MC_SHIELD_GLASS", "#7A9AB4"),
+    ("MC_COAT", "#D8D6CE"), ("MC_COAT_DARK", "#A8A69E"), ("MC_BLOOD", "#7A2420"), ("MC_MEDIC_BAND", "#C83A2A"), ("MC_CROSS_GLOW", "#5AFF8A"), ("MC_MASK_SURGICAL", "#8AC0C8"),
+    ("MC_GLOVE_LATEX", "#C8D8E0"), ("MC_SYRINGE", "#D0E4EA"),
+    ("MC_EOD", "#6A7258"), ("MC_EOD_DARK", "#3E4434"), ("MC_WARN_GLOW", "#FF9A20"),
+]
+STORY_COLORS["BossExpC"] = [  # De Proefreus, boss of Schrootexpeditie area 3
+    ("PR_SUIT", "#D8B42A"), ("PR_SUIT_DARK", "#9A7C18"), ("PR_BLACK", "#222226"), ("PR_STEEL", "#6C7480"), ("PR_STEEL_DARK", "#3E444E"), ("PR_STEEL_LIGHT", "#A4AEB8"),
+    ("PR_FLESH", "#7A8E5E"), ("PR_FLESH_DARK", "#4A5A3A"), ("PR_FLESH_LIGHT", "#A6B482"), ("PR_VEIN", "#5A2A4A"), ("PR_BONE", "#E0D6B4"), ("PR_BOOT", "#2A2A2E"),
+    ("PR_TUBE", "#3A8A5A"), ("PR_TAG", "#E8E8E0"), ("PR_GOO", "#7AC03A"), ("PR_MASK", "#2E3236"), ("PR_MASK_FILTER", "#5A5E62"), ("PR_CANISTER", "#4A8AA8"),
+    ("PR_CORE_GLOW", "#7AFF3A"), ("PR_VENT_GLOW", "#3AFFD0"), ("PR_EYE_GLOW", "#FF3A2A"), ("PR_PUSTULE_GLOW", "#C0FF40"), ("PR_SPRAY_GLOW", "#9AFF5A"),
+]
 STORY_COLORS["AttachPreview"] = STORY_COLORS["Weapons"]
 STORY_COLORS["Keeper"] = STORY_COLORS["Smithy"]  # the ghost fisherman: the colours of the smithy, so its texture fits
 

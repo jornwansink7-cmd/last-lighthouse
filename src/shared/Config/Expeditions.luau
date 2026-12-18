@@ -111,6 +111,7 @@ local Expeditions = {
 			map = "Military",
 			theme = "Military",
 			names = { Walker = "Soldaat", Runner = "Waakhond", Flyer = "Drone", Spitter = "Vlammenwerper", Exploder = "Mijnzombie", ShieldBearer = "Oproeragent", Healer = "Legerarts", Giant = "Pantserreus" },
+			boss = { id = "Proefreus", name = "De Proefreus", scrap = 240 },
 			roleWeights = { Walker = 5, Runner = 3, Flyer = 2, Spitter = 2, Exploder = 1, ShieldBearer = 1, Healer = 1, Giant = 0.6 },
 			health = 2.6,
 			damage = 1.6,
