@@ -263,6 +263,27 @@ STORY_COLORS["IslandD"] = STORY_COLORS["IslandC"]  # lighthouse, lamp, trophy ha
 STORY_COLORS["IslandE"] = STORY_COLORS["IslandC"]  # the square, benches, planters: the same colours, so the texture of IslandB still fits
 STORY_COLORS["IslandF"] = STORY_COLORS["IslandC"]  # rocks, shells and plants along the coast: the same colours
 STORY_COLORS["Attachments"] = STORY_COLORS["Weapons"]  # the seven attachments: the weapon texture fits
+STORY_COLORS["ExpeditionB"] = [  # Schrootexpeditie area 2: the industrial factory
+    ("FB_SKIN_LIGHT", "#A2B496"), ("FB_SKIN_MID", "#78896C"), ("FB_SKIN_DARK", "#4E5E46"), ("FB_MOUTH", "#2A1A1E"), ("FB_TOOTH", "#E2D8B2"), ("FB_HAIR", "#3E3832"), ("FB_GAS_SKIN", "#9CB46A"),
+    ("FB_OVERALL", "#2F5A8C"), ("FB_OVERALL_DARK", "#1E3C60"), ("FB_OIL", "#141618"), ("FB_BELT", "#2A2420"), ("FB_BADGE", "#E8E4D8"), ("FB_BADGE_PHOTO", "#6A8AA8"), ("FB_HIVIS", "#E8E070"),
+    ("FB_BOOT", "#2E2A26"), ("FB_STEELCAP", "#8A9098"), ("FB_HELMET", "#E8C020"), ("FB_HELMET_DARK", "#A88A14"), ("FB_EARMUFF", "#C83A2A"), ("FB_GLOVE", "#4A4A50"),
+    ("FB_LUNCHBOX", "#4E8A5A"), ("FB_LUNCHBOX_DARK", "#30603C"),
+    ("FB_STEEL", "#8A929C"), ("FB_STEEL_DARK", "#4A5058"), ("FB_RUST", "#9A5430"), ("FB_RIVET", "#C2C8CE"), ("FB_CABLE", "#1E1E22"), ("FB_CABLE_RED", "#B83228"), ("FB_SPRING", "#B8BCC0"),
+    ("FB_TOOTH_METAL", "#D8DCE0"), ("FB_SOOT", "#1A1818"), ("FB_EYE_GLOW", "#FF3020"),
+    ("FB_SHIRT", "#6E6A60"), ("FB_SHIRT_DARK", "#4A463E"), ("FB_JEANS", "#3C4A62"), ("FB_JEANS_DARK", "#283246"), ("FB_LEATHER", "#7A5232"), ("FB_LEATHER_DARK", "#563820"),
+    ("FB_BOTTLE_RED", "#B23A2E"), ("FB_BOTTLE_BLUE", "#3A6AA8"), ("FB_MASK", "#2A2C30"), ("FB_LENS", "#0E2018"), ("FB_GLOVE_LEATHER", "#9A7040"), ("FB_SPARK_GLOW", "#7AD8FF"),
+    ("FB_BARREL", "#E0B420"), ("FB_BARREL_DARK", "#9A7A14"), ("FB_SIGN_RED", "#D03A2A"), ("FB_SIGN_BLACK", "#1A1A1C"), ("FB_GAS_GLOW", "#A8FF40"),
+    ("FB_GUARD", "#6A6E74"), ("FB_GUARD_DARK", "#3E4248"), ("FB_GUARD_STRIPE", "#2A2E36"), ("FB_VISOR_BLACK", "#141416"), ("FB_BATON", "#121214"), ("FB_TORCH_GLOW", "#FFF2B0"),
+    ("FB_PLATE", "#7A828C"), ("FB_PLATE_DARK", "#454B54"), ("FB_HAZARD_YELLOW", "#E8C020"),
+    ("FB_FORK_YELLOW", "#E8A818"), ("FB_FORK_YELLOW_DARK", "#A87410"), ("FB_COUNTERWEIGHT", "#3A3E44"), ("FB_SEAT", "#24262A"), ("FB_TIRE", "#161616"), ("FB_PALLET", "#9A7448"), ("FB_WARN_GLOW", "#FF9A20"),
+]
+STORY_COLORS["BossExpB"] = [  # De Ploegbaas, boss of Schrootexpeditie area 2
+    ("PB_ORANGE", "#E2742A"), ("PB_ORANGE_DARK", "#A04E1A"), ("PB_WHITE", "#E8E6E0"), ("PB_WHITE_DARK", "#B0AEA6"), ("PB_BLACK", "#222226"), ("PB_STEEL", "#6C7480"), ("PB_STEEL_DARK", "#3E444E"),
+    ("PB_STEEL_LIGHT", "#A4AEB8"), ("PB_RUST", "#9A522A"), ("PB_TIRE", "#1A1A1C"), ("PB_TIRE_DARK", "#0E0E10"), ("PB_GRILLE", "#5A626C"), ("PB_HOSE", "#2A2C30"), ("PB_CABLE", "#4A4E54"),
+    ("PB_SKIN", "#7E9468"), ("PB_SKIN_DARK", "#4E6040"), ("PB_SKIN_LIGHT", "#A6B88C"), ("PB_MOUTH", "#2A161A"), ("PB_TOOTH", "#E2D6AE"), ("PB_MOUSTACHE", "#8C8A84"), ("PB_CIGAR", "#5A3A22"),
+    ("PB_HIVIS", "#E8E040"), ("PB_REFLECT", "#D8D8CC"), ("PB_MEGAPHONE_RIM", "#C83A2A"),
+    ("PB_CORE_GLOW", "#FF5A2A"), ("PB_VENT_GLOW", "#FFC040"), ("PB_EYE_GLOW", "#FF3A2A"), ("PB_LIGHT_GLOW", "#FFF0B0"), ("PB_BEACON_GLOW", "#FF9A20"),
+]
 STORY_COLORS["AttachPreview"] = STORY_COLORS["Weapons"]
 STORY_COLORS["Keeper"] = STORY_COLORS["Smithy"]  # the ghost fisherman: the colours of the smithy, so its texture fits
 

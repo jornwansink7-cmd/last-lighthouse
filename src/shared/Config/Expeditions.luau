@@ -94,6 +94,7 @@ local Expeditions = {
 			map = "Factory",
 			theme = "Factory",
 			names = { Walker = "Fabrieksarbeider", Runner = "Schroothond", Spitter = "Lasser", Exploder = "Gasvatzombie", ShieldBearer = "Bewaker", Giant = "Heftruckreus" },
+			boss = { id = "Ploegbaas", name = "De Ploegbaas", scrap = 160 },
 			roleWeights = { Walker = 5, Runner = 3, Spitter = 2, Exploder = 1, ShieldBearer = 1, Giant = 0.5 },
 			health = 1.8,
 			damage = 1.35,

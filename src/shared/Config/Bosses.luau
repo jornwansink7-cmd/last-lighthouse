@@ -236,6 +236,48 @@ local Bosses = {
 			markerRadius = 2,
 			text = "{boss} toetert: de buren komen kijken!",
 		} :: SummonConfig,
+		-- De Ploegbaas (Schrootexpeditie area 2)
+		ForemanStomp = {
+			kind = "Stomp",
+			color = rgb(230, 120, 40),
+			windup = 1.2,
+			radius = 42,
+			travelTime = 1,
+			ringWidth = 3,
+			damage = 32,
+			text = "{boss} zet zijn steunpoten neer: spring over de schokgolf!",
+		} :: StompConfig,
+		ClawSwing = {
+			kind = "Laser",
+			color = rgb(255, 150, 60),
+			windup = 1.3,
+			sweepTime = 1.3,
+			sweepAngle = 160,
+			length = 34,
+			width = 7,
+			damage = 38,
+			text = "{boss} zwaait met de grijpklauw: ga uit de rode baan!",
+		} :: LaserConfig,
+		BarrelDrop = {
+			kind = "RocketRain",
+			color = rgb(210, 180, 40),
+			windup = 1.7,
+			rocketsPerPlayer = 4,
+			spread = 10,
+			radius = 6,
+			fallTime = 0.5,
+			damage = 28,
+			text = "{boss} laat vaten uit zijn klauw vallen: weg uit de rode cirkels!",
+		} :: RocketRainConfig,
+		CallWorkers = {
+			kind = "Summon",
+			windup = 1.2,
+			roleId = "Walker",
+			count = 5,
+			distance = 9,
+			markerRadius = 2,
+			text = "{boss} roept door zijn megafoon: de ploeg komt eraan!",
+		} :: SummonConfig,
 		-- De Leviathan (story stage 15)
 		FloodWave = {
 			kind = "Stomp",
@@ -689,6 +731,18 @@ local Bosses = {
 			healthScale = 0.25, -- about 4.500 HP in area 1 (x1.2), more with more players
 			bodyColor = rgb(200, 150, 40),
 			guardRadius = 45, -- stays at the supermarket
+			guardAnger = 10,
+		},
+		Ploegbaas = {
+			attacks = { "ForemanStomp", "ClawSwing", "BarrelDrop", "CallWorkers" },
+			specialRange = 60,
+			firstSpecialAfter = 3,
+			specialInterval = 4.2,
+			weakPointColor = rgb(255, 90, 40),
+			accentColor = rgb(230, 120, 40),
+			healthScale = 0.26, -- about 7.000 HP in area 2 (x1.8), more with more players
+			bodyColor = rgb(220, 115, 40),
+			guardRadius = 45, -- stays at the vault
 			guardAnger = 10,
 		},
 		Rioolreus = {
