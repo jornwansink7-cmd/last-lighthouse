@@ -12,6 +12,9 @@ local v = Vector3.new
 local TEXTURE_BOSS_A = "rbxassetid://126275481945973"
 local TEXTURE_BOSS_B = "rbxassetid://93704852830496"
 local TEXTURE_BOSS_C = "rbxassetid://118516029806288"
+local TEXTURE_BOSS_EXP_A = "rbxassetid://73473153709827" -- Schrootexpeditie bosses, one import per area
+local TEXTURE_BOSS_EXP_B = "rbxassetid://116856418817082"
+local TEXTURE_BOSS_EXP_C = "rbxassetid://110766754883235"
 
 local function bossA(id: string, changes: EnemyMotions.Changes): EnemyMotions.ModelConfig
 	return EnemyMotions.model(id, "boss", TEXTURE_BOSS_A, changes)
@@ -23,6 +26,18 @@ end
 
 local function bossC(id: string, changes: EnemyMotions.Changes): EnemyMotions.ModelConfig
 	return EnemyMotions.model(id, "boss", TEXTURE_BOSS_C, changes)
+end
+
+local function bossExpA(id: string, changes: EnemyMotions.Changes): EnemyMotions.ModelConfig
+	return EnemyMotions.model(id, "boss", TEXTURE_BOSS_EXP_A, changes)
+end
+
+local function bossExpB(id: string, changes: EnemyMotions.Changes): EnemyMotions.ModelConfig
+	return EnemyMotions.model(id, "boss", TEXTURE_BOSS_EXP_B, changes)
+end
+
+local function bossExpC(id: string, changes: EnemyMotions.Changes): EnemyMotions.ModelConfig
+	return EnemyMotions.model(id, "boss", TEXTURE_BOSS_EXP_C, changes)
 end
 
 return {
@@ -529,6 +544,104 @@ return {
 				special = { Stomp = { angles = v(0, -18, 0), hit = v(0, 20, 0) }, RocketRain = { shake = v(0, -10, 0) }, Summon = { shake = v(0, -16, 0) } },
 			},
 			Tail = { idle = v(4, 0, 9), idleSpeed = 1.2, special = { Stomp = { angles = v(0, 0, 10), hit = v(-22, 0, 0) }, RocketRain = { shake = v(0, 0, 12) } } },
+		},
+	}),
+	-- De Sloper: demolition zombie in a digger cab, swings the wrecking ball
+	Demolisher = bossExpA("Demolisher", {
+		scale = 0.8,
+		back = 2.5,
+		rootSize = v(9, 16, 5),
+		rootHeight = 17,
+		parents = { Core = "Torso", LeftVent = "Torso", RightVent = "Torso", Head = "Torso", LeftArm = "Torso", RightArm = "Torso" },
+		motions = {
+			LeftLeg = { walk = v(17, 0, 0) },
+			RightLeg = { walk = v(-17, 0, 0), special = { Stomp = { angles = v(30, 0, 0), move = v(0, 3, -1) } } },
+			Torso = {
+				walk = v(0, 3, 2),
+				attack = v(-9, 0, 0),
+				special = { Stomp = { angles = v(5, 0, 3), hit = v(-7, 0, 0) }, Laser = { turn = 0.3 }, RocketRain = { angles = v(6, 0, 0) }, Summon = { shake = v(0, 4, 0) } },
+			},
+			Head = {
+				idle = v(0, 7, 0),
+				special = { Laser = { angles = v(-8, 0, 0), turn = 0.4 }, RocketRain = { angles = v(14, 0, 0) }, Summon = { angles = v(-10, 0, 0), shake = v(0, 5, 0) } },
+			},
+			LeftArm = {
+				walk = v(-11, 0, 0),
+				idle = v(2, 0, 0),
+				special = { Stomp = { angles = v(-18, 0, 0) }, RocketRain = { angles = v(120, 0, 0), shake = v(5, 0, 0) }, Summon = { angles = v(100, 0, 0), shake = v(10, 0, 0) } },
+			},
+			RightArm = {
+				walk = v(11, 0, 0),
+				idle = v(-2, 0, 0),
+				attack = v(80, 0, 0),
+				special = { Stomp = { angles = v(60, 0, 0), hit = v(-60, 0, 0) }, Laser = { angles = v(50, 0, 0), turn = 0.6 }, RocketRain = { angles = v(20, 0, 0) }, Summon = { angles = v(30, 0, 0) } },
+			},
+		},
+	}),
+
+	-- De Ploegbaas: zombie foreman grown into a mobile crane, grabs with the claw
+	Foreman = bossExpB("Foreman", {
+		scale = 0.8,
+		back = 3,
+		rootSize = v(9, 16, 5),
+		rootHeight = 17,
+		parents = { Core = "Torso", LeftVent = "Torso", RightVent = "Torso", Head = "Torso", LeftArm = "Torso", RightArm = "Torso" },
+		motions = {
+			LeftLeg = { walk = v(17, 0, 0) },
+			RightLeg = { walk = v(-17, 0, 0), special = { Stomp = { angles = v(30, 0, 0), move = v(0, 3, -1) } } },
+			Torso = {
+				walk = v(0, 3, 2),
+				attack = v(-9, 0, 0),
+				special = { Stomp = { angles = v(5, 0, 3), hit = v(-7, 0, 0) }, Laser = { turn = 0.3 }, RocketRain = { angles = v(6, 0, 0) }, Summon = { shake = v(0, 4, 0) } },
+			},
+			Head = {
+				idle = v(0, 7, 0),
+				special = { Laser = { angles = v(-8, 0, 0), turn = 0.4 }, RocketRain = { angles = v(14, 0, 0) }, Summon = { angles = v(-10, 0, 0), shake = v(0, 5, 0) } },
+			},
+			LeftArm = {
+				walk = v(-11, 0, 0),
+				idle = v(2, 0, 0),
+				special = { Stomp = { angles = v(-18, 0, 0) }, RocketRain = { angles = v(120, 0, 0), shake = v(5, 0, 0) }, Summon = { angles = v(100, 0, 0), shake = v(10, 0, 0) } },
+			},
+			RightArm = {
+				walk = v(11, 0, 0),
+				idle = v(-2, 0, 0),
+				attack = v(80, 0, 0),
+				special = { Stomp = { angles = v(60, 0, 0), hit = v(-60, 0, 0) }, Laser = { angles = v(50, 0, 0), turn = 0.6 }, RocketRain = { angles = v(20, 0, 0) }, Summon = { angles = v(30, 0, 0) } },
+			},
+		},
+	}),
+
+	-- De Proefreus: mutated soldier in a torn lab suit
+	TestGiant = bossExpC("TestGiant", {
+		scale = 0.8,
+		back = 2,
+		rootSize = v(9, 16, 5),
+		rootHeight = 17,
+		parents = { Core = "Torso", LeftVent = "Torso", RightVent = "Torso", Head = "Torso", LeftArm = "Torso", RightArm = "Torso" },
+		motions = {
+			LeftLeg = { walk = v(17, 0, 0) },
+			RightLeg = { walk = v(-17, 0, 0), special = { Stomp = { angles = v(30, 0, 0), move = v(0, 3, -1) } } },
+			Torso = {
+				walk = v(0, 3, 2),
+				attack = v(-9, 0, 0),
+				special = { Stomp = { angles = v(5, 0, 3), hit = v(-7, 0, 0) }, Laser = { turn = 0.3 }, RocketRain = { angles = v(6, 0, 0) }, Summon = { shake = v(0, 4, 0) } },
+			},
+			Head = {
+				idle = v(0, 7, 0),
+				special = { Laser = { angles = v(-8, 0, 0), turn = 0.4 }, RocketRain = { angles = v(14, 0, 0) }, Summon = { angles = v(-10, 0, 0), shake = v(0, 5, 0) } },
+			},
+			LeftArm = {
+				walk = v(-11, 0, 0),
+				idle = v(2, 0, 0),
+				special = { Stomp = { angles = v(-18, 0, 0) }, RocketRain = { angles = v(120, 0, 0), shake = v(5, 0, 0) }, Summon = { angles = v(100, 0, 0), shake = v(10, 0, 0) } },
+			},
+			RightArm = {
+				walk = v(11, 0, 0),
+				idle = v(-2, 0, 0),
+				attack = v(80, 0, 0),
+				special = { Stomp = { angles = v(60, 0, 0), hit = v(-60, 0, 0) }, Laser = { angles = v(50, 0, 0), turn = 0.6 }, RocketRain = { angles = v(20, 0, 0) }, Summon = { angles = v(30, 0, 0) } },
+			},
 		},
 	}),
 } :: { [string]: EnemyMotions.ModelConfig }

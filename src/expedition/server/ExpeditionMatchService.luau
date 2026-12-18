@@ -430,7 +430,13 @@ local function startMatch()
 	-- The boss guards the best loot (Map.Boss.Spawn) and stays there.
 	local bossSpawn = mapChild({ "Boss", "Spawn" })
 	if area.boss and bossSpawn and bossSpawn:IsA("BasePart") then
-		EnemyService.spawn("Boss", bossSpawn.Position)
+		local match = matchToken
+		task.spawn(function()
+			EnemyModels.waitFor("Boss", Expeditions.bossModelWait) -- else he stays a grey placeholder
+			if matchToken == match and state == States.Playing then
+				EnemyService.spawn("Boss", bossSpawn.Position)
+			end
+		end)
 	end
 
 	-- Roaming groups, out of sight of the players.

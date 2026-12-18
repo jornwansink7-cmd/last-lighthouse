@@ -16,6 +16,8 @@ local TEXTURE_STORY_A = "rbxassetid://102147600468288" -- Story sets have their 
 local TEXTURE_STORY_B = "rbxassetid://128757975801477"
 local TEXTURE_STORY_C = "rbxassetid://73049667743361"
 local TEXTURE_EXPEDITION_A = "rbxassetid://139795237244511" -- Schrootexpeditie areas have their own colours too
+local TEXTURE_EXPEDITION_B = "rbxassetid://75840701346313"
+local TEXTURE_EXPEDITION_C = "rbxassetid://116166993411828"
 
 local ROTOR: EnemyMotions.Motion = { spin = v(0, 1100, 0) }
 
@@ -49,6 +51,14 @@ end
 
 local function expeditionA(id: string, kind: string, changes: EnemyMotions.Changes?): EnemyMotions.ModelConfig
 	return EnemyMotions.model(id, kind, TEXTURE_EXPEDITION_A, changes)
+end
+
+local function expeditionB(id: string, kind: string, changes: EnemyMotions.Changes?): EnemyMotions.ModelConfig
+	return EnemyMotions.model(id, kind, TEXTURE_EXPEDITION_B, changes)
+end
+
+local function expeditionC(id: string, kind: string, changes: EnemyMotions.Changes?): EnemyMotions.ModelConfig
+	return EnemyMotions.model(id, kind, TEXTURE_EXPEDITION_C, changes)
 end
 
 return {
@@ -724,5 +734,68 @@ return {
 		rootSize = v(6, 10, 4),
 		rootHeight = 7,
 		motions = { Torso = { walk = v(0, 4, 4), attack = v(-14, 0, 0) } },
+	}),
+
+	-- Schrootexpeditie area 2: Industriële fabriek
+	FactoryWorker = expeditionB("FactoryWorker", "zombie", { -- swings the wrench arm down
+		motions = { RightArm = { walk = v(6, 0, 0), idle = v(-3, 0, 0), attack = v(85, 0, 0) } },
+	}),
+	ScrapHound = expeditionB("ScrapHound", "galloper", {
+		rootSize = v(1.4, 2, 3.4),
+		rootHeight = 1.6,
+		strideLength = 7,
+		motions = {
+			Head = { walk = v(-6, 0, 0), idle = v(4, 8, 0), attack = v(-28, 0, 0) },
+			Tail = { idle = v(0, 25, 0), idleSpeed = 8 },
+		},
+	}),
+	Welder = expeditionB("Welder", "spitter", { -- points the torch
+		motions = { RightArm = { idle = v(-3, 0, 0), attack = v(12, 0, 0), attackMove = v(0, 0, -0.3) } },
+	}),
+	BarrelZombie = expeditionB("BarrelZombie", "waddler", { rootSize = v(2.6, 3.2, 2.4), rootHeight = 2.2 }),
+	FactoryGuard = expeditionB("FactoryGuard", "shieldBearer", {
+		motions = { RightArm = { walk = v(10, 0, 0), idle = v(-3, 0, 0), attack = v(90, 0, 0) } },
+	}),
+	ForkliftGiant = expeditionB("ForkliftGiant", "giant", { -- rolls on its wheels and rams with the forks
+		scale = 0.7,
+		rootSize = v(6, 10, 5),
+		rootHeight = 7,
+		motions = {
+			LeftLeg = { walk = v(0, 0, 0) },
+			RightLeg = { walk = v(0, 0, 0) },
+			Torso = { walk = v(0, 2, 1.5), attack = v(-12, 0, 0), attackMove = v(0, 0, -1) },
+		},
+	}),
+
+	-- Schrootexpeditie area 3: Militair onderzoekscomplex
+	Soldier = expeditionC("Soldier", "zombie", { -- hits with the rifle butt
+		motions = { RightArm = { walk = v(6, 0, 0), idle = v(-3, 0, 0), attack = v(80, 0, 0) } },
+	}),
+	GuardDog = expeditionC("GuardDog", "galloper", {
+		rootSize = v(1.4, 2, 3.4),
+		rootHeight = 1.6,
+		strideLength = 7,
+		motions = {
+			Head = { walk = v(-6, 0, 0), idle = v(4, 8, 0), attack = v(-28, 0, 0) },
+			Tail = { idle = v(0, 30, 0), idleSpeed = 9 },
+		},
+	}),
+	ArmyDrone = expeditionC("ArmyDrone", "hover", {
+		parents = { LeftFrontRotor = "Body", RightFrontRotor = "Body", LeftBackRotor = "Body", RightBackRotor = "Body" },
+		motions = { LeftFrontRotor = ROTOR, RightFrontRotor = ROTOR, LeftBackRotor = ROTOR, RightBackRotor = ROTOR },
+	}),
+	Flamethrower = expeditionC("Flamethrower", "spitter", {
+		motions = { RightArm = { idle = v(-3, 0, 0), attack = v(10, 0, 0), attackMove = v(0, 0, -0.3) } },
+	}),
+	MineZombie = expeditionC("MineZombie", "waddler", { rootSize = v(2.6, 3.2, 2.4), rootHeight = 2.2 }),
+	RiotSoldier = expeditionC("RiotSoldier", "shieldBearer", {
+		motions = { RightArm = { walk = v(10, 0, 0), idle = v(-3, 0, 0), attack = v(90, 0, 0) } },
+	}),
+	ArmyMedic = expeditionC("ArmyMedic", "healer"),
+	ArmourGiant = expeditionC("ArmourGiant", "giant", {
+		scale = 0.7,
+		rootSize = v(6, 10, 4),
+		rootHeight = 7,
+		motions = { Torso = { walk = v(0, 4, 3), attack = v(-14, 0, 0) } },
 	}),
 } :: { [string]: EnemyMotions.ModelConfig }

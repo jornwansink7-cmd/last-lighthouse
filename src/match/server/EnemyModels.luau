@@ -25,7 +25,7 @@ local EnemyModels = {}
 
 local skin: Enemies.EnemySkin? = nil
 local modelIds: { [string]: string } = {} -- role id -> own model of this location
-local loading: { [string]: boolean } = {}
+local loading: { [string]: (boolean | string) } = {} -- true while loading, "done" after
 local BODY_PARTS = { Legs = true, Torso = true, Arms = true, Head = true, Body = true, LeftWing = true, RightWing = true }
 
 -- The model a role uses here (key in EnemyMeshes.models). A boss has its own (Config/Bosses `model`).
@@ -155,8 +155,22 @@ function EnemyModels.load()
 				else
 					warn(`[EnemyModels] could not load the model {modelId}, using the placeholder: {result}`)
 				end
+				loading[modelId] = "done"
 			end)
 		end
+	end
+end
+
+-- Waits until the model of a role is ready (or could not load), at most `timeout` seconds. Returns
+-- right away for a role without an own model. For an enemy that is spawned at the start of a match.
+function EnemyModels.waitFor(roleId: string, timeout: number)
+	local modelId = modelIdOf(roleId)
+	if not EnemyMeshes.models[modelId] then
+		return
+	end
+	local deadline = os.clock() + timeout
+	while os.clock() < deadline and loading[modelId] ~= "done" do
+		task.wait(0.1)
 	end
 end
 

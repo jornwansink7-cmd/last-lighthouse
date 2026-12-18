@@ -48,6 +48,7 @@ local Expeditions = {
 	noiseChance = 0.35, -- chance a search brings a group to that spot
 	noiseGroupSize = 3,
 
+	bossModelWait = 15, -- seconds the boss waits at the start of a run for its voxel model to load
 	spawnMinDistance = 60, -- roaming groups appear at Map.Spawns points at least this far from every player
 	huntRange = 400, -- studs: enemies see players this far
 
@@ -94,6 +95,7 @@ local Expeditions = {
 			map = "Factory",
 			theme = "Factory",
 			names = { Walker = "Fabrieksarbeider", Runner = "Schroothond", Spitter = "Lasser", Exploder = "Gasvatzombie", ShieldBearer = "Bewaker", Giant = "Heftruckreus" },
+			models = { Walker = "FactoryWorker", Runner = "ScrapHound", Spitter = "Welder", Exploder = "BarrelZombie", ShieldBearer = "FactoryGuard", Giant = "ForkliftGiant" },
 			boss = { id = "Ploegbaas", name = "De Ploegbaas", scrap = 160 },
 			roleWeights = { Walker = 5, Runner = 3, Spitter = 2, Exploder = 1, ShieldBearer = 1, Giant = 0.5 },
 			health = 1.8,
@@ -111,6 +113,7 @@ local Expeditions = {
 			map = "Military",
 			theme = "Military",
 			names = { Walker = "Soldaat", Runner = "Waakhond", Flyer = "Drone", Spitter = "Vlammenwerper", Exploder = "Mijnzombie", ShieldBearer = "Oproeragent", Healer = "Legerarts", Giant = "Pantserreus" },
+			models = { Walker = "Soldier", Runner = "GuardDog", Flyer = "ArmyDrone", Spitter = "Flamethrower", Exploder = "MineZombie", ShieldBearer = "RiotSoldier", Healer = "ArmyMedic", Giant = "ArmourGiant" },
 			boss = { id = "Proefreus", name = "De Proefreus", scrap = 240 },
 			roleWeights = { Walker = 5, Runner = 3, Flyer = 2, Spitter = 2, Exploder = 1, ShieldBearer = 1, Healer = 1, Giant = 0.6 },
 			health = 2.6,

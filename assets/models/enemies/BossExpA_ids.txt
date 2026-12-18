@@ -1,0 +1,11 @@
+Demolisher_Core 108216927580760
+Demolisher_Eyes 134268397574572
+Demolisher_Head 94401739792840
+Demolisher_HeadGlow 135958206331433
+Demolisher_LeftArm 137755154781462
+Demolisher_LeftLeg 139630987686100
+Demolisher_LeftVent 113984643266908
+Demolisher_RightArm 84176595458161
+Demolisher_RightLeg 80654468739360
+Demolisher_RightVent 111349241167349
+Demolisher_Torso 100297313958096

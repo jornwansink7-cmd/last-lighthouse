@@ -764,6 +764,7 @@ local Bosses = {
 			healthScale = 0.2, -- a story boss: players have fewer weapons and upgrades by stage 5
 		},
 		Sloper = {
+			model = "Demolisher",
 			attacks = { "DemolishStomp", "BallSwing", "DebrisRain", "CallNeighbours" },
 			specialRange = 60,
 			firstSpecialAfter = 3,
@@ -776,6 +777,7 @@ local Bosses = {
 			guardAnger = 10,
 		},
 		Ploegbaas = {
+			model = "Foreman",
 			attacks = { "ForemanStomp", "ClawSwing", "BarrelDrop", "CallWorkers" },
 			specialRange = 60,
 			firstSpecialAfter = 3,
@@ -788,6 +790,7 @@ local Bosses = {
 			guardAnger = 10,
 		},
 		Proefreus = {
+			model = "TestGiant",
 			attacks = { "LabStomp", "ToxicBeam", "GrenadeVolley", "CallSoldiers" },
 			specialRange = 60,
 			firstSpecialAfter = 3,
