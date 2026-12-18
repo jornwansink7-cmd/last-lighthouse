@@ -79,8 +79,34 @@ local function useSpecial(enemy: EnemyAI.Enemy, config: Bosses.BossConfig, targe
 	enemy.state.nextSpecial = now + busy + config.specialInterval
 end
 
+-- A guarding boss (config.guardRadius): is any player close to the place it guards?
+local function intruderNear(home: Vector3, radius: number): boolean
+	for _, player in Players:GetPlayers() do
+		local root = EnemyAI.playerBody(player)
+		if root and EnemyAI.horizontalDistance(root.Position, home) <= radius then
+			return true
+		end
+	end
+	return false
+end
+
 function Boss.step(enemy: EnemyAI.Enemy, dt: number)
 	local config = Bosses.list[bossId]
+	local guardRadius = config.guardRadius
+	if guardRadius then
+		enemy.state.home = enemy.state.home or enemy.feet
+		local health = enemy.humanoid.Health
+		if health < (enemy.state.lastHealth or health) then
+			enemy.state.angryUntil = os.clock() + (config.guardAnger or 0) -- shot: comes for the players for a while
+		end
+		enemy.state.lastHealth = health
+		local angry = os.clock() < (enemy.state.angryUntil or 0)
+		if not angry and not intruderNear(enemy.state.home, guardRadius) and os.clock() >= (enemy.state.busyUntil or 0) then
+			enemy.target = nil
+			EnemyAI.walkTowards(enemy, enemy.state.home, dt, 1) -- back to its post; no health bar until someone comes close
+			return
+		end
+	end
 	if not enemy.state.started then
 		start(enemy, config)
 	end

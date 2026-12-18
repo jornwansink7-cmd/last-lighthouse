@@ -54,6 +54,8 @@ export type BossConfig = {
 	accentColor: Color3, -- placeholder model
 	healthScale: number, -- multiplier on the Boss role's health (Config/Enemies), before difficulty or stage scaling
 	bodyColor: Color3?, -- placeholder model; nil = the Boss role's colour (Config/Enemies)
+	guardRadius: number?, -- studs: guards the place where it appeared; only comes for players this close to it and walks back otherwise (Schrootexpeditie). nil = hunts like the other enemies
+	guardAnger: number?, -- seconds a guarding boss keeps fighting after it was hit, wherever the players are (no sniping it from outside guardRadius)
 }
 
 export type SummonConfig = {
@@ -191,6 +193,48 @@ local Bosses = {
 			distance = 9,
 			markerRadius = 2,
 			text = "{boss} fluit: de ratten komen uit het riool!",
+		} :: SummonConfig,
+		-- De Sloper (Schrootexpeditie area 1)
+		DemolishStomp = {
+			kind = "Stomp",
+			color = rgb(230, 170, 40),
+			windup = 1.3,
+			radius = 40,
+			travelTime = 1,
+			ringWidth = 3,
+			damage = 28,
+			text = "{boss} stampt met zijn rupsbanden: spring over de schokgolf!",
+		} :: StompConfig,
+		BallSwing = {
+			kind = "Laser",
+			color = rgb(255, 120, 40),
+			windup = 1.4,
+			sweepTime = 1.4,
+			sweepAngle = 140,
+			length = 32,
+			width = 7,
+			damage = 34,
+			text = "{boss} zwaait met de sloopkogel: ga uit de rode baan!",
+		} :: LaserConfig,
+		DebrisRain = {
+			kind = "RocketRain",
+			color = rgb(150, 120, 95),
+			windup = 1.8,
+			rocketsPerPlayer = 3,
+			spread = 9,
+			radius = 6,
+			fallTime = 0.5,
+			damage = 26,
+			text = "{boss} smijt met brokken muur: weg uit de rode cirkels!",
+		} :: RocketRainConfig,
+		CallNeighbours = {
+			kind = "Summon",
+			windup = 1.2,
+			roleId = "Walker",
+			count = 4,
+			distance = 9,
+			markerRadius = 2,
+			text = "{boss} toetert: de buren komen kijken!",
 		} :: SummonConfig,
 		-- De Leviathan (story stage 15)
 		FloodWave = {
@@ -634,6 +678,18 @@ local Bosses = {
 			weakPointColor = rgb(120, 255, 190),
 			accentColor = rgb(60, 90, 80),
 			healthScale = 0.2, -- a story boss: players have fewer weapons and upgrades by stage 5
+		},
+		Sloper = {
+			attacks = { "DemolishStomp", "BallSwing", "DebrisRain", "CallNeighbours" },
+			specialRange = 60,
+			firstSpecialAfter = 3,
+			specialInterval = 4.5,
+			weakPointColor = rgb(255, 140, 40),
+			accentColor = rgb(230, 170, 40),
+			healthScale = 0.25, -- about 4.500 HP in area 1 (x1.2), more with more players
+			bodyColor = rgb(200, 150, 40),
+			guardRadius = 45, -- stays at the supermarket
+			guardAnger = 10,
 		},
 		Rioolreus = {
 			model = "SewerGiant",

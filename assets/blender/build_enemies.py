@@ -29,6 +29,7 @@ SETS = {"Enemies": ["enemy_shapes"], "ThemesA": ["theme_shapes_a", "theme_shapes
         "BossA": ["boss_shapes_a1", "boss_shapes_a2"],
         "BossB": ["boss_shapes_b1", "boss_shapes_b2"],
         "BossC": ["boss_shapes_c1"],
+        "BossExpA": ["boss_shapes_exp_a"],
         "Smithy": ["smithy_shapes"], "Chests": ["chest_shapes"], "Weapons": ["weapon_shapes"],
         "IslandA": ["island_shapes_a"], "IslandB": ["island_shapes_b"], "IslandC": ["island_shapes_c"], "IslandD": ["island_shapes_d"], "IslandE": ["island_shapes_e"], "IslandF": ["island_shapes_f"], "Keeper": ["keeper_shapes"],
         "Attachments": ["attachment_shapes"], "AttachPreview": ["attachment_preview"]}

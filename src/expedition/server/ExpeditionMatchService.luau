@@ -31,6 +31,7 @@ local TeleportUtil = require(script.Parent.Common.TeleportUtil)
 local EnemyAI = require(script.Parent.Match.EnemyAI)
 local EnemyService = require(script.Parent.Match.EnemyService)
 local EnemyModels = require(script.Parent.Match.EnemyModels)
+local BossRole = require(script.Parent.Match.Roles.Boss)
 local DownedService = require(script.Parent.DownedService)
 
 local Attr = GameState.Attributes
@@ -411,6 +412,12 @@ local function startMatch()
 	end
 	publish()
 
+	-- The boss guards the best loot (Map.Boss.Spawn) and stays there.
+	local bossSpawn = mapChild({ "Boss", "Spawn" })
+	if area.boss and bossSpawn and bossSpawn:IsA("BasePart") then
+		EnemyService.spawn("Boss", bossSpawn.Position)
+	end
+
 	-- Roaming groups, out of sight of the players.
 	local match = matchToken
 	task.spawn(function()
@@ -433,7 +440,12 @@ local function applyArea(newAreaId: string)
 	local index = Expeditions.index(newAreaId) or 1
 	areaId = Expeditions.order[index]
 	area = Expeditions.list[index]
-	EnemyService.configure(area.names, Difficulty.default, { health = area.health, damage = area.damage, coins = 1 })
+	local names = table.clone(area.names)
+	if area.boss then
+		names.Boss = area.boss.name
+	end
+	BossRole.setBossId(if area.boss then area.boss.id else nil)
+	EnemyService.configure(names, Difficulty.default, { health = area.health, damage = area.damage, coins = 1 })
 	EnemyModels.setModels(area.models)
 	EnemyModels.load()
 	publish()
@@ -486,9 +498,18 @@ local function onPlayerAdded(player: Player)
 	end
 end
 
-local function onEnemyKilled(_model: Model, _roleId: string, _killer: Player?, coins: number)
+local function onEnemyKilled(_model: Model, roleId: string, _killer: Player?, coins: number)
 	kills += 1
 	coinsEarned += coins
+	if roleId == "Boss" and area.boss and state == States.Playing then
+		-- A big pile of scrap for everyone still in the run.
+		for _, player in Players:GetPlayers() do
+			if result(player) == "" then
+				player:SetAttribute(PlayerAttr.Backpack, backpack(player) + area.boss.scrap)
+			end
+		end
+		Remotes.get("StoryText"):FireAllClients(`{area.boss.name} is verslagen! Iedereen krijgt {area.boss.scrap} schroot in zijn rugzak.`)
+	end
 	publish()
 end
 

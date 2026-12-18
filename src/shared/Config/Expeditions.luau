@@ -7,6 +7,12 @@
 
 export type LootKind = { min: number, max: number, displayName: string }
 
+export type AreaBoss = {
+	id: string, -- Config/Bosses.list
+	name: string, -- shown on the health bar
+	scrap: number, -- every player still in the run gets this much in their backpack when it falls
+}
+
 export type AreaConfig = {
 	id: string,
 	displayName: string,
@@ -16,6 +22,7 @@ export type AreaConfig = {
 	theme: string, -- Config/Themes
 	names: { [string]: string }, -- role id -> enemy name (also: which roles appear)
 	models: { [string]: string }?, -- role id -> model id (Config/EnemyMeshes); nil = the shared models
+	boss: AreaBoss?, -- guards the best loot (at Map.Boss.Spawn); nil = no boss
 	roleWeights: { [string]: number }, -- how often each role comes in a group
 	health: number, -- enemy health and damage compared to the base values
 	damage: number,
@@ -69,6 +76,7 @@ local Expeditions = {
 			theme = "Outskirts",
 			names = { Walker = "Buurtbewoner", Runner = "Straathond", Spitter = "Tuinman", Exploder = "Vuilniszakman", ShieldBearer = "Agent", Giant = "Vuilnisman" },
 			models = { Walker = "Resident", Runner = "StrayDog", Spitter = "Gardener", Exploder = "BagMan", ShieldBearer = "RiotCop", Giant = "BinGiant" },
+			boss = { id = "Sloper", name = "De Sloper", scrap = 100 },
 			roleWeights = { Walker = 6, Runner = 3, Spitter = 2, Exploder = 1, ShieldBearer = 0.8, Giant = 0.3 },
 			health = 1.2,
 			damage = 1.1,

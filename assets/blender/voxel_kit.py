@@ -244,6 +244,12 @@ STORY_COLORS["ExpeditionA"] = [  # Schrootexpeditie area 1: the abandoned suburb
     ("EX_BADGE", "#E0C050"), ("EX_POLICE_WHITE", "#E8ECF0"), ("EX_BATON", "#141418"), ("EX_SHIELD", "#5A7894"), ("EX_SHIELD_DARK", "#344A62"), ("EX_SHIELD_LIGHT", "#94B4CE"),
     ("EX_HIVIS", "#F07A1E"), ("EX_HIVIS_DARK", "#B4531A"), ("EX_REFLECT", "#E8E8D8"), ("EX_DUMP_GREEN", "#3C6A44"), ("EX_DUMP_DARK", "#24442C"), ("EX_DUMP_LID", "#2A2E30"), ("EX_TIRE", "#161616"),
 ]
+STORY_COLORS["BossExpA"] = [  # De Sloper, boss of Schrootexpeditie area 1
+    ("SL_YELLOW", "#E8B21E"), ("SL_YELLOW_DARK", "#A87814"), ("SL_BLACK", "#24242A"), ("SL_STEEL", "#6C7480"), ("SL_STEEL_DARK", "#3E444E"), ("SL_STEEL_LIGHT", "#A4AEB8"),
+    ("SL_RUST", "#9A522A"), ("SL_RUST_DARK", "#5E3018"), ("SL_GLASS", "#1C2A34"), ("SL_GLASS_LIGHT", "#4E6A7A"), ("SL_SKIN", "#7E9468"), ("SL_SKIN_DARK", "#4E6040"), ("SL_SKIN_LIGHT", "#A6B88C"),
+    ("SL_MOUTH", "#2A161A"), ("SL_TOOTH", "#E2D6AE"), ("SL_DENIM", "#3A5070"), ("SL_DENIM_DARK", "#24344C"), ("SL_RUBBER", "#1A1A1C"), ("SL_CONCRETE", "#9C9890"), ("SL_CONCRETE_DARK", "#6A665E"),
+    ("SL_BRICK", "#9A4E38"), ("SL_CHAIN", "#545A62"), ("SL_CORE_GLOW", "#FF8A2A"), ("SL_VENT_GLOW", "#FFD24A"), ("SL_EYE_GLOW", "#FF3A2A"), ("SL_LAMP_GLOW", "#FFF0B0"),
+]
 STORY_COLORS["IslandA"] = [c for c in STORY_COLORS["Smithy"] if not c[0].startswith("SM_SPIRIT") and not c[0].startswith("SM_BEARD")] + STORY_COLORS["IslandA"]
 STORY_COLORS["IslandB"] = STORY_COLORS["IslandA"] + [  # keeper's house, boathouse, garden
     ("IB_NAVY", "#2F5F90"), ("IB_NAVY_DARK", "#1F3F63"), ("IB_SAIL", "#EADFC2"), ("IB_SAIL_DARK", "#C9B88F"),
