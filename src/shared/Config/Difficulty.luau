@@ -15,6 +15,7 @@ export type Scaling = {
 	health: number, -- enemy and boss health
 	damage: number, -- enemy and boss damage
 	coins: number, -- coins per kill
+	speed: number?, -- enemy walk speed (default 1)
 }
 
 local Difficulty = {

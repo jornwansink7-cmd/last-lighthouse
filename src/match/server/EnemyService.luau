@@ -66,6 +66,7 @@ local scaling = NO_SCALING -- of the Defense location or story stage
 local expectedPlayers = 1 -- co-op: how many players the lobby sent along (see setExpectedPlayers)
 local spawnPoints: { Vector3 } = {}
 local seaPoints: { [number]: boolean } = {} -- indexes in spawnPoints that lie in Map.EnemySpawns.Sea (EnemyArrival)
+local glow: Enemies.EnemyGlow? = nil -- light round every enemy (setGlow)
 local dropHeight = 0 -- studs: enemies from a spawn point fall in from this high (Map.EnemySpawns.DropHeight)
 local folder: Folder
 local random = Random.new()
@@ -90,6 +91,11 @@ end
 local function coopHealthScale(): number
 	local count = math.max(expectedPlayers, #Players:GetPlayers())
 	return 1 + Difficulty.coopHealthPerPlayer * (count - 1)
+end
+
+-- A soft light round every enemy from now on (nil = none), so they can be seen coming in the dark.
+function EnemyService.setGlow(newGlow: Enemies.EnemyGlow?)
+	glow = newGlow
 end
 
 -- Where enemies walk to when no player is near, and what happens when they hit it.
@@ -256,7 +262,17 @@ function EnemyService.spawn(roleId: string, position: Vector3?): Model?
 	end
 
 	model:SetAttribute(GameState.EnemyAttributes.Role, roleId)
-	model:SetAttribute(GameState.EnemyAttributes.BaseWalkSpeed, config.walkSpeed)
+	local root = model:FindFirstChild("HumanoidRootPart")
+	if glow and root and roleId ~= "Boss" then
+		local light = Instance.new("PointLight")
+		light.Name = "EnemyGlow"
+		light.Color = glow.color
+		light.Range = glow.range
+		light.Brightness = glow.brightness
+		light.Shadows = false
+		light.Parent = root
+	end
+	model:SetAttribute(GameState.EnemyAttributes.BaseWalkSpeed, config.walkSpeed * (scaling.speed or 1))
 	EnemyAI.place(enemy)
 	model.Parent = folder
 	CollectionService:AddTag(model, ENEMY_TAG)

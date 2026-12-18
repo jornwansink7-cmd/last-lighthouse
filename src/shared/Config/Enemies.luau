@@ -22,6 +22,9 @@ local rgb = Color3.fromRGB
 -- A location's look for the grey placeholders (Config/DefenseLocations skin): body parts are mixed
 -- with `body`, the eyes glow in `eyes`, and every enemy except the boss gets one small themed
 -- piece on its head (match/server/EnemyModels: "LavaCrust", "Antenna", "Icicles", ...).
+-- A PointLight round every enemy (DefenseLocations.enemyGlow).
+export type EnemyGlow = { color: Color3, range: number, brightness: number }
+
 export type EnemySkin = {
 	body: Color3,
 	bodyMix: number, -- 0 = the role's own colour, 1 = only `body`

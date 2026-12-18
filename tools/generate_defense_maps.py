@@ -39,7 +39,16 @@ STEPS=10          # terraces up to the top: hill top at GROUND_Y + STEPS*STEP
 HILL_TOP=GROUND_Y+STEPS*STEP
 RISE=HILL_TOP-GROUND_Y   # how much the lighthouse and bell are raised
 CELL=2
-FIELD_X=(-122,122); FIELD_Z=(-96,92)
+# The maps are designed in "design" coordinates (a field of x -122..122, z -96..92) and then spread
+# out: everything beyond the moat moves SPREAD times as far from it, per axis (spread_xz), so the
+# field gets bigger while the hill, the moat and the bridges stay the same.
+SPREAD=1.5
+def spread_xz(x,z):
+    def axis(v,c):
+        d=v-c
+        return v if abs(d)<=OUTER else c+math.copysign(OUTER+(abs(d)-OUTER)*SPREAD,d)
+    return axis(x,HILL_CENTER[0]),axis(z,HILL_CENTER[1])
+FIELD_X=(int(spread_xz(-122,0)[0]),int(spread_xz(122,0)[0])); FIELD_Z=(int(spread_xz(0,-96)[1]),int(spread_xz(0,92)[1]))
 BRIDGE_WIDTH=10
 
 def part(name,size,pos,color,material=PLASTIC,props=None,children=None,turn=0,tilt=0,roll=0):
@@ -242,12 +251,13 @@ def walls(color,material,height,front=False):
     """Invisible walls round the field (the border of build() is what you see); shots pass through.
     `front`: also one on the sea side (Wolkeneiland, De Afgrond: no sea to come from)."""
     hidden={"Transparency":1,"CanQuery":False,"CastShadow":False}
+    x0,x1=FIELD_X; z0,z1=FIELD_Z; w=x1-x0+8; mz=(z0+z1)/2+60; d=z1-z0+130
     out=[
-        part("WallLeft",(4,80,300),(-124,40,25),color,material,hidden),
-        part("WallRight",(4,80,300),(124,40,25),color,material,hidden),
-        part("WallBack",(252,80,4),(0,40,-98),color,material,hidden),
+        part("WallLeft",(4,80,d),(x0-2,40,mz),color,material,hidden),
+        part("WallRight",(4,80,d),(x1+2,40,mz),color,material,hidden),
+        part("WallBack",(w,80,4),(0,40,z0-2),color,material,hidden),
     ]
-    if front: out.append(part("WallFront",(252,80,4),(0,40,94),color,material,hidden))
+    if front: out.append(part("WallFront",(w,80,4),(0,40,z1+2),color,material,hidden))
     return model("Walls",out)
 
 def moat_info(bridge_parts):
@@ -263,7 +273,7 @@ def player_spawn():
                 {"Transparency":1,"CanCollide":False,"CanQuery":False,"CanTouch":False},turn=180)
 
 def sea(color,material,props=None):
-    return part("Sea",(260,4,150),(0,GROUND_Y-2,FIELD_Z[1]+75),color,material,props)
+    return part("Sea",(FIELD_X[1]-FIELD_X[0]+120,4,220),(0,GROUND_Y-2,FIELD_Z[1]+110),color,material,props)
 
 ON_FIELD=lambda x,z: top_at(x,z,-4)
 LANTERN_POINTS=[(-18,4),(18,4),(-26,-48),(26,-48),(-60,40),(60,40),(-90,-20),(90,-20)]
@@ -444,7 +454,7 @@ def underwater():
     lh=lighthouse(c(200,215,215),c(40,130,140))
     return [lh,wave_bell(),enemy_spawns(rise=0.35,splash=c(215,195,150)),player_spawn(),moat_info(br),folder("Props",props),
         model("Ground",ground+[sea(c(30,50,70),SAND)]),folder("Water",water),
-        model("Decor",br_decor+whale),model("Dome",roll_dome(140,-95,145,c(120,200,230),c(60,80,90))),
+        model("Decor",br_decor+whale),model("Dome",roll_dome(FIELD_X[1]+20,FIELD_Z[0]+1,FIELD_Z[1]+60,c(120,200,230),c(60,80,90))),
         model("Lanterns",lanterns(LANTERN_POINTS,c(62,90,102),ON_FIELD_HILL)),walls(REEF,ROCK,10)]
 
 # ---------------------------------------------------------------------------------------------
@@ -662,15 +672,16 @@ def island_rim(grass,dirt,rock,rock_d):
 def fence():
     """An iron graveyard fence along the field edge (sides and back)."""
     out=[]; iron=c(30,30,34)
-    for x in (-121,121):
-        for z in range(-94,92,4):
+    x0,x1=FIELD_X[0]+1,FIELD_X[1]-1; z0,z1=FIELD_Z[0]+1,FIELD_Z[1]
+    for x in (x0,x1):
+        for z in range(int(z0)+1,int(z1),4):
             out.append(part("FencePost",(0.4,4,0.4),(x,GROUND_Y+2,z),iron,METAL,GHOST))
-        out.append(part("FenceRail",(0.3,0.3,186),(x,GROUND_Y+3.4,-1),iron,METAL,GHOST))
-        out.append(part("FenceRail",(0.3,0.3,186),(x,GROUND_Y+1.2,-1),iron,METAL,GHOST))
-    for x in range(-120,122,4):
-        out.append(part("FencePost",(0.4,4,0.4),(x,GROUND_Y+2,-95),iron,METAL,GHOST))
-    out.append(part("FenceRail",(242,0.3,0.3),(0,GROUND_Y+3.4,-95),iron,METAL,GHOST))
-    out.append(part("FenceRail",(242,0.3,0.3),(0,GROUND_Y+1.2,-95),iron,METAL,GHOST))
+        for y in (3.4,1.2):
+            out.append(part("FenceRail",(0.3,0.3,z1-z0),(x,GROUND_Y+y,(z0+z1)/2),iron,METAL,GHOST))
+    for x in range(int(x0)+1,int(x1),4):
+        out.append(part("FencePost",(0.4,4,0.4),(x,GROUND_Y+2,z0),iron,METAL,GHOST))
+    for y in (3.4,1.2):
+        out.append(part("FenceRail",(x1-x0,0.3,0.3),(0,GROUND_Y+y,z0),iron,METAL,GHOST))
     return out
 
 def ON_FIELD_HILL(x,z):
@@ -683,11 +694,11 @@ def ON_FIELD_HILL(x,z):
 # Invisible walls (walls()) keep everyone on the field. LOOK per map: field bumps, path colour and
 # the border: "terrain" (noisy slopes in coloured layers) or "blocks" (a city of blocks).
 BCELL=6
-BORDER_X=(122,174); BORDER_BACK=(-96,-150); BORDER_FRONT=210
+BORDER_X=(FIELD_X[1],FIELD_X[1]+52); BORDER_BACK=(FIELD_Z[0],FIELD_Z[0]-54); BORDER_FRONT=FIELD_Z[1]+118
 
 def border_height(x,z,look):
     ax=abs(x)
-    d=max(ax-BORDER_X[0],-96-z,0)
+    d=max(ax-BORDER_X[0],FIELD_Z[0]-z,0)
     closed=look.get("closed")
     if closed: d=max(d,z-FIELD_Z[1]-2)  # a pit: the wall runs round the front too
     if d<=0: return None
@@ -756,9 +767,9 @@ def border_props(look):
             k=i*7+j
             side=-1 if k%3==0 else 1
             if k%3==2:  # on the back rim
-                x=-100+((k*37)%200); z=-104-((k*13)%20)
+                x=-100*SPREAD+((k*37)%int(200*SPREAD)); z=FIELD_Z[0]-8-((k*13)%20)
             else:
-                x=side*(128+((k*11)%18)); z=-80+((k*53)%250)
+                x=side*(FIELD_X[1]+6+((k*11)%18)); z=FIELD_Z[0]+16+((k*53)%int(FIELD_Z[1]-FIELD_Z[0]+60))
             h=border_height(x,z,look)
             if h is None: continue
             y=h
@@ -796,7 +807,7 @@ LOOK={
         "glow":[c(16,60,72),c(66,20,56),c(72,56,22)]},
     "VolcanoLighthouse":{"kind":"terrain","seed":5,"height":30,"rough":7,"bumps":True,"path":(c(30,26,28),BASALT),
         "layers":[(c(42,36,38),BASALT),(c(56,48,48),BASALT),(c(70,60,58),ROCK),(c(38,32,34),BASALT)],
-        "stream":lambda x,z: (int((z+400)//6)%11==0 and abs(x)>126) or (int((x+400)//6)%13==0 and z<-100),"stream_color":(c(255,110,30),NEON),
+        "stream":lambda x,z: (int((z+400)//6)%11==0 and abs(x)>FIELD_X[1]+4) or (int((x+400)//6)%13==0 and z<FIELD_Z[0]-4),"stream_color":(c(255,110,30),NEON),
         "props":[("LavaRock",(8,7,8),c(70,60,58),ROCK),("Obsidian",(4,7,3.5),c(30,26,40),BASALT)]},
     "MoonBase":{"kind":"terrain","seed":7,"height":20,"rough":6,"scale":14,"bumps":True,"path":(c(120,120,130),SLATE),
         "layers":[(c(125,125,135),SLATE),(c(150,150,160),SLATE),(c(175,175,185),SLATE)],
@@ -815,7 +826,7 @@ LOOK={
         "props":[("Tombstone",(3,4,1.2),c(110,110,116),SLATE),("TombCross",(2.5,5,1),c(100,100,106),SLATE),("DeadTree",(6,14,6),c(60,50,44),WOOD)]},
     "CloudIsland":{"kind":"none","seed":29,"bumps":True,"path":(c(232,228,222),MARBLE_MAT),"bump_layers":(0,1),
         "layers":[(c(112,190,92),GRASS),(c(96,170,80),GRASS)]},
-    "TheAbyss":{"kind":"terrain","closed":True,"front":146,"seed":37,"height":56,"rise":3.2,"low":0.8,"rough":5,"scale":12,"bumps":True,
+    "TheAbyss":{"kind":"terrain","closed":True,"front":int(FIELD_Z[1]+54),"seed":37,"height":56,"rise":3.2,"low":0.8,"rough":5,"scale":12,"bumps":True,
         "path":(c(26,22,34),SLATE),"bump_layers":(0,1),
         "layers":[(c(42,36,52),BASALT),(c(34,28,44),BASALT),(c(52,44,64),SLATE),(c(26,22,34),BASALT)],
         "stream":lambda x,z: noise(x,z,5,41)>0.82,"stream_color":(c(150,70,230),NEON),
@@ -873,6 +884,58 @@ DECOR={
         ("BrokenScaffold",-40,76,0),("BrokenScaffold",102,0,90),("CagePost",62,-76,0),("CagePost",-102,16,90)],
 }
 
+RIGID_SKIP=("Lighthouse","WaveBell","PlayerSpawn","Moat","Ground","Walls","Dome")
+
+def _parts(node):
+    if node.get("ClassName")=="Part": yield node
+    for ch in node.get("Children",[]): yield from _parts(ch)
+
+def move_rigid(node):
+    """Moves a node and everything in it as one piece to where spread_xz sends its first part."""
+    first=next(_parts(node),None)
+    if not first: return
+    x,_,z=first["Properties"]["CFrame"]["CFrame"]["position"]
+    nx,nz=spread_xz(x,z)
+    if abs(nx-x)<1e-6 and abs(nz-z)<1e-6: return
+    for p in _parts(node):
+        pos=p["Properties"]["CFrame"]["CFrame"]["position"]
+        pos[0]=round(pos[0]+nx-x,3); pos[2]=round(pos[2]+nz-z,3)
+
+def spread_map(children):
+    """Design coordinates -> world: every prop, lantern, spawn and piece of decoration beyond the
+    moat moves out (spread_xz); the ground, the hill, the moat and the walls are already built at
+    world size."""
+    for top in children:
+        if top["Name"] in RIGID_SKIP: continue
+        stack=list(top.get("Children",[]))
+        while stack:
+            ch=stack.pop()
+            if ch.get("ClassName")=="Folder": stack+=ch.get("Children",[])
+            elif ch.get("ClassName") in ("Part","Model"): move_rigid(ch)
+    return children
+
+def show_water(children):
+    """Makes the water of the moat easier to see: a little lighter, barely transparent, and a ring of
+    foam along both edges (Decor, so the foam does not slow anyone)."""
+    water=next((ch for ch in children if ch["Name"]=="Water"),None)
+    if not water: return
+    rings=[]; surface=None; foam=None
+    for p in water["Children"]:
+        if p["Name"]!="Water": continue
+        props=p["Properties"]
+        props["Color"]=[min(1,v*0.8+0.2*1) for v in props["Color"]]
+        props["Transparency"]=min(props.get("Transparency",0),0.12)
+        top=props["CFrame"]["CFrame"]["position"][1]+props["Size"][1]/2
+        surface=top if surface is None else max(surface,top)
+        foam=[min(1,v*0.35+0.65) for v in props["Color"]]
+    if surface is None: return
+    for i,r in enumerate((INNER+0.7,OUTER-0.7)):
+        for k in range(48):
+            a=math.radians(k*7.5+3.75)
+            rings.append(part(f"Foam{i}_{k}",(1.4,0.1,2*r*math.sin(math.radians(3.75))+0.4),
+                (HILL_CENTER[0]+math.sin(a)*r,surface+0.05,HILL_CENTER[1]+math.cos(a)*r),foam,SMOOTH,dict(GHOST,Transparency=0.15),turn=k*7.5+3.75))
+    children.append(model("Foam",rings))
+
 def place_decor(name,children):
     """The decoration props of this map: markers with collision blocks, shifted off whatever is
     already there (see DECOR)."""
@@ -884,6 +947,7 @@ def place_decor(name,children):
     out=[]
     for item in DECOR.get(name,[]):
         kind,x0,z0,turn=item[:4]; lift=item[4] if len(item)>4 else 0
+        x0,z0=spread_xz(x0,z0)
         size=DECOR_SIZE[kind]; w,h,d=size[:3]; flag=size[3] if len(size)>3 else None
         r=math.hypot(w,d)/2
         def free(x,z):
@@ -923,14 +987,16 @@ if __name__=="__main__":
         if only and name not in only: continue
         look=LOOK.get(name)
         BUMPS.update(on=False,clear=[],paths=[],seed=0,path_color=None,bump_color=None)
-        children=build()
+        children=spread_map(build())
+        if not look: show_water(children)
         decor=place_decor(name,children)
         if look:
             # second pass: now that props and bridges are known, grow bumps and paths round them
             BUMPS.update(on=bool(look.get("bumps")),clear=keep_clear(children+[folder("Decor",decor)]),paths=bridge_paths(children,7),
                          seed=look.get("seed",0),path_color=look.get("path"),
                          bump_color=(lambda lay,idx: (lambda top,x,z: lay[idx[0] if top<GROUND_Y+STEP*1.5 else idx[1]]))(look["layers"],look.get("bump_layers",(0,1))) if look.get("bumps") else None)
-            children=build()
+            children=spread_map(build())
+            show_water(children)
             rim,glow=border(look)
             extra=[model("Border",rim+glow)]
             if look.get("fence"):

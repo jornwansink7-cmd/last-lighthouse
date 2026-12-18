@@ -33,6 +33,7 @@ export type LocationConfig = {
 	flashlightBrightness: number?, -- nil = StoryStages.flashlight.brightness (stronger for dark enemies)
 	storm: boolean?, -- lightning knocks out the lanterns now and then (match/server/StormService)
 	ghosts: boolean?, -- enemies are only visible in your flashlight or the lighthouse beam (match/client/MistGhostController)
+	enemyGlow: Enemies.EnemyGlow?, -- a soft light round every enemy, so you see them coming in the dark
 }
 
 local DefenseLocations = {
@@ -177,6 +178,7 @@ local DefenseLocations = {
 			skin = { body = rgb(35, 25, 50), bodyMix = 0.8, eyes = rgb(255, 60, 110), piece = "Horns", pieceColor = rgb(150, 70, 235) },
 			dark = true,
 			flashlightBrightness = 22,
+			enemyGlow = { color = rgb(170, 90, 255), range = 16, brightness = 2.2 },
 			ghosts = true,
 			names = { Walker = "Schaduwwezen", Runner = "Schaduwrenner", Flyer = "Schaduwvlieger", Climber = "Schaduwspin", Spitter = "Oogmonster", Exploder = "Vloekbol", ShieldBearer = "Zwarte ridder", Healer = "Schaduwpriester", Giant = "Schaduwreus" },
 			models = { Walker = "ShadowBeing", Runner = "RiftHound", Flyer = "ShadowWraith", Climber = "VoidSpider", Spitter = "EyeMonster", Exploder = "CurseOrb", ShieldBearer = "BlackKnight", Healer = "ShadowPriest", Giant = "ShadowGiant" },
@@ -190,6 +192,10 @@ for _, location in DefenseLocations.list do
 end
 
 -- Health, damage and coin multipliers of a location (all 1 for location 1).
+-- Enemies walk this much slower in Verdedigen than their walkSpeed in Config/Enemies (the maps
+-- are 1.5 times as big since 18-12-2026; bosses and flyers too).
+DefenseLocations.enemySpeed = 0.75
+
 function DefenseLocations.scaling(locationId: string): Difficulty.Scaling
 	local location = DefenseLocations.byId[locationId]
 	local steps = (if location then table.find(DefenseLocations.list, location) or 1 else 1) - 1
@@ -197,6 +203,7 @@ function DefenseLocations.scaling(locationId: string): Difficulty.Scaling
 		health = DefenseLocations.healthPerLocation ^ steps,
 		damage = DefenseLocations.damagePerLocation ^ steps,
 		coins = DefenseLocations.coinsPerLocation ^ steps,
+		speed = DefenseLocations.enemySpeed,
 	}
 end
 

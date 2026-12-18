@@ -59,6 +59,7 @@ local function apply(newLocation: DefenseLocations.LocationConfig, newDifficulty
 	local names = table.clone(location.names)
 	names.Boss = location.bossName
 	EnemyService.configure(names, difficultyId, DefenseLocations.scaling(location.id))
+	EnemyService.setGlow(location.enemyGlow)
 	EnemyModels.setSkin(location.skin)
 	EnemyModels.setModels(location.models)
 	BossRole.setBossId(location.bossId)
