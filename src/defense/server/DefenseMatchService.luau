@@ -81,6 +81,7 @@ local function loadMap()
 	local template = folder:FindFirstChild(location.map) or folder:WaitForChild(FALLBACK_MAP)
 	local map = template:Clone()
 	map.Name = "Map"
+	map:SetAttribute("MapId", template.Name) -- defense/client/DefenseMapModels dresses it by this name
 	map.Parent = workspace
 	-- Maps with a hill say where players start (Map.PlayerSpawn): move the place's spawn there.
 	local playerSpawn = map:FindFirstChild("PlayerSpawn")

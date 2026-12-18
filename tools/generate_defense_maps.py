@@ -151,16 +151,24 @@ def bridges(angles,deck,deck_mat,rail,rail_mat,moat_floor):
     for i,a in enumerate(angles):
         dx,dz=math.sin(math.radians(a)),math.cos(math.radians(a))
         cx,cz=HILL_CENTER[0]+dx*mid,HILL_CENTER[1]+dz*mid
-        out.append(part(f"Bridge{i+1}",(BRIDGE_WIDTH,1,length),(cx,GROUND_Y+0.25-0.5,cz),deck,deck_mat,turn=a))
+        inside=[]  # rails and posts: hidden with the bridge block when its model loads
         for s in (-1,1):
             px,pz=cx+dz*s*(BRIDGE_WIDTH/2+0.4),cz-dx*s*(BRIDGE_WIDTH/2+0.4)
-            decor.append(part(f"Rail{i+1}",(0.8,1.2,length-6),(px,GROUND_Y+0.85,pz),rail,rail_mat,turn=a))
+            inside.append(part("Rail",(0.8,1.2,length-6),(px,GROUND_Y+0.85,pz),rail,rail_mat,turn=a))
             for k in (-1,1):
                 ex,ez=px+dx*k*(length/2-3),pz+dz*k*(length/2-3)
-                decor.append(part(f"Post{i+1}",(1.4,2.6,1.4),(ex,GROUND_Y+1.3,ez),rail,rail_mat,turn=a))
+                inside.append(part("Post",(1.4,2.6,1.4),(ex,GROUND_Y+1.3,ez),rail,rail_mat,turn=a))
             # pillars under the bridge
             decor.append(part(f"Pillar{i+1}",(1.6,abs(moat_floor)+0.5,1.6),(px-dx*0,moat_floor/2,pz),rail,rail_mat,turn=a))
+        out.append(part(f"Bridge{i+1}",(BRIDGE_WIDTH,1,length),(cx,GROUND_Y+0.25-0.5,cz),deck,deck_mat,children=inside,turn=a))
     return out,decor
+
+def prop(model_id,x,z,turn,placeholders,y=None):
+    """A marker for a voxel model of Config/DefenseMapModels (its feet at the marker); the blocks
+    inside are what you see until the model has loaded, and they keep colliding after."""
+    y=GROUND_Y if y is None else y
+    return part(model_id,(1,0.2,1),(x,y,z),c(255,80,80),PLASTIC,
+                {"Transparency":1,"CanCollide":False,"CanQuery":False,"CanTouch":False},placeholders,turn=turn)
 
 def lanterns(points,post,y_of):
     out=[]
@@ -227,10 +235,14 @@ def neon():
         decor.append(part(f"Tower{i}",(w,h,w),(x,h/2,z),c(28,30,42),METAL,GHOST))
         for k in range(int(h//12)):
             decor.append(part(f"Window{i}_{k}",(w+0.2,0.6,w+0.2),(x,8+k*12,z),PINK if (i+k)%3==0 else CYAN,NEON,GHOST))
-    decor.append(part("Barricade1",(10,2.6,1.2),(-45,GROUND_Y+1.3,70),c(70,74,92),METAL))
-    decor.append(part("Barricade2",(10,2.6,1.2),(45,GROUND_Y+1.3,70),c(70,74,92),METAL))
+    props=[]
+    for i,(x,z,t) in enumerate([(-45,70,0),(45,70,180),(-95,-40,90),(92,45,270)]):
+        props.append(prop("NeonCrates",x,z,t,[part("Crates",(6,5.5,3.5),(x,GROUND_Y+2.75,z),c(70,74,92),METAL,turn=t)]))
+    for i,(x,z,t) in enumerate([(-100,60,60),(100,-60,240)]):
+        props.append(prop("NeonSign",x,z,t,[part("SignBoard",(12,6,1),(x,GROUND_Y+11,z),c(40,42,56),METAL,turn=t),
+            part("SignLegs",(10,8,1),(x,GROUND_Y+4,z),c(40,42,56),METAL,dict(GHOST,Transparency=1),turn=t)]))
     lh=lighthouse(c(225,228,240),c(60,230,255))
-    return [lh,wave_bell(),enemy_spawns(),player_spawn(),moat_info(br),
+    return [lh,wave_bell(),enemy_spawns(),player_spawn(),moat_info(br),folder("Props",props),
         model("Ground",ground+[sea(c(15,30,55),SMOOTH,{"Transparency":0.1})]),folder("Water",water),
         model("Decor",br_decor+decor),model("Lanterns",lanterns(LANTERN_POINTS,c(50,52,64),ON_FIELD_HILL)),walls(c(30,32,44),METAL,18)]
 
@@ -256,10 +268,14 @@ def volcano():
         part("LavaFallLeft",(10,90,2),(-20,50,274),LAVA_D,NEON,GHOST),
         part("LavaFallRight",(8,70,2),(28,40,274),LAVA_D,NEON,GHOST),
     ]
-    for i,(x,z,w,h,d) in enumerate([(-90,60,14,9,12),(88,70,10,6,14),(-75,-70,8,12,8),(78,-65,12,7,9),(30,110,6,5,6),(-35,115,7,4,8),(-105,0,9,14,10),(104,10,8,10,9)]):
-        decor.append(part(f"Rock{i}",(w,h,d),(x,GROUND_Y+h/2,z),BAS_L,ROCK,turn=i*23))
+    props=[]
+    sizes={"LavaRock":(10.5,8.5,9.5),"LavaRockB":(7.5,5.5,6),"Obsidian":(5,8,4)}
+    for i,(kind,x,z) in enumerate([("LavaRock",-90,60),("LavaRockB",88,70),("Obsidian",-75,-70),("LavaRock",78,-65),("LavaRockB",30,110),
+                                    ("LavaRockB",-35,115),("Obsidian",-105,0),("LavaRock",104,10)]):
+        w,h,d=sizes[kind]
+        props.append(prop(kind,x,z,i*23,[part("Rock",(w*0.8,h*0.9,d*0.8),(x,GROUND_Y+h*0.45,z),BAS_L,ROCK,turn=i*23)]))
     lh=lighthouse(c(60,55,55),c(200,70,40))
-    return [lh,wave_bell(),enemy_spawns(),player_spawn(),moat_info(br),
+    return [lh,wave_bell(),enemy_spawns(),player_spawn(),moat_info(br),folder("Props",props),
         model("Ground",ground+[sea(c(160,50,20),CRACKED_LAVA)]),folder("Lava",lava),
         model("Decor",br_decor+decor),model("Lanterns",lanterns(LANTERN_POINTS,c(50,45,45),ON_FIELD_HILL)),walls(BAS,BASALT,18)]
 
@@ -279,14 +295,18 @@ def moon():
     for i,(x,z,r) in enumerate([(-80,60,12),(70,75,9),(-60,-70,8),(85,-55,10),(30,120,7),(-100,10,6)]):
         decor.append(cylinder(f"CraterRim{i}",1.4,r,(x,GROUND_Y,z),RIM,SLATE))
         decor.append(cylinder(f"CraterFloor{i}",1.5,r-2.5,(x,GROUND_Y-0.05,z),FLOOR,SLATE))
-    for i,(x,z,r) in enumerate([(-95,-60,9),(95,-75,11)]):
-        decor.append(ball(f"Dome{i}",r*2,(x,GROUND_Y,z),GLASSC,GLASS,{"Transparency":0.35}))
-        decor.append(cylinder(f"DomeBase{i}",1,r+0.5,(x,GROUND_Y+0.5,z),PANEL,METAL))
-    decor.append(part("DishPost",(1.2,8,1.2),(22,HILL_TOP+4,-48),PANEL,METAL))
-    decor.append(cylinder("Dish",0.6,4,(22,HILL_TOP+8.4,-48),PANEL,METAL))
+    props=[]
+    for i,(x,z,t) in enumerate([(-95,-60,60),(95,-75,300)]):  # habitats (9 studs round, like the model)
+        props.append(prop("MoonDome",x,z,t,[ball("Dome",18,(x,GROUND_Y,z),GLASSC,GLASS,{"Transparency":0.35}),
+            cylinder("DomeBase",1,9.5,(x,GROUND_Y+0.5,z),PANEL,METAL)]))
+    props.append(prop("MoonDish",22,-48,200,[part("DishPost",(1.2,8,1.2),(22,HILL_TOP+4,-48),PANEL,METAL),
+        cylinder("Dish",0.6,4,(22,HILL_TOP+8.4,-48),PANEL,METAL,{"CanCollide":False})],y=HILL_TOP))
+    for i,(x,z,t) in enumerate([(-30,95,20),(105,40,130),(-110,-20,250)]):
+        props.append(prop("MoonRock",x,z,t,[part("Rock",(7,3.4,5.5),(x,GROUND_Y+1.7,z),DUST_D,SLATE,turn=t)]))
+    props.append(prop("Rover",60,100,35,[part("Rover",(8,7,9),(60,GROUND_Y+3.5,100),PANEL,METAL,turn=35)]))
     sky=[ball("Earth",60,(-120,220,420),EARTH,SMOOTH,GHOST),ball("EarthCloud",61,(-118,222,418),c(240,245,255),SMOOTH,dict(GHOST,Transparency=0.6))]
     lh=lighthouse(c(225,225,230),c(120,125,135))
-    return [lh,wave_bell(),enemy_spawns(),player_spawn(),moat_info(br),
+    return [lh,wave_bell(),enemy_spawns(),player_spawn(),moat_info(br),folder("Props",props),
         model("Ground",ground+[sea(DUST,SLATE)]),
         model("Decor",br_decor+decor),model("Sky",sky),model("Lanterns",lanterns(LANTERN_POINTS,c(110,115,125),ON_FIELD_HILL)),walls(DUST_D,SLATE,18)]
 

@@ -1,0 +1,31 @@
+--!strict
+-- Which voxel models (Config/DefenseMeshParts, made by assets/blender/defense_shapes_*.py) dress
+-- which Defense map. defense/client/DefenseMapModels lays them over the blocks of the map; the blocks
+-- turn invisible once a model has loaded, but stay for collisions. A map or model that is missing
+-- here or in DefenseMeshParts (not imported yet) keeps its blocks.
+--   lighthouse   over Map.Lighthouse (its feet at the bottom of the Tower); the Lamp stays visible
+--   bridge       over every part in Map.Moat.Bridges (and the rails inside it)
+--   Map.Props    marker parts named after a model: the model stands on the marker, the blocks
+--                inside the marker are its placeholder
+-- Models look along -Z; `turn` (degrees round Y) points the lighthouse door at the sea (+Z).
+
+export type MapModels = {
+	texture: string, -- the texture of the Studio import of that set
+	lighthouse: string?,
+	bridge: string?,
+}
+
+local DefenseMapModels = {
+	lighthouseTurn = 180,
+	lighthouseHide = { "Tower", "StripeLow", "StripeHigh", "Gallery", "Roof", "Door" },
+	bridgeDepth = 2, -- studs from a bridge model's feet to the top of its deck (BRIDGE_DEPTH)
+	TEXTURE_A = "", -- fill in after importing assets/models/defense/DefenseA.fbx
+}
+
+DefenseMapModels.maps = {
+	NeonLighthouse = { texture = DefenseMapModels.TEXTURE_A, lighthouse = "NeonTower", bridge = "NeonBridge" },
+	VolcanoLighthouse = { texture = DefenseMapModels.TEXTURE_A, lighthouse = "VolcanoTower", bridge = "VolcanoBridge" },
+	MoonBase = { texture = DefenseMapModels.TEXTURE_A, lighthouse = "MoonTower", bridge = "MoonBridge" },
+} :: { [string]: MapModels }
+
+return DefenseMapModels

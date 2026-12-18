@@ -305,13 +305,25 @@ STORY_COLORS["BossExpC"] = [  # De Proefreus, boss of Schrootexpeditie area 3
     ("PR_TUBE", "#3A8A5A"), ("PR_TAG", "#E8E8E0"), ("PR_GOO", "#7AC03A"), ("PR_MASK", "#2E3236"), ("PR_MASK_FILTER", "#5A5E62"), ("PR_CANISTER", "#4A8AA8"),
     ("PR_CORE_GLOW", "#7AFF3A"), ("PR_VENT_GLOW", "#3AFFD0"), ("PR_EYE_GLOW", "#FF3A2A"), ("PR_PUSTULE_GLOW", "#C0FF40"), ("PR_SPRAY_GLOW", "#9AFF5A"),
 ]
+STORY_COLORS["DefenseA"] = [  # Defense maps Neon, Vulkaan, Maan: lighthouses, bridges and props
+    ("DA_PLATE", "#3A3E52"), ("DA_PLATE_DARK", "#262938"), ("DA_PLATE_LIGHT", "#555B78"), ("DA_PLATE_SEAM", "#1A1C26"), ("DA_CABLE", "#14151C"),
+    ("DA_DOOR", "#2E3244"), ("DA_SCREEN", "#10121C"), ("DA_CRATE", "#4A4E66"), ("DA_CRATE_DARK", "#33364A"),
+    ("DA_NEON_CYAN_GLOW", "#3CE6FF"), ("DA_NEON_PINK_GLOW", "#FF46C8"),
+    ("DA_BASALT", "#2E2828"), ("DA_BASALT_DARK", "#1E1A1A"), ("DA_BASALT_LIGHT", "#463C3A"), ("DA_MORTAR", "#181414"),
+    ("DA_EMBER", "#B8461E"), ("DA_EMBER_DARK", "#7A2A14"), ("DA_IRON", "#3A3634"), ("DA_DOOR_WOOD", "#4A3020"),
+    ("DA_LAVA_GLOW", "#FF6E1E"), ("DA_OBSIDIAN", "#1A1424"), ("DA_OBSIDIAN_LIGHT", "#3A2E52"),
+    ("DA_PANEL_WHITE", "#E2E2E8"), ("DA_PANEL_DUST", "#C8C6C0"), ("DA_PANEL_GREY", "#9A9EA8"), ("DA_PANEL_DARK", "#5A5E68"), ("DA_PANEL_SEAM", "#7A7E88"),
+    ("DA_SOLAR", "#1E3A6A"), ("DA_GRATING", "#7A7E86"), ("DA_GLASS", "#AADCFF"), ("DA_TYRE", "#2A2A2E"),
+    ("DA_MOONROCK", "#8E8E98"), ("DA_MOONROCK_LIGHT", "#AEAEB8"), ("DA_MOONROCK_DARK", "#64646E"),
+    ("DA_ALIEN_GREEN_GLOW", "#78FF78"), ("DA_SIGNAL_GLOW", "#FF3A3A"),
+]
 STORY_COLORS["AttachPreview"] = STORY_COLORS["Weapons"]
 STORY_COLORS["Keeper"] = STORY_COLORS["Smithy"]  # the ghost fisherman: the colours of the smithy, so its texture fits
 
 
 def use_story_palette(name):
     """Call this before importing the shape modules: they copy COLORS."""
-    kept = [] if name in ("Chests", "Weapons", "Attachments", "AttachPreview") or name.startswith("Island") else [(n, c) for n, c in PALETTE if not n.startswith(STORY_DROP)]
+    kept = [] if name in ("Chests", "Weapons", "Attachments", "AttachPreview") or name.startswith(("Island", "Defense")) else [(n, c) for n, c in PALETTE if not n.startswith(STORY_DROP)]
     PALETTE[:] = kept + STORY_COLORS[name]
     assert len(PALETTE) <= GRID * GRID
     COLORS.clear()
