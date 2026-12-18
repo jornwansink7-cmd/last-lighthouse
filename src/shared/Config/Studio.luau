@@ -27,7 +27,7 @@ local Studio = {
 	defenseLocation = "NeonLighthouse", -- key in Config/DefenseLocations
 	difficulty = "Normal", -- key in Config/Difficulty
 	storyStage = 1,
-	expeditionArea = "Outskirts", -- key in Config/Expeditions
+	expeditionArea = "Factory", -- key in Config/Expeditions
 	startWave = 1, -- Defense: begin at this wave
 	wavePause = 3 :: number?, -- Defense: seconds between waves instead of Config/Waves.pauseBetweenWaves (nil = normal)
 

@@ -158,6 +158,7 @@ local Sounds = {
 		Abyss = { { loop = "Evil", volume = 1, pitch = 0.8 }, { loop = "Waves", volume = 0.4, pitch = 0.8 } },
 		StoryCoast = { { loop = "Waves", volume = 1 }, { loop = "Wind", volume = 0.5 } },
 		Outskirts = { { loop = "Wind", volume = 0.8, pitch = 0.9 }, { loop = "Evil", volume = 0.25, pitch = 0.9 }, { loop = "Waves", volume = 0.3 } },
+		Factory = { { loop = "Rumble", volume = 0.7, pitch = 0.7 }, { loop = "Throb", volume = 0.35, pitch = 0.8 }, { loop = "Drips", volume = 0.4 }, { loop = "Wind", volume = 0.3 } },
 		StorySwamp = { { loop = "Forest", volume = 0.8, pitch = 0.85 }, { loop = "Evil", volume = 0.3 } },
 		StoryMine = { { loop = "Drips", volume = 1, pitch = 0.8 }, { loop = "Rumble", volume = 0.8 } },
 		StoryTown = { { loop = "Rain", volume = 0.7 }, { loop = "Waves", volume = 0.5 } },

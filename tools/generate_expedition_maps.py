@@ -9,6 +9,7 @@
 #   Extraction/Zone         stand in here when the boat is there (invisible)
 #   Extraction/Boat         hidden until the boat arrives
 #   Lanterns/<parts>        lights (coloured by the theme)
+#   PoisonClouds/<parts>    toxic pools that hurt players (match/server/HazardService)
 # Roblox: +X east, +Z north. The sea is in the north.
 import json, math, os, random
 
@@ -234,10 +235,183 @@ def outskirts():
         folder("Lanterns",lanterns),folder("Boss",boss),model("Extraction",extraction),
         part("StartSpawn",(8,1,8),(0,0.5,-140),GREY_L,SMOOTH,props=HIDDEN,turn=180)])
 
+# ---------------------------------------------------------------- Area 2: Industriële fabriek
+TOXIC=c(120,200,40); YELLOW=c(220,170,40); SODIUM=c(255,170,80); STEEL=c(105,110,118); STEEL_D=c(62,66,72)
+CONTAINERS=[c(160,60,45),c(50,90,140),c(60,120,70),c(190,140,40),c(120,120,125),c(140,70,110)]
+
+# A big factory hall: tall walls, roller doors (holes), a row of high windows, a roof and hanging lamps.
+# doors = list of (side, centre along that side, width); side = "S", "N", "W" or "E".
+def hall(name,x,z,w,d,h,doors,col,lanterns,lamp_rows=2):
+    t=1.2; p=[part("Floor",(w,0.4,d),(x,0.2,z),c(92,92,90),CONCRETE)]
+    holes={"S":[],"N":[],"W":[],"E":[]}
+    for side,cen,width in doors: holes[side].append((cen,width,0,min(h-3,12)))
+    for side in ("W","E"):
+        span=d-2*t; n=int(span//14)
+        for i in range(n): holes[side].append((z-span/2+14*(i+0.5),6,h-6,h-2.5))
+    p+=wall("South","x",z-d/2+t/2,x-w/2,x+w/2,h,t,col,holes["S"],material=METAL)
+    p+=wall("North","x",z+d/2-t/2,x-w/2,x+w/2,h,t,col,holes["N"],material=METAL)
+    p+=wall("West","z",x-w/2+t/2,z-d/2+t,z+d/2-t,h,t,col,holes["W"],material=METAL)
+    p+=wall("East","z",x+w/2-t/2,z-d/2+t,z+d/2-t,h,t,col,holes["E"],material=METAL)
+    p.append(part("Roof",(w+1,1,d+1),(x,h+0.5,z),STEEL_D,CORRODED))
+    for i in range(int(d//12)): p.append(part(f"Beam{i}",(w-2,1,1),(x,h-0.6,z-d/2+6+12*i),STEEL,METAL))
+    for r in range(lamp_rows):
+        lx=x-w/4+r*(w/2) if lamp_rows==2 else x
+        for j in range(int(d//28)):
+            lz=z-d/2+14+28*j
+            lanterns.append(part(f"{name}Lamp{r}_{j}",(2.4,0.6,2.4),(lx,h-1.6,lz),SODIUM,NEON,props={"CanCollide":False},children=[light(40,0.8,SODIUM)]))
+    return p
+
+def ramp_to(name,x,z0,z1,top,width=5):
+    run=z1-z0; length=math.hypot(run,top); ang=math.degrees(math.atan2(top,run))
+    return part(name,(width,0.6,length),(x,top/2,(z0+z1)/2),STEEL,DIAMOND,tilt=-ang)
+
+def factory():
+    rnd=random.Random(23)
+    world=[]; loot=[]; halls=[]; props=[]; lanterns=[]; toxic=[]
+    world.append(part("Ground",(330,4,300),(0,-2,-5),c(70,70,72),CONCRETE))
+    world.append(part("Sea",(500,2,200),(0,-2.5,240),WATER,SMOOTH,props={"Transparency":0.25,**GHOST}))
+    world.append(part("SeaFloor",(500,2,200),(0,-6,240),c(30,40,50),GROUND))
+    for i,(size,pos) in enumerate([((330,8,2),(0,4,-155)),((2,8,300),(-165,4,-5)),((2,8,300),(165,4,-5))]):
+        world.append(part(f"Fence{i}",size,pos,STEEL_D,METAL,props={"Transparency":0.35}))
+    world.append(part("Quay",(330,3,22),(0,-1.4,140),GREY,CONCRETE))
+    for i,x in enumerate(range(-150,151,25)): world.append(part(f"Bollard{i}",(1,1.4,1),(x,0.8,149.5),GREY_D,METAL))
+    # Roads: the main road from the gate to the quay and a ring between the halls.
+    world.append(part("RoadMain",(16,0.2,290),(0,0.1,-5),ROAD,ASPHALT))
+    world.append(part("RoadRing",(300,0.2,14),(0,0.12,30),ROAD,ASPHALT))
+    world.append(part("RoadSouth",(300,0.2,12),(0,0.12,-118),ROAD,ASPHALT))
+    for i,z in enumerate(range(-140,130,12)): world.append(part(f"LineMain{i}",(0.4,0.05,5),(0,0.23,z),YELLOW,SMOOTH,props=GHOST))
+    for i in range(18):
+        world.append(part(f"Stain{i}",(rnd.uniform(3,8),0.06,rnd.uniform(3,8)),(rnd.uniform(-150,150),0.06,rnd.uniform(-140,125)),c(40,42,40),SMOOTH,props=GHOST,turn=rnd.uniform(0,180)))
+    # Gate in the south fence (where you start).
+    for s in (-1,1): world.append(part(f"GatePost{s}",(2,10,2),(s*10,5,-153),YELLOW,METAL))
+    world.append(part("GateSign",(22,2.5,0.6),(0,10,-153),STEEL_D,METAL))
+
+    # Hall A (west): machine hall with presses and lathes.
+    ax,az,aw,ad,ah=-95,-45,70,110,18
+    a=hall("A",ax,az,aw,ad,ah,[("E",az-25,12),("E",az+30,12),("N",ax,10),("S",ax+10,10)],c(120,95,70),lanterns)
+    for row,dx in enumerate((-18,0,18)):
+        for k,dz in enumerate(range(-40,45,20)):
+            if rnd.random()<0.15: continue
+            mx,mz=ax+dx,az+dz
+            a.append(part(f"Press{row}_{k}",(6,7,8),(mx,3.9,mz),rnd.choice([STEEL,c(70,90,110),c(110,60,45)]),METAL))
+            a.append(part(f"PressHead{row}_{k}",(4,3,5),(mx,9,mz),STEEL_D,METAL))
+            if rnd.random()<0.55: loot.append(part("Crate",(2.6,2.6,2.6),(mx+rnd.choice([-5,5]),1.7,mz+rnd.uniform(-3,3)),WOODC,WOOD))
+            if rnd.random()<0.35: loot.append(part("Pile",(3,1.4,3),(mx+rnd.choice([-6,6]),1.1,mz+rnd.uniform(-6,6)),GREY_D,CORRODED))
+    a.append(part("Crane",(aw-4,1.4,3),(ax,ah-3,az+10),YELLOW,METAL))
+    a.append(part("CraneHook",(1.2,6,1.2),(ax+8,ah-7,az+10),STEEL_D,METAL))
+    wreck_kind=lambda x,z,turn: loot.append(part("Wreck",(4.6,3,7),(x,1.6,z),rnd.choice([YELLOW,c(200,120,30),RUST]),CORRODED,turn=turn))
+    wreck_kind(ax-26,az+45,10); wreck_kind(ax+27,az-48,95)
+    halls.append(model("HallA",a))
+
+    # Hall B (east): two long conveyor belts and a catwalk along the east wall.
+    bx,bz,bw,bd,bh=95,-45,70,110,18
+    b=hall("B",bx,bz,bw,bd,bh,[("W",bz-25,12),("W",bz+30,12),("N",bx-10,10),("S",bx,10)],c(85,100,110),lanterns)
+    for i,dx in enumerate((-14,6)):
+        b.append(part(f"Belt{i}",(4,2.6,84),(bx+dx,1.5,bz),c(40,40,42),FABRIC))
+        b.append(part(f"BeltFrame{i}",(4.6,0.6,86),(bx+dx,2.9,bz),YELLOW,METAL))
+        for k,dz in enumerate(range(-38,40,19)):
+            if rnd.random()<0.6: loot.append(part("Crate",(2.6,2.6,2.6),(bx+dx,4.5,bz+dz),WOODC,WOOD))
+        b.append(part(f"BeltMachine{i}",(8,8,8),(bx+dx,4.2,bz+47),c(70,90,110),METAL))
+    cwx=bx+bw/2-4.5; cz0=bz-30
+    b.append(ramp_to("CatwalkRamp",cwx,cz0-20,cz0,8))
+    b.append(part("Catwalk",(5,0.6,70),(cwx,8,cz0+35),STEEL,DIAMOND))
+    b.append(part("CatwalkRail",(0.3,2.4,70),(cwx-2.6,9.4,cz0+35),YELLOW,METAL))
+    for dz in (8,30,52): loot.append(part("Crate",(2.6,2.6,2.6),(cwx+0.6,9.6,cz0+dz),WOODC,WOOD))
+    loot.append(part("Pile",(3,1.4,3),(cwx,9,cz0+66),GREY_D,CORRODED))
+    for i in range(7): loot.append(part("Pile",(3,1.4,3),(bx+rnd.uniform(-30,22),1.1,bz+rnd.uniform(-50,50)),GREY_D,CORRODED))
+    wreck_kind(bx-24,bz-40,0); wreck_kind(bx-25,bz+20,180)
+    halls.append(model("HallB",b))
+
+    # Hall C (north-west): warehouse with the vault room. The boss waits on the forecourt in front of it.
+    cx,cz,cw,cd,ch=-95,90,64,44,16
+    door=cz-cd/2
+    cc=hall("C",cx,cz,cw,cd,ch,[("S",cx,14),("E",cz+8,8)],c(130,125,115),lanterns,lamp_rows=1)
+    for i,dx in enumerate((-22,-11,11,22)):
+        cc.append(part(f"Rack{i}",(4,9,20),(cx+dx,4.7,cz-4),STEEL,METAL))
+        for k in range(2):
+            if rnd.random()<0.7: loot.append(part("Crate",(2.6,2.6,2.6),(cx+dx+rnd.choice([-3.5,3.5]),1.7,cz-12+k*12),WOODC,WOOD))
+    vz=cz+cd/2-8 # vault room at the back
+    cc+=wall("VaultWall","x",vz-6,cx-14,cx+14,10,1.2,STEEL_D,[(cx,5,0,7.5)],material=DIAMOND)
+    cc+=wall("VaultWest","z",cx-14,vz-6,cz+cd/2-1.2,10,1.2,STEEL_D,material=DIAMOND)
+    cc+=wall("VaultEast","z",cx+14,vz-6,cz+cd/2-1.2,10,1.2,STEEL_D,material=DIAMOND)
+    cc.append(part("VaultRoof",(29,0.8,14),(cx,10.4,vz+1),STEEL_D,DIAMOND))
+    cc.append(part("VaultDoor",(6,6,0.8),(cx+5.5,3.4,vz-8.5),c(150,150,155),DIAMOND,turn=-60))
+    for dx in (-9,9): loot.append(part("Safe",(3.4,4,3),(cx+dx,2.2,vz+3),c(60,65,70),DIAMOND))
+    loot.append(part("Crate",(2.6,2.6,2.6),(cx,1.7,vz+4),WOODC,WOOD))
+    cc.append(part("Sign",(20,3,0.6),(cx,ch-2,door-0.9),c(60,70,90),SMOOTH))
+    halls.append(model("HallC",cc))
+    boss=[part("Spawn",(4,1,4),(cx,0.5,door-14),RED,NEON,props=HIDDEN,turn=180)]
+    props.append(part("Forecourt",(40,0.3,26),(cx,0.15,door-12),c(85,85,82),CONCRETE))
+
+    # Boiler house with the big chimney (middle).
+    hx,hz=-28,-60
+    bh2=hall("D",hx,hz,26,24,12,[("E",hz,6),("W",hz+5,6)],c(110,70,55),lanterns,lamp_rows=1)
+    bh2.append(part("Boiler",(10,8,10),(hx,4.4,hz),RUST,CORRODED))
+    bh2.append(part("Chimney",(7,70,7),(hx-6,35,hz+18),c(120,70,55),BRICK))
+    bh2.append(part("ChimneyBand",(7.4,2,7.4),(hx-6,62,hz+18),c(230,230,230),SMOOTH))
+    lanterns.append(part("ChimneyLamp",(1.4,1.4,1.4),(hx-6,70.7,hz+18),RED,NEON,props={"CanCollide":False},children=[light(30,1,RED)]))
+    loot.append(part("Pile",(3,1.4,3),(hx+8,1.1,hz-6),GREY_D,CORRODED))
+    loot.append(part("Crate",(2.6,2.6,2.6),(hx-8,1.7,hz-7),WOODC,WOOD))
+    halls.append(model("BoilerHouse",bh2))
+
+    # Container yard (north-east): stacks with alleys between them.
+    k=0
+    for row,z in enumerate((55,78,101)):
+        for x in range(40,151,13):
+            if rnd.random()<0.18: continue
+            k+=1; col=rnd.choice(CONTAINERS)
+            props.append(part(f"Container{k}",(9,8.5,20),(x,4.25,z),col,CORRODED))
+            if rnd.random()<0.45: props.append(part(f"Container{k}Top",(9,8.5,20),(x,12.75,z+rnd.uniform(-1,1)),rnd.choice(CONTAINERS),CORRODED))
+            if rnd.random()<0.35: loot.append(part("Crate",(2.6,2.6,2.6),(x+6.5,1.7,z+rnd.uniform(-7,7)),WOODC,WOOD))
+    for i in range(10): loot.append(part("Pile",(3,1.4,3),(rnd.uniform(36,150),1,rnd.choice([44,66,89,112])),GREY_D,CORRODED))
+    props.append(part("CraneTower",(4,40,4),(30,20,90),YELLOW,METAL))
+    props.append(part("CraneArm",(60,3,3),(60,40,90),YELLOW,METAL))
+    props.append(part("CraneCable",(0.6,20,0.6),(80,29,90),STEEL_D,METAL,props=GHOST))
+
+    # Toxic pools (damage players, see HazardService) with leaking barrels around them.
+    for i,(x,z,w,d) in enumerate([(-30,-5,22,14),(30,-80,18,24),(40,0,16,12),(-140,40,14,20),(-30,40,12,10),(140,20,16,10),(-120,-130,18,12)]):
+        toxic.append(part(f"Pool{i}",(w,0.5,d),(x,0.25,z),TOXIC,NEON,props={"Transparency":0.25,**GHOST},turn=rnd.uniform(-20,20)))
+        for j in range(3):
+            ang=rnd.uniform(0,6.28)
+            props.append(part(f"Barrel{i}_{j}",(2,3,2),(x+math.cos(ang)*(w/2+1.5),1.5,z+math.sin(ang)*(d/2+1.5)),rnd.choice([c(60,110,50),YELLOW,RUST]),METAL,
+                              tilt=0 if rnd.random()<0.6 else 90,turn=rnd.uniform(0,180)))
+
+    # Forklifts and trucks in the yard (searchable), pipes, piles of scrap.
+    for x,z,turn in [(-8,-100,10),(10,10,-80),(-55,10,90),(55,-110,0),(-60,-120,30),(20,60,95),(-40,70,20),(140,-120,80),(-145,-10,0),(25,120,90)]:
+        wreck_kind(x,z,turn)
+    for i in range(14):
+        loot.append(part("Pile",(3,1.4,3),(rnd.choice([-1,1])*rnd.uniform(12,55),0.9,rnd.uniform(-140,120)),GREY_D,CORRODED))
+    for i,(x,z,length,turn) in enumerate([(-40,-30,40,0),(40,-30,40,0),(0,-140,20,90),(-150,100,30,0)]):
+        props.append(part(f"Pipe{i}",(2.4,2.4,length),(x,6,z),STEEL,METAL,turn=turn))
+        for j in (-1,1): props.append(part(f"PipeLeg{i}_{j}",(1,6,1),(x+(j*length/2.5 if turn==90 else 0),3,z+(0 if turn==90 else j*length/2.5)),STEEL_D,METAL))
+
+    # Floodlights on poles: about two in three still work.
+    n=0
+    for x,z in [(-20,-130),(20,-130),(-20,-90),(20,-60),(-20,-20),(20,15),(-20,45),(20,75),(-20,110),(20,125),
+                (-60,30),(-140,30),(60,30),(140,30),(-140,-120),(140,-120),(-60,60),(-130,60),(130,125),(90,125)]:
+        n+=1; working=rnd.random()<0.68
+        lanterns.append(part(f"Pole{n}",(0.8,14,0.8),(x,7,z),STEEL_D,METAL))
+        lanterns.append(part(f"Flood{n}",(3,1.2,1.6),(x,14.4,z),SODIUM if working else STEEL_D,NEON if working else METAL,
+                             props={"CanCollide":False},children=[light(45,0.9,SODIUM)] if working else None))
+
+    spawns=[part(f"Spawn{n}",(2,1,2),(x,0.6,z),RED,NEON,props=HIDDEN) for n,(x,z) in enumerate(
+        [(-155,-140),(155,-140),(-155,-80),(155,-80),(-155,10),(155,10),(-155,125),(155,125),(-60,-140),(60,-140),
+         (-50,-80),(50,-80),(0,40),(-40,120),(160,60),(110,-10)])]
+    ex=100
+    extraction=[part("Beacon",(1.2,5,1.2),(ex-16,2.6,136),RED,NEON,children=[light(22,1.2,RED)]),
+                part("BeaconBase",(3,1,3),(ex-16,0.6,136),GREY_D,METAL),
+                part("Jetty",(10,1,24),(ex,-0.6,162),WOODC,WOODPLANKS),
+                part("Zone",(12,10,24),(ex,4,162),c(90,200,120),SMOOTH,props=HIDDEN),
+                model("Boat",[part("Hull",(10,3,22),(ex+11,-0.5,164),WHITE,SMOOTH),part("Deck",(8.4,0.4,20),(ex+11,1.2,164),WOODC,WOODPLANKS),
+                              part("Cabin",(5,5,6),(ex+11,4,169),WHITE,SMOOTH),part("Gangway",(4,0.4,6),(ex+5,0.3,162),WOODC,WOODPLANKS)])]
+    return "Factory",model("Factory",[model("Island",world),folder("Halls",halls),folder("Props",props),folder("Loot",loot),
+        folder("Spawns",spawns),folder("Lanterns",lanterns),folder("PoisonClouds",toxic),folder("Boss",boss),model("Extraction",extraction),
+        part("StartSpawn",(8,1,8),(0,0.5,-140),GREY_L,SMOOTH,props=HIDDEN,turn=180)])
+
 out=os.path.join(os.path.dirname(__file__),"..","src","world","ExpeditionMaps")
 os.makedirs(out,exist_ok=True)
 def count(node): return 1+sum(count(ch) for ch in node.get("Children",[]))
-for name,m in [outskirts()]:
+for name,m in [outskirts(),factory()]:
     m.pop("Name") # Rojo takes the name from the file
     json.dump(m,open(os.path.join(out,name+".model.json"),"w"),indent=1)
     kinds={}
