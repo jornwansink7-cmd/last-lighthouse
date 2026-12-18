@@ -25,7 +25,7 @@ local DefenseMapModels = {
 	TEXTURE_B = "rbxassetid://104320290040093", -- texture of the import of assets/models/defense/DefenseB.fbx
 	TEXTURE_C = "rbxassetid://137340582252619", -- texture of the import of assets/models/defense/DefenseC.fbx
 	TEXTURE_D = "rbxassetid://133563044107864", -- texture of the import of assets/models/defense/DefenseD.fbx
-	TEXTURE_E = "", -- texture of the import of assets/models/defense/DefenseE.fbx (decoration of every map, the zombie boat)
+	TEXTURE_E = "rbxassetid://107761552464908", -- texture of the import of assets/models/defense/DefenseE.fbx (decoration of every map, the zombie boat)
 }
 
 DefenseMapModels.maps = {
