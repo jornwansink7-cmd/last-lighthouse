@@ -94,16 +94,22 @@ def wave_bell():
     bell=load("WaveBell.model.json"); bell["Name"]="WaveBell"
     return raise_all(bell,RISE)
 
-def enemy_spawns(front=None,sides=None,drop=None):
-    """Spawn points: in the sea (or `front`) and on the flanks (or `sides`). With `drop` the enemies
-    appear that many studs higher and fall down (EnemyService, NumberValue DropHeight)."""
+def enemy_spawns(front=None,sides=None,drop=None,rise=0,boat=0,splash=None):
+    """Spawn points: in the sea (or `front`) and diagonally in front (or `sides`), so the enemies
+    come from where you look. With `drop` they appear that many studs higher and fall down
+    (EnemyService, NumberValue DropHeight). From the sea points a share `rise` climbs out of the
+    water/lava/sand with a splash of colour `splash` and a share `boat` comes in on a boat
+    (match/server/EnemyArrival, NumberValues RiseChance and BoatChance, Color3Value RiseColor)."""
     hidden={"Transparency":1,"CanCollide":False,"CanQuery":False,"CanTouch":False}
     front=front or [(-50,130),(0,130),(50,130)]
-    sides=sides or [(-95,30),(95,30)]
+    sides=sides or [(-100,80),(100,80)]
     sea=[part(f"Spawn{i+1}",(4,1,4),(x,3.2,z),c(255,80,80),props=hidden) for i,(x,z) in enumerate(front)]
     cliffs=[part(f"Cliff{i+1}",(4,1,4),(x,3.2,z),c(255,80,80),props=hidden) for i,(x,z) in enumerate(sides)]
     children=[folder("Sea",sea),folder("Cliffs",cliffs)]
     if drop: children.append({"Name":"DropHeight","ClassName":"NumberValue","Properties":{"Value":drop}})
+    if rise: children.append({"Name":"RiseChance","ClassName":"NumberValue","Properties":{"Value":rise}})
+    if boat: children.append({"Name":"BoatChance","ClassName":"NumberValue","Properties":{"Value":boat}})
+    if splash: children.append({"Name":"RiseColor","ClassName":"Color3Value","Properties":{"Value":splash}})
     return folder("EnemySpawns",children)
 
 def hill_r(x,z): return math.hypot(x-HILL_CENTER[0],z-HILL_CENTER[1])
@@ -267,7 +273,7 @@ LANTERN_POINTS=[(-18,4),(18,4),(-26,-48),(26,-48),(-60,40),(60,40),(-90,-20),(90
 # you), one bridge at the front.
 def neon():
     PLATE=c(38,40,52); PLATE_L=c(52,56,72); HILLC=c(46,50,66); HILL_EDGE=c(64,70,92); FLOOR=c(20,22,30)
-    CYAN=c(60,230,255); PINK=c(255,70,200)
+    CYAN=c(14,62,74); PINK=c(70,20,58)  # very dark: Neon material glows hard at night anyway
     def colors(top,x,z):
         if top<GROUND_Y-0.01: return (FLOOR,METAL)
         if top>GROUND_Y+0.01:
@@ -275,7 +281,7 @@ def neon():
         return (PLATE_L if int(z//8)%2==0 else PLATE, METAL)
     floor=-4
     ground=ground_grid(floor,colors)
-    water=moat_fill(-1.2,"Water",c(40,170,220),NEON,dict(GHOST,Transparency=0.35),bottom=floor)
+    water=moat_fill(-1.2,"Water",c(30,105,140),SMOOTH,dict(GHOST,Transparency=0.3),bottom=floor)  # no Neon: it lit up the whole hill
     br,br_decor=bridges([0],c(70,74,92),METAL,CYAN,NEON,floor)
     decor=[]
     # neon lines on the field, rings round the hill
@@ -293,8 +299,8 @@ def neon():
     for i,(x,z,t) in enumerate([(-100,60,60),(100,-60,240)]):
         props.append(prop("NeonSign",x,z,t,[part("SignBoard",(12,6,1),(x,GROUND_Y+11,z),c(40,42,56),METAL,turn=t),
             part("SignLegs",(10,8,1),(x,GROUND_Y+4,z),c(40,42,56),METAL,dict(GHOST,Transparency=1),turn=t)]))
-    lh=lighthouse(c(225,228,240),c(60,230,255))
-    return [lh,wave_bell(),enemy_spawns(),player_spawn(),moat_info(br),folder("Props",props),
+    lh=lighthouse(c(225,228,240),c(40,150,170))
+    return [lh,wave_bell(),enemy_spawns(rise=0.25,boat=0.3,splash=c(80,200,230)),player_spawn(),moat_info(br),folder("Props",props),
         model("Ground",ground+[sea(c(15,30,55),SMOOTH,{"Transparency":0.1})]),folder("Water",water),
         model("Decor",br_decor+decor),model("Lanterns",lanterns(LANTERN_POINTS,c(50,52,64),ON_FIELD_HILL)),walls(c(30,32,44),METAL,18)]
 
@@ -327,7 +333,7 @@ def volcano():
         w,h,d=sizes[kind]
         props.append(prop(kind,x,z,i*23,[part("Rock",(w*0.8,h*0.9,d*0.8),(x,GROUND_Y+h*0.45,z),BAS_L,ROCK,turn=i*23)]))
     lh=lighthouse(c(60,55,55),c(200,70,40))
-    return [lh,wave_bell(),enemy_spawns(),player_spawn(),moat_info(br),folder("Props",props),
+    return [lh,wave_bell(),enemy_spawns(rise=0.35,splash=c(255,120,40)),player_spawn(),moat_info(br),folder("Props",props),
         model("Ground",ground+[sea(c(160,50,20),CRACKED_LAVA)]),folder("Lava",lava),
         model("Decor",br_decor+decor),model("Lanterns",lanterns(LANTERN_POINTS,c(50,45,45),ON_FIELD_HILL)),walls(BAS,BASALT,18)]
 
@@ -358,7 +364,7 @@ def moon():
     props.append(prop("Rover",60,100,35,[part("Rover",(8,7,9),(60,GROUND_Y+3.5,100),PANEL,METAL,turn=35)]))
     sky=[ball("Earth",60,(-120,220,420),EARTH,SMOOTH,GHOST),ball("EarthCloud",61,(-118,222,418),c(240,245,255),SMOOTH,dict(GHOST,Transparency=0.6))]
     lh=lighthouse(c(225,225,230),c(120,125,135))
-    return [lh,wave_bell(),enemy_spawns(),player_spawn(),moat_info(br),folder("Props",props),
+    return [lh,wave_bell(),enemy_spawns(rise=0.3,splash=c(190,190,205)),player_spawn(),moat_info(br),folder("Props",props),
         model("Ground",ground+[sea(DUST,SLATE)]),
         model("Decor",br_decor+decor),model("Sky",sky),model("Lanterns",lanterns(LANTERN_POINTS,c(110,115,125),ON_FIELD_HILL)),walls(DUST_D,SLATE,18)]
 
@@ -407,7 +413,7 @@ def polar():
     for i,(x,z,t) in enumerate([(-80,200,20),(50,230,140),(120,180,260)]):
         props.append(box_prop("Iceberg",x,z,t,(50,50,34),ICEC,GLACIER,solid=False,y=GROUND_Y-2))
     lh=lighthouse(c(235,238,242),c(190,40,45))
-    return [lh,wave_bell(),enemy_spawns(),player_spawn(),moat_info(br),folder("Props",props),
+    return [lh,wave_bell(),enemy_spawns(rise=0.3,splash=c(210,240,255)),player_spawn(),moat_info(br),folder("Props",props),
         model("Ground",ground+[sea(c(200,225,240),GLACIER)]),folder("Water",water),
         model("Decor",br_decor),model("Lanterns",lanterns(LANTERN_POINTS,c(70,74,84),ON_FIELD_HILL)),walls(c(170,205,230),GLACIER,16)]
 
@@ -436,7 +442,7 @@ def underwater():
     whale=[part("WhaleBody",(30,26,80),(-210,110,120),c(40,60,80),SMOOTH,GHOST),
            part("WhaleTail",(46,5,18),(-210,114,70),c(40,60,80),SMOOTH,GHOST)]
     lh=lighthouse(c(200,215,215),c(40,130,140))
-    return [lh,wave_bell(),enemy_spawns(),player_spawn(),moat_info(br),folder("Props",props),
+    return [lh,wave_bell(),enemy_spawns(rise=0.35,splash=c(215,195,150)),player_spawn(),moat_info(br),folder("Props",props),
         model("Ground",ground+[sea(c(30,50,70),SAND)]),folder("Water",water),
         model("Decor",br_decor+whale),model("Dome",roll_dome(140,-95,145,c(120,200,230),c(60,80,90))),
         model("Lanterns",lanterns(LANTERN_POINTS,c(62,90,102),ON_FIELD_HILL)),walls(REEF,ROCK,10)]
@@ -466,7 +472,7 @@ def desert():
         layers=[part(f"Layer{k+1}",(110-k*20,10,110-k*20),(x,GROUND_Y+5+k*10,z),STONE if k%2 else STONE_D,SANDSTONE,dict(GHOST),turn=t) for k in range(6)]
         props.append(prop("Pyramid",x,z,t,layers))
     lh=lighthouse(c(215,190,140),c(50,130,140))
-    return [lh,wave_bell(),enemy_spawns(),player_spawn(),moat_info(br),folder("Props",props),
+    return [lh,wave_bell(),enemy_spawns(rise=0.35,splash=c(230,200,140)),player_spawn(),moat_info(br),folder("Props",props),
         model("Ground",ground+[sea(SANDC,SAND),part("FarSand",(900,0.2,500),(0,0.02,395),SANDC,SAND,GHOST)]),folder("Water",water),
         model("Decor",br_decor+oasis),model("Lanterns",lanterns(LANTERN_POINTS,STONE_D,ON_FIELD_HILL)),walls(STONE_D,SANDSTONE,16)]
 
@@ -500,7 +506,7 @@ def ghost():
         props.append(box_prop("Pumpkin",x,z,i*47+180,(4,4,4),c(210,112,30),SMOOTH))
     moon=[ball("PaleMoon",90,(180,320,800),c(220,230,210),NEON,GHOST)]
     lh=lighthouse(c(95,100,105),c(45,70,65))
-    return [lh,wave_bell(),enemy_spawns(),player_spawn(),moat_info(br),folder("Props",props),
+    return [lh,wave_bell(),enemy_spawns(rise=0.3,boat=0.3,splash=c(120,255,190)),player_spawn(),moat_info(br),folder("Props",props),
         model("Ground",ground+[sea(c(20,26,30),SMOOTH)]),folder("Water",water),
         model("Decor",br_decor+mist),model("Sky",moon),model("Lanterns",lanterns([(-22,-6),(22,-6)],c(40,40,44),ON_FIELD_HILL)),walls(c(48,50,54),SLATE,14)]
 
@@ -531,7 +537,7 @@ def jungle():
     temple=[part(f"Step{k+1}",(144-k*20,12,100-k*14),(0,GROUND_Y+6+k*12,250),HILLC if k%2 else HILL_D,COBBLE,dict(GHOST)) for k in range(6)]
     props.append(prop("TempleBack",0,250,180,temple))
     lh=lighthouse(c(135,140,110),c(70,120,60))
-    return [lh,wave_bell(),enemy_spawns(),player_spawn(),moat_info(br),folder("Props",props),
+    return [lh,wave_bell(),enemy_spawns(rise=0.3,splash=c(95,75,50)),player_spawn(),moat_info(br),folder("Props",props),
         model("Ground",ground+[sea(FLOORC,GRASS),part("FarJungle",(700,0.2,400),(0,0.02,345),FLOOR_D,GRASS,GHOST)]),
         folder("PoisonClouds",poison),
         model("Decor",br_decor),model("Lanterns",lanterns(LANTERN_POINTS,c(106,74,46),ON_FIELD_HILL)),walls(HILL_D,COBBLE,18)]
@@ -561,7 +567,7 @@ def clouds():
     for i,(x,y,z,t) in enumerate([(-170,60,170,0),(160,75,210,90),(30,105,320,40)]):
         props.append(box_prop("FloatingIslet",x,z,t,(40,40,40),c(150,145,135),SLATE,solid=False,y=y))
     # enemies fall out of little clouds over the edge of the island
-    front=[(-60,80),(0,84),(60,80)]; sides=[(-108,30),(108,30),(-108,-60),(108,-60)]
+    front=[(-60,80),(0,84),(60,80)]; sides=[(-108,30),(108,30),(-95,70),(95,70)]
     puffs=[]
     for i,(x,z) in enumerate(front+sides):
         for j,(ox,oy,oz,d) in enumerate([(0,0,0,11),(-6,-1,2,8),(6,-1,-2,8),(2,2,3,7)]):
@@ -601,7 +607,7 @@ def abyss():
     sky=[part("Rift",(10,150,2),(0,110,420),RIFT,NEON,GHOST),part("RiftLeft",(5,90,2),(-9,100,421),c(255,60,90),NEON,GHOST),
          part("RiftRight",(5,100,2),(9,125,421),c(255,60,90),NEON,GHOST)]
     # enemies drop in over the rim of the pit (they appear at the top of the wall and fall)
-    front=[(-60,86),(0,88),(60,86)]; sides=[(-116,40),(116,40),(-116,-50),(116,-50)]
+    front=[(-60,86),(0,88),(60,86)]; sides=[(-116,40),(116,40),(-100,75),(100,75)]
     lh=lighthouse(c(50,45,60),c(120,50,190))
     return [lh,wave_bell(),enemy_spawns(front,sides,drop=50),player_spawn(),moat_info(br),folder("Props",props),
         model("Ground",ground),folder("Lava",rift),
@@ -787,7 +793,7 @@ def keep_clear(children):
 
 LOOK={
     "NeonLighthouse":{"kind":"blocks","seed":3,"layers":[(c(30,32,44),METAL),(c(38,40,54),METAL),(c(24,26,36),METAL)],
-        "glow":[c(60,230,255),c(255,70,200),c(255,200,80)]},
+        "glow":[c(16,60,72),c(66,20,56),c(72,56,22)]},
     "VolcanoLighthouse":{"kind":"terrain","seed":5,"height":30,"rough":7,"bumps":True,"path":(c(30,26,28),BASALT),
         "layers":[(c(42,36,38),BASALT),(c(56,48,48),BASALT),(c(70,60,58),ROCK),(c(38,32,34),BASALT)],
         "stream":lambda x,z: (int((z+400)//6)%11==0 and abs(x)>126) or (int((x+400)//6)%13==0 and z<-100),"stream_color":(c(255,110,30),NEON),
@@ -824,6 +830,92 @@ MAPS={"NeonLighthouse":neon,"VolcanoLighthouse":volcano,"MoonBase":moon,
       "GhostLighthouse":ghost,"JungleTemple":jungle,
       "CloudIsland":clouds,"TheAbyss":abyss}
 
+
+# ---------------------------------------------------------------------------------------------
+# Extra decoration (voxel set DefenseE, assets/blender/defense_shapes_e.py): per map a few models
+# with a wish spot (x, z, turn, height above the ground). place_decor() shifts a model a little
+# when it would stand on a prop, lantern, bridge path or the moat, and skips it when no spot is
+# free. Footprints (studs: width, height, depth) are the collision blocks; `deck` = a walkable
+# jetty (only the deck collides), `air` = floats (no collision).
+DECOR_SIZE={
+    "NeonScaffold":(18.5,18,5),"NeonJetty":(6,3.5,24,"deck"),"NeonVending":(3.5,6.5,2.5),"NeonBarrier":(14,3.5,3.5),
+    "MineScaffold":(9,23.5,9),"MineCart":(6,5.5,14),"LavaVent":(9,6,9),
+    "MoonAntenna":(6,22.5,5),"MoonContainer":(14,10,5.5),"MoonLander":(11.5,15,11.5),
+    "PolarJetty":(5,3.5,20,"deck"),"FishingHut":(11.5,12.5,8.5),"Sled":(4,5.5,15),
+    "DivingBell":(7,20,7),"SeaPipes":(20,9,8.5),"Anchor":(16.5,12.5,6),
+    "MarketStall":(12,10.5,8),"DesertTent":(18,7.5,9.5),"PotCart":(6,6.5,12.5),
+    "GhostWell":(8,12.5,6),"GhostJetty":(5,3.5,21,"deck"),"Coffins":(10.5,4,11),
+    "BambooScaffold":(15.5,14.5,5.5),"StiltHut":(11,18,10),"Canoe":(5.5,2,15),
+    "Balloon":(22,35,22,"air"),"Windmill":(13.5,21,7),"Fountain":(10,8,10),
+    "ChainPillar":(12.5,18,12),"BrokenScaffold":(10,13.5,5),"CagePost":(9.5,17.5,4.5),
+}
+DECOR={
+    "NeonLighthouse":[("NeonScaffold",-80,70,0),("NeonScaffold",88,-70,90),("NeonJetty",-85,106,0),("NeonJetty",82,106,0),
+        ("NeonVending",-30,62,180),("NeonVending",104,20,270),("NeonVending",-106,-10,90),("NeonBarrier",30,58,0),
+        ("NeonBarrier",-60,-78,0),("NeonBarrier",72,40,30)],
+    "VolcanoLighthouse":[("MineScaffold",-92,62,0),("MineScaffold",92,-70,0),("MineCart",-72,-62,0),("MineCart",62,72,90),
+        ("MineCart",106,10,0),("LavaVent",40,80,0),("LavaVent",-104,-12,0),("LavaVent",-40,-82,0)],
+    "MoonBase":[("MoonAntenna",-96,70,0),("MoonAntenna",96,-62,0),("MoonContainer",72,66,200),("MoonContainer",-82,-76,90),
+        ("MoonLander",40,80,30),("MoonLander",-62,34,0)],
+    "PolarLighthouse":[("PolarJetty",-85,104,0),("PolarJetty",80,104,0),("FishingHut",-96,56,90),("FishingHut",96,-52,270),
+        ("Sled",60,62,30),("Sled",-60,-76,0)],
+    "UnderwaterDome":[("DivingBell",-92,60,0),("DivingBell",92,-62,0),("SeaPipes",72,76,0),("SeaPipes",-86,-72,90),
+        ("Anchor",40,80,20),("Anchor",-50,72,0),("Anchor",104,20,0)],
+    "DesertLighthouse":[("MarketStall",-80,66,180),("MarketStall",86,62,200),("DesertTent",96,-52,270),("DesertTent",-96,-46,90),
+        ("PotCart",40,76,30),("PotCart",-50,62,0)],
+    "GhostLighthouse":[("GhostWell",-92,56,0),("GhostWell",82,-72,0),("GhostJetty",-85,104,0),("GhostJetty",80,104,0),
+        ("Coffins",60,66,20),("Coffins",-60,-76,0),("Coffins",102,10,90)],
+    "JungleTemple":[("BambooScaffold",-86,66,0),("BambooScaffold",92,-66,90),("StiltHut",92,62,200),("StiltHut",-96,-52,90),
+        ("Canoe",40,80,30),("Canoe",-52,-82,0)],
+    "CloudIsland":[("Balloon",-92,40,0,30),("Balloon",92,-30,0,38),("Balloon",30,150,0,22),("Windmill",-82,-62,0),
+        ("Windmill",86,56,200),("Fountain",50,66,0),("Fountain",-56,60,0)],
+    "TheAbyss":[("ChainPillar",-82,60,0),("ChainPillar",82,60,0),("ChainPillar",-92,-52,0),("ChainPillar",92,-52,0),
+        ("BrokenScaffold",-40,76,0),("BrokenScaffold",102,0,90),("CagePost",62,-76,0),("CagePost",-102,16,90)],
+}
+
+def place_decor(name,children):
+    """The decoration props of this map: markers with collision blocks, shifted off whatever is
+    already there (see DECOR)."""
+    taken=[(x,z,r) for (x,z,r) in keep_clear(children)]
+    paths=bridge_paths(children,9)
+    def seg_dist(x,z,a):
+        ax,az,bx,bz,_=a; dx,dz=bx-ax,bz-az; L2=dx*dx+dz*dz
+        t=max(0,min(1,((x-ax)*dx+(z-az)*dz)/L2)); return math.hypot(x-ax-dx*t,z-az-dz*t)
+    out=[]
+    for item in DECOR.get(name,[]):
+        kind,x0,z0,turn=item[:4]; lift=item[4] if len(item)>4 else 0
+        size=DECOR_SIZE[kind]; w,h,d=size[:3]; flag=size[3] if len(size)>3 else None
+        r=math.hypot(w,d)/2
+        def free(x,z):
+            if flag=="air": return True
+            in_sea=z>FIELD_Z[1]
+            if not in_sea and (x<FIELD_X[0]+r or x>FIELD_X[1]-r or z<FIELD_Z[0]+r): return False
+            if hill_r(x,z)<OUTER+r+4: return False
+            if any(math.hypot(x-tx,z-tz)<r+tr-2 for (tx,tz,tr) in taken): return False
+            if any(seg_dist(x,z,pth)<r+pth[4]/2 for pth in paths): return False
+            return True
+        spot=None
+        for ring in range(0,7):
+            for k in range(max(1,ring*6)):
+                a=2*math.pi*k/max(1,ring*6)
+                x,z=x0+math.cos(a)*ring*4,z0+math.sin(a)*ring*4
+                if free(x,z): spot=(x,z); break
+            if spot: break
+        if not spot:
+            print("  skipped",kind,x0,z0); continue
+        x,z=spot
+        y=GROUND_Y+lift
+        ghost={"Transparency":1,"CanCollide":False,"CanQuery":False,"CanTouch":False}
+        if flag=="air":
+            blocks=[part("Block",(w,h,d),(x,y+h/2,z),c(200,200,210),PLASTIC,ghost,turn=turn)]
+        elif flag=="deck":
+            blocks=[part("Deck",(w,0.6,d),(x,y+h-0.3,z),c(120,90,60),WOOD,turn=turn)]
+        else:
+            blocks=[part("Block",(w*0.8,h,d*0.8),(x,y+h/2,z),c(120,110,100),PLASTIC,turn=turn)]
+        out.append(prop(kind,x,z,turn,blocks,y=y))
+        taken.append((x,z,r))
+    return out
+
 if __name__=="__main__":
     import sys
     only=sys.argv[1:]
@@ -832,9 +924,10 @@ if __name__=="__main__":
         look=LOOK.get(name)
         BUMPS.update(on=False,clear=[],paths=[],seed=0,path_color=None,bump_color=None)
         children=build()
+        decor=place_decor(name,children)
         if look:
             # second pass: now that props and bridges are known, grow bumps and paths round them
-            BUMPS.update(on=bool(look.get("bumps")),clear=keep_clear(children),paths=bridge_paths(children,7),
+            BUMPS.update(on=bool(look.get("bumps")),clear=keep_clear(children+[folder("Decor",decor)]),paths=bridge_paths(children,7),
                          seed=look.get("seed",0),path_color=look.get("path"),
                          bump_color=(lambda lay,idx: (lambda top,x,z: lay[idx[0] if top<GROUND_Y+STEP*1.5 else idx[1]]))(look["layers"],look.get("bump_layers",(0,1))) if look.get("bumps") else None)
             children=build()
@@ -843,7 +936,7 @@ if __name__=="__main__":
             if look.get("fence"):
                 extra.append(model("Fence",fence()))
             props=next(ch for ch in children if ch["Name"]=="Props")
-            props["Children"]+=border_props(look)
+            props["Children"]+=border_props(look)+decor
             children+=extra
         n=sum(1 for _ in json.dumps(children).split('"ClassName": "Part"'))-1
         with open(os.path.join(OUT,name+".model.json"),"w",encoding="utf-8",newline="\n") as f:

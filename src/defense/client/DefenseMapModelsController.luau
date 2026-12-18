@@ -132,7 +132,7 @@ local function onMap(map: Instance)
 		dress(config.bridge, top, config.texture, folder, { bridge })
 	end)
 	each(map:FindFirstChild("Props"), function(marker)
-		dress(marker.Name, marker.CFrame, config.texture, folder, { marker })
+		dress(marker.Name, marker.CFrame, DefenseMapModels.textureOf(config, marker.Name), folder, { marker })
 	end)
 end
 

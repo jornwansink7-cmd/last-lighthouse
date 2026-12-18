@@ -41,6 +41,23 @@ local Enemies = {
 	-- Maps with a NumberValue Map.EnemySpawns.DropHeight (Wolkeneiland, De Afgrond): enemies appear
 	-- that high above their spawn point and fall down with this gravity (studs/s²).
 	dropGravity = 36,
+	-- Maps with NumberValues RiseChance / BoatChance in Map.EnemySpawns (match/server/EnemyArrival):
+	-- enemies from the sea in front climb out of the water (or lava, sand) or come in on a boat.
+	arrival = {
+		riseDepth = 6, -- studs below the surface where a climber starts
+		riseSpeed = 3.5, -- studs per second up (about 1.7 s)
+		splashParticles = 22,
+		boatModel = "ZombieBoat", -- in Config/DefenseMeshParts (set DefenseE); a plain hull until it loads
+		boatSeats = { Vector3.new(0, 0.5, -2.6), Vector3.new(0, 0.5, 0.2), Vector3.new(0, 0.5, 2.8), Vector3.new(0, 0.5, -1.2) }, -- feet, from the keel
+		boatDraft = 0.8, -- studs the keel lies under the water
+		boatDistance = 70, -- studs further out at sea where a boat starts
+		boatSpeed = 11, -- studs per second
+		boatJoinTime = 3.5, -- seconds after leaving that a boat still takes riders (out in the mist)
+		boatWait = 1.5, -- seconds the empty boat stays before it sinks
+		boatSinkTime = 2.5,
+		boatSinkDepth = 4,
+		boatBob = 0.25, -- studs up and down on the waves
+	},
 	corpseTime = 1.2, -- seconds a defeated enemy takes to fade away
 	groundProbeHeight = 4, -- studs above the feet where the ground ray starts (highest step they walk up)
 

@@ -25,6 +25,7 @@ local DefenseMapModels = {
 	TEXTURE_B = "rbxassetid://104320290040093", -- texture of the import of assets/models/defense/DefenseB.fbx
 	TEXTURE_C = "rbxassetid://137340582252619", -- texture of the import of assets/models/defense/DefenseC.fbx
 	TEXTURE_D = "rbxassetid://133563044107864", -- texture of the import of assets/models/defense/DefenseD.fbx
+	TEXTURE_E = "", -- texture of the import of assets/models/defense/DefenseE.fbx (decoration of every map, the zombie boat)
 }
 
 DefenseMapModels.maps = {
@@ -39,5 +40,16 @@ DefenseMapModels.maps = {
 	CloudIsland = { texture = DefenseMapModels.TEXTURE_D, lighthouse = "CloudTower", bridge = "CloudBridge", bell = "CloudBell" },
 	TheAbyss = { texture = DefenseMapModels.TEXTURE_D, lighthouse = "AbyssTower", bridge = "AbyssBridge", bell = "AbyssBell" },
 } :: { [string]: MapModels }
+
+-- The models of set DefenseE (extra decoration on every map, the zombie boat): they use TEXTURE_E.
+local decor: { [string]: boolean } = {}
+for _, id in { "Anchor", "Balloon", "BambooScaffold", "BrokenScaffold", "CagePost", "Canoe", "ChainPillar", "Coffins", "DesertTent", "DivingBell", "FishingHut", "Fountain", "GhostJetty", "GhostWell", "LavaVent", "MarketStall", "MineCart", "MineScaffold", "MoonAntenna", "MoonContainer", "MoonLander", "NeonBarrier", "NeonJetty", "NeonScaffold", "NeonVending", "PolarJetty", "PotCart", "SeaPipes", "Sled", "StiltHut", "Windmill", "ZombieBoat" } do
+	decor[id] = true
+end
+
+-- The texture of a model on this map.
+function DefenseMapModels.textureOf(config: MapModels, modelId: string): string
+	return if decor[modelId] then DefenseMapModels.TEXTURE_E else config.texture
+end
 
 return DefenseMapModels

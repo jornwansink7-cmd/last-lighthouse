@@ -345,6 +345,24 @@ STORY_COLORS["DefenseD"] = [  # Defense maps Wolken, Afgrond: lighthouses, bridg
     ("DD_VOID", "#2A2434"), ("DD_VOID_DARK", "#16121E"), ("DD_VOID_LIGHT", "#3E3650"), ("DD_VOID_PURPLE", "#4E2A6A"),
     ("DD_RIFT_GLOW", "#B45AFF"), ("DD_CRYSTAL_GLOW", "#E07AFF"),
 ]
+STORY_COLORS["DefenseE"] = [  # Defense maps, extra decoration of all ten maps and the zombie boat
+    ("DE_WOOD", "#7A5636"), ("DE_WOOD_DARK", "#4E3622"), ("DE_WOOD_LIGHT", "#9E7448"), ("DE_ROPE", "#B8996A"),
+    ("DE_STEEL", "#6E7480"), ("DE_STEEL_DARK", "#3E434C"), ("DE_STEEL_LIGHT", "#9AA0AA"), ("DE_RUST", "#8A4E2E"),
+    ("DE_YELLOW", "#E0B030"), ("DE_BLACK", "#22242A"), ("DE_WHITE", "#E8E8EC"), ("DE_RED", "#B83A32"),
+    ("DE_CYAN_GLOW", "#2CA0B8"), ("DE_PINK_GLOW", "#B03C84"), ("DE_SIGNAL_GLOW", "#E03A3A"),
+    ("DE_BASALT", "#3A3436"), ("DE_BASALT_LIGHT", "#565050"), ("DE_COAL", "#2A2628"), ("DE_LAVA_GLOW", "#FF7A22"), ("DE_GOLD", "#D8AE40"),
+    ("DE_MOON", "#A8A8B4"), ("DE_MOON_DARK", "#6E6E7C"), ("DE_SOLAR", "#2E4A8A"), ("DE_PANEL_GLOW", "#5AC8E8"),
+    ("DE_SNOW", "#F2F6FA"), ("DE_ICE", "#A8D8F0"), ("DE_FISH", "#9AB0BC"),
+    ("DE_BRASS", "#B88A3A"), ("DE_BRASS_DARK", "#7A5A26"), ("DE_PORTHOLE_GLOW", "#7AE8E0"), ("DE_PIPE", "#3E6A5A"), ("DE_PIPE_DARK", "#284A3E"),
+    ("DE_CHAIN", "#4A4E56"), ("DE_CORAL", "#E0705A"),
+    ("DE_CLOTH_RED", "#B8463A"), ("DE_CLOTH_LIGHT", "#E8D8B0"), ("DE_CLOTH_BLUE", "#3A6AA8"), ("DE_SAND", "#D8BE88"),
+    ("DE_CLAY", "#B86E42"), ("DE_CLAY_DARK", "#8A4E2E"),
+    ("DE_DEAD", "#5E5046"), ("DE_DEAD_DARK", "#3A3028"), ("DE_STONE", "#6E7276"), ("DE_STONE_DARK", "#45494E"), ("DE_MOSS", "#4A5E3A"),
+    ("DE_SPIRIT_GLOW", "#78FFBE"), ("DE_CANDLE_GLOW", "#FFC24A"),
+    ("DE_BAMBOO", "#B8B060"), ("DE_BAMBOO_DARK", "#8A8440"), ("DE_THATCH", "#B09A5A"), ("DE_THATCH_DARK", "#8A7440"), ("DE_LEAF", "#3A7A32"),
+    ("DE_MARBLE", "#EEEAE4"), ("DE_MARBLE_SHADE", "#C8C2BA"), ("DE_BALLOON_A", "#D84A4A"), ("DE_BALLOON_B", "#F0D060"), ("DE_SKY_GLOW", "#9AD8FF"),
+    ("DE_VOID", "#2A2434"), ("DE_VOID_DARK", "#16121E"), ("DE_VOID_LIGHT", "#3E3650"), ("DE_RIFT_GLOW", "#B45AFF"),
+]
 STORY_COLORS["AttachPreview"] = STORY_COLORS["Weapons"]
 STORY_COLORS["Keeper"] = STORY_COLORS["Smithy"]  # the ghost fisherman: the colours of the smithy, so its texture fits
 

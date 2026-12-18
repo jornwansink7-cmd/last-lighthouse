@@ -22,6 +22,7 @@ local GameState = require(ReplicatedStorage.Shared.GameState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local WorldSound = require(script.Parent.WorldSound)
+local EnemyArrival = require(script.Parent.EnemyArrival)
 local DataService = require(script.Parent.Parent.Common.DataService)
 local CombatService = require(script.Parent.CombatService)
 local EnemyAI = require(script.Parent.EnemyAI)
@@ -64,6 +65,7 @@ local NO_SCALING: Difficulty.Scaling = { health = 1, damage = 1, coins = 1 }
 local scaling = NO_SCALING -- of the Defense location or story stage
 local expectedPlayers = 1 -- co-op: how many players the lobby sent along (see setExpectedPlayers)
 local spawnPoints: { Vector3 } = {}
+local seaPoints: { [number]: boolean } = {} -- indexes in spawnPoints that lie in Map.EnemySpawns.Sea (EnemyArrival)
 local dropHeight = 0 -- studs: enemies from a spawn point fall in from this high (Map.EnemySpawns.DropHeight)
 local folder: Folder
 local random = Random.new()
@@ -169,14 +171,16 @@ local function onDeath(enemy: EnemyAI.Enemy, killer: Player?)
 	fadeAway(model)
 end
 
-local function randomSpawnPoint(): Vector3
+-- A spot near a random spawn point, and that point when it lies in the sea (for EnemyArrival).
+local function randomSpawnPoint(): (Vector3, Vector3?)
 	if #spawnPoints == 0 then
-		return Vector3.zero
+		return Vector3.zero, nil
 	end
-	local point = spawnPoints[random:NextInteger(1, #spawnPoints)]
+	local index = random:NextInteger(1, #spawnPoints)
+	local point = spawnPoints[index]
 	local angle = random:NextNumber(0, 2 * math.pi)
 	local distance = random:NextNumber(0, Enemies.spawnSpread)
-	return point + Vector3.new(math.cos(angle) * distance, 0, math.sin(angle) * distance)
+	return point + Vector3.new(math.cos(angle) * distance, 0, math.sin(angle) * distance), if seaPoints[index] then point else nil
 end
 
 -- Spawns an enemy of this role at `position` (nil = a random spawn point).
@@ -210,7 +214,10 @@ function EnemyService.spawn(roleId: string, position: Vector3?): Model?
 	humanoid.NameDisplayDistance = 60
 	humanoid.Parent = model
 
-	local start = position or randomSpawnPoint()
+	local start, seaPoint = randomSpawnPoint()
+	if position then
+		start, seaPoint = position, nil
+	end
 	local feet = EnemyAI.groundAt(start) or start
 	feet += Vector3.new(0, role.spawnHeight or 0, 0)
 	local landing: Vector3? = nil
@@ -244,6 +251,8 @@ function EnemyService.spawn(roleId: string, position: Vector3?): Model?
 	if landing then
 		enemy.state.dropTo = landing
 		enemy.state.dropSpeed = 0
+	elseif seaPoint and not role.spawnHeight and roleId ~= "Boss" then
+		EnemyArrival.begin(enemy, seaPoint) -- climbs out of the water or comes in by boat
 	end
 
 	model:SetAttribute(GameState.EnemyAttributes.Role, roleId)
@@ -272,6 +281,7 @@ function EnemyService.clear()
 	end
 	table.clear(alive)
 	aliveCount = 0
+	EnemyArrival.clear()
 end
 
 local function step(dt: number)
@@ -290,7 +300,7 @@ local function step(dt: number)
 				enemy.feet = Vector3.new(landing.X, y, landing.Z)
 			end
 			EnemyAI.place(enemy)
-		else
+		elseif not EnemyArrival.step(enemy, dt) then
 			roles[enemy.roleId].step(enemy, dt)
 		end
 	end
@@ -340,8 +350,12 @@ function EnemyService:Start()
 			for _, part in spawns:GetDescendants() do
 				if part:IsA("BasePart") then
 					table.insert(spawnPoints, part.Position)
+					if part.Parent and part.Parent.Name == "Sea" then
+						seaPoints[#spawnPoints] = true
+					end
 				end
 			end
+			EnemyArrival.setMap(map, spawns)
 		end
 	end
 	local map = workspace:FindFirstChild("Map")
