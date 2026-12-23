@@ -33,6 +33,7 @@ local EnemyService = require(script.Parent.Match.EnemyService)
 local EnemyModels = require(script.Parent.Match.EnemyModels)
 local BossRole = require(script.Parent.Match.Roles.Boss)
 local DownedService = require(script.Parent.DownedService)
+local WorldSound = require(script.Parent.Match.WorldSound)
 
 local Attr = GameState.Attributes
 local PlayerAttr = GameState.PlayerAttributes
@@ -252,6 +253,7 @@ local function onSearch(player: Player, part: BasePart, prompt: ProximityPrompt)
 	part.Color = part.Color:Lerp(Color3.new(0, 0, 0), 0.5)
 	local amount = math.max(1, math.floor(random:NextInteger(kind.min, kind.max) * area.scrap + 0.5))
 	local fitted = addToBackpack(player, amount)
+	WorldSound.play("Rummage", part.Position)
 	if fitted < amount then
 		toast(player, `+{fitted} schroot ({kind.displayName}), je rugzak is vol: roep de boot!`, Kinds.Good)
 	else
@@ -262,6 +264,14 @@ local function onSearch(player: Player, part: BasePart, prompt: ProximityPrompt)
 		if point then
 			spawnGroup(point, Expeditions.noiseGroupSize)
 		end
+	end
+end
+
+local function hornAt(where: Instance, pitch: number?)
+	if where:IsA("Model") then
+		WorldSound.play("BoatHorn", where:GetPivot().Position, pitch)
+	elseif where:IsA("BasePart") then
+		WorldSound.play("BoatHorn", where.Position, pitch)
 	end
 end
 
@@ -295,6 +305,7 @@ local function runExtraction()
 		local extraction = mapChild({ "Extraction" })
 		if boat and extraction then
 			boat.Parent = extraction
+			hornAt(boat)
 		end
 		publish()
 		task.wait(Expeditions.boatWait)
@@ -303,6 +314,7 @@ local function runExtraction()
 		end
 		boatLeavesAt = 0
 		if boat then
+			hornAt(boat, 0.85)
 			boat.Parent = nil
 		end
 		if beaconPrompt then
@@ -390,6 +402,7 @@ local function loadMap()
 		prompt.Triggered:Connect(function(player: Player)
 			if state == States.Playing and result(player) == "" and extractionEndsAt == 0 and boatLeavesAt == 0 then
 				Remotes.get("StoryText"):FireAllClients(`{player.DisplayName} schiet de vuurpijl af. Houd stand tot de boot er is!`)
+				WorldSound.play("Flare", beacon.Position)
 				runExtraction()
 			end
 		end)

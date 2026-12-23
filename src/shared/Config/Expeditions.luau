@@ -38,12 +38,14 @@ local Expeditions = {
 
 	-- Piles in Map.Loot are named after their kind.
 	loot = {
-		Pile = { min = 4, max = 8, displayName = "Schroothoop" },
-		Crate = { min = 10, max = 16, displayName = "Krat" },
-		Wreck = { min = 18, max = 28, displayName = "Wrak" },
+		-- Balance (block 5): a full backpack in area 1 takes about 8 minutes with fighting (~30 searches),
+		-- areas 2 and 3 about 10-12. The safes stay worth the fight with the boss.
+		Pile = { min = 2, max = 4, displayName = "Schroothoop" },
+		Crate = { min = 5, max = 8, displayName = "Krat" },
+		Wreck = { min = 9, max = 14, displayName = "Wrak" },
 		Safe = { min = 45, max = 65, displayName = "Kluis" }, -- the boss guards these
 	} :: { [string]: LootKind },
-	searchTime = 2.5, -- seconds holding the prompt
+	searchTime = 4, -- seconds holding the prompt
 	promptDistance = 9, -- studs
 	noiseChance = 0.35, -- chance a search brings a group to that spot
 	noiseGroupSize = 3,

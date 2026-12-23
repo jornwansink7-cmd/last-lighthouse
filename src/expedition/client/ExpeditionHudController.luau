@@ -14,6 +14,7 @@ local GameState = require(ReplicatedStorage.Shared.GameState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
+local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local MatchEndScreen = require(script.Parent.Match.MatchEndScreen)
 
 local Attr = GameState.Attributes
@@ -38,6 +39,10 @@ local downedLabel: TextLabel
 local storyLabel: TextLabel
 local endScreen: MatchEndScreen.EndScreen
 local storyToken = 0
+local lastTick = -1 -- the countdown second that last ticked
+local lastBackpack = 0
+local lastResult = ""
+local TICK_FROM = 10 -- the countdown ticks during its last seconds
 
 local function newLabel(parent: Instance, name: string, font: Font, size: number, color: Color3): TextLabel
 	local label = Instance.new("TextLabel")
@@ -114,6 +119,11 @@ end
 -- Countdowns and the downed message change every frame.
 local function tick()
 	local arrives, leaves = seconds(attr(Attr.ExtractionEndsAt, 0)), seconds(attr(Attr.BoatLeavesAt, 0))
+	local countdown = if leaves >= 0 then leaves else arrives
+	if countdown >= 1 and countdown <= TICK_FROM and countdown ~= lastTick then
+		SoundPlayer.play("CountdownTick")
+	end
+	lastTick = countdown
 	timerLabel.Text = if leaves >= 0 then `De boot vertrekt over {leaves} s`
 		elseif arrives >= 0 then `De boot komt over {arrives} s`
 		else ""
@@ -140,7 +150,17 @@ local function refresh()
 	objectiveLabel.Text = attr(Attr.Objective, "")
 	statsLabel.Text = `Rugzak: {UiKit.formatNumber(mine(PlayerAttr.Backpack, 0))}/{UiKit.formatNumber(Expeditions.capacity(areaId))} schroot  ·  {attr(Attr.MatchKills, 0)} verslagen`
 
+	local carried = mine(PlayerAttr.Backpack, 0)
+	if carried > lastBackpack then
+		SoundPlayer.play(if carried >= Expeditions.capacity(areaId) then "BackpackFull" else "ScrapGain")
+	end
+	lastBackpack = carried
+
 	local result = mine(PlayerAttr.RunResult, "")
+	if result ~= lastResult and result ~= "" then
+		SoundPlayer.play(if result == "Extracted" then "Won" else "Lost")
+	end
+	lastResult = result
 	if result ~= "" then
 		local escaped = result == "Extracted"
 		local saved = mine(PlayerAttr.RunScrap, 0)

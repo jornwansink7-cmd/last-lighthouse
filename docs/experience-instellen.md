@@ -38,6 +38,29 @@ Met een vriend of tweede account (die moet de experience kunnen openen):
 - [ ] Samen bij de boot staan → jullie komen in hetzelfde potje, zonder anderen.
 - [ ] "Terug naar eiland" brengt jullie samen terug.
 
+### Schrootexpeditie (vierde place)
+
+Eerst publiceren: open in Studio "last lighthouse schroot" (staat nu nog in een eigen experience) en kies **File → Publish to Roblox As...** → de experience "last lighthouse" → de place met id 121803059000903 (Schrootexpeditie) → overschrijven. Publiceer daarna ook de lobby opnieuw.
+
+Alleen:
+
+- [ ] Herstel het botenhuis → bij de zeilboot verschijnt "Op expeditie" → kies gebied 1 → je ziet het laadscherm en komt in de Verlaten buitenwijk aan.
+- [ ] Doorzoek een paar hopen: je hoort gerommel en een metalen tik, de rugzak loopt op (2-4 per hoop, 5-8 per krat, 9-14 per wrak).
+- [ ] Vul de rugzak tot 250: je hoort een zware klap en ziet "Je rugzak is vol".
+- [ ] Schiet de vuurpijl af bij de boot: knal, 60 s aftellen, de laatste 10 s tikken, dan een scheepshoorn als de boot er is.
+- [ ] Stap in de zone: "Ontsnapt!", je hoort de overwinning, en terug op het eiland staat je Schroot bovenin.
+- [ ] Laat je doodmaken: "Gevallen", je houdt de helft.
+- [ ] Na ontsnappen uit gebied 1 is gebied 2 open (en na 2 gebied 3).
+- [ ] Hoe lang duurde een volle rugzak in gebied 1? Doel is ongeveer 8 minuten; in gebied 2 en 3 10-12.
+
+Met een vriend of tweede account:
+
+- [ ] Samen bij de zeilboot → jullie komen in dezelfde expeditie.
+- [ ] Een van jullie valt neer: je hoort hijgen, de ander houdt E bij "Overeind helpen" → je staat weer op (je hoort weer ademhalen).
+- [ ] Niemand helpt binnen 30 s → die speler is eruit met de helft.
+- [ ] Een van jullie ontsnapt, de ander niet: de ander speelt door en kan de boot opnieuw roepen.
+- [ ] Vijanden zijn met twee spelers merkbaar sterker (meer HP).
+
 Gaat er iets mis: druk **F9**, tabblad Log → **Server**, en kopieer de regels met `[TeleportUtil]` of rode tekst.
 
 ## Veilig houden

@@ -16,6 +16,7 @@ local Expeditions = require(ReplicatedStorage.Shared.Config.Expeditions)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local EnemyAI = require(script.Parent.Match.EnemyAI)
+local WorldSound = require(script.Parent.Match.WorldSound)
 
 local PlayerAttr = GameState.PlayerAttributes
 local Kinds = GameState.AnnouncementKinds
@@ -88,6 +89,10 @@ local function revive(fallen: Player, helper: Player)
 		return
 	end
 	standUp(fallen, humanoid.MaxHealth * Expeditions.reviveHealth)
+	local root = fallen.Character and fallen.Character:FindFirstChild("HumanoidRootPart")
+	if root and root:IsA("BasePart") then
+		WorldSound.play("Revived", root.Position)
+	end
 	Remotes.get("Toast"):FireClient(fallen, `{helper.DisplayName} helpt je overeind!`, Kinds.Good)
 	Remotes.get("Toast"):FireClient(helper, `Je helpt {fallen.DisplayName} overeind`, Kinds.Good)
 end
@@ -106,6 +111,9 @@ local function down(player: Player, humanoid: Humanoid)
 	player:SetAttribute(PlayerAttr.DownedEndsAt, workspace:GetServerTimeNow() + delay)
 
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if root and root:IsA("BasePart") then
+		WorldSound.play("Downed", root.Position)
+	end
 	if root then
 		local prompt = Instance.new("ProximityPrompt")
 		prompt.Name = PROMPT_NAME
