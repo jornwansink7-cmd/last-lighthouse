@@ -7,7 +7,6 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Reroll = require(ReplicatedStorage.Shared.Config.Reroll)
@@ -90,8 +89,32 @@ local function onReroll(player: Player, attachmentId: any, mode: any)
 		toast(player, if typeof(new) == "string" then new else "Dat lukte niet", Kinds.Bad)
 		return
 	end
-	Remotes.get("RerollResult"):FireClient(player, old, new, mode)
-	toast(player, `{AttachmentUtil.title(old)} {AttachmentUtil.tierOf(old)} → {AttachmentUtil.title(new)} {AttachmentUtil.tierOf(new)}`, Kinds.Good)
+	Remotes.get("RerollResult"):FireClient(player, old, new, mode) -- the menu shows the outcome
+end
+
+-- "Handelen" on the invisible block at the crow; only visible to players who restored the market
+-- (IslandController shows the restored model), checked again here.
+local function addPrompt()
+	local spot = workspace:WaitForChild("Lobby"):WaitForChild("Upgrades"):WaitForChild(Reroll.upgradeId)
+		:WaitForChild("Restored")
+		:WaitForChild(SPOT_NAME)
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "CrowPrompt"
+	prompt.ActionText = "Handelen"
+	prompt.ObjectText = "Kraai-handelaar"
+	prompt.HoldDuration = 0
+	prompt.MaxActivationDistance = Reroll.promptDistance
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = spot
+	prompt.Triggered:Connect(function(player: Player)
+		if RerollService.canUse(player) then
+			Remotes.get("OpenCrowMarket"):FireClient(player)
+		end
+	end)
+end
+
+function RerollService:Start()
+	addPrompt()
 end
 
 function RerollService:Init()

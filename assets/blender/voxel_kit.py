@@ -262,6 +262,7 @@ STORY_COLORS["IslandC"] = STORY_COLORS["IslandB"] + [  # radio tower, arsenal, c
 STORY_COLORS["IslandD"] = STORY_COLORS["IslandC"]  # lighthouse, lamp, trophy hall: the same colours, so the texture of IslandB still fits
 STORY_COLORS["IslandE"] = STORY_COLORS["IslandC"]  # the square, benches, planters: the same colours, so the texture of IslandB still fits
 STORY_COLORS["IslandF"] = STORY_COLORS["IslandC"]  # rocks, shells and plants along the coast: the same colours
+STORY_COLORS["IslandG"] = STORY_COLORS["IslandC"]  # the Kraaienmarkt and the crow trader: the same colours
 STORY_COLORS["Attachments"] = STORY_COLORS["Weapons"]  # the seven attachments: the weapon texture fits
 STORY_COLORS["ExpeditionB"] = [  # Schrootexpeditie area 2: the industrial factory
     ("FB_SKIN_LIGHT", "#A2B496"), ("FB_SKIN_MID", "#78896C"), ("FB_SKIN_DARK", "#4E5E46"), ("FB_MOUTH", "#2A1A1E"), ("FB_TOOTH", "#E2D8B2"), ("FB_HAIR", "#3E3832"), ("FB_GAS_SKIN", "#9CB46A"),

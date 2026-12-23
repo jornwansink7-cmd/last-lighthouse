@@ -26,6 +26,9 @@ local Reroll = {
 	-- Past Common or Mythic it stops at the end (Mythic can only go down or stay).
 	rarityShift = { [-2] = 8, [-1] = 30, [0] = 26, [1] = 28, [2] = 7, [3] = 1 } :: { [number]: number },
 
+	promptDistance = 10, -- studs: "Handelen" at the crow
+	menuSize = Vector2.new(1000, 620),
+	rollTime = 1.6, -- seconds the result spins in the menu before it lands
 	cooldown = 0.6, -- seconds between two rerolls of one player (no spam)
 	distance = 14, -- studs: how close to the crow you must stand
 }

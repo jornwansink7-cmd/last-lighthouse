@@ -1,6 +1,6 @@
 # Generates src/world/Lobby.model.json (grey placeholder island). Run: python3 tools/generate_lobby.py src/world/Lobby.model.json
 import json, sys
-PLASTIC=256; SMOOTH=272; WOOD=512; WOODPLANKS=528; SLATE=800; CONCRETE=816; METAL=1088; GRASS=1280; SAND=1296; GROUND=1360; NEON=288; GLASS=1568; COBBLE=880; BRICK=848
+PLASTIC=256; SMOOTH=272; WOOD=512; WOODPLANKS=528; SLATE=800; CONCRETE=816; METAL=1088; GRASS=1280; SAND=1296; GROUND=1360; NEON=288; GLASS=1568; COBBLE=880; BRICK=848; FABRIC=1312
 
 def c(r,g,b): return [r/255,g/255,b/255]
 GREY=c(120,120,124); GREY_D=c(80,80,86); GREY_L=c(165,165,168); MOSS=c(70,105,55); WOODC=c(110,80,52); WOOD_D=c(72,54,38)
@@ -151,24 +151,21 @@ upgrades["PathsAndStairs"]=(
     STAIRS+[yawed(part("ThicketHill",(7,2.8,6),(56,1.4,30),MOSS,GRASS),85),yawed(part("ThicketCliff",(7,2.8,6),(51,1.4,-33),MOSS,GRASS),104)],
     STAIRS+[lane_block(*lane,c(150,140,120),COBBLE) for lane in LANES]+
     [glow("StairLamp",(60+sx,y,z),12,0.3) for y,z in ((4.9,33.6),(8.9,41.6)) for sx in (-3.4,3.4)])
-# 8 Garden with a greenhouse behind it
-b,l=voxels((0,0,0),.3) # in its own space (LOCAL)
-g,gl=voxels((0,0,13),.4)
-BEDS=[(i,j) for j in (-21,-6,9) for i in (7,-23)]
-def fence(n,*where): return b(f"Fence{n}",*where,0,9,WOODC,WOOD)
+# 8 Kraaienmarkt (in place of the old garden): a market stall with the crow trader on its counter
+b,l=voxels((0,0,0),.3) # in its own space (LOCAL); assets/blender/island_shapes_g.py
+def hidden(p):
+    p["Properties"].update(HIDDEN)
+    return p
 upgrades["Garden"]=(
-    [b(f"Bed{n}",i,i+16,j,j+11,0,1,MOSS,GRASS) for n,(i,j) in enumerate(BEDS)]+
-    [fence(1,-25,-8,-25,-24),fence(2,7,24,23,24),fence(3,24,24,-24,23),
-     g("Floor",-14,13,-11,10,0,0,GREY_D,COBBLE),g("BaseEast",-14,-14,-11,10,1,16,c(110,70,50),METAL),g("BaseBack",-14,13,10,10,1,4,GREY,BRICK),
-     g("Bramble",-11,-2,-2,7,1,7,MOSS,GRASS)],
-    [b(f"Bed{n}",i,i+16,j,j+11,0,2,DIRT,GROUND) for n,(i,j) in enumerate(BEDS)]+
-    [fence(1,-25,-8,-25,-24),fence(2,7,24,-25,-24),fence(3,-25,-8,23,24),fence(4,7,24,23,24),fence(5,-25,-25,-24,23),fence(6,24,24,-24,23),
-     b("Scarecrow",-18,-11,-1,2,3,21,RED,WOOD),b("Tomatoes",9,21,-3,2,3,14,c(110,190,80),GRASS),b("Sunflowers",9,21,12,17,3,14,c(110,190,80),GRASS),
-     g("Floor",-14,13,-11,10,0,0,GREY_D,COBBLE),g("WallEast",-14,-14,-11,10,1,16,GREY_L,BRICK),g("WallWest",13,13,-11,10,1,16,GREY_L,BRICK),
-     g("WallBack",-13,12,10,10,1,20,GREY_L,BRICK),g("FrontEast",-13,-7,-11,-11,1,20,GREY_L,BRICK),g("FrontWest",6,12,-11,-11,1,20,GREY_L,BRICK),
-     g("Roof",-15,14,-12,11,21,22,GREY_L,METAL),g("ShelfEast",-12,-9,-9,8,1,8,WOODC,WOOD),g("ShelfWest",8,11,-9,8,1,8,WOODC,WOOD),
-     g("LemonTree",-5,4,6,9,1,14,c(110,190,80),GRASS),
-     gl("LampFront",-1,-6,16,14,0.35),gl("LampBack",-1,0,16,14,0.35)])
+    [b("Counter",-16,15,-12,-9,0,10,WOOD_D,WOOD),b("BackWall",-16,15,9,9,0,16,WOOD_D,WOODPLANKS),
+     b("PostWest",-17,-16,-14,-13,0,18,WOOD_D,WOOD),b("PostBackWest",-17,-16,8,9,0,30,WOOD_D,WOOD),b("PostBackEast",15,16,8,9,0,30,WOOD_D,WOOD),
+     b("FallenAwning",-19,12,-17,-10,0,4,RED,FABRIC),b("Crates",18,23,-7,-2,0,5,WOOD_D,WOODPLANKS)],
+    [b("Counter",-16,15,-12,-9,0,11,WOODC,WOOD),b("BackWall",-16,15,9,9,0,30,WOODC,WOODPLANKS)]+
+    [b(f"Post{n}",i,i+1,j,j+1,0,30,WOOD_D,WOOD) for n,(i,j) in enumerate(((-17,-14),(15,-14),(-17,8),(15,8)))]+
+    [b("Awning",-19,18,-17,10,31,36,RED,FABRIC),b("Crates",18,23,-7,5,0,11,WOODC,WOODPLANKS),b("Scrap",-26,-18,-7,3,0,4,c(120,80,60),METAL),
+     b("SignPost",-21,-21,-19,-19,0,22,WOOD_D,WOOD),b("Sign",-27,-15,-20,-20,15,23,WOODC,WOODPLANKS),
+     hidden(b("CrowSpot",-1,0,-11,-10,19,27)), # the crow stands here: RerollService puts the prompt on it
+     l("LampWest",-18,-16,24,14,0.35),l("LampEast",17,-16,24,14,0.35)])
 # 9 Radio tower (on the hill, top at y=8): hut and mast
 h,hl=voxels((54.2,8,57),.4)
 m,ml=voxels((62.6,8,63.4),.5)

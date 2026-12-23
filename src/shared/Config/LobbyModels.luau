@@ -133,8 +133,9 @@ local LobbyModels = {
 			position = v(-26.4, 0, 37.7),
 			turn = 325,
 			texture = ISLAND_B_TEXTURE,
-			broken = { { model = "GardenRuin" }, { model = "GreenhouseRuin", offset = v(0, 0, 13) } },
-			restored = { { model = "Garden" }, { model = "Greenhouse", offset = v(0, 0, 13) } },
+			-- the Kraaienmarkt (assets/blender/island_shapes_g.py); the upgrade keeps the id Garden
+			broken = { { model = "MarketStallRuin" } },
+			restored = { { model = "MarketStall" } },
 		},
 		RadioTower = {
 			position = v(60, 8, 60), -- on the hill
@@ -456,6 +457,30 @@ local LobbyModels = {
 			"Het eiland is weer heel. Dank je, wachter.",
 			"Kijk die toren eens stralen. Nu kan ik rusten.",
 		},
+	},
+
+	-- The crow trader on the perch of the Kraaienmarkt (lobby/client/CrowTrader): rolls attachments
+	-- again for Schroot (CrowMarketController; the server checks it in RerollService)
+	crow = {
+		model = "CrowTrader",
+		offset = v(-0.15, 5.7, -2.85), -- from the Garden spot: on the perch (k 19 of the stall at 0.3)
+		distance = 90, -- studs from the camera: further away he stands still
+		lookRange = 22, -- studs: closer than this he looks at you
+		lookAngle = 70, -- degrees he turns his head at most
+		promptDistance = 10, -- studs
+		menuDistance = 16, -- studs: walk further away and the menu closes (the server allows Reroll.distance)
+		greetDistance = 14, -- studs: closer than this he says something
+		talkTime = 4, -- seconds a line stays
+		hopEvery = 6, -- seconds between his little hops and head tilts (on average)
+		flapTime = 0.9, -- seconds his wings flap during a reroll
+		lines = {
+			"Kraa! Glimmende spullen, eerlijke prijzen... nou ja, bijna eerlijk.",
+			"Schroot? Geef maar hier. Ik maak er iets moois van. Of niet.",
+			"Elke worp een gok, wachter. Zo gaat dat op de markt.",
+			"Mijn nest ligt vol schatten. Wil je ook gokken?",
+		},
+		winLines = { "Kraa! Wat een vangst!", "Die glimt! Goed gedaan." },
+		loseLines = { "Kraa... pech. Nog eens?", "Hm, niet je dag. Mijn Schroot wel." },
 	},
 
 	-- The ghost smith (lobby/client/GhostSmith), from the middle of the smithy

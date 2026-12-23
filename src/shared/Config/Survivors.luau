@@ -51,7 +51,7 @@ local Survivors = {
 			id = "Tobias",
 			name = "Tobias",
 			shirt = rgb(70, 160, 90),
-			islandPosition = Vector3.new(-22, 0, 27), -- in front of the garden
+			islandPosition = Vector3.new(-38, 0, 27), -- beside the Kraaienmarkt (not in front of the crow: his prompt would take E)
 			islandLine = "Die kraai op de markt is een sluwe handelaar. Tel je Schroot na!",
 		},
 		{

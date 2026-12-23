@@ -16,6 +16,8 @@ local FireEffect = require(script.Parent.FireEffect)
 local RestoreAnimation = require(script.Parent.RestoreAnimation)
 local RestoreCamera = require(script.Parent.RestoreCamera)
 local SmithyScene = require(script.Parent.SmithyScene)
+local CrowTrader = require(script.Parent.CrowTrader)
+local Reroll = require(ReplicatedStorage.Shared.Config.Reroll)
 local UpgradeMenuController = require(script.Parent.UpgradeMenuController)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 
@@ -96,6 +98,8 @@ local function findSpot(folder: Instance, index: number, upgrade: Upgrades.Upgra
 	LobbyModelBuilder.dress(upgrade.id, broken, restored)
 	if upgrade.id == Chests.upgradeId then
 		SmithyScene.start(restored)
+	elseif upgrade.id == Reroll.upgradeId then
+		task.spawn(CrowTrader.start, restored)
 	elseif upgrade.id == CAMPFIRE_ID then
 		task.spawn(FireEffect.start, restored)
 	end
