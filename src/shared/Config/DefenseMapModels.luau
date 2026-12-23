@@ -27,6 +27,7 @@ local DefenseMapModels = {
 	TEXTURE_D = "rbxassetid://133563044107864", -- texture of the import of assets/models/defense/DefenseD.fbx
 	TEXTURE_E = "rbxassetid://107761552464908", -- texture of the import of assets/models/defense/DefenseE.fbx (decoration of every map, the zombie boat)
 	TEXTURE_F = "rbxassetid://82444407982652", -- texture of the import of assets/models/defense/DefenseF.fbx (spawn holes, gate, jungle bridges, void path)
+	TEXTURE_G = "", -- texture of the import of assets/models/defense/DefenseG.fbx (one landmark behind every map); empty until imported
 }
 
 DefenseMapModels.maps = {
@@ -55,12 +56,20 @@ for _, id in { "SewerManhole", "LavaCrack", "CrashPod", "IceHole", "BubbleVent",
 	holes[id] = true
 end
 
+-- The models of set DefenseG (one big landmark behind every map): they use TEXTURE_G.
+local landmarks: { [string]: boolean } = {}
+for _, id in { "NeonHighrise", "VolcanoPeak", "MoonRocket", "IceArch", "Shipwreck", "SandGate", "RuinedChurch", "Waterfall", "SkyTemple", "SkullRock" } do
+	landmarks[id] = true
+end
+
 -- The texture of a model on this map.
 function DefenseMapModels.textureOf(config: MapModels, modelId: string): string
 	if decor[modelId] then
 		return DefenseMapModels.TEXTURE_E
 	elseif holes[modelId] then
 		return DefenseMapModels.TEXTURE_F
+	elseif landmarks[modelId] then
+		return DefenseMapModels.TEXTURE_G
 	end
 	return config.texture
 end

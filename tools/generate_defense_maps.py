@@ -124,6 +124,65 @@ def enemy_spawns(front=None,sides=None,drop=None,rise=0,boat=0,splash=None):
 
 def hill_r(x,z): return math.hypot(x-HILL_CENTER[0],z-HILL_CENTER[1])
 
+# ---------------------------------------------------------------------------------------------
+# Shape per map (SHAPES below, set by the main loop before each build):
+#   field  "rect" (the whole field), "round" (the back is half an ellipse), "long" (narrower,
+#          sides at long_x), "octagon" (the back corners cut off by `cut` studs)
+#   hill   "terraces" (0.5 a stud up to `top`), "mesa" (a cliff of `cliff` studs at the edge, then
+#          terraces), "ziggurat" (tiers of `tier` studs every `width` studs: a temple), "pit" (the
+#          lighthouse stands `top` studs below the field, in a crater)
+#   Mesa and ziggurat get a ramp (0.5 a stud) where enemies come across (the gaps of the first pass).
+SHAPE={"field":"rect","hill":"terraces","top":5.0}
+HILL_GAPS=[]  # (compass angle, width) of the first pass, for the ramps
+
+def set_shape(spec):
+    global STEPS,HILL_TOP,RISE
+    SHAPE.clear(); SHAPE.update({"field":"rect","hill":"terraces","top":5.0}); SHAPE.update(spec or {})
+    top=SHAPE["top"]
+    HILL_TOP=GROUND_Y-top if SHAPE["hill"]=="pit" else GROUND_Y+top
+    STEPS=int(round(top/STEP)); RISE=HILL_TOP-GROUND_Y
+
+def field_out(x,z):
+    """How far (x, z) lies outside the field shape (negative = inside). The sea side stays open."""
+    fx=FIELD_X[1]; z0=FIELD_Z[0]; kind=SHAPE["field"]
+    if kind=="long": fx=SHAPE.get("long_x",122)
+    d=max(abs(x)-fx,z0-z)
+    if kind=="round":
+        cz=SHAPE.get("round_z",10.0)
+        if z<cz:
+            a,b=fx,cz-z0
+            e=math.hypot(x/a,(z-cz)/b)
+            d=max(d,(e-1)*min(a,b))
+    elif kind=="octagon":
+        cut=SHAPE.get("cut",70)
+        d=max(d,(abs(x)-fx+z0-z+cut)/math.sqrt(2))
+    return d
+
+def field_half_x():
+    return SHAPE.get("long_x",122) if SHAPE["field"]=="long" else FIELD_X[1]
+
+def in_hill_gap(x,z,margin=2):
+    dx,dz=x-HILL_CENTER[0],z-HILL_CENTER[1]
+    for a,w in HILL_GAPS:
+        ux,uz=math.sin(math.radians(a)),math.cos(math.radians(a))
+        if dx*ux+dz*uz>0 and abs(dx*uz-dz*ux)<w/2+margin: return True
+    return False
+
+def hill_height(x,z,r):
+    """Height above the field of the hill at radius r (< INNER)."""
+    d=INNER-r; top=SHAPE["top"]; kind=SHAPE["hill"]
+    ramp=STEP*min(STEPS,int(d)+1)
+    if kind=="pit": return -ramp
+    if kind=="mesa":
+        cliff=SHAPE.get("cliff",3.0)
+        h=min(top,cliff+STEP*int(d/2))
+        return min(h,ramp) if in_hill_gap(x,z) else h
+    if kind=="ziggurat":
+        tier,width=SHAPE.get("tier",2.0),SHAPE.get("width",4)
+        h=min(top,tier*(int(d/width)+1))
+        return min(h,ramp) if in_hill_gap(x,z) else h
+    return ramp
+
 # Low bumps on the field (0, 0.5 or 1 stud) and paths, set per map by build() (see LOOK below):
 # never near the moat, the field edge, a prop, a lantern or decoration on the ground.
 BUMPS={"on":False,"clear":[],"paths":[],"seed":0}
@@ -148,7 +207,7 @@ def on_path(x,z):
 
 def bump(x,z):
     if not BUMPS["on"] or on_path(x,z): return 0
-    if hill_r(x,z)<OUTER+6 or x<FIELD_X[0]+6 or x>FIELD_X[1]-6 or z<FIELD_Z[0]+6 or z>FIELD_Z[1]-4: return 0
+    if hill_r(x,z)<OUTER+6 or field_out(x,z)>-6 or z>FIELD_Z[1]-4: return 0
     for (cx,cz,r) in BUMPS["clear"]:
         if (x-cx)**2+(z-cz)**2<r*r: return 0
     n=noise(x,z,26,BUMPS["seed"])
@@ -184,7 +243,7 @@ def top_at(x,z,moat_floor):
             rough=RING.get("rough",0)
             return GROUND_Y+RING["height"]+STEP*round(noise(x,z,5,9)*rough*2-rough)
         return GROUND_Y
-    return GROUND_Y+STEP*min(STEPS,int(INNER-r)+1)
+    return GROUND_Y+hill_height(x,z,r)
 
 class Rects:
     """Collects row runs (key, x0, x1, z0, z1) and merges equal runs of consecutive rows."""
@@ -220,7 +279,8 @@ def ground_grid(moat_floor,colors,bottom=-12):
     for (top,rgb,mat),x0,x1,z0,z1 in rects.all():
         xm,zm=(x0+x1)/2,(z0+z1)/2
         far=min(hill_r(xx,zz) for xx in (x0,x1) for zz in (z0,z1))
-        kind="Field" if top>GROUND_Y+0.01 and far>OUTER else "Hill" if top>GROUND_Y+0.01 else ("MoatFloor" if top<GROUND_Y-0.01 else "Field")
+        near=max(hill_r(xx,zz) for xx in (x0,x1) for zz in (z0,z1))
+        kind="Field" if top>GROUND_Y+0.01 and far>OUTER else "Hill" if (top>GROUND_Y+0.01 or near<INNER) else ("MoatFloor" if top<GROUND_Y-0.01 else "Field")
         parts.append(part(kind,(x1-x0,top-bottom,z1-z0),(xm,(top+bottom)/2,zm),list(rgb),mat))
     return parts
 
@@ -309,7 +369,7 @@ def walls(color,material,height,front=False):
     """Invisible walls round the field (the border of build() is what you see); shots pass through.
     `front`: also one on the sea side (Wolkeneiland, De Afgrond: no sea to come from)."""
     hidden={"Transparency":1,"CanQuery":False,"CastShadow":False}
-    x0,x1=FIELD_X; z0,z1=FIELD_Z; w=x1-x0+8; mz=(z0+z1)/2+60; d=z1-z0+130
+    x1=field_half_x(); x0=-x1; z0,z1=FIELD_Z; w=x1-x0+8; mz=(z0+z1)/2+60; d=z1-z0+130
     out=[
         part("WallLeft",(4,80,d),(x0-2,40,mz),color,material,hidden),
         part("WallRight",(4,80,d),(x1+2,40,mz),color,material,hidden),
@@ -359,7 +419,7 @@ def neon():
         for k in range(36):
             a=math.radians(k*10+5)
             decor.append(part(f"Ring{i}_{k}",(0.6,0.12,2*r*math.sin(math.radians(5))+0.2),
-                (HILL_CENTER[0]+math.sin(a)*r,(GROUND_Y+STEP if i==0 else GROUND_Y)+0.06,HILL_CENTER[1]+math.cos(a)*r),CYAN,NEON,GHOST,turn=k*10+5))
+                (HILL_CENTER[0]+math.sin(a)*r,(top_at(HILL_CENTER[0]+math.sin(a)*r,HILL_CENTER[1]+math.cos(a)*r,floor) if i==0 else GROUND_Y)+0.06,HILL_CENTER[1]+math.cos(a)*r),CYAN,NEON,GHOST,turn=k*10+5))
     # the skyline is the border of LOOK (city blocks with neon windows)
     props=[]
     for i,(x,z,t) in enumerate([(-45,70,0),(45,70,180),(-95,-40,90),(92,45,270)]):
@@ -538,9 +598,10 @@ def desert():
     water=[]
     BAG=c(186,160,110); BAG_D=c(160,136,92)
     def bags(x,z,a,i):
-        return [part("Sandbags",(2.2,1.1,1.2),(x,GROUND_Y+0.55,z),BAG if i%2 else BAG_D,SAND,turn=a+90),
-                part("Sandbags",(2.2,1.0,1.2),(x,GROUND_Y+1.55,z),BAG_D if i%2 else BAG,SAND,turn=a+90)] if i%3 else \
-               [part("Sandbags",(2.2,1.1,1.2),(x,GROUND_Y+0.55,z),BAG,SAND,turn=a+90)]
+        y0=top_at(x,z,floor) if hill_r(x,z)<INNER else GROUND_Y  # on the edge of the mesa
+        return [part("Sandbags",(2.2,1.1,1.2),(x,y0+0.55,z),BAG if i%2 else BAG_D,SAND,turn=a+90),
+                part("Sandbags",(2.2,1.0,1.2),(x,y0+1.55,z),BAG_D if i%2 else BAG,SAND,turn=a+90)] if i%3 else \
+               [part("Sandbags",(2.2,1.1,1.2),(x,y0+0.55,z),BAG,SAND,turn=a+90)]
     br_decor=ring_parts(OUTER+1,2.2,bags,skip=1)+ring_parts(INNER-0.6,2.2,bags,skip=1)
     for i,(a,w) in enumerate(RING["gaps"]):  # wooden steps down into the trench at both sides of each entrance
         for s_ in (-1,1):
@@ -773,7 +834,7 @@ def fence():
 
 def ON_FIELD_HILL(x,z):
     t=top_at(x,z,-4)
-    return t if t>=GROUND_Y else GROUND_Y
+    return t if (t>=GROUND_Y or hill_r(x,z)<INNER) else GROUND_Y
 
 # ---------------------------------------------------------------------------------------------
 # The border round the field: instead of flat walls, a themed rim of voxel columns (cells of BCELL)
@@ -784,8 +845,7 @@ BCELL=6
 BORDER_X=(FIELD_X[1],FIELD_X[1]+52); BORDER_BACK=(FIELD_Z[0],FIELD_Z[0]-54); BORDER_FRONT=FIELD_Z[1]+118
 
 def border_height(x,z,look):
-    ax=abs(x)
-    d=max(ax-BORDER_X[0],FIELD_Z[0]-z,0)
+    d=max(field_out(x,z),0)
     closed=look.get("closed")
     if closed: d=max(d,z-FIELD_Z[1]-2)  # a pit: the wall runs round the front too
     if d<=0: return None
@@ -923,6 +983,22 @@ LOOK={
         "props":[("JungleTree",(8,18,8),c(46,90,40),GRASS),("Fern",(4,3,4),c(70,140,60),GRASS),("MossRock",(6,4,6),c(80,96,70),COBBLE)],"per_prop":7},
 }
 
+# Field shape and hill per map (see set_shape): the lighthouse stands on a concrete platform (Neon),
+# a volcano cone, in a crater (Maan), on a low ice floe (Pool), a mesa (Woestijn, De Afgrond), a low
+# mound (Spook), a stepped temple (Jungle) or a marble platform (Wolken).
+SHAPES={
+    "NeonLighthouse":{"field":"rect","hill":"mesa","top":5.0,"cliff":3.0},
+    "VolcanoLighthouse":{"field":"round","hill":"terraces","top":6.0},
+    "MoonBase":{"field":"octagon","cut":80,"hill":"pit","top":3.0},
+    "PolarLighthouse":{"field":"round","hill":"terraces","top":2.0},
+    "UnderwaterDome":{"field":"round","hill":"terraces","top":5.0},
+    "DesertLighthouse":{"field":"long","long_x":118,"hill":"mesa","top":6.0,"cliff":4.0},
+    "GhostLighthouse":{"field":"octagon","cut":60,"hill":"terraces","top":2.5},
+    "JungleTemple":{"field":"long","long_x":118,"hill":"ziggurat","top":6.0,"tier":2.0,"width":3},
+    "CloudIsland":{"field":"rect","hill":"mesa","top":6.0,"cliff":2.0},
+    "TheAbyss":{"field":"octagon","cut":60,"hill":"mesa","top":6.0,"cliff":4.0},
+}
+
 MAPS={"NeonLighthouse":neon,"VolcanoLighthouse":volcano,"MoonBase":moon,
       "PolarLighthouse":polar,"UnderwaterDome":underwater,"DesertLighthouse":desert,
       "GhostLighthouse":ghost,"JungleTemple":jungle,
@@ -976,16 +1052,23 @@ DECOR={
 # coordinates, like DECOR) and how they come out: "rise" = climb up out of it with a splash of
 # `splash` (EnemyArrival.rise), "walk" = just walk out (bushes; the rifts of De Afgrond: they fall
 # out, Map.EnemySpawns.DropHeight). `r` = radius kept free; `slow` = a pad of Map.Water on it.
-SPOTS=[(-92,74),(92,74),(-104,8),(104,2),(-44,90),(46,88)]
+# Every map its own pattern (block 3): manholes along the streets, lava cracks in an arc, pods
+# scattered, ice holes near the frozen sea, vents round the middle, quicksand on the long sides.
 HOLES={
-    "NeonLighthouse":{"model":"SewerManhole","mode":"rise","splash":c(60,140,90),"r":5,"spots":SPOTS},
-    "VolcanoLighthouse":{"model":"LavaCrack","mode":"rise","splash":c(255,120,40),"r":6,"spots":SPOTS},
-    "MoonBase":{"model":"CrashPod","mode":"rise","splash":c(190,190,205),"r":5,"spots":SPOTS},
-    "PolarLighthouse":{"model":"IceHole","mode":"rise","splash":c(210,240,255),"r":6,"spots":SPOTS},
-    "UnderwaterDome":{"model":"BubbleVent","mode":"rise","splash":c(220,245,255),"r":4,"spots":SPOTS},
-    "DesertLighthouse":{"model":"SandSwirl","mode":"rise","splash":c(230,200,140),"r":5,"spots":SPOTS,"slow":c(190,160,110)},
+    "NeonLighthouse":{"model":"SewerManhole","mode":"rise","splash":c(60,140,90),"r":5,
+        "spots":[(-96,40),(96,40),(-60,82),(60,82),(-104,-30),(104,-30)]},
+    "VolcanoLighthouse":{"model":"LavaCrack","mode":"rise","splash":c(255,120,40),"r":6,
+        "spots":[(-100,30),(100,30),(-80,70),(80,70),(-30,88),(30,88)]},
+    "MoonBase":{"model":"CrashPod","mode":"rise","splash":c(190,190,205),"r":5,
+        "spots":[(-90,60),(90,60),(-110,0),(110,-10),(-40,80),(70,20)]},
+    "PolarLighthouse":{"model":"IceHole","mode":"rise","splash":c(210,240,255),"r":6,
+        "spots":[(-80,84),(80,84),(-30,90),(30,90),(-104,40),(104,40)]},
+    "UnderwaterDome":{"model":"BubbleVent","mode":"rise","splash":c(220,245,255),"r":4,
+        "spots":[(-60,60),(60,60),(-100,10),(100,10),(0,86),(-90,-40),(90,-40)]},
+    "DesertLighthouse":{"model":"SandSwirl","mode":"rise","splash":c(230,200,140),"r":5,"slow":c(190,160,110),
+        "spots":[(-80,70),(80,70),(-86,20),(86,10),(-30,86),(30,86)]},
     "GhostLighthouse":{"model":"OpenGrave","mode":"rise","splash":c(120,255,190),"r":6,"spots":[(-92,74),(92,74),(-104,8),(104,2),(-70,-60),(72,-62)]},
-    "JungleTemple":{"model":"JungleBush","mode":"walk","r":5,"spots":SPOTS+[(-80,-70),(82,-72)]},
+    "JungleTemple":{"model":"JungleBush","mode":"walk","r":5,"spots":[(-80,74),(80,74),(-88,20),(88,10),(-40,88),(46,86),(-80,-60),(82,-62)]},
     "TheAbyss":{"model":"VoidRift","mode":"walk","r":4,"lift":7,"spots":[(-60,86),(0,90),(60,86),(-104,40),(104,40),(-96,-30),(96,-30)]},
 }
 
@@ -1001,7 +1084,7 @@ def place_holes(name,children,decor):
         t=max(0,min(1,((x-ax)*dx+(z-az)*dz)/L2)); return math.hypot(x-ax-dx*t,z-az-dz*t)
     r=spec["r"]
     def free(x,z):
-        if x<FIELD_X[0]+r+4 or x>FIELD_X[1]-r-4 or z<FIELD_Z[0]+r+4 or z>FIELD_Z[1]-r-2: return False
+        if field_out(x,z)>-(r+4) or z>FIELD_Z[1]-r-2: return False
         if hill_r(x,z)<OUTER+r+12: return False
         if any(math.hypot(x-tx,z-tz)<r+tr for (tx,tz,tr) in taken): return False
         if any(seg_dist(x,z,p)<r+p[4]/2 for p in paths): return False
@@ -1034,6 +1117,31 @@ def place_holes(name,children,decor):
         if water is None: water=folder("Water",[]); children.append(water)
         water["Children"]+=pads
     return markers
+
+# One big landmark per map far behind the field (voxel set DefenseG, assets/blender/defense_shapes_g.py):
+# (model, x, studs behind the back edge of the field, turn, height or None = on the border there).
+# Their blocks are invisible (they stand outside the walls), so nothing shows until the model loads.
+LANDMARKS={
+    "NeonLighthouse":("NeonHighrise",-40,40,180,None),
+    "VolcanoLighthouse":("VolcanoPeak",30,60,180,None),
+    "MoonBase":("MoonRocket",-50,36,200,None),
+    "PolarLighthouse":("IceArch",20,34,180,None),
+    "UnderwaterDome":("Shipwreck",40,30,160,None),
+    "DesertLighthouse":("SandGate",0,30,180,None),
+    "GhostLighthouse":("RuinedChurch",-30,32,190,None),
+    "JungleTemple":("Waterfall",10,26,180,None),
+    "CloudIsland":("SkyTemple",-20,70,180,46),
+    "TheAbyss":("SkullRock",0,34,180,None),
+}
+
+def landmark(name,look):
+    spec=LANDMARKS.get(name)
+    if not spec: return []
+    model_id,x,back,turn,y=spec
+    z=FIELD_Z[0]-back
+    if y is None: y=(border_height(x,z,look) or 0) if look else 0  # the height of the terrain border there
+    ghost={"Transparency":1,"CanCollide":False,"CanQuery":False,"CanTouch":False}
+    return [prop(model_id,x,z,turn,[part("Block",(20,20,20),(x,y+10,z),c(120,120,130),PLASTIC,ghost)],y=y)]
 
 RIGID_SKIP=("Lighthouse","WaveBell","PlayerSpawn","Moat","Ground","Walls","Dome")
 
@@ -1104,7 +1212,8 @@ def place_decor(name,children):
         def free(x,z):
             if flag=="air": return True
             in_sea=z>FIELD_Z[1]
-            if not in_sea and (x<FIELD_X[0]+r or x>FIELD_X[1]-r or z<FIELD_Z[0]+r): return False
+            if not in_sea and field_out(x,z)>-r: return False
+            if in_sea and abs(x)>field_half_x()-r: return False
             if hill_r(x,z)<OUTER+r+4: return False
             if any(math.hypot(x-tx,z-tz)<r+tr-2 for (tx,tz,tr) in taken): return False
             if any(seg_dist(x,z,pth)<r+pth[4]/2 for pth in paths): return False
@@ -1138,8 +1247,10 @@ if __name__=="__main__":
         if only and name not in only: continue
         look=LOOK.get(name)
         BUMPS.update(on=False,clear=[],paths=[],seed=0,path_color=None,bump_color=None)
+        set_shape(SHAPES.get(name)); HILL_GAPS[:]=[]
         ring("moat")
         children=spread_map(build())
+        HILL_GAPS[:]=list(RING["gaps"])
         if not look: show_water(children)
         decor=place_decor(name,children)
         if look:
@@ -1156,7 +1267,7 @@ if __name__=="__main__":
             if look.get("fence"):
                 extra.append(model("Fence",fence()))
             props=next(ch for ch in children if ch["Name"]=="Props")
-            props["Children"]+=border_props(look)+decor+place_holes(name,children,decor)
+            props["Children"]+=border_props(look)+decor+place_holes(name,children,decor)+landmark(name,look)
             children+=extra
         n=sum(1 for _ in json.dumps(children).split('"ClassName": "Part"'))-1
         with open(os.path.join(OUT,name+".model.json"),"w",encoding="utf-8",newline="\n") as f:

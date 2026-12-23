@@ -374,6 +374,22 @@ STORY_COLORS["DefenseF"] = [  # Defense maps: spawn holes, gates and the new bri
     ("DF_VOID", "#2A2236"), ("DF_VOID_DARK", "#18141F"), ("DF_RIFT_GLOW", "#A050F0"), ("DF_RIFT_CORE_GLOW", "#F0C8FF"),
     ("DF_CANDLE_GLOW", "#FFC24A"), ("DF_MOSS", "#4A5E3A"), ("DF_RUST", "#8A4E2E"), ("DF_RED", "#B83A32"), ("DF_FLOWER", "#D85A8A"),
 ]
+STORY_COLORS["DefenseG"] = [  # Defense maps: one big landmark behind every map (block 3)
+    ("DG_NEON_WALL", "#2C2E3C"), ("DG_NEON_WALL_DARK", "#1C1E28"), ("DG_WINDOW_GLOW", "#E8C46A"), ("DG_PINK_GLOW", "#D04A9A"),
+    ("DG_CYAN_GLOW", "#3AC8D8"), ("DG_RED_GLOW", "#F03A32"), ("DG_STEEL", "#8A8E98"), ("DG_STEEL_DARK", "#5A5E68"),
+    ("DG_BASALT", "#3A3234"), ("DG_BASALT_DARK", "#262022"), ("DG_LAVA_GLOW", "#FF7A22"), ("DG_LAVA_CORE_GLOW", "#FFC250"),
+    ("DG_SMOKE", "#5A5458"), ("DG_SMOKE_DARK", "#3E3A3E"), ("DG_CONCRETE", "#A8A8B0"), ("DG_CONCRETE_DARK", "#7E7E88"),
+    ("DG_ROCKET", "#E8E8EE"), ("DG_RED", "#B83A32"), ("DG_ICE", "#8CC8EC"), ("DG_ICE_LIGHT", "#C8E8F8"), ("DG_ICE_DARK", "#5E9EC8"),
+    ("DG_SNOW", "#F2F6FA"), ("DG_WOOD", "#6A4A30"), ("DG_WOOD_DARK", "#44301E"), ("DG_WOOD_LIGHT", "#8A6A46"), ("DG_SAIL", "#B8AC90"),
+    ("DG_SEAWEED", "#3E6A3A"), ("DG_SANDSTONE", "#D4B07A"), ("DG_SANDSTONE_DARK", "#A88656"), ("DG_SANDSTONE_LIGHT", "#E6C898"),
+    ("DG_TURQUOISE", "#3A9E9A"), ("DG_SUN_GLOW", "#FFD86A"), ("DG_SAND", "#D8BE88"), ("DG_GRAVE_STONE", "#5E6064"),
+    ("DG_GRAVE_STONE_DARK", "#3E4044"), ("DG_ROOF", "#3A2E2A"), ("DG_GHOST_GLOW", "#6AF0B8"), ("DG_CANDLE_GLOW", "#FFC24A"),
+    ("DG_CLIFF", "#6A6E62"), ("DG_CLIFF_DARK", "#4A4E44"), ("DG_MOSS", "#4E7A3A"), ("DG_LEAF", "#3E7A34"), ("DG_LEAF_DARK", "#2A5A26"),
+    ("DG_WATER", "#3A8AB8"), ("DG_WATER_LIGHT", "#8AC8E8"), ("DG_FOAM", "#E8F4FA"), ("DG_SKY_ROCK", "#9A8E80"),
+    ("DG_SKY_ROCK_DARK", "#6E6458"), ("DG_GRASS", "#6EAE58"), ("DG_MARBLE", "#ECE8E0"), ("DG_MARBLE_SHADE", "#C8C2B8"),
+    ("DG_GOLD", "#D8B040"), ("DG_CLOUD", "#F4F6FA"), ("DG_VOID_ROCK", "#2E2638"), ("DG_VOID_ROCK_DARK", "#1A1622"),
+    ("DG_RIFT_GLOW", "#A050F0"), ("DG_BONE", "#C8C0AE"),
+]
 STORY_COLORS["AttachPreview"] = STORY_COLORS["Weapons"]
 STORY_COLORS["Keeper"] = STORY_COLORS["Smithy"]  # the ghost fisherman: the colours of the smithy, so its texture fits
 
