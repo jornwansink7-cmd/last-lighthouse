@@ -379,6 +379,19 @@ STORY_COLORS["DefenseF"] = [  # Defense maps: spawn holes, gates and the new bri
     ("DF_VOID", "#2A2236"), ("DF_VOID_DARK", "#18141F"), ("DF_RIFT_GLOW", "#A050F0"), ("DF_RIFT_CORE_GLOW", "#F0C8FF"),
     ("DF_CANDLE_GLOW", "#FFC24A"), ("DF_MOSS", "#4A5E3A"), ("DF_RUST", "#8A4E2E"), ("DF_RED", "#B83A32"), ("DF_FLOWER", "#D85A8A"),
 ]
+STORY_COLORS["StoryMapA"] = [  # Story maps of stages 2-5: huts, wrecks, swamp trees, the ghost ship
+    ("MP_PLANK", "#968C7C"), ("MP_PLANK_DARK", "#6E665A"), ("MP_PLANK_LIGHT", "#B0A692"), ("MP_ROOF", "#46505C"), ("MP_ROOF_DARK", "#343C46"),
+    ("MP_WOOD", "#7A5636"), ("MP_WOOD_DARK", "#4E3622"), ("MP_WOOD_LIGHT", "#9E7448"), ("MP_METAL", "#7C8088"), ("MP_METAL_DARK", "#4E525A"),
+    ("MP_RUST", "#8A4E2E"), ("MP_RUST_DARK", "#5E3420"), ("MP_RED_GLOW", "#F03A32"), ("MP_WINDOW_GLOW", "#F0C878"),
+    ("MP_TWIG", "#8A6E44"), ("MP_TWIG_DARK", "#5E4A2C"), ("MP_EGG", "#E6E0CC"), ("MP_EGG_SPOT", "#9A8E70"), ("MP_WHITE", "#E8E6DE"),
+    ("MP_BARK", "#5C4632"), ("MP_BARK_DARK", "#3E2E20"), ("MP_LEAF", "#3E6A36"), ("MP_LEAF_DARK", "#2C5028"), ("MP_LEAF_LIGHT", "#5A8A44"),
+    ("MP_REED", "#8A9A4E"), ("MP_REED_DARK", "#64723A"), ("MP_CATTAIL", "#5A3E26"), ("MP_MUD", "#4A3E2E"),
+    ("MP_HULL", "#5E4430"), ("MP_HULL_DARK", "#3E2C20"), ("MP_HULL_LIGHT", "#7E5E40"), ("MP_BARNACLE", "#C8C0A8"), ("MP_SEAWEED", "#3E5A34"),
+    ("MP_GHOST_WOOD", "#3A4246"), ("MP_GHOST_WOOD_DARK", "#262C30"), ("MP_GHOST_WOOD_LIGHT", "#4E585C"), ("MP_SAIL", "#8A9A92"), ("MP_SAIL_DARK", "#5E6E66"),
+    ("MP_GHOST_GLOW", "#7AF0B0"), ("MP_ROPE", "#8A7A5A"), ("MP_STONE", "#7A7C82"), ("MP_STONE_DARK", "#55575E"), ("MP_STONE_LIGHT", "#9A9CA2"),
+    ("MP_MOSS", "#4A5E3A"), ("MP_DIRT", "#5A4A38"), ("MP_DEADWOOD", "#4A4038"), ("MP_DEADWOOD_DARK", "#302A24"),
+    ("MP_PAINT_TEAL", "#3E7E7A"), ("MP_PAINT_WHITE", "#D8D2C0"), ("MP_CANDLE_GLOW", "#FFC24A"),
+]
 STORY_COLORS["DefenseG"] = [  # Defense maps: one big landmark behind every map (block 3)
     ("DG_NEON_WALL", "#2C2E3C"), ("DG_NEON_WALL_DARK", "#1C1E28"), ("DG_WINDOW_GLOW", "#E8C46A"), ("DG_PINK_GLOW", "#D04A9A"),
     ("DG_CYAN_GLOW", "#3AC8D8"), ("DG_RED_GLOW", "#F03A32"), ("DG_STEEL", "#8A8E98"), ("DG_STEEL_DARK", "#5A5E68"),
@@ -401,7 +414,7 @@ STORY_COLORS["Keeper"] = STORY_COLORS["Smithy"]  # the ghost fisherman: the colo
 
 def use_story_palette(name):
     """Call this before importing the shape modules: they copy COLORS."""
-    kept = [] if name in ("Chests", "Weapons", "Attachments", "AttachPreview") or name.startswith(("Island", "Defense")) else [(n, c) for n, c in PALETTE if not n.startswith(STORY_DROP)]
+    kept = [] if name in ("Chests", "Weapons", "Attachments", "AttachPreview") or name.startswith(("Island", "Defense", "StoryMap")) else [(n, c) for n, c in PALETTE if not n.startswith(STORY_DROP)]
     PALETTE[:] = kept + STORY_COLORS[name]
     assert len(PALETTE) <= GRID * GRID
     COLORS.clear()

@@ -357,6 +357,10 @@ local function loadMap()
 	end
 	local newMap = source:Clone() :: Model
 	newMap.Name = "Map"
+	newMap:SetAttribute("MapId", source.Name) -- story/client/StoryMapModelsController dresses it by this name
+	-- The whole map at once: a voxel model laid over a marker that streams out and back in would
+	-- leave its block visible.
+	newMap.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 	newMap.Parent = workspace
 	map = newMap
 	EnemyAI.setGround({ newMap, workspace.Terrain })

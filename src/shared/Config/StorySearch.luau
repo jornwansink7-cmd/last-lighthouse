@@ -18,6 +18,7 @@
 --   dive        Deep/<box> (under water: breath runs out) and Items/<part> to pick up.
 --   radio       Radio: turn the dial until the noise becomes a voice.
 --   carry       Items/<part> and Goal (box): bring every item to the goal; carrying = no shooting.
+--               (carry, dive and marks: parts with the same name are spots for one thing, one is picked per match)
 --   defend      Zone (box) and Spawns: stay in the zone for `duration` seconds while enemies come.
 --   clear       defeat the group of encounter zone `zone` (Map.Zones).
 -- Every step folder may have Spawns/<part>: the step's `enemies` come from there when it starts.

@@ -47,7 +47,7 @@ return function(step: StorySearch.Step, folder: Instance, ctx: Context)
 		item.prompt.Enabled = true
 	end
 
-	for _, part in Util.parts(folder, "Items") do
+	for _, part in Util.onePerName(Util.parts(folder, "Items"), ctx.random) do
 		local item: Item = { part = part, home = part.CFrame, carrier = nil, weld = nil, prompt = nil :: any, delivered = false }
 		item.prompt = ctx.prompt(part, "Oppakken", part.Name, settings.pickTime)
 		item.prompt.Triggered:Connect(function(player: Player)

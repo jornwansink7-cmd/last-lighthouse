@@ -14,7 +14,7 @@ local _ = Kinds
 
 return function(step: StorySearch.Step, folder: Instance, ctx: Context)
 	local settings = StorySearch.marks
-	local marks = Util.parts(folder, "Marks")
+	local marks = Util.onePerName(Util.parts(folder, "Marks"), ctx.random)
 	local byName: { [string]: BasePart } = {}
 	for _, mark in marks do
 		mark.Transparency = 1 -- the client shows it in its own flashlight beam

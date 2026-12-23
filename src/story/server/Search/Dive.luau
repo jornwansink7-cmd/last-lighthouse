@@ -17,7 +17,7 @@ local PlayerAttr = GameState.PlayerAttributes
 return function(step: StorySearch.Step, folder: Instance, ctx: Context)
 	local settings = StorySearch.dive
 	local deep = Util.parts(folder, "Deep")
-	local items = Util.parts(folder, "Items")
+	local items = Util.onePerName(Util.parts(folder, "Items"), ctx.random)
 	local taken = 0
 	local breath: { [Player]: number } = {}
 	ctx.progress(0, #items)

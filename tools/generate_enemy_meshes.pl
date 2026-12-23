@@ -1,5 +1,5 @@
 #!/usr/bin/perl
-# Writes src/shared/Config/EnemyMeshParts.luau and LobbyMeshParts.luau (assets/models/lobby), WeaponMeshParts.luau (assets/models/weapons), DefenseMeshParts.luau (assets/models/defense) from the Blender exports and the Studio imports, for
+# Writes src/shared/Config/EnemyMeshParts.luau and LobbyMeshParts.luau (assets/models/lobby), WeaponMeshParts.luau (assets/models/weapons), DefenseMeshParts.luau (assets/models/defense), StoryMeshParts.luau (assets/models/story) from the Blender exports and the Studio imports, for
 # every set (Enemies, ThemesA, ...):
 #   assets/models/enemies/<set>_parts.json  sizes and joints (build_enemies.py --export)
 #   assets/models/enemies/<set>_ids.txt     "<Role>_<Part> <mesh id>" per line, read in Studio after
@@ -52,3 +52,4 @@ generate("assets/models/enemies", "EnemyMeshParts", "enemies");
 generate("assets/models/lobby", "LobbyMeshParts", "lobby models");
 generate("assets/models/weapons", "WeaponMeshParts", "weapons");
 generate("assets/models/defense", "DefenseMeshParts", "defense map models");
+generate("assets/models/story", "StoryMeshParts", "story map models");

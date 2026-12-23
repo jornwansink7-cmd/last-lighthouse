@@ -45,6 +45,33 @@ function Util.shuffle<T>(list: { T }, random: Random)
 	end
 end
 
+-- Parts with the same name are spots for one thing: keeps one random part per name and removes
+-- the others, so the thing lies somewhere else every match.
+function Util.onePerName(list: { BasePart }, random: Random): { BasePart }
+	local byName: { [string]: { BasePart } } = {}
+	local order: { string } = {}
+	for _, part in list do
+		if not byName[part.Name] then
+			byName[part.Name] = {}
+			table.insert(order, part.Name)
+		end
+		table.insert(byName[part.Name], part)
+	end
+	local kept: { BasePart } = {}
+	for _, name in order do
+		local spots = byName[name]
+		local pick = random:NextInteger(1, #spots)
+		for i, part in spots do
+			if i == pick then
+				table.insert(kept, part)
+			else
+				part:Destroy()
+			end
+		end
+	end
+	return kept
+end
+
 -- Swings the child's Lid (round its Hinge's X axis) or Door (round its Hinge's Y axis) open.
 -- Hinge is an invisible part on the hinge line made by the map generator.
 function Util.swing(child: Instance, angle: number, seconds: number)
