@@ -1,0 +1,33 @@
+--!strict
+-- The crow trader (Kraai-handelaar) at the Kraaienmarkt (upgrade 8): rolls an attachment again for
+-- Schroot. A real gamble: the new result always stays, better or worse. The slot never changes.
+--   Tier   = a new tier (tierChances), the bonus itself stays.
+--   Rarity = a new rarity, a step up or down from the current one (rarityShift), with a new bonus
+--            in that rarity's range (and the Mythic second bonus, or without it).
+--   Both   = both at once, a bit cheaper than the two apart (bothFactor).
+-- Rules in shared/AttachmentUtil (reroll), the server side in lobby/server/RerollService.
+
+export type Mode = "Tier" | "Rarity" | "Both"
+
+local Reroll = {
+	upgradeId = "Garden", -- the Kraaienmarkt is upgrade 8 (in place of the old vegetable garden)
+	modes = { "Tier", "Rarity", "Both" } :: { Mode },
+	modeNames = { Tier = "Tier", Rarity = "Zeldzaamheid", Both = "Allebei" } :: { [string]: string },
+
+	-- Schroot per reroll, by the attachment's current rarity.
+	tierCost = { Common = 40, Uncommon = 60, Rare = 90, Epic = 130, Legendary = 180, Mythic = 250 } :: { [string]: number },
+	rarityCost = { Common = 120, Uncommon = 180, Rare = 280, Epic = 420, Legendary = 620, Mythic = 900 } :: { [string]: number },
+	bothFactor = 0.85, -- Both costs (tier + rarity) times this
+
+	-- A new tier, in percent (F..SSS, together 100). A bit better than a Normal drop.
+	tierChances = { F = 22, E = 20, D = 17, C = 14, B = 10, A = 7.5, S = 5, SS = 3, SSS = 1.5 } :: { [string]: number },
+
+	-- A new rarity: steps up (+) or down (-) from the current one, in percent (together 100).
+	-- Past Common or Mythic it stops at the end (Mythic can only go down or stay).
+	rarityShift = { [-2] = 8, [-1] = 30, [0] = 26, [1] = 28, [2] = 7, [3] = 1 } :: { [number]: number },
+
+	cooldown = 0.6, -- seconds between two rerolls of one player (no spam)
+	distance = 14, -- studs: how close to the crow you must stand
+}
+
+return Reroll

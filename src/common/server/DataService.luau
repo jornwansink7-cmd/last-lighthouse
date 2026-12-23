@@ -628,6 +628,29 @@ function DataService.scrapAttachment(player: Player, attachmentId: string): numb
 	return coins
 end
 
+-- Rerolls an attachment at the crow trader (AttachmentUtil.reroll) for Schroot; it may sit on a weapon.
+-- Returns (old, new) on success, or nil and an error text.
+function DataService.rerollAttachment(player: Player, attachmentId: string, mode: string, random: Random): (Attachment?, Attachment | string)
+	local data = DataService.getData(player)
+	if not data then
+		return nil, "Je gegevens worden nog geladen"
+	end
+	local attachment = AttachmentUtil.find(collection(data), attachmentId)
+	if not attachment then
+		return nil, "Dat attachment bestaat niet meer"
+	end
+	local cost = AttachmentUtil.rerollCost(attachment, mode)
+	if data.Scrap < cost then
+		return nil, `Te weinig Schroot (nodig: {cost})`
+	end
+	data.Scrap -= cost
+	local old = table.clone(attachment)
+	local new = AttachmentUtil.reroll(attachment, mode, random)
+	data.Attachments[table.find(data.Attachments, attachment) :: number] = new
+	changed(player, data)
+	return old, new
+end
+
 -- Chests
 
 function DataService.addChests(player: Player, stage: number, count: number)

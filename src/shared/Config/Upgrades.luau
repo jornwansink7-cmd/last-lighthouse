@@ -15,7 +15,6 @@ local Upgrades = {
 	effects = {
 		lobbyWalkSpeedBonus = 0.2, -- PathsAndStairs: +20% walk speed in the lobby
 		maxHealthBonus = 0.1, -- KeeperHouse: +10% max HP in every mode
-		coinBonus = 0.05, -- Garden: +5% coins per kill
 		healBetweenWaves = 0.15, -- Campfire: 15% of max HP back between waves
 		title = "Laatste Wachter", -- Lighthouse
 	},
@@ -27,7 +26,7 @@ local Upgrades = {
 		{ id = "KeeperHouse", displayName = "Wachtershuisje", price = 1700, change = "Huisje van de wachter opgeknapt", effect = "+10% max HP in alle modes" },
 		{ id = "Boathouse", displayName = "Botenhuis", price = 2300, change = "Grotere boot", effect = "Story stages 6–10 bereikbaar" },
 		{ id = "LighthouseLamp", displayName = "Vuurtorenlamp", price = 3000, change = "Nieuwe lamp op de kapotte toren, sterker licht", effect = "Lichtbundel +25% bereik" },
-		{ id = "Garden", displayName = "Moestuin", price = 4000, change = "Moestuin en kas", effect = "+5% coins per kill" },
+		{ id = "Garden", displayName = "Kraaienmarkt", price = 4000, change = "Marktkraam vol glimmende onderdelen, met een kraai-handelaar", effect = "Attachments opnieuw loten voor Schroot" },
 		{ id = "RadioTower", displayName = "Radiotoren", price = 5200, change = "Radiomast op de heuvel", effect = "Story stages 11–15 bereikbaar" },
 		{ id = "Arsenal", displayName = "Arsenaal", price = 6500, change = "Wapenkamer naast de vuurtoren", effect = "Tweede wapenslot" },
 		{ id = "Campfire", displayName = "Kampvuurplein", price = 8000, change = "Plein met kampvuur en bankjes", effect = "Tussen waves 15% HP terug" },

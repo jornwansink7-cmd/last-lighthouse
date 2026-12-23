@@ -35,6 +35,10 @@ local EVENT_NAMES: { string } = {
 	"EquipAttachment", -- client -> server: (weaponId: string, attachmentId: string) put an inventory attachment on a weapon
 	"UnequipAttachment", -- client -> server: (weaponId: string, slotId: string) take an attachment off, back to the inventory
 	"ScrapAttachment", -- client -> server: (attachmentId: string) dismantle an inventory attachment for coins
+	-- Crow trader (lobby, Kraaienmarkt)
+	"OpenCrowMarket", -- server -> one client: open the reroll menu at the crow
+	"RerollAttachment", -- client -> server: (attachmentId: string, mode: "Tier" | "Rarity" | "Both") roll it again for Schroot
+	"RerollResult", -- server -> one client: (old: Attachment, new: Attachment, mode: string) show the outcome
 	-- Light beam (Defense)
 	"AimLight", -- client -> server: (target: Vector3) where the Light Keeper aims the beam
 	"ToggleLight", -- client -> server: Light Keeper switches the light on/off

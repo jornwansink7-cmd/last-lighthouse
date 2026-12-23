@@ -52,7 +52,7 @@ local Survivors = {
 			name = "Tobias",
 			shirt = rgb(70, 160, 90),
 			islandPosition = Vector3.new(-22, 0, 27), -- in front of the garden
-			islandLine = "De tomaten groeien goed. Net als jouw coins, met die moestuin.",
+			islandLine = "Die kraai op de markt is een sluwe handelaar. Tel je Schroot na!",
 		},
 		{
 			id = "Noor",

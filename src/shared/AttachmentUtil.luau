@@ -10,6 +10,7 @@ local Attachments = require(script.Parent.Config.Attachments)
 local WeaponTiers = require(script.Parent.Config.WeaponTiers)
 local Weapons = require(script.Parent.Config.Weapons)
 local GameState = require(script.Parent.GameState)
+local Reroll = require(script.Parent.Config.Reroll)
 local WeaponUtil = require(script.Parent.WeaponUtil)
 
 export type Attachment = {
@@ -123,6 +124,70 @@ function AttachmentUtil.rollWithRarity(rarityId: string, tierId: string, random:
 		attachment.bonus2 = math.floor(rollBonus(rarity, random) * Attachments.mythicFactor * 100 + 0.5) / 100
 	end
 	return attachment
+end
+
+-- What a reroll at the crow trader costs (Schroot), by the attachment's current rarity.
+function AttachmentUtil.rerollCost(attachment: Attachment, mode: string): number
+	local tier = Reroll.tierCost[attachment.rarity] or 0
+	local rarity = Reroll.rarityCost[attachment.rarity] or 0
+	if mode == "Tier" then
+		return tier
+	elseif mode == "Rarity" then
+		return rarity
+	end
+	return math.floor((tier + rarity) * Reroll.bothFactor + 0.5)
+end
+
+local function pickWeighted(keys: { any }, chances: { [any]: number }, random: Random): any
+	local total = 0
+	for _, key in keys do
+		total += chances[key] or 0
+	end
+	local roll = random:NextNumber(0, total)
+	for _, key in keys do
+		roll -= chances[key] or 0
+		if roll <= 0 and (chances[key] or 0) > 0 then
+			return key
+		end
+	end
+	return keys[#keys]
+end
+
+-- The rarity after a reroll: a step up or down (Config/Reroll.rarityShift), stopping at the ends.
+function AttachmentUtil.rerollRarity(rarityId: string, random: Random): string
+	local shifts: { number } = {}
+	for shift in Reroll.rarityShift do
+		table.insert(shifts, shift)
+	end
+	table.sort(shifts)
+	local shift = pickWeighted(shifts, Reroll.rarityShift, random) :: number
+	local order = Attachments.rarityOrder
+	local index = math.clamp((table.find(order, rarityId) or 1) + shift, 1, #order)
+	return order[index]
+end
+
+-- The attachment after a reroll at the crow trader (same id and slot). Tier: a new tier, the bonus
+-- stays. Rarity: a new rarity with a new bonus. Both: both. Returns a new table.
+function AttachmentUtil.reroll(attachment: Attachment, mode: string, random: Random): Attachment
+	local tierId = AttachmentUtil.tierOf(attachment)
+	if mode == "Tier" or mode == "Both" then
+		tierId = pickWeighted(WeaponTiers.order, Reroll.tierChances, random) :: string
+	end
+	local result: Attachment
+	if mode == "Rarity" or mode == "Both" then
+		result = AttachmentUtil.rollWithRarity(AttachmentUtil.rerollRarity(attachment.rarity, random), tierId, random)
+		result.slot = attachment.slot
+		local slot = Attachments.slots[attachment.slot]
+		result.stat = slot.stat
+		if result.stat2 ~= "" then
+			result.stat2 = slot.mythicStat
+		end
+	else
+		result = table.clone(attachment)
+		result.tier = tierId
+	end
+	result.id = attachment.id
+	return result
 end
 
 -- A new random attachment; its rarity follows the chances of the location and the difficulty, its tier
