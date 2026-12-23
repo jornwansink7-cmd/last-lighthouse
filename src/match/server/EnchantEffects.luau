@@ -18,6 +18,7 @@ local GameState = require(ReplicatedStorage.Shared.GameState)
 local StoryStages = require(ReplicatedStorage.Shared.Config.StoryStages)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 local EnemySpeed = require(script.Parent.EnemySpeed)
+local WorldSound = require(script.Parent.WorldSound)
 
 type Effects = EnchantUtil.Effects
 type Damage = (enemy: Model, amount: number, attacker: Player?, from: Vector3?) -> boolean
@@ -180,12 +181,13 @@ local function chain(player: Player, effects: Effects, enemy: Model, damage: num
 	local fraction = if storm then Enchantments.storm.damage else Enchantments.lightning.damage
 	local skip = { [enemy] = true }
 	local from = part.Position
+	WorldSound.play("EnchantZap", from)
 	for index, target in enemiesNear(from, Enchantments.lightning.radius, skip) do
 		if index > jumps then
 			break
 		end
 		dealDamage(target, damage * fraction, player)
-		target:SetAttribute("Zapped", os.clock()) -- the client shows a spark (later block)
+		target:SetAttribute("Zapped", os.clock()) -- match/client/EnchantFxController shows a flash
 	end
 end
 
@@ -225,6 +227,7 @@ function EnchantEffects.onHit(player: Player, weapon: Weapons.WeaponConfig, effe
 				dealDamage(target, damage * Enchantments.steam.damage, player, center)
 			end
 			enemy:SetAttribute("Steam", os.clock())
+			WorldSound.play("EnchantSteam", center)
 		end
 	end
 end

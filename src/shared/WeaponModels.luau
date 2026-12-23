@@ -12,6 +12,7 @@ local RunService = game:GetService("RunService")
 local AttachmentMounts = require(script.Parent.Config.AttachmentMounts)
 local AttachmentUtil = require(script.Parent.AttachmentUtil)
 local Attachments = require(script.Parent.Config.Attachments)
+local Enchantments = require(script.Parent.Config.Enchantments)
 local MeshLoader = require(script.Parent.MeshLoader)
 local Viewmodel = require(script.Parent.Config.Viewmodel)
 local WeaponMeshParts = require(script.Parent.Config.WeaponMeshParts)
@@ -28,6 +29,7 @@ type WornAttachment = AttachmentUtil.Attachment
 local WeaponModels = {}
 WeaponModels.HANDS = "Hands"
 WeaponModels.SPARKS = "TierSparks" -- name of the ParticleEmitter
+WeaponModels.ENCHANT_GLOW = "EnchantGlow" -- name of the ParticleEmitter of an enchanted weapon
 
 local function attachmentModel(slotId: string): string
 	return "Attachment" .. slotId
@@ -175,6 +177,67 @@ local function addSparks(part: BasePart, tier: WeaponTiers.TierConfig)
 	sparks.Parent = part
 end
 
+-- The colours of the enchantments on these attachments, strongest kind first (empty: none).
+local function enchantColors(attachments: { [string]: WornAttachment }): ({ Color3 }, { [string]: number })
+	local levels: { [string]: number } = {}
+	for _, attachment in attachments do
+		for _, enchant in AttachmentUtil.enchantsOf(attachment) do
+			levels[enchant.kind] = math.min(Enchantments.maxLevel, (levels[enchant.kind] or 0) + enchant.level)
+		end
+	end
+	local kinds = {}
+	for _, kind in Enchantments.kindOrder do
+		if levels[kind] then
+			table.insert(kinds, kind)
+		end
+	end
+	table.sort(kinds, function(a, b)
+		return levels[a] > levels[b]
+	end)
+	local colors = {}
+	for _, kind in kinds do
+		table.insert(colors, Enchantments.kinds[kind].color)
+	end
+	return colors, levels
+end
+
+-- An enchanted weapon: little motes in the colours of its enchantments drift off its body
+-- (Enchantments.weaponGlow); more of them when the enchantments are stronger.
+local function addEnchantGlow(part: BasePart, attachments: { [string]: WornAttachment })
+	local colors, levels = enchantColors(attachments)
+	if #colors == 0 then
+		return
+	end
+	local total = 0
+	for _, level in levels do
+		total += level
+	end
+	local look = Enchantments.weaponGlow
+	local keys = {}
+	for index, color in colors do
+		table.insert(keys, ColorSequenceKeypoint.new(if #colors == 1 then 0 else (index - 1) / (#colors - 1), color))
+	end
+	if #keys == 1 then
+		table.insert(keys, ColorSequenceKeypoint.new(1, colors[1]))
+	end
+	local motes = Instance.new("ParticleEmitter")
+	motes.Name = WeaponModels.ENCHANT_GLOW
+	motes.Color = ColorSequence.new(keys)
+	motes.LightEmission = 1
+	motes.LightInfluence = 0
+	motes.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.3, look.size), NumberSequenceKeypoint.new(1, 0) })
+	motes.Transparency = NumberSequence.new(0.2, 1)
+	motes.Lifetime = look.lifetime
+	motes.Speed = look.speed
+	motes.Acceleration = Vector3.new(0, look.rise, 0)
+	motes.Shape = Enum.ParticleEmitterShape.Box
+	motes.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface
+	motes.SpreadAngle = Vector2.new(180, 180)
+	motes.Rate = look.rate * math.min(total, look.maxLevels)
+	motes.LockedToPart = false
+	motes.Parent = part
+end
+
 -- One attachment alone (for the list of all attachments), in the colour of a rarity; nil until loaded.
 -- Offsets are from the attachment's own origin.
 function WeaponModels.buildAttachment(slotId: string, rarityId: string, tierId: string): { Piece }?
@@ -223,6 +286,15 @@ function WeaponModels.build(weaponId: string, tierId: string?, attachments: { [s
 		end
 		if attachments then
 			attachmentPieces(weaponId, attachments, pieces)
+			local body: BasePart? = nil
+			for _, piece in pieces do
+				if piece.part.Name == "Body" then
+					body = piece.part
+				end
+			end
+			if body then
+				addEnchantGlow(body, attachments)
+			end
 		end
 		return pieces
 	end

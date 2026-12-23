@@ -7,7 +7,8 @@
 --   in total (levels added up, combinations). The outcome spins through the kinds (Enchantments.
 --   rollTime) and lands in the colour of the enchantment; the wizard raises his staff.
 -- Only asks the server ("EnchantAttachment", "RemoveEnchant"); the result comes back with
--- "EnchantResult" and in the AttachmentData attribute.
+-- "EnchantResult" and in the AttachmentData attribute. Sounds: RerollTick while it spins, then
+-- EnchantCast (EnchantStrong for level III); EnchantRemove after emptying a place.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -333,7 +334,7 @@ local function showResult(enchant: Enchant)
 	resultText.Text = EnchantUtil.describe(enchant.kind, enchant.level)
 	resultText.TextColor3 = colors.text
 	UiKit.flash(resultCard, color)
-	SoundPlayer.play("RerollBetter")
+	SoundPlayer.play(if strong then "EnchantStrong" else "EnchantCast")
 	Wizard.cast(color, strong)
 	rolling = false
 	frozen = false
@@ -481,6 +482,7 @@ function WizardMenuController:Start()
 	Remotes.get("EnchantResult").OnClientEvent:Connect(function(_attachment: Attachment?, enchant: Enchant, removed: boolean)
 		if removed then
 			busyUntil = 0
+			SoundPlayer.play("EnchantRemove")
 			Wizard.removed()
 			WizardMenuController.refresh()
 		else

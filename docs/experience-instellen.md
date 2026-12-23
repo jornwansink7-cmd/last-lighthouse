@@ -76,6 +76,22 @@ Eerst één keer: importeer `assets/models/lobby/IslandG.fbx` in de lobby-place 
 - [ ] Loop weg van de kraam → het menu sluit.
 - [ ] Voelen de prijzen goed? (Een Zeldzaam attachment kost per keer 60 / 180 / 204 Schroot; een volle rugzak in gebied 1 is 250.)
 
+## Tovenaarstoren
+
+Eerst: `IslandH.fbx` importeren in de lobby en de ids aan Claude geven (zonder die import zie je grijze blokken en geen tovenaar).
+
+- [ ] Koop upgrade 13 (Tovenaarstoren) bij de visser: de vervallen toren zakt weg en de nieuwe komt omhoog.
+- [ ] De tovenaar staat voor de deur, kijkt je aan en zegt iets als je dichtbij komt.
+- [ ] Druk E bij de tovenaar: het menu opent met al je attachments.
+- [ ] Kies een attachment en klik Betoveren: de uitkomst draait, landt in een kleur, de tovenaar heft zijn staf met vonken, je hoort een klokkenspel. De Schroot gaat eraf (Zeldzaam 130, Mythisch 340).
+- [ ] Een Zeldzaam attachment met een betovering: Betoveren zegt "Geen plek vrij". Leegmaken (52) maakt de plek weer vrij.
+- [ ] Een Mythisch attachment heeft twee plekken.
+- [ ] Zet het betoverde attachment op een wapen in de werkbank: het wapen geeft gekleurde vonkjes, ook in Verdedigen en bij een andere speler.
+- [ ] In een potje: vijanden branden (Vuur), krijgen sneeuwvlokjes (IJs), groene belletjes (Gif), een flits met zap-geluid (Bliksem), sterren boven hun hoofd (Verdoven) of een stoomwolk met gesis (Stoom).
+- [ ] Met twee spelers: Heilig licht (Licht + Bloeddorst) geneest ook je teamgenoot bij een kill.
+- [ ] Werkt het ook in Story en de Schrootexpeditie?
+- [ ] Voelen de prijzen goed? Gemiddeld: één bepaalde soort op een Zeldzaam ~1.000 Schroot, een willekeurige III ~2.000, een bepaalde soort III ~12.000 (drie keer niveau I van dezelfde soort op drie attachments telt samen ook als III).
+
 ## Veilig houden
 
 Laat in de experience-instellingen **Enable Studio Access to API Services** uit. Staat die aan, dan schrijft Studio de testinstellingen (75.000 coins) in je echte opgeslagen gegevens.

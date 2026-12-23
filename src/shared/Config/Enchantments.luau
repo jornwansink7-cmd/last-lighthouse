@@ -42,6 +42,21 @@ local Enchantments = {
 	menuSize = Vector2.new(1000, 620),
 	rollTime = 1.8, -- seconds the result spins in the menu before it lands
 
+	-- An enchanted weapon gives off motes in the colours of its kinds (shared/WeaponModels): `rate`
+	-- per level on the weapon (all kinds together, at most `maxLevels`).
+	weaponGlow = { size = 0.06, lifetime = NumberRange.new(0.5, 1), speed = NumberRange.new(0.1, 0.3), rise = 0.6, rate = 3, maxLevels = 6 },
+
+	-- What you see on enemies (match/client/EnchantFxController): colours of the kinds above, these sizes.
+	fx = {
+		burnRate = 14, -- flames per second while an enemy burns
+		frostRate = 6, -- snowflakes per second while it is slowed
+		poisonRate = 6, -- bubbles per second while it is poisoned
+		zapTime = 0.25, -- seconds a lightning flash stays
+		stunTime = 1, -- seconds the stars spin above its head (Enchantments.stun.duration)
+		steamPuffs = 30, -- puffs of one steam burst
+		lightRange = 8, -- studs of the glow of a burning or zapped enemy
+	},
+
 	-- Chance effects (Bliksem, Stoom, Verdoven) are rolled per hit. Fast weapons hit far more often, so
 	-- their chance is multiplied by procShots / (shots per second), at most 1 (Pistool 4 shots/s = full).
 	procShots = 4,

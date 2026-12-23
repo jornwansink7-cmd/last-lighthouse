@@ -127,6 +127,13 @@ local Sounds = {
 		RerollBetter = { id = 9125492333, volume = 0.6, pitch = 1.2, limit = 1 },
 		RerollWorse = { id = 1836245036, volume = 0.4, limit = 1 }, -- comic falling sting (APM)
 
+		-- Tovenaarstoren (wizard) and enchantments in fights
+		EnchantCast = { id = 9119447936, volume = 0.5, length = 2.5, limit = 1 }, -- the outcome lands (menu)
+		EnchantStrong = { id = 9119448154, volume = 0.6, length = 3, pitch = 1.15, limit = 1 }, -- level III
+		EnchantRemove = { id = 9114374973, volume = 0.5, length = 1.2, pitch = 1.3, limit = 1 }, -- a place emptied
+		EnchantZap = { id = 9114277757, volume = 0.35, length = 0.6, pitchSpread = 0.15, limit = 3, gap = 0.12, distance = 70 }, -- lightning jumps
+		EnchantSteam = { id = 9118883081, volume = 0.35, length = 1.2, pitchSpread = 0.1, limit = 2, gap = 0.3, distance = 60 }, -- steam burst
+
 		-- Schrootexpeditie
 		Rummage = { id = 9117933436, volume = 1, length = 2.2, pitchSpread = 0.08, limit = 3, distance = 60 }, -- a pile has been searched (everyone nearby)
 		ScrapGain = { id = 9116536883, volume = 0.6, length = 0.6, pitch = 1.3, pitchSpread = 0.1, limit = 2, gap = 0.1 }, -- your backpack got fuller
