@@ -11,6 +11,7 @@ local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Attachments = require(ReplicatedStorage.Shared.Config.Attachments)
+local Enchantments = require(ReplicatedStorage.Shared.Config.Enchantments)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
 local Expeditions = require(ReplicatedStorage.Shared.Config.Expeditions)
@@ -21,6 +22,7 @@ local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 local WeaponConfigs = require(ReplicatedStorage.Shared.Config.Weapons)
 local ChestUtil = require(ReplicatedStorage.Shared.ChestUtil)
 local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
+local EnchantUtil = require(ReplicatedStorage.Shared.EnchantUtil)
 local DefenseProgress = require(ReplicatedStorage.Shared.DefenseProgress)
 local ExpeditionProgress = require(ReplicatedStorage.Shared.ExpeditionProgress)
 local GameState = require(ReplicatedStorage.Shared.GameState)
@@ -154,6 +156,8 @@ local function cleanAttachments(data: PlayerData)
 		AttachmentUtil.migrate(attachment) -- saved with the old four slots
 		if AttachmentUtil.isValid(attachment) and not seen[attachment.id] then
 			attachment.tier = AttachmentUtil.tierOf(attachment) -- saved before tiers existed: F
+			local enchants = AttachmentUtil.enchantsOf(attachment) -- broken ones and extra places dropped
+			attachment.enchants = if #enchants > 0 then enchants else nil
 			seen[attachment.id] = attachment
 			table.insert(items, attachment)
 		end
@@ -303,6 +307,26 @@ local function applyStudioSettings(data: PlayerData)
 		end
 		if #loadout > 0 then
 			data.Loadout = loadout
+		end
+	end
+	local studioEnchants = Studio.enchants
+	local weaponId = data.Loadout[1]
+	if studioEnchants and weaponId then
+		local random = Random.new()
+		data.WeaponAttachments[weaponId] = {}
+		for index, entry in studioEnchants do
+			local kind, level = string.match(entry, "^(%a+):(%d)$")
+			local slotId = Attachments.slotOrder[index]
+			if kind and Enchantments.kinds[kind] and slotId then
+				local attachment = AttachmentUtil.rollWithRarity("Common", "F", random)
+				attachment.slot = slotId
+				attachment.stat = Attachments.slots[slotId].stat
+				attachment.enchants = { { kind = kind, level = math.clamp(tonumber(level) :: number, 1, Enchantments.maxLevel) } }
+				local stored = storeAttachment(data, attachment)
+				data.WeaponAttachments[weaponId][slotId] = stored.id
+			else
+				warn(`[DataService] Config/Studio.enchants: cannot use "{entry}"`)
+			end
 		end
 	end
 end
@@ -649,6 +673,59 @@ function DataService.rerollAttachment(player: Player, attachmentId: string, mode
 	data.Attachments[table.find(data.Attachments, attachment) :: number] = new
 	changed(player, data)
 	return old, new
+end
+
+-- Enchanting at the wizard (Config/Enchantments): fills an empty place of the attachment with a
+-- random enchantment for Schroot. Returns the enchantment and the attachment, or nil and an error text.
+function DataService.enchantAttachment(player: Player, attachmentId: string, random: Random): (AttachmentUtil.Enchant?, Attachment | string)
+	local data = DataService.getData(player)
+	if not data then
+		return nil, "Je gegevens worden nog geladen"
+	end
+	local attachment = AttachmentUtil.find(collection(data), attachmentId)
+	if not attachment then
+		return nil, "Dat attachment bestaat niet meer"
+	end
+	if not EnchantUtil.hasRoom(attachment) then
+		return nil, "Geen plek vrij: maak er eerst een leeg"
+	end
+	local cost = EnchantUtil.cost(attachment)
+	if data.Scrap < cost then
+		return nil, `Te weinig Schroot (nodig: {cost})`
+	end
+	data.Scrap -= cost
+	local enchant = EnchantUtil.roll(random)
+	local enchants = AttachmentUtil.enchantsOf(attachment)
+	table.insert(enchants, enchant)
+	attachment.enchants = enchants
+	changed(player, data)
+	return enchant, attachment
+end
+
+-- Empties place `index` of the attachment (costs Schroot too). Returns the removed enchantment, or nil and an error text.
+function DataService.removeEnchant(player: Player, attachmentId: string, index: number): (AttachmentUtil.Enchant?, string?)
+	local data = DataService.getData(player)
+	if not data then
+		return nil, "Je gegevens worden nog geladen"
+	end
+	local attachment = AttachmentUtil.find(collection(data), attachmentId)
+	if not attachment then
+		return nil, "Dat attachment bestaat niet meer"
+	end
+	local enchants = AttachmentUtil.enchantsOf(attachment)
+	local removed = enchants[index]
+	if not removed then
+		return nil, "Die plek is al leeg"
+	end
+	local cost = EnchantUtil.removeCost(attachment)
+	if data.Scrap < cost then
+		return nil, `Te weinig Schroot (nodig: {cost})`
+	end
+	data.Scrap -= cost
+	table.remove(enchants, index)
+	attachment.enchants = if #enchants > 0 then enchants else nil
+	changed(player, data)
+	return removed, nil
 end
 
 -- Chests

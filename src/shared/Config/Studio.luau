@@ -16,6 +16,10 @@ local Studio = {
 	-- have none at all, e.g. { "Common", "Rare:S", "Epic:B", "Mythic:SSS" } to try the workbench.
 	-- nil = your saved attachments.
 	attachments = nil :: { string }?,
+	-- Put these enchantments on the first weapon of your loadout (kind ":" level), each on its own new
+	-- Common attachment in a free slot, e.g. { "Fire:3", "Ice:1" } (= combo Stoom). Replaces whatever
+	-- was on that weapon. Kinds in Config/Enchantments. nil = your own.
+	enchants = nil :: { string }?,
 	-- Take these weapons into a match (slot 1, slot 2), owned or not, with a tier after the colon, e.g.
 	-- { "StormRifle:C", "Minigun:SSS" } (ids in Config/Weapons). nil = your own loadout.
 	loadout = nil :: { string }?,

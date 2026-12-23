@@ -23,7 +23,9 @@ local GameState = require(ReplicatedStorage.Shared.GameState)
 local WeaponUtil = require(ReplicatedStorage.Shared.WeaponUtil)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local EnchantUtil = require(ReplicatedStorage.Shared.EnchantUtil)
 local DataService = require(script.Parent.Parent.Common.DataService)
+local EnchantEffects = require(script.Parent.EnchantEffects)
 local EnemySpeed = require(script.Parent.EnemySpeed)
 local WorldSound = require(script.Parent.WorldSound)
 
@@ -33,6 +35,7 @@ local BURN_FIRE_NAME = "BurnFire"
 type WeaponState = {
 	weaponId: string,
 	stats: Weapons.WeaponConfig, -- the weapon's stats including attachment bonuses
+	effects: EnchantUtil.Effects, -- the enchantments on its attachments together (Config/Enchantments)
 	loadout: { string }, -- weapons taken into the match, by slot
 	activeSlot: number,
 	ammo: number,
@@ -59,6 +62,10 @@ end
 -- The weapon's stats including the bonuses of the attachments on it.
 local function computeStats(player: Player, weaponId: string): Weapons.WeaponConfig
 	return AttachmentUtil.stats(DataService.getAttachments(player), weaponId)
+end
+
+local function computeEffects(player: Player, weaponId: string): EnchantUtil.Effects
+	return EnchantUtil.forWeapon(DataService.getAttachments(player), weaponId)
 end
 
 local function publish(player: Player, state: WeaponState)
@@ -325,7 +332,15 @@ local function hitEnemy(player: Player, weapon: Weapons.WeaponConfig, enemy: Mod
 	if critical then
 		damage *= Attachments.criticalMultiplier
 	end
+	local state = states[player]
+	local effects = state and state.effects
+	if effects and effects.any then
+		damage *= EnchantEffects.damageFactor(effects, enemy) -- Licht
+	end
 	local killed = CombatService.damageEnemy(enemy, damage, player, nil, weakPoint, critical)
+	if effects and effects.any then
+		EnchantEffects.onHit(player, weapon, effects, enemy, damage, killed)
+	end
 	if killed then
 		return true
 	end
@@ -532,6 +547,7 @@ local function switchWeapon(player: Player, state: WeaponState, weaponId: string
 	state.triggerHeld = false
 	state.weaponId = weaponId
 	state.stats = computeStats(player, weaponId)
+	state.effects = computeEffects(player, weaponId)
 	local saved = state.ammoByWeapon[weaponId]
 	state.ammo = if saved then math.min(saved, state.stats.magazineSize) else state.stats.magazineSize
 	state.lastShotTime = os.clock() -- no instant shot right after switching
@@ -584,6 +600,7 @@ local function onPlayerAdded(player: Player)
 	local state: WeaponState = {
 		weaponId = weaponId,
 		stats = computeStats(player, weaponId),
+		effects = computeEffects(player, weaponId),
 		loadout = loadout,
 		activeSlot = 1,
 		ammo = 0,
@@ -632,10 +649,14 @@ function CombatService:Init()
 		end
 		state.activeSlot = slot
 		state.stats = computeStats(player, state.weaponId)
+		state.effects = computeEffects(player, state.weaponId)
 		state.ammo = math.min(state.ammo, state.stats.magazineSize)
 		publish(player, state)
 	end)
 	task.spawn(burnLoop)
+	EnchantEffects.setup(function(enemy: Model, amount: number, attacker: Player?, from: Vector3?): boolean
+		return CombatService.damageEnemy(enemy, amount, attacker, from)
+	end, startBurning, CombatService.EnemyKilled)
 
 	Players.PlayerAdded:Connect(onPlayerAdded)
 	Players.PlayerRemoving:Connect(function(player: Player)

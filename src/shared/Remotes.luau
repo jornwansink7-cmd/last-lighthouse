@@ -39,6 +39,11 @@ local EVENT_NAMES: { string } = {
 	"OpenCrowMarket", -- server -> one client: open the reroll menu at the crow
 	"RerollAttachment", -- client -> server: (attachmentId: string, mode: "Tier" | "Rarity" | "Both") roll it again for Schroot
 	"RerollResult", -- server -> one client: (old: Attachment, new: Attachment, mode: string) show the outcome
+	-- Wizard (lobby, tower on the cliff)
+	"OpenWizard", -- server -> one client: open the enchant menu at the wizard
+	"EnchantAttachment", -- client -> server: (attachmentId: string) a random enchantment in an empty place, for Schroot
+	"RemoveEnchant", -- client -> server: (attachmentId: string, index: number) empty that place, for Schroot
+	"EnchantResult", -- server -> one client: (attachment: Attachment, enchant: Enchant?, removed: boolean) show the outcome
 	-- Light beam (Defense)
 	"AimLight", -- client -> server: (target: Vector3) where the Light Keeper aims the beam
 	"ToggleLight", -- client -> server: Light Keeper switches the light on/off

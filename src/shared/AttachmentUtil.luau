@@ -7,11 +7,15 @@
 local HttpService = game:GetService("HttpService")
 
 local Attachments = require(script.Parent.Config.Attachments)
+local Enchantments = require(script.Parent.Config.Enchantments)
 local WeaponTiers = require(script.Parent.Config.WeaponTiers)
 local Weapons = require(script.Parent.Config.Weapons)
 local GameState = require(script.Parent.GameState)
 local Reroll = require(script.Parent.Config.Reroll)
 local WeaponUtil = require(script.Parent.WeaponUtil)
+
+-- One enchantment from the wizard (Config/Enchantments): a kind and a level 1..3.
+export type Enchant = { kind: string, level: number }
 
 export type Attachment = {
 	id: string,
@@ -22,6 +26,7 @@ export type Attachment = {
 	bonus: number, -- fraction, 0.05 = 5%, before the tier (see AttachmentUtil.bonusOf)
 	stat2: string, -- Mythic only: the slot's other stat; "" otherwise
 	bonus2: number,
+	enchants: { Enchant }?, -- nil or empty = none; at most Enchantments.places (see AttachmentUtil.places)
 }
 
 -- weapon id -> slot -> attachment id
@@ -126,6 +131,30 @@ function AttachmentUtil.rollWithRarity(rarityId: string, tierId: string, random:
 	return attachment
 end
 
+-- How many enchantments fit on it (one, a Mythic two).
+function AttachmentUtil.places(attachment: Attachment): number
+	return Enchantments.places[attachment.rarity] or Enchantments.places.default
+end
+
+-- Its enchantments (a new list; broken entries and those past its places left out).
+function AttachmentUtil.enchantsOf(attachment: Attachment): { Enchant }
+	local list: { Enchant } = {}
+	local saved = (attachment :: any).enchants
+	if typeof(saved) ~= "table" then
+		return list
+	end
+	for _, enchant in saved do
+		if #list >= AttachmentUtil.places(attachment) then
+			break
+		end
+		if typeof(enchant) == "table" and Enchantments.kinds[enchant.kind] and typeof(enchant.level) == "number"
+			and enchant.level >= 1 and enchant.level <= Enchantments.maxLevel and enchant.level % 1 == 0 then
+			table.insert(list, { kind = enchant.kind, level = enchant.level })
+		end
+	end
+	return list
+end
+
 -- What a reroll at the crow trader costs (Schroot), by the attachment's current rarity.
 function AttachmentUtil.rerollCost(attachment: Attachment, mode: string): number
 	local tier = Reroll.tierCost[attachment.rarity] or 0
@@ -187,6 +216,12 @@ function AttachmentUtil.reroll(attachment: Attachment, mode: string, random: Ran
 		result.tier = tierId
 	end
 	result.id = attachment.id
+	-- Enchantments stay (a Mythic that drops keeps only the first).
+	local enchants = AttachmentUtil.enchantsOf(attachment)
+	while #enchants > AttachmentUtil.places(result) do
+		table.remove(enchants)
+	end
+	result.enchants = if #enchants > 0 then enchants else nil
 	return result
 end
 
