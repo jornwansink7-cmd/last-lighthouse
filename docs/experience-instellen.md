@@ -74,7 +74,7 @@ Eerst één keer: importeer `assets/models/lobby/IslandG.fbx` in de lobby-place 
 - [ ] Tier, Zeldzaamheid en Allebei: de uitkomst draait (tikken), landt groen of rood, de kraai klappert en zegt iets, Schroot gaat eraf.
 - [ ] Een attachment dat op een wapen zit en verandert → het wapen is in een potje ook echt anders.
 - [ ] Loop weg van de kraam → het menu sluit.
-- [ ] Voelen de prijzen goed? (Een Zeldzaam attachment kost per keer 90 / 280 / 315 Schroot; een volle rugzak in gebied 1 is 250.)
+- [ ] Voelen de prijzen goed? (Een Zeldzaam attachment kost per keer 60 / 180 / 204 Schroot; een volle rugzak in gebied 1 is 250.)
 
 ## Veilig houden
 

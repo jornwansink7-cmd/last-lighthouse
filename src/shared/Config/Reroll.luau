@@ -15,8 +15,8 @@ local Reroll = {
 	modeNames = { Tier = "Tier", Rarity = "Zeldzaamheid", Both = "Allebei" } :: { [string]: string },
 
 	-- Schroot per reroll, by the attachment's current rarity.
-	tierCost = { Common = 40, Uncommon = 60, Rare = 90, Epic = 130, Legendary = 180, Mythic = 250 } :: { [string]: number },
-	rarityCost = { Common = 120, Uncommon = 180, Rare = 280, Epic = 420, Legendary = 620, Mythic = 900 } :: { [string]: number },
+	tierCost = { Common = 25, Uncommon = 40, Rare = 60, Epic = 85, Legendary = 120, Mythic = 165 } :: { [string]: number },
+	rarityCost = { Common = 80, Uncommon = 120, Rare = 180, Epic = 275, Legendary = 400, Mythic = 585 } :: { [string]: number },
 	bothFactor = 0.85, -- Both costs (tier + rarity) times this
 
 	-- A new tier, in percent (F..SSS, together 100). A bit better than a Normal drop.
