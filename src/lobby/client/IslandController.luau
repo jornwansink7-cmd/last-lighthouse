@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Chests = require(ReplicatedStorage.Shared.Config.Chests)
+local Enchantments = require(ReplicatedStorage.Shared.Config.Enchantments)
 local IslandNature = require(script.Parent.IslandNature)
 local LobbyModelBuilder = require(script.Parent.LobbyModelBuilder)
 local LobbyModels = require(ReplicatedStorage.Shared.Config.LobbyModels)
@@ -17,6 +18,7 @@ local RestoreAnimation = require(script.Parent.RestoreAnimation)
 local RestoreCamera = require(script.Parent.RestoreCamera)
 local SmithyScene = require(script.Parent.SmithyScene)
 local CrowTrader = require(script.Parent.CrowTrader)
+local Wizard = require(script.Parent.Wizard)
 local Reroll = require(ReplicatedStorage.Shared.Config.Reroll)
 local UpgradeMenuController = require(script.Parent.UpgradeMenuController)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
@@ -100,6 +102,8 @@ local function findSpot(folder: Instance, index: number, upgrade: Upgrades.Upgra
 		SmithyScene.start(restored)
 	elseif upgrade.id == Reroll.upgradeId then
 		task.spawn(CrowTrader.start, restored)
+	elseif upgrade.id == Enchantments.upgradeId then
+		task.spawn(Wizard.start, restored)
 	elseif upgrade.id == CAMPFIRE_ID then
 		task.spawn(FireEffect.start, restored)
 	end

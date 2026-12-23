@@ -114,6 +114,31 @@ local function onRemove(player: Player, attachmentId: any, index: any)
 	Remotes.get("EnchantResult"):FireClient(player, nil, removed, true)
 end
 
+-- "Betoveren" on the invisible block at the wizard; only visible to players who restored the tower
+-- (IslandController shows the restored model), checked again here.
+local function addPrompt()
+	local spot = workspace:WaitForChild("Lobby"):WaitForChild("Upgrades"):WaitForChild(Enchantments.upgradeId)
+		:WaitForChild("Restored")
+		:WaitForChild(SPOT_NAME)
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "WizardPrompt"
+	prompt.ActionText = "Betoveren"
+	prompt.ObjectText = "Tovenaar"
+	prompt.HoldDuration = 0
+	prompt.MaxActivationDistance = Enchantments.promptDistance
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = spot
+	prompt.Triggered:Connect(function(player: Player)
+		if WizardService.canUse(player) then
+			Remotes.get("OpenWizard"):FireClient(player)
+		end
+	end)
+end
+
+function WizardService:Start()
+	addPrompt()
+end
+
 function WizardService:Init()
 	Remotes.get("EnchantAttachment").OnServerEvent:Connect(onEnchant)
 	Remotes.get("RemoveEnchant").OnServerEvent:Connect(onRemove)

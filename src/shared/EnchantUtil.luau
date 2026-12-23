@@ -92,7 +92,8 @@ function EnchantUtil.describe(kind: string, level: number): string
 	if not config then
 		return ""
 	end
-	local text = string.gsub(config.summary, "{v}", valueText(kind, math.clamp(level, 1, Enchantments.maxLevel)))
+	local value = string.gsub(valueText(kind, math.clamp(level, 1, Enchantments.maxLevel)), "%%", "%%%%") -- "%" is special in a replacement
+	local text = string.gsub(config.summary, "{v}", value)
 	return text
 end
 

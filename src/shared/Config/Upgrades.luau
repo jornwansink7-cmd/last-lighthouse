@@ -31,7 +31,7 @@ local Upgrades = {
 		{ id = "Arsenal", displayName = "Arsenaal", price = 6500, change = "Wapenkamer naast de vuurtoren", effect = "Tweede wapenslot" },
 		{ id = "Campfire", displayName = "Kampvuurplein", price = 8000, change = "Plein met kampvuur en bankjes", effect = "Tussen waves 15% HP terug" },
 		{ id = "TrophyHall", displayName = "Trofeeënhal", price = 10000, change = "Hal met beelden van verslagen bosses", effect = "Toont bosses en een ranglijst" },
-		{ id = "CliffCannon", displayName = "Klifkanon", price = 12500, change = "Kanon op de klif", effect = "In Verdedigen schiet een kanon bij de vuurtoren zelf" },
+		{ id = "CliffCannon", displayName = "Tovenaarstoren", price = 12500, change = "Toren met een tovenaar op de klif", effect = "De tovenaar betovert je attachments voor Schroot" },
 		{ id = "Lighthouse", displayName = "De vuurtoren", price = 20000, change = "Vuurtoren volledig hersteld met gouden dak, eiland bloeit", effect = "Lichtbundel maximaal en titel \"Laatste Wachter\"" },
 	} :: { UpgradeConfig },
 	byId = {} :: { [string]: UpgradeConfig },

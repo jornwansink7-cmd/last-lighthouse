@@ -207,8 +207,15 @@ upgrades["Campfire"]=(
     [b(f"LightPost{n}",i,i+1,j,j+1,1,21,WOOD_D,WOOD) for n,(i,j) in enumerate(((13,13),(-15,13),(-15,-15),(13,-15)))]+
     [l("FireSpot",0,0,6,20,0.5,FIRE),l("SmokeSpot",0,0,19,0,0)]+
     [l(f"StringLight{n}",i,j,14,13,0.2) for n,(i,j) in enumerate(((0,14),(0,-14),(14,0),(-14,0)))])
-# 13 Cliff cannon (cliff top at y=8), with stairs over the rock step
+# 13 Wizard tower (cliff top at y=8, in place of the old cliff cannon), with stairs over the rock step;
+# assets/blender/island_shapes_h.py. The tower is closed: one standing cylinder.
 b,l=voxels((75,7.92,-71),.4)
+MAGIC=c(180,124,255)
+def tower_cyl(name,r,y0,y1,x,z,color,material):
+    p=part(name,(y1-y0,2*r,2*r),(x,(y0+y1)/2,z),color,material)
+    p["Properties"]["Shape"]={"Enum":2}
+    p["Properties"]["CFrame"]["CFrame"]["orientation"]=[[0,-1,0],[1,0,0],[0,0,1]] # the cylinder stands up
+    return p
 def battery(high,low):
     import math
     walls=[]
@@ -218,11 +225,15 @@ def battery(high,low):
         walls.append(b(f"Wall{n}",i-3,i+2,j-3,j+2,2,low if n in (3,4) else high,GREY_L,BRICK))
     return [b("Deck",-15,14,-15,14,0,1,GREY_D,COBBLE),b("DeckFront",-9,8,-20,19,0,1,GREY_D,COBBLE),b("DeckSide",-20,19,-9,8,0,1,GREY_D,COBBLE)]+walls
 CLIFF_STAIRS=stairs(75,0,-44.8,-1)+stairs(75,4,-51.8,-1)
+TOWER_X,TOWER_Z=75,-71-6*.4 # middle of the tower: voxel (0, -6)
 upgrades["CliffCannon"]=(
-    CLIFF_STAIRS+battery(4,3)+[b("RustyBarrel",-9,6,-9,6,2,8,c(110,70,50),METAL),b("BrokenWheel",10,11,-8,0,2,8,WOOD_D,WOOD)],
-    CLIFF_STAIRS+battery(8,4)+[b("CannonBase",-10,9,-8,10,2,12,WOODC,WOODPLANKS),b("CannonRear",-5,4,0,15,8,18,c(184,105,60),METAL),b("Barrel",-4,3,-23,-1,14,24,c(184,105,60),METAL),
-     b("Balls",9,16,2,10,2,8,c(50,52,60),METAL),b("KegA",-17,-12,5,10,2,7,WOODC,WOOD),b("KegB",-17,-12,-2,3,2,7,WOODC,WOOD),b("FlagPole",11,12,13,14,2,43,WHITE,METAL),
-     l("LampEast",-12,-14,17,13,0.3),l("LampWest",11,-14,17,13,0.3)]+
+    CLIFF_STAIRS+battery(4,3)+[tower_cyl("TowerStump",3.4,8.72,7.92+12,TOWER_X,TOWER_Z,GREY,SLATE),b("FallenRoof",8,22,0,12,2,6,c(60,38,112),FABRIC),
+     b("Rubble",-6,6,-20,-8,2,4,GREY,SLATE)],
+    CLIFF_STAIRS+battery(8,8)+[tower_cyl("Tower",3.4,8.72,7.92+22.8,TOWER_X,TOWER_Z,GREY,SLATE),tower_cyl("Balcony",4.25,7.92+18.4,7.92+19.2,TOWER_X,TOWER_Z,GREY_D,SLATE),
+     b("Lectern",-3,2,16,20,2,9,WOODC,WOOD),b("OrbStand",4,7,16,19,2,12,c(57,62,74),METAL),b("Cauldron",-14,-7,6,12,2,7,c(57,62,74),METAL),
+     b("Books",7,12,12,15,2,6,RED,WOOD),
+     hidden(b("WizardSpot",-2,1,11,14,2,15)), # the wizard stands here: WizardService puts the prompt on it
+     l("LampDoor",0,6,8,14,0.4,MAGIC),l("LampOrb",6,18,11,10,0.3,c(111,230,255)),l("LampTop",0,-6,40,22,0.35,MAGIC)]+
     [glow("StairLamp",(75+sx,y,z),12,0.3) for y,z in ((4.9,-41.6),(8.9,-48.6)) for sx in (-3.4,3.4)])
 
 # 14 Lighthouse (broken until the very end; the lamp on top is upgrade 7); it stays closed

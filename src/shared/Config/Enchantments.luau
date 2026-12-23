@@ -38,6 +38,9 @@ local Enchantments = {
 	removeFactor = 0.4,
 	cooldown = 0.6,
 	distance = 14,
+	promptDistance = 10, -- studs: the prompt "Betoveren" at the wizard
+	menuSize = Vector2.new(1000, 620),
+	rollTime = 1.8, -- seconds the result spins in the menu before it lands
 
 	-- Chance effects (Bliksem, Stoom, Verdoven) are rolled per hit. Fast weapons hit far more often, so
 	-- their chance is multiplied by procShots / (shots per second), at most 1 (Pistool 4 shots/s = full).

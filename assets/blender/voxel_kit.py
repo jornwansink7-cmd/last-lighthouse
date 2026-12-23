@@ -263,6 +263,10 @@ STORY_COLORS["IslandD"] = STORY_COLORS["IslandC"]  # lighthouse, lamp, trophy ha
 STORY_COLORS["IslandE"] = STORY_COLORS["IslandC"]  # the square, benches, planters: the same colours, so the texture of IslandB still fits
 STORY_COLORS["IslandF"] = STORY_COLORS["IslandC"]  # rocks, shells and plants along the coast: the same colours
 STORY_COLORS["IslandG"] = STORY_COLORS["IslandC"]  # the Kraaienmarkt and the crow trader: the same colours
+STORY_COLORS["IslandH"] = STORY_COLORS["IslandC"] + [  # the wizard tower and the wizard: purples and glows after those of IslandC, so the old cells keep their place
+    ("IH_ROBE_LIGHT", "#8B63D0"), ("IH_ROBE", "#5E3EA6"), ("IH_ROBE_DARK", "#3B2670"), ("IH_SKIN", "#E8B896"), ("IH_SKIN_DARK", "#C48E6E"),
+    ("IH_BEARD", "#EEEDE8"), ("IH_BEARD_DARK", "#C8C6BE"), ("IH_MAGIC_GLOW", "#B47CFF"), ("IH_ORB_GLOW", "#6FE6FF"), ("IH_RUNE_GLOW", "#E0A8FF"),
+]
 STORY_COLORS["Attachments"] = STORY_COLORS["Weapons"]  # the seven attachments: the weapon texture fits
 STORY_COLORS["ExpeditionB"] = [  # Schrootexpeditie area 2: the industrial factory
     ("FB_SKIN_LIGHT", "#A2B496"), ("FB_SKIN_MID", "#78896C"), ("FB_SKIN_DARK", "#4E5E46"), ("FB_MOUTH", "#2A1A1E"), ("FB_TOOTH", "#E2D8B2"), ("FB_HAIR", "#3E3832"), ("FB_GAS_SKIN", "#9CB46A"),

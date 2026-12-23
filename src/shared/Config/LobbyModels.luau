@@ -52,6 +52,9 @@ local v = Vector3.new
 
 local ISLAND_TEXTURE = "rbxassetid://80049236405908" -- the palette (assets/models/lobby/IslandA_texture.png) as imported with IslandA.fbx
 local ISLAND_B_TEXTURE = "rbxassetid://73824405304057" -- same for IslandB.fbx; starts with the colours of IslandA, so it also fits those models; IslandC.fbx, IslandD.fbx and IslandE.fbx use the same colours
+-- IslandH.fbx (wizard tower) adds purples after the colours of IslandC: its own texture, fill in after the import.
+-- Until then the stairs of that spot (IslandA) get it too, so keep them on ISLAND_B_TEXTURE.
+local ISLAND_H_TEXTURE = ""
 
 -- A lane of `count` strips of 8 studs from (x0, z0) to (x1, z1), on the ground.
 local function lane(list: { Placement }, model: string, x0: number, z0: number, x1: number, z1: number, count: number)
@@ -171,18 +174,18 @@ local LobbyModels = {
 			broken = { { model = "CampfireRuin" } },
 			restored = { { model = "Campfire" } },
 		},
-		CliffCannon = {
+		CliffCannon = { -- the wizard tower (id of the old cliff cannon); the wizard: LobbyModels.wizard
 			position = v(75, 7.92, -71), -- on the cliff
-			texture = ISLAND_B_TEXTURE,
+			texture = ISLAND_H_TEXTURE,
 			broken = {
-				{ model = "CliffCannonRuin" },
-				{ model = "StairsRuin", offset = v(0, -7.92, 26.2), turn = 180 },
-				{ model = "StairsRuin", offset = v(0, -3.92, 19.2), turn = 180 },
+				{ model = "WizardTowerRuin" },
+				{ model = "StairsRuin", offset = v(0, -7.92, 26.2), turn = 180, texture = ISLAND_B_TEXTURE },
+				{ model = "StairsRuin", offset = v(0, -3.92, 19.2), turn = 180, texture = ISLAND_B_TEXTURE },
 			},
 			restored = {
-				{ model = "CliffCannon" },
-				{ model = "Stairs", offset = v(0, -7.92, 26.2), turn = 180 },
-				{ model = "Stairs", offset = v(0, -3.92, 19.2), turn = 180 },
+				{ model = "WizardTower" },
+				{ model = "Stairs", offset = v(0, -7.92, 26.2), turn = 180, texture = ISLAND_B_TEXTURE },
+				{ model = "Stairs", offset = v(0, -3.92, 19.2), turn = 180, texture = ISLAND_B_TEXTURE },
 			},
 		},
 		LighthouseLamp = {
@@ -481,6 +484,31 @@ local LobbyModels = {
 		},
 		winLines = { "Kraa! Wat een vangst!", "Die glimt! Goed gedaan." },
 		loseLines = { "Kraa... pech. Nog eens?", "Hm, niet je dag. Mijn Schroot wel." },
+	},
+
+	-- The wizard in front of his tower on the cliff (lobby/client/Wizard): enchants attachments
+	-- (lobby/server/WizardService, Config/Enchantments). He looks at you, leans on his staff, his orb
+	-- floats; after an enchantment he raises his staff.
+	wizard = {
+		model = "Wizard",
+		offset = v(0, 0.8, 5), -- from the CliffCannon spot: on the rune circle in front of the door (voxel j 12.5 at 0.4)
+		distance = 90, -- studs from the camera: further away he stands still
+		lookRange = 22, -- studs: closer than this he looks at you
+		lookAngle = 60, -- degrees he turns his head at most
+		promptDistance = 10, -- studs
+		menuDistance = 16, -- studs: walk further away and the menu closes (the server allows Enchantments.distance)
+		greetDistance = 14, -- studs: closer than this he says something
+		talkTime = 4, -- seconds a line stays
+		castTime = 1.4, -- seconds his staff stays up after an enchantment
+		lines = {
+			"Ah, de wachter. Zoek je een beetje magie voor je wapen?",
+			"Vuur, ijs, bliksem... wat het wordt, weet zelfs ik niet.",
+			"Breng Schroot, dan breng ik de sterren naar je attachments.",
+			"Een volle plek moet eerst leeg. Zo werkt magie nu eenmaal.",
+		},
+		castLines = { "Abracadabra... daar gaat ie!", "De sterren hebben gesproken.", "Voel je die tinteling?" },
+		strongLines = { "Ho! Dat is krachtige magie!", "Zelden zo'n sterke betovering gezien." },
+		removeLines = { "Weg is weg. De plek is weer vrij.", "Poef! Leeg." },
 	},
 
 	-- The ghost smith (lobby/client/GhostSmith), from the middle of the smithy
