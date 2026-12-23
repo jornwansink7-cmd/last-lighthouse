@@ -12,6 +12,7 @@ local LobbyMeshParts = require(ReplicatedStorage.Shared.Config.LobbyMeshParts)
 local LobbyModelBuilder = require(script.Parent.LobbyModelBuilder)
 local LobbyModels = require(ReplicatedStorage.Shared.Config.LobbyModels)
 local Reroll = require(ReplicatedStorage.Shared.Config.Reroll)
+local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 
 local config = LobbyModels.crow
 
@@ -78,6 +79,7 @@ function CrowTrader.say(text: string)
 	local mine = talkToken
 	label.Text = text
 	gui.Enabled = true
+	SoundPlayer.play("CrowCaw", { position = home.Position })
 	task.delay(config.talkTime, function()
 		if talkToken == mine then
 			gui.Enabled = false
@@ -88,6 +90,7 @@ end
 -- After a reroll: he flaps his wings and says something (happy when it got better).
 function CrowTrader.react(better: boolean)
 	flapUntil = time + config.flapTime
+	SoundPlayer.play("CrowFlap", { position = home.Position })
 	local lines = if better then config.winLines else config.loseLines
 	CrowTrader.say(lines[math.random(1, #lines)])
 end

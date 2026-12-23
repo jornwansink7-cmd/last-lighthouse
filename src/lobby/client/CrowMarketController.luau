@@ -229,7 +229,7 @@ local function showResult(old: Attachment, new: Attachment, mode: string)
 		end
 		resultTitle.Text = `{AttachmentUtil.tierOf(fake)}  {AttachmentUtil.title(fake)}`
 		resultTitle.TextColor3 = AttachmentUtil.color(fake)
-		SoundPlayer.play("Click")
+		SoundPlayer.play("RerollTick")
 		task.wait(step)
 		step *= 1.18 -- slows down
 	end
@@ -242,7 +242,7 @@ local function showResult(old: Attachment, new: Attachment, mode: string)
 	resultText.Text = `{verdict}  Was: {AttachmentUtil.tierOf(old)} {AttachmentUtil.title(old)}\n{AttachmentUtil.describe(new)}`
 	resultText.TextColor3 = if better then colors.good elseif same then colors.text else colors.dangerText
 	UiKit.flash(resultCard, if better then colors.good else colors.danger)
-	SoundPlayer.play(if better then "Won" else "Lost")
+	SoundPlayer.play(if better then "RerollBetter" else "RerollWorse")
 	CrowTrader.react(better)
 	rolling = false
 	frozen = false

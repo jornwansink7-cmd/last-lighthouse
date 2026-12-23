@@ -63,6 +63,19 @@ Met een vriend of tweede account:
 
 Gaat er iets mis: druk **F9**, tabblad Log → **Server**, en kopieer de regels met `[TeleportUtil]` of rode tekst.
 
+### Kraaienmarkt (lobby, upgrade 8)
+
+Eerst één keer: importeer `assets/models/lobby/IslandG.fbx` in de lobby-place (dan zet Claude de ids erin). Zonder import zie je grijze blokken en geen kraai; handelen werkt wel.
+
+- [ ] Koop upgrade 8 bij de visser → de vervallen kraam zakt weg en de Kraaienmarkt komt omhoog.
+- [ ] De kraai zit op zijn stok, kijkt naar je als je voor de kraam loopt, hupt af en toe en zegt iets (je hoort hem krassen).
+- [ ] E bij "Handelen" → menu met al je attachments, ook die op een wapen zitten.
+- [ ] Kies er een → drie knoppen met prijzen; met te weinig Schroot zijn ze grijs.
+- [ ] Tier, Zeldzaamheid en Allebei: de uitkomst draait (tikken), landt groen of rood, de kraai klappert en zegt iets, Schroot gaat eraf.
+- [ ] Een attachment dat op een wapen zit en verandert → het wapen is in een potje ook echt anders.
+- [ ] Loop weg van de kraam → het menu sluit.
+- [ ] Voelen de prijzen goed? (Een Zeldzaam attachment kost per keer 90 / 280 / 315 Schroot; een volle rugzak in gebied 1 is 250.)
+
 ## Veilig houden
 
 Laat in de experience-instellingen **Enable Studio Access to API Services** uit. Staat die aan, dan schrijft Studio de testinstellingen (75.000 coins) in je echte opgeslagen gegevens.

@@ -120,6 +120,13 @@ local Sounds = {
 		IslandBuild = { id = 9120829193, volume = 0.6, start = 0.15, length = 1.6, limit = 1, distance = 250 },
 		IslandDone = { id = 9125492333, volume = 0.6, limit = 1, distance = 250 },
 
+		-- Kraaienmarkt (crow trader)
+		CrowCaw = { id = 9114893522, volume = 0.5, length = 1.4, pitch = 0.85, pitchSpread = 0.1, limit = 1, gap = 1.5, distance = 60 }, -- he talks
+		CrowFlap = { id = 9113444620, volume = 0.6, length = 1.2, limit = 1, distance = 60 }, -- after a roll
+		RerollTick = { id = 9116785204, volume = 0.5, length = 0.08, pitchSpread = 0.08, limit = 3, gap = 0.03 }, -- the outcome spins
+		RerollBetter = { id = 9125492333, volume = 0.6, pitch = 1.2, limit = 1 },
+		RerollWorse = { id = 1836245036, volume = 0.4, limit = 1 }, -- comic falling sting (APM)
+
 		-- Schrootexpeditie
 		Rummage = { id = 9117933436, volume = 1, length = 2.2, pitchSpread = 0.08, limit = 3, distance = 60 }, -- a pile has been searched (everyone nearby)
 		ScrapGain = { id = 9116536883, volume = 0.6, length = 0.6, pitch = 1.3, pitchSpread = 0.1, limit = 2, gap = 0.1 }, -- your backpack got fuller
