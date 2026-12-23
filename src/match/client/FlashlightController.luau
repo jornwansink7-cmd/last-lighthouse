@@ -68,6 +68,7 @@ local function refresh()
 	local locationId = ReplicatedStorage:GetAttribute(Attr.LocationId)
 	local location = if typeof(locationId) == "string" then DefenseLocations.byId[locationId] else nil
 	local dark = (config ~= nil and config.dark == true) or (location ~= nil and location.dark == true)
+		or ReplicatedStorage:GetAttribute(Attr.SearchLight) == true -- a step with marks seen only in the beam
 	if dark or stormOut then
 		turnOn(if location and location.flashlightBrightness then location.flashlightBrightness else StoryStages.flashlight.brightness)
 	else
@@ -78,6 +79,7 @@ end
 function FlashlightController:Start()
 	ReplicatedStorage:GetAttributeChangedSignal(Attr.StoryStage):Connect(refresh)
 	ReplicatedStorage:GetAttributeChangedSignal(Attr.StormOutage):Connect(refresh)
+	ReplicatedStorage:GetAttributeChangedSignal(Attr.SearchLight):Connect(refresh)
 	ReplicatedStorage:GetAttributeChangedSignal(Attr.LocationId):Connect(refresh)
 	Players.LocalPlayer.CharacterAdded:Connect(refresh)
 	refresh()

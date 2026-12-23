@@ -59,6 +59,8 @@ local EVENT_NAMES: { string } = {
 	"StartStory", -- client -> server: (stage: number) sail to a story stage
 	-- Story match
 	"StoryText", -- server -> all clients: (text: string) a story or tutorial line in the middle of the screen
+	"SearchStart", -- server -> one client: (data: { token, kind, ... }) open a search minigame (lock, code, fish, radio)
+	"SearchAnswer", -- client -> server: (what: string, a: any, b: any) "result" (token, success), "mark" (step id, mark name), "drop"
 	-- Schrootexpeditie
 	"OpenExpeditionMenu", -- server -> one client: open the expedition menu at the sailboat (lobby)
 	"StartExpedition", -- client -> server: (areaId: string) sail to an expedition area

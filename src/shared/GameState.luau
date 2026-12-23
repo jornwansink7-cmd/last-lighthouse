@@ -44,6 +44,8 @@ local GameState = {
 		BossHealth = "BossHealth",
 		BossMaxHealth = "BossMaxHealth",
 		BossId = "BossId", -- key in Config/Bosses of the boss this match uses (set by the Boss role)
+		SearchStep = "SearchStep", -- story: "<step id>:<kind>" of the step being played ("" = none; Config/StorySearch)
+		SearchLight = "SearchLight", -- story: true while a step needs the flashlight (marks)
 		StormOutage = "StormOutage", -- true while the storm has knocked out the lights (story stage 12, Wolkeneiland)
 		SurvivorsFollowing = "SurvivorsFollowing", -- true once the survivors walk with the players (story stage 15)
 		-- Lobby: the Trofeeënhal ranking, JSON list of { name, kills } (best first); "" = not available
@@ -93,6 +95,9 @@ local GameState = {
 		RunResult = "RunResult", -- "" while playing, "Extracted" (got away) or "Out" (fell)
 		RunScrap = "RunScrap", -- scrap saved at the end of the run
 		Untargetable = "Untargetable", -- true: enemies ignore and cannot hurt this player (downed, got away)
+		-- Story search (Config/StorySearch)
+		Carrying = "Carrying", -- name of the item this player carries ("" = nothing): no shooting, enemies come for them
+		Breath = "Breath", -- air left under water, 0..1 (1 = full)
 	},
 	-- On players: the saved volumes (0..1), one per group of Config/Sounds
 	VolumeAttributes = {

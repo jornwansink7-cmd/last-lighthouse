@@ -406,6 +406,10 @@ local function tryFire()
 	if player:GetAttribute(GameState.PlayerAttributes.IsLightKeeper) == true or player:GetAttribute(GameState.PlayerAttributes.Downed) == true then
 		return -- the Light Keeper steers the beam instead of shooting
 	end
+	local carrying = player:GetAttribute(GameState.PlayerAttributes.Carrying) -- Story: hands full
+	if typeof(carrying) == "string" and carrying ~= "" then
+		return
+	end
 	local fireRate = player:GetAttribute(GameState.PlayerAttributes.FireRate)
 	local shotsPerSecond = if typeof(fireRate) == "number" and fireRate > 0 then fireRate else weapon.fireRate
 	local now = os.clock()

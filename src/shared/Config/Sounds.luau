@@ -134,6 +134,19 @@ local Sounds = {
 		EnchantZap = { id = 9114277757, volume = 0.35, length = 0.6, pitchSpread = 0.15, limit = 3, gap = 0.12, distance = 70 }, -- lightning jumps
 		EnchantSteam = { id = 9118883081, volume = 0.35, length = 1.2, pitchSpread = 0.1, limit = 2, gap = 0.3, distance = 60 }, -- steam burst
 
+		-- Story: ways of searching (story/server/Search, story/client/SearchController)
+		ContainerOpen = { id = 9114135682, volume = 0.45, length = 1.2, pitchSpread = 0.1, limit = 2, distance = 50 }, -- a cupboard or chest opens
+		DetectorBeep = { id = 9119734780, volume = 0.5, length = 0.12, pitch = 1.6, limit = 1, gap = 0.05 }, -- metal detector
+		Dig = { id = 9117933436, volume = 0.9, length = 1.6, pitch = 0.8, pitchSpread = 0.08, limit = 2, distance = 50 }, -- a spot dug up
+		DebrisBreak = { id = 9119072660, volume = 0.6, length = 0.6, pitch = 0.6, pitchSpread = 0.1, limit = 3, distance = 70 }, -- a piece of debris breaks
+		LockPin = { id = 9119717523, volume = 0.6, pitchSpread = 0.1, limit = 2, gap = 0.05 }, -- a good click while picking a lock
+		LockFail = { id = 9119072660, volume = 0.6, length = 0.5, pitch = 0.5, limit = 1 }, -- a miss
+		Lever = { id = 9119727134, volume = 0.6, pitchSpread = 0.08, limit = 2, distance = 60 }, -- a lever or switch moves
+		Switch = { id = 9120089728, volume = 0.5, pitchSpread = 0.08, limit = 2, distance = 50 },
+		Splash = { id = 9117940443, volume = 0.6, length = 1.2, pitchSpread = 0.1, limit = 2, distance = 50 }, -- a fish bites, a diver goes under
+		RadioVoice = { id = 9113734085, volume = 0.8, limit = 1 }, -- the voice behind the noise (louder as you get closer)
+		StepDone = { id = 9125492333, volume = 0.6, pitch = 1, limit = 1 }, -- a step of the stage is done
+
 		-- Schrootexpeditie
 		Rummage = { id = 9117933436, volume = 1, length = 2.2, pitchSpread = 0.08, limit = 3, distance = 60 }, -- a pile has been searched (everyone nearby)
 		ScrapGain = { id = 9116536883, volume = 0.6, length = 0.6, pitch = 1.3, pitchSpread = 0.1, limit = 2, gap = 0.1 }, -- your backpack got fuller

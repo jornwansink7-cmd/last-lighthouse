@@ -5,8 +5,10 @@
 --   * The stage's map is cloned from ServerStorage.StoryMaps into Workspace as "Map". Players start
 --     at Map.StartSpawn. Enemies get the stage's names and StoryStages.scaling, and hunt players.
 --   * Walking into a zone (Map.Zones.<zone>.Trigger) sends that zone's group of enemies.
---   * Buildings have a "Doorzoeken" prompt: huts give a story line, the last building the clue,
---     but only once the group guarding it (encounter with guardsClue) is defeated.
+--   * New maps have `steps` (Config/StorySearch): StoryObjectives runs them one after another and
+--     the last one gives the clue. Old maps: buildings have a "Doorzoeken" prompt: huts give a story
+--     line, the last building the clue, but only once the group guarding it (guardsClue) is defeated.
+--   * In Studio, Studio.storySearchTest loads the test map with every way of searching.
 --   * With the clue, the boat's "Wegvaren" prompt wins the stage (saved for everyone).
 --   * Everyone dead at the same time = lost. Players do not respawn during a match.
 -- The HUD reads MatchState, Objective, StoryStage(Name), MatchKills and MatchCoins.
@@ -32,6 +34,8 @@ local EnemyModels = require(script.Parent.Match.EnemyModels)
 local BossRole = require(script.Parent.Match.Roles.Boss)
 local CombatService = require(script.Parent.Match.CombatService)
 local SurvivorService = require(script.Parent.SurvivorService)
+local StoryObjectives = require(script.Parent.StoryObjectives)
+local WorldSound = require(script.Parent.Match.WorldSound)
 
 local Attr = GameState.Attributes
 local PlayerAttr = GameState.PlayerAttributes
@@ -58,6 +62,8 @@ local map: Model? = nil
 local kills, coinsEarned = 0, 0
 local triggered: { [string]: boolean } = {}
 local guardsLeft = -1 -- enemies of the clue's guard group still to defeat (-1 = not come yet)
+local zoneLeft: { [string]: number } = {} -- encounter zone -> its enemies still alive (missing = not come yet)
+local objectives: StoryObjectives.Runner? = nil -- the steps of a new map
 local enemyEncounter: { [Model]: StoryStages.Encounter } = {}
 local searched: { [string]: boolean } = {}
 local clueFound = false
@@ -101,6 +107,8 @@ local function objective(): string
 		return "Iedereen is gevallen"
 	elseif clueFound then
 		return if config.rescue then "Breng de overlevenden naar de boot" else "Terug naar de boot"
+	elseif objectives then
+		return objectives.text()
 	elseif guardsLeft == 0 then
 		return "Doorzoek het laatste huis"
 	elseif guardsLeft > 0 then
@@ -136,6 +144,10 @@ local function endMatch(result: string)
 	end
 	state = result
 	matchToken += 1
+	if objectives then
+		objectives.stop()
+		objectives = nil
+	end
 	EnemyService.clear()
 	table.clear(enemyEncounter)
 	if boatPrompt then
@@ -166,7 +178,36 @@ local function checkAllDead()
 	endMatch(States.Lost)
 end
 
--- Sends one zone's group from its spawn points, a little apart, waiting when the limit is full.
+-- Sends a group from the points, a little apart, waiting when the enemy limit is full.
+local function runGroup(enemies: { [string]: number }, points: { Vector3 }, encounter: StoryStages.Encounter?): number
+	local queue: { string } = {}
+	for roleId, count in enemies do
+		for _ = 1, count do
+			table.insert(queue, roleId)
+		end
+	end
+	local total = #queue
+	local match = matchToken
+	task.spawn(function()
+		while #queue > 0 and matchToken == match do
+			local point = points[random:NextInteger(1, #points)]
+			local offset = Vector3.new(random:NextNumber(-SPAWN_JITTER, SPAWN_JITTER), 0, random:NextNumber(-SPAWN_JITTER, SPAWN_JITTER))
+			local model = EnemyService.spawn(queue[1], point + offset)
+			if model then
+				table.remove(queue, 1)
+				if encounter then
+					enemyEncounter[model] = encounter
+				end
+				task.wait(StoryStages.spawnInterval)
+			else
+				task.wait(ROOM_CHECK_INTERVAL)
+			end
+		end
+	end)
+	return total
+end
+
+-- Sends one zone's group from its spawn points.
 local function runEncounter(encounter: StoryStages.Encounter, zone: Instance)
 	local points: { Vector3 } = {}
 	local spawns = zone:FindFirstChild("Spawns")
@@ -181,31 +222,54 @@ local function runEncounter(encounter: StoryStages.Encounter, zone: Instance)
 		warn(`[StoryMatchService] Map.Zones.{encounter.zone} has no Spawns`)
 		return
 	end
-	local queue: { string } = {}
-	for roleId, count in encounter.enemies do
-		for _ = 1, count do
-			table.insert(queue, roleId)
-		end
-	end
+	local total = runGroup(encounter.enemies, points, encounter)
+	zoneLeft[encounter.zone] = total
 	if encounter.guardsClue then
-		guardsLeft = #queue
+		guardsLeft = total
 		publish()
 	end
+end
+
+-- The stage's clue is found: show it, open the boat (stage 15: the survivors come along).
+local function clueReached()
+	clueFound = true
+	storyText(config.clueText or config.clue or "Je vindt een aanwijzing")
+	if config.rescue then
+		releaseSurvivors()
+	end
+	if boatPrompt then
+		boatPrompt.Enabled = true
+	end
+	publish()
+end
+
+local function startObjectives()
+	local steps = config.steps
+	if not steps or not map then
+		return
+	end
 	local match = matchToken
-	task.spawn(function()
-		while #queue > 0 and matchToken == match do
-			local point = points[random:NextInteger(1, #points)]
-			local offset = Vector3.new(random:NextNumber(-SPAWN_JITTER, SPAWN_JITTER), 0, random:NextNumber(-SPAWN_JITTER, SPAWN_JITTER))
-			local model = EnemyService.spawn(queue[1], point + offset)
-			if model then
-				table.remove(queue, 1)
-				enemyEncounter[model] = encounter
-				task.wait(StoryStages.spawnInterval)
-			else
-				task.wait(ROOM_CHECK_INTERVAL)
+	objectives = StoryObjectives.start(map, steps, {
+		say = storyText,
+		toast = toast,
+		sound = function(name: string, position: Vector3)
+			WorldSound.play(name, position)
+		end,
+		spawn = function(enemies: { [string]: number }, points: { Vector3 })
+			if matchToken == match then
+				runGroup(enemies, points, nil)
 			end
-		end
-	end)
+		end,
+		zoneLeft = function(zone: string): number
+			return zoneLeft[zone] or -1
+		end,
+		changed = publish,
+		finished = function()
+			if matchToken == match and state == States.Playing then
+				clueReached()
+			end
+		end,
+	})
 end
 
 -- True when a living player stands inside the box part.
@@ -254,15 +318,7 @@ local function onSearch(player: Player, buildingName: string)
 			toast(player, "Versla eerst de vijanden bij het huis", Kinds.Bad)
 			return
 		end
-		clueFound = true
-		storyText(config.clueText or config.clue or "Je vindt een aanwijzing")
-		if config.rescue then
-			releaseSurvivors()
-		end
-		if boatPrompt then
-			boatPrompt.Enabled = true
-		end
-		publish()
+		clueReached()
 		return
 	end
 	if searched[buildingName] then
@@ -362,17 +418,23 @@ end
 -- Starts the stage from the beginning: new map, no enemies, everyone back at the boat.
 local function startMatch()
 	matchToken += 1
+	if objectives then
+		objectives.stop()
+		objectives = nil
+	end
 	EnemyService.clear()
 	SurvivorService.clear()
 	table.clear(enemyEncounter)
 	table.clear(triggered)
 	table.clear(searched)
+	table.clear(zoneLeft)
 	guardsLeft = -1
 	clueFound = false
 	kills, coinsEarned = 0, 0
 	treasureHits, treasureOpened = 0, false
 	state = States.Playing
 	loadMap()
+	startObjectives()
 	for _, player in Players:GetPlayers() do
 		player:SetAttribute(PlayerAttr.MatchUnlocks, "")
 		task.spawn(function()
@@ -385,8 +447,7 @@ end
 
 -- Enemy names and strength of a stage; the boss (stages 5, 10, 15) is called after the stage's boss
 -- and uses its attacks (Config/Bosses).
-local function configureEnemies(stageNumber: number)
-	local stageConfig = StoryStages.list[stageNumber]
+local function configureEnemies(stageNumber: number, stageConfig: StoryStages.StageConfig)
 	local names = table.clone(stageConfig.names or {})
 	if stageConfig.bossName then
 		names.Boss = stageConfig.bossName
@@ -401,7 +462,7 @@ end
 local function apply(newStage: number)
 	stage = newStage
 	config = StoryStages.list[newStage]
-	configureEnemies(newStage)
+	configureEnemies(newStage, config)
 	publish()
 	if started then
 		startMatch()
@@ -446,7 +507,10 @@ local function onPlayerAdded(player: Player)
 end
 
 -- Stage 8: shooting the cracked wall often enough breaks it open; everyone gets the treasure.
-local function onTargetShot(part: BasePart, _shooter: Player)
+local function onTargetShot(part: BasePart, shooter: Player)
+	if objectives and state == States.Playing then
+		objectives.shot(part, shooter)
+	end
 	if part.Name ~= TREASURE_WALL_NAME or treasureOpened or state ~= States.Playing or not map or not part:IsDescendantOf(map) then
 		return
 	end
@@ -475,6 +539,9 @@ local function onEnemyKilled(model: Model, _roleId: string, _killer: Player?, co
 	coinsEarned += coins
 	local encounter = enemyEncounter[model]
 	enemyEncounter[model] = nil
+	if encounter and (zoneLeft[encounter.zone] or 0) > 0 then
+		zoneLeft[encounter.zone] -= 1
+	end
 	if encounter and encounter.guardsClue and guardsLeft > 0 then
 		guardsLeft -= 1
 		if guardsLeft == 0 then
@@ -494,12 +561,20 @@ function StoryMatchService:Init()
 	end
 	stage = startStage
 	config = StoryStages.list[startStage]
-	configureEnemies(startStage)
+	if RunService:IsStudio() and Studio.storySearchTest then
+		config = StoryStages.searchTest
+	end
+	configureEnemies(startStage, config)
 end
 
 function StoryMatchService:Start()
 	EnemyService.Killed.Event:Connect(onEnemyKilled)
 	CombatService.TargetShot.Event:Connect(onTargetShot)
+	Remotes.get("SearchAnswer").OnServerEvent:Connect(function(player: Player, what: any, a: any, b: any)
+		if objectives and state == States.Playing and typeof(what) == "string" then
+			objectives.answer(player, what, a, b)
+		end
+	end)
 	Remotes.get("RestartMatch").OnServerEvent:Connect(function()
 		if state == States.Won or state == States.Lost then
 			startMatch()
@@ -528,8 +603,11 @@ function StoryMatchService:Start()
 	RunService.Heartbeat:Connect(function(dt: number)
 		elapsed += dt
 		if elapsed >= ZONE_CHECK_INTERVAL then
-			elapsed = 0
 			checkZones()
+			if objectives and state == States.Playing then
+				objectives.tick(elapsed)
+			end
+			elapsed = 0
 		end
 	end)
 end

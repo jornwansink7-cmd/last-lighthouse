@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local StorySearch = require(ReplicatedStorage.Shared.Config.StorySearch)
 local EnemyRoute = require(script.Parent.EnemyRoute)
 local WorldSound = require(script.Parent.WorldSound)
 
@@ -141,6 +142,10 @@ local function nearestPlayer(from: Vector3, range: number, maxHeight: number?): 
 		local root = EnemyAI.playerBody(player)
 		if root then
 			local distance = EnemyAI.horizontalDistance(root.Position, from)
+			local carrying = player:GetAttribute(GameState.PlayerAttributes.Carrying) -- Story: they go for whoever carries
+			if typeof(carrying) == "string" and carrying ~= "" then
+				distance *= StorySearch.carry.aggro
+			end
 			if distance <= bestDistance then
 				best, bestPosition, bestDistance = player, root.Position, distance
 			end

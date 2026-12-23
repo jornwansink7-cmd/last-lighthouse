@@ -484,6 +484,10 @@ local function onFire(player: Player, direction: any, aiming: any, from: any)
 	if player:GetAttribute(GameState.PlayerAttributes.IsLightKeeper) == true or player:GetAttribute(GameState.PlayerAttributes.Downed) == true then
 		return
 	end
+	local carrying = player:GetAttribute(GameState.PlayerAttributes.Carrying) -- Story: hands full
+	if typeof(carrying) == "string" and carrying ~= "" then
+		return
+	end
 
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")

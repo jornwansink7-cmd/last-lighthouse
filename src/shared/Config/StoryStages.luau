@@ -4,6 +4,7 @@
 -- Stages 1-14 end with a clue in the last building; stage 15 ends with rescuing the survivors.
 
 local Difficulty = require(script.Parent.Difficulty)
+local StorySearch = require(script.Parent.StorySearch)
 
 export type StageConfig = {
 	displayName: string,
@@ -26,6 +27,10 @@ export type StageConfig = {
 	ghosts: boolean?, -- enemies are only visible inside your flashlight beam (match/client/MistGhostController)
 	storm: boolean?, -- now and then the storm knocks out all lights (match/server/StormService)
 	rescue: boolean?, -- the last building holds the survivors instead of a clue; winning rescues them
+	-- New maps (tools/generate_story_maps.py): the steps of the stage in order (Config/StorySearch). When
+	-- the last step is done, `clueText` shows and the boat can leave. Without steps the old way holds:
+	-- search the buildings, the last one gives the clue once its guards are defeated.
+	steps: { StorySearch.Step }?,
 }
 
 -- A group of enemies that comes when a player walks into `zone` (Map.Zones.<zone>).
@@ -34,6 +39,11 @@ export type Encounter = {
 	enemies: { [string]: number }, -- role id -> how many
 	guardsClue: boolean?, -- the last building can only be searched once this group is defeated
 }
+
+-- Gives a step table its type, so missing optional fields are fine.
+local function step(value: StorySearch.Step): StorySearch.Step
+	return value
+end
 
 local StoryStages = {
 	-- Every next stage multiplies these once more (stage 1 = 1, stage 15 = the 14th power).
@@ -81,8 +91,44 @@ local StoryStages = {
 			theme = "StoryCoast",
 			enemies = "Krabben, schildkrabben, reuzenkrab",
 			special = "Tutorial",
-			rule = "Je eerste eiland. Volg de lantaarns, doorzoek de huizen en vaar weg met wat je vindt.",
-			clue = "Een natte dagboekpagina",
+			rule = "Je eerste eiland. Volg het pad over de duinen, open kasten en kisten in het vissersdorp en vaar weg met wat je vindt.",
+			clue = "Een zeekaart",
+			-- The new map (tools/generate_story_maps.py): open cupboards in the village, beat the giant
+			-- crab at the harbour master's house, then search his house.
+			steps = {
+				step({
+					id = "Village",
+					kind = "containers",
+					text = "Open kasten en kisten in het vissersdorp ({n}/{total})",
+					find = 2,
+					itemTexts = {
+						"Een natte dagboekpagina, half gescheurd: \"...we wachten niet langer op de boot...\"",
+						"De andere helft: \"...de havenmeester op de duin heeft de kaart. Daar gaan we eerst heen.\"",
+					},
+					emptyTexts = {
+						"Leeg. Alleen een paar visgraten.",
+						"Natte netten en een kapotte lamp.",
+						"Een blikje bonen, al lang over de datum.",
+						"Krabbensporen in het stof. Verder niets.",
+						"Een oude jas. De zakken zijn leeg.",
+					},
+				}),
+				step({
+					id = "Harbourmaster",
+					kind = "clear",
+					zone = "Zone4",
+					text = "Versla de krabben bij het huis van de havenmeester",
+					doneText = "Het is stil bij het huis op de duin. Ga naar binnen!",
+				}),
+				step({
+					id = "Harbourmaster",
+					kind = "containers",
+					text = "Doorzoek het huis van de havenmeester",
+					find = 1,
+					itemTexts = { "Onder in zijn kist ligt een opgerolde zeekaart." },
+					emptyTexts = { "Papieren over getijden. Niets bruikbaars.", "Een lege fles rum.", "Een logboek. De laatste bladzijde is eruit gescheurd." },
+				}),
+			},
 			map = "Stage1",
 			names = { Walker = "Krab", ShieldBearer = "Schildkrab", Giant = "Reuzenkrab" },
 			models = { Walker = "BeachCrab", ShieldBearer = "ScallopCrab", Giant = "BoatCrabGiant" },
@@ -99,12 +145,12 @@ local StoryStages = {
 				Hut2 = "Krabbensporen over de vloer. Iemand heeft de deur van binnen gebarricadeerd.",
 				Hut3 = "Een lege voorraadkast. Op de muur staat gekrast: \"naar het noorden\".",
 			},
-			clueText = "Een natte dagboekpagina: \"We varen naar de Meeuwenrots. Volg het licht.\"",
+			clueText = "Op de kaart staat een kruis bij de Meeuwenrots, met erbij: \"Volg het licht.\"",
 			-- Short help on screen, in order, the first stage only.
 			tutorial = {
 				"Klik om te schieten, R om te herladen, rechtermuisknop om te richten",
-				"Volg de lantaarns over het eiland",
-				"Doorzoek de huizen: houd E ingedrukt",
+				"Volg het pad en de lantaarns naar het vissersdorp",
+				"Open kasten en kisten: houd E ingedrukt",
 			},
 		},
 		{
@@ -444,6 +490,38 @@ local StoryStages = {
 		},
 	} :: { StageConfig },
 }
+
+-- Studio test map with every way of searching (Studio.storySearchTest, map StorySearch.testMap).
+-- Stations from south to north; each step's folder Map.Search.<id> holds what it needs.
+StoryStages.searchTest = {
+	displayName = "Zoektest",
+	theme = "StoryCoast",
+	enemies = "Krabben",
+	special = "Alle zoekmanieren",
+	rule = "Test van alle zoekmanieren (alleen in Studio).",
+	map = StorySearch.testMap,
+	names = { Walker = "Krab", ShieldBearer = "Schildkrab", Giant = "Reuzenkrab" },
+	models = { Walker = "BeachCrab", ShieldBearer = "ScallopCrab", Giant = "BoatCrabGiant" },
+	encounters = { { zone = "Zone1", enemies = { Walker = 3 } } },
+	clueText = "Alle zoekmanieren gedaan. Vaar weg!",
+	steps = {
+		step({ id = "A", kind = "containers", text = "A: open de kasten ({n}/{total})", find = 1, itemTexts = { "A gevonden!" } }),
+		step({ id = "B", kind = "dig", text = "B: graaf met de detector ({n}/{total})", find = 2 }),
+		step({ id = "C", kind = "debris", text = "C: haal het puin weg ({n}/{total})", hits = 3 }),
+		step({ id = "D", kind = "lock", text = "D: open het slot", failEnemies = { Walker = 2 } }),
+		step({ id = "E", kind = "marks", text = "E: zoek de tekens met je zaklamp ({n}/{total})", itemTexts = { "E gevonden!" } }),
+		step({ id = "F", kind = "trail", text = "F: volg de voetstappen", itemTexts = { "F gevonden!" } }),
+		step({ id = "G1", kind = "levers", text = "G: trek de hendels in de goede volgorde ({n}/{total})", failEnemies = { Walker = 1 } }),
+		step({ id = "G2", kind = "code", text = "G: zoek de code en open de kluis", failEnemies = { Walker = 2 } }),
+		step({ id = "G3", kind = "switches", text = "G: houd de schakelaars vast ({n}/{total})", hold = 3 }),
+		step({ id = "H1", kind = "fish", text = "H: hengel iets op", failEnemies = { Walker = 1 } }),
+		step({ id = "H2", kind = "dive", text = "H: duik de spullen op ({n}/{total})" }),
+		step({ id = "I", kind = "radio", text = "I: stem de radio af", doneText = "Een stem kraakt: \"...hier Mara... we zijn op weg naar het noorden...\"" }),
+		step({ id = "J", kind = "carry", text = "J: breng de onderdelen naar de kist ({n}/{total})" }),
+		step({ id = "K", kind = "defend", text = "Houd stand bij de vuurpijl ({n}/{total} s)", duration = 20, interval = 8, enemies = { Walker = 2 } }),
+		step({ id = "L", kind = "clear", zone = "Zone1", text = "Versla de krabben bij de start" }),
+	},
+} :: StageConfig
 
 -- Health and damage multipliers of a stage (1 for stage 1); coins per kill stay the same.
 function StoryStages.scaling(stage: number): Difficulty.Scaling
