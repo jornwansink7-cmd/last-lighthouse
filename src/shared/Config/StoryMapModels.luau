@@ -4,7 +4,8 @@
 -- per model: the marker is named after the model and stands at its feet (its look direction is the
 -- model's front, -Z); the blocks inside the marker are the placeholder. story/client/
 -- StoryMapModelsController lays the model there and hides the blocks once it has loaded; they stay
--- for collisions. A model that is not in StoryMeshParts yet (not imported) keeps its blocks.
+-- for collisions. The shared models (StoryMapD) work the other way round: a CFrameValue named after
+-- the model lies inside a block model (a chest, a lantern, the boat). A model that is not in StoryMeshParts yet (not imported) keeps its blocks.
 
 local StoryMapModels = {
 	-- texture of the Studio import of each set (empty until imported)
@@ -12,6 +13,7 @@ local StoryMapModels = {
 		StoryMapA = "rbxassetid://109436023106595", -- assets/models/story/StoryMapA.fbx: Story stages 2-5
 		StoryMapB = "rbxassetid://122802537561351", -- assets/models/story/StoryMapB.fbx: Story stages 6-10
 		StoryMapC = "rbxassetid://100271348403007", -- assets/models/story/StoryMapC.fbx: Story stages 11-15
+		StoryMapD = "", -- assets/models/story/StoryMapD.fbx: shared by every stage
 	} :: { [string]: string },
 	-- which set each model belongs to
 	sets = {} :: { [string]: string },
@@ -47,6 +49,13 @@ local SET_C = { -- assets/blender/story_map_shapes_c.py
 }
 for _, id in SET_C do
 	StoryMapModels.sets[id] = "StoryMapC"
+end
+
+local SET_D = { -- assets/blender/story_map_shapes_d.py: shared by every stage
+	"Cupboard", "CupboardBlue", "Chest", "Drawer", "Crate", "Barrel", "StoryLantern", "PierPiles", "PierDeck", "PalmTall", "PalmBent", "StoryBoat",
+}
+for _, id in SET_D do
+	StoryMapModels.sets[id] = "StoryMapD"
 end
 
 -- The texture for a model ("" when its set is not imported).

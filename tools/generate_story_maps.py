@@ -77,6 +77,16 @@ class Frame:
     def part(self,name,size,local,color,material=PLASTIC,props=None,children=None,tilt=0,roll=0,turn=0):
         return part(name,size,self.at(*local),color,material,props,children,turn=self.turn+turn,tilt=tilt,roll=roll)
 
+def dress(model_id,x,y,z,turn=0):
+    """Inside a block model: lay this voxel model (set StoryMapD, assets/blender/story_map_shapes_d.py)
+    with its feet here and its front to `turn`. story/client/StoryMapModelsController hides the blocks
+    next to it, except the glowing cubes, once the model has loaded."""
+    r=rot_y(turn+180)
+    return {"Name":model_id,"ClassName":"CFrameValue","Properties":{"Value":{"CFrame":{
+        "position":[round(v,3) for v in (x,y,z)],"orientation":[[round(v,5) for v in row] for row in r]}}}}
+
+def dressed(model_id,f): return dress(model_id,f.x,f.y,f.z,f.turn)
+
 # ---------------------------------------------------------------------------------------------
 # Containers (search kind "containers"): Body plus a Lid (chests, round the Hinge's X axis) or a
 # Door (cupboards, round the Hinge's Y axis). The front faces local +Z; Util.swing opens them.
@@ -119,7 +129,10 @@ def barrel(name,f):
     ])
 
 def container(kind,name,f):
-    return {"chest":chest,"cupboard":cupboard,"drawer":drawer,"crate":crate,"barrel":barrel}[kind](name,f)
+    m={"chest":chest,"cupboard":cupboard,"drawer":drawer,"crate":crate,"barrel":barrel}[kind](name,f)
+    look=kind.capitalize()
+    if kind=="cupboard" and int(abs(f.x)+abs(f.z))%2: look="CupboardBlue"
+    m["Children"].append(dressed(look,f)); return m
 
 # ---------------------------------------------------------------------------------------------
 # A house you can walk into: floor, four walls (a door gap in the front, local +Z), windows, a
@@ -208,14 +221,30 @@ def sea(size=1400,solid=True,hole=None):
 
 def lantern(name,x,y,z,color):
     return model(name,[part("Post",(0.6,6,0.6),(x,y+3,z),WOOD_DARK,WOOD),
-                       part("LanternGlow",(1.4,1.4,1.4),(x,y+6.6,z),color,NEON,GHOST,[light(22,1.6,color)])])
+                       part("LanternGlow",(1.4,1.4,1.4),(x,y+6.6,z),color,NEON,GHOST,[light(22,1.6,color)]),
+                       dress("StoryLantern",x,y,z)])
+
+def pier(length,y,z,x=0.0):
+    """A pier along Z, 8 studs wide, its deck round height y; voxel pieces of 4 studs, piles every 8."""
+    deck=part("Pier",(8,1,length),(x,y,z),WOOD_C,PLANKS); south=z-length/2; out=[deck]
+    n=0; d=0.0
+    while d<length-1e-6:
+        at=min(d+2,length-2); piles=n%2==0                      # the last piece overlaps a little when it does not fit
+        zz=south+at
+        if piles:
+            for s in (-1,1): out.append(part("Post",(0.9,6,0.9),(x+s*3.5,y-3,zz),WOOD_DARK,WOOD))
+        # the overlap would flicker: every other piece lies a hair lower
+        out.append(dress("PierPiles" if piles else "PierDeck",x,y-0.5-(5 if piles else 0)-0.02*(n%2),zz,0))
+        d+=4; n+=1
+    return model("PierModel",out)
 
 def boat(x,y,z,turn=0):
     f=Frame(x,y,z,turn)
     return model("Boat",[f.part("Hull",(6,2.4,14),(0,0,0),WOOD_DARK,PLANKS),
                          f.part("Seat",(6,0.4,1.4),(0,1.3,0),WOOD_C,WOOD),
                          f.part("Mast",(0.6,8,0.6),(0,4.6,4),WOOD_C,WOOD),
-                         f.part("Lantern",(1,1,1),(0,9,4),WARM,NEON,props=GHOST,children=[light(20,1.5,WARM)])])
+                         f.part("Lantern",(1,1,1),(0,9,4),WARM,NEON,props=GHOST,children=[light(20,1.5,WARM)]),
+                         dress("StoryBoat",x,y-1.2,z,turn)])
 
 def zone(name,center,size,spawns,turn=0):
     return model(name,[hidden("Trigger",size,center,turn),
@@ -228,15 +257,18 @@ def rock(name,x,y,z,s,rng):
         parts.append(part(name,(w,h,s*rng.uniform(0.6,1.0)),(x+rng.uniform(-s/3,s/3),y+h/2-0.3,z+rng.uniform(-s/3,s/3)),STONE,ROCK,turn=rng.uniform(0,90)))
     return parts
 
+PALMS=[("PalmTall",13,3.5),("PalmBent",11,5.5)]  # height and bend, as in story_map_shapes_d.py
+
 def palm(x,y,z,rng):
-    parts=[]; lean=rng.uniform(-12,12); h=rng.uniform(11,15)
+    rng.uniform(-12,12); rng.uniform(11,15)                     # (keeps what comes after it on the map in place)
+    for k in range(6): rng.uniform(-10,10)
+    name,h,lean=PALMS[int(abs(x)*3+abs(z))%2]; f=Frame(x,y-0.3,z,(x*37+z*53)%360); parts=[]
     for i in range(5):
-        parts.append(part("Trunk",(1.1-i*0.08,h/5,1.1-i*0.08),(x+math.sin(math.radians(lean))*i*h/5,y+h/10+i*h/5,z),c(120,92,62),WOOD))
-    top=(x+math.sin(math.radians(lean))*h,y+h,z)
+        parts.append(f.part("Trunk",(1.2,h/5,1.2),(0,(i+0.5)*h/5,-lean*((i+0.5)/5)**1.7),c(120,92,62),WOOD))
     for k in range(6):
-        a=k*60+rng.uniform(-10,10)
-        parts.append(part("Leaf",(1.6,0.3,6),(top[0]+math.sin(math.radians(a))*2.6,top[1]-0.5,top[2]+math.cos(math.radians(a))*2.6),c(70,120,60),GRASS,GHOST,turn=a,tilt=18))
-    return parts
+        a=math.radians(k*60)
+        parts.append(f.part("Leaf",(1.6,0.3,6),(math.sin(a)*2.6,h-0.3,-lean+math.cos(a)*2.6),c(70,120,60),GRASS,GHOST,turn=k*60,tilt=18))
+    return [model("Palm",parts+[dressed(name,f)])]
 
 def nav(nodes,links,floor,fly=None):
     """Map.Nav for match/server/WalkGraph: nodes {name: (x, z)} or (x, z, floor), links "a-b-c, d-e"."""
@@ -323,11 +355,9 @@ def stage1():
     island+=sea()
 
     # harbour: a pier from the beach, the boat beside it
-    pier=[part("Pier",(8,1,34),(0,0.9,-170),WOOD_C,PLANKS)]
-    for z in range(-185,-154,8):
-        for x in (-3.6,3.6): pier.append(part("Post",(0.9,6,0.9),(x,-2.2,z),WOOD_DARK,WOOD))
+    harbour=[pier(34,0.9,-170)]
     for i,(x,z) in enumerate([(-26,-152),(30,-146)]):
-        pier.append(part("Rowboat",(4,1.4,9),(x,top_at(x,z)+0.4,z),c(80,110,140),PLANKS,turn=rng.uniform(-40,40),roll=12))
+        harbour.append(part("Rowboat",(4,1.4,9),(x,top_at(x,z)+0.4,z),c(80,110,140),PLANKS,turn=rng.uniform(-40,40),roll=12))
 
     # the village: six houses round a square, crates and barrels outside
     buildings=[]; boxes=[]
@@ -385,7 +415,7 @@ def stage1():
 
     write("Stage1",[
         model("Island",island),
-        model("Harbor",pier),
+        model("Harbor",harbour),
         boat(9,-1.6,-178),
         model("Decor",deco),
         model("Buildings",buildings),
@@ -511,7 +541,7 @@ def search_test():
         model("Zones",zones),
         folder("Search",search),
         boat(0,-1.6,-118),
-        part("Jetty",(8,1,16),(0,0.9,-112),WOOD_C,PLANKS),
+        pier(16,0.9,-112),
         hidden("StartSpawn",(6,1,6),(0,2,-100),turn=180),
     ])
 
@@ -593,9 +623,7 @@ def stage2():
     walls=[wall("Wall",(2,70,240),(s*80.5,35,-15)) for s in (-1,1)]+[wall("Wall",(170,70,2),(0,35,135))]
 
     # harbour: a short pier and the boat
-    harbour=[part("Pier",(8,1,30),(0,0.9,-152),WOOD_C,PLANKS)]
-    for z in range(-165,-139,8):
-        for x in (-3.6,3.6): harbour.append(part("Post",(0.9,6,0.9),(x,-2.2,z),WOOD_DARK,WOOD))
+    harbour=[pier(30,0.9,-152)]
 
     props=[]
     def blocky_wreck(f):
@@ -906,7 +934,7 @@ def stage4():
         model("Bay",bay),
         model("Walls",[wall("Wall",(2,40,320),(s*124,15,-20)) for s in (-1,1)]+[wall("Wall",(250,40,2),(0,15,z)) for z in (-176,134)]),
         boat(9,-1.6,-158),
-        part("Jetty",(8,1,20),(0,0.9,-150),WOOD_C,PLANKS),
+        pier(20,0.9,-150),
         folder("Props",props),
         model("Decor",deco),
         model("Lanterns",lanterns),
@@ -1044,7 +1072,7 @@ def stage5():
         model("Harbor",quay),
         model("Walls",[wall("Wall",(2,40,340),(-108,15,-5)),wall("Wall",(2,40,340),(118,15,-5)),wall("Wall",(230,40,2),(5,15,-172)),wall("Wall",(230,40,2),(5,15,158))]),
         boat(9,-1.6,-160),
-        part("Jetty",(8,1,20),(0,0.9,-152),WOOD_C,PLANKS),
+        pier(20,0.9,-152),
         folder("Props",props),
         model("Decor",deco),
         model("Lanterns",lanterns),

@@ -465,6 +465,17 @@ STORY_COLORS["ExpMapC"] = STORY_COLORS["ExpMapB"] + [  # area 3, the army base: 
     ("MI_CANVAS", "#7E7E58"), ("MI_CANVAS_LIGHT", "#98986E"), ("MI_CANVAS_DARK", "#5E5E40"), ("MI_PLANE", "#8E9890"), ("MI_PLANE_LIGHT", "#AAB4AC"), ("MI_PLANE_DARK", "#6A746E"),
     ("MI_LAB", "#C4CCCC"), ("MI_LAB_LIGHT", "#DCE2E0"), ("MI_LAB_DARK", "#98A2A4"), ("MI_SPECIMEN_GLOW", "#5FD088"), ("MI_SCREEN_GLOW", "#58B8D0"),
 ]
+STORY_COLORS["StoryMapD"] = [  # Story maps, shared by every stage: containers, lanterns, piers, palms, the boat
+    ("MS_WOOD", "#7C5838"), ("MS_WOOD_DARK", "#4E3824"), ("MS_WOOD_LIGHT", "#A07C50"), ("MS_WOOD_PALE", "#A89474"), ("MS_GREY", "#8E867A"), ("MS_GREY_DARK", "#5E584E"),
+    ("MS_GREY_LIGHT", "#ACA496"), ("MS_IRON", "#50545C"), ("MS_IRON_DARK", "#34363E"), ("MS_RUST", "#8C5434"), ("MS_BRASS", "#C89C48"), ("MS_INSIDE", "#2E241C"),
+    ("MS_MOSS", "#5E7A42"), ("MS_BOTTLE", "#4E8A66"), ("MS_CREAM", "#DCD2B8"), ("MS_RED", "#B0483C"), ("MS_BLUE", "#5A7C94"), ("MS_BLUE_DARK", "#3E586C"),
+    ("MS_BLUE_LIGHT", "#7E9CB0"), ("MS_TEAL", "#4E7E78"), ("MS_TEAL_DARK", "#365A56"), ("MS_TEAL_LIGHT", "#6C9A92"), ("MS_CLOTH", "#8A6E8C"), ("MS_CLOTH_DARK", "#5E4A62"),
+    ("MS_ROPE", "#B49C6A"), ("MS_CRATE", "#A07E50"), ("MS_CRATE_DARK", "#6E5434"), ("MS_CRATE_LIGHT", "#BE9A66"), ("MS_STRAW", "#C8AC5C"), ("MS_STRAW_DARK", "#96803E"),
+    ("MS_STRAW_LIGHT", "#E0C878"), ("MS_WATER", "#2E5A6C"), ("MS_STONE", "#82848C"), ("MS_STONE_DARK", "#585A62"), ("MS_STONE_LIGHT", "#A2A4AC"), ("MS_ALGAE", "#4C6A3E"),
+    ("MS_BARNACLE", "#C6BEA8"), ("MS_BARK", "#86684A"), ("MS_BARK_DARK", "#5C4632"), ("MS_BARK_LIGHT", "#A08060"), ("MS_LEAF", "#4C8A40"), ("MS_LEAF_DARK", "#32662E"),
+    ("MS_LEAF_LIGHT", "#74AC50"), ("MS_COCONUT", "#5A3E28"), ("MS_HULL", "#3E6E8C"), ("MS_HULL_DARK", "#2C5068"), ("MS_HULL_LIGHT", "#5888A4"), ("MS_SAIL", "#C8BC9E"),
+    ("MS_NET", "#6A7A5A"),
+]
 STORY_COLORS["AttachPreview"] = STORY_COLORS["Weapons"]
 STORY_COLORS["Keeper"] = STORY_COLORS["Smithy"]  # the ghost fisherman: the colours of the smithy, so its texture fits
 

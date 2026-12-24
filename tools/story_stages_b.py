@@ -100,9 +100,7 @@ def stage6():
 
     walls=[wall("Wall",(2,90,340),(s*(127 if s>0 else 124),40,-10)) for s in (-1,1)]+[wall("Wall",(260,90,2),(0,40,z)) for z in (-176,154)]
     # above the zigzag path nobody falls off by accident at the ends
-    pier=[part("Pier",(8,1,30),(0,0.9,-158),WOOD_C,PLANKS)]
-    for z in range(-171,-145,8):
-        for x in (-3.6,3.6): pier.append(part("Post",(0.9,6,0.9),(x,-2.2,z),WOOD_DARK,WOOD))
+    harbour=[pier(30,0.9,-158)]
 
     # the lift: platform, cage, call buttons; a frame over the shaft
     sx,sz,_=SHAFT; drop=UP-LOW; metal=c(110,112,118)
@@ -189,7 +187,7 @@ def stage6():
             folder("Camp",[folder("Containers",boxes)])]
     write("Stage6",[
         model("Mountain",mountain),model("MineUpper",upper),model("MineLower",lower),
-        model("Walls",walls),model("Harbor",pier),boat(9,-1.6,-164),
+        model("Walls",walls),model("Harbor",harbour),boat(9,-1.6,-164),
         folder("Props",props),model("Decor",deco),model("Lanterns",lanterns),lift,
         folder("Gates",[folder("Camp",gate)]),model("Zones",zones),nav(nodes,links,floor,fly=6),
         folder("Search",search),hidden("StartSpawn",(6,1,6),(0,2.5,-146),turn=180),
@@ -256,7 +254,7 @@ def stage7():
     def spike_blocks(f): return [f.part("Spike",(2.6,7,2.6),(0,3,0),ICE_C,ICE,props={"Transparency":0.15},tilt=8),f.part("Spike",(1.8,4.4,1.8),(1.8,1.8,0.8),ICE_D,ICE,props={"Transparency":0.15},roll=-18)]
     for (x,z) in [(-14,-140),(-48,-102),(24,-76),(70,-84),(-24,-2),(-68,-34),(78,34),(56,38),(-62,70),(-20,112),(24,84),(-84,-70),(88,-20),(-88,20),(40,-120),(92,80),(-70,110),(34,-30)]:
         props.append(prop("IceSpikes",x,top_at(x,z) if floe(x,z)<0 else BED,z,rng.uniform(0,360),spike_blocks))
-    pier=[part("Pier",(8,1,20),(0,0.9,-156),WOOD_C,PLANKS)]
+    harbour=[pier(20,0.9,-156)]
 
     # step Trail: three trails from the second floe; each point lies on a floe or in the middle of a bridge
     def way(*names):
@@ -294,7 +292,7 @@ def stage7():
             folder("Dig",[folder("Areas",areas),spawn_model(spawns([(66,26),(10,42),(-54,62)]))]),
             folder("Bear",[]),folder("Tent",[folder("Containers",boxes)])]
     write("Stage7",[
-        model("Ice",ice),cold,model("Walls",walls),model("Harbor",pier),boat(9,-0.6,-158),
+        model("Ice",ice),cold,model("Walls",walls),model("Harbor",harbour),boat(9,-0.6,-158),
         folder("Props",props),model("Decor",deco),model("Lanterns",lanterns),model("Zones",zones),
         folder("Search",search),hidden("StartSpawn",(6,1,6),(0,2.5,-138),turn=180),
     ])
@@ -333,9 +331,7 @@ def stage8():
         return ("Grass",GRASS_J if noise(x//8*8,z//8*8)>0 else GRASS_K,GRASS)
     island=ground((-160,160,-196,196),height,look,cell=4)+sea()
     def top_at(x,z): return round((height(x,z) or 0)*2)/2
-    pier=[part("Pier",(8,1,34),(0,0.9,-166),WOOD_C,PLANKS)]
-    for z in range(-181,-150,8):
-        for x in (-3.6,3.6): pier.append(part("Post",(0.9,6,0.9),(x,-2.2,z),WOOD_DARK,WOOD))
+    harbour=[pier(34,0.9,-166)]
 
     # the fort: a palisade of stone with a gate in the south, four corner towers, a keep at the back
     fx,fz=FORT; wall_c=c(140,130,114); H=11; fort=[]; props=[]; deco=[]
@@ -415,7 +411,7 @@ def stage8():
             folder("Gate",[gate,folder("CodeSpots",notes),spawn_model(spawns([(-24,66),(24,66)]))]),
             folder("Wall",[folder("Debris",cracked)]),folder("Treasure",[folder("Containers",chests)])]
     write("Stage8",[
-        model("Island",island),model("Harbor",pier),boat(9,-1.6,-174),model("Buildings",buildings),model("Fort",fort),
+        model("Island",island),model("Harbor",harbour),boat(9,-1.6,-174),model("Buildings",buildings),model("Fort",fort),
         folder("Props",props),model("Decor",deco),model("Lanterns",lanterns),model("Zones",zones),
         folder("Search",search),hidden("StartSpawn",(6,1,6),(0,2.5,-156),turn=180),
     ])
@@ -506,7 +502,7 @@ def stage9():
     for n,dx,dz in (("W",-6,4),("N",6,6),("S",-10,0)):
         x,z,_=ISLES[n]; x+=dx; z+=dz; props.append(prop("LagoonHut",x,TOP-0.3,z,math.degrees(math.atan2(C[0]-x,C[1]-z)),hut_blocks))
     for (n,dx,dz) in [("SE",4,4),("NW",-5,3),("S",12,6),("N",-8,8),("E",9,8)]: deco+=palm(ISLES[n][0]+dx,TOP,ISLES[n][1]+dz,rng)
-    pier=[part("Pier",(8,1,30),(0,0.9,-116),WOOD_C,PLANKS)]
+    harbour=[pier(30,0.9,-116)]
     lanterns=[lantern(f"Lantern{i+1}",x,top_at(x,z),z,c(150,255,230) if i%2 else c(240,150,220)) for i,(x,z) in enumerate([(6,-98),(8,-74),(-54,-36),(-70,26),(-40,68),(14,82),(52,54),(70,-6),(48,-48),(-8,2),(9,18)])]
     def spawns(points): return [(x,top_at(x,z)+1,z) for x,z in points]
     zones=[
@@ -520,7 +516,7 @@ def stage9():
             folder("Radio",[radio]),
             folder("Message",[hidden("Zone",(34,16,34),(C[0],TOP+7,C[1])),spawn_model(spawns([(-34,-10),(34,-10),(30,44),(-30,44),(0,-32)]))])]
     write("Stage9",[
-        model("Lagoon",land),folder("ElectricWater",strips),model("Walls",walls),model("Harbor",pier),model("Jetties",deck),boat(9,-0.6,-122),
+        model("Lagoon",land),folder("ElectricWater",strips),model("Walls",walls),model("Harbor",harbour),model("Jetties",deck),boat(9,-0.6,-122),
         folder("Props",props),model("Decor",deco),model("Lanterns",lanterns),model("Zones",zones),
         folder("Search",search),hidden("StartSpawn",(6,1,6),(0,2.5,-108),turn=180),
     ])
@@ -635,7 +631,7 @@ def stage10():
     for i,(x,z) in enumerate([(-8.6,-112),(8.6,-92),(-8.6,-72),(8.6,-50),(-8.6,-34),(-30,-50),(34,-65),(-56,-65),(60,-50),(-30,-20),(30,-20),(-30,10),(30,10),(-50,7),(54,-7),(-84,-30),(84,-30),(-18,34),(18,34)]):
         lanterns.append(lantern(f"Lantern{i+1}",x,TOP+0.5,z,WARM if i%3 else c(255,120,80)))
     quay=[part("Bollard",(1.4,1.8,1.4),(x,TOP+1.4,-122),c(50,50,56),METAL) for x in range(-100,101,20) if abs(x)>12]
-    quay+=[part("Pier",(10,1,26),(0,1.5,-136),WOOD_C,PLANKS)]
+    quay+=[pier(26,1.5,-136)]
     walls=[wall("Wall",(2,60,290),(s*111,25,10)) for s in (-1,1)]+[wall("Wall",(100,40,1),(s*57,20,-124)) for s in (-1,1)]+[wall("Wall",(224,60,2),(0,25,150))]
 
     def at(points,y=TOP): return [(x,y+1.5,z) for x,z in points]
@@ -653,7 +649,7 @@ def stage10():
     search=[folder("Key",[folder("Containers",boxes)]),
             folder("Grate",[folder("Locks",[grate]),spawn_model(at([(-24,30),(24,30)]))]),folder("Boss",[])]
     write("Stage10",[
-        model("City",city),model("Sewer",sewer),model("Station",station),folder("Water",slime),model("Walls",walls),model("Harbor",quay),boat(10,-1.6,-138),
+        model("City",city),model("Sewer",sewer),model("Station",station),folder("Water",slime),model("Walls",walls),model("Harbor",quay),boat(9,-1.6,-138),
         model("Buildings",buildings),folder("Props",props),model("Decor",deco),model("Lanterns",lanterns),model("Zones",zones),nav(nodes,links,floor),
         folder("Search",search),hidden("StartSpawn",(6,1,6),(0,3,-130),turn=180),
     ])

@@ -91,7 +91,7 @@ def stage11():
             f.part("Beacon",(0.9,0.9,0.9),(0,15.8,-0.4),RED,NEON,props=GHOST,children=glow(16,1,RED))]
     transmitter=prop("SignalMast",0,-40,0,0,mast_blocks)
     places=[hidden(f"Place{i+1}",(1,1,1),(x,top_at(x,z),z),turn=face_to(x,z,mid_x(z),z)+180) for i,(x,z) in enumerate(PLACES)]
-    pier=[part("Pier",(8,1,30),(0,0.9,-176),WOOD_C,PLANKS)]
+    harbour=[pier(30,0.9,-176)]
     def spawns(points): return [(mid_x(z)+x,top_at(mid_x(z)+x,z)+1,z) for x,z in points]
     zones=[zone("Zone1",(mid_x(-104),7,-104),(120,14,14),spawns([(-30,-66),(34,-76),(0,-62)])),
            zone("Zone2",(mid_x(-40),7,-40),(130,14,14),spawns([(-34,2),(36,-4),(0,14)])),
@@ -100,7 +100,7 @@ def stage11():
     search=[folder("Find",[transmitter,folder("Places",places),spawn_model(spawns([(-20,-110),(24,-96)]))]),
             folder("Battery",[folder("Items",batteries),hidden("Goal",(12,10,12),(0,-40,0)),spawn_model(spawns([(-30,-20),(30,40),(-20,80)]))]),
             folder("Drawing",[folder("Containers",boxes),spawn_model(spawns([(-30,-30),(30,50),(-10,110)]))])]
-    write("Stage11",[model("Valley",land),model("Walls",walls),folder("PoisonClouds",clouds),model("Puffs",puffs),model("Harbor",pier),boat(9,-1.6,-182),
+    write("Stage11",[model("Valley",land),model("Walls",walls),folder("PoisonClouds",clouds),model("Puffs",puffs),model("Harbor",harbour),boat(9,-1.6,-182),
         folder("Props",props),model("Decor",deco),model("Lanterns",lanterns),model("Zones",zones),folder("Search",search),hidden("StartSpawn",(6,1,6),(0,2.5,-164),turn=180)])
 
 # ---------------------------------------------------------------------------------------------
@@ -205,7 +205,7 @@ def stage12():
     def vane_blocks(f):
         m=c(150,152,160); return [f.part("Base",(5,1.4,5),(0,0.7,0),STONE,CONCRETE),f.part("Mast",(0.8,14,0.8),(0,8,0),m,METAL),f.part("Arm",(9,0.4,0.4),(0,14.6,0),m,METAL,props=GHOST),f.part("Vane",(0.3,2.4,4),(0,16.4,0),c(180,70,60),METAL,props=GHOST)]
     props.append(prop("WeatherVane",18,TOP,8,40,vane_blocks))
-    pier=[part("Pier",(8,1,26),(0,0.9,-126),WOOD_C,PLANKS)]
+    harbour=[pier(26,0.9,-126)]
     lanterns=[lantern("Beach",-9,top_at(-9,-106),-106,WARM)]
     t=0.4; i=0
     while t<T:
@@ -223,7 +223,7 @@ def stage12():
     links="Beach-"+"-".join(names)+"-End-Top-TopB-TopC"
     search=[folder("Switches",[folder("Switches",switches),spawn_model(on_path((1.9,2.2)))]),
             folder("Scratches",[folder("Marks",marks),reveal,spawn_model(on_path((5.6,6.0)))]),folder("Station",[folder("Containers",boxes)])]
-    write("Stage12",[model("Rock",rock_),model("Rails",rails),model("Walls",walls),model("Harbor",pier),boat(9,-1.6,-128),folder("Props",props),model("Decor",deco),
+    write("Stage12",[model("Rock",rock_),model("Rails",rails),model("Walls",walls),model("Harbor",harbour),boat(9,-1.6,-128),folder("Props",props),model("Decor",deco),
         model("Lanterns",lanterns),model("Zones",zones),nav(nodes,links,lambda x,z:TOP),folder("Gates",[folder("Switches",fence),folder("Scratches",door)]),
         folder("Search",search),hidden("StartSpawn",(6,1,6),(0,2.5,-112),turn=180)])
 
@@ -317,14 +317,14 @@ def stage13():
     for k in range(9):
         a=k*math.pi*2/9+0.35; x,z=CRATER[0]+27*math.sin(a),CRATER[1]+27*math.cos(a)
         if z>140: props.append(prop(("BasaltColumns","LavaVent")[k%2],x,top_at(x,z),z,rng.uniform(0,360),(basalt,vent)[k%2]))
-    pier=[part("Pier",(8,1,38),(0,2.5,-165),WOOD_C,PLANKS)]
+    harbour=[pier(38,2.5,-165)]
     lanterns=[lantern(f"Lantern{i+1}",x,top_at(x,z),z,WARM if i%2 else c(255,140,60)) for i,(x,z) in enumerate([(-7,-138),(8,-116),(-28,-100),(8,-98),(-40,-66),(6,-62),(-9,-42),(34,-38),(28,4),(8,2),(-28,26),(8,30),(26,66),(-9,68),(-30,88),(-10,90),(20,90),(-14,124),(14,124)])]
     def spawns(points): return [(x,top_at(x,z)+1,z) for x,z in points]
     zones=[zone("Zone1",(0,8,-112),(140,16,12),spawns([(-30,-62),(20,-58),(40,-66)])),zone("Zone2",(0,8,-56),(140,16,12),spawns([(-30,8),(20,6),(0,14)])),
            zone("Zone3",(0,8,8),(140,16,12),spawns([(-30,70),(30,74),(0,76)])),zone("Zone4",(0,G+7,140),(24,16,10),spawns([(0,178),(-14,170),(14,170),(0,186)]))]
     search=[folder("Posts",[folder("Debris",debris),spawn_model(spawns([(-20,-56),(20,-50)]))]),
             folder("Readings",[folder("Items",items),hidden("Goal",(16,9,12),(ox,oy+4.5,oz+0.5)),spawn_model(spawns([(-30,30),(30,34),(-20,70)]))]),folder("Turtle",[])]
-    write("Stage13",[model("Coast",land),folder("Lava",lava),model("Stones",stones),model("Walls",walls),model("Harbor",pier),boat(8,-0.5,-176),folder("Props",props),model("Decor",deco),
+    write("Stage13",[model("Coast",land),folder("Lava",lava),model("Stones",stones),model("Walls",walls),model("Harbor",harbour),boat(8,-0.5,-176),folder("Props",props),model("Decor",deco),
         model("Lanterns",lanterns),model("Zones",zones),folder("Gates",[folder("Readings",fence)]),folder("Search",search),hidden("StartSpawn",(6,1,6),(0,4.5,-140),turn=180)])
 
 # ---------------------------------------------------------------------------------------------
@@ -401,12 +401,12 @@ def stage14():
             tries+=1; x=rng.uniform(-110,110); z=rng.uniform(-150,144); d=edge(x,z)
             if not lo<d<hi or line(x,z)<7 or hint(taken,x,z,gap) or hint([(a,b) for _,a,b in HOUSES],x,z,13) or hint([(vx,vz)],x,z,11): continue
             taken.append((x,z)); k+=1; props.append(prop(name,x,top_at(x,z),z,rng.uniform(0,360),blocks))
-    pier=[part("Pier",(8,1,26),(0,1.6,-154),WOOD_C,PLANKS)]
+    harbour=[pier(26,1.6,-154)]
     def pts(l): return [(x,top_at(x,z)+1.5,z) for x,z in l]
     zones=[zone("Zone1",(0,7,-74),(70,14,10),pts([(-12,-44),(14,-52),(0,-40)])),zone("Zone2",(0,7,8),(80,14,10),pts([(-8,30),(14,40),(4,20)])),
            zone("Zone3",(4,7,64),(150,14,10),pts([(-10,106),(22,112),(4,100)])),zone("Zone4",(6,7,102),(60,14,10),pts([(-14,122),(26,122),(6,112)]))]
     search=[folder("Lanterns",[folder("Houses",houses),spawn_model(pts([(-60,-20),(60,-28),(14,30)]))]),folder("Signs",[folder("Marks",marks),reveal,spawn_model(pts([(0,-50),(-60,60),(66,54)]))])]
-    write("Stage14",[model("Isles",land),folder("Water",water),model("Bridges",bridges),model("Walls",walls),model("Harbor",pier),boat(9,0.6,-162),folder("Props",props),model("Decor",deco),
+    write("Stage14",[model("Isles",land),folder("Water",water),model("Bridges",bridges),model("Walls",walls),model("Harbor",harbour),boat(9,0.6,-162),folder("Props",props),model("Decor",deco),
         model("Lanterns",lanterns),model("Zones",zones),folder("Search",search),hidden("StartSpawn",(6,1,6),(0,3.5,-140),turn=180)])
 
 # ---------------------------------------------------------------------------------------------
@@ -480,13 +480,13 @@ def stage15():
     for x,z in [(-24,160),(74,120),(-74,110),(-26,92)]: props.append(prop("CrateStack",x,G,z,rng.uniform(0,360),stack))
     pts=[(-9,-140),(9,-124),(-11,-106),(11,-88),(-11,-70),(11,-54),(-44,-110),(44,-110),(-44,-76),(44,-76),(-34,-40),(34,-40),(-70,2),(70,4),(-36,50),(36,50),(-12,50),(12,50),(-14,76),(14,76),(-20,118),(20,136),(-12,146),(44,72),(-44,68),(-40,110),(46,120)]
     for i,(x,z) in enumerate(pts): lanterns.append(lantern(f"Lantern{i+1}",x,G,z,WARM if i%3 else c(190,160,255)))
-    pier=[part("Pier",(10,1,36),(0,G-0.5,-166),WOOD_C,PLANKS)]
+    harbour=[pier(36,G-0.5,-166)]
     def sp(l): return [(x,G+1,z) for x,z in l]
     zones=[zone("Zone1",(0,G+6,-122),(150,14,10),sp([(-36,-96),(36,-98),(0,-86)])),zone("Zone2",(0,G+6,-82),(150,14,10),sp([(-30,-50),(30,-52),(0,-46)])),
            zone("Zone3",(0,G+6,-50),(150,14,10),sp([(-36,-10),(36,-12),(0,0),(-50,20)])),zone("Zone4",(0,G+6,-22),(160,16,10),sp([(0,30),(-34,34),(34,34),(-20,40),(20,40)]))]
     escort=folder("Escort",[hidden(f"Spawn{i+1}",(2,1,2),(x,G+1,z)) for i,(x,z) in enumerate([(-44,-100),(44,-100),(-60,20),(60,10),(-46,60+8),(48,68)])])
     search=[folder("Boss",[]),folder("Rescue",[folder("Cells",cells),spawn_model(sp([(-40,100),(40,120),(0,140)]))])]
-    write("Stage15",[model("Haven",land),model("Walls",walls),model("Harbor",pier),boat(9.5,-1.0,-170),folder("Props",props),model("Decor",deco),model("Lanterns",lanterns),model("Zones",zones),
+    write("Stage15",[model("Haven",land),model("Walls",walls),model("Harbor",harbour),boat(8.5,-1.0,-170),folder("Props",props),model("Decor",deco),model("Lanterns",lanterns),model("Zones",zones),
         nav(nodes,", ".join(links),lambda x,z:G),folder("Gates",[folder("Boss",gate)]),escort,folder("Search",search),hidden("StartSpawn",(6,1,6),(0,G+1,-146),turn=180)])
 
 MAPS={"Stage11":stage11,"Stage12":stage12,"Stage13":stage13,"Stage14":stage14,"Stage15":stage15}
