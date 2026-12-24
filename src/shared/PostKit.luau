@@ -236,17 +236,22 @@ function PostKit.button(parent: Instance, name: string, text: string, position: 
 	return button
 end
 
--- The clipboard a menu hangs on: wood with a metal clip and a sheet of paper with a title.
--- Returns the board (for UiKit.popIn) and the paper (put the contents there).
-function PostKit.clipboard(gui: ScreenGui, size: Vector2, title: string): (Frame, Frame)
+-- The wooden board every menu lies on (for UiKit.popIn). Clicks on it do not reach the game behind it.
+local function newBoard(gui: ScreenGui, size: Vector2): Frame
 	UiKit.backdrop(gui)
 	local board = UiKit.frame(gui, "Menu", colors.wood, UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(size.X, size.Y))
 	board.AnchorPoint = Vector2.new(0.5, 0.5)
-	board.Active = true -- clicks on the board do not reach the game behind it
+	board.Active = true
 	round(board, UDim.new(0, 12))
 	UiKit.border(board, colors.shadow, 2)
 	UiKit.fitToScreen(board)
+	return board
+end
 
+-- The clipboard a menu hangs on: wood with a metal clip and a sheet of paper with a title.
+-- Returns the board (for UiKit.popIn) and the paper (put the contents there).
+function PostKit.clipboard(gui: ScreenGui, size: Vector2, title: string): (Frame, Frame)
+	local board = newBoard(gui, size)
 	local paper = PostKit.paper(board, "Paper", UDim2.fromOffset(18, 26), UDim2.new(1, -36, 1, -44))
 	local titleLabel = PostKit.text(paper, "Title", title, 32, colors.ink, true)
 	titleLabel.Position = UDim2.fromOffset(24, 16)
@@ -258,6 +263,152 @@ function PostKit.clipboard(gui: ScreenGui, size: Vector2, title: string): (Frame
 	round(clip, UDim.new(0, 8))
 	UiKit.gradient(clip, colors.metal:Lerp(Color3.new(1, 1, 1), 0.4), colors.metal:Lerp(Color3.new(), 0.2))
 	return board, paper
+end
+
+-- A workbench seen from above, for menus where you make things: planks with an enamel name plate.
+-- Returns the board (for UiKit.popIn) and the surface (put cards and sheets of paper there).
+function PostKit.workSurface(gui: ScreenGui, size: Vector2, title: string, titleWidth: number): (Frame, Frame)
+	local board = newBoard(gui, size)
+	local surface = UiKit.frame(board, "Surface", colors.plank, UDim2.fromOffset(18, 18), UDim2.new(1, -36, 1, -36))
+	local height = size.Y - 36
+	local count = math.ceil(height / Post.plankHeight)
+	for index = 0, count - 1 do
+		local y = index * Post.plankHeight
+		local shade = colors.plank:Lerp(colors.shadow, (index * 5 % 3) * 0.07)
+		local plank = UiKit.frame(surface, "Plank", shade, UDim2.fromOffset(0, y), UDim2.new(1, 0, 0, math.min(Post.plankHeight, height - y) - 2))
+		plank.ZIndex = 0
+		-- A joint somewhere in every plank.
+		local joint = UiKit.frame(plank, "Joint", colors.wood:Lerp(colors.shadow, 0.5), UDim2.fromScale(((index * 37 + 45) % 80 + 10) / 100, 0), UDim2.new(0, 2, 1, 0))
+		joint.ZIndex = 0
+	end
+	local name = PostKit.plate(surface, "TitlePlate", UDim2.fromOffset(20, 14), UDim2.fromOffset(titleWidth, 46))
+	local label = PostKit.text(name, "Title", title, 28, colors.cream, true)
+	label.TextXAlignment = Enum.TextXAlignment.Center
+	label.Position = UDim2.fromOffset(0, 2)
+	label.Size = UDim2.fromScale(1, 1)
+	return board, surface
+end
+
+-- A paper tag with a small icon and an amount. `kind`: "Coins" or "Scrap". Returns the amount.
+function PostKit.money(parent: Instance, name: string, position: UDim2, size: UDim2, kind: string): TextLabel
+	local tag = PostKit.paper(parent, name, position, size)
+	local isCoin = kind == "Coins"
+	local side = if isCoin then 22 else 17
+	local mark = UiKit.frame(tag, "Icon", if isCoin then Theme.colors.coin else Theme.colors.scrap, UDim2.new(0, 24, 0.5, 0), UDim2.fromOffset(side, side))
+	mark.AnchorPoint = Vector2.new(0.5, 0.5)
+	if isCoin then
+		round(mark, UDim.new(1, 0))
+	else
+		mark.Rotation = 45
+	end
+	UiKit.border(mark, if isCoin then colors.brassDark else colors.enamelLight, 2)
+	local amount = PostKit.text(tag, "Amount", "…", 25, colors.ink, true)
+	amount.TextXAlignment = Enum.TextXAlignment.Right
+	amount.Position = UDim2.fromOffset(44, 2)
+	amount.Size = UDim2.new(1, -58, 1, 0)
+	return amount
+end
+
+-- What you have, on a tag stuck to the top edge of a menu, left of the close button.
+function PostKit.purse(board: Frame, kind: string): TextLabel
+	local amount = PostKit.money(board, "Purse", UDim2.new(1, -52, 0, -14), UDim2.fromOffset(176, 40), kind)
+	local tag = amount.Parent :: Frame
+	tag.AnchorPoint = Vector2.new(1, 0)
+	tag.ZIndex = 4
+	return amount
+end
+
+-- A scrolling list, or a grid when `cell` gives the size of its cards.
+function PostKit.list(parent: Instance, name: string, position: UDim2, size: UDim2, cell: Vector2?): ScrollingFrame
+	local list = Instance.new("ScrollingFrame")
+	list.Name = name
+	list.BackgroundTransparency = 1
+	list.BorderSizePixel = 0
+	list.Position = position
+	list.Size = size
+	list.ScrollBarThickness = 7
+	list.ScrollBarImageColor3 = colors.brassDark
+	list.CanvasSize = UDim2.new()
+	list.Parent = parent
+	local padding = Instance.new("UIPadding") -- room for the border of a chosen card
+	padding.PaddingTop = UDim.new(0, 4)
+	padding.PaddingBottom = UDim.new(0, 4)
+	padding.PaddingLeft = UDim.new(0, 4)
+	padding.PaddingRight = UDim.new(0, 12)
+	padding.Parent = list
+	local layout: UIGridStyleLayout
+	if cell then
+		local grid = Instance.new("UIGridLayout")
+		grid.CellSize = UDim2.fromOffset(cell.X, cell.Y)
+		grid.CellPadding = UDim2.fromOffset(8, 8)
+		layout = grid
+	else
+		local rows = Instance.new("UIListLayout")
+		rows.Padding = UDim.new(0, 7)
+		layout = rows
+	end
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Parent = list
+	-- The canvas is as high as the contents (AutomaticCanvasSize cuts off the last row in a shrunken menu).
+	local function fit()
+		local menu = list:FindFirstAncestor("Menu")
+		local shrink = if menu then menu:FindFirstChild("FitScale") else nil
+		local scale = if shrink and shrink:IsA("UIScale") and shrink.Scale > 0 then shrink.Scale else 1
+		list.CanvasSize = UDim2.fromOffset(0, math.ceil(layout.AbsoluteContentSize.Y / scale) + 10)
+	end
+	layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fit)
+	fit()
+	return list
+end
+
+-- A card you can click, e.g. a chest or a weapon; `PostKit.choose` marks the chosen one.
+function PostKit.card(parent: Instance, name: string, position: UDim2, size: UDim2): TextButton
+	local card = Instance.new("TextButton")
+	card.Name = name
+	card.Text = ""
+	card.AutoButtonColor = true
+	card.BorderSizePixel = 0
+	card.BackgroundColor3 = colors.card
+	card.Position = position
+	card.Size = size
+	card.Parent = parent
+	UiKit.border(card, colors.paperDark, 1)
+	return card
+end
+
+function PostKit.choose(card: GuiObject, chosen: boolean)
+	card.BackgroundColor3 = if chosen then colors.note else colors.card
+	local border = card:FindFirstChildOfClass("UIStroke")
+	if border then
+		border.Color = if chosen then colors.red else colors.paperDark
+		border.Thickness = if chosen then 3 else 1
+	end
+end
+
+-- Switches an enamel button on (in `color`) or off (grey, no clicks).
+function PostKit.setEnabled(button: TextButton, enabled: boolean, color: Color3)
+	button.Active = enabled
+	button.BackgroundColor3 = if enabled then color else colors.inkMuted
+	button.TextColor3 = if enabled then colors.cream else colors.creamMuted
+end
+
+-- Several lines of normal text, from the top.
+function PostKit.paragraph(parent: Instance, name: string, size: number, color: Color3, position: UDim2, area: UDim2): TextLabel
+	local label = PostKit.text(parent, name, "", size, color)
+	label.TextWrapped = true
+	label.TextYAlignment = Enum.TextYAlignment.Top
+	label.Position = position
+	label.Size = area
+	return label
+end
+
+-- Removes everything drawn in a container (its layout stays).
+function PostKit.clear(container: Instance)
+	for _, child in container:GetChildren() do
+		if child:IsA("GuiObject") then
+			child:Destroy()
+		end
+	end
 end
 
 -- The red button on the corner of a menu. Modal frees the mouse in first person.
@@ -323,6 +474,14 @@ function PostKit.stamp(parent: Instance, text: string, position: UDim2, size: UD
 	return stamp
 end
 
+-- A red pin at the top of something that hangs on the board.
+function PostKit.pin(target: GuiObject)
+	local pin = UiKit.frame(target, "Pin", colors.red, UDim2.new(0.5, 0, 0, 2), UDim2.fromOffset(22, 22))
+	pin.AnchorPoint = Vector2.new(0.5, 0.5)
+	pin.ZIndex = 4
+	round(pin, UDim.new(1, 0))
+end
+
 -- A photo hung up with a red pin. Returns the photo and the window inside its white border, which
 -- leaves `bottom` pixels free under it (default: enough for the caption).
 function PostKit.photo(parent: Instance, name: string, position: UDim2, size: UDim2, caption: string?, bottom: number?): (Frame, Frame)
@@ -339,10 +498,7 @@ function PostKit.photo(parent: Instance, name: string, position: UDim2, size: UD
 		label.Position = UDim2.fromScale(0, 1)
 		label.Size = UDim2.new(1, 0, 0, 44)
 	end
-	local pin = UiKit.frame(photo, "Pin", colors.red, UDim2.new(0.5, 0, 0, 2), UDim2.fromOffset(22, 22))
-	pin.AnchorPoint = Vector2.new(0.5, 0.5)
-	pin.ZIndex = 4
-	round(pin, UDim.new(1, 0))
+	PostKit.pin(photo)
 	return photo, window
 end
 

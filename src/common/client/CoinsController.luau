@@ -56,24 +56,11 @@ local function refresh()
 	shownCoins = coins
 end
 
--- A note with a small icon and an amount, `bottom` pixels above the bottom of the screen.
-local function newNote(gui: ScreenGui, name: string, bottom: number, icon: Color3, rim: Color3, circle: boolean): TextLabel
-	local note = PostKit.paper(gui, name, UDim2.new(1, -MARGIN, 1, -bottom), UDim2.fromOffset(NOTE_SIZE.X, NOTE_SIZE.Y))
+-- A note with an amount, `bottom` pixels above the bottom of the screen.
+local function newNote(gui: ScreenGui, kind: string, bottom: number): TextLabel
+	local amount = PostKit.money(gui, kind, UDim2.new(1, -MARGIN, 1, -bottom), UDim2.fromOffset(NOTE_SIZE.X, NOTE_SIZE.Y), kind)
+	local note = amount.Parent :: Frame
 	note.AnchorPoint = Vector2.new(1, 1)
-	local size = if circle then 22 else 17
-	local mark = UiKit.frame(note, "Icon", icon, UDim2.new(0, 24, 0.5, 0), UDim2.fromOffset(size, size))
-	mark.AnchorPoint = Vector2.new(0.5, 0.5)
-	mark.Rotation = if circle then 0 else 45
-	if circle then
-		local round = Instance.new("UICorner")
-		round.CornerRadius = UDim.new(1, 0)
-		round.Parent = mark
-	end
-	UiKit.border(mark, rim, 2)
-	local amount = PostKit.text(note, "Amount", "…", 25, colors.ink, true)
-	amount.TextXAlignment = Enum.TextXAlignment.Right
-	amount.Position = UDim2.fromOffset(44, 2)
-	amount.Size = UDim2.new(1, -58, 1, 0)
 	return amount
 end
 
@@ -83,9 +70,9 @@ local function build(inMatch: boolean, showScrap: boolean)
 	gui.Name = "CoinsHud"
 	gui.ResetOnSpawn = false
 	local bottom = if inMatch then MATCH_BOTTOM else MARGIN
-	amountLabel = newNote(gui, "Coins", bottom, Theme.colors.coin, colors.brassDark, true)
+	amountLabel = newNote(gui, "Coins", bottom)
 	if showScrap then
-		scrapLabel = newNote(gui, "Scrap", bottom + NOTE_SIZE.Y + GAP, Theme.colors.scrap, colors.enamelLight, false)
+		scrapLabel = newNote(gui, "Scrap", bottom + NOTE_SIZE.Y + GAP)
 	end
 	UiKit.scaleHud(gui)
 	gui.Parent = player:WaitForChild("PlayerGui")

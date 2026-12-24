@@ -1,6 +1,6 @@
 --!strict
 -- The menu with all weapons (lobby). Opens from the chest menu at the smithy (ChestController).
--- Left: all weapons with their status. Right: the chosen weapon's tier, stats and buttons to
+-- A work surface with left all weapons, right a sheet with the chosen weapon's tier, stats and buttons to
 -- take it into a match (slot 1, or slot 2 after upgrade Arsenal).
 -- Only asks the server ("SetLoadout"); what you own comes back as Player attributes.
 
@@ -15,6 +15,7 @@ local GameState = require(ReplicatedStorage.Shared.GameState)
 local Lobby = require(ReplicatedStorage.Shared.Config.Lobby)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local ModelWindow = require(ReplicatedStorage.Shared.ModelWindow)
+local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
@@ -26,27 +27,29 @@ local WeaponUtil = require(ReplicatedStorage.Shared.WeaponUtil)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 
 local PlayerAttr = GameState.PlayerAttributes
-local colors = Theme.colors
+local colors = Theme.post.colors
 
 local MENU_NAME = "WeaponMenu"
-local LIST_WIDTH = 310
-local ROW_HEIGHT = 54
-local PADDING = 20
-local HEADER_HEIGHT = 70
-local DETAIL_PADDING = 22
-local ICON_WIDTH = 84
-local PREVIEW_TOP, PREVIEW_HEIGHT = 258, 120
+local EDGE = 20 -- pixels kept free on the work surface and on the sheet
+local COLUMNS = 3
+local CELL = Vector2.new(134, 134) -- a weapon in the list
+local LIST_TOP = 74
+local LIST_WIDTH = COLUMNS * (CELL.X + 8) + 14
+local SHEET_X = EDGE + LIST_WIDTH + 14
+local PHOTO_HEIGHT = 220
+local STAT_ROW = 28
+local BUTTON_HEIGHT = 58
 local SIDE = math.rad(90) -- weapons are seen from the side, muzzle to the right
 local SWAY, SWAY_SPEED = 0.6, 0.8 -- the big weapon turns left and right (radians, speed)
 
 local player = Players.LocalPlayer
 
-type Row = { button: TextButton, border: UIStroke, status: TextLabel, window: ViewportFrame, shown: string }
+type Row = { button: TextButton, name: TextLabel, status: TextLabel, tier: TextLabel, window: ViewportFrame, shown: string }
 type StatBar = { fill: Frame, value: TextLabel }
 
 local WeaponMenuController = {}
 
--- Set by ChestController: the button "Kisten" goes back to the chest menu.
+-- Set by ChestController: the button "Smederij" goes back to the chest menu.
 WeaponMenuController.onChests = nil :: (() -> ())?
 
 local gui: ScreenGui
@@ -56,6 +59,7 @@ local rows: { [string]: Row } = {}
 local selectedId: string = Combat.starterWeaponId
 local openedAt: Vector3? = nil
 local preview: ViewportFrame
+local photo: Frame
 local previewShown = ""
 local turnPreview: ((angle: number) -> ())? = nil
 local loadStarted = false
@@ -66,6 +70,7 @@ local detail: {
 	features: TextLabel,
 	bars: { [string]: StatBar },
 	tier: TextLabel,
+	found: TextLabel,
 	slots: { TextButton },
 	loadout: TextLabel,
 }
@@ -155,48 +160,6 @@ local function loadout(): { string }
 	return WeaponUtil.splitList(player:GetAttribute(PlayerAttr.Loadout))
 end
 
-local function newLabel(parent: Instance, text: string, font: Font, size: number, color: Color3): TextLabel
-	local label = Instance.new("TextLabel")
-	label.BackgroundTransparency = 1
-	label.FontFace = font
-	label.TextSize = size
-	label.TextColor3 = color
-	label.TextXAlignment = Enum.TextXAlignment.Left
-	label.TextWrapped = true
-	label.Text = text
-	label.Parent = parent
-	return label
-end
-
-local function newButton(parent: Instance, text: string): TextButton
-	local button = Instance.new("TextButton")
-	button.AutoButtonColor = true
-	button.BackgroundColor3 = colors.button
-	button.FontFace = Theme.fonts.title
-	button.TextSize = 20
-	button.TextColor3 = colors.buttonText
-	button.Text = text
-	button.Parent = parent
-	return button
-end
-
-local function setEnabled(button: TextButton, enabled: boolean)
-	button.Active = enabled
-	button.AutoButtonColor = enabled
-	button.BackgroundColor3 = if enabled then colors.button else colors.buttonDisabled
-	button.TextColor3 = if enabled then colors.buttonText else colors.textMuted
-end
-
--- Status of a weapon for this player.
-local function statusOf(weaponId: string): (string, Color3)
-	local tierId = AttachmentUtil.forPlayer(player).tiers[weaponId]
-	if tierId then
-		local slot = table.find(loadout(), weaponId)
-		return if slot then `Tier {tierId} · slot {slot}` else `Tier {tierId}`, WeaponTiers.list[tierId].color
-	end
-	return "Nog niet gevonden", colors.textMuted
-end
-
 -- Shows a weapon in its tier, when that is not what the window already shows (`shown`).
 local function showWeapon(window: ViewportFrame, shown: string, weaponId: string, angle: number): (string, ((angle: number) -> ())?)
 	local collection = AttachmentUtil.forPlayer(player)
@@ -211,12 +174,7 @@ local function showWeapon(window: ViewportFrame, shown: string, weaponId: string
 	if key == shown then
 		return key, nil
 	end
-	local model = Instance.new("Model")
-	for _, piece in WeaponModels.build(weaponId, tierId, worn) do
-		piece.part.CFrame = CFrame.new(piece.offset)
-		piece.part.Parent = model
-	end
-	return key, ModelWindow.show(window, model, angle, 0.3)
+	return key, ModelWindow.show(window, ModelWindow.fromPieces(WeaponModels.build(weaponId, tierId, worn)), angle, 0.3)
 end
 
 local function refreshWindows()
@@ -262,23 +220,26 @@ local function refreshDetail()
 
 	local tierId = AttachmentUtil.forPlayer(player).tiers[selectedId]
 	local isOwned = tierId ~= nil
-	local tier = WeaponTiers.list[tierId or weapon.minTier]
-	detail.tier.Text = if isOwned then `Tier {tierId}` else `Nog niet gevonden · {if weapon.minTier == WeaponTiers.order[1] then "zit in kisten" else `zit in kisten vanaf tier {weapon.minTier}`}`
-	detail.tier.BackgroundColor3 = if isOwned then tier.color else colors.buttonDisabled
-	detail.tier.TextColor3 = if isOwned then colors.text else colors.textMuted
+	detail.tier.Visible = isOwned
+	if tierId then
+		detail.tier.Text = tierId
+		detail.tier.BackgroundColor3 = WeaponTiers.list[tierId].color
+	end
+	detail.found.Visible = not isOwned
+	detail.found.Text = `Nog niet gevonden · {if weapon.minTier == WeaponTiers.order[1] then "zit in kisten" else `in kisten vanaf tier {weapon.minTier}`}`
 
 	local slots = getNumber(PlayerAttr.LoadoutSlots)
 	local current = loadout()
 	for slot, button in detail.slots do
 		if slot > slots then
 			button.Text = `Slot {slot} · {Upgrades.byId[Combat.arsenalUpgradeId].displayName}`
-			setEnabled(button, false)
+			PostKit.setEnabled(button, false, colors.red)
 		elseif current[slot] == selectedId then
 			button.Text = `In slot {slot} ✓`
-			setEnabled(button, false)
+			PostKit.setEnabled(button, false, colors.red)
 		else
 			button.Text = `Meenemen in slot {slot}`
-			setEnabled(button, isOwned)
+			PostKit.setEnabled(button, isOwned, colors.red)
 		end
 	end
 
@@ -295,15 +256,20 @@ local function refresh()
 		return
 	end
 	for weaponId, row in rows do
-		local text, color = statusOf(weaponId)
-		row.status.Text = text
-		row.status.TextColor3 = color
-		local selected = weaponId == selectedId
-		row.button.BackgroundColor3 = if selected then colors.row else colors.panel
-		row.border.Color = if selected then colors.goldHover else colors.goldDark
-		row.border.Thickness = if selected then 3 else 1
+		local tierId = AttachmentUtil.forPlayer(player).tiers[weaponId]
+		local slot = table.find(loadout(), weaponId)
+		row.tier.Visible = tierId ~= nil
+		if tierId then
+			row.tier.Text = tierId
+			row.tier.BackgroundColor3 = WeaponTiers.list[tierId].color
+		end
+		row.status.Text = if slot then `Slot {slot}` elseif tierId then "" else "Niet gevonden"
+		row.status.TextColor3 = if slot then colors.red else colors.inkMuted
+		row.name.TextColor3 = if tierId then colors.ink else colors.inkMuted
+		row.window.ImageTransparency = if tierId then 0 else 0.55
+		PostKit.choose(row.button, weaponId == selectedId)
 	end
-	coinsLabel.Text = `{UiKit.formatNumber(getNumber(PlayerAttr.Coins))} coins`
+	coinsLabel.Text = UiKit.formatNumber(getNumber(PlayerAttr.Coins))
 	refreshDetail()
 	if gui.Enabled then
 		refreshWindows()
@@ -311,129 +277,88 @@ local function refresh()
 end
 
 local function select(weaponId: string)
+	if weaponId ~= selectedId then
+		PostKit.sway(photo)
+	end
 	selectedId = weaponId
 	refresh()
 end
 
-local function buildList(parent: Instance)
-	local list = Instance.new("ScrollingFrame")
-	list.Name = "WeaponList"
-	list.Position = UDim2.fromOffset(PADDING, HEADER_HEIGHT)
-	list.Size = UDim2.new(0, LIST_WIDTH, 1, -HEADER_HEIGHT - PADDING)
-	list.BackgroundTransparency = 1
-	list.BorderSizePixel = 0
-	list.ScrollBarThickness = 6
-	list.ScrollBarImageColor3 = colors.gold
-	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
-	list.CanvasSize = UDim2.new()
-	list.Parent = parent
-	local layout = Instance.new("UIListLayout")
-	layout.Padding = UDim.new(0, 6)
-	layout.SortOrder = Enum.SortOrder.LayoutOrder
-	layout.Parent = list
-	local pad = Instance.new("UIPadding") -- room for the border of the chosen row
-	pad.PaddingTop = UDim.new(0, 3)
-	pad.PaddingBottom = UDim.new(0, 3)
-	pad.PaddingLeft = UDim.new(0, 3)
-	pad.Parent = list
-
+local function buildList(surface: Frame)
+	local list = PostKit.list(surface, "WeaponList", UDim2.fromOffset(EDGE - 4, LIST_TOP), UDim2.new(0, LIST_WIDTH, 1, -LIST_TOP - 10), CELL)
 	for index, weaponId in WeaponUtil.ordered() do
-		local weapon = Weapons[weaponId]
-		local button = Instance.new("TextButton")
-		button.Name = weaponId
+		local button = PostKit.card(list, weaponId, UDim2.new(), UDim2.new())
 		button.LayoutOrder = index
-		button.Size = UDim2.new(1, -12, 0, ROW_HEIGHT)
-		button.BackgroundColor3 = colors.panel
-		button.BorderSizePixel = 0
-		button.AutoButtonColor = false
-		button.Text = ""
-		button.Parent = list
-		local border = UiKit.border(button, colors.goldDark, 1)
 		local window = ModelWindow.new(button, "Model")
-		window.Position = UDim2.fromOffset(4, 3)
-		window.Size = UDim2.fromOffset(ICON_WIDTH, ROW_HEIGHT - 6)
-		local name = newLabel(button, weapon.displayName, Theme.fonts.title, 20, colors.text)
-		name.Position = UDim2.fromOffset(ICON_WIDTH + 12, 2)
-		name.Size = UDim2.new(1, -ICON_WIDTH - 14, 0, 28)
-		local status = newLabel(button, "", Theme.fonts.body, 17, colors.textMuted)
-		status.Position = UDim2.fromOffset(ICON_WIDTH + 12, 28)
-		status.Size = UDim2.new(1, -ICON_WIDTH - 14, 0, 20)
+		window.Position = UDim2.fromOffset(6, 22)
+		window.Size = UDim2.fromOffset(CELL.X - 12, 62)
+		local tier = PostKit.tierBadge(button, "", colors.enamel, UDim2.new(1, -46, 0, 6), UDim2.fromOffset(40, 22))
+		local function line(name: string, size: number, y: number): TextLabel
+			local label = PostKit.text(button, name, "", size, colors.ink)
+			label.TextXAlignment = Enum.TextXAlignment.Center
+			label.Position = UDim2.fromOffset(2, y)
+			label.Size = UDim2.new(1, -4, 0, 20)
+			return label
+		end
+		local name = line("Name", 16, 88)
+		name.Text = Weapons[weaponId].displayName
+		local status = line("Status", 15, 108)
 		button.Activated:Connect(function()
 			select(weaponId)
 		end)
-		rows[weaponId] = { button = button, border = border, status = status, window = window, shown = "" }
+		rows[weaponId] = { button = button, name = name, status = status, tier = tier, window = window, shown = "" }
 	end
 end
 
-local function buildDetail(parent: Instance)
-	local x = PADDING * 2 + LIST_WIDTH
-	local frame = UiKit.frame(parent, "Detail", colors.panel, UDim2.fromOffset(x, HEADER_HEIGHT), UDim2.new(1, -x - PADDING, 1, -HEADER_HEIGHT - PADDING))
-	UiKit.addRivets(frame)
-	local panel = Instance.new("Frame")
-	panel.Name = "Content"
-	panel.Position = UDim2.fromOffset(DETAIL_PADDING, DETAIL_PADDING / 2)
-	panel.Size = UDim2.new(1, -DETAIL_PADDING * 2, 1, -DETAIL_PADDING * 1.5)
-	panel.BackgroundTransparency = 1
-	panel.Parent = frame
+local function buildDetail(surface: Frame)
+	local sheet = PostKit.paper(surface, "Sheet", UDim2.fromOffset(SHEET_X, EDGE + 12), UDim2.new(1, -SHEET_X - EDGE, 1, -EDGE * 2 - 12))
+	local window: Frame
+	photo, window = PostKit.photo(sheet, "Photo", UDim2.fromOffset(EDGE, EDGE), UDim2.new(1, -EDGE * 2, 0, PHOTO_HEIGHT))
+	preview = ModelWindow.new(window, "Weapon")
+	preview.Size = UDim2.fromScale(1, 1)
 
-	local name = newLabel(panel, "", Theme.fonts.title, 40, colors.gold)
-	name.Size = UDim2.new(1, 0, 0, 40)
-	local description = newLabel(panel, "", Theme.fonts.body, 20, colors.text)
-	description.Position = UDim2.fromOffset(0, 42)
-	description.Size = UDim2.new(1, 0, 0, 26)
+	local y = EDGE + PHOTO_HEIGHT + 12
+	local name = PostKit.text(sheet, "Name", "", 32, colors.red, true)
+	name.Position = UDim2.fromOffset(EDGE, y)
+	name.Size = UDim2.new(1, -EDGE * 2 - 70, 0, 36)
+	local tier = PostKit.tierBadge(sheet, "", colors.enamel, UDim2.new(1, -EDGE - 64, 0, y + 2), UDim2.fromOffset(64, 32))
+	local found = PostKit.text(sheet, "Found", "", 16, colors.inkMuted)
+	found.TextXAlignment = Enum.TextXAlignment.Right
+	found.AnchorPoint = Vector2.new(1, 0)
+	found.Position = UDim2.new(1, -EDGE, 0, y + 8)
+	found.Size = UDim2.fromOffset(300, 24)
+	local description = PostKit.paragraph(sheet, "Description", 17, colors.ink, UDim2.fromOffset(EDGE, y + 40), UDim2.new(1, -EDGE * 2, 0, 22))
 
 	local bars: { [string]: StatBar } = {}
+	local statsTop = y + 72
 	for index, stat in STATS do
-		local y = 84 + (index - 1) * 36
-		local label = newLabel(panel, stat.label, Theme.fonts.body, 19, colors.textMuted)
-		label.Position = UDim2.fromOffset(0, y)
-		label.Size = UDim2.fromOffset(130, 26)
-		local track = Instance.new("Frame")
-		track.Position = UDim2.fromOffset(130, y + 6)
-		track.Size = UDim2.new(1, -240, 0, 14)
-		track.BackgroundColor3 = colors.row
-		track.BorderSizePixel = 0
-		track.Parent = panel
-		local fill = Instance.new("Frame")
-		fill.Size = UDim2.fromScale(0.5, 1)
-		fill.BackgroundColor3 = colors.gold
-		fill.BorderSizePixel = 0
-		fill.Parent = track
-		local value = newLabel(panel, "", Theme.fonts.title, 22, colors.text)
-		value.AnchorPoint = Vector2.new(1, 0)
-		value.Position = UDim2.new(1, 0, 0, y)
-		value.Size = UDim2.fromOffset(100, 26)
+		local top = statsTop + (index - 1) * STAT_ROW
+		local label = PostKit.text(sheet, stat.key, stat.label, 17, colors.ink)
+		label.Position = UDim2.fromOffset(EDGE, top)
+		label.Size = UDim2.fromOffset(130, 24)
+		local track = UiKit.frame(sheet, "Track", colors.paperDark, UDim2.fromOffset(EDGE + 130, top + 5), UDim2.new(1, -EDGE * 2 - 240, 0, 14))
+		UiKit.border(track, colors.ink, 1)
+		local fill = UiKit.frame(track, "Fill", colors.blue, UDim2.new(), UDim2.fromScale(0.5, 1))
+		local value = PostKit.text(sheet, "Value", "", 19, colors.ink, true)
 		value.TextXAlignment = Enum.TextXAlignment.Right
+		value.AnchorPoint = Vector2.new(1, 0)
+		value.Position = UDim2.new(1, -EDGE, 0, top)
+		value.Size = UDim2.fromOffset(110, 24)
 		bars[stat.key] = { fill = fill, value = value }
 	end
-
-	local features = newLabel(panel, "", Theme.fonts.body, 19, colors.info)
-	features.Position = UDim2.fromOffset(0, 84 + #STATS * 36 + 8)
-	features.Size = UDim2.new(1, 0, 0, 24)
-	features.TextYAlignment = Enum.TextYAlignment.Top
-
-	preview = ModelWindow.new(panel, "Weapon")
-	preview.Position = UDim2.fromOffset(0, PREVIEW_TOP)
-	preview.Size = UDim2.new(1, 0, 0, PREVIEW_HEIGHT)
-
-	local tier = newLabel(panel, "", Theme.fonts.title, 30, colors.text)
-	tier.Name = "Tier"
-	tier.AnchorPoint = Vector2.new(0, 1)
-	tier.Position = UDim2.new(0, 0, 1, -64)
-	tier.Size = UDim2.new(1, 0, 0, 60)
-	tier.BackgroundTransparency = 0
-	tier.BorderSizePixel = 0
-	tier.TextXAlignment = Enum.TextXAlignment.Center
+	local below = statsTop + #STATS * STAT_ROW + 6
+	local features = PostKit.paragraph(sheet, "Features", 16, colors.blue, UDim2.fromOffset(EDGE, below), UDim2.new(1, -EDGE * 2, 0, 38))
 
 	local slots: { TextButton } = {}
-	for slot = 1, Combat.arsenalLoadoutSlots do
-		local button = newButton(panel, "")
-		button.Name = `Slot{slot}`
+	local count = Combat.arsenalLoadoutSlots
+	for slot = 1, count do
+		local width = 1 / count
+		-- Next to each other, with 10 pixels between them.
+		local size = UDim2.new(width, -(EDGE * 2 + 10 * (count - 1)) / count, 0, BUTTON_HEIGHT)
+		local x = UDim2.new(width * (slot - 1), EDGE + (slot - 1) * (size.X.Offset + 10), 1, -EDGE)
+		local button = PostKit.button(sheet, `Slot{slot}`, "", x, size, colors.red)
 		button.AnchorPoint = Vector2.new(0, 1)
-		local width = 1 / Combat.arsenalLoadoutSlots
-		button.Position = UDim2.new(width * (slot - 1), if slot > 1 then 5 else 0, 1, 0)
-		button.Size = UDim2.new(width, -5, 0, 52)
-		button.TextSize = 22
+		button.TextSize = 19
 		button.Activated:Connect(function()
 			if button.Active then
 				Remotes.get("SetLoadout"):FireServer(slot, selectedId)
@@ -441,11 +366,10 @@ local function buildDetail(parent: Instance)
 		end)
 		slots[slot] = button
 	end
-
-	local loadoutLabel = newLabel(panel, "", Theme.fonts.body, 18, colors.textMuted)
+	local loadoutLabel = PostKit.text(sheet, "Loadout", "", 16, colors.inkMuted)
 	loadoutLabel.AnchorPoint = Vector2.new(0, 1)
-	loadoutLabel.Position = UDim2.new(0, 0, 1, -132)
-	loadoutLabel.Size = UDim2.new(1, 0, 0, 24)
+	loadoutLabel.Position = UDim2.new(0, EDGE, 1, -EDGE - BUTTON_HEIGHT - 8)
+	loadoutLabel.Size = UDim2.new(1, -EDGE * 2, 0, 22)
 
 	detail = {
 		name = name,
@@ -453,6 +377,7 @@ local function buildDetail(parent: Instance)
 		features = features,
 		bars = bars,
 		tier = tier,
+		found = found,
 		slots = slots,
 		loadout = loadoutLabel,
 	}
@@ -469,38 +394,26 @@ local function build()
 
 	gui = Instance.new("ScreenGui")
 	gui.Name = "WeaponMenu"
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = 5
 
-	menu = UiKit.menuBoard(gui, Chests.menuSize)
-
-	local title = newLabel(menu, "Je wapens", Theme.fonts.title, 44, colors.gold)
-	title.Position = UDim2.fromOffset(PADDING, 8)
-	title.Size = UDim2.new(0.5, 0, 0, 54)
-	coinsLabel = newLabel(menu, "", Theme.fonts.title, 30, colors.coin)
-	coinsLabel.TextXAlignment = Enum.TextXAlignment.Right
-	coinsLabel.AnchorPoint = Vector2.new(1, 0)
-	coinsLabel.Position = UDim2.new(1, -44, 0, 10)
-	coinsLabel.Size = UDim2.new(0.4, 0, 0, 50)
-
-	local chests = newButton(menu, "Kisten")
-	chests.Name = "Chests"
-	chests.Position = UDim2.fromOffset(PADDING + 230, 16)
-	chests.Size = UDim2.fromOffset(150, 40)
+	local board, surface = PostKit.workSurface(gui, Chests.menuSize, "Je wapens", 200)
+	menu = board
+	local chests = PostKit.button(surface, "Chests", "Smederij", UDim2.fromOffset(EDGE + 212, 14), UDim2.fromOffset(160, 46))
 	chests.Activated:Connect(function()
 		local onChests = WeaponMenuController.onChests
 		if onChests then
 			onChests()
 		end
 	end)
-
-	UiKit.closeButton(menu, function()
+	coinsLabel = PostKit.purse(board, "Coins")
+	PostKit.closeButton(board, function()
 		MenuStack.close(MENU_NAME)
 	end)
 
-	buildList(menu)
-	buildDetail(menu)
-	UiKit.skin(gui)
+	buildList(surface)
+	buildDetail(surface)
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	MenuStack.register(MENU_NAME, function(visible: boolean)

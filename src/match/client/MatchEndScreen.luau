@@ -69,12 +69,7 @@ local function showAttachment(window: ViewportFrame, attachment: AttachmentUtil.
 		WeaponModels.load("Pistol", Viewmodel.loadTimeout)
 		local pieces = WeaponModels.buildAttachment(attachment.slot, attachment.rarity, AttachmentUtil.tierOf(attachment))
 		if pieces then
-			local model = Instance.new("Model")
-			for _, piece in pieces do
-				piece.part.CFrame = CFrame.new(piece.offset)
-				piece.part.Parent = model
-			end
-			ModelWindow.show(window, model, VIEW_ANGLE, VIEW_HEIGHT)
+			ModelWindow.show(window, ModelWindow.fromPieces(pieces), VIEW_ANGLE, VIEW_HEIGHT)
 		end
 	end)
 end

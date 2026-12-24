@@ -54,7 +54,7 @@ local Chests = {
 
 	-- The smithy in the lobby (Lobby.Upgrades.Smithy.Restored)
 	spotPartName = "ChestSpot", -- on the anvil: the chest stands here, with the "Kisten" prompt
-	menuSize = Vector2.new(980, 660), -- pixels (shrinks on small screens)
+	menuSize = Vector2.new(1120, 700), -- pixels (shrinks on small screens)
 
 	-- The opening animation (client only), in seconds
 	animation = {

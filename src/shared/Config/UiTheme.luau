@@ -75,6 +75,7 @@ local UiTheme = {
 			green = Color3.fromRGB(62, 146, 84),
 			blue = Color3.fromRGB(78, 128, 196),
 			wood = Color3.fromRGB(110, 72, 42), -- clipboard
+			plank = Color3.fromRGB(142, 98, 58), -- work surface of the smithy and the workbench
 			metal = Color3.fromRGB(176, 182, 194), -- its clip
 			shadow = Color3.fromRGB(8, 10, 18),
 		},
@@ -87,6 +88,7 @@ local UiTheme = {
 		gaugeSweep = 270, -- degrees from empty to full
 		gaugeTime = 0.35, -- seconds the hand takes to turn
 		cartridges = 15, -- at most this many on the weapon plate; a bigger magazine shares them
+		plankHeight = 86, -- pixels, planks of a work surface
 		stampTime = 0.22,
 		swayAngle = 4, -- degrees a photo sways when it is hung up
 	},

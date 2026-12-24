@@ -17,6 +17,16 @@ function ModelWindow.new(parent: Instance, name: string): ViewportFrame
 	return viewport
 end
 
+-- One model of loose parts with their offsets ({ part, offset }, from WeaponModels.build and buildAttachment).
+function ModelWindow.fromPieces(pieces: { any }): Model
+	local model = Instance.new("Model")
+	for _, piece in pieces do
+		piece.part.CFrame = CFrame.new(piece.offset)
+		piece.part.Parent = model
+	end
+	return model
+end
+
 -- Puts a model in the window, filling it. Returns the function that turns the view: 0 is from the
 -- front (-Z), in radians. `angle` is where it starts, `height` how far the camera looks down on it.
 function ModelWindow.show(viewport: ViewportFrame, model: Model, angle: number, height: number): (angle: number) -> ()

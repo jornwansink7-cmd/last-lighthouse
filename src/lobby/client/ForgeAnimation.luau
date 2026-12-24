@@ -19,6 +19,7 @@ local GhostSmith = require(script.Parent.GhostSmith)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
+local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local WeaponTiers = require(ReplicatedStorage.Shared.Config.WeaponTiers)
 local WeaponModels = require(ReplicatedStorage.Shared.WeaponModels)
@@ -165,16 +166,17 @@ end
 
 local function resultText(reward: Reward): (string, Color3)
 	if reward.result == "Upgrade" then
-		return `Beter! Tier {reward.previousTier} wordt tier {reward.tier}`, Theme.colors.good
+		return `Beter! Tier {reward.previousTier} wordt tier {reward.tier}`, Theme.post.colors.green
 	elseif reward.result == "Duplicate" then
-		return `Dubbel (je hebt al tier {reward.previousTier}): +{reward.refund} coins`, Theme.colors.coin
+		return `Dubbel (je hebt al tier {reward.previousTier}): +{reward.refund} coins`, Theme.post.colors.brassDark
 	end
-	return "Nieuw wapen!", Theme.colors.good
+	return "Nieuw wapen!", Theme.post.colors.green
 end
 
 local function buildGui()
 	gui = Instance.new("ScreenGui")
 	gui.Name = MENU_NAME
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
 	gui.DisplayOrder = 8
@@ -193,28 +195,27 @@ local function buildGui()
 		end
 	end)
 
-	card = UiKit.frame(gui, "Card", Theme.colors.panel, UDim2.new(0.5, 0, 1, -64), UDim2.fromOffset(560, 150))
+	local colors = Theme.post.colors
+	card = PostKit.paper(gui, "Card", UDim2.new(0.5, 0, 1, -64), UDim2.fromOffset(620, 150))
 	card.AnchorPoint = Vector2.new(0.5, 1)
-	card.BackgroundTransparency = 0.1
-	UiKit.addRivets(card)
 	UiKit.fitToScreen(card)
-	local function centred(parent: Instance, name: string, size: number, y: number, height: number): TextLabel
-		local label = UiKit.label(parent, name, "", Theme.fonts.title, size, Theme.colors.text)
+	local function centred(parent: Instance, name: string, size: number, y: number, height: number, color: Color3, typed: boolean?): TextLabel
+		local label = PostKit.text(parent, name, "", size, color, typed)
 		label.TextXAlignment = Enum.TextXAlignment.Center
 		label.Position = UDim2.fromOffset(0, y)
 		label.Size = UDim2.new(1, 0, 0, height)
 		return label
 	end
-	nameLabel = centred(card, "Weapon", 42, 10, 46)
-	tierLabel = centred(card, "Tier", 32, 56, 36)
-	resultLabel = centred(card, "Result", 26, 100, 34)
-	hintLabel = centred(gui, "Hint", 22, 0, 30)
-	hintLabel.FontFace = Theme.fonts.body
+	nameLabel = centred(card, "Weapon", 40, 14, 46, colors.ink, true)
+	tierLabel = centred(card, "Tier", 28, 60, 36, colors.ink)
+	resultLabel = centred(card, "Result", 22, 102, 34, colors.ink)
+	PostKit.outline(tierLabel) -- in the tier colour
+	hintLabel = centred(gui, "Hint", 19, 0, 30, colors.cream)
 	hintLabel.TextStrokeTransparency = 0.4
 	hintLabel.AnchorPoint = Vector2.new(0, 1)
 	hintLabel.Position = UDim2.new(0, 0, 1, -22)
 
-	tierLetter = centred(gui, "TierLetter", 120, 0, 130)
+	tierLetter = centred(gui, "TierLetter", 120, 0, 130, colors.cream)
 	tierLetter.AnchorPoint = Vector2.new(0.5, 0.5)
 	tierLetter.Position = UDim2.fromScale(0.5, 0.15)
 	tierLetter.TextStrokeTransparency = 0.3
@@ -224,7 +225,6 @@ local function buildGui()
 	whiteFlash.BackgroundTransparency = 1
 	whiteFlash.ZIndex = 0
 
-	UiKit.skin(gui)
 	gui.Parent = player:WaitForChild("PlayerGui")
 	MenuStack.register(MENU_NAME, function(visible: boolean)
 		gui.Enabled = visible
