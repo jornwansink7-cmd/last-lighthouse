@@ -1121,9 +1121,11 @@ def place_holes(name,children,decor):
 # One big landmark per map far behind the field (voxel set DefenseG, assets/blender/defense_shapes_g.py):
 # (model, x, studs behind the back edge of the field, turn, height or None = on the border there).
 # Their blocks are invisible (they stand outside the walls), so nothing shows until the model loads.
+# (model, x, studs behind the field, turn, y; None = on top of the border). The volcano is wider than the
+# border is deep: sunk behind it, or it floats.
 LANDMARKS={
     "NeonLighthouse":("NeonHighrise",-40,40,180,None),
-    "VolcanoLighthouse":("VolcanoPeak",30,60,180,None),
+    "VolcanoLighthouse":("VolcanoPeak",30,60,180,10),
     "MoonBase":("MoonRocket",-50,36,200,None),
     "PolarLighthouse":("IceArch",20,34,180,None),
     "UnderwaterDome":("Shipwreck",40,30,160,None),

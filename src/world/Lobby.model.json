@@ -113234,7 +113234,7 @@
            "ClassName": "PointLight",
            "Properties": {
             "Range": 14,
-            "Brightness": 0.35,
+            "Brightness": 0.18,
             "Color": [
              1.0,
              0.803921568627451,
@@ -113305,7 +113305,7 @@
            "ClassName": "PointLight",
            "Properties": {
             "Range": 14,
-            "Brightness": 0.35,
+            "Brightness": 0.18,
             "Color": [
              1.0,
              0.803921568627451,

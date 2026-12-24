@@ -52,9 +52,9 @@ local v = Vector3.new
 
 local ISLAND_TEXTURE = "rbxassetid://80049236405908" -- the palette (assets/models/lobby/IslandA_texture.png) as imported with IslandA.fbx
 local ISLAND_B_TEXTURE = "rbxassetid://73824405304057" -- same for IslandB.fbx; starts with the colours of IslandA, so it also fits those models; IslandC.fbx, IslandD.fbx and IslandE.fbx use the same colours
--- IslandH.fbx (wizard tower) adds purples after the colours of IslandC: its own texture, fill in after the import.
--- Until then the stairs of that spot (IslandA) get it too, so keep them on ISLAND_B_TEXTURE.
-local ISLAND_H_TEXTURE = ""
+-- IslandH.fbx (wizard tower) adds purples after the colours of IslandC: its own texture (from the import of 24-12-2026).
+-- The stairs of that spot (IslandA) stay on ISLAND_B_TEXTURE.
+local ISLAND_H_TEXTURE = "rbxassetid://73123920074503"
 
 -- A lane of `count` strips of 8 studs from (x0, z0) to (x1, z1), on the ground.
 local function lane(list: { Placement }, model: string, x0: number, z0: number, x1: number, z1: number, count: number)

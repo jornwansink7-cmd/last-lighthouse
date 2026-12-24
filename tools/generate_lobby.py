@@ -165,7 +165,7 @@ upgrades["Garden"]=(
     [b("Awning",-19,18,-17,10,31,36,RED,FABRIC),b("Crates",18,23,-7,5,0,11,WOODC,WOODPLANKS),b("Scrap",-26,-18,-7,3,0,4,c(120,80,60),METAL),
      b("SignPost",-21,-21,-19,-19,0,22,WOOD_D,WOOD),b("Sign",-27,-15,-20,-20,15,23,WOODC,WOODPLANKS),
      hidden(b("CrowSpot",-1,0,-11,-10,19,27)), # the crow stands here: RerollService puts the prompt on it
-     l("LampWest",-18,-16,24,14,0.35),l("LampEast",17,-16,24,14,0.35)])
+     l("LampWest",-18,-16,24,14,0.18),l("LampEast",17,-16,24,14,0.18)])
 # 9 Radio tower (on the hill, top at y=8): hut and mast
 h,hl=voxels((54.2,8,57),.4)
 m,ml=voxels((62.6,8,63.4),.5)

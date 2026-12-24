@@ -27,7 +27,7 @@ local DefenseMapModels = {
 	TEXTURE_D = "rbxassetid://133563044107864", -- texture of the import of assets/models/defense/DefenseD.fbx
 	TEXTURE_E = "rbxassetid://107761552464908", -- texture of the import of assets/models/defense/DefenseE.fbx (decoration of every map, the zombie boat)
 	TEXTURE_F = "rbxassetid://82444407982652", -- texture of the import of assets/models/defense/DefenseF.fbx (spawn holes, gate, jungle bridges, void path)
-	TEXTURE_G = "", -- texture of the import of assets/models/defense/DefenseG.fbx (one landmark behind every map); empty until imported
+	TEXTURE_G = "rbxassetid://92512631072824", -- texture of the import of assets/models/defense/DefenseG.fbx (one landmark behind every map)
 }
 
 DefenseMapModels.maps = {

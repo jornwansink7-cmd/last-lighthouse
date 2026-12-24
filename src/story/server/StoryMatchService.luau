@@ -363,6 +363,19 @@ local function loadMap()
 	newMap.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 	newMap.Parent = workspace
 	map = newMap
+	-- Players start at Map.StartSpawn: the place's own spawn tile would lie visibly on low maps.
+	for _, child in workspace:GetChildren() do
+		if child:IsA("SpawnLocation") then
+			child.Transparency = 1
+			child.CanCollide = false
+			child.CanQuery = false
+			for _, decal in child:GetChildren() do
+				if decal:IsA("Decal") then
+					decal.Transparency = 1
+				end
+			end
+		end
+	end
 	EnemyAI.setGround({ newMap, workspace.Terrain })
 	-- The cracked wall of a treasure room reacts to shots (set here too, in case a sync dropped the
 	-- attribute from the map file).
