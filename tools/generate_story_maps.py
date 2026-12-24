@@ -172,9 +172,10 @@ def house(name,f,w,d,wall=WALL_C,roof=ROOF_C,h=9.0,containers=None,prefix="",lam
         boxes.append(container(kind,f"{prefix}{kind.capitalize()}{i+1}",Frame(*f.at(lx,0.4,lz),f.turn+turn)))
     return model(name,parts),boxes
 
-def building(name,plan_id,f,wall=WALL_C,roof=ROOF_C,containers=None,prefix=""):
+def building(name,plan_id,f,wall=WALL_C,roof=ROOF_C,containers=None,prefix="",glow=1):
     """A furnished building from a floor plan of assets/blender/story_buildings_plan.py; the voxel model
-    of that name lies over these blocks. containers: (kind, local x, local z, turn)."""
+    of that name lies over these blocks. containers: (kind, local x, local z, turn).
+    glow: how bright its lamps are (1 = normal)."""
     p=PLANS[plan_id]; w,d,h=p.w,p.d,p.h; parts=[]
     def box(n,b,col,mat):
         x0,x1,y0,y1,z0,z1=b
@@ -195,9 +196,9 @@ def building(name,plan_id,f,wall=WALL_C,roof=ROOF_C,containers=None,prefix=""):
                 gd=d*(1-(i+.5)/4)
                 parts.append(f.part("Gable",(.5,p.rise*.8/4,gd),(s*(w/2-.25),base+p.rise*.8/4*(i+.5),0),wall,SLATE))
     dx,dy,dz=door_lamp(p)
-    parts.append(f.part("LanternGlow",(0.8,0.8,0.8),(dx,dy,d/2+dz),WARM,NEON,props=GHOST,children=[light(10,0.3,WARM)]))
+    parts.append(f.part("LanternGlow",(0.8,0.8,0.8),(dx,dy,d/2+dz),WARM,NEON,props=GHOST,children=[light(10,0.3*glow,WARM)]))
     # named Lantern: the theme does not colour it, inside it is always warm
-    parts.append(f.part("Lantern",(0.7,0.7,0.7),(LAMP[0],h+LAMP[1],LAMP[2]),WARM,NEON,props=GHOST,children=[light(15,0.8,WARM)]))
+    parts.append(f.part("Lantern",(0.7,0.7,0.7),(LAMP[0],h+LAMP[1],LAMP[2]),WARM,NEON,props=GHOST,children=[light(15,0.8*glow,WARM)]))
     parts.append(dressed(plan_id,f))
     boxes=[container(kind,f"{prefix}{kind.capitalize()}{i+1}",Frame(*f.at(lx,FLOOR,lz),f.turn+turn)) for i,(kind,lx,lz,turn) in enumerate(containers or [])]
     return model(name,parts),boxes
@@ -252,9 +253,9 @@ def sea(size=1400,solid=True,hole=None):
     return [part("Sea",(size,1,size),(0,-3.5,0),SEA_C,GLASS,{"Transparency":0.25,"CanQuery":False,"CanCollide":solid}),
             part("SeaFloor",(size,1,size),(0,-12,0),SEA_DEEP,NEON,{"CanQuery":False})]
 
-def lantern(name,x,y,z,color):
+def lantern(name,x,y,z,color,bright=1.6):
     return model(name,[part("Post",(0.6,6,0.6),(x,y+3,z),WOOD_DARK,WOOD),
-                       part("LanternGlow",(1.4,1.4,1.4),(x,y+6.6,z),color,NEON,GHOST,[light(22,1.6,color)]),
+                       part("LanternGlow",(1.4,1.4,1.4),(x,y+6.6,z),color,NEON,GHOST,[light(22,bright,color)]),
                        dress("StoryLantern",x,y,z)])
 
 def pier(length,y,z,x=0.0):

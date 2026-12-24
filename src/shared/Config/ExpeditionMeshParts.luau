@@ -11,10 +11,32 @@ export type Part = {
 }
 
 return {
+	AmmoStack = {
+		Body = { mesh = "rbxassetid://82615828895874", size = Vector3.new(6.25, 3, 5.25), center = Vector3.new(-0.125, 1.5, -1.125), joint = Vector3.new(0, 0, 0) },
+	},
+	ArmyGate = {
+		Body = { mesh = "rbxassetid://102056052436028", size = Vector3.new(27, 18, 9.5), center = Vector3.new(0, 9, -2.25), joint = Vector3.new(0, 0, 0) },
+	},
+	ArmyTruck = {
+		Body = { mesh = "rbxassetid://97186872613626", size = Vector3.new(6.5, 7, 15.25), center = Vector3.new(0, 3.5, -0.125), joint = Vector3.new(0, 0, 0) },
+	},
+	ArmyTruckEmpty = {
+		Body = { mesh = "rbxassetid://82973744801711", size = Vector3.new(6.5, 7, 15.25), center = Vector3.new(0, 3.5, -0.125), joint = Vector3.new(0, 0, 0) },
+	},
 	AssemblyHall = {
 		Inside = { mesh = "rbxassetid://132151147544195", size = Vector3.new(58.5, 17, 34.5), center = Vector3.new(-0.25, 8.5, -0.25), joint = Vector3.new(0, 0, 0) },
 		Roof = { mesh = "rbxassetid://77821859335929", size = Vector3.new(62, 8.5, 38), center = Vector3.new(0, 20.75, 0), joint = Vector3.new(0, 0, 0) },
 		Walls = { mesh = "rbxassetid://115615915507588", size = Vector3.new(63, 17, 38.5), center = Vector3.new(0, 8.5, -0.25), joint = Vector3.new(0, 0, 0) },
+	},
+	Barracks = {
+		Inside = { mesh = "rbxassetid://91688803436424", size = Vector3.new(30, 9, 18), center = Vector3.new(0, 4.5, 0), joint = Vector3.new(0, 0, 0) },
+		Roof = { mesh = "rbxassetid://94579123050388", size = Vector3.new(34, 7.5, 22), center = Vector3.new(0, 12.25, 0), joint = Vector3.new(0, 0, 0) },
+		Walls = { mesh = "rbxassetid://103313844256762", size = Vector3.new(34, 9, 23), center = Vector3.new(0, 4.5, 0), joint = Vector3.new(0, 0, 0) },
+	},
+	BarracksB = {
+		Inside = { mesh = "rbxassetid://91688803436424", size = Vector3.new(30, 9, 18), center = Vector3.new(0, 4.5, 0), joint = Vector3.new(0, 0, 0) },
+		Roof = { mesh = "rbxassetid://117467076263923", size = Vector3.new(34, 7.5, 22), center = Vector3.new(0, 12.25, 0), joint = Vector3.new(0, 0, 0) },
+		Walls = { mesh = "rbxassetid://86066683301975", size = Vector3.new(34, 9, 23), center = Vector3.new(0, 4.5, 0), joint = Vector3.new(0, 0, 0) },
 	},
 	Billboard = {
 		Body = { mesh = "rbxassetid://86597022055854", size = Vector3.new(24, 19, 7), center = Vector3.new(0, 9.5, 2.5), joint = Vector3.new(0, 0, 0) },
@@ -39,6 +61,9 @@ return {
 	},
 	CableSpool = {
 		Body = { mesh = "rbxassetid://129839453959324", size = Vector3.new(5, 3.5, 5), center = Vector3.new(0, 1.75, 0), joint = Vector3.new(0, 0, 0) },
+	},
+	CamoNet = {
+		Body = { mesh = "rbxassetid://129262447699452", size = Vector3.new(18, 10.5, 14), center = Vector3.new(0, 5.25, 0), joint = Vector3.new(0, 0, 0) },
 	},
 	CarBlue = {
 		Body = { mesh = "rbxassetid://80962200825845", size = Vector3.new(5.5, 4.25, 11.5), center = Vector3.new(0, 2.125, 0), joint = Vector3.new(0, 0, 0) },
@@ -82,6 +107,14 @@ return {
 	ContainerRed = {
 		Body = { mesh = "rbxassetid://104043703241597", size = Vector3.new(10, 8.5, 21.5), center = Vector3.new(0, 4.25, -0.25), joint = Vector3.new(0, 0, 0) },
 	},
+	ControlTower = {
+		Inside = { mesh = "rbxassetid://128179963559135", size = Vector3.new(14, 10, 14), center = Vector3.new(0, 5, 0), joint = Vector3.new(0, 0, 0) },
+		InsideGlow = { mesh = "rbxassetid://75900464952068", size = Vector3.new(0.5, 6.5, 4), center = Vector3.new(3.75, 4.75, 4), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#5FD088") },
+		InsideGlow2 = { mesh = "rbxassetid://124003633646673", size = Vector3.new(0.5, 4.5, 2.5), center = Vector3.new(6.25, 4.75, 3.75), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#58B8D0") },
+		Roof = { mesh = "rbxassetid://96056294701235", size = Vector3.new(17, 35.5, 17), center = Vector3.new(0, 27.75, 0), joint = Vector3.new(0, 0, 0) },
+		RoofGlow = { mesh = "rbxassetid://118716335719279", size = Vector3.new(1.5, 1, 1.5), center = Vector3.new(-3.25, 45.5, -0.25), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#F03C30") },
+		Walls = { mesh = "rbxassetid://123441600771137", size = Vector3.new(18, 10, 18), center = Vector3.new(0, 5, -0.5), joint = Vector3.new(0, 0, 0) },
+	},
 	Conveyor = {
 		Body = { mesh = "rbxassetid://113358450763032", size = Vector3.new(5, 18, 28.5), center = Vector3.new(0, 9, -0.25), joint = Vector3.new(0, 0, 0) },
 	},
@@ -99,6 +132,9 @@ return {
 	},
 	FenceWood = {
 		Body = { mesh = "rbxassetid://105485245246857", size = Vector3.new(8, 3, 0.75), center = Vector3.new(0, 1.5, -0.125), joint = Vector3.new(0, 0, 0) },
+	},
+	FlagPole = {
+		Body = { mesh = "rbxassetid://99987328440431", size = Vector3.new(7.75, 24, 4), center = Vector3.new(-1.875, 12, 0), joint = Vector3.new(0, 0, 0) },
 	},
 	FlarePost = {
 		Body = { mesh = "rbxassetid://119537518487788", size = Vector3.new(3, 5.5, 3), center = Vector3.new(0, 2.75, 0), joint = Vector3.new(0, 0, 0) },
@@ -119,6 +155,11 @@ return {
 	FreightWagon = {
 		Body = { mesh = "rbxassetid://132626539170540", size = Vector3.new(10, 11, 22.5), center = Vector3.new(0, 5.5, 0.25), joint = Vector3.new(0, -0.5, 0) },
 	},
+	Garage = {
+		Inside = { mesh = "rbxassetid://101022823975474", size = Vector3.new(44, 12, 20.5), center = Vector3.new(0, 6, 0.25), joint = Vector3.new(0, 0, 0) },
+		Roof = { mesh = "rbxassetid://119515256706805", size = Vector3.new(47, 3.5, 24), center = Vector3.new(0, 11.25, -0.5), joint = Vector3.new(0, 0, 0) },
+		Walls = { mesh = "rbxassetid://102093490064337", size = Vector3.new(48.5, 12, 24.5), center = Vector3.new(0.25, 6, -0.25), joint = Vector3.new(0, 0, 0) },
+	},
 	GasCanopy = {
 		Body = { mesh = "rbxassetid://108379869214026", size = Vector3.new(28, 12.5, 16), center = Vector3.new(0, 6.25, 0), joint = Vector3.new(0, 0, 0) },
 	},
@@ -135,12 +176,32 @@ return {
 		Roof = { mesh = "rbxassetid://140711201277736", size = Vector3.new(11, 1, 11), center = Vector3.new(0, 9.5, 0), joint = Vector3.new(0, 0, 0) },
 		Walls = { mesh = "rbxassetid://113178223936357", size = Vector3.new(12, 9, 12), center = Vector3.new(0, 4.5, -0.5), joint = Vector3.new(0, 0, 0) },
 	},
+	Generator = {
+		Body = { mesh = "rbxassetid://122432947239014", size = Vector3.new(6.25, 5.5, 3.75), center = Vector3.new(-0.125, 2.75, -0.125), joint = Vector3.new(0, 0, 0) },
+	},
+	Hangar = {
+		Inside = { mesh = "rbxassetid://85141349603186", size = Vector3.new(50, 15, 38), center = Vector3.new(0, 7.5, 0), joint = Vector3.new(0, 0, 0) },
+		Roof = { mesh = "rbxassetid://137653560660934", size = Vector3.new(53, 10.5, 42), center = Vector3.new(0, 18.75, 0), joint = Vector3.new(0, 0, 0) },
+		Walls = { mesh = "rbxassetid://94837306117335", size = Vector3.new(54.5, 15, 43), center = Vector3.new(-0.25, 7.5, 0), joint = Vector3.new(0, 0, 0) },
+	},
 	HarbourCrane = {
 		Body = { mesh = "rbxassetid://107056553113101", size = Vector3.new(22, 58, 61), center = Vector3.new(0, 29, -16.5), joint = Vector3.new(0, 0, 0) },
 		BodyGlow = { mesh = "rbxassetid://114582550255383", size = Vector3.new(2, 2, 2), center = Vector3.new(0, 59, -46), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#F03C30") },
 	},
+	Headquarters = {
+		Inside = { mesh = "rbxassetid://130701893712137", size = Vector3.new(28.5, 10, 16), center = Vector3.new(0.25, 5, 0), joint = Vector3.new(0, 0, 0) },
+		InsideGlow = { mesh = "rbxassetid://111662415497291", size = Vector3.new(8.5, 2, 0.5), center = Vector3.new(9.25, 4.5, -6.75), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#58B8D0") },
+		Roof = { mesh = "rbxassetid://86138613659566", size = Vector3.new(31, 13.5, 20.5), center = Vector3.new(0, 15.25, -0.25), joint = Vector3.new(0, 0, 0) },
+		Walls = { mesh = "rbxassetid://132442932771038", size = Vector3.new(32, 10, 21), center = Vector3.new(0, 5, 0), joint = Vector3.new(0, 0, 0) },
+	},
 	HedgeWild = {
 		Body = { mesh = "rbxassetid://102670607618011", size = Vector3.new(8, 4.5, 3), center = Vector3.new(0, 2.25, 0), joint = Vector3.new(0, 0, 0) },
+	},
+	Hedgehog = {
+		Body = { mesh = "rbxassetid://101618023415948", size = Vector3.new(5.75, 4.75, 5.75), center = Vector3.new(0.125, 2.375, 0.125), joint = Vector3.new(0, 0, 0) },
+	},
+	HeliWreck = {
+		Body = { mesh = "rbxassetid://128571973216208", size = Vector3.new(22.5, 11, 26.5), center = Vector3.new(-1.25, 5.5, 3.75), joint = Vector3.new(0, 0, 0) },
 	},
 	HouseBungalow = {
 		Inside = { mesh = "rbxassetid://107743299407437", size = Vector3.new(20.5, 9.5, 14), center = Vector3.new(-0.25, 4.75, 0), joint = Vector3.new(0, 0, 0) },
@@ -172,6 +233,22 @@ return {
 		Roof = { mesh = "rbxassetid://132597614048957", size = Vector3.new(20, 18, 19), center = Vector3.new(0, 19, 0), joint = Vector3.new(0, 0, 0) },
 		Walls = { mesh = "rbxassetid://140461259276267", size = Vector3.new(20, 10, 19), center = Vector3.new(0, 5, 0), joint = Vector3.new(0, 0, 0) },
 	},
+	JeepWreck = {
+		Body = { mesh = "rbxassetid://97993970894762", size = Vector3.new(5.25, 6.25, 10.25), center = Vector3.new(-0.125, 3.125, 0.125), joint = Vector3.new(0, 0, 0) },
+	},
+	JeepWreckEmpty = {
+		Body = { mesh = "rbxassetid://85931259587697", size = Vector3.new(5.25, 6.25, 10.25), center = Vector3.new(-0.125, 3.125, 0.125), joint = Vector3.new(0, 0, 0) },
+	},
+	Lab = {
+		Inside = { mesh = "rbxassetid://121467142744957", size = Vector3.new(64, 12.5, 48), center = Vector3.new(0, 6.25, 0), joint = Vector3.new(0, 0, 0) },
+		InsideGlow = { mesh = "rbxassetid://83516822530439", size = Vector3.new(54, 6.5, 39.5), center = Vector3.new(-0.5, 4.75, 1.75), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#5FD088") },
+		InsideGlow2 = { mesh = "rbxassetid://75027332851522", size = Vector3.new(49, 4.5, 42.5), center = Vector3.new(-0.5, 4.75, -0.75), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#58B8D0") },
+		Roof = { mesh = "rbxassetid://72459677436080", size = Vector3.new(70, 19.5, 5), center = Vector3.new(0, 9.75, -24.5), joint = Vector3.new(0, 0, 0) },
+		Walls = { mesh = "rbxassetid://134399483029757", size = Vector3.new(65, 12, 50), center = Vector3.new(0, 6, -0.5), joint = Vector3.new(0, 0, 0) },
+	},
+	LabVent = {
+		Body = { mesh = "rbxassetid://111075851629369", size = Vector3.new(5, 4.5, 5), center = Vector3.new(0, 2.25, 0), joint = Vector3.new(0, 0, 0) },
+	},
 	LampPost = {
 		Body = { mesh = "rbxassetid://102781530414070", size = Vector3.new(1.5, 12.25, 5.5), center = Vector3.new(0, 6.125, -2), joint = Vector3.new(0, 0, 0) },
 	},
@@ -186,6 +263,12 @@ return {
 	Mailbox = {
 		Body = { mesh = "rbxassetid://107304408537983", size = Vector3.new(1.25, 4.5, 2.5), center = Vector3.new(-0.125, 2.25, -0.25), joint = Vector3.new(0, 0, 0) },
 	},
+	MineSign = {
+		Body = { mesh = "rbxassetid://118080955112713", size = Vector3.new(3, 5.25, 1), center = Vector3.new(0, 2.625, -0.25), joint = Vector3.new(0, 0, 0) },
+	},
+	MissileLauncher = {
+		Body = { mesh = "rbxassetid://77807512599237", size = Vector3.new(8, 12.5, 17), center = Vector3.new(0, 6.25, -1), joint = Vector3.new(0, -0.5, 0) },
+	},
 	Office = {
 		Inside = { mesh = "rbxassetid://91067772612243", size = Vector3.new(24, 10, 14), center = Vector3.new(0, 5, 0), joint = Vector3.new(0, 0, 0) },
 		Roof = { mesh = "rbxassetid://134471565850845", size = Vector3.new(27, 12, 18.5), center = Vector3.new(0, 14, -0.25), joint = Vector3.new(0, 0, 0) },
@@ -197,11 +280,29 @@ return {
 	PipeRack = {
 		Body = { mesh = "rbxassetid://88523548903766", size = Vector3.new(7, 12, 24), center = Vector3.new(0, 6, 0), joint = Vector3.new(0, 0, 0) },
 	},
+	PlaneFront = {
+		Body = { mesh = "rbxassetid://115103592953154", size = Vector3.new(24, 11, 38.5), center = Vector3.new(-4, 5.5, 0.25), joint = Vector3.new(0, 0, 0) },
+		Inside = { mesh = "rbxassetid://116671492118385", size = Vector3.new(12, 8, 32), center = Vector3.new(0, 4, -1), joint = Vector3.new(0, 0, 0) },
+	},
+	PlaneTail = {
+		Body = { mesh = "rbxassetid://96960724669161", size = Vector3.new(29, 22.5, 26.5), center = Vector3.new(0, 11.25, 0.25), joint = Vector3.new(0, 0, 0) },
+		Inside = { mesh = "rbxassetid://111545362740131", size = Vector3.new(12, 8, 20), center = Vector3.new(0, 4, -1), joint = Vector3.new(0, 0, 0) },
+	},
+	PlaneWing = {
+		Body = { mesh = "rbxassetid://84101647469501", size = Vector3.new(36, 5.5, 14.5), center = Vector3.new(0, 2.75, -2.25), joint = Vector3.new(0, 0, 0) },
+	},
+	RadarDish = {
+		Body = { mesh = "rbxassetid://74438336764292", size = Vector3.new(26, 35, 19), center = Vector3.new(0, 17.5, -3.5), joint = Vector3.new(0, 0, 0) },
+		BodyGlow = { mesh = "rbxassetid://94051703279968", size = Vector3.new(1, 1, 1), center = Vector3.new(-0.5, 30.5, -12.5), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#F03C30") },
+	},
 	RailBuffer = {
 		Body = { mesh = "rbxassetid://135327416291290", size = Vector3.new(8, 3.5, 3.5), center = Vector3.new(0, 1.75, 0.75), joint = Vector3.new(0, 0, 0) },
 	},
 	Rails = {
 		Body = { mesh = "rbxassetid://123835516763633", size = Vector3.new(7, 0.75, 8), center = Vector3.new(0, 0.375, 0), joint = Vector3.new(0, 0, 0) },
+	},
+	RazorWire = {
+		Body = { mesh = "rbxassetid://134904196825319", size = Vector3.new(10.25, 3.5, 3), center = Vector3.new(-0.125, 1.75, 0), joint = Vector3.new(0, 0, 0) },
 	},
 	RescueBoat = {
 		Body = { mesh = "rbxassetid://125814004734136", size = Vector3.new(9.5, 14, 22), center = Vector3.new(-0.25, 7, 0), joint = Vector3.new(0, 0, 0) },
@@ -221,6 +322,9 @@ return {
 		Inside = { mesh = "rbxassetid://98035924238665", size = Vector3.new(13, 10, 14), center = Vector3.new(-0.5, 5, 0), joint = Vector3.new(0, 0, 0) },
 		Roof = { mesh = "rbxassetid://96796774671747", size = Vector3.new(16, 16.5, 19), center = Vector3.new(0, 18.25, 0), joint = Vector3.new(0, 0, 0) },
 		Walls = { mesh = "rbxassetid://87939612947299", size = Vector3.new(15, 10, 19), center = Vector3.new(0, 5, 0), joint = Vector3.new(0, 0, 0) },
+	},
+	Sandbags = {
+		Body = { mesh = "rbxassetid://95557646270086", size = Vector3.new(12, 3.5, 4.5), center = Vector3.new(0, 1.75, -0.75), joint = Vector3.new(0, 0, 0) },
 	},
 	ScrapCrate = {
 		Body = { mesh = "rbxassetid://139436918637406", size = Vector3.new(2.5, 2.5, 3.25), center = Vector3.new(0, 1.25, -0.125), joint = Vector3.new(0, 0, 0) },
@@ -261,6 +365,17 @@ return {
 	TankWagon = {
 		Body = { mesh = "rbxassetid://84134498832550", size = Vector3.new(7.5, 10.5, 21), center = Vector3.new(-0.25, 5.25, -0.5), joint = Vector3.new(0, -0.5, 0) },
 	},
+	TankWreck = {
+		Body = { mesh = "rbxassetid://84632068091362", size = Vector3.new(10, 7, 18), center = Vector3.new(0, 3.5, -2.5), joint = Vector3.new(0, 0, 0) },
+	},
+	TankWreckEmpty = {
+		Body = { mesh = "rbxassetid://125512191802950", size = Vector3.new(10, 9, 18), center = Vector3.new(0, 4.5, -2.5), joint = Vector3.new(0, 0, 0) },
+	},
+	Tent = {
+		Inside = { mesh = "rbxassetid://101069650479351", size = Vector3.new(12.5, 7, 18), center = Vector3.new(0.25, 3.5, 0), joint = Vector3.new(0, 0, 0) },
+		Roof = { mesh = "rbxassetid://91579583231646", size = Vector3.new(16, 6, 22.5), center = Vector3.new(0, 9.5, -0.25), joint = Vector3.new(0, 0, 0) },
+		Walls = { mesh = "rbxassetid://124833301312337", size = Vector3.new(15, 7, 23), center = Vector3.new(0, 3.5, 0), joint = Vector3.new(0, 0, 0) },
+	},
 	ToxicBarrels = {
 		Body = { mesh = "rbxassetid://100012769718783", size = Vector3.new(6, 3, 6), center = Vector3.new(-0.5, 1.5, -0.5), joint = Vector3.new(0, 0, 0) },
 		BodyGlow = { mesh = "rbxassetid://114196175424682", size = Vector3.new(3.75, 3, 7.75), center = Vector3.new(-1.875, 1.5, -1.625), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#A6E83A") },
@@ -296,6 +411,12 @@ return {
 		Inside = { mesh = "rbxassetid://104626170062543", size = Vector3.new(50, 16, 34), center = Vector3.new(0, 8, 0), joint = Vector3.new(0, 0, 0) },
 		Roof = { mesh = "rbxassetid://121377778440597", size = Vector3.new(54, 11.5, 38), center = Vector3.new(0, 18.25, 0), joint = Vector3.new(0, 0, 0) },
 		Walls = { mesh = "rbxassetid://72397210442819", size = Vector3.new(54.5, 16, 38), center = Vector3.new(-0.25, 8, -0.5), joint = Vector3.new(0, 0, 0) },
+	},
+	WatchTower = {
+		Body = { mesh = "rbxassetid://78641331487141", size = Vector3.new(12, 26.5, 12), center = Vector3.new(0, 13.25, 0), joint = Vector3.new(0, 0, 0) },
+	},
+	WatchTowerBroken = {
+		Body = { mesh = "rbxassetid://97980185115970", size = Vector3.new(13, 23.5, 12), center = Vector3.new(-1.5, 11.75, -1), joint = Vector3.new(0, 0, 0) },
 	},
 	WaterTower = {
 		Body = { mesh = "rbxassetid://116748716291007", size = Vector3.new(22, 52, 22), center = Vector3.new(0, 26, 0), joint = Vector3.new(0, 0, 0) },

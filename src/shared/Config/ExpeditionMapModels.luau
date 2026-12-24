@@ -12,7 +12,7 @@ local ExpeditionMapModels = {
 	textures = {
 		ExpMapA = "rbxassetid://115810920173153", -- assets/models/expedition/ExpMapA.fbx: suburb, plus the scrap, plants and street things of every map
 		ExpMapB = "rbxassetid://101416480841561", -- assets/models/expedition/ExpMapB.fbx: factory
-		ExpMapC = "", -- assets/models/expedition/ExpMapC.fbx: army base
+		ExpMapC = "rbxassetid://123848639189666", -- assets/models/expedition/ExpMapC.fbx: army base
 	} :: { [string]: string },
 	-- which set a model belongs to (not listed = ExpMapA)
 	sets = {} :: { [string]: string },

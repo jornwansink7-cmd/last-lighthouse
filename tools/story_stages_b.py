@@ -358,7 +358,7 @@ def stage8():
     cracked=[]
     for i in range(6):
         cracked.append(part(f"Crack{i+1}",(3.9,2.4,1.6),(fx-2+(i%2)*4,TOP+1.2+(i//2)*2.45,rz-0.3),c(168,148,118) if i%3 else c(150,132,106),ROCK,turn=rng.uniform(-3,3)))
-    chests=[chest(f"Chest{i+1}",Frame(fx-6+i*6,TOP,rz+7,180)) for i in range(3)]
+    chests=[container("chest",f"Chest{i+1}",Frame(fx-6+i*6,TOP,rz+7,180)) for i in range(3)]
     deco+=[model("Gold",[part("GoldGlow",(3,0.8,3),(fx+dx,TOP+0.4,rz+9),c(255,200,60),NEON,GHOST,[light(16,0.8,c(255,200,90))] if dx==0 else None),dress("GoldPile",fx+dx,TOP,rz+9,dx*40)]) for dx in (-3,0,3)]
     # the gate itself: Safe with a keypad beside it (Body), a door that swings (Door, Hinge)
     gate=model("Safe",[part("Body",(1.6,2,0.8),(fx-7.4,TOP+4,south-0.6),c(70,72,80),METAL),
@@ -373,7 +373,7 @@ def stage8():
     buildings=[]; notes=[]; boxes=[]
     for i,(x,z,turn) in enumerate([(-27,-4,90),(-28,26,90),(27,-2,-90),(28,26,-90),(-17,41,150),(20,42,-150)]):
         f=Frame(x,top_at(x,z),z,turn); plan_id="PirateHutRum" if i%2 else "PirateHut"; w,d=PLANS[plan_id].w,PLANS[plan_id].d
-        m,_=building(f"Hut{i+1}",plan_id,f,c(128,98,66) if i%2 else c(146,112,76),c(150,126,70))
+        m,_=building(f"Hut{i+1}",plan_id,f,c(128,98,66) if i%2 else c(146,112,76),c(150,126,70),glow=0.4)
         buildings.append(m)
         notes.append(f.part(f"Note{i+1}",(2.4,1.8,0.2),(-w/2+2.8,4.4,-d/2+1.15),c(230,220,190),SMOOTH,turn=180))   # on the back wall, inside
     y=VILLAGE_Y(top_at)
@@ -400,7 +400,7 @@ def stage8():
     lanterns=[]
     for i,(x,z,dx,dz) in enumerate(along(PATH,24)):
         side=-1 if i%2==0 else 1; lx,lz=x-dz*5*side,z+dx*5*side
-        lanterns.append(lantern(f"Lantern{i+1}",lx,top_at(lx,lz),lz,WARM))
+        lanterns.append(lantern(f"Lantern{i+1}",lx,top_at(lx,lz),lz,WARM,0.9))
     for (x,z) in [(-10,90),(10,90),(-20,120),(20,120)]: lanterns.append(lantern(f"Fort{x}_{z}",x,TOP,z,WARM))
     def spawns(points): return [(x,top_at(x,z)+1,z) for x,z in points]
     zones=[
@@ -577,7 +577,7 @@ def stage10():
     station.append(part("StationWall",(x1-x0,ROOF-CEIL,2),(0,(ROOF+CEIL)/2,z0-1),brick,BRICK))
     station.append(part("StationRoof",(x1-x0+6,2,z1-z0+6),(0,ROOF+1,(z0+z1)/2),c(70,72,80),SLATE))
     station+=[part("Chimney",(5,16,5),(x1-6,ROOF+9,z1-8),c(104,64,54),BRICK),
-              part("StationSign",(24,4,0.5),(0,13,z0-2.3),c(60,62,70),METAL,children=[sign_text("STADSGEMAAL",40)]),
+              part("StationSign",(24,4,0.5),(0,13,z0-2.3),c(60,62,70),METAL,children=[sign_text("STADSGEMAAL",40),light(26,0.6,WARM)]),
               part("StationDoor",(9,9,0.6),(0,TOP+4.5,z0-2.3),c(66,72,80),METAL)]
     station.append(dress("PumpStation",0,CEIL,(z0+z1)/2,180))
     # the stair on the square: a wall round the hole, a gate in front (the lock step)
@@ -610,7 +610,7 @@ def stage10():
     doors={}
     for i,(name,plan_id,(x,z),turn,inside) in enumerate(homes):
         f=Frame(x,TOP+0.5,z,turn); p=PLANS[plan_id]; door=p.doors[0][1]
-        m,b=building(name,plan_id,f,[c(150,120,104),c(122,134,142),c(158,150,128),c(134,110,120)][i%4],[ROOF_C,ROOF_B,c(84,84,92)][i%3],containers=inside,prefix="")
+        m,b=building(name,plan_id,f,[c(150,120,104),c(122,134,142),c(158,150,128),c(134,110,120)][i%4],[ROOF_C,ROOF_B,c(84,84,92)][i%3],containers=inside,prefix="",glow=0.4)
         doors[name]=[f.at(lx,0,lz) for lx,lz in [(door,p.d/2+3),p.rooms[0],p.rooms[1]]]      # for Map.Nav: outside the door, inside it, the room
         buildings.append(m)
         for k,box in enumerate(b): box["Name"]=box["Name"]+name
@@ -648,7 +648,9 @@ def stage10():
         if city_h(x,z) is None or abs(road(x,z))>1.6 or in_rect(x,z,SQUARE,1) or any(abs(x-a)<11 and abs(z-b)<11 for a,b in spots): continue
         n+=1; props.append(prop("StreetWeeds",x,city_h(x,z),z,weeds.uniform(0,360),weed_blocks))
     for i,(x,z) in enumerate([(-8.6,-112),(8.6,-92),(-8.6,-72),(8.6,-50),(-8.6,-34),(-30,-50),(34,-65),(-56,-65),(60,-50),(-30,-20),(30,-20),(-30,10),(30,10),(-50,7),(54,-7),(-84,-30),(84,-30),(-18,34),(18,34)]):
-        lanterns.append(lantern(f"Lantern{i+1}",x,TOP+0.5,z,WARM if i%3 else c(255,120,80)))
+        
+        close=any(math.hypot(x-a,z-b)<14 for _,_,(a,b),_,_ in homes)     # right in front of a house: softer, or the shop signs burn out
+        lanterns.append(lantern(f"Lantern{i+1}",x,TOP+0.5,z,WARM if i%3 else c(255,120,80),0.45 if close else 1.6))
     quay=[model("Bollard",[part("Bollard",(1.4,1.8,1.4),(x,TOP+1.4,-122),c(50,50,56),METAL),dress("Bollard",x,TOP+0.5,-122)]) for x in range(-100,101,20) if abs(x)>12]
     quay+=[pier(26,1.5,-136)]
     walls=[wall("Wall",(2,60,290),(s*111,25,10)) for s in (-1,1)]+[wall("Wall",(100,40,1),(s*57,20,-124)) for s in (-1,1)]+[wall("Wall",(224,60,2),(0,25,150))]
