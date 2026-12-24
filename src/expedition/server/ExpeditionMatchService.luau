@@ -30,6 +30,7 @@ local DataService = require(script.Parent.Common.DataService)
 local TeleportUtil = require(script.Parent.Common.TeleportUtil)
 local EnemyAI = require(script.Parent.Match.EnemyAI)
 local EnemyService = require(script.Parent.Match.EnemyService)
+local QuestProgressService = require(script.Parent.Match.QuestProgressService)
 local EnemyModels = require(script.Parent.Match.EnemyModels)
 local BossRole = require(script.Parent.Match.Roles.Boss)
 local DownedService = require(script.Parent.DownedService)
@@ -229,9 +230,14 @@ local function finishRun(player: Player, how: string)
 	player:SetAttribute(PlayerAttr.RunScrap, saved)
 	player:SetAttribute(PlayerAttr.Untargetable, true)
 	DataService.addScrap(player, saved)
+	QuestProgressService.count(player, "ScrapSaved", saved)
 	local lines: { string } = {}
 	if how == EXTRACTED then
 		lines = DataService.markExpeditionCleared(player, areaId)
+		QuestProgressService.count(player, "Escape", 1)
+		if carried >= Expeditions.capacity(areaId) then
+			QuestProgressService.count(player, "EscapeFull", 1)
+		end
 	end
 	player:SetAttribute(PlayerAttr.MatchUnlocks, table.concat(lines, "\n"))
 	checkEnd()
@@ -254,6 +260,7 @@ local function onSearch(player: Player, part: BasePart, prompt: ProximityPrompt)
 	local amount = math.max(1, math.floor(random:NextInteger(kind.min, kind.max) * area.scrap + 0.5))
 	local fitted = addToBackpack(player, amount)
 	WorldSound.play("Rummage", part.Position)
+	QuestProgressService.count(player, "Search", 1)
 	if fitted < amount then
 		toast(player, `+{fitted} schroot ({kind.displayName}), je rugzak is vol: roep de boot!`, Kinds.Good)
 	else
@@ -532,7 +539,10 @@ local function onPlayerAdded(player: Player)
 	end
 end
 
-local function onEnemyKilled(_model: Model, roleId: string, _killer: Player?, coins: number)
+local function onEnemyKilled(_model: Model, roleId: string, killer: Player?, coins: number)
+	if killer then
+		QuestProgressService.count(killer, "KillExpedition", 1)
+	end
 	kills += 1
 	coinsEarned += coins
 	if roleId == "Boss" and area.boss and state == States.Playing then
@@ -540,6 +550,7 @@ local function onEnemyKilled(_model: Model, roleId: string, _killer: Player?, co
 		for _, player in Players:GetPlayers() do
 			if result(player) == "" then
 				addToBackpack(player, area.boss.scrap)
+				QuestProgressService.count(player, "ExpeditionBoss", 1)
 			end
 		end
 		Remotes.get("StoryText"):FireAllClients(`{area.boss.name} is verslagen! Iedereen krijgt {area.boss.scrap} schroot in zijn rugzak.`)

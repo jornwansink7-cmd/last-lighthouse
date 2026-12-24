@@ -127,6 +127,10 @@ local Sounds = {
 		RerollBetter = { id = 9125492333, volume = 0.6, pitch = 1.2, limit = 1 },
 		RerollWorse = { id = 1836245036, volume = 0.4, limit = 1 }, -- comic falling sting (APM)
 
+		-- Notice board with assignments
+		QuestDone = { id = 9125492333, volume = 0.5, pitch = 1.35, limit = 1 }, -- during a match: finished
+		QuestClaim = { id = 127645268874265, volume = 0.7, length = 0.9, pitch = 0.85, limit = 1 }, -- Schroot fetched
+
 		-- Tovenaarstoren (wizard) and enchantments in fights
 		EnchantCast = { id = 9119447936, volume = 0.5, length = 2.5, limit = 1 }, -- the outcome lands (menu)
 		EnchantStrong = { id = 9119448154, volume = 0.6, length = 3, pitch = 1.15, limit = 1 }, -- level III

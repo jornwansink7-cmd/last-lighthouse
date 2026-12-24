@@ -31,6 +31,7 @@ local EnemyService = require(script.Parent.Match.EnemyService)
 local DataService = require(script.Parent.Common.DataService)
 local TeleportUtil = require(script.Parent.Common.TeleportUtil)
 local Places = require(ReplicatedStorage.Shared.Config.Places)
+local QuestProgressService = require(script.Parent.Match.QuestProgressService)
 local DefenseMatchService = require(script.Parent.DefenseMatchService)
 
 local Attr = GameState.Attributes
@@ -182,6 +183,13 @@ local function saveWin()
 		player:SetAttribute(GameState.PlayerAttributes.MatchUnlocks, table.concat(unlocked, "\n"))
 		giveAttachment(player, locationId, difficultyId)
 	end
+	QuestProgressService.countAll("DefenseWin")
+	if difficultyId ~= "Normal" then
+		QuestProgressService.countAll("DefenseWinHard")
+	end
+	if difficultyId == "Nightmare" then
+		QuestProgressService.countAll("DefenseWinNightmare")
+	end
 end
 
 local function endMatch(result: string)
@@ -206,6 +214,7 @@ local function finishWave(wave: ActiveWave)
 		return
 	end
 	table.remove(active, index)
+	QuestProgressService.countAll("Wave")
 	if #active == 0 then
 		if nextWave > #playable() then
 			endMatch(States.Won)

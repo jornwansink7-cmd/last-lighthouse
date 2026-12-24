@@ -330,7 +330,11 @@ for i,(x,z) in enumerate(lanterns):
 
 # The ghost fisherman by the lighthouse door (LobbyModels.fisher): his crate is solid
 FISHER=[float(n) for n in re.search(r"\n\tfisher = \{\s*\n\t\tmodel = [^\n]*\n\t\tposition = v\(([^)]*)\)",CONFIG).group(1).split(",")]
+# The notice board with assignments (LobbyModels.questBoard): solid; the server puts the prompt on it
+BOARD=re.search(r"old = \"QuestBoardOld\",\n\t\tposition = v\(([^)]*)\)[^\n]*\n\t\tturn = (-?[\d.]+)",CONFIG)
+BOARD_AT=[float(n) for n in BOARD.group(1).split(",")]
 island=[
+ yawed(part("QuestBoard",(6.8,6.4,1),(BOARD_AT[0],BOARD_AT[1]+3.2,BOARD_AT[2]),WOOD_D,WOOD,props={"Transparency":1}),float(BOARD.group(2))),
  part("Sea",(1400,1,1400),(0,-3.5,0),c(30,150,150),GLASS,props={"Transparency":0.25}),
  part("SeaGlow",(1400,1,1400),(0,-7,0),c(10,80,85),NEON),
  part("Path",(6,0.2,26),(0,0.1,-51),DIRT,GROUND), # the lane to the harbour, from the edge of the square
@@ -370,5 +374,8 @@ lobby={"ClassName":"Folder","Children":[
   model("Lanterns",lant),
   model("Upgrades",upmodels,{"ModelStreamingMode":{"Enum":2}}),
 ]}
-json.dump(lobby,open(sys.argv[1],"w"),indent=1)
+# written in one go: Rojo must never read half a file
+with open(sys.argv[1]+".tmp","w") as f:
+    json.dump(lobby,f,indent=1)
+os.replace(sys.argv[1]+".tmp",sys.argv[1])
 print(len(json.dumps(lobby)))

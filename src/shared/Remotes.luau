@@ -44,6 +44,10 @@ local EVENT_NAMES: { string } = {
 	"EnchantAttachment", -- client -> server: (attachmentId: string) a random enchantment in an empty place, for Schroot
 	"RemoveEnchant", -- client -> server: (attachmentId: string, index: number) empty that place, for Schroot
 	"EnchantResult", -- server -> one client: (attachment: Attachment, enchant: Enchant?, removed: boolean) show the outcome
+	-- Notice board with assignments (lobby)
+	"OpenQuests", -- server -> one client: open the assignments menu at the board
+	"ClaimQuest", -- client -> server: (index: number) fetch the Schroot of a finished assignment
+	"SwapQuest", -- client -> server: (index: number) another assignment in this place (once a day)
 	-- Light beam (Defense)
 	"AimLight", -- client -> server: (target: Vector3) where the Light Keeper aims the beam
 	"ToggleLight", -- client -> server: Light Keeper switches the light on/off

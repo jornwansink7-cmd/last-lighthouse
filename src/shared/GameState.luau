@@ -88,6 +88,7 @@ local GameState = {
 		SurvivorsRescued = "SurvivorsRescued", -- true once story stage 15 is won: the survivors live on the island
 		Scrap = "Scrap", -- Schroot: the second currency, from the Schrootexpeditie
 		ExpeditionCleared = "ExpeditionCleared", -- how many expedition areas the player got away from (they open in order)
+		Quests = "Quests", -- JSON: today's assignments (see shared/QuestUtil)
 		-- Schrootexpeditie match
 		Backpack = "Backpack", -- scrap carried this run, not saved until you get away
 		Downed = "Downed", -- true while the player lies down and can be helped up

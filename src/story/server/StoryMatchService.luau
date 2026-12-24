@@ -32,6 +32,7 @@ local DataService = require(script.Parent.Common.DataService)
 local TeleportUtil = require(script.Parent.Common.TeleportUtil)
 local EnemyAI = require(script.Parent.Match.EnemyAI)
 local EnemyService = require(script.Parent.Match.EnemyService)
+local QuestProgressService = require(script.Parent.Match.QuestProgressService)
 local EnemyModels = require(script.Parent.Match.EnemyModels)
 local BossRole = require(script.Parent.Match.Roles.Boss)
 local CombatService = require(script.Parent.Match.CombatService)
@@ -136,6 +137,10 @@ local function endMatch(result: string)
 			DataService.addChests(player, stage, chests)
 			table.insert(unlocked, `Je krijgt {if chests > 1 then `{chests}× ` else ""}{ChestUtil.displayName(stage)}. Open {if chests > 1 then "ze" else "hem"} bij de smid op je eiland!`)
 			player:SetAttribute(PlayerAttr.MatchUnlocks, table.concat(unlocked, "\n"))
+		end
+		QuestProgressService.countAll("StoryWin")
+		if config.bossId then
+			QuestProgressService.countAll("StoryBossWin")
 		end
 	end
 	publish()
@@ -499,7 +504,10 @@ local function onTargetShot(part: BasePart, shooter: Player)
 	end
 end
 
-local function onEnemyKilled(model: Model, _roleId: string, _killer: Player?, coins: number)
+local function onEnemyKilled(model: Model, _roleId: string, killer: Player?, coins: number)
+	if killer then
+		QuestProgressService.count(killer, "KillStory", 1)
+	end
 	kills += 1
 	coinsEarned += coins
 	local encounter = enemyEncounter[model]

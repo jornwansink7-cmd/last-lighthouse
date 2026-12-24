@@ -6,6 +6,59 @@
    "ClassName": "Model",
    "Children": [
     {
+     "Name": "QuestBoard",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       6.8,
+       6.4,
+       1
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         7.0,
+         3.2,
+         -32.5
+        ],
+        "orientation": [
+         [
+          -0.978148,
+          0,
+          0.207912
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -0.207912,
+          0,
+          -0.978148
+         ]
+        ]
+       }
+      },
+      "Color": [
+       0.2823529411764706,
+       0.21176470588235294,
+       0.14901960784313725
+      ],
+      "Material": {
+       "Enum": 512
+      },
+      "TopSurface": {
+       "Enum": 0
+      },
+      "BottomSurface": {
+       "Enum": 0
+      },
+      "Transparency": 1
+     }
+    },
+    {
      "Name": "Sea",
      "ClassName": "Part",
      "Properties": {

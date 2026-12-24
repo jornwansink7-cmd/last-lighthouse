@@ -109,7 +109,7 @@ function ToastController:Start()
 	container = Instance.new("Frame")
 	container.Name = "Toasts"
 	container.AnchorPoint = if inMatch then Vector2.new(0, 0.5) else Vector2.new(1, 1)
-	container.Position = if inMatch then UDim2.new(0, 24, 0.5, 0) else UDim2.new(1, -24, 1, -88) -- lobby: above the coins
+	container.Position = if inMatch then UDim2.new(0, 24, 0.5, 0) else UDim2.new(1, -24, 1, -140) -- lobby: above the coins and the Schroot
 	container.Size = UDim2.fromOffset(420, 220)
 	container.BackgroundTransparency = 1
 	container.Parent = gui

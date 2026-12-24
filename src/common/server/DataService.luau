@@ -26,6 +26,7 @@ local EnchantUtil = require(ReplicatedStorage.Shared.EnchantUtil)
 local DefenseProgress = require(ReplicatedStorage.Shared.DefenseProgress)
 local ExpeditionProgress = require(ReplicatedStorage.Shared.ExpeditionProgress)
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local QuestUtil = require(ReplicatedStorage.Shared.QuestUtil)
 local StoryProgress = require(ReplicatedStorage.Shared.StoryProgress)
 local WeaponUtil = require(ReplicatedStorage.Shared.WeaponUtil)
 local ProfileStore = require(script.Parent.Packages.ProfileStore)
@@ -51,6 +52,7 @@ export type PlayerData = {
 	SurvivorsRescued: boolean,
 	Scrap: number, -- Schroot, from the Schrootexpeditie
 	ExpeditionCleared: number, -- how many expedition areas the player got away from (they open in order)
+	Quests: QuestUtil.State, -- today's assignments from the notice board (Config/Quests)
 	TotalKills: number, -- enemies this player finished off, in every match (Trofeeënhal ranking)
 	BossesDefeated: { string }, -- boss names (as shown in the boss bar) this player helped defeat
 	Volumes: { [string]: number }, -- Config/Sounds group -> 0..1
@@ -71,6 +73,7 @@ local function makeTemplate(): PlayerData
 		SurvivorsRescued = false,
 		Scrap = 0,
 		ExpeditionCleared = 0,
+		Quests = QuestUtil.empty(),
 		TotalKills = 0,
 		BossesDefeated = {},
 		Volumes = table.clone(Sounds.defaultVolumes),
@@ -121,6 +124,7 @@ local function publish(player: Player, data: PlayerData)
 	player:SetAttribute(PlayerAttr.SurvivorsRescued, data.SurvivorsRescued)
 	player:SetAttribute(PlayerAttr.Scrap, data.Scrap)
 	player:SetAttribute(PlayerAttr.ExpeditionCleared, data.ExpeditionCleared)
+	player:SetAttribute(PlayerAttr.Quests, QuestUtil.encode(data.Quests))
 	for _, group in Sounds.groups do
 		player:SetAttribute(GameState.VolumeAttributes[group], data.Volumes[group])
 	end
@@ -228,6 +232,7 @@ local function clean(data: PlayerData)
 	data.StoryStageCleared = math.clamp(data.StoryStageCleared, 0, #StoryStages.list)
 	data.Scrap = math.max(0, math.floor(data.Scrap))
 	data.ExpeditionCleared = math.clamp(math.floor(data.ExpeditionCleared), 0, #Expeditions.list)
+	data.Quests = QuestUtil.clean(data.Quests)
 	data.DefenseCleared = cleanDefenseCleared(data.DefenseCleared)
 	data.Volumes = cleanVolumes(data.Volumes)
 	cleanAttachments(data)
@@ -263,6 +268,15 @@ local function applyStudioSettings(data: PlayerData)
 	end
 	if Studio.expeditionCleared then
 		data.ExpeditionCleared = math.clamp(Studio.expeditionCleared, 0, #Expeditions.list)
+	end
+	local studioQuests = Studio.quests
+	if studioQuests then
+		local list: { QuestUtil.Quest } = {}
+		for _, text in studioQuests do
+			local id, progress = string.match(text, "^(%w+):?(%d*)$")
+			table.insert(list, { id = id or text, progress = tonumber(progress) or 0, claimed = false })
+		end
+		data.Quests = QuestUtil.clean({ day = QuestUtil.today(os.time()), list = list, swaps = 0 })
 	end
 	local studioCleared = Studio.defenseCleared
 	if studioCleared then
@@ -802,6 +816,72 @@ function DataService.trySpendScrap(player: Player, amount: number): boolean
 	data.Scrap -= amount
 	changed(player, data)
 	return true
+end
+
+-- Assignments (Config/Quests; the rules are in shared/QuestUtil)
+
+local function questProgress(data: PlayerData): QuestUtil.Progress
+	return { storyCleared = data.StoryStageCleared, defenseCleared = data.DefenseCleared }
+end
+
+-- Draws three new assignments when a new day has started. A finished one of yesterday that was not
+-- fetched is paid out. Returns whether there are new ones, and that scrap.
+function DataService.refreshQuests(player: Player, random: Random): (boolean, number)
+	local data = DataService.getData(player)
+	local day = QuestUtil.today(os.time())
+	if not data or data.Quests.day == day and #data.Quests.list > 0 then
+		return false, 0
+	end
+	local paid = 0
+	for _, quest in data.Quests.list do
+		if QuestUtil.isReady(quest) then
+			paid += QuestUtil.reward(quest)
+		end
+	end
+	data.Scrap += paid
+	data.Quests = QuestUtil.newDay(data.Quests, day, questProgress(data), random)
+	changed(player, data)
+	return true, paid
+end
+
+-- Counts something a player did (Config/Quests.Event). Returns what is worth a message.
+function DataService.countQuests(player: Player, event: string, amount: number): { QuestUtil.Step }
+	local data = DataService.getData(player)
+	if not data then
+		return {}
+	end
+	local steps, didChange = QuestUtil.count(data.Quests, event, amount)
+	if didChange then
+		player:SetAttribute(PlayerAttr.Quests, QuestUtil.encode(data.Quests)) -- only this: it can be every kill
+	end
+	return steps
+end
+
+-- Pays out a finished assignment. Returns the scrap, or nil when there is nothing to fetch.
+function DataService.claimQuest(player: Player, index: number): number?
+	local data = DataService.getData(player)
+	local quest = data and data.Quests.list[index]
+	if not data or not quest or not QuestUtil.isReady(quest) then
+		return nil
+	end
+	quest.claimed = true
+	local scrap = QuestUtil.reward(quest)
+	data.Scrap += scrap
+	changed(player, data)
+	return scrap
+end
+
+-- Another assignment in this place. Returns why not, or nil when it worked.
+function DataService.swapQuest(player: Player, index: number, random: Random): string?
+	local data = DataService.getData(player)
+	if not data then
+		return "Je gegevens worden nog geladen"
+	end
+	local problem = QuestUtil.swap(data.Quests, index, questProgress(data), random)
+	if not problem then
+		changed(player, data)
+	end
+	return problem
 end
 
 function DataService.getExpeditionCleared(player: Player): number

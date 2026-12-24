@@ -92,6 +92,19 @@ Eerst: `IslandH.fbx` importeren in de lobby en de ids aan Claude geven (zonder d
 - [ ] Werkt het ook in Story en de Schrootexpeditie?
 - [ ] Voelen de prijzen goed? Gemiddeld: één bepaalde soort op een Zeldzaam ~1.000 Schroot, een willekeurige III ~2.000, een bepaalde soort III ~12.000 (drie keer niveau I van dezelfde soort op drie attachments telt samen ook als III).
 
+## Opdrachten voor Schroot (prikbord)
+
+Eerst: `assets/models/lobby/IslandI.fbx` importeren in de lobby-place (zonder import staat er een eenvoudig houten bord; alles werkt wel). Daarna alle vier de places opnieuw publiceren.
+
+- [ ] Vóór het Botenhuis staat er een kapot bord en zegt het "Herstel eerst: Botenhuis". Erna hangt er een nieuw bord met drie opdrachten.
+- [ ] Speel een potje: er komt een melding als je verder bent, en een geluid als een opdracht klaar is.
+- [ ] Terug op het eiland staat er een gouden "!" boven het bord. Ophalen geeft het Schroot.
+- [ ] Wissel een opdracht: de knop verdwijnt daarna tot de volgende dag.
+- [ ] Kom de volgende dag terug: drie andere opdrachten, en wat klaar was maar niet opgehaald is uitbetaald.
+- [ ] Samen: winnen, waves en bazen tellen voor iedereen; vijanden en schroothopen alleen voor wie het deed.
+- [ ] Is de beloning goed? Makkelijk 40, gewoon 80, moeilijk 150 Schroot (een volle rugzak in gebied 1 is 250).
+- [ ] Telefoon: is het menu leesbaar en zijn de knoppen groot genoeg?
+
 ## Story-stages 1 t/m 15
 
 Eerst: `StoryMapB.fbx` en `StoryMapC.fbx` importeren in de story-place (zonder import zie je op stage 6 t/m 15 eenvoudige blokken; spelen kan wel). Daarna lobby en Story opnieuw publiceren.

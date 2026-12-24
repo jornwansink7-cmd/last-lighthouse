@@ -511,6 +511,17 @@ local LobbyModels = {
 		removeLines = { "Weg is weg. De plek is weer vrij.", "Poef! Leeg." },
 	},
 
+	-- The notice board with assignments on the square, beside the lane to the harbour; readable from both
+	-- sides (lobby/client/QuestBoardController). Old and broken until the upgrade Quests.upgradeId.
+	questBoard = {
+		model = "QuestBoard",
+		old = "QuestBoardOld",
+		position = v(7, 0, -32.5), -- its feet (tools/generate_lobby.py reads this line and the next)
+		turn = 168, -- degrees: its front looks at the lighthouse
+		light = { color = Color3.fromRGB(255, 190, 105), range = 10, brightness = 0.3, at = v(0, 4.6, -1.2) },
+		markHeight = 8.6, -- studs: the "!" above it when a reward is waiting
+	},
+
 	-- The ghost smith (lobby/client/GhostSmith), from the middle of the smithy
 	smith = {
 		model = "GhostSmith",

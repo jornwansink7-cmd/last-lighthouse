@@ -262,6 +262,7 @@ STORY_COLORS["IslandC"] = STORY_COLORS["IslandB"] + [  # radio tower, arsenal, c
 STORY_COLORS["IslandD"] = STORY_COLORS["IslandC"]  # lighthouse, lamp, trophy hall: the same colours, so the texture of IslandB still fits
 STORY_COLORS["IslandE"] = STORY_COLORS["IslandC"]  # the square, benches, planters: the same colours, so the texture of IslandB still fits
 STORY_COLORS["IslandF"] = STORY_COLORS["IslandC"]  # rocks, shells and plants along the coast: the same colours
+STORY_COLORS["IslandI"] = STORY_COLORS["IslandC"]  # the notice board: the same colours
 STORY_COLORS["IslandG"] = STORY_COLORS["IslandC"]  # the Kraaienmarkt and the crow trader: the same colours
 STORY_COLORS["IslandH"] = STORY_COLORS["IslandC"] + [  # the wizard tower and the wizard: purples and glows after those of IslandC, so the old cells keep their place
     ("IH_ROBE_LIGHT", "#8B63D0"), ("IH_ROBE", "#5E3EA6"), ("IH_ROBE_DARK", "#3B2670"), ("IH_SKIN", "#E8B896"), ("IH_SKIN_DARK", "#C48E6E"),

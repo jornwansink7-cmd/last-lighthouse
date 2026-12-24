@@ -14,6 +14,7 @@ local StoryStages = require(ReplicatedStorage.Shared.Config.StoryStages)
 local Expeditions = require(ReplicatedStorage.Shared.Config.Expeditions)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local QuestUtil = require(ReplicatedStorage.Shared.QuestUtil)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 
 local Attr = GameState.Attributes
@@ -233,6 +234,21 @@ end
 
 function SoundController:Start()
 	applyVolumes()
+	-- An assignment finished during a match (in the lobby the notice board's menu has its own sound).
+	local readyBefore: number? = nil
+	local function questsChanged()
+		local ready = 0
+		for _, quest in QuestUtil.decode(player:GetAttribute(GameState.PlayerAttributes.Quests)).list do
+			if QuestUtil.isReady(quest) then
+				ready += 1
+			end
+		end
+		if readyBefore and ready > readyBefore and player:GetAttribute(GameState.PlayerAttributes.DataLoaded) == true then
+			SoundPlayer.play("QuestDone")
+		end
+		readyBefore = ready
+	end
+	player:GetAttributeChangedSignal(GameState.PlayerAttributes.Quests):Connect(questsChanged)
 	for _, group in Sounds.groups do
 		player:GetAttributeChangedSignal(GameState.VolumeAttributes[group]):Connect(applyVolumes)
 	end
