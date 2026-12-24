@@ -167,10 +167,10 @@ local Sounds = {
 	} :: { [string]: number },
 
 	loops = {
-		Waves = { id = 137826155053556, volume = 0.6 },
+		Waves = { id = 9126201834, volume = 0.9 }, -- long waves rolling in; soft at both ends, so the loop does not click
 		Rain = { id = 138707638985286, volume = 0.7 },
 		Wind = { id = 138384610620827, volume = 0.3, sway = 0.75 }, -- soft noise that swells and fades
-		Forest = { id = 137086424700822, volume = 8 }, -- a stream in the rainforest; a very quiet recording
+		Forest = { id = 9112808677, volume = 1.6 }, -- jungle at night: frogs and insects; a quiet recording
 		Rumble = { id = 9112795463, volume = 0.7 },
 		Hum = { id = 9113652952, volume = 0.3 },
 		Throb = { id = 9119838743, volume = 0.35 },
