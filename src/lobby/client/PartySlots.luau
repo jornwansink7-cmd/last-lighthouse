@@ -1,6 +1,6 @@
 --!strict
--- The row of party slots in the location and story menus: up to Config/Places.maxPartySize dark
--- boxes in the wood with the names of everyone near the boat, the leader first with a gold border.
+-- The row of party slots in the location and story menus: up to Config/Places.maxPartySize paper
+-- cards with the names of everyone near the boat, the leader first with a brass border.
 -- A member who may not play the current choice gets the reason in red.
 -- Reads the leader's PartyMembers attribute (set by the server's PartyService).
 
@@ -10,10 +10,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Places = require(ReplicatedStorage.Shared.Config.Places)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 
 local PlayerAttr = GameState.PlayerAttributes
-local colors = Theme.colors
+local colors = Theme.post.colors
 
 local SLOT_GAP = 8
 
@@ -56,13 +57,13 @@ function PartySlots.create(menu: Frame, position: Vector2, width: number, height
 		local box = UiKit.frame(
 			menu,
 			`PartySlot{index}`,
-			colors.woodDark,
+			colors.card,
 			UDim2.fromOffset(position.X + (index - 1) * (slotWidth + SLOT_GAP), position.Y),
 			UDim2.fromOffset(slotWidth, height)
 		)
-		UiKit.border(box, if index == 1 then colors.gold else colors.goldDark, 2)
-		local function line(name: string, font: Font, size: number, y: number, lineHeight: number): TextLabel
-			local label = UiKit.label(box, name, "", font, size, colors.text)
+		UiKit.border(box, if index == 1 then colors.brass else colors.paperDark, 2)
+		local function line(name: string, size: number, y: number, lineHeight: number): TextLabel
+			local label = PostKit.text(box, name, "", size, colors.ink)
 			label.TextXAlignment = Enum.TextXAlignment.Center
 			label.TextWrapped = true
 			label.TextTruncate = Enum.TextTruncate.AtEnd
@@ -72,8 +73,8 @@ function PartySlots.create(menu: Frame, position: Vector2, width: number, height
 		end
 		slots[index] = {
 			box = box,
-			name = line("PlayerName", Theme.fonts.title, 22, -34, 28),
-			note = line("Note", Theme.fonts.body, 16, -6, 36),
+			name = line("PlayerName", 18, -34, 28),
+			note = line("Note", 14, -6, 36),
 		}
 	end
 
@@ -81,19 +82,19 @@ function PartySlots.create(menu: Frame, position: Vector2, width: number, height
 		local members = PartySlots.members()
 		for index, slot in slots do
 			local member = members[index]
-			slot.box.BackgroundColor3 = if member then colors.panel else colors.woodDark
+			slot.box.BackgroundColor3 = if member then colors.card else colors.paper
 			if not member then
 				slot.name.Text = "Vrij"
-				slot.name.TextColor3 = colors.textMuted
+				slot.name.TextColor3 = colors.inkMuted
 				slot.note.Text = "kom bij de boot"
-				slot.note.TextColor3 = colors.textMuted
+				slot.note.TextColor3 = colors.inkMuted
 				continue
 			end
 			local reason = lockReason(member)
 			slot.name.Text = member.DisplayName
-			slot.name.TextColor3 = colors.text
+			slot.name.TextColor3 = colors.ink
 			slot.note.Text = reason or (if index == 1 then "Leider" else "Gaat mee")
-			slot.note.TextColor3 = if reason then colors.dangerText else colors.textMuted
+			slot.note.TextColor3 = if reason then colors.red else colors.inkMuted
 		end
 	end
 end

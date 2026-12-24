@@ -18,17 +18,18 @@ local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
 local DefenseProgress = require(ReplicatedStorage.Shared.DefenseProgress)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local ChartMenu = require(script.Parent.ChartMenu)
 local EnemyPreview = require(script.Parent.EnemyPreview)
 local PartySlots = require(script.Parent.PartySlots)
 
 local PlayerAttr = GameState.PlayerAttributes
-local colors = Theme.colors
+local colors = Theme.post.colors
 
 local MENU_NAME = "LocationMenu"
-local PARTY_WIDTH = 440
-local BUTTON_WIDTH = 134
+local PARTY_WIDTH = 420
+local BUTTON_WIDTH = 124
 local BUTTON_GAP = 8
 
 local player = Players.LocalPlayer
@@ -111,12 +112,15 @@ local function refreshDifficulties(progress: DefenseProgress.Cleared)
 			elseif open then "kies"
 			elseif previous then `eerst {Difficulty.list[previous].displayName}`
 			else "nog dicht"
-		item.button.BackgroundColor3 = if selected then colors.parchment elseif open then colors.panel else colors.woodDark
+		-- The chosen one is stamped in red.
+		local color = if selected then colors.red elseif open then colors.ink else colors.inkMuted
+		item.button.BackgroundColor3 = if selected then colors.note elseif open then colors.card else colors.paperDark
 		item.button.AutoButtonColor = open
-		item.border.Color = if selected then colors.goldHover elseif open then colors.gold else colors.goldDark
-		local textColor = if selected then colors.parchmentText elseif open then colors.text else colors.textMuted
-		item.label.TextColor3 = textColor
-		item.note.TextColor3 = textColor
+		item.button.Rotation = if selected then -2 else 0
+		item.border.Color = color
+		item.border.Thickness = if selected then 3 else 1
+		item.label.TextColor3 = color
+		item.note.TextColor3 = color
 	end
 end
 
@@ -135,12 +139,12 @@ local function refresh()
 	if not unlocked then
 		local previous = previousLocation(selectedLocation)
 		chart.status.Text = if previous then `Dicht: haal eerst {previous.displayName}` else "Dicht"
-		chart.status.TextColor3 = colors.danger
+		chart.status.TextColor3 = colors.red
 	else
 		chart.status.Text = if level > 0
 			then `Gehaald op {Difficulty.list[Difficulty.order[level]].displayName}`
 			else "Nog niet gehaald"
-		chart.status.TextColor3 = colors.parchmentText
+		chart.status.TextColor3 = colors.ink
 	end
 
 	local difficulty = Difficulty.list[selectedDifficulty]
@@ -172,22 +176,22 @@ local function refresh()
 	end)
 end
 
-local function buildDifficulties(board: Frame)
-	local left = ChartMenu.EDGE + PARTY_WIDTH + 20
+local function buildDifficulties(paper: Frame)
+	local left = ChartMenu.EDGE + PARTY_WIDTH + 16
 	for index, difficultyId in Difficulty.order do
 		local button = Instance.new("TextButton")
 		button.Name = difficultyId
 		button.Text = ""
 		button.BorderSizePixel = 0
-		button.Position = UDim2.fromOffset(left + (index - 1) * (BUTTON_WIDTH + BUTTON_GAP), chart.bottomY)
-		button.Size = UDim2.fromOffset(BUTTON_WIDTH, chart.bottomHeight)
-		button.Parent = board
-		local border = UiKit.border(button, colors.gold, 2)
-		local label = UiKit.label(button, "Label", Difficulty.list[difficultyId].displayName, Theme.fonts.title, 29, colors.text)
+		button.Position = UDim2.fromOffset(left + (index - 1) * (BUTTON_WIDTH + BUTTON_GAP), ChartMenu.BOTTOM_Y)
+		button.Size = UDim2.fromOffset(BUTTON_WIDTH, ChartMenu.BOTTOM_HEIGHT)
+		button.Parent = paper
+		local border = UiKit.border(button, colors.ink, 1)
+		local label = PostKit.text(button, "Label", Difficulty.list[difficultyId].displayName, 21, colors.ink)
 		label.TextXAlignment = Enum.TextXAlignment.Center
-		label.Position = UDim2.fromOffset(0, 14)
+		label.Position = UDim2.fromOffset(0, 16)
 		label.Size = UDim2.new(1, 0, 0, 36)
-		local note = UiKit.label(button, "Note", "", Theme.fonts.body, 17, colors.text)
+		local note = PostKit.text(button, "Note", "", 15, colors.ink)
 		note.TextXAlignment = Enum.TextXAlignment.Center
 		note.Position = UDim2.fromOffset(0, 52)
 		note.Size = UDim2.new(1, 0, 0, 22)
@@ -209,10 +213,9 @@ local function build()
 	chart.stats[1].caption.Text = "HP vijanden"
 	chart.stats[2].caption.Text = "schade"
 	chart.stats[3].caption.Text = "coins"
-	chart.stats[3].value.TextColor3 = colors.coin
 	chart.listTitle.Text = "Beloning als je wint"
-	buildDifficulties(chart.board)
-	refreshParty = PartySlots.create(chart.board, Vector2.new(ChartMenu.EDGE, chart.bottomY), PARTY_WIDTH, chart.bottomHeight)
+	buildDifficulties(chart.paper)
+	refreshParty = PartySlots.create(chart.paper, Vector2.new(ChartMenu.EDGE, ChartMenu.BOTTOM_Y), PARTY_WIDTH, ChartMenu.BOTTOM_HEIGHT)
 	chart.start.Activated:Connect(function()
 		if chart.start.Active then
 			Remotes.get("StartDefense"):FireServer(selectedLocation, selectedDifficulty)

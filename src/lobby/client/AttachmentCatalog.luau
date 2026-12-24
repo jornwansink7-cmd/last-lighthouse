@@ -19,7 +19,7 @@ local WeaponModels = require(ReplicatedStorage.Shared.WeaponModels)
 local WeaponTiers = require(ReplicatedStorage.Shared.Config.WeaponTiers)
 local WeaponUtil = require(ReplicatedStorage.Shared.WeaponUtil)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
-local ModelWindow = require(script.Parent.ModelWindow)
+local ModelWindow = require(ReplicatedStorage.Shared.ModelWindow)
 
 local colors = Theme.colors
 local MENU_NAME = "AttachmentCatalog"

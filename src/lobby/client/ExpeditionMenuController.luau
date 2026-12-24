@@ -19,10 +19,11 @@ local EnemyPreview = require(script.Parent.EnemyPreview)
 local PartySlots = require(script.Parent.PartySlots)
 
 local PlayerAttr = GameState.PlayerAttributes
-local colors = Theme.colors
+local colors = Theme.colors -- stripes in the list
+local post = Theme.post.colors
 
 local MENU_NAME = "ExpeditionMenu"
-local PARTY_WIDTH = 868
+local PARTY_WIDTH = 816
 
 local player = Players.LocalPlayer
 
@@ -61,10 +62,10 @@ local function refresh()
 	chart.enemies.Text = area.enemies
 	if reason then
 		chart.status.Text = `Dicht: {reason}`
-		chart.status.TextColor3 = colors.danger
+		chart.status.TextColor3 = post.red
 	else
 		chart.status.Text = if selected <= cleared then "Al eens ontsnapt" else "Nog niet ontsnapt"
-		chart.status.TextColor3 = colors.parchmentText
+		chart.status.TextColor3 = post.ink
 	end
 
 	chart.stats[1].value.Text = ChartMenu.times(area.health)
@@ -99,7 +100,7 @@ local function build()
 	chart.stats[3].caption.Text = "schroot"
 	chart.listTitle.Text = "Zo gaat het"
 	chart.listNote.Text = "Je rugzak is pas van jou als je ontsnapt:"
-	refreshParty = PartySlots.create(chart.board, Vector2.new(ChartMenu.EDGE, chart.bottomY), PARTY_WIDTH, chart.bottomHeight)
+	refreshParty = PartySlots.create(chart.paper, Vector2.new(ChartMenu.EDGE, ChartMenu.BOTTOM_Y), PARTY_WIDTH, ChartMenu.BOTTOM_HEIGHT)
 	chart.start.Activated:Connect(function()
 		if chart.start.Active then
 			Remotes.get("StartExpedition"):FireServer(Expeditions.order[selected])

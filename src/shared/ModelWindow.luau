@@ -1,5 +1,5 @@
 --!strict
--- A window in a menu (ViewportFrame) with one 3D model, such as a chest or a weapon.
+-- A window in a menu (ViewportFrame) with one 3D model, such as a chest, a weapon or an attachment.
 
 local FOV = 30
 local MARGIN = 1.08 -- space around the model

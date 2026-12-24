@@ -1,7 +1,7 @@
 --!strict
--- The end screen of a match (Defense and Story): a coloured band with the result, three stat boxes,
--- what it unlocked, the attachment for winning Defense, and the buttons "Opnieuw spelen" and "Terug naar eiland".
--- The HUD of the mode fills it; the buttons only send requests.
+-- The end screen of a match (all modes): a clipboard with the result and a stamp, three stat cards,
+-- what it unlocked, a photo of the attachment for winning Defense, and the buttons "Opnieuw spelen"
+-- and "Terug naar eiland". The HUD of the mode fills it; the buttons only send requests.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -9,18 +9,26 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
+local ModelWindow = require(ReplicatedStorage.Shared.ModelWindow)
+local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
+local Viewmodel = require(ReplicatedStorage.Shared.Config.Viewmodel)
+local WeaponModels = require(ReplicatedStorage.Shared.WeaponModels)
 local PlayerAttr = GameState.PlayerAttributes
-local colors = Theme.colors
+local colors = Theme.post.colors
 
-local BOARD = Vector2.new(640, 446)
-local EDGE = 14 -- wood around the parchment page
-local PAGE_HEIGHT = 338
+local BOARD = Vector2.new(780, 540) -- with an attachment; lower without one
+local EDGE = 28 -- pixels kept free on the paper
 local STAT_COUNT = 3
+local ROW_Y = 186 -- the attachment and what was unlocked
+local ROW_HEIGHT = 208
+local PHOTO_WIDTH = 210
+local UNLOCK_LINE, UNLOCK_SPACE = 24, 40 -- height of the green card without a photo: per line, and around them
+local VIEW_ANGLE, VIEW_HEIGHT = 0.7, 0.35 -- how you look at the attachment
 
 export type Result = {
 	won: boolean,
@@ -36,21 +44,38 @@ export type EndScreen = {
 
 local MatchEndScreen = {}
 
-local function newButton(menu: Frame, name: string, text: string, onLeft: boolean, remoteName: string)
-	local button = Instance.new("TextButton")
-	button.Name = name
-	button.Modal = true -- frees the mouse in first person
+local function newButton(paper: Frame, name: string, text: string, onLeft: boolean, remoteName: string)
+	local button = PostKit.button(
+		paper,
+		name,
+		text,
+		UDim2.new(if onLeft then 0 else 1, if onLeft then EDGE else -EDGE, 1, -20),
+		UDim2.new(0.5, -EDGE - 8, 0, 62),
+		if onLeft then colors.enamel else colors.red
+	)
 	button.AnchorPoint = Vector2.new(if onLeft then 0 else 1, 1)
-	button.Position = UDim2.new(if onLeft then 0 else 1, if onLeft then EDGE else -EDGE, 1, -EDGE)
-	button.Size = UDim2.new(0.5, -EDGE * 1.5, 0, 66)
-	button.BackgroundColor3 = if onLeft then colors.button else colors.woodDark
-	button.FontFace = Theme.fonts.title
-	button.TextSize = 30
-	button.TextColor3 = if onLeft then colors.buttonText else colors.text
-	button.Text = text
-	button.Parent = menu
+	button.Modal = true -- frees the mouse in first person
+	button.TextSize = 23
 	button.Activated:Connect(function()
 		Remotes.get(remoteName):FireServer()
+	end)
+end
+
+-- Puts the attachment in the window of the photo, once its model is there.
+local function showAttachment(window: ViewportFrame, attachment: AttachmentUtil.Attachment)
+	window:ClearAllChildren()
+	task.spawn(function()
+		-- The attachments load together with a weapon.
+		WeaponModels.load("Pistol", Viewmodel.loadTimeout)
+		local pieces = WeaponModels.buildAttachment(attachment.slot, attachment.rarity, AttachmentUtil.tierOf(attachment))
+		if pieces then
+			local model = Instance.new("Model")
+			for _, piece in pieces do
+				piece.part.CFrame = CFrame.new(piece.offset)
+				piece.part.Parent = model
+			end
+			ModelWindow.show(window, model, VIEW_ANGLE, VIEW_HEIGHT)
+		end
 	end)
 end
 
@@ -58,59 +83,64 @@ function MatchEndScreen.create(menuName: string): EndScreen
 	local player = Players.LocalPlayer
 	local gui = Instance.new("ScreenGui")
 	gui.Name = menuName
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = 5
 	gui.Enabled = false
 
-	local menu = UiKit.menuBoard(gui, BOARD)
-	local page = UiKit.frame(menu, "Page", colors.parchment, UDim2.fromOffset(EDGE, EDGE), UDim2.new(1, -EDGE * 2, 0, PAGE_HEIGHT))
-	UiKit.gradient(page, colors.parchment, colors.parchmentDark)
-	UiKit.border(page, colors.goldDark, 2)
-
-	local band = UiKit.frame(page, "Band", colors.wave, UDim2.new(), UDim2.new(1, 0, 0, 76))
-	local bandGradient = UiKit.gradient(band, colors.waveLight, colors.wave)
-	local title = UiKit.label(band, "Title", "", Theme.fonts.title, 52, colors.buttonText)
-	title.TextXAlignment = Enum.TextXAlignment.Center
-	title.Size = UDim2.fromScale(1, 1)
-
-	local text = UiKit.label(page, "Text", "", Theme.fonts.body, 22, colors.parchmentText)
-	text.TextXAlignment = Enum.TextXAlignment.Center
-	text.Position = UDim2.fromOffset(20, 84)
-	text.Size = UDim2.new(1, -40, 0, 28)
+	local menu, paper = PostKit.clipboard(gui, BOARD, "")
+	local title = paper:FindFirstChild("Title") :: TextLabel
+	title.TextSize = 40
+	title.Position = UDim2.fromOffset(EDGE, 16)
+	title.Size = UDim2.new(1, -EDGE * 2, 0, 44)
+	local text = PostKit.text(paper, "Text", "", 19, colors.inkMuted)
+	text.Position = UDim2.fromOffset(EDGE, 62)
+	text.Size = UDim2.new(1, -EDGE * 2, 0, 24)
+	local stamp: TextLabel? = nil
 
 	local values: { TextLabel } = {}
 	local captions: { TextLabel } = {}
 	for index = 1, STAT_COUNT do
-		local scale = 1 / STAT_COUNT
-		local value, caption = UiKit.statBox(
-			page,
-			`Stat{index}`,
-			"",
-			UDim2.new(scale * (index - 1), 20 - (index - 1) * 8, 0, 122),
-			UDim2.new(scale, -24, 0, 74)
-		)
+		local width = (BOARD.X - 36 - EDGE * 2 - 24) / STAT_COUNT
+		local value, caption = PostKit.statCard(paper, `Stat{index}`, UDim2.fromOffset(EDGE + (index - 1) * (width + 12), 98), UDim2.fromOffset(width, 72))
 		values[index] = value
 		captions[index] = caption
 	end
 
-	local unlocks = UiKit.label(page, "Unlocks", "", Theme.fonts.title, 22, colors.parchmentText)
-	unlocks.TextXAlignment = Enum.TextXAlignment.Center
+	local photo, window = PostKit.photo(paper, "Photo", UDim2.fromOffset(EDGE, ROW_Y), UDim2.fromOffset(PHOTO_WIDTH, ROW_HEIGHT))
+	local attachmentView = ModelWindow.new(window, "Attachment")
+	attachmentView.Size = UDim2.fromScale(1, 1)
+	local reward = Instance.new("Frame")
+	reward.Name = "Reward"
+	reward.BackgroundTransparency = 1
+	reward.Position = UDim2.fromOffset(EDGE + PHOTO_WIDTH + 20, ROW_Y)
+	reward.Size = UDim2.new(1, -EDGE * 2 - PHOTO_WIDTH - 20, 0, 90)
+	reward.Parent = paper
+	local rewardCaption = PostKit.text(reward, "Caption", "", 16, colors.inkMuted)
+	rewardCaption.Size = UDim2.new(1, 0, 0, 20)
+	local rewardName = PostKit.text(reward, "Name", "", 26, colors.red, true)
+	rewardName.Position = UDim2.fromOffset(0, 22)
+	rewardName.Size = UDim2.new(1, -70, 0, 34)
+	local rewardText = PostKit.text(reward, "Text", "", 18, colors.ink)
+	rewardText.Position = UDim2.fromOffset(0, 58)
+	rewardText.Size = UDim2.new(1, 0, 0, 24)
+	local rewardTier = PostKit.tierBadge(reward, "F", colors.brass, UDim2.new(1, -56, 0, 22), UDim2.fromOffset(56, 32))
+
+	-- What winning unlocked, on a green card.
+	local unlockCard = UiKit.frame(paper, "Unlocks", colors.card, UDim2.new(), UDim2.new())
+	UiKit.border(unlockCard, colors.green, 2)
+	local unlocks = PostKit.text(unlockCard, "Text", "", 18, colors.green)
 	unlocks.TextWrapped = true
-	unlocks.Position = UDim2.fromOffset(20, 204)
-	unlocks.Size = UDim2.new(1, -40, 0, 56)
+	unlocks.TextScaled = true
+	unlocks.Position = UDim2.fromOffset(16, 8)
+	unlocks.Size = UDim2.new(1, -32, 1, -16)
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = 18
+	limit.Parent = unlocks
 
-	local rewardRow = UiKit.frame(page, "Reward", colors.panel, UDim2.fromOffset(20, 270), UDim2.new(1, -40, 0, 52))
-	local rewardStripe = UiKit.frame(rewardRow, "Rarity", colors.gold, UDim2.new(), UDim2.new(0, 6, 1, 0))
-	local rewardText = UiKit.label(rewardRow, "Text", "", Theme.fonts.title, 20, colors.text)
-	rewardText.TextWrapped = true
-	rewardText.Position = UDim2.fromOffset(20, 0)
-	rewardText.Size = UDim2.new(1, -80, 1, 0)
-	local rewardTier = UiKit.tierBadge(rewardRow, "F", colors.gold, UDim2.new(1, -54, 0.5, -13), UDim2.fromOffset(44, 26))
+	newButton(paper, "PlayAgain", "Opnieuw spelen", true, "RestartMatch")
+	newButton(paper, "ReturnToLobby", "Terug naar eiland", false, "ReturnToLobby")
 
-	newButton(menu, "PlayAgain", "Opnieuw spelen", true, "RestartMatch")
-	newButton(menu, "ReturnToLobby", "Terug naar eiland", false, "ReturnToLobby")
-
-	UiKit.skin(gui)
 	gui.Parent = player:WaitForChild("PlayerGui")
 	MenuStack.register(menuName, function(visible: boolean)
 		gui.Enabled = visible
@@ -122,10 +152,7 @@ function MatchEndScreen.create(menuName: string): EndScreen
 	return {
 		update = function(result: Result)
 			title.Text = result.title
-			title.TextColor3 = if result.won then colors.buttonText else colors.text
-			bandGradient.Color = if result.won
-				then ColorSequence.new(colors.waveLight, colors.wave)
-				else ColorSequence.new(colors.danger, colors.danger:Lerp(colors.panel, 0.5))
+			title.TextColor3 = if result.won then colors.ink else colors.red
 			text.Text = result.text
 			for index, stat in result.stats do
 				values[index].Text = stat.value
@@ -133,23 +160,46 @@ function MatchEndScreen.create(menuName: string): EndScreen
 			end
 			local unlockText = player:GetAttribute(PlayerAttr.MatchUnlocks)
 			unlocks.Text = if result.won and typeof(unlockText) == "string" then unlockText else ""
-			local reward = AttachmentUtil.decodeReward(player:GetAttribute(PlayerAttr.MatchAttachment))
-			rewardRow.Visible = reward ~= nil
-			if reward then
-				rewardText.Text = AttachmentUtil.rewardText(reward)
-				rewardStripe.BackgroundColor3 = AttachmentUtil.color(reward.attachment)
-				rewardTier.Text = AttachmentUtil.tierOf(reward.attachment)
-				rewardTier.BackgroundColor3 = AttachmentUtil.tierColor(reward.attachment)
-				local stroke = rewardTier:FindFirstChildOfClass("UIStroke")
-				if stroke then
-					stroke.Color = rewardTier.BackgroundColor3:Lerp(Color3.new(0, 0, 0), 0.45)
-				end
+			unlockCard.Visible = unlocks.Text ~= ""
+			local item = AttachmentUtil.decodeReward(player:GetAttribute(PlayerAttr.MatchAttachment))
+			photo.Visible = item ~= nil
+			reward.Visible = item ~= nil
+			-- Beside the photo, or over the whole width without one.
+			local left = if item then EDGE + PHOTO_WIDTH + 20 else EDGE
+			local top = if item then ROW_Y + 100 else ROW_Y
+			unlockCard.Position = UDim2.fromOffset(left, top)
+			-- The board is only as high as needed.
+			local rowHeight = ROW_HEIGHT
+			if not item then
+				local _, breaks = string.gsub(unlocks.Text, "\n", "")
+				rowHeight = if unlockCard.Visible then UNLOCK_SPACE + (breaks + 1) * UNLOCK_LINE else 0
+			end
+			unlockCard.Size = UDim2.new(1, -left - EDGE, 0, ROW_Y + rowHeight - top)
+			menu.Size = UDim2.fromOffset(BOARD.X, BOARD.Y - ROW_HEIGHT + rowHeight)
+			if item then
+				local attachment = item.attachment
+				rewardCaption.Text = if item.scrapCoins > 0 then "Je inventaris is vol: ontmanteld" else "Nieuw attachment"
+				rewardName.Text = AttachmentUtil.title(attachment)
+				rewardText.Text = if item.scrapCoins > 0 then `+{item.scrapCoins} coins` else AttachmentUtil.describe(attachment)
+				rewardTier.Text = AttachmentUtil.tierOf(attachment)
+				rewardTier.BackgroundColor3 = AttachmentUtil.tierColor(attachment)
 			end
 			if not MenuStack.isOpen(menuName) then
 				MenuStack.open(menuName)
-				if reward then
+				if stamp then
+					stamp:Destroy()
+				end
+				stamp = PostKit.stamp(
+					paper,
+					if result.won then "VOLBRACHT" else "MISLUKT",
+					UDim2.new(1, -112, 0, 50),
+					UDim2.fromOffset(160, 44),
+					true
+				)
+				if item then
+					showAttachment(attachmentView, item.attachment)
 					SoundPlayer.play("Loot")
-					UiKit.flash(rewardRow, AttachmentUtil.color(reward.attachment))
+					PostKit.sway(photo)
 				end
 			end
 		end,

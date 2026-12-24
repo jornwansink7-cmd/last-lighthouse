@@ -8,10 +8,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 
 local PlayerAttr = GameState.PlayerAttributes
-local colors = Theme.colors
+local colors = Theme.post.colors
 
 local player = Players.LocalPlayer
 
@@ -20,42 +21,24 @@ local PartyController = {}
 function PartyController:Start()
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "PartyBar"
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = 4
 	gui.Enabled = false
 
-	local bar = Instance.new("Frame")
-	bar.Name = "Bar"
+	local bar = PostKit.plate(gui, "Bar", UDim2.new(0.5, 0, 0, 12), UDim2.fromOffset(620, 70))
 	bar.AnchorPoint = Vector2.new(0.5, 0)
-	bar.Position = UDim2.new(0.5, 0, 0, 12)
-	bar.Size = UDim2.fromOffset(520, 64)
-	bar.BackgroundColor3 = colors.panel
-	bar.BackgroundTransparency = 0.12
-	bar.Parent = gui
+	local title = PostKit.text(bar, "Title", "", 20, colors.note)
+	title.TextXAlignment = Enum.TextXAlignment.Center
+	title.TextTruncate = Enum.TextTruncate.AtEnd
+	title.Position = UDim2.fromOffset(16, 11)
+	title.Size = UDim2.new(1, -32, 0, 24)
+	local hint = PostKit.text(bar, "Hint", "Blijf bij de boot om mee te varen, loop weg om eruit te gaan", 16, colors.cream)
+	hint.TextXAlignment = Enum.TextXAlignment.Center
+	hint.Position = UDim2.fromOffset(0, 37)
+	hint.Size = UDim2.new(1, 0, 0, 20)
 
-	local title = Instance.new("TextLabel")
-	title.Name = "Title"
-	title.BackgroundTransparency = 1
-	title.FontFace = Theme.fonts.title
-	title.TextSize = 24
-	title.TextColor3 = colors.gold
-	title.Position = UDim2.fromOffset(0, 6)
-	title.Size = UDim2.new(1, 0, 0, 30)
-	title.Parent = bar
-	local hint = Instance.new("TextLabel")
-	hint.Name = "Hint"
-	hint.BackgroundTransparency = 1
-	hint.FontFace = Theme.fonts.body
-	hint.TextSize = 17
-	hint.TextColor3 = colors.text
-	hint.Text = "Blijf bij de boot om mee te varen, loop weg om eruit te gaan"
-	hint.Position = UDim2.fromOffset(0, 36)
-	hint.Size = UDim2.new(1, 0, 0, 22)
-	hint.Parent = bar
-
-	UiKit.addRivets(bar)
 	UiKit.scaleHud(gui)
-	UiKit.skin(gui)
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	local function update()

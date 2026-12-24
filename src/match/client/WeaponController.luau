@@ -99,16 +99,7 @@ local function buildCorners(parent: Instance)
 	weaponLabel.Position = UDim2.fromOffset(18, 13)
 	weaponLabel.Size = UDim2.fromOffset(0, 24)
 	weaponLabel.AutomaticSize = Enum.AutomaticSize.X
-	tierLabel = PostKit.text(card, "Tier", "", 17, colors.cream)
-	tierLabel.TextXAlignment = Enum.TextXAlignment.Center
-	tierLabel.BackgroundTransparency = 0
-	tierLabel.BorderSizePixel = 0
-	tierLabel.Size = UDim2.fromOffset(38, 22)
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(1, 0)
-	corner.Parent = tierLabel
-	PostKit.outline(tierLabel)
-	tierLabel.Parent = card
+	tierLabel = PostKit.tierBadge(card, "F", colors.enamelLight, UDim2.new(), UDim2.fromOffset(38, 22))
 	weaponLabel:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 		local scale = if card.AbsoluteSize.X > 0 then card.AbsoluteSize.X / CARD_WIDTH else 1
 		tierLabel.Position = UDim2.fromOffset(26 + weaponLabel.AbsoluteSize.X / scale, 14)

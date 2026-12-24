@@ -9,7 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Chests = require(ReplicatedStorage.Shared.Config.Chests)
 local LobbyMeshParts = require(ReplicatedStorage.Shared.Config.LobbyMeshParts)
 local LobbyModelBuilder = require(script.Parent.LobbyModelBuilder)
-local ModelWindow = require(script.Parent.ModelWindow)
+local ModelWindow = require(ReplicatedStorage.Shared.ModelWindow)
 
 export type Piece = { part: BasePart, offset: Vector3 } -- offset of its middle from the floor of the chest (body) or from the hinge (lid)
 export type Chest = { body: { Piece }, lid: { Piece }, hinge: Vector3 }

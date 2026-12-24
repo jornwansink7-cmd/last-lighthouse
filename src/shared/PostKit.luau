@@ -208,12 +208,11 @@ end
 
 -- An enamel button: red for the main choice, blue enamel (default) for the others.
 function PostKit.button(parent: Instance, name: string, text: string, position: UDim2, size: UDim2, color: Color3?): TextButton
-	local base = color or colors.enamel
 	local button = Instance.new("TextButton")
 	button.Name = name
 	button.AutoButtonColor = false
 	button.BorderSizePixel = 0
-	button.BackgroundColor3 = base
+	button.BackgroundColor3 = color or colors.enamel
 	button.Position = position
 	button.Size = size
 	button.FontFace = fonts.body
@@ -224,11 +223,15 @@ function PostKit.button(parent: Instance, name: string, text: string, position: 
 	round(button, UDim.new(0, Post.corner))
 	UiKit.border(button, colors.shadow, 1)
 	addRim(button)
+	local shine = UiKit.frame(button, "Shine", Color3.new(1, 1, 1), UDim2.new(), UDim2.fromScale(1, 1))
+	shine.BackgroundTransparency = 0.85
+	shine.Visible = false
+	round(shine, UDim.new(0, Post.corner))
 	button.MouseEnter:Connect(function()
-		button.BackgroundColor3 = base:Lerp(Color3.new(1, 1, 1), 0.15)
+		shine.Visible = button.Active
 	end)
 	button.MouseLeave:Connect(function()
-		button.BackgroundColor3 = base
+		shine.Visible = false
 	end)
 	return button
 end
@@ -267,6 +270,36 @@ function PostKit.closeButton(board: GuiObject, onClose: () -> ()): TextButton
 	return close
 end
 
+-- A paper card with a big value and a small caption under it. Returns both labels.
+function PostKit.statCard(parent: Instance, name: string, position: UDim2, size: UDim2): (TextLabel, TextLabel)
+	local card = UiKit.frame(parent, name, colors.card, position, size)
+	UiKit.border(card, colors.paperDark, 1)
+	local value = PostKit.text(card, "Value", "", 26, colors.ink, true)
+	value.TextXAlignment = Enum.TextXAlignment.Center
+	value.Position = UDim2.fromOffset(0, 8)
+	value.Size = UDim2.new(1, 0, 0.5, 0)
+	local caption = PostKit.text(card, "Caption", "", 15, colors.inkMuted)
+	caption.TextXAlignment = Enum.TextXAlignment.Center
+	caption.AnchorPoint = Vector2.new(0, 1)
+	caption.Position = UDim2.new(0, 0, 1, -6)
+	caption.Size = UDim2.new(1, 0, 0, 20)
+	return value, caption
+end
+
+-- A round badge with a tier letter.
+function PostKit.tierBadge(parent: Instance, tierId: string, color: Color3, position: UDim2, size: UDim2): TextLabel
+	local badge = PostKit.text(parent, "Tier", tierId, math.floor(size.Y.Offset * 0.7), colors.cream)
+	badge.TextXAlignment = Enum.TextXAlignment.Center
+	badge.BackgroundTransparency = 0
+	badge.BackgroundColor3 = color
+	badge.BorderSizePixel = 0
+	badge.Position = position
+	badge.Size = size
+	round(badge, UDim.new(1, 0))
+	PostKit.outline(badge)
+	return badge
+end
+
 -- A red ink stamp ("KLAAR"). With `animate` it slaps onto the paper.
 function PostKit.stamp(parent: Instance, text: string, position: UDim2, size: UDim2, animate: boolean?): TextLabel
 	local stamp = PostKit.text(parent, "Stamp", text, math.floor(size.Y.Offset * 0.55), colors.red)
@@ -290,12 +323,13 @@ function PostKit.stamp(parent: Instance, text: string, position: UDim2, size: UD
 	return stamp
 end
 
--- A photo hung up with a red pin. Returns the photo and the window inside its white border.
-function PostKit.photo(parent: Instance, name: string, position: UDim2, size: UDim2, caption: string?): (Frame, Frame)
+-- A photo hung up with a red pin. Returns the photo and the window inside its white border, which
+-- leaves `bottom` pixels free under it (default: enough for the caption).
+function PostKit.photo(parent: Instance, name: string, position: UDim2, size: UDim2, caption: string?, bottom: number?): (Frame, Frame)
 	local photo = UiKit.frame(parent, name, Color3.new(1, 1, 1), position, size)
 	UiKit.border(photo, colors.paperDark, 1)
-	local bottom = if caption then 46 else 12
-	local window = UiKit.frame(photo, "Window", colors.blue, UDim2.fromOffset(12, 12), UDim2.new(1, -24, 1, -12 - bottom))
+	local space = bottom or (if caption then 46 else 12)
+	local window = UiKit.frame(photo, "Window", colors.blue, UDim2.fromOffset(12, 12), UDim2.new(1, -24, 1, -12 - space))
 	window.ClipsDescendants = true
 	UiKit.gradient(window, Color3.fromRGB(146, 184, 196), Color3.fromRGB(216, 208, 170))
 	if caption then

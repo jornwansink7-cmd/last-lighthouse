@@ -1,6 +1,6 @@
 --!strict
--- The dark window in the boat menus (ChartMenu) that shows the enemies of a destination in 3D, one at
--- a time, with arrows to the next and the previous one and a name plate below.
+-- The photo in the boat menus (ChartMenu) that shows the enemies of a destination in 3D, one at
+-- a time, with arrows to the next and the previous one and the name on its white border.
 -- The voxel models (shared/EnemyMeshBuilder) load when they are first shown and are kept for the next
 -- time. A boss without a voxel model or a model that cannot load is shown as the placeholder body.
 
@@ -14,17 +14,19 @@ local EnemyMeshes = require(ReplicatedStorage.Shared.Config.EnemyMeshes)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local EnemyMeshBuilder = require(ReplicatedStorage.Shared.EnemyMeshBuilder)
 local EnemyShapes = require(ReplicatedStorage.Shared.EnemyShapes)
+local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 
-local colors = Theme.colors
+local colors = Theme.post.colors
 
-local PLATE_HEIGHT = 62
-local ARROW_SIZE = Vector2.new(42, 64)
+local PLATE_HEIGHT = 62 -- white border under the picture
+local BORDER = 12
+local ARROW_SIZE = Vector2.new(38, 56)
 local SWAY = 0.45 -- radians the view turns left and right
 local SWAY_SPEED = 0.7
 local FOV = 35
 local MARGIN = 1.12 -- space around the body
-local NAME_SIZE = 30
+local NAME_SIZE = 24
 
 export type Item = { roleId: string, modelId: string, bossId: string?, name: string, note: string }
 export type Boss = { id: string, name: string }
@@ -99,13 +101,11 @@ end
 -- Builds the window. Returns the function that fills it: `key` names the destination; with the same
 -- key the chosen enemy stays.
 function EnemyPreview.create(page: Frame, gui: ScreenGui, position: UDim2, size: Vector2): (string, { Item }) -> ()
-	local window = UiKit.frame(page, "View", colors.panel, position, UDim2.fromOffset(size.X, size.Y))
-	UiKit.gradient(window, colors.panel, colors.sea)
-	UiKit.border(window, colors.gold, 3)
+	local photo, window = PostKit.photo(page, "View", position, UDim2.fromOffset(size.X, size.Y), nil, PLATE_HEIGHT)
 	local viewport = Instance.new("ViewportFrame")
 	viewport.Name = "Model"
 	viewport.BackgroundTransparency = 1
-	viewport.Size = UDim2.new(1, 0, 1, -PLATE_HEIGHT)
+	viewport.Size = UDim2.fromScale(1, 1)
 	viewport.Ambient = Color3.fromRGB(150, 150, 165)
 	viewport.LightColor = Color3.fromRGB(255, 236, 200)
 	viewport.LightDirection = Vector3.new(-0.6, -0.8, 1)
@@ -115,21 +115,20 @@ function EnemyPreview.create(page: Frame, gui: ScreenGui, position: UDim2, size:
 	camera.Parent = viewport
 	viewport.CurrentCamera = camera
 
-	local function centred(parent: Instance, name: string, font: Font, textSize: number, color: Color3, y: number, height: number): TextLabel
-		local label = UiKit.label(parent, name, "", font, textSize, color)
+	local function centred(parent: Instance, name: string, textSize: number, color: Color3, position: UDim2, height: number, typed: boolean?): TextLabel
+		local label = PostKit.text(parent, name, "", textSize, color, typed)
 		label.TextXAlignment = Enum.TextXAlignment.Center
-		label.Position = UDim2.fromOffset(8, y)
+		label.Position = position
 		label.Size = UDim2.new(1, -16, 0, height)
 		return label
 	end
-	local plate = UiKit.frame(window, "Plate", colors.textStroke, UDim2.new(0, 0, 1, -PLATE_HEIGHT), UDim2.new(1, 0, 0, PLATE_HEIGHT))
-	local nameLabel = centred(plate, "Name", Theme.fonts.title, NAME_SIZE, colors.text, 2, 34)
+	local nameLabel = centred(photo, "Name", NAME_SIZE, colors.ink, UDim2.new(0, 8, 1, 4 - PLATE_HEIGHT), 32, true)
 	nameLabel.TextScaled = true -- long names get smaller
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = NAME_SIZE
 	limit.Parent = nameLabel
-	local noteLabel = centred(plate, "Note", Theme.fonts.body, 18, colors.textMuted, 34, 22)
-	local loadingLabel = centred(viewport, "Loading", Theme.fonts.body, 20, colors.textMuted, (size.Y - PLATE_HEIGHT) / 2 - 12, 24)
+	local noteLabel = centred(photo, "Note", 15, colors.inkMuted, UDim2.new(0, 8, 1, 35 - PLATE_HEIGHT), 20)
+	local loadingLabel = centred(window, "Loading", 18, colors.ink, UDim2.new(0, 8, 0.5, -12), 24)
 	loadingLabel.Text = "Laden..."
 	loadingLabel.Visible = false
 
@@ -172,7 +171,7 @@ function EnemyPreview.create(page: Frame, gui: ScreenGui, position: UDim2, size:
 			local boxCFrame, boxSize = model:GetBoundingBox()
 			centre = boxCFrame.Position
 			-- Far enough for the whole body, also while the view turns.
-			local aspect = size.X / (size.Y - PLATE_HEIGHT)
+			local aspect = (size.X - BORDER * 2) / (size.Y - PLATE_HEIGHT - BORDER)
 			local needed = math.max(boxSize.Y, math.max(boxSize.X, boxSize.Z) * 1.1 / aspect)
 			distance = needed / 2 / math.tan(math.rad(FOV / 2)) * MARGIN + boxSize.Z / 2
 			model.Parent = viewport
@@ -193,22 +192,19 @@ function EnemyPreview.create(page: Frame, gui: ScreenGui, position: UDim2, size:
 
 	local arrows: { TextButton } = {}
 	for _, step in { -1, 1 } do
-		local button = Instance.new("TextButton")
-		button.Name = if step < 0 then "Previous" else "Next"
-		button.Text = if step < 0 then "<" else ">"
-		button.FontFace = Theme.fonts.title
-		button.TextSize = 34
-		button.TextColor3 = colors.gold
-		button.BackgroundColor3 = colors.textStroke
-		button.BackgroundTransparency = 0.3
-		button.BorderSizePixel = 0
+		local button = PostKit.button(
+			window,
+			if step < 0 then "Previous" else "Next",
+			if step < 0 then "<" else ">",
+			UDim2.new(if step < 0 then 0 else 1, if step < 0 then 6 else -6, 0.5, 0),
+			UDim2.fromOffset(ARROW_SIZE.X, ARROW_SIZE.Y)
+		)
 		button.AnchorPoint = Vector2.new(if step < 0 then 0 else 1, 0.5)
-		button.Position = UDim2.new(if step < 0 then 0 else 1, if step < 0 then 6 else -6, 0.5, -PLATE_HEIGHT / 2)
-		button.Size = UDim2.fromOffset(ARROW_SIZE.X, ARROW_SIZE.Y)
-		button.Parent = window
+		button.TextSize = 26
 		button.Activated:Connect(function()
 			selected = (selected - 1 + step) % #items + 1
 			update()
+			PostKit.sway(photo)
 		end)
 		table.insert(arrows, button)
 	end
@@ -216,6 +212,7 @@ function EnemyPreview.create(page: Frame, gui: ScreenGui, position: UDim2, size:
 	return function(key: string, newItems: { Item })
 		if key ~= destination then
 			destination = key
+			PostKit.sway(photo)
 			selected = 1
 		end
 		items = newItems
