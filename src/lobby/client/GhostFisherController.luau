@@ -12,6 +12,7 @@ local GameState = require(ReplicatedStorage.Shared.GameState)
 local LobbyMeshParts = require(ReplicatedStorage.Shared.Config.LobbyMeshParts)
 local LobbyModelBuilder = require(script.Parent.LobbyModelBuilder)
 local LobbyModels = require(ReplicatedStorage.Shared.Config.LobbyModels)
+local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local UpgradeMenuController = require(script.Parent.UpgradeMenuController)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 
@@ -90,30 +91,6 @@ local function update(dt: number, target: Vector3)
 	put("RightArm", turned(torso, "RightArm", CFrame.Angles(math.rad(tug * 8), 0, 0)))
 end
 
-local function speechBubble(anchor: BasePart): (BillboardGui, TextLabel)
-	local gui = Instance.new("BillboardGui")
-	gui.Name = "Speech"
-	gui.Size = UDim2.fromOffset(280, 70)
-	gui.StudsOffset = Vector3.new(0, 2.2, 0)
-	gui.MaxDistance = 60
-	gui.Adornee = anchor
-	gui.Enabled = false
-	local label = Instance.new("TextLabel")
-	label.Size = UDim2.fromScale(1, 1)
-	label.BackgroundColor3 = Color3.fromRGB(20, 30, 40)
-	label.BackgroundTransparency = 0.15
-	label.TextColor3 = Color3.fromRGB(205, 245, 255)
-	label.TextWrapped = true
-	label.TextSize = 17
-	label.Font = Enum.Font.GothamMedium
-	label.Parent = gui
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 8)
-	corner.Parent = label
-	gui.Parent = anchor
-	return gui, label
-end
-
 local function nextLine(count: number): string
 	local bought = player:GetAttribute(PlayerAttr.UpgradesBought)
 	local done = if typeof(bought) == "number" then bought else 0
@@ -150,7 +127,7 @@ function GhostFisherController:Start()
 	prompt.Parent = anchor
 	prompt.Triggered:Connect(UpgradeMenuController.open)
 
-	local bubble, label = speechBubble(anchor)
+	local bubble, label = PostKit.speech(anchor, 2.2)
 	local said = 0
 	local near = false
 	local token = 0

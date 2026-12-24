@@ -351,10 +351,7 @@ function PostKit.list(parent: Instance, name: string, position: UDim2, size: UDi
 	layout.Parent = list
 	-- The canvas is as high as the contents (AutomaticCanvasSize cuts off the last row in a shrunken menu).
 	local function fit()
-		local menu = list:FindFirstAncestor("Menu")
-		local shrink = if menu then menu:FindFirstChild("FitScale") else nil
-		local scale = if shrink and shrink:IsA("UIScale") and shrink.Scale > 0 then shrink.Scale else 1
-		list.CanvasSize = UDim2.fromOffset(0, math.ceil(layout.AbsoluteContentSize.Y / scale) + 10)
+		list.CanvasSize = UDim2.fromOffset(0, math.ceil(layout.AbsoluteContentSize.Y / UiKit.menuScale(list)) + 10)
 	end
 	layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fit)
 	fit()
@@ -390,6 +387,28 @@ function PostKit.setEnabled(button: TextButton, enabled: boolean, color: Color3)
 	button.Active = enabled
 	button.BackgroundColor3 = if enabled then color else colors.inkMuted
 	button.TextColor3 = if enabled then colors.cream else colors.creamMuted
+end
+
+-- What someone in the world says: a note of paper `lift` studs above `anchor`. Returns it (switched
+-- off) and its text.
+function PostKit.speech(anchor: BasePart, lift: number): (BillboardGui, TextLabel)
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "Speech"
+	gui.Size = UDim2.fromOffset(300, 78)
+	gui.StudsOffset = Vector3.new(0, lift, 0)
+	gui.MaxDistance = 60
+	gui.LightInfluence = 0
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	gui.Adornee = anchor
+	gui.Enabled = false
+	local paper = PostKit.paper(gui, "Paper", UDim2.fromOffset(2, 2), UDim2.new(1, -4, 1, -4))
+	local label = PostKit.text(paper, "Text", "", 18, colors.ink)
+	label.TextXAlignment = Enum.TextXAlignment.Center
+	label.TextWrapped = true
+	label.Position = UDim2.fromOffset(12, 4)
+	label.Size = UDim2.new(1, -24, 1, -8)
+	gui.Parent = anchor
+	return gui, label
 end
 
 -- Several lines of normal text, from the top.
@@ -452,8 +471,9 @@ function PostKit.tierBadge(parent: Instance, tierId: string, color: Color3, posi
 end
 
 -- A red ink stamp ("KLAAR"). With `animate` it slaps onto the paper.
-function PostKit.stamp(parent: Instance, text: string, position: UDim2, size: UDim2, animate: boolean?): TextLabel
-	local stamp = PostKit.text(parent, "Stamp", text, math.floor(size.Y.Offset * 0.55), colors.red)
+function PostKit.stamp(parent: Instance, text: string, position: UDim2, size: UDim2, animate: boolean?, color: Color3?): TextLabel
+	local ink = color or colors.red
+	local stamp = PostKit.text(parent, "Stamp", text, math.floor(size.Y.Offset * 0.55), ink)
 	stamp.TextXAlignment = Enum.TextXAlignment.Center
 	stamp.AnchorPoint = Vector2.new(0.5, 0.5)
 	stamp.Position = position
@@ -461,7 +481,7 @@ function PostKit.stamp(parent: Instance, text: string, position: UDim2, size: UD
 	stamp.Rotation = -6
 	stamp.ZIndex = 5
 	round(stamp, UDim.new(0, 3))
-	UiKit.border(stamp, colors.red, 3)
+	UiKit.border(stamp, ink, 3)
 	if animate then
 		local scale = Instance.new("UIScale")
 		scale.Scale = 2.2

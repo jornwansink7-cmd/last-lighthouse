@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local StorySearch = require(ReplicatedStorage.Shared.Config.StorySearch)
+local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 
 local Util = {}
 
@@ -129,8 +130,8 @@ function Util.note(part: BasePart, title: string, text: string)
 	label.BackgroundTransparency = 1
 	label.Size = UDim2.fromScale(1, 1)
 	label.TextScaled = true
-	label.TextColor3 = Color3.fromRGB(45, 30, 20)
-	label.FontFace = Font.new("rbxasset://fonts/families/Fondamento.json", Enum.FontWeight.Bold)
+	label.TextColor3 = Theme.post.colors.ink
+	label.FontFace = Theme.post.fonts.typed
 	label.Text = `{title}\n{text}`
 	label.Parent = gui
 	local padding = Instance.new("UIPadding")

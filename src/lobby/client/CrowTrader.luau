@@ -11,6 +11,7 @@ local RunService = game:GetService("RunService")
 local LobbyMeshParts = require(ReplicatedStorage.Shared.Config.LobbyMeshParts)
 local LobbyModelBuilder = require(script.Parent.LobbyModelBuilder)
 local LobbyModels = require(ReplicatedStorage.Shared.Config.LobbyModels)
+local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local Reroll = require(ReplicatedStorage.Shared.Config.Reroll)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 
@@ -43,30 +44,6 @@ local function load(parent: Instance)
 	end
 	model.Parent = parent
 	parts = loaded
-end
-
-local function speechBubble(anchor: BasePart)
-	local gui = Instance.new("BillboardGui")
-	gui.Name = "Speech"
-	gui.Size = UDim2.fromOffset(280, 70)
-	gui.StudsOffset = Vector3.new(0, 1.6, 0)
-	gui.MaxDistance = 60
-	gui.Adornee = anchor
-	gui.Enabled = false
-	local label = Instance.new("TextLabel")
-	label.Size = UDim2.fromScale(1, 1)
-	label.BackgroundColor3 = Color3.fromRGB(28, 24, 34)
-	label.BackgroundTransparency = 0.15
-	label.TextColor3 = Color3.fromRGB(255, 226, 150)
-	label.TextWrapped = true
-	label.TextSize = 17
-	label.Font = Enum.Font.GothamMedium
-	label.Parent = gui
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 8)
-	corner.Parent = label
-	gui.Parent = anchor
-	bubble, bubbleLabel = gui, label
 end
 
 -- Shows a line above his head for a few seconds.
@@ -145,7 +122,7 @@ function CrowTrader.start(restored: Instance)
 	home = LobbyModels.frame(spot) * CFrame.new(config.offset)
 	local anchor = restored:WaitForChild("CrowSpot", 30)
 	if anchor and anchor:IsA("BasePart") then
-		speechBubble(anchor)
+		bubble, bubbleLabel = PostKit.speech(anchor, 1.6)
 	end
 	task.spawn(function()
 		local ok, err = (pcall :: any)(load, restored)

@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Survivors = require(ReplicatedStorage.Shared.Config.Survivors)
+local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local EnemyAI = require(script.Parent.Match.EnemyAI)
 local WalkGraph = require(script.Parent.Match.WalkGraph)
@@ -22,8 +23,8 @@ local FOLDER_NAME = "Survivors"
 local SKIN = Color3.fromRGB(230, 200, 170)
 local HEAD_SIZE = 1.6
 local ARRIVE = 0.5 -- studs: close enough to their place behind the player
-local BAR_FULL = Color3.fromRGB(110, 220, 120)
-local BAR_LOW = Color3.fromRGB(230, 80, 60)
+local BAR_FULL = Theme.post.colors.green
+local BAR_LOW = Theme.post.colors.red
 
 type Follower = {
 	id: string,
@@ -92,15 +93,15 @@ local function build(survivor: Survivors.Survivor): (Model, Frame, ProximityProm
 	label.Size = UDim2.new(1, 0, 0, 22)
 	label.BackgroundTransparency = 1
 	label.Text = survivor.name
-	label.TextColor3 = Color3.new(1, 1, 1)
+	label.TextColor3 = Theme.post.colors.cream
 	label.TextStrokeTransparency = 0.3
 	label.TextScaled = true
-	label.Font = Enum.Font.GothamBold
+	label.FontFace = Theme.post.fonts.body
 	label.Parent = tag
 	local track = Instance.new("Frame")
 	track.Position = UDim2.new(0.15, 0, 0, 25)
 	track.Size = UDim2.new(0.7, 0, 0, 6)
-	track.BackgroundColor3 = Color3.fromRGB(30, 26, 30)
+	track.BackgroundColor3 = Theme.post.colors.enamelLight
 	track.BorderSizePixel = 0
 	track.Parent = tag
 	local bar = Instance.new("Frame")

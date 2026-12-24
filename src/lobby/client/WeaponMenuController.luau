@@ -300,7 +300,7 @@ local function buildList(surface: Frame)
 			label.Size = UDim2.new(1, -4, 0, 20)
 			return label
 		end
-		local name = line("Name", 16, 88)
+		local name = line("Name", 15, 88)
 		name.Text = Weapons[weaponId].displayName
 		local status = line("Status", 15, 108)
 		button.Activated:Connect(function()

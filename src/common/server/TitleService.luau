@@ -51,7 +51,7 @@ local function apply(player: Player)
 	name.BackgroundTransparency = 1
 	name.FontFace = Theme.post.fonts.body
 	name.TextSize = 18
-	name.TextColor3 = Theme.colors.text
+	name.TextColor3 = Theme.post.colors.cream
 	name.TextStrokeTransparency = 0.4
 	name.Text = player.DisplayName
 	name.Size = UDim2.new(1, 0, 0.45, 0)
@@ -61,7 +61,7 @@ local function apply(player: Player)
 	title.BackgroundTransparency = 1
 	title.FontFace = Theme.post.fonts.typed
 	title.TextSize = 22
-	title.TextColor3 = Theme.colors.gold
+	title.TextColor3 = Theme.post.colors.note
 	title.TextStrokeTransparency = 0.3
 	title.Text = Upgrades.effects.title
 	title.Position = UDim2.fromScale(0, 0.45)

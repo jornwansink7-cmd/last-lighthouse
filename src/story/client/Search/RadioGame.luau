@@ -7,12 +7,13 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
-local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
+local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local SearchPanel = require(script.Parent.SearchPanel)
 
-local colors = Theme.colors
+local colors = SearchPanel.colors
+local DIAL_MARKS = 40 -- stripes on the scale
 local ACTION = "SearchRadioDial"
 
 local function open(panel: Frame, data: { [string]: any }, finish: SearchPanel.Finish): () -> ()
@@ -20,15 +21,24 @@ local function open(panel: Frame, data: { [string]: any }, finish: SearchPanel.F
 	local tolerance = tonumber(data.tolerance) or 4
 	local holdTime = tonumber(data.holdTime) or 2.5
 	local speed = tonumber(data.speed) or 30
-	SearchPanel.text(panel, "Title", "Radio afstemmen", 30, 18)
-	local info = SearchPanel.text(panel, "Info", "Draai met A en D tot je een stem hoort", 20, 64, colors.textMuted)
-	local bar = SearchPanel.bar(panel, "Dial", 112, 34)
-	local needle = UiKit.frame(bar, "Needle", colors.danger, UDim2.fromScale(0, -0.2), UDim2.new(0, 4, 1.4, 0))
+	SearchPanel.title(panel, "Radio afstemmen")
+	local info = SearchPanel.text(panel, "Info", "Draai met A en D tot je een stem hoort", 20, 70)
+	-- The dial: a lit paper scale with stripes, a red needle runs over it.
+	local bar = SearchPanel.plate(panel, "Dial", 114, 72)
+	bar.BackgroundColor3 = colors.note
+	for index = 1, DIAL_MARKS - 1 do
+		local long = index % 5 == 0
+		UiKit.frame(bar, "Mark", colors.ink, UDim2.new(index / DIAL_MARKS, -1, 0, 0), UDim2.new(0, 2, if long then 0.55 else 0.3, 0))
+	end
+	local needle = UiKit.frame(bar, "Needle", colors.red, UDim2.fromScale(0, 0), UDim2.new(0, 5, 1, 0))
 	needle.AnchorPoint = Vector2.new(0.5, 0)
-	local signalBar = SearchPanel.bar(panel, "Signal", 168, 16)
-	local signal = UiKit.frame(signalBar, "Fill", colors.good, UDim2.new(), UDim2.fromScale(0, 1))
-	local left = SearchPanel.button(panel, "Left", "<", UDim2.new(0.5, -130, 0, 200), UDim2.fromOffset(80, 50))
-	local right = SearchPanel.button(panel, "Right", ">", UDim2.new(0.5, 50, 0, 200), UDim2.fromOffset(80, 50))
+	local caption = SearchPanel.text(panel, "SignalCaption", "Ontvangst", 17, 194)
+	caption.TextXAlignment = Enum.TextXAlignment.Left
+	caption.Position = UDim2.fromOffset(42, 194)
+	local signal = PostKit.bar(panel, UDim2.fromOffset(142, 202), UDim2.new(1, -184, 0, 14), colors.green)
+	signal.Size = UDim2.fromScale(0, 1)
+	local left = SearchPanel.button(panel, "Left", "<", UDim2.new(0.5, -150, 0, 246), UDim2.fromOffset(120, 60))
+	local right = SearchPanel.button(panel, "Right", ">", UDim2.new(0.5, 30, 0, 246), UDim2.fromOffset(120, 60))
 	local value = if target > 50 then 5 else 95
 	local direction = 0
 	local held = 0
@@ -67,7 +77,7 @@ local function open(panel: Frame, data: { [string]: any }, finish: SearchPanel.F
 		end
 		local move = if direction ~= 0 then direction else buttonHeld
 		value = math.clamp(value + move * speed * dt, 0, 100)
-		needle.Position = UDim2.fromScale(value / 100, -0.2)
+		needle.Position = UDim2.fromScale(value / 100, 0)
 		local off = math.abs(value - target)
 		local strength = math.clamp(1 - off / 30, 0, 1)
 		signal.Size = UDim2.fromScale(strength, 1)

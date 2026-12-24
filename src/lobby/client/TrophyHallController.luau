@@ -23,7 +23,7 @@ local GameState = require(ReplicatedStorage.Shared.GameState)
 local EnemyPreview = require(script.Parent.EnemyPreview)
 
 local PlayerAttr = GameState.PlayerAttributes
-local colors = Theme.colors
+local colors = Theme.post.colors
 
 local player = Players.LocalPlayer
 
@@ -123,7 +123,7 @@ local function buildPedestal(boss: Boss, top: CFrame): Pedestal
 	local label = Instance.new("TextLabel")
 	label.BackgroundTransparency = 1
 	label.Size = UDim2.fromScale(1, 1)
-	label.FontFace = Theme.fonts.title
+	label.FontFace = Theme.post.fonts.typed
 	label.TextSize = 16
 	label.TextStrokeTransparency = 0.4
 	label.Parent = tag
@@ -174,7 +174,7 @@ local function buildBoard(origin: CFrame)
 		"RankingBoard",
 		Vector3.new(spec.size.X, spec.size.Y, 0.1),
 		origin * CFrame.new(spec.at + Vector3.new(0, 0, 0.05)),
-		colors.panel,
+		colors.paper,
 		display
 	)
 	board.CanCollide = false
@@ -186,8 +186,8 @@ local function buildBoard(origin: CFrame)
 	gui.Parent = board
 	local title = Instance.new("TextLabel")
 	title.BackgroundTransparency = 1
-	title.FontFace = Theme.fonts.title
-	title.TextColor3 = colors.gold
+	title.FontFace = Theme.post.fonts.typed
+	title.TextColor3 = colors.red
 	title.TextScaled = true
 	title.Text = "Meeste vijanden verslagen"
 	title.Size = UDim2.fromScale(1, 0.14)
@@ -195,8 +195,8 @@ local function buildBoard(origin: CFrame)
 	title.Parent = gui
 	rankingText = Instance.new("TextLabel")
 	rankingText.BackgroundTransparency = 1
-	rankingText.FontFace = Theme.fonts.body
-	rankingText.TextColor3 = colors.text
+	rankingText.FontFace = Theme.post.fonts.body
+	rankingText.TextColor3 = colors.ink
 	rankingText.TextScaled = true
 	rankingText.TextXAlignment = Enum.TextXAlignment.Left
 	rankingText.TextYAlignment = Enum.TextYAlignment.Top
@@ -235,7 +235,7 @@ local function refresh()
 		local isDone = table.find(done, pedestal.name) ~= nil
 		pedestal.statue.Parent = if isDone and isNear then display else nil
 		pedestal.label.Text = if isDone then pedestal.name else "???"
-		pedestal.label.TextColor3 = if isDone then colors.gold else colors.textMuted
+		pedestal.label.TextColor3 = if isDone then colors.note else colors.creamMuted
 	end
 end
 

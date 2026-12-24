@@ -1,30 +1,14 @@
 --!strict
--- Shared UI style: dark panels with gold borders, fantasy serif fonts, parchment for menus.
+-- Shared UI style: colours, letters and times of the "Wachtpost" look (built by shared/PostKit).
 -- UiKit applies the borders and hover effects.
 
-local GRENZE_GOTISCH = "rbxasset://fonts/families/GrenzeGotisch.json"
-local FONDAMENTO = "rbxasset://fonts/families/Fondamento.json"
 local SPECIAL_ELITE = "rbxasset://fonts/families/SpecialElite.json"
 local BUILDER_SANS = "rbxasset://fonts/families/BuilderSans.json"
 
 local UiTheme = {
 	colors = {
-		panel = Color3.fromRGB(24, 20, 28), -- dark HUD panel
-		row = Color3.fromRGB(40, 33, 38), -- rows and cards inside a panel
-		parchment = Color3.fromRGB(236, 216, 170), -- menu pages (location choice, shop)
-		parchmentDark = Color3.fromRGB(214, 188, 134), -- lower edge of a parchment page
-		parchmentText = Color3.fromRGB(58, 38, 22),
-		wood = Color3.fromRGB(58, 38, 24), -- frame around menus
-		woodDark = Color3.fromRGB(34, 22, 15), -- empty or locked places in the wood
-		sea = Color3.fromRGB(58, 104, 118), -- water on the sea chart, background of the boss window
-		gold = Color3.fromRGB(214, 170, 82), -- panel borders, diamonds
-		goldDark = Color3.fromRGB(128, 94, 40), -- row borders, dividers
-		goldHover = Color3.fromRGB(255, 218, 120), -- button border on hover
-		text = Color3.fromRGB(244, 234, 214),
+		-- Signals: messages, damage numbers, the crosshair, coins and Schroot. The rest is in `post`.
 		textMuted = Color3.fromRGB(184, 172, 152),
-		textStroke = Color3.fromRGB(14, 10, 12),
-		healthFull = Color3.fromRGB(110, 200, 90),
-		healthEmpty = Color3.fromRGB(200, 60, 55),
 		danger = Color3.fromRGB(200, 60, 55),
 		dangerText = Color3.fromRGB(255, 120, 110), -- small red text on a dark panel
 		good = Color3.fromRGB(110, 200, 90),
@@ -36,24 +20,8 @@ local UiTheme = {
 		kill = Color3.fromRGB(230, 70, 60),
 		coin = Color3.fromRGB(255, 200, 70),
 		scrap = Color3.fromRGB(150, 158, 170), -- Schroot (Schrootexpeditie)
-		wave = Color3.fromRGB(245, 140, 30), -- the wave diamond
-		waveLight = Color3.fromRGB(255, 196, 74), -- light side of the lantern, glow, light beam
-		boss = Color3.fromRGB(220, 60, 50),
-		button = Color3.fromRGB(214, 170, 82),
-		buttonText = Color3.fromRGB(30, 20, 12),
-		buttonDisabled = Color3.fromRGB(60, 50, 50),
 	},
-	fonts = {
-		title = Font.new(GRENZE_GOTISCH, Enum.FontWeight.Bold), -- headings, numbers, buttons
-		body = Font.new(FONDAMENTO, Enum.FontWeight.Regular), -- normal text
-	},
-	strokes = {
-		panel = 2, -- gold border around panels and menus
-		row = 1, -- thin border around rows and cards
-		button = 2,
-	},
-	-- The "Wachtpost" look: brass gauges, enamel plates and paper notes (shared/PostKit). The colours and
-	-- fonts above are the old look, still used by the menus that are not converted yet.
+	-- The "Wachtpost" look: brass gauges, enamel plates and paper notes (shared/PostKit).
 	post = {
 		colors = {
 			enamel = Color3.fromRGB(30, 42, 66), -- plates
@@ -92,9 +60,10 @@ local UiTheme = {
 		stampTime = 0.22,
 		swayAngle = 4, -- degrees a photo sways when it is hung up
 	},
-	menuMargin = 40, -- pixels kept free around a menu before it shrinks on small screens
+	menuMargin = 20, -- pixels kept free around a menu before it shrinks on small screens
 	hudSize = Vector2.new(1280, 680), -- on smaller screens the match HUD shrinks (minimum hudMinScale)
 	hudMinScale = 0.5,
+	smallScreen = { below = 0.8, grow = 1.35, upTo = 20 }, -- shrunk further than `below`: texts up to size `upTo` grow, at most `grow` times and only where they fit
 	lowHealth = 0.5, -- health bars turn red below this fraction
 	openTime = 0.18, -- seconds a menu takes to pop open
 	openScale = 0.92, -- size a menu starts at when it opens

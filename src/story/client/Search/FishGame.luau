@@ -6,12 +6,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
-local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local SearchPanel = require(script.Parent.SearchPanel)
 
-local colors = Theme.colors
+local colors = SearchPanel.colors
 local MISSES = 3
 
 local function open(panel: Frame, data: { [string]: any }, finish: SearchPanel.Finish): () -> ()
@@ -19,16 +18,25 @@ local function open(panel: Frame, data: { [string]: any }, finish: SearchPanel.F
 	local waitMin = tonumber(data.waitMin) or 1.5
 	local waitMax = tonumber(data.waitMax) or 4
 	local window = tonumber(data.window) or 0.9
-	SearchPanel.text(panel, "Title", "Hengelen", 30, 18)
-	local info = SearchPanel.text(panel, "Info", "Wacht tot de dobber zakt...", 20, 64, colors.textMuted)
-	local water = UiKit.frame(panel, "Water", colors.sea, UDim2.new(0, 40, 0, 110), UDim2.new(1, -80, 0, 60))
-	local float = UiKit.frame(water, "Float", colors.danger, UDim2.fromScale(0.5, 0.2), UDim2.fromOffset(18, 18))
+	SearchPanel.title(panel, "Hengelen")
+	local info = SearchPanel.text(panel, "Info", "Wacht tot de dobber zakt...", 20, 70)
+	-- A window on the sea: the float hangs on its line, half in the water.
+	local view = SearchPanel.plate(panel, "Water", 112, 104)
+	view.ClipsDescendants = true
+	UiKit.gradient(view, colors.sea, colors.card)
+	local float = UiKit.frame(view, "Float", colors.red, UDim2.fromScale(0.5, 0.2), UDim2.fromOffset(20, 34))
 	float.AnchorPoint = Vector2.new(0.5, 0)
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(1, 0)
 	corner.Parent = float
-	local count = SearchPanel.text(panel, "Count", `0/{hits}`, 22, 180)
-	local button = SearchPanel.button(panel, "Press", "Ophalen!", UDim2.new(0.5, -90, 0, 216), UDim2.fromOffset(180, 50))
+	local line = UiKit.frame(float, "Line", colors.ink, UDim2.fromScale(0.5, 0), UDim2.fromOffset(2, 120))
+	line.AnchorPoint = Vector2.new(0.5, 1)
+	local waves = UiKit.frame(view, "Waves", colors.blue, UDim2.fromScale(0, 0.55), UDim2.fromScale(1, 0.45))
+	waves.BackgroundTransparency = 0.15
+	waves.ZIndex = 2
+	UiKit.frame(waves, "Foam", colors.card, UDim2.new(), UDim2.new(1, 0, 0, 3)).ZIndex = 2
+	local count = SearchPanel.text(panel, "Count", `0/{hits}`, 22, 220)
+	local button = SearchPanel.button(panel, "Press", "Ophalen!", UDim2.new(0.5, -110, 0, 262), UDim2.fromOffset(220, 58), colors.red)
 	local random = Random.new()
 	local good, misses = 0, 0
 	local over = false
@@ -43,7 +51,7 @@ local function open(panel: Frame, data: { [string]: any }, finish: SearchPanel.F
 		if misses >= MISSES then
 			over = true
 			info.Text = "De lijn breekt!"
-			info.TextColor3 = colors.dangerText
+			info.TextColor3 = colors.red
 			finish(false, "miss")
 		end
 	end
@@ -86,7 +94,7 @@ local function open(panel: Frame, data: { [string]: any }, finish: SearchPanel.F
 		elseif biting and now >= biteAt + window then
 			miss(`Te laat! ({MISSES - misses - 1} kansen over)`)
 		end
-		local bob = if biting then 0.55 else 0.2 + math.sin(now * 3) * 0.06
+		local bob = if biting then 0.5 else 0.32 + math.sin(now * 3) * 0.06
 		float.Position = UDim2.fromScale(0.5, bob)
 	end)
 	return function()

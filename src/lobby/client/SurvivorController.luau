@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Survivors = require(ReplicatedStorage.Shared.Config.Survivors)
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local PostKit = require(ReplicatedStorage.Shared.PostKit)
 
 local PlayerAttr = GameState.PlayerAttributes
 
@@ -47,31 +48,6 @@ local function groundAt(position: Vector3, ignore: { Instance }): Vector3?
 	return if result then result.Position else nil
 end
 
-local function bubble(head: BasePart, text: string): TextLabel
-	local gui = Instance.new("BillboardGui")
-	gui.Name = "Speech"
-	gui.Size = UDim2.fromOffset(260, 70)
-	gui.StudsOffset = Vector3.new(0, 2.6, 0)
-	gui.MaxDistance = 50
-	gui.Adornee = head
-	gui.Enabled = false
-	local label = Instance.new("TextLabel")
-	label.Size = UDim2.fromScale(1, 1)
-	label.BackgroundColor3 = Color3.fromRGB(25, 22, 30)
-	label.BackgroundTransparency = 0.15
-	label.TextColor3 = Color3.new(1, 1, 1)
-	label.TextWrapped = true
-	label.TextSize = 16
-	label.Font = Enum.Font.GothamMedium
-	label.Text = text
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 8)
-	corner.Parent = label
-	label.Parent = gui
-	gui.Parent = head
-	return label
-end
-
 local function build(survivor: Survivors.Survivor, parent: Folder)
 	local feet: Vector3? = nil
 	for _ = 1, GROUND_RETRIES do
@@ -88,7 +64,8 @@ local function build(survivor: Survivors.Survivor, parent: Folder)
 	makePart(model, "Body", Vector3.new(2, bodyHeight, 1.2), survivor.shirt, CFrame.new(base + Vector3.new(0, bodyHeight / 2, 0)))
 	local head = makePart(model, "Head", Vector3.one * HEAD_SIZE, SKIN, CFrame.new(base + Vector3.new(0, bodyHeight + HEAD_SIZE / 2, 0)))
 
-	local speech = bubble(head, survivor.islandLine)
+	local bubble, speech = PostKit.speech(head, 2.6)
+	speech.Text = survivor.islandLine
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = "Praten"
 	prompt.ObjectText = survivor.name
@@ -99,7 +76,7 @@ local function build(survivor: Survivors.Survivor, parent: Folder)
 	prompt.Triggered:Connect(function()
 		token += 1
 		local mine = token
-		local gui = speech.Parent :: BillboardGui
+		local gui = bubble
 		gui.Enabled = true
 		task.delay(Survivors.talkTime, function()
 			if token == mine then

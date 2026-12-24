@@ -212,9 +212,9 @@ function ChartMenu.create(menuName: string, count: number, onSelect: (number) ->
 	end
 
 	-- Right, at the top: the destination.
-	local header = text("Header", 16, RIGHT_X, 18, RIGHT_WIDTH, 20)
+	local header = text("Header", 16, RIGHT_X, 14, RIGHT_WIDTH, 20)
 	header.TextColor3 = colors.inkMuted
-	local title = text("Title", 36, RIGHT_X, 38, RIGHT_WIDTH - 130, 42, true)
+	local title = text("Title", 36, RIGHT_X, 40, RIGHT_WIDTH - 130, 42, true)
 	title.TextColor3 = colors.red
 	local rule = text("Rule", 18, RIGHT_X, 86, RIGHT_WIDTH, 46)
 	shrink(rule)
@@ -361,7 +361,8 @@ function ChartMenu.create(menuName: string, count: number, onSelect: (number) ->
 			if state.selected then
 				-- The tag hangs under the place.
 				tag.Text = title.Text
-				local width = tag.TextBounds.X + 20
+				-- While the place is loading the screen can be tiny, and then the text measures far too wide.
+				local width = math.min(math.ceil(tag.TextBounds.X / UiKit.menuScale(tag)) + 24, MAP_SIZE.X - 12)
 				tag.Size = UDim2.fromOffset(width, 26)
 				tag.Position = UDim2.fromOffset(
 					math.clamp(point.position.X, width / 2 + 6, MAP_SIZE.X - width / 2 - 6),

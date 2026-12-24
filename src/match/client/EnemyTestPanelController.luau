@@ -14,43 +14,26 @@ local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
-local UiKit = require(ReplicatedStorage.Shared.UiKit)
+local PostKit = require(ReplicatedStorage.Shared.PostKit)
 
 local MENU_NAME = "EnemyTestPanel"
 local BUTTON_HEIGHT = 30
 local PANEL_WIDTH = 240
 local PADDING = 12
 
-local colors = Theme.colors
+local colors = Theme.post.colors
 
 local EnemyTestPanelController = {}
 
 local function newButton(parent: Instance, name: string, text: string, order: number): TextButton
-	local button = Instance.new("TextButton")
-	button.Name = name
+	local button = PostKit.button(parent, name, text, UDim2.new(), UDim2.new(1, 0, 0, BUTTON_HEIGHT))
 	button.LayoutOrder = order
-	button.Size = UDim2.new(1, 0, 0, BUTTON_HEIGHT)
-	button.BackgroundColor3 = colors.button
-	button.FontFace = Theme.fonts.title
-	button.TextSize = 18
-	button.TextColor3 = colors.buttonText
-	button.Text = text
-	button.Parent = parent
-	Instance.new("UICorner").Parent = button
+	button.TextSize = 16
 	return button
 end
 
-local function newLabel(parent: Instance, text: string, size: number, color: Color3): TextLabel
-	local label = Instance.new("TextLabel")
-	label.BackgroundTransparency = 1
-	label.FontFace = Theme.fonts.title
-	label.TextSize = size
-	label.TextColor3 = color
-	label.TextStrokeTransparency = 0.5
-	label.TextXAlignment = Enum.TextXAlignment.Left
-	label.Text = text
-	label.Parent = parent
-	return label
+local function newLabel(parent: Instance, text: string, size: number, color: Color3, typed: boolean?): TextLabel
+	return PostKit.text(parent, "Label", text, size, color, typed)
 end
 
 function EnemyTestPanelController:Start()
@@ -63,21 +46,17 @@ function EnemyTestPanelController:Start()
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "EnemyTestPanel"
 	gui.ResetOnSpawn = false
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.DisplayOrder = 5
 
-	local hint = newLabel(gui, `[{keyName}] Testvijanden`, 16, colors.textMuted)
+	local hint = newLabel(gui, `[{keyName}] Testvijanden`, 16, colors.cream)
+	PostKit.outline(hint)
 	hint.Name = "Hint"
-	hint.Position = UDim2.fromOffset(16, 96) -- under the location name
+	hint.Position = UDim2.fromOffset(28, 110) -- under the location name
 	hint.Size = UDim2.fromOffset(200, 22)
 
-	local menu = Instance.new("Frame")
-	menu.Name = "Menu"
-	menu.Position = UDim2.fromOffset(16, 124)
-	menu.Size = UDim2.fromOffset(PANEL_WIDTH, 0)
+	local menu = PostKit.paper(gui, "Menu", UDim2.fromOffset(28, 138), UDim2.fromOffset(PANEL_WIDTH, 0))
 	menu.AutomaticSize = Enum.AutomaticSize.Y
-	menu.BackgroundColor3 = colors.panel
-	menu.BackgroundTransparency = 0.05
-	menu.Parent = gui
 
 	local padding = Instance.new("UIPadding")
 	padding.PaddingTop = UDim.new(0, PADDING)
@@ -91,11 +70,11 @@ function EnemyTestPanelController:Start()
 	layout.Padding = UDim.new(0, 6)
 	layout.Parent = menu
 
-	local title = newLabel(menu, "Testvijanden", 24, colors.gold)
+	local title = newLabel(menu, "Testvijanden", 24, colors.ink, true)
 	title.LayoutOrder = 0
 	title.Size = UDim2.new(1, 0, 0, 30)
 
-	local countLabel = newLabel(menu, "", 16, colors.text)
+	local countLabel = newLabel(menu, "", 16, colors.ink)
 	countLabel.Name = "Count"
 	countLabel.LayoutOrder = 1
 	countLabel.Size = UDim2.new(1, 0, 0, 20)
@@ -119,8 +98,7 @@ function EnemyTestPanelController:Start()
 		end)
 	end
 	local clear = newButton(menu, "Clear", "Alles weg", 102)
-	clear.BackgroundColor3 = colors.danger
-	clear.TextColor3 = colors.text
+	clear.BackgroundColor3 = colors.red
 	clear.Activated:Connect(function()
 		spawnRemote:FireServer("Clear")
 	end)
@@ -131,7 +109,6 @@ function EnemyTestPanelController:Start()
 		MenuStack.close(MENU_NAME)
 	end)
 
-	UiKit.skin(gui)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 
 	MenuStack.register(MENU_NAME, function(visible: boolean)

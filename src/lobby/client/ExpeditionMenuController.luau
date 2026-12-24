@@ -46,7 +46,7 @@ end
 local function howRows(): { ChartMenu.ListRow }
 	return {
 		{ text = "Doorzoek hopen en kratten", value = "schroot", color = colors.scrap },
-		{ text = "Roep de boot bij de vuurpijl", value = `{Expeditions.extractionTime} s standhouden`, color = colors.info },
+		{ text = "Roep de boot", value = `{Expeditions.extractionTime} s volhouden`, color = colors.info },
 		{ text = "Ontsnapt", value = "alles bewaard", color = colors.good },
 		{ text = "Gevallen", value = `{math.floor(Expeditions.deathKeep * 100)}% bewaard`, color = colors.danger },
 	}

@@ -24,11 +24,10 @@ local SearchPanel = require(script.Parent.Search.SearchPanel)
 
 local Attr = GameState.Attributes
 local PlayerAttr = GameState.PlayerAttributes
-local colors = Theme.colors
 local post = Theme.post.colors
 
 local MENU_NAME = "SearchGame"
-local MENU_SIZE = Vector2.new(520, 340)
+local MENU_SIZE = Vector2.new(560, 412)
 local RESULT_SECONDS = 0.9 -- the result stays on screen this long
 local MARK_CHECK = 0.1 -- seconds between two beam checks
 
@@ -113,12 +112,15 @@ end
 local function buildMenu()
 	menuGui = Instance.new("ScreenGui")
 	menuGui.Name = "SearchGame"
+	menuGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	menuGui.ResetOnSpawn = false
 	menuGui.DisplayOrder = 20
 	menuGui.Parent = player:WaitForChild("PlayerGui")
-	board = UiKit.menuBoard(menuGui, MENU_SIZE)
-	content = UiKit.frame(board, "Content", colors.panel, UDim2.fromOffset(8, 8), UDim2.new(1, -16, 1, -16))
-	UiKit.closeButton(board, function()
+	local paper: Frame
+	board, paper = PostKit.clipboard(menuGui, MENU_SIZE, "")
+	content = UiKit.frame(paper, "Content", post.paper, UDim2.new(), UDim2.fromScale(1, 1))
+	content.BackgroundTransparency = 1
+	PostKit.closeButton(board, function()
 		if activeToken then
 			answer(activeToken, false, "cancel")
 		end
@@ -145,9 +147,9 @@ local function buildHud()
 	hud.Name = "SearchHud"
 	hud.ResetOnSpawn = false
 	hud.Parent = player:WaitForChild("PlayerGui")
-	detectorFrame, detectorFill = bar("Detector", "Detector", -200, colors.info)
+	detectorFrame, detectorFill = bar("Detector", "Detector", -200, post.blue)
 	detectorCaption = detectorFrame:FindFirstChild("Caption") :: TextLabel
-	breathFrame, breathFill = bar("Breath", "Adem", -264, colors.info)
+	breathFrame, breathFill = bar("Breath", "Adem", -264, post.blue)
 	carryLabel = PostKit.text(hud, "Carry", "", 20, post.cream)
 	carryLabel.TextXAlignment = Enum.TextXAlignment.Center
 	carryLabel.BackgroundColor3 = post.enamel
@@ -258,7 +260,7 @@ local function updateBreath()
 	breathFrame.Visible = show
 	if show then
 		breathFill.Size = UDim2.fromScale(air :: number, 1)
-		breathFill.BackgroundColor3 = if (air :: number) < 0.25 then colors.danger else colors.info
+		breathFill.BackgroundColor3 = if (air :: number) < 0.25 then post.red else post.blue
 	end
 end
 

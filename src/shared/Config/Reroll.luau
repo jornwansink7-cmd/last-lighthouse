@@ -27,7 +27,7 @@ local Reroll = {
 	rarityShift = { [-2] = 8, [-1] = 30, [0] = 26, [1] = 28, [2] = 7, [3] = 1 } :: { [number]: number },
 
 	promptDistance = 10, -- studs: "Handelen" at the crow
-	menuSize = Vector2.new(1000, 620),
+	menuSize = Vector2.new(1120, 680),
 	rollTime = 1.6, -- seconds the result spins in the menu before it lands
 	cooldown = 0.6, -- seconds between two rerolls of one player (no spam)
 	distance = 14, -- studs: how close to the crow you must stand

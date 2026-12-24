@@ -13,6 +13,7 @@ local Enchantments = require(ReplicatedStorage.Shared.Config.Enchantments)
 local LobbyMeshParts = require(ReplicatedStorage.Shared.Config.LobbyMeshParts)
 local LobbyModelBuilder = require(script.Parent.LobbyModelBuilder)
 local LobbyModels = require(ReplicatedStorage.Shared.Config.LobbyModels)
+local PostKit = require(ReplicatedStorage.Shared.PostKit)
 
 local config = LobbyModels.wizard
 
@@ -49,30 +50,6 @@ local function load(parent: Instance)
 	end
 	model.Parent = parent
 	parts = loaded
-end
-
-local function speechBubble(anchor: BasePart)
-	local gui = Instance.new("BillboardGui")
-	gui.Name = "Speech"
-	gui.Size = UDim2.fromOffset(300, 70)
-	gui.StudsOffset = Vector3.new(0, 3.6, 0)
-	gui.MaxDistance = 60
-	gui.Adornee = anchor
-	gui.Enabled = false
-	local label = Instance.new("TextLabel")
-	label.Size = UDim2.fromScale(1, 1)
-	label.BackgroundColor3 = Color3.fromRGB(30, 22, 48)
-	label.BackgroundTransparency = 0.15
-	label.TextColor3 = Color3.fromRGB(226, 200, 255)
-	label.TextWrapped = true
-	label.TextSize = 17
-	label.Font = Enum.Font.GothamMedium
-	label.Parent = gui
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 8)
-	corner.Parent = label
-	gui.Parent = anchor
-	bubble, bubbleLabel = gui, label
 end
 
 local function makeSparks(anchor: BasePart)
@@ -178,7 +155,7 @@ function Wizard.start(restored: Instance)
 	home = homeFrame()
 	local anchor = restored:WaitForChild("WizardSpot", 30)
 	if anchor and anchor:IsA("BasePart") then
-		speechBubble(anchor)
+		bubble, bubbleLabel = PostKit.speech(anchor, 3.6)
 		makeSparks(anchor)
 	end
 	task.spawn(function()

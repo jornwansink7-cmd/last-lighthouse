@@ -52,7 +52,7 @@ end
 -- What finishing the stage gives: its weapon chest, coins hidden there, a clue.
 local function rewardRows(stage: number, config: StoryStages.StageConfig): { ChartMenu.ListRow }
 	local rows: { ChartMenu.ListRow } = {}
-	table.insert(rows, { text = ChestUtil.displayName(stage), value = `{ChestUtil.clearReward(stage)}× per keer`, color = colors.gold })
+	table.insert(rows, { text = ChestUtil.displayName(stage), value = `{ChestUtil.clearReward(stage)}× per keer`, color = colors.coin })
 	for _, step in stepsOf(config) do
 		if step.coins then
 			table.insert(rows, { text = "Een schat", value = `+{step.coins} coins`, color = colors.coin })

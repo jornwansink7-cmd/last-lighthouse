@@ -190,8 +190,8 @@ local function renderSlots(collection: AttachmentUtil.Collection)
 		if attachment then
 			drawTitle(card, attachment, 23)
 			line(card, "Bonus", AttachmentUtil.describe(attachment), 14, colors.ink, UDim2.fromOffset(15, 45), UDim2.new(1, -20, 0, 17))
-			local off = PostKit.button(card, "Unequip", "Afhalen", UDim2.new(1, -80, 0, 4), UDim2.fromOffset(74, 19))
-			off.TextSize = 13
+			local off = PostKit.button(card, "Unequip", "Afhalen", UDim2.new(1, -92, 0, 2), UDim2.fromOffset(88, 23))
+			off.TextSize = 14
 			off.Activated:Connect(function()
 				Remotes.get("UnequipAttachment"):FireServer(selectedWeapon, slotId)
 			end)

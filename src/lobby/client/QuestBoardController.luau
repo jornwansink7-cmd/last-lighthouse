@@ -121,9 +121,9 @@ function QuestBoardController:Start()
 	local label = Instance.new("TextLabel")
 	label.BackgroundTransparency = 1
 	label.Size = UDim2.fromScale(1, 1)
-	label.FontFace = Theme.fonts.title
+	label.FontFace = Theme.post.fonts.typed
 	label.TextScaled = true
-	label.TextColor3 = Theme.colors.goldHover
+	label.TextColor3 = Theme.post.colors.note
 	label.TextStrokeTransparency = 0.2
 	label.Text = "!"
 	label.Parent = mark

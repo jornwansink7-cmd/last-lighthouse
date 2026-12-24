@@ -12,7 +12,6 @@ local UserInputService = game:GetService("UserInputService")
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Lighthouse = require(ReplicatedStorage.Shared.Config.Lighthouse)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
-local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 
 local Attr = GameState.Attributes
@@ -108,7 +107,6 @@ local function buildGui()
 	keeperHint.Visible = false
 	keeperHint.Parent = gui
 
-	UiKit.skin(gui)
 	gui.Parent = player:WaitForChild("PlayerGui")
 end
 
