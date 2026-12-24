@@ -114,7 +114,7 @@ local Themes: { [string]: ThemeConfig } = {
 	-- Extra moods for story islands
 	-- Schrootexpeditie
 	Outskirts = night({ sky = rgb(30, 32, 48), mist = rgb(85, 85, 100), tint = rgb(235, 225, 210), water = rgb(70, 120, 150), lanterns = { WARM, rgb(255, 150, 70) }, density = 0.45, saturation = -0.1 }),
-	Factory = night({ sky = rgb(28, 30, 26), mist = rgb(95, 100, 70), tint = rgb(240, 235, 205), water = rgb(80, 120, 100), lanterns = { rgb(255, 170, 80), rgb(150, 230, 70) }, density = 0.5, saturation = -0.15 }),
+	Factory = night({ sky = rgb(28, 30, 26), mist = rgb(95, 100, 70), tint = rgb(240, 235, 205), water = rgb(80, 120, 100), lanterns = { rgb(255, 170, 80), rgb(150, 230, 70) }, density = 0.5, saturation = -0.1, ambient = rgb(46, 48, 54), brightness = 1.9, exposure = 0.03 }),
 	Military = night({ sky = rgb(22, 28, 34), mist = rgb(80, 95, 90), tint = rgb(220, 235, 240), water = rgb(70, 110, 130), lanterns = { rgb(200, 230, 255), rgb(255, 70, 60) }, density = 0.5, saturation = -0.2 }),
 	StoryCoast = night({ sky = rgb(35, 40, 85), mist = rgb(70, 90, 140), tint = rgb(220, 235, 255), water = TURQUOISE }),
 	StorySwamp = night({ sky = rgb(25, 40, 30), mist = rgb(80, 110, 70), tint = rgb(230, 255, 210), water = rgb(120, 220, 90), density = 0.55 }),

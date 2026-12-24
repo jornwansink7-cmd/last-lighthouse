@@ -8,7 +8,13 @@
 -- keeps its blocks.
 
 local ExpeditionMapModels = {
-	texture = "", -- assets/models/expedition/ExpMapA.fbx (empty until imported)
+	-- texture of the Studio import of each set (empty until imported)
+	textures = {
+		ExpMapA = "", -- assets/models/expedition/ExpMapA.fbx: suburb, plus the scrap, plants and street things of every map
+		ExpMapB = "", -- assets/models/expedition/ExpMapB.fbx: factory
+	} :: { [string]: string },
+	-- which set a model belongs to (not listed = ExpMapA)
+	sets = {} :: { [string]: string },
 	searched = "Empty", -- "<model id>Empty" is how something looks once it was searched (attribute "Searched")
 	-- Street lamps with a BoolValue "Flicker": now and then the light stutters.
 	flicker = {
@@ -18,5 +24,23 @@ local ExpeditionMapModels = {
 		dark = Color3.fromRGB(70, 62, 50), -- colour of the lamp while it is out
 	},
 }
+
+local SET_B = { -- assets/blender/expedition_map_shapes_b.py, the names of ROLES there
+	"MachineHall", "AssemblyHall", "Warehouse", "BoilerHouse", "Office", "Workshop",
+	"GateHouse", "ContainerOpen", "ContainerOpenB", "ContainerRed", "ContainerBlue", "ContainerGrey",
+	"Chimney", "HarbourCrane", "Silos", "GasTank", "PipeRack", "Conveyor",
+	"CoalHeap", "FreightWagon", "TankWagon", "ShuntLoco", "Rails", "RailBuffer",
+	"ForkliftWreck", "ForkliftWreckEmpty", "TruckWreck", "TruckWreckEmpty", "ToxicBarrels", "ToxicPipe",
+	"FenceChain", "FactoryGate", "FloodLight", "FloodLightBroken", "CableSpool", "PalletStack",
+	"BridgeRail",
+}
+for _, id in SET_B do
+	ExpeditionMapModels.sets[id] = "ExpMapB"
+end
+
+-- The texture for a model ("" when its set is not imported).
+function ExpeditionMapModels.textureOf(modelId: string): string
+	return ExpeditionMapModels.textures[ExpeditionMapModels.sets[modelId] or "ExpMapA"] or ""
+end
 
 return ExpeditionMapModels

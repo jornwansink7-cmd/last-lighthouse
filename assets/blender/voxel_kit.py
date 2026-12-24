@@ -453,6 +453,13 @@ STORY_COLORS["ExpMapA"] = [  # Schrootexpeditie area 1: houses, wrecks, plants a
     ("OU_DOOR_DARK", "#2C4A3E"), ("OU_BRASS", "#C89C48"), ("OU_COPPER", "#C87848"), ("OU_CARD", "#B08C5C"), ("OU_CARD_DARK", "#8C6C44"), ("OU_CRATE", "#A87E4A"), ("OU_CRATE_LIGHT", "#C69A60"),
     ("OU_CRATE_DARK", "#78582F"), ("OU_SAFE", "#5C6670"), ("OU_SAFE_DARK", "#424A54"), ("OU_LAMP_GLOW", "#FFC46C"), ("OU_RED_GLOW", "#F03C30"),
 ]
+STORY_COLORS["ExpMapB"] = STORY_COLORS["ExpMapA"] + [  # area 2, the factory: the colours of ExpMapA first, so its models fit too
+    ("FA_PANEL", "#6E8490"), ("FA_PANEL_LIGHT", "#8AA0AA"), ("FA_PANEL_DARK", "#526670"), ("FA_TAN", "#A8956E"), ("FA_TAN_LIGHT", "#C2B088"), ("FA_TAN_DARK", "#82724F"),
+    ("FA_TEAL", "#4F7F78"), ("FA_TEAL_LIGHT", "#6C9C92"), ("FA_TEAL_DARK", "#3A605B"), ("FA_CRANE", "#D08A2C"), ("FA_CRANE_LIGHT", "#E6A648"), ("FA_CRANE_DARK", "#9C6218"),
+    ("FA_LOCO", "#3C6048"), ("FA_LOCO_LIGHT", "#54805F"), ("FA_LOCO_DARK", "#284233"), ("FA_COAL", "#2C2C32"), ("FA_COAL_LIGHT", "#44454E"), ("FA_BALLAST", "#7C766C"), ("FA_BALLAST_DARK", "#5C574F"),
+    ("FA_PANE", "#A9BFC0"), ("FA_PANE_DARK", "#5F7579"), ("FA_SILO", "#C9C6BA"), ("FA_SILO_DARK", "#A29F93"), ("FA_TOXIC", "#8CB83C"), ("FA_TOXIC_DARK", "#5E8228"),
+    ("FA_TOXIC_GLOW", "#A6E83A"), ("FA_FIRE_GLOW", "#FF8A3C"),
+]
 STORY_COLORS["AttachPreview"] = STORY_COLORS["Weapons"]
 STORY_COLORS["Keeper"] = STORY_COLORS["Smithy"]  # the ghost fisherman: the colours of the smithy, so its texture fits
 

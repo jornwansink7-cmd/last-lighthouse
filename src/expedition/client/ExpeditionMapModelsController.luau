@@ -22,7 +22,7 @@ local function hide(marker: BasePart)
 end
 
 local function canShow(modelId: string): boolean
-	return ExpeditionMapModels.texture ~= "" and MapModelBuilder.has(ExpeditionMeshParts, modelId)
+	return ExpeditionMapModels.textureOf(modelId) ~= "" and MapModelBuilder.has(ExpeditionMeshParts, modelId)
 end
 
 -- Yields the first time a model is needed. nil when it cannot load (the blocks stay).
@@ -30,7 +30,7 @@ local function place(modelId: string, origin: CFrame): Model?
 	if not canShow(modelId) then
 		return nil
 	end
-	local ok, result = pcall(MapModelBuilder.place, ExpeditionMeshParts, modelId, origin, ExpeditionMapModels.texture)
+	local ok, result = pcall(MapModelBuilder.place, ExpeditionMeshParts, modelId, origin, ExpeditionMapModels.textureOf(modelId))
 	if not ok then
 		warn(`[ExpeditionMapModels] {modelId}: {result}`)
 		return nil

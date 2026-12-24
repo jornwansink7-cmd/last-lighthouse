@@ -1,13 +1,15 @@
-# Pictures of the suburb map with its voxel models on it, without Studio (from the project folder):
-#   blender -b --factory-startup --python assets/blender/expedition_map_preview.py -- <folder> '[["name",[camera x,y,z],[look at x,y,z]], ...]'
+# Pictures of an expedition map with its voxel models on it, without Studio (from the project folder):
+#   blender -b --factory-startup --python assets/blender/expedition_map_preview.py -- <map> <folder> '[["name",[camera x,y,z],[look at x,y,z]], ...]'
 import bpy,json,sys,os,math
 from mathutils import Matrix,Vector
 sys.dont_write_bytecode=True
 sys.path.insert(0,'assets/blender')
 import voxel_kit as kit
-kit.use_story_palette('ExpMapA')
-import expedition_map_shapes_a as sh
-a=sys.argv[sys.argv.index('--')+1:]; out=a[0]; views=json.loads(a[1])
+a=sys.argv[sys.argv.index('--')+1:]; MAP,out,views=a[0],a[1],json.loads(a[2])
+kit.use_story_palette('ExpMapA' if MAP=='Outskirts' else 'ExpMapB') # B starts with the colours of A
+import expedition_map_shapes_a
+if MAP!='Outskirts': import expedition_map_shapes_b
+ROLES=expedition_map_shapes_a.ROLES+(expedition_map_shapes_b.ROLES if MAP!='Outskirts' else [])
 for o in list(bpy.data.objects): bpy.data.objects.remove(o,do_unlink=True)
 img=kit.save_palette(os.path.join(out,'pal.png'),name='pal')
 def mat(name,col=None,glow=False,tex=False):
@@ -21,7 +23,7 @@ def mat(name,col=None,glow=False,tex=False):
     return m
 plain,gl=mat('p',tex=True),mat('g',glow=True,tex=True)
 hidden=bpy.data.collections.new('src'); glowing={kit.COLORS[n] for n in kit.GLOWING}; src={}
-for n,(role,make,v) in enumerate(sh.ROLES):
+for n,(role,make,v) in enumerate(ROLES):
     kit.reseed(20+n); ps=make(); low=min(k for vx,_ in ps.values() for (_,_,k) in vx); src[role]=[]
     for name,(vx,j) in ps.items():
         for g in (0,1):
@@ -43,11 +45,12 @@ def box(p):
 def put(role,m):
     for d,loc in src[role]:
         o=bpy.data.objects.new(role,d); o.matrix_world=m@loc; scene.collection.objects.link(o)
-mp=json.load(open('src/world/ExpeditionMaps/Outskirts.model.json')); kids={c['Name']:c for c in mp['Children']}
+mp=json.load(open('src/world/ExpeditionMaps/'+MAP+'.model.json')); kids={c['Name']:c for c in mp['Children']}
 for p in kids['Island']['Children']: box(p)
 for p in kids['Props']['Children']: put(p['Name'],cf(p))
 for p in kids['Loot']['Children']: put(p['Children'][0]['Properties']['Value'],cf(p,-p['Properties']['Size'][1]/2))
 nl=0
+for p in kids.get('PoisonClouds',{'Children':[]})['Children']: box(p)
 for p in kids['Lanterns']['Children']:
     box(p); l=bpy.data.lights.new('l','POINT'); l.energy=9000; l.color=(1,.7,.4); l.use_shadow=False; o=bpy.data.objects.new('l',l); o.matrix_world=cf(p,-1); scene.collection.objects.link(o)
 for p in kids['Extraction']['Children']:

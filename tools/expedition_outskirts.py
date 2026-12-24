@@ -149,6 +149,59 @@ def merge(cells,size,bottom):
         out.append(part(name,((i1-i+1)*size,top-bottom,(j1-j+1)*size),((i+i1+1)/2*size,(top+bottom)/2,(j+j1+1)/2*size),list(rgb),mat))
     return out
 
+def doors_of(buildings):
+    """(building, side, the door's place in the building's own frame)"""
+    out=[]
+    for b in buildings:
+        for side,cx,_,y0,_ in b.plan.doors:
+            z0=b.plan.d/2+b.plan.porch*(side=="F")
+            out.append((b,side,{"F":(cx,z0),"B":(cx,-b.plan.d/2),"L":(-b.plan.w/2,cx),"R":(b.plan.w/2,cx)}[side]))
+    return out
+def tall(plan):
+    """Furniture and stairs that enemies must walk round."""
+    boxes=[footprint(k,x,z,t) for k,x,z,t in plan.furniture]+list(getattr(plan,"decks",()))
+    return [(q[0],q[1],q[2],max(q[3],4) if q[3]>1.8 else q[3],q[4],q[5]) for q in boxes] # too high to step on
+def walk_graph(buildings,nodes,top_at,obstacles=(),furniture=False,apart=(),extra=()):
+    """Map.Nav: adds points at the doors and in the rooms to `nodes` {name: (x, z, floor)} and joins every two
+    points with a free line between them. obstacles = Sites nothing walks through; apart = points that are
+    only joined by the pairs in `extra` (upper floors)."""
+    def node(name,x,z,floor=None): nodes[name]=(x,z,top_at(x,z) if floor is None else floor)
+    solid=[]
+    for i,b in enumerate(buildings):
+        solid.append((b,[q for q in b.plan.outer()+b.plan.inside()+(tall(b.plan) if furniture else []) if q[2]<3.5<q[3]]))
+        for k,(bb,side,(lx,lz)) in enumerate(doors_of([b])):
+            o={"F":(0,1),"B":(0,-1),"L":(-1,0),"R":(1,0)}[side]
+            p=b.f.at(lx+o[0]*3,0,lz+o[1]*3); node(f"H{i}_out{k}",p[0],p[2])
+            q=b.f.at(lx-o[0]*(2.5+(b.plan.porch if side=="F" else 0)),0,lz-o[1]*(2.5+(b.plan.porch if side=="F" else 0))); node(f"H{i}_in{k}",q[0],q[2],b.y+FLOOR)
+        for k,(lx,lz) in enumerate(b.plan.rooms): p=b.f.at(lx,0,lz); node(f"H{i}_room{k}",p[0],p[2],b.y+FLOOR)
+        for axis,fixed,_,_,door in b.plan.inner:
+            if door is not None:
+                for s in (-1.5,2): lx,lz=(door,fixed+s) if axis=="x" else (fixed+s,door); p=b.f.at(lx,0,lz); node(f"H{i}_way{int(s+2)}",p[0],p[2],b.y+FLOOR)
+    def clear(a,b):
+        (x0,z0,y0),(x1,z1,y1)=a,b; l=math.hypot(x1-x0,z1-z0); steps=max(2,int(l/.6))
+        near=[(s,boxes) for s,boxes in solid if s.dist((x0+x1)/2,(z0+z1)/2)<l/2+2]
+        for n in range(steps+1):
+            t=n/steps; x,z=x0+(x1-x0)*t,z0+(z1-z0)*t
+            hit=False
+            for s,boxes in near:
+                if s.dist(x,z)<1:
+                    lx,lz=s.local(x,z); hit=True
+                    if any(q[0]-.4<lx<q[1]+.4 and q[4]-.4<lz<q[5]+.4 for q in boxes): return False
+            if not hit and top_at(x,z)>y0+(y1-y0)*t+2.5: return False
+        return True
+    for s in obstacles: solid.append((s,[(-s.w/2,s.w/2,0,99,-s.d/2,s.d/2)]))
+    names=list(nodes); links=[]; joined={n:set() for n in names}
+    for i,a in enumerate(names):
+        for b in names[i+1:]:
+            if a not in apart and b not in apart and math.hypot(nodes[a][0]-nodes[b][0],nodes[a][1]-nodes[b][1])<34 and clear(nodes[a],nodes[b]): links.append(f"{a}-{b}"); joined[a].add(b); joined[b].add(a)
+    for a,b in extra: links.append(f"{a}-{b}"); joined[a].add(b); joined[b].add(a)
+    seen={names[0]}; todo=[names[0]]
+    while todo:
+        for q in joined[todo.pop()]-seen: seen.add(q); todo.append(q)
+    lost=[n for n in names if n not in seen]
+    print("  nav",len(nodes),"links",len(links),"unreachable",lost)
+    return nav(nodes,",".join(links),None)
+
 def outskirts():
     rng=random.Random(23)
     props=[]; loot=[]; lanterns=[]; sites=[]; buildings=[]; taken=[]   # taken: (x, z, radius)
@@ -204,12 +257,7 @@ def outskirts():
                 s=sites[i]; t=smooth((q-s.margin)/6.5); level=s.y+(level-s.y)*t
                 if s is forecourt and q<.1: what="lot"
         return (level,what)
-    doors=[]
-    for b in buildings:
-        for side,cx,_,y0,_ in b.plan.doors:
-            z0=b.plan.d/2+b.plan.porch*(side=="F")
-            out={"F":(cx,z0),"B":(cx,-b.plan.d/2),"L":(-b.plan.w/2,cx),"R":(b.plan.w/2,cx)}[side]
-            doors.append((b,side,out))
+    doors=doors_of(buildings)
     paths=[]
     for b,side,(lx,lz) in doors:
         if side=="F" and b.model!="Supermarket":
@@ -352,39 +400,8 @@ def outskirts():
         for i,(x,z,_,_) in enumerate(along(road,20)):
             if z>EDGE_S and all(math.hypot(x-p[0],z-p[1])>9 for p in nodes.values()): node(f"R{r}_{i}",x,z)
     for i,(x,z) in enumerate(((0,-12),(0,-36),(-34,-14),(34,-14),(-36,22),(36,22),(0,46),(-34,64),(EX,142),(-34,92),(104,-22),(100,-38),(76,-60),(44,-92))): node(f"P{i}",x,z)
-    solid=[]
-    for i,b in enumerate(buildings):
-        solid.append((b,[q for q in b.plan.outer()+b.plan.inside() if q[2]<3.5<q[3]]))
-        for k,(bb,side,(lx,lz)) in enumerate([d for d in doors if d[0] is b]):
-            o={"F":(0,1),"B":(0,-1),"L":(-1,0),"R":(1,0)}[side]
-            p=b.f.at(lx+o[0]*3,0,lz+o[1]*3); node(f"H{i}_out{k}",p[0],p[2])
-            q=b.f.at(lx-o[0]*(2.5+(b.plan.porch if side=="F" else 0)),0,lz-o[1]*(2.5+(b.plan.porch if side=="F" else 0))); node(f"H{i}_in{k}",q[0],q[2],b.y+FLOOR)
-        for k,(lx,lz) in enumerate(b.plan.rooms): p=b.f.at(lx,0,lz); node(f"H{i}_room{k}",p[0],p[2],b.y+FLOOR)
-        for axis,fixed,_,_,door in b.plan.inner:
-            if door is not None:
-                for s in (-1.5,2): lx,lz=(door,fixed+s) if axis=="x" else (fixed+s,door); p=b.f.at(lx,0,lz); node(f"H{i}_way{int(s+2)}",p[0],p[2],b.y+FLOOR)
-    def clear(a,b):
-        (x0,z0,y0),(x1,z1,y1)=a,b; l=math.hypot(x1-x0,z1-z0); steps=max(2,int(l/.6))
-        near=[(s,boxes) for s,boxes in solid if s.dist((x0+x1)/2,(z0+z1)/2)<l/2+2]
-        for n in range(steps+1):
-            t=n/steps; x,z=x0+(x1-x0)*t,z0+(z1-z0)*t
-            hit=False
-            for s,boxes in near:
-                if s.dist(x,z)<1:
-                    lx,lz=s.local(x,z); hit=True
-                    if any(q[0]-.4<lx<q[1]+.4 and q[4]-.4<lz<q[5]+.4 for q in boxes): return False
-            if not hit and top_at(x,z)>y0+(y1-y0)*t+2.5: return False
-        return True
-    names=list(nodes); links=[]; joined={n:set() for n in names}
-    for i,a in enumerate(names):
-        for b in names[i+1:]:
-            if math.hypot(nodes[a][0]-nodes[b][0],nodes[a][1]-nodes[b][1])<34 and clear(nodes[a],nodes[b]): links.append(f"{a}-{b}"); joined[a].add(b); joined[b].add(a)
-    seen={names[0]}; todo=[names[0]]
-    while todo:
-        for q in joined[todo.pop()]-seen: seen.add(q); todo.append(q)
-    lost=[n for n in names if n not in seen]
-    print("  houses",len(houses),"props",len(props),"land",len(land),"lamps",len(lanterns),"nav",len(nodes),"links",len(links),"unreachable",lost)
-    way=nav(nodes,",".join(links),None)
+    way=walk_graph(buildings,nodes,top_at)
+    print("  houses",len(houses),"props",len(props),"land",len(land),"lamps",len(lanterns))
     return "Outskirts",model("Outskirts",[model("Island",land+water),model("Walls",walls),folder("Props",props),folder("Loot",loot),folder("Spawns",spawns),
         folder("Lanterns",lanterns),folder("Boss",[hidden("Spawn",(4,1,4),(0,1.5,-6),180)]),model("Extraction",extraction),way,
         hidden("StartSpawn",(8,1,8),(0,top_at(0,-140)+.5,-140),180)])
