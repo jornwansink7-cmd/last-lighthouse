@@ -5,9 +5,8 @@
 --   * The stage's map is cloned from ServerStorage.StoryMaps into Workspace as "Map". Players start
 --     at Map.StartSpawn. Enemies get the stage's names and StoryStages.scaling, and hunt players.
 --   * Walking into a zone (Map.Zones.<zone>.Trigger) sends that zone's group of enemies.
---   * New maps have `steps` (Config/StorySearch): StoryObjectives runs them one after another and
---     the last one gives the clue. Old maps: buildings have a "Doorzoeken" prompt: huts give a story
---     line, the last building the clue, but only once the group guarding it (guardsClue) is defeated.
+--   * StoryObjectives runs the stage's `steps` (Config/StorySearch) one after another; the last one
+--     gives the clue.
 --   * In Studio, Studio.storySearchTest loads the test map with every way of searching.
 --   * Stage 15: the last step frees the survivors (Search/Rescue, SurvivorService); on the way back
 --     `escort` groups come from Map.Escort, and the boat waits until every survivor is beside it.
@@ -63,11 +62,9 @@ local matchToken = 0
 local map: Model? = nil
 local kills, coinsEarned = 0, 0
 local triggered: { [string]: boolean } = {}
-local guardsLeft = -1 -- enemies of the clue's guard group still to defeat (-1 = not come yet)
 local zoneLeft: { [string]: number } = {} -- encounter zone -> its enemies still alive (missing = not come yet)
-local objectives: StoryObjectives.Runner? = nil -- the steps of a new map
+local objectives: StoryObjectives.Runner? = nil -- the steps of the stage
 local enemyEncounter: { [Model]: StoryStages.Encounter } = {}
-local searched: { [string]: boolean } = {}
 local clueFound = false
 local boatPrompt: ProximityPrompt? = nil
 local random = Random.new()
@@ -91,14 +88,8 @@ local function objective(): string
 			return `Help {fallen} overeind`
 		end
 		return if config.rescue then "Breng de overlevenden naar de boot" else "Terug naar de boot"
-	elseif objectives then
-		return objectives.text()
-	elseif guardsLeft == 0 then
-		return "Doorzoek het laatste huis"
-	elseif guardsLeft > 0 then
-		return "Versla de vijanden bij het laatste huis"
 	end
-	return "Volg de lantaarns naar het laatste huis"
+	return if objectives then objectives.text() else ""
 end
 
 local function publish()
@@ -206,12 +197,7 @@ local function runEncounter(encounter: StoryStages.Encounter, zone: Instance)
 		warn(`[StoryMatchService] Map.Zones.{encounter.zone} has no Spawns`)
 		return
 	end
-	local total = runGroup(encounter.enemies, points, encounter)
-	zoneLeft[encounter.zone] = total
-	if encounter.guardsClue then
-		guardsLeft = total
-		publish()
-	end
+	zoneLeft[encounter.zone] = runGroup(encounter.enemies, points, encounter)
 end
 
 -- On the way back to the boat (stage 15) more groups come from the points in Map.Escort.
@@ -322,44 +308,7 @@ local function checkZones()
 	end
 end
 
-local function onSearch(player: Player, buildingName: string)
-	if state ~= States.Playing then
-		return
-	end
-	if buildingName == StoryStages.lastBuildingName then
-		if clueFound then
-			toast(player, "Hier heb je de aanwijzing al gevonden", Kinds.Info)
-			return
-		end
-		if guardsLeft ~= 0 then
-			toast(player, "Versla eerst de vijanden bij het huis", Kinds.Bad)
-			return
-		end
-		clueReached()
-		return
-	end
-	if searched[buildingName] then
-		toast(player, "Hier heb je al gezocht", Kinds.Info)
-		return
-	end
-	searched[buildingName] = true
-	local texts = config.searchTexts or {}
-	storyText(texts[buildingName] or "Je vindt niets bijzonders.")
-end
-
-local function addPrompt(part: BasePart, name: string, action: string, objectText: string, hold: number): ProximityPrompt
-	local prompt = Instance.new("ProximityPrompt")
-	prompt.Name = name
-	prompt.ActionText = action
-	prompt.ObjectText = objectText
-	prompt.HoldDuration = hold
-	prompt.MaxActivationDistance = StoryStages.promptDistance
-	prompt.RequiresLineOfSight = false
-	prompt.Parent = part
-	return prompt
-end
-
--- A fresh copy of the stage's map, with the prompts.
+-- A fresh copy of the stage's map, with the boat's prompt.
 local function loadMap()
 	local old = workspace:FindFirstChild("Map")
 	if old then
@@ -396,26 +345,17 @@ local function loadMap()
 	EnemyAI.setGround({ newMap, workspace.Terrain })
 	MapLift.attach(newMap)
 
-	local buildings = newMap:FindFirstChild("Buildings")
-	if buildings then
-		for _, building in buildings:GetChildren() do
-			local spot = building:FindFirstChild("SearchSpot")
-			if spot and spot:IsA("BasePart") then
-				local isLast = building.Name == StoryStages.lastBuildingName
-				local prompt = addPrompt(spot, "SearchPrompt", "Doorzoeken", if isLast then "Laatste huis" else "Huis", StoryStages.searchTime)
-				local buildingName = building.Name
-				prompt.Triggered:Connect(function(player: Player)
-					onSearch(player, buildingName)
-				end)
-			end
-		end
-	end
-
 	local boat = newMap:FindFirstChild("Boat")
 	local hull = boat and boat:FindFirstChild(StoryStages.boatPartName)
 	if hull and hull:IsA("BasePart") then
-		local prompt = addPrompt(hull, "SailPrompt", "Wegvaren", "Boot", 0)
+		local prompt = Instance.new("ProximityPrompt")
+		prompt.Name = "SailPrompt"
+		prompt.ActionText = "Wegvaren"
+		prompt.ObjectText = "Boot"
+		prompt.MaxActivationDistance = StoryStages.promptDistance
+		prompt.RequiresLineOfSight = false
 		prompt.Enabled = false
+		prompt.Parent = hull
 		prompt.Triggered:Connect(function(player: Player)
 			if not clueFound then
 				return
@@ -430,6 +370,17 @@ local function loadMap()
 			endMatch(States.Won)
 		end)
 		boatPrompt = prompt
+	end
+end
+
+-- What a player reads on arrival. Sent when their character comes (a match may start before anyone
+-- has joined; nobody respawns, so everyone gets it once per match).
+local function greet(player: Player)
+	local intro = if objectives then objectives.intro() else nil
+	for _, line in { config.arrival or "", intro or "" } do
+		if line ~= "" then
+			Remotes.get("StoryText"):FireClient(player, line)
+		end
 	end
 end
 
@@ -462,9 +413,7 @@ local function startMatch()
 	SurvivorService.clear()
 	table.clear(enemyEncounter)
 	table.clear(triggered)
-	table.clear(searched)
 	table.clear(zoneLeft)
-	guardsLeft = -1
 	clueFound = false
 	kills, coinsEarned = 0, 0
 	state = States.Playing
@@ -531,7 +480,10 @@ local function onCharacterAdded(character: Model)
 end
 
 local function onPlayerAdded(player: Player)
-	player.CharacterAdded:Connect(onCharacterAdded)
+	player.CharacterAdded:Connect(function(character: Model)
+		greet(player)
+		onCharacterAdded(character)
+	end)
 	if not chosen then
 		chosen = true
 		applyTeleportChoice(player)
@@ -555,11 +507,8 @@ local function onEnemyKilled(model: Model, _roleId: string, _killer: Player?, co
 	if encounter and (zoneLeft[encounter.zone] or 0) > 0 then
 		zoneLeft[encounter.zone] -= 1
 	end
-	if encounter and encounter.guardsClue and guardsLeft > 0 then
-		guardsLeft -= 1
-		if guardsLeft == 0 then
-			storyText("Het is stil bij het laatste huis. Doorzoek het!")
-		end
+	if objectives then
+		objectives.active()
 	end
 	publish()
 end

@@ -810,7 +810,7 @@ local Bosses = {
 			specialInterval = 4,
 			weakPointColor = rgb(150, 255, 60),
 			accentColor = rgb(90, 75, 55),
-			healthScale = 0.15, -- about 7.900 HP at stage 10
+			healthScale = 0.12, -- about 6.300 HP at stage 10
 		},
 		Leviathan = {
 			model = "Leviathan",
@@ -820,7 +820,7 @@ local Bosses = {
 			specialInterval = 3.5,
 			weakPointColor = rgb(60, 220, 255),
 			accentColor = rgb(25, 60, 75),
-			healthScale = 0.1, -- about 10.600 HP at stage 15 (stage scaling is x7 by then)
+			healthScale = 0.085, -- about 9.000 HP at stage 15 (stage scaling is x7 by then)
 		},
 		Vulkaandraak = {
 			model = "VolcanoDragon",

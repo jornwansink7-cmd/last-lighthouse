@@ -3,7 +3,7 @@
 --   * minigames the server opens with "SearchStart" (lock, code, fish, radio; story/client/Search),
 --     answered with "SearchAnswer" ("result", token, { success, value });
 --   * the metal detector while a dig step runs, the receiver in a signal step (beeps faster near a spot);
---   * marks of a marks step: only visible in your flashlight beam, reported once seen;
+--   * marks of a marks step: only visible in your flashlight beam, then reported;
 --   * the air bar under water (attribute Breath) and the carry hint (attribute Carrying, G = drop).
 -- The step being played comes from attribute SearchStep ("<id>:<kind>").
 
@@ -56,7 +56,7 @@ local carryLabel: TextLabel
 local stepId, stepKind = "", ""
 local nextBeep = 0
 local markClock = 0
-local reported: { [string]: boolean } = {}
+local reported: { [string]: number } = {} -- mark name -> when it was last sent to the server
 
 local function answer(token: string, success: boolean, value: any?)
 	Remotes.get("SearchAnswer"):FireServer("result", token, { success = success, value = value })
@@ -197,7 +197,8 @@ local function updateDetector()
 	end
 end
 
--- Marks: shown while they are in your flashlight beam (and not behind a wall); reported once.
+-- Marks: shown while they are in your flashlight beam (and not behind a wall). A lit mark is sent again
+-- after a while, in case the server refused it the first time.
 local function updateMarks(dt: number)
 	if stepKind ~= StorySearch.kinds.marks then
 		return
@@ -219,6 +220,12 @@ local function updateMarks(dt: number)
 	params.FilterDescendantsInstances = { player.Character :: Instance, marks }
 	local eye = camera.CFrame.Position
 	local look = camera.CFrame.LookVector
+	-- Before the character stands in the map the camera is somewhere else: that does not count.
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not root or not root:IsA("BasePart") or (root.Position - eye).Magnitude > settings.eyeDistance then
+		return
+	end
 	for _, mark in marks:GetChildren() do
 		if mark:IsA("BasePart") then
 			local offset = mark.Position - eye
@@ -234,8 +241,8 @@ local function updateMarks(dt: number)
 			mark.Color = settings.color
 			mark.Material = Enum.Material.Neon
 			mark.Transparency = if lit then 0 else 1 -- only on this client
-			if lit and not reported[mark.Name] then
-				reported[mark.Name] = true
+			if lit and os.clock() - (reported[mark.Name] or -math.huge) > settings.resend then
+				reported[mark.Name] = os.clock()
 				Remotes.get("SearchAnswer"):FireServer("mark", stepId, mark.Name)
 			end
 		end
@@ -252,12 +259,20 @@ local function updateBreath()
 	end
 end
 
+local function dropCarried()
+	local carrying = player:GetAttribute(PlayerAttr.Carrying)
+	if typeof(carrying) == "string" and carrying ~= "" then
+		Remotes.get("SearchAnswer"):FireServer("drop")
+	end
+end
+
 local function updateCarry()
 	local carrying = player:GetAttribute(PlayerAttr.Carrying)
 	local show = typeof(carrying) == "string" and carrying ~= ""
 	carryLabel.Visible = show
 	if show then
-		carryLabel.Text = `Je draagt: {carrying}  ({StorySearch.carry.dropKey.Name} = neerleggen)`
+		local key = if UserInputService.KeyboardEnabled then StorySearch.carry.dropKey.Name else "tik"
+		carryLabel.Text = `Je draagt: {carrying}  ({key} = neerleggen)`
 	end
 end
 
@@ -290,14 +305,18 @@ function SearchController:Start()
 	updateBreath()
 	updateCarry()
 	UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
-		if processed or input.KeyCode ~= StorySearch.carry.dropKey then
-			return
-		end
-		local carrying = player:GetAttribute(PlayerAttr.Carrying)
-		if typeof(carrying) == "string" and carrying ~= "" then
-			Remotes.get("SearchAnswer"):FireServer("drop")
+		if not processed and input.KeyCode == StorySearch.carry.dropKey then
+			dropCarried()
 		end
 	end)
+	-- A phone has no keys: there you tap the line itself.
+	local tap = Instance.new("TextButton")
+	tap.Name = "Tap"
+	tap.Text = ""
+	tap.BackgroundTransparency = 1
+	tap.Size = UDim2.fromScale(1, 1)
+	tap.Parent = carryLabel
+	tap.Activated:Connect(dropCarried)
 	player.CharacterAdded:Connect(function()
 		if activeToken then
 			answer(activeToken, false, "cancel")

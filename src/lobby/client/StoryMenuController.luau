@@ -1,8 +1,8 @@
 --!strict
 -- The story menu at the old rowboat (lobby): the sea chart (ChartMenu) with the 15 islands. Opens
 -- when the server sends "OpenStoryMenu".
--- Shows what is special about the chosen island, how strong its enemies are, all its enemies
--- in 3D, and what finishing it gives.
+-- Shows what is special about the chosen island, how you search there, how strong its enemies are, all
+-- its enemies in 3D, what finishing it gives, and the clue you found there (or the one that leads there).
 -- Only asks the server ("StartStory"); progress comes from the StoryStageCleared and
 -- UpgradesBought attributes.
 
@@ -10,6 +10,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Bosses = require(ReplicatedStorage.Shared.Config.Bosses)
+local StorySearch = require(ReplicatedStorage.Shared.Config.StorySearch)
 local StoryStages = require(ReplicatedStorage.Shared.Config.StoryStages)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local GameState = require(ReplicatedStorage.Shared.GameState)
@@ -43,17 +44,50 @@ local function lockReason(target: Player, stage: number): string?
 	return StoryProgress.lockReason(stage, number(target, PlayerAttr.StoryStageCleared), number(target, PlayerAttr.UpgradesBought))
 end
 
--- What finishing the stage gives: its weapon chest, a clue.
+local function stepsOf(config: StoryStages.StageConfig): { StorySearch.Step }
+	return config.steps or {}
+end
+
+-- What finishing the stage gives: its weapon chest, coins hidden there, a clue.
 local function rewardRows(stage: number, config: StoryStages.StageConfig): { ChartMenu.ListRow }
 	local rows: { ChartMenu.ListRow } = {}
 	table.insert(rows, { text = ChestUtil.displayName(stage), value = `{ChestUtil.clearReward(stage)}× per keer`, color = colors.gold })
+	for _, step in stepsOf(config) do
+		if step.coins then
+			table.insert(rows, { text = "Een schat", value = `+{step.coins} coins`, color = colors.coin })
+		end
+	end
 	if config.rescue then
 		table.insert(rows, { text = "De overlevenden", value = "gered", color = colors.good })
 	elseif config.clue then
-		table.insert(rows, { text = "Een aanwijzing", value = "laatste huis", color = colors.info })
+		table.insert(rows, { text = config.clue, value = "aanwijzing", color = colors.info })
 	end
 	table.insert(rows, { text = "Coins per vijand", value = "voor iedereen", color = colors.coin })
 	return rows
+end
+
+-- "Zoeken: voetsporen, puin ruimen, kasten en kisten"
+local function searchLine(config: StoryStages.StageConfig): string
+	local names: { string } = {}
+	for _, step in stepsOf(config) do
+		local name = StorySearch.kindNames[step.kind]
+		if name and name ~= "" and not table.find(names, name) then
+			table.insert(names, name)
+		end
+	end
+	return if #names > 0 then `Zoeken: {table.concat(names, ", ")}` else ""
+end
+
+-- The clue you found on this island; before that, the one that leads to it.
+local function clueNote(stage: number, cleared: number): string
+	local found = if stage <= cleared then stage else stage - 1
+	local config = StoryStages.list[found]
+	if stage - 1 > cleared then
+		return `Je weet nog niet waar dit eiland ligt. Zoek eerst de aanwijzing in stage {cleared + 1}.`
+	elseif not config or config.rescue then
+		return ""
+	end
+	return `{if found == stage then "Hier gevonden" else `Uit stage {found}`}: {config.clueText or ""}`
 end
 
 local function refresh()
@@ -63,7 +97,8 @@ local function refresh()
 	chart.header.Text = `Stage {selectedStage} van {#StoryStages.list}`
 	chart.title.Text = config.displayName
 	chart.rule.Text = config.rule
-	chart.enemies.Text = config.enemies
+	chart.enemies.Text = `Vijanden: {config.enemies}\n{searchLine(config)}`
+	chart.note.Text = clueNote(selectedStage, cleared)
 	if reason then
 		chart.status.Text = `Dicht: {reason}`
 		chart.status.TextColor3 = colors.danger

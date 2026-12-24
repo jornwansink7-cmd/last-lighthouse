@@ -276,31 +276,33 @@ Maximaal ~30 vijanden tegelijk.
 ## 9. Game mode: Story mode
 
 - **15 stages**, elke stage moeilijker: vijanden krijgen per stage ×1,15 HP en ×1,05 schade (stage 15 ≈ ×7,1 HP en ×2 schade t.o.v. stage 1).
-- Je **begint in de haven** van een eiland, loopt een route en **doorzoekt gebouwen** (ProximityPrompt "Doorzoeken", 3 seconden).
+- Eén verhaal: vijf mensen (Mara, Bram, Ilse, Tobias en Noor) zijn verdwenen in de storm. Je volgt hun spoor van eiland naar eiland.
+- Elke stage is een eigen kaart met een eigen route. Je komt aan met de boot, leest één zin over waar je bent, en doet een paar **zoekstappen** na elkaar. Voorwerpen liggen elk potje ergens anders.
 - Onderweg komen groepen vijanden op je af, getriggerd door zones op de route.
-- Stage 1–14: in het **laatste gebouw** vind je geen mensen maar een **aanwijzing** (dagboekpagina, radiobericht, kaart) die naar het volgende eiland wijst.
-- Daarna loop je terug naar de boot; de volgende stage gaat open.
-- Stage 5, 10 en 15 eindigen met een **boss** (geeft een attachment).
-- In **stage 15** red je de overlevenden. Daarna wonen ze als NPC's op je eigen eiland.
-- Stage 6–10 vereisen upgrade 7 (Botenhuis), stage 11–15 upgrade 10 (Radiotoren).
+- De laatste stap geeft de **aanwijzing** naar het volgende eiland. Gevonden aanwijzingen kun je teruglezen in het stage-menu. Daarna loop je terug naar de boot; de volgende stage gaat open.
+- Kom je 2 minuten niet verder, dan krijg je een tip.
+- Doel: 5 tot 8 minuten per stage, de laatste iets langer.
+- Stage 5, 10 en 15 hebben een **boss**. Winnen geeft de kist van die stage (met boss twee). Attachments komen alleen uit Verdedigen.
+- In **stage 15** bevrijd je de vijf overlevenden en breng je ze naar de boot. Daarna wonen ze als NPC's op je eigen eiland.
+- Stage 6–10 vereisen het Botenhuis, stage 11–15 de Radiotoren.
 
-| Stage | Eiland | Vijanden | Bijzonder |
+| Stage | Eiland | Zo zoek je | Bijzonder |
 | --- | --- | --- | --- |
-| 1 | Krabbeneiland | Krabben, schildkrabben, reuzenkrab | Tutorial |
-| 2 | Meeuwenrots | Meeuwen, zombie-vissers | Vliegende vijanden |
-| 3 | Mangrovemoeras | Moeraszombies, bloedzuigers | Smalle paden, water vertraagt |
-| 4 | Scheepswrakbaai | Verdronken matrozen, palingen | Doorzoek de wrakken |
-| 5 | Spookschipkust | Spookmatrozen | Boss: De Spookkapitein |
-| 6 | Mijneneiland | Mijnwerkerzombies, vleermuizen | Donkere tunnels |
-| 7 | IJsschots | IJszombies, zeehonden | Gladde ondergrond |
-| 8 | Pirateneiland | Skeletpiraten, papegaaien | Verborgen schatkamer |
-| 9 | Kwallenlagune | Kwallen, elektrische palingen | Elektrisch water |
-| 10 | Vervallen havenstad | Veel stadszombies | Boss: De Rioolreus |
-| 11 | Paddenstoelenwoud | Sporenzombies | Gifwolken |
-| 12 | Stormklif | Bliksemwezens | Onweer schakelt licht uit |
-| 13 | Lavakust | Lavasalamanders | Lava op de route |
-| 14 | Mistarchipel | Mistgeesten | Alleen zichtbaar met je zaklamp |
-| 15 | De Laatste Haven | Alles door elkaar | Boss: De Leviathan, daarna mensen redden |
+| 1 | Krabbeneiland | Kasten en kisten in het dorp, huis van de havenmeester | Uitleg |
+| 2 | Meeuwenrots | Drie radio-onderdelen naar de hut dragen, radio afstemmen | Zigzagpad de klif op, vliegende vijanden |
+| 3 | Mangrovemoeras | Voetsporen volgen, planken wegschieten, paalwoning doorzoeken | Doolhof van vlonders, water vertraagt |
+| 4 | Scheepswrakbaai | Duiken naar logboekbladzijden, sleutel en logboek in de wrakken | Adem onder water |
+| 5 | Spookschipkust | Tekens met je zaklamp, slot van de kajuit | Boss: De Spookkapitein |
+| 6 | Mijneneiland | Hendels in volgorde, puin ruimen, kamp doorzoeken | Donkere mijn met een lift |
+| 7 | IJsschots | Voetsporen, graven met de detector, poolkamp | IJswater, IJsbeerreus |
+| 8 | Pirateneiland | Kaartstukken opgraven, code van het fort, gebarsten muur | Schatkamer: 150 coins |
+| 9 | Kwallenlagune | Hengelen, antennes aanzetten, radio, standhouden | Elektrisch water |
+| 10 | Vervallen havenstad | Gereedschap in de huizen, rioolhek openbreken | Boss: De Rioolreus in het riool |
+| 11 | Paddenstoelenwoud | Ontvanger volgen, zware accu dragen, havenkaart | Gifwolken |
+| 12 | Stormklif | Schakelaars vasthouden, krassen met je zaklamp, weerstation | Onweer schakelt licht uit |
+| 13 | Lavakust | Meetposten vrijmaken, metingen dragen | Stapstenen over lava, Vulkaanschildpad |
+| 14 | Mistarchipel | Drie lantaarnhuizen in vrije volgorde, tekens | Vijanden alleen zichtbaar in je zaklamp |
+| 15 | De Laatste Haven | Voetsporen naar vijf overlevenden achter sloten en puin | Boss: De Leviathan, daarna iedereen naar de boot |
 
 ---
 

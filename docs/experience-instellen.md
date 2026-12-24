@@ -92,6 +92,40 @@ Eerst: `IslandH.fbx` importeren in de lobby en de ids aan Claude geven (zonder d
 - [ ] Werkt het ook in Story en de Schrootexpeditie?
 - [ ] Voelen de prijzen goed? Gemiddeld: één bepaalde soort op een Zeldzaam ~1.000 Schroot, een willekeurige III ~2.000, een bepaalde soort III ~12.000 (drie keer niveau I van dezelfde soort op drie attachments telt samen ook als III).
 
+## Story-stages 1 t/m 15
+
+Eerst: `StoryMapB.fbx` en `StoryMapC.fbx` importeren in de story-place (zonder import zie je op stage 6 t/m 15 eenvoudige blokken; spelen kan wel). Daarna lobby en Story opnieuw publiceren.
+
+### Alleen
+
+- [ ] Je leest bij aankomst eerst één zin over het eiland, daarna wat je moet doen.
+- [ ] Noteer per stage: hoeveel minuten, hoe vaak dood, en waar je niet wist wat je moest doen. Doel: 5 tot 8 minuten, latere stages iets langer.
+- [ ] Doe 2 minuten niets nuttigs → er komt een tip ("Tip: ...").
+- [ ] Speel elk zoekspelletje een keer echt: slot (5, 7, 10), hengelen (9), radio (2, 9), code (8). Te makkelijk of te moeilijk?
+- [ ] Schiet puin kapot (3, 8, 13): dat moet net zo goed werken als wegtrekken.
+- [ ] Stage 5: alle vier de tekens tellen mee en de sleutel verschijnt.
+- [ ] Stage 6: de lift brengt je naar beneden, en onderaan gaat na het kamp de uitgang open.
+- [ ] Stage 10: is het gevecht in de rioolhal te doen?
+- [ ] Stage 15: alle vijf de mensen komen bij de boot en staan daarna op je eigen eiland.
+- [ ] Stage-menu bij de roeiboot: je ziet hoe je zoekt, wat je krijgt en de aanwijzing die je al gevonden hebt.
+
+### Samen (2 tot 4 spelers)
+
+- [ ] Iedereen ziet dezelfde opdracht en teller, en leest de zin bij aankomst.
+- [ ] Een draagt, de ander schiet: de vijanden gaan vooral op de drager af.
+- [ ] De een houdt een schakelaar vast terwijl de ander er ook een doet (9, 12).
+- [ ] Een speler gaat dood → de ander kan de stage afmaken. Iedereen dood → verloren.
+- [ ] De drager gaat dood → het voorwerp ligt op de grond en is weer op te pakken.
+- [ ] Stage 15: allebei kunnen een gevallen overlevende overeind helpen.
+- [ ] Na het winnen krijgt iedereen de kist en komen jullie samen terug op het eiland.
+
+### Telefoon
+
+- [ ] De opdracht en de tips zijn leesbaar en staan niet over de knoppen.
+- [ ] Oppakken en neerleggen lukt met een vinger.
+- [ ] De zoekspelletjes passen op het scherm en reageren op tikken.
+- [ ] Loopt het soepel op de grote kaarten (6, 10, 15)?
+
 ## Veilig houden
 
 Laat in de experience-instellingen **Enable Studio Access to API Services** uit. Staat die aan, dan schrijft Studio de testinstellingen (75.000 coins) in je echte opgeslagen gegevens.

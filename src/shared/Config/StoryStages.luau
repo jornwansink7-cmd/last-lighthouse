@@ -1,7 +1,8 @@
 --!strict
 -- The 15 story stages. Enemies get `healthPerStage` more health and `damagePerStage` more damage every stage
 -- (stage 1 = x1). Stages 6-10 need upgrade Boathouse, 11-15 upgrade RadioTower.
--- Stages 1-14 end with a clue in the last building; stage 15 ends with rescuing the survivors.
+-- One story: five people (Config/Survivors) fled in the storm. Stages 1-14 each end with a clue that
+-- leads to the next island; in stage 15 you find them and bring them to the boat.
 
 local Difficulty = require(script.Parent.Difficulty)
 local StorySearch = require(script.Parent.StorySearch)
@@ -10,27 +11,25 @@ export type StageConfig = {
 	displayName: string,
 	theme: string, -- key in Config/Themes
 	enemies: string, -- who you meet there (description)
-	special: string, -- what makes this island different
-	rule: string, -- the same in one or two sentences (story menu)
+	rule: string, -- what makes this island different, in one or two sentences (story menu)
+	arrival: string?, -- story line when you arrive (it follows from the clue of the stage before)
 	bossName: string?, -- stages 5, 10 and 15
 	bossId: string?, -- key in Config/Bosses (its attacks and look); nil = Bosses.default
-	clue: string?, -- what you find in the last building
+	clue: string?, -- what the last step gives, in a few words (story menu)
 	-- Playable stages also have (nil = not built yet, the stage menu shows "Nog niet gebouwd"):
 	map: string?, -- model in ServerStorage.StoryMaps (src/world/StoryMaps/<map>.model.json)
 	names: { [string]: string }?, -- enemy role id -> name on this island
 	models: { [string]: string }?, -- enemy role id -> key in Config/EnemyThemeModels (nil = the shared models)
 	encounters: { Encounter }?, -- the groups along the route
-	searchTexts: { [string]: string }?, -- building name -> what you find there
-	clueText: string?, -- shown when the last building is searched
+	clueText: string?, -- shown when the last step is done; the story menu keeps it to read again
 	tutorial: { string }?, -- help texts at the start (stage 1)
 	dark: boolean?, -- dark tunnels: everyone gets a flashlight on their weapon (match/client/FlashlightController)
 	ghosts: boolean?, -- enemies are only visible inside your flashlight beam (match/client/MistGhostController)
 	storm: boolean?, -- now and then the storm knocks out all lights (match/server/StormService)
 	rescue: boolean?, -- the last step frees the survivors; all of them must be at the boat, winning rescues them
 	escort: Escort?, -- groups that come on the way back to the boat (from Map.Escort)
-	-- New maps (tools/generate_story_maps.py): the steps of the stage in order (Config/StorySearch). When
-	-- the last step is done, `clueText` shows and the boat can leave. Without steps the old way holds:
-	-- search the buildings, the last one gives the clue once its guards are defeated.
+	-- The steps of the stage in order (Config/StorySearch; maps from tools/generate_story_maps.py). When
+	-- the last step is done, `clueText` shows and the boat can leave.
 	steps: { StorySearch.Step }?,
 }
 
@@ -38,7 +37,6 @@ export type StageConfig = {
 export type Encounter = {
 	zone: string,
 	enemies: { [string]: number }, -- role id -> how many
-	guardsClue: boolean?, -- the last building can only be searched once this group is defeated
 }
 
 -- `groups` groups of `enemies`, one every `interval` seconds once the clue is found.
@@ -53,9 +51,7 @@ local StoryStages = {
 	-- Every next stage multiplies these once more (stage 1 = 1, stage 15 = the 14th power).
 	healthPerStage = 1.15, -- stage 15: x7.1
 	damagePerStage = 1.05, -- stage 15: x2 (players keep about 100 HP and do not respawn)
-	searchTime = 3, -- seconds to hold "Doorzoeken"
 	huntRange = 140, -- studs: on an island enemies come for players this far away (no lighthouse goal)
-	lastBuildingName = "LastHouse", -- building in Map.Buildings that holds the clue
 	boatPartName = "Hull", -- part in Map.Boat with the "Wegvaren" prompt
 	promptDistance = 10, -- studs
 	tutorialInterval = 6, -- seconds between the tutorial texts
@@ -97,10 +93,10 @@ local StoryStages = {
 			displayName = "Krabbeneiland",
 			theme = "StoryCoast",
 			enemies = "Krabben, schildkrabben, reuzenkrab",
-			special = "Tutorial",
+			arrival = "Vijf mensen zijn verdwenen in de storm. Hier, op het Krabbeneiland, spoelde hun roeiboot aan.",
 			rule = "Je eerste eiland. Volg het pad over de duinen, open kasten en kisten in het vissersdorp en vaar weg met wat je vindt.",
 			clue = "Een zeekaart",
-			-- The new map (tools/generate_story_maps.py): open cupboards in the village, beat the giant
+			-- The map (tools/generate_story_maps.py): open cupboards in the village, beat the giant
 			-- crab at the harbour master's house, then search his house.
 			steps = {
 				step({
@@ -144,15 +140,10 @@ local StoryStages = {
 				{ zone = "Zone1", enemies = { Walker = 3 } },
 				{ zone = "Zone2", enemies = { Walker = 5, ShieldBearer = 1 } },
 				{ zone = "Zone3", enemies = { Walker = 6, ShieldBearer = 2 } },
-				{ zone = "Zone4", enemies = { Giant = 1, Walker = 4 }, guardsClue = true },
+				{ zone = "Zone4", enemies = { Giant = 1, Walker = 4 } },
 			},
 			-- What searching a building gives (the last building gives the clue).
-			searchTexts = {
-				Hut1 = "Een omgevallen stoel en een koude kachel. Hier is al lang niemand geweest.",
-				Hut2 = "Krabbensporen over de vloer. Iemand heeft de deur van binnen gebarricadeerd.",
-				Hut3 = "Een lege voorraadkast. Op de muur staat gekrast: \"naar het noorden\".",
-			},
-			clueText = "Op de kaart staat een kruis bij de Meeuwenrots, met erbij: \"Volg het licht.\"",
+			clueText = "Op de kaart staat een kruis bij de Meeuwenrots, met erbij: \"Volg het licht. Mara.\"",
 			-- Short help on screen, in order, the first stage only.
 			tutorial = {
 				"Klik om te schieten, R om te herladen, rechtermuisknop om te richten",
@@ -164,10 +155,10 @@ local StoryStages = {
 			displayName = "Meeuwenrots",
 			theme = "StoryCoast",
 			enemies = "Meeuwen, zombie-vissers",
-			special = "Vliegende vijanden",
+			arrival = "Het kruis op de kaart. Boven op de rots staat een oude radiohut.",
 			rule = "Klim langs het zigzagpad de rots op. Breng de radio-onderdelen naar de hut: zolang je iets draagt kun je niet schieten.",
 			clue = "Een kapotte radio",
-			-- The new map (tools/generate_story_maps.py): a zigzag path up four ledges to the radio hut.
+			-- The map (tools/generate_story_maps.py): a zigzag path up four ledges to the radio hut.
 			steps = {
 				step({
 					id = "Parts",
@@ -193,16 +184,16 @@ local StoryStages = {
 				{ zone = "Zone3", enemies = { Flyer = 4, Walker = 3, Spitter = 1 } },
 				{ zone = "Zone4", enemies = { Flyer = 4, Walker = 4, Spitter = 2 } },
 			},
-			clueText = "Een kapotte radio kraakt: \"...mangroven... wacht daar op ons...\"",
+			clueText = "De radio kraakt: \"...hier Mara... we zijn met z'n vijven... naar de mangroven... wacht daar op ons...\"",
 		},
 		{
 			displayName = "Mangrovemoeras",
 			theme = "StorySwamp",
 			enemies = "Moeraszombies, bloedzuigers",
-			special = "Smalle paden, water vertraagt",
+			arrival = "\"Wacht daar op ons\", zei de stem. Maar het moeras is stil. Te stil.",
 			rule = "Een doolhof van vlonderpaden over het moeras. Het water vertraagt je. Volg de natte voetsporen.",
 			clue = "Een kaart met een kruis",
-			-- The new map (tools/generate_story_maps.py): boardwalks with dead ends, three trails (one is
+			-- The map (tools/generate_story_maps.py): boardwalks with dead ends, three trails (one is
 			-- real), a stilt house with its door nailed shut.
 			steps = {
 				step({
@@ -223,9 +214,9 @@ local StoryStages = {
 				step({
 					id = "House",
 					kind = "containers",
-					text = "Doorzoek de paalwoning",
-					find = 1,
-					itemTexts = { "Achter in de kast: een kaart met een rood kruis." },
+					text = "Doorzoek de paalwoning ({n}/{total})",
+					find = 2,
+					itemTexts = { "Een natte jas. In de zak een briefje van Tobias: \"Kijk achterin.\"", "Achter in de kast: een kaart met een rood kruis." },
 					emptyTexts = { "Een kookpot vol modder.", "Natte dekens. Hier sliep iemand.", "Bloedzuigers in een pot. Op het etiket: \"niet in het water lopen\".", "Een kapotte lamp en een lege fles." },
 				}),
 			},
@@ -238,19 +229,20 @@ local StoryStages = {
 				{ zone = "Zone3", enemies = { Walker = 5, Runner = 3 } :: { [string]: number } },
 				{ zone = "Zone4", enemies = { Walker = 6, Runner = 4 } :: { [string]: number } },
 			},
-			clueText = "Een kaart met een kruis bij een baai vol wrakken: \"Hier verzamelen.\"",
+			clueText = "Een kaart met een kruis bij een baai vol wrakken: \"Hier verzamelen. Bram.\"",
 		},
 		{
 			displayName = "Scheepswrakbaai",
 			theme = "StoryCoast",
 			enemies = "Verdronken matrozen, palingen",
-			special = "Duiken en wrakken doorzoeken",
+			arrival = "Hier wilden ze verzamelen. Er liggen alleen nog wrakken op de zandbank.",
 			rule = "Een zandbank tussen gestrande wrakken. Duik in de geulen naar de bladzijden: let op je adem.",
 			clue = "Het logboek van een kapitein",
-			-- The new map (tools/generate_story_maps.py): a sandbank between four wrecks, deep gullies.
+			-- The map (tools/generate_story_maps.py): a sandbank between four wrecks, deep gullies.
 			steps = {
 				step({
 					id = "Pages",
+					hint = "De geulen liggen tussen de wrakken. Loop het water in en duik naar de bladzijden die glimmen.",
 					kind = "dive",
 					text = "Duik naar de logboekbladzijden ({n}/{total})",
 					startText = "Losse bladzijden zijn in de diepe geulen gezonken. Ze glimmen in het donker.",
@@ -263,10 +255,11 @@ local StoryStages = {
 				}),
 				step({
 					id = "Wrecks",
+					hint = "Je kunt in alle vier de wrakken lopen. Zoek de opening in de romp.",
 					kind = "containers",
-					text = "Zoek het logboek van de kapitein in de wrakken",
-					find = 1,
-					itemTexts = { "Onder een natte deken: het logboek van de kapitein." },
+					text = "Doorzoek de wrakken: vind de sleutel en het logboek ({n}/{total})",
+					find = 2,
+					itemTexts = { "Een roestige sleutel met een anker erop. Van de kist van de kapitein!", "Onder een natte deken: het logboek van de kapitein." },
 					emptyTexts = { "Kisten met eten, nog dicht.", "Een lege kooi en een natte deken.", "Touw en een gebroken kompas.", "Zout water. Verder niets.", "Krassen op het hout: vijf streepjes." },
 				}),
 			},
@@ -279,18 +272,18 @@ local StoryStages = {
 				{ zone = "Zone3", enemies = { Walker = 5, Runner = 3, ShieldBearer = 1 } },
 				{ zone = "Zone4", enemies = { Walker = 5, Runner = 3, ShieldBearer = 2 } },
 			},
-			clueText = "Het logboek van de kapitein: \"We zijn naar de spookkust. Niemand komt daar ooit terug.\"",
+			clueText = "De kapitein schreef: \"Vijf mensen kwamen aan boord. Ze zijn verder naar de spookkust. Niemand komt daar ooit terug.\"",
 		},
 		{
 			displayName = "Spookschipkust",
 			theme = "Ghost",
 			enemies = "Spookmatrozen",
-			special = "Boss",
+			arrival = "De spookkust uit het logboek. Aan de kade ligt een schip dat al honderd jaar gezonken is.",
 			rule = "Een donkere kust met een spookschip aan de kade. Tekens zie je alleen in je zaklamp. De kapitein laat je niet zomaar gaan.",
 			bossName = "De Spookkapitein",
 			bossId = "Spookkapitein",
 			clue = "Een brief in een fles",
-			-- The new map (tools/generate_story_maps.py): coast path, graveyard, chapel, quay with the
+			-- The map (tools/generate_story_maps.py): coast path, graveyard, chapel, quay with the
 			-- ghost ship; opening the cabin wakes the captain.
 			steps = {
 				step({
@@ -325,21 +318,22 @@ local StoryStages = {
 				{ zone = "Zone2", enemies = { Walker = 5, Spitter = 2 } },
 				{ zone = "Zone3", enemies = { Walker = 6, Spitter = 2 } },
 				-- Inside the cabin: the boss and some crew appear on the quay and the deck.
-				{ zone = "Zone4", enemies = { Boss = 1, Walker = 4 } },
+				{ zone = "Zone4", enemies = { Boss = 1, Walker = 3 } },
 			},
-			clueText = "Een brief in een fles: \"We leven nog. Zoek het eiland met de mijnen.\"",
+			clueText = "Een brief in een fles: \"We leven nog, alle vijf. We gaan naar het eiland met de mijnen. Ilse.\"",
 		},
 		{
 			displayName = "Mijneneiland",
 			theme = "StoryMine",
 			enemies = "Mijnwerkerzombies, grotmotten",
-			special = "Donkere mijn met lift",
+			arrival = "Ze leven nog, schreven ze. In de oude mijn kun je schuilen.",
 			rule = "In de mijn brandt bijna geen licht. Zet de lift aan en daal af naar de diepe laag.",
 			clue = "Een mijnkaart",
-			-- The new map (tools/story_stages_b.py).
+			-- The map (tools/story_stages_b.py).
 			steps = {
 				step({
 					id = "Levers",
+					hint = "Het bord met de volgorde hangt ergens in de mijngangen. De hendels staan bij de lift.",
 					kind = "levers",
 					text = "Zet de hendels bij de lift in de goede volgorde ({n}/{total})",
 					startText = "De lift heeft geen stroom. Ergens in de mijn hangt een bord met de volgorde van de hendels.",
@@ -360,7 +354,7 @@ local StoryStages = {
 					text = "Doorzoek het kamp van de overlevenden ({n}/{total})",
 					find = 2,
 					itemTexts = {
-						"Een helm met vijf streepjes erin gekrast. Ze waren er alle vijf nog.",
+						"Een helm met vijf streepjes erin gekrast. Ze zijn er alle vijf nog.",
 						"Onder in de kist ligt een kaart. De uitgang naar het strand is nu ook open!",
 					},
 					emptyTexts = {
@@ -381,16 +375,16 @@ local StoryStages = {
 				{ zone = "Zone3", enemies = { Walker = 6, Flyer = 4 } },
 				{ zone = "Zone4", enemies = { Walker = 6, Flyer = 4, Giant = 1 } },
 			},
-			clueText = "Een mijnkaart. Iemand heeft er een ijsschots op getekend: \"Daar is het veilig.\"",
+			clueText = "Op de mijnkaart tekende Tobias een ijsschots: \"Daar is het veilig. Daar zijn geen gangen.\"",
 		},
 		{
 			displayName = "IJsschots",
 			theme = "Polar",
 			enemies = "Bevroren poolreizigers, zeehonden",
-			special = "Gladde bruggen en ijswater",
+			arrival = "Het ijs kraakt. Ergens op deze schotsen stond hun kamp.",
 			rule = "Op het ijs glijd je door, en het water is ijskoud: klim er snel weer uit.",
 			clue = "Een bevroren dagboek",
-			-- The new map (tools/story_stages_b.py).
+			-- The map (tools/story_stages_b.py).
 			steps = {
 				step({
 					id = "Trail",
@@ -445,16 +439,16 @@ local StoryStages = {
 				{ zone = "Zone3", enemies = { Walker = 6, Runner = 4 } :: { [string]: number } },
 				{ zone = "Zone4", enemies = { Walker = 6, Runner = 5, Giant = 1 } },
 			},
-			clueText = "Een bevroren dagboek: \"De piraten hebben een boot. We gaan met ze mee.\"",
+			clueText = "Het bevroren dagboek van Bram: \"De piraten hebben een boot. We gaan met ze mee.\"",
 		},
 		{
 			displayName = "Pirateneiland",
 			theme = "Jungle",
 			enemies = "Skeletpiraten, piratenkraaien",
-			special = "Piratenfort met schatkamer",
+			arrival = "De piraten namen ze mee. Van de piraten zelf zijn alleen de botten over.",
 			rule = "Graaf de stukken van de schatkaart op en vind de code van het fort. Daarbinnen is een muur gebarsten...",
 			clue = "Een schatkaart",
-			-- The new map (tools/story_stages_b.py).
+			-- The map (tools/story_stages_b.py).
 			steps = {
 				step({
 					id = "Map",
@@ -471,6 +465,7 @@ local StoryStages = {
 				}),
 				step({
 					id = "Gate",
+					hint = "De code staat ergens in het dorp met de rode vlag. Typ hem in bij de poort van het fort.",
 					kind = "code",
 					text = "Zoek de code in het dorp en open de fortpoort",
 					itemTexts = {
@@ -480,6 +475,7 @@ local StoryStages = {
 				}),
 				step({
 					id = "Wall",
+					hint = "De gebarsten muur zit achter in het fort. Schiet erop, of trek de stenen weg met E.",
 					kind = "debris",
 					text = "Schiet de gebarsten muur in het fort kapot ({n}/{total})",
 					startText = "Achter in het fort zit een muur vol barsten. Het klinkt er hol.",
@@ -510,16 +506,16 @@ local StoryStages = {
 				{ zone = "Zone3", enemies = { Walker = 6, Flyer = 4, Spitter = 2 } },
 				{ zone = "Zone4", enemies = { Walker = 7, Flyer = 4, Spitter = 2 } },
 			},
-			clueText = "Een schatkaart met een lagune vol kwallen: \"Wacht bij de radio.\"",
+			clueText = "Een kaart van een lagune vol kwallen. Achterop schreef Ilse: \"Wacht bij de radio.\"",
 		},
 		{
 			displayName = "Kwallenlagune",
 			theme = "Underwater",
 			enemies = "Vuurkwallen, elektrische palingen",
-			special = "Elektrisch water",
+			arrival = "\"Wacht bij de radio.\" Maar het water knettert, en de radio is weg.",
 			rule = "Het water in de lagune staat onder stroom. Als het flikkert, moet je eruit zijn.",
 			clue = "Een radiobericht",
-			-- The new map (tools/story_stages_b.py).
+			-- The map (tools/story_stages_b.py).
 			steps = {
 				step({
 					id = "Fish",
@@ -564,23 +560,24 @@ local StoryStages = {
 				{ zone = "Zone1", enemies = { Flyer = 3, Runner = 2, Walker = 2 } },
 				{ zone = "Zone2", enemies = { Flyer = 4, Runner = 3, Walker = 3 } },
 				{ zone = "Zone3", enemies = { Flyer = 5, Runner = 4, Walker = 3 } },
-				{ zone = "Zone4", enemies = { Flyer = 6, Runner = 5, Walker = 4 } },
+				{ zone = "Zone4", enemies = { Flyer = 5, Runner = 4, Walker = 3 } },
 			},
-			clueText = "Een radiobericht: \"...havenstad... de riolen... help...\"",
+			clueText = "Een radiobericht van Mara: \"...havenstad... de riolen... help...\"",
 		},
 		{
 			displayName = "Vervallen havenstad",
 			theme = "StoryTown",
 			enemies = "Veel stadszombies",
-			special = "Boss in het riool",
+			arrival = "Het bericht kwam uit deze stad. Iedereen loopt hier nog rond. Levend is niemand.",
 			rule = "De straten zitten vol zombies, en onder de stad woont iets groters.",
 			bossName = "De Rioolreus",
 			bossId = "Rioolreus",
 			clue = "Een noodsignaal",
-			-- The new map (tools/story_stages_b.py).
+			-- The map (tools/story_stages_b.py).
 			steps = {
 				step({
 					id = "Key",
+					hint = "Je kunt in de huizen en winkels langs de straten. Kijk in elke kast en kist.",
 					kind = "containers",
 					text = "Doorzoek de huizen en winkels ({n}/{total})",
 					find = 2,
@@ -593,7 +590,7 @@ local StoryStages = {
 						"Lege schappen.",
 						"Een kalender, open op de dag van de storm.",
 						"Verband en pillen zijn weg. Iemand heeft voor een groep ingepakt.",
-						"Een brief aan de vuurtorenwachter. Hij is nooit verstuurd.",
+						"Een brief aan jou, de vuurtorenwachter. Hij is nooit verstuurd.",
 						"Stof en een kapotte klok.",
 					},
 				}),
@@ -606,6 +603,7 @@ local StoryStages = {
 				}),
 				step({
 					id = "Boss",
+					hint = "De Rioolreus zit in de grote hal onder het plein. Neem de trap achter het rioolhek.",
 					kind = "clear",
 					zone = "Zone4",
 					text = "Daal af in het riool en versla De Rioolreus",
@@ -616,21 +614,21 @@ local StoryStages = {
 			names = { Walker = "Stadszombie", Runner = "Rioolrat", Exploder = "Gaszombie" },
 			models = { Walker = "CityZombie", Runner = "SewerRat", Exploder = "GasZombie" },
 			encounters = {
-				{ zone = "Zone1", enemies = { Walker = 6, Runner = 2 } :: { [string]: number } },
-				{ zone = "Zone2", enemies = { Walker = 8, Runner = 3, Exploder = 1 } :: { [string]: number } },
-				{ zone = "Zone3", enemies = { Walker = 10, Runner = 4, Exploder = 2 } :: { [string]: number } },
-				{ zone = "Zone4", enemies = { Boss = 1, Walker = 5 } :: { [string]: number } },
+				{ zone = "Zone1", enemies = { Walker = 5, Runner = 2 } :: { [string]: number } },
+				{ zone = "Zone2", enemies = { Walker = 6, Runner = 3, Exploder = 1 } :: { [string]: number } },
+				{ zone = "Zone3", enemies = { Walker = 7, Runner = 3, Exploder = 2 } :: { [string]: number } },
+				{ zone = "Zone4", enemies = { Boss = 1, Walker = 3 } :: { [string]: number } },
 			},
-			clueText = "Een noodsignaal, nog aan: \"Wie dit hoort: we zitten verder naar het noorden. Volg het licht.\"",
+			clueText = "Een noodsignaal, nog aan: \"Wie dit hoort: we zitten verder naar het noorden, in het bos dat licht geeft.\"",
 		},
 		{
 			displayName = "Paddenstoelenwoud",
 			theme = "StorySwamp",
 			enemies = "Sporenzombies, sporenrenners",
-			special = "Gifwolken",
+			arrival = "Het noodsignaal komt uit dit bos. De lucht smaakt naar gif.",
 			rule = "Je ontvanger piept sneller bij het noodsignaal. Gifwolken hangen tussen de paddenstoelen: loop eromheen.",
 			clue = "Een tekening van een haven",
-			-- The new map (tools/story_stages_c.py).
+			-- The map (tools/story_stages_c.py).
 			steps = {
 				step({
 					id = "Find",
@@ -644,12 +642,13 @@ local StoryStages = {
 				}),
 				step({
 					id = "Battery",
+					hint = "De accu staat in een van de huisjes. Loop om de gifwolken heen, terug naar de zender.",
 					kind = "carry",
 					text = "Breng een volle accu naar de zender",
 					goalAt = "Find",
 					startText = "In een van de huisjes van de onderzoekers staat vast nog een accu.",
 					itemTexts = {
-						"De zender zoemt. Er klinkt een kinderstem: \"...onder mijn tekening...\"",
+						"De zender zoemt. De stem van een meisje: \"...hier Noor... kijk onder mijn tekening...\"",
 					},
 					enemies = { Walker = 3 },
 				}),
@@ -675,19 +674,19 @@ local StoryStages = {
 			encounters = {
 				{ zone = "Zone1", enemies = { Walker = 5, Runner = 2 } :: { [string]: number } },
 				{ zone = "Zone2", enemies = { Walker = 6, Runner = 3, Exploder = 2 } :: { [string]: number } },
-				{ zone = "Zone3", enemies = { Walker = 7, Runner = 4, Exploder = 2 } :: { [string]: number } },
-				{ zone = "Zone4", enemies = { Walker = 8, Runner = 4, Exploder = 3 } :: { [string]: number } },
+				{ zone = "Zone3", enemies = { Walker = 6, Runner = 3, Exploder = 2 } :: { [string]: number } },
+				{ zone = "Zone4", enemies = { Walker = 7, Runner = 3, Exploder = 2 } :: { [string]: number } },
 			},
-			clueText = "Een tekening van een haven met hijskranen, en een bliksemschicht erboven.",
+			clueText = "Een tekening van Noor: een haven met hijskranen, en een bliksemschicht erboven.",
 		},
 		{
 			displayName = "Stormklif",
 			theme = "Cloud",
 			enemies = "Bliksemwezens, stormschieters",
-			special = "Onweer schakelt licht uit",
+			arrival = "De haven van de tekening ligt ergens achter deze storm. Vanaf de top kun je verder kijken.",
 			rule = "Een pad draait om de rots omhoog. Bij elke bliksem valt het licht uit en springt je zaklamp aan.",
 			clue = "Een kompas",
-			-- The new map (tools/story_stages_c.py).
+			-- The map (tools/story_stages_c.py).
 			steps = {
 				step({
 					id = "Switches",
@@ -731,7 +730,7 @@ local StoryStages = {
 				{ zone = "Zone1", enemies = { Flyer = 3, Walker = 3 } :: { [string]: number } },
 				{ zone = "Zone2", enemies = { Flyer = 4, Walker = 4, Spitter = 1 } :: { [string]: number } },
 				{ zone = "Zone3", enemies = { Flyer = 5, Walker = 5, Spitter = 2 } :: { [string]: number } },
-				{ zone = "Zone4", enemies = { Flyer = 6, Walker = 6, Spitter = 2 } :: { [string]: number } },
+				{ zone = "Zone4", enemies = { Flyer = 5, Walker = 5, Spitter = 2 } :: { [string]: number } },
 			},
 			clueText = "Een kompas dat niet naar het noorden wijst, maar naar een gloeiende kust.",
 		},
@@ -739,10 +738,10 @@ local StoryStages = {
 			displayName = "Lavakust",
 			theme = "Volcano",
 			enemies = "Lavasalamanders, gloeiende krabben",
-			special = "Lava op de route",
+			arrival = "Het kompas wijst recht naar de vulkaan. Iemand heeft hier gemeten en gerekend.",
 			rule = "Lava stroomt over de route: spring over de stapstenen. Zolang je een meting draagt kun je niet schieten.",
 			clue = "Coördinaten op een steen",
-			-- The new map (tools/story_stages_c.py).
+			-- The map (tools/story_stages_c.py).
 			steps = {
 				step({
 					id = "Posts",
@@ -755,6 +754,7 @@ local StoryStages = {
 				}),
 				step({
 					id = "Readings",
+					hint = "Pak bij elke meetpost de rol met metingen. Het observatorium ligt voorbij de lava.",
 					kind = "carry",
 					text = "Breng de metingen naar het observatorium ({n}/{total})",
 					itemTexts = {
@@ -779,8 +779,8 @@ local StoryStages = {
 			encounters = {
 				{ zone = "Zone1", enemies = { Walker = 5, Runner = 2 } :: { [string]: number } },
 				{ zone = "Zone2", enemies = { Walker = 6, Runner = 4 } :: { [string]: number } },
-				{ zone = "Zone3", enemies = { Walker = 7, Runner = 4, Giant = 1 } :: { [string]: number } },
-				{ zone = "Zone4", enemies = { Walker = 8, Runner = 5, Giant = 1 } :: { [string]: number } },
+				{ zone = "Zone3", enemies = { Walker = 6, Runner = 3, Giant = 1 } :: { [string]: number } },
+				{ zone = "Zone4", enemies = { Walker = 7, Runner = 4, Giant = 1 } :: { [string]: number } },
 			},
 			clueText = "Coördinaten in een steen gekrast: een eilandengroep vol mist.",
 		},
@@ -788,10 +788,10 @@ local StoryStages = {
 			displayName = "Mistarchipel",
 			theme = "StoryMist",
 			enemies = "Mistgeesten",
-			special = "Alleen zichtbaar met je zaklamp",
+			arrival = "De coördinaten kloppen, maar je ziet geen hand voor ogen.",
 			rule = "Mistgeesten zie je alleen in het licht van je zaklamp. Elke lantaarn die je aansteekt maakt de mist dunner.",
 			clue = "Een lichtsignaal in de verte",
-			-- The new map (tools/story_stages_c.py).
+			-- The map (tools/story_stages_c.py).
 			steps = {
 				step({
 					id = "Lanterns",
@@ -833,14 +833,15 @@ local StoryStages = {
 			displayName = "De Laatste Haven",
 			theme = "Abyss",
 			enemies = "Alles door elkaar",
-			special = "Boss, daarna mensen redden",
+			arrival = "De hijskranen van de tekening. Dit is het: De Laatste Haven.",
 			rule = "Versla De Leviathan en zoek de vijf overlevenden in het fort. Ze kunnen vallen: help ze overeind en breng iedereen naar de boot.",
 			bossName = "De Leviathan",
 			bossId = "Leviathan",
-			-- The new map (tools/story_stages_c.py).
+			-- The map (tools/story_stages_c.py).
 			steps = {
 				step({
 					id = "Boss",
+					hint = "De Leviathan komt op de grote kade voor het fort. Loop door de haven naar het noorden.",
 					kind = "clear",
 					text = "Vecht je door de haven en versla De Leviathan",
 					zone = "Zone4",
@@ -865,9 +866,9 @@ local StoryStages = {
 			encounters = {
 				{ zone = "Zone1", enemies = { Walker = 4, Runner = 3, Flyer = 2 } :: { [string]: number } },
 				{ zone = "Zone2", enemies = { Walker = 5, Spitter = 2, ShieldBearer = 2, Exploder = 1 } :: { [string]: number } },
-				{ zone = "Zone3", enemies = { Walker = 6, Runner = 3, Healer = 1, Giant = 1, Flyer = 2 } :: { [string]: number } },
+				{ zone = "Zone3", enemies = { Walker = 5, Runner = 2, Healer = 1, Giant = 1, Flyer = 1 } :: { [string]: number } },
 				-- De Leviathan and his crew; the gate of the fort only opens once they are all gone.
-				{ zone = "Zone4", enemies = { Boss = 1, Walker = 5 } :: { [string]: number } },
+				{ zone = "Zone4", enemies = { Boss = 1, Walker = 4 } :: { [string]: number } },
 			},
 			clueText = "Alle vijf zijn vrij. \"Je bent gekomen!\" Breng ze naar de boot en blijf bij ze.",
 		},

@@ -29,6 +29,7 @@ local LEFT_X, LEFT_WIDTH = 32, 400
 local VIEW_X, VIEW_SIZE = 462, Vector2.new(300, 316)
 local RIGHT_X, RIGHT_WIDTH = 796, 324
 local LIST_ROWS = 6
+local NOTE_Y, NOTE_HEIGHT = 262, 100 -- the note under a list of at most 4 rows
 local GRID = 96
 local ROUTE_LEFT, ROUTE_RIGHT = 70, 1086 -- x of the first and the last diamond
 local ROUTE_Y = 470
@@ -54,6 +55,7 @@ export type ChartMenu = {
 	status: TextLabel,
 	listTitle: TextLabel,
 	listNote: TextLabel,
+	note: TextLabel, -- text under a short list (at most 4 rows); empty by default
 	start: TextButton,
 	startNote: TextLabel,
 	bottomY: number,
@@ -208,6 +210,11 @@ function ChartMenu.create(menuName: string, count: number, onSelect: (number) ->
 	-- Right: the list.
 	local listTitle = text("ListTitle", Theme.fonts.title, 30, RIGHT_X, 22, RIGHT_WIDTH, 36)
 	local listNote = text("ListNote", Theme.fonts.body, 18, RIGHT_X, 62, RIGHT_WIDTH, 24)
+	local note = text("Note", Theme.fonts.body, 19, RIGHT_X, NOTE_Y, RIGHT_WIDTH, NOTE_HEIGHT)
+	note.TextScaled = true -- long clues shrink to fit
+	local noteSize = Instance.new("UITextSizeConstraint")
+	noteSize.MaxTextSize = 19
+	noteSize.Parent = note
 	local rows = {}
 	for index = 1, LIST_ROWS do
 		local row = UiKit.frame(page, `Row{index}`, colors.panel, UDim2.fromOffset(RIGHT_X, 96 + (index - 1) * 40), UDim2.fromOffset(RIGHT_WIDTH, 34))
@@ -287,6 +294,7 @@ function ChartMenu.create(menuName: string, count: number, onSelect: (number) ->
 		status = status,
 		listTitle = listTitle,
 		listNote = listNote,
+		note = note,
 		start = start,
 		startNote = startNote,
 		bottomY = bottomY,

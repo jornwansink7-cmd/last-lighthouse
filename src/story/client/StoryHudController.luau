@@ -21,7 +21,9 @@ local colors = Theme.colors
 local TOP = 20
 local OBJECTIVE_WIDTH = 520
 local END_MENU = "StoryEnd"
-local STORY_TEXT_SECONDS = 5
+local STORY_TEXT_SECONDS = 5 -- a story line stays this long
+local STORY_TEXT_MIN = 3 -- or this long when the next one is waiting
+local STORY_QUEUE = 4 -- lines that can wait; then the oldest is skipped
 local FADE_SECONDS = 0.6
 
 local player = Players.LocalPlayer
@@ -33,7 +35,8 @@ local objectiveLabel: TextLabel
 local statsLabel: TextLabel
 local storyLabel: TextLabel
 local endScreen: MatchEndScreen.EndScreen
-local storyToken = 0
+local storyQueue: { string } = {}
+local storyBusy = false
 
 local function newLabel(parent: Instance, name: string, font: Font, size: number, color: Color3): TextLabel
 	local label = Instance.new("TextLabel")
@@ -109,7 +112,7 @@ local function refresh()
 			},
 		})
 		-- The end screen replaces any story line still showing.
-		storyToken += 1
+		table.clear(storyQueue)
 		storyLabel.TextTransparency = 1
 		storyLabel.TextStrokeTransparency = 1
 	else
@@ -117,19 +120,39 @@ local function refresh()
 	end
 end
 
--- A story or tutorial line in the middle of the screen, fading out after a few seconds.
-local function showStoryText(text: string)
-	storyToken += 1
-	local token = storyToken
+local function setStoryText(text: string)
 	storyLabel.Text = text
 	storyLabel.TextTransparency = 0
 	storyLabel.TextStrokeTransparency = 0.4
-	task.delay(STORY_TEXT_SECONDS, function()
-		if token == storyToken then
-			local info = TweenInfo.new(FADE_SECONDS)
-			TweenService:Create(storyLabel, info, { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+end
+
+-- Story lines in the middle of the screen, one after another; they wait for the loading screen.
+local function playStoryTexts()
+	storyBusy = true
+	local playerGui = player:WaitForChild("PlayerGui")
+	while playerGui:FindFirstChild("LoadingScreen") do
+		task.wait(0.2)
+	end
+	while #storyQueue > 0 do
+		setStoryText(table.remove(storyQueue, 1) :: string)
+		local shownAt = os.clock()
+		while os.clock() - shownAt < (if #storyQueue > 0 then STORY_TEXT_MIN else STORY_TEXT_SECONDS) do
+			task.wait(0.1)
 		end
-	end)
+	end
+	storyBusy = false
+	local info = TweenInfo.new(FADE_SECONDS)
+	TweenService:Create(storyLabel, info, { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+end
+
+local function showStoryText(text: string)
+	table.insert(storyQueue, text)
+	if #storyQueue > STORY_QUEUE then
+		table.remove(storyQueue, 1)
+	end
+	if not storyBusy then
+		task.spawn(playStoryTexts)
+	end
 end
 
 function StoryHudController:Start()

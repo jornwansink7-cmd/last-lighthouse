@@ -5,6 +5,7 @@
 -- hooks.finished() runs (StoryMatchService: clue, boat).
 -- The step being played is published as attribute SearchStep ("<id>:<kind>") for the client
 -- (story/client/SearchController: detector, flashlight marks, carry hint).
+-- Players without progress for StorySearch.hintDelay seconds get a hint.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -59,11 +60,13 @@ export type Handle = {
 }
 
 export type Runner = {
+	intro: () -> string?, -- the first step's startText while it is being played: for a player who arrives
 	text: () -> string,
 	stop: () -> (),
 	tick: (dt: number) -> (),
 	answer: (player: Player, what: string, a: any, b: any) -> (),
 	shot: (part: BasePart, player: Player) -> (),
+	active: () -> (), -- the players are busy (an enemy was defeated): the hint waits
 }
 
 type Pending = { token: string, started: number, minTime: number, onResult: (boolean, any) -> () }
@@ -101,6 +104,8 @@ function StoryObjectives.start(map: Model, steps: { StorySearch.Step }, hooks: H
 	local stepToken = 0
 	local handle: Handle? = nil
 	local objective = ""
+	local progressed = "" -- the last progress of this step
+	local idle = 0 -- seconds without progress
 	local prompts: { ProximityPrompt } = {}
 	local pending: { [Player]: Pending } = {}
 	local tokenCount = 0
@@ -143,6 +148,8 @@ function StoryObjectives.start(map: Model, steps: { StorySearch.Step }, hooks: H
 
 	startStep = function()
 		index += 1
+		idle = 0
+		progressed = ""
 		local step = steps[index]
 		if not step then
 			setStepAttribute(nil)
@@ -168,7 +175,7 @@ function StoryObjectives.start(map: Model, steps: { StorySearch.Step }, hooks: H
 		objective = format(step.text, 0, step.find or 1)
 		setStepAttribute(step)
 		hooks.changed()
-		if step.startText then
+		if step.startText and index > 1 then -- the first one: see Runner.intro
 			hooks.say(step.startText)
 		end
 
@@ -208,6 +215,11 @@ function StoryObjectives.start(map: Model, steps: { StorySearch.Step }, hooks: H
 			progress = function(n: number, total: number)
 				if stepToken ~= token then
 					return
+				end
+				local now = `{n}/{total}`
+				if now ~= progressed then
+					progressed = now
+					idle = 0
 				end
 				objective = format(step.text, n, total)
 				hooks.changed()
@@ -267,6 +279,9 @@ function StoryObjectives.start(map: Model, steps: { StorySearch.Step }, hooks: H
 	end
 
 	local runner: Runner = {
+		intro = function(): string?
+			return if index <= 1 and steps[1] then steps[1].startText else nil
+		end,
 		text = function(): string
 			return objective
 		end,
@@ -283,6 +298,18 @@ function StoryObjectives.start(map: Model, steps: { StorySearch.Step }, hooks: H
 			if running and handle and handle.tick then
 				handle.tick(dt)
 			end
+			idle += dt
+			if running and idle >= StorySearch.hintDelay then
+				idle = 0
+				local step = steps[index]
+				local hint = if step then step.hint or StorySearch.kindHints[step.kind] else StorySearch.boatHint
+				if hint then
+					hooks.say(StorySearch.hintPrefix .. hint)
+				end
+			end
+		end,
+		active = function()
+			idle = 0
 		end,
 		answer = function(player: Player, what: string, a: any, b: any)
 			if not running then

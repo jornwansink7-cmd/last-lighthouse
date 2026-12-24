@@ -48,6 +48,7 @@ export type Step = {
 	enemies: { [string]: number }?, -- role id -> count, sent when the step starts (defend: per group)
 	failEnemies: { [string]: number }?, -- lock/code/fish failure: the noise brings these
 	coins: number?, -- coins for everyone when the step is done
+	hint: string?, -- shown when the players are stuck (nil = StorySearch.kindHints)
 	goalAt: string?, -- carry: the goal stands where this signal step found its transmitter
 	zone: string?, -- clear: encounter zone in Map.Zones whose group must be defeated
 }
@@ -72,6 +73,53 @@ StorySearch.kinds = {
 	rescue = "rescue",
 	clear = "clear",
 }
+
+-- Stuck: after this long without progress (or a defeated enemy) a hint shows, and again after that.
+StorySearch.hintDelay = 120 -- seconds
+StorySearch.hintPrefix = "Tip: "
+StorySearch.boatHint = "De boot ligt waar je begon. Loop de weg terug."
+StorySearch.kindHints = {
+	containers = "Kijk in de gebouwen. Kasten, kisten en tonnen openen met E.",
+	dig = "Loop rond: hoe sneller je detector piept, hoe dichterbij. Graven kan pas als je er bovenop staat.",
+	debris = "Schiet op het puin, of ga ernaast staan en trek het weg met E.",
+	lock = "Klik als de naald in het groene stuk staat. Mis je, dan maakt het slot lawaai.",
+	marks = "Schijn langzaam langs de stenen bij het pad. De tekens lichten alleen op in je zaklamp.",
+	trail = "Kijk naar de grond en loop de voetsporen achterna.",
+	levers = "Zoek het bord met de volgorde. Bij een fout springen alle hendels terug.",
+	code = "De code staat ergens in de buurt opgeschreven.",
+	switches = "Blijf bij de schakelaar staan en houd E ingedrukt tot het lampje groen is.",
+	fish = "Wacht tot je beet hebt en klik dan meteen.",
+	dive = "De spullen glimmen onder water. Let op je adem en kom op tijd boven.",
+	radio = "Draai met A en D tot je een stem hoort, en houd de naald daar.",
+	carry = "Pak het op met E en breng het naar de plek van je opdracht. Met G leg je het neer.",
+	signal = "Loop rond en luister: hoe sneller de ontvanger piept, hoe dichterbij de zender.",
+	lanterns = "Op drie eilandjes staat een lantaarnhuis. Breek het slot open en steek de lantaarn aan.",
+	rescue = "Elk spoor loopt naar een cel. Breek het slot open of haal het puin weg.",
+	defend = "Blijf dicht bij de plek van je opdracht. Als je weggaat, stopt de tijd.",
+	clear = "Er zijn nog vijanden. Ga naar de plek van je opdracht en kijk goed rond.",
+} :: { [string]: string }
+
+-- What the story menu calls each way of searching ("" = not a way of searching).
+StorySearch.kindNames = {
+	containers = "kasten en kisten",
+	dig = "graven met een detector",
+	debris = "puin ruimen",
+	lock = "sloten openbreken",
+	marks = "tekens in je zaklamp",
+	trail = "voetsporen",
+	levers = "hendels",
+	code = "een code",
+	switches = "schakelaars",
+	fish = "hengelen",
+	dive = "duiken",
+	radio = "een radio afstemmen",
+	carry = "spullen dragen",
+	signal = "een ontvanger volgen",
+	lanterns = "lantaarns aansteken",
+	rescue = "mensen bevrijden",
+	defend = "standhouden",
+	clear = "",
+} :: { [string]: string }
 
 StorySearch.promptDistance = 8 -- studs, most search prompts
 StorySearch.spawnInterval = 0.4 -- seconds between two enemies of a step's group
@@ -146,6 +194,8 @@ StorySearch.marks = {
 	range = 45, -- studs
 	angle = 22, -- degrees from the middle of the beam
 	color = Color3.fromRGB(150, 255, 210),
+	eyeDistance = 15, -- the camera must be this close to the player
+	resend = 2, -- seconds before the client reports the same mark again
 	seenText = "Een teken! ({n}/{total})",
 	revealText = "Alle tekens wijzen naar dezelfde plek...",
 	takeTime = 1.5,
