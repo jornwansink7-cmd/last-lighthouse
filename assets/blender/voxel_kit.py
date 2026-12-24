@@ -482,6 +482,12 @@ STORY_COLORS["StoryMapE"] = STORY_COLORS["ExpMapA"] + [  # buildings of stages 1
     ("MT_FORT_SHADE", "#4C463E"), ("MT_NET", "#7E8E60"), ("MT_NET_DARK", "#56643E"), ("MT_GOLD", "#D8A830"), ("MT_GOLD_DARK", "#A47A20"), ("MT_GOLD_LIGHT", "#F2D060"),
     ("MT_GOLD_GLOW", "#FFC83C"), ("MT_EMBER_GLOW", "#F07A30"), ("MT_KEY_GLOW", "#60D88C"),
 ]
+STORY_COLORS["StoryMapF"] = STORY_COLORS["StoryMapE"] + [  # the town of stage 10: the colours of StoryMapE first, its house builder is reused
+    ("TW_STONE", "#A39C8E"), ("TW_STONE_DARK", "#6E685E"), ("TW_STONE_LIGHT", "#C2BBAC"), ("TW_BRICK", "#84503F"), ("TW_BRICK_LIGHT", "#9C6450"),
+    ("TW_BRICK_DARK", "#5E3930"), ("TW_TILE", "#7E9484"), ("TW_TILE_LIGHT", "#9CB0A0"), ("TW_TILE_DARK", "#566A5C"), ("TW_PLUM", "#7A5C6C"),
+    ("TW_PLUM_LIGHT", "#94748A"), ("TW_PLUM_DARK", "#5A4250"), ("TW_IRON", "#48505A"), ("TW_IRON_DARK", "#2E343C"), ("TW_PIPE", "#6C8A5C"),
+    ("TW_PIPE_DARK", "#4A6440"), ("TW_VERDIGRIS", "#6FA08E"), ("TW_WINDOW_GLOW", "#E8B060"), ("TW_CROSS_GLOW", "#50D070"), ("TW_OVEN_GLOW", "#F07A30"),
+]
 STORY_COLORS["AttachPreview"] = STORY_COLORS["Weapons"]
 STORY_COLORS["Keeper"] = STORY_COLORS["Smithy"]  # the ghost fisherman: the colours of the smithy, so its texture fits
 

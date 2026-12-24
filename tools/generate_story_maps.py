@@ -17,7 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "src", "world", "StoryMaps")
 sys.path.insert(0, os.path.join(ROOT, "assets", "blender"))
 sys.dont_write_bytecode = True
-from story_buildings_plan import PLANS, FLOOR, WALL, LAMP, DOOR_LAMP, footprint  # floor plans, shared with the voxel models
+from story_buildings_plan import PLANS, FLOOR, WALL, LAMP, door_lamp, footprint  # floor plans, shared with the voxel models
 
 PLASTIC=256; SMOOTH=272; NEON=288; WOOD=512; PLANKS=528; SLATE=800; CONCRETE=816; COBBLE=880
 ROCK=896; METAL=1088; MUD_M=1344; FABRIC=1312; GRASS=1280; SAND=1296; ICE=1536; SNOW=1328; BRICK=848; GROUND=1360; GLASS=1568; MUD=1344
@@ -184,16 +184,17 @@ def building(name,plan_id,f,wall=WALL_C,roof=ROOF_C,containers=None,prefix=""):
     for b in p.inside(): box("InnerWall",b,wall,SMOOTH)
     for kind,x,z,turn in p.furniture: box(kind.capitalize(),footprint(kind,x,z,turn),WOOD_DARK,WOOD)
     a,b=p.ceiling; whole=b==w/2                 # else the right end of the roof came down
-    box("Ceiling",(a,b,h,h+.5,-d/2,d/2),WOOD_DARK,WOOD)
-    x0,x1=a-1,b+1 if whole else b
+    if p.upper: box("Upper",(a,b,h,h+p.upper,-d/2,d/2),wall,SLATE)     # a closed floor on top
+    else: box("Ceiling",(a,b,h,h+.5,-d/2,d/2),WOOD_DARK,WOOD)
+    base=h+p.upper; x0,x1=a-1,b+1 if whole else b
     run=d/2+1; angle=math.degrees(math.atan2(p.rise,run)); slab=math.hypot(run,p.rise)
     for s in (-1,1):
-        parts.append(f.part("Roof",(x1-x0,0.8,slab),((x0+x1)/2,h+p.rise/2-.4,s*run/2),roof,SLATE,tilt=s*angle))
+        parts.append(f.part("Roof",(x1-x0,0.8,slab),((x0+x1)/2,base+p.rise/2-.4,s*run/2),roof,SLATE,tilt=s*angle))
         if s<0 or whole:
             for i in range(4):
                 gd=d*(1-(i+.5)/4)
-                parts.append(f.part("Gable",(.5,p.rise*.8/4,gd),(s*(w/2-.25),h+p.rise*.8/4*(i+.5),0),wall,SLATE))
-    dx,dy,dz=DOOR_LAMP
+                parts.append(f.part("Gable",(.5,p.rise*.8/4,gd),(s*(w/2-.25),base+p.rise*.8/4*(i+.5),0),wall,SLATE))
+    dx,dy,dz=door_lamp(p)
     parts.append(f.part("LanternGlow",(0.8,0.8,0.8),(dx,dy,d/2+dz),WARM,NEON,props=GHOST,children=[light(10,0.3,WARM)]))
     # named Lantern: the theme does not colour it, inside it is always warm
     parts.append(f.part("Lantern",(0.7,0.7,0.7),(LAMP[0],h+LAMP[1],LAMP[2]),WARM,NEON,props=GHOST,children=[light(15,0.8,WARM)]))

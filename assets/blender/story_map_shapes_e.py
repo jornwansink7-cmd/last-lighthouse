@@ -108,7 +108,7 @@ def house(name, wall, roof, seed, trim, extra=None):
         greens = (OU_IVY, OU_IVY_LIGHT, OU_IVY_DARK)
         for q in [q for q, color in walls.items() if color in greens and wave(q[0] // 5 + seed, q[1] // 5, 2) < 1]: del walls[q]  # leave a few plants
         if roof is straw: thatched(g, made["Roof"][0], p)
-        x, y, z = plans.DOOR_LAMP
+        x, y, z = plans.door_lamp(p)
         z = p.d / 2
         g.box(walls, x - .5, x + .5, y + .5, y + 1, z, z + 1.5, OU_METAL_DARK)     # the hood over the lamp beside the door
         g.box(inside, -.25, .25, p.h - .9, p.h, -.25, .25, OU_BLACK)              # the cord of the lamp inside

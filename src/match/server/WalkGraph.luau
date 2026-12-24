@@ -4,16 +4,22 @@
 --   Map.Nav.<name>        a part at walking height (about 3.5 studs above the floor)
 --   Map.Nav.<name>.Links  StringValue: names of the nodes you can walk to from here, "2,5"
 --   Map.Nav.FlyHeight     NumberValue: flyers stay this low (they would stick into the ceiling)
--- An enemy that sees its target walks straight at it; otherwise it follows the nodes.
+-- An enemy that sees its target close by walks straight at it; otherwise it follows the nodes.
 
 local WalkGraph = {}
 
 local EYE_HEIGHT = 3.5 -- studs above the feet where an enemy looks from
 local RETHINK = 0.35 -- seconds between two looks per enemy
 local ARRIVE = 2.5 -- studs: close enough to a node
+local START_CHOICES = 10 -- an enemy picks its first node from this many nearest ones
+local HEADING_TIME = 12 -- seconds an enemy keeps going to a node it lost from sight
+-- Studs: from further away an enemy follows the nodes even when it sees its target. From a hill it would
+-- walk straight down, lose sight and be sent back up again.
+local DIRECT_RANGE = 40
 local STATE_KEY = "walkGraph" -- field in the enemy's own state table
 
-type Memory = { at: number, point: Vector3? }
+-- `heading`: the node it is on its way to, since `since`.
+type Memory = { at: number, point: Vector3?, heading: number?, since: number }
 
 local nodes: { Vector3 } = {}
 local costs: { { number } } = {}
@@ -107,8 +113,36 @@ local function nearestNode(eyes: Vector3): number
 	return order[1].node
 end
 
+-- The node to walk to first on the way to node `goal`: of the nearest nodes in sight the one with the
+-- shortest whole way. (Simply the nearest one may lie behind the enemy, so that it keeps turning back.)
+-- `heading` counts as in sight: the top of a hill can hide the node it is walking to.
+local function firstNode(eyes: Vector3, goal: number, heading: number?): number
+	local order: { { node: number, distance: number } } = {}
+	for i, node in nodes do
+		table.insert(order, { node = i, distance = (node - eyes).Magnitude })
+	end
+	table.sort(order, function(a, b)
+		return a.distance < b.distance
+	end)
+	local near = {}
+	for i, choice in order do
+		if i <= START_CHOICES or choice.node == heading then
+			table.insert(near, choice)
+		end
+	end
+	table.sort(near, function(a, b)
+		return a.distance + costs[a.node][goal] < b.distance + costs[b.node][goal]
+	end)
+	for _, choice in near do
+		if costs[choice.node][goal] < math.huge and (choice.node == heading or clear(eyes, nodes[choice.node])) then
+			return choice.node
+		end
+	end
+	return order[1].node
+end
+
 -- Where an enemy with its feet at `from` should walk to now to reach `to` (a player's root part), or
--- nil when it can walk straight there. `levelHeight`: someone more than this above or below is never
+-- nil when it can walk straight there (DIRECT_RANGE). `levelHeight`: someone more than this above or below is never
 -- walked to in a straight line (they may be in sight on top of a cliff); nil for flyers.
 function WalkGraph.waypoint(from: Vector3, to: Vector3, state: { [string]: any }, levelHeight: number?): Vector3?
 	if #nodes == 0 then
@@ -122,18 +156,26 @@ function WalkGraph.waypoint(from: Vector3, to: Vector3, state: { [string]: any }
 		end
 	end
 	local point: Vector3? = nil
+	local heading = if memory and now - memory.since < HEADING_TIME then memory.heading else nil
+	local nextHeading: number? = nil
 	local eyes = from + Vector3.new(0, EYE_HEIGHT, 0)
-	if (levelHeight and math.abs(to.Y - eyes.Y) > levelHeight) or not clear(eyes, to) then
-		local start, goal = nearestNode(eyes), nearestNode(to)
+	local otherLevel = levelHeight ~= nil and math.abs(to.Y - eyes.Y) > levelHeight
+	if otherLevel or (to - eyes).Magnitude > DIRECT_RANGE or not clear(eyes, to) then
+		local goal = nearestNode(to)
+		local start = firstNode(eyes, goal, heading)
 		if start ~= goal and costs[start][goal] < math.huge then
-			local after = nodes[nextHop[start][goal]]
+			local hop = nextHop[start][goal]
+			local after = nodes[hop]
 			local atStart = flat(nodes[start] - from).Magnitude <= ARRIVE
-			point = if atStart or clear(eyes, after) then after else nodes[start]
+			nextHeading = if atStart or clear(eyes, after) then hop else start
+			point = nodes[nextHeading :: number]
 		elseif start == goal and flat(nodes[start] - from).Magnitude > ARRIVE then
+			nextHeading = start
 			point = nodes[start]
 		end
 	end
-	state[STATE_KEY] = { at = now, point = point } :: Memory
+	local since = if memory and memory.heading == nextHeading then memory.since else now
+	state[STATE_KEY] = { at = now, point = point, heading = nextHeading, since = since } :: Memory
 	return point
 end
 

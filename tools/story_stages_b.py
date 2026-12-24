@@ -579,15 +579,17 @@ def stage10():
     station+=[part("Chimney",(5,16,5),(x1-6,ROOF+9,z1-8),c(104,64,54),BRICK),
               part("StationSign",(24,4,0.5),(0,13,z0-2.3),c(60,62,70),METAL,children=[sign_text("STADSGEMAAL",40)]),
               part("StationDoor",(9,9,0.6),(0,TOP+4.5,z0-2.3),c(66,72,80),METAL)]
+    station.append(dress("PumpStation",0,CEIL,(z0+z1)/2,180))
     # the stair on the square: a wall round the hole, a gate in front (the lock step)
-    hx0,hx1,hz0,hz1=HOLE; deco=[]
+    hx0,hx1,hz0,hz1=HOLE; deco=[]; rim=[]
     for s in (-1,1):
-        deco.append(part("HoleWall",(1,4,hz1-hz0),(s*(hx1+0.5),TOP+2,(hz0+hz1)/2),c(100,98,96),COBBLE))
-        deco.append(part("GatePost",(1.6,10,1.6),(s*(hx1+0.6),TOP+5,hz0),c(88,86,84),COBBLE))
+        rim.append(part("HoleWall",(1,4,hz1-hz0),(s*(hx1+0.5),TOP+2,(hz0+hz1)/2),c(100,98,96),COBBLE))
+        rim.append(part("GatePost",(1.6,10,1.6),(s*(hx1+0.6),TOP+5,hz0),c(88,86,84),COBBLE))
         deco.append(wall("Wall",(1,16,hz1-hz0),(s*(hx1+0.5),TOP+8,(hz0+hz1)/2)))
-    deco+=[part("HoleWall",(12,4,1),(0,TOP+2,hz1+0.5),c(100,98,96),COBBLE),part("GateTop",(13,1.6,1.6),(0,TOP+10.6,hz0),c(88,86,84),COBBLE,children=[sign_text("RIOOL")]),wall("Wall",(12,16,1),(0,TOP+8,hz1+0.5))]
+    rim+=[part("HoleWall",(12,4,1),(0,TOP+2,hz1+0.5),c(100,98,96),COBBLE),part("GateTop",(13,1.6,1.6),(0,TOP+10.6,hz0),c(88,86,84),COBBLE,children=[sign_text("RIOOL")])]
+    deco+=[wall("Wall",(12,16,1),(0,TOP+8,hz1+0.5)),model("SewerGate",rim+[dress("SewerGate",0,TOP,hz0,180)])]
     f=Frame(0,TOP,hz0,180)
-    grate=model("Grate",[f.part("Door",(10,9.6,0.5),(0,4.8,0),c(62,66,72),METAL,props={"Transparency":0.25}),f.part("Lock",(1.2,1.4,0.8),(-3.4,4,0.6),RUST,METAL),f.part("Hinge",(0.2,9.6,0.2),(5,4.8,0),c(255,80,80),props=HIDDEN)])
+    grate=model("Grate",[f.part("Door",(10,9.6,0.5),(0,4.8,0),c(62,66,72),METAL,props={"Transparency":0.25}),f.part("Lock",(1.2,1.4,0.8),(-3.4,4,0.6),RUST,METAL),f.part("Hinge",(0.2,9.6,0.2),(5,4.8,0),c(255,80,80),props=HIDDEN),dressed("SewerGrate",f)])
     # things in the sewer
     props=[]
     def pipe_blocks(f):
@@ -601,12 +603,15 @@ def stage10():
 
     # houses you can walk into, along the streets; the rest of the blocks are tall fronts
     buildings=[]; boxes=[]
-    homes=[("Winkel",(-15,-100),90,13,11,[("drawer",-3,-3.6,0),("crate",3.6,-3,0)]),("Apotheek",(15,-100),-90,13,11,[("cupboard",-3.4,-3.8,0),("drawer",3,-3.8,0)]),
-           ("Huis1",(-15,-80),90,12,11,[("cupboard",0,-3.8,0)]),("Huis2",(15,-79),-90,12,11,[("chest",-3,-3.4,0)]),
-           ("Postkantoor",(-42,-44),180,14,11,[("cupboard",-4,-3.8,0)]),("Huis3",(42,-44),180,12,11,[("barrel",-4,-3,0)]),
-           ("Bakker",(-46,14),180,14,11,[("cupboard",3,-3.8,0)]),("Huis4",(46,14),180,12,11,[("chest",3,-3.2,0)])]
-    for i,(name,(x,z),turn,w,d,inside) in enumerate(homes):
-        m,b=house(name,Frame(x,TOP+0.5,z,turn),w,d,[c(150,120,104),c(122,134,142),c(158,150,128),c(134,110,120)][i%4],[ROOF_C,ROOF_B,c(84,84,92)][i%3],h=9.5,containers=inside,prefix="")
+    homes=[("Winkel","TownShop",(-15.5,-100),90,[("drawer",-1,-4.3,0),("crate",2.2,-3.9,0)]),("Apotheek","TownPharmacy",(15.5,-100),-90,[("cupboard",-4,-4.2,0),("drawer",4.4,-4.3,0)]),
+           ("Huis1","TownHomeA",(-15.5,-80),90,[("cupboard",1.4,-4.2,0)]),("Huis2","TownHomeB",(15.5,-79),-90,[("chest",0.4,-4.0,0)]),
+           ("Postkantoor","TownPost",(-43,-43),180,[("cupboard",2,-5.2,0)]),("Huis3","TownHomeRuin",(43,-44),180,[("barrel",-3,-3.9,0)]),
+           ("Bakker","TownBakery",(-45.5,15.5),180,[("cupboard",2.6,-5.2,0)]),("Huis4","TownHomeD",(46,14.5),180,[("chest",3.6,-4.0,0)])]
+    doors={}
+    for i,(name,plan_id,(x,z),turn,inside) in enumerate(homes):
+        f=Frame(x,TOP+0.5,z,turn); p=PLANS[plan_id]; door=p.doors[0][1]
+        m,b=building(name,plan_id,f,[c(150,120,104),c(122,134,142),c(158,150,128),c(134,110,120)][i%4],[ROOF_C,ROOF_B,c(84,84,92)][i%3],containers=inside,prefix="")
+        doors[name]=[f.at(lx,0,lz) for lx,lz in [(door,p.d/2+3),p.rooms[0],p.rooms[1]]]      # for Map.Nav: outside the door, inside it, the room
         buildings.append(m)
         for k,box in enumerate(b): box["Name"]=box["Name"]+name
         boxes+=b
@@ -627,12 +632,24 @@ def stage10():
         big=i%3==1; props.append(prop("TownHouseB" if big else "TownHouseA",x,TOP+0.5,z,face%360,front_blocks(23 if big else 16,c(126,96,86) if big else c(112,116,126))))
     def block_blocks(f):
         return [f.part("Car",(4.4,2.4,9),(0,1.9,0),c(120,60,54),METAL),f.part("Top",(4,1.8,4.6),(0,3.9,-0.4),c(60,70,80),GLASS)]+[f.part("Wheel",(0.8,1.6,1.6),(a*2,0.8,b*2.8),c(36,36,40),PLASTIC) for a in (-1,1) for b in (-1,1)]
-    for (x,z,face) in [(4,-70,30),(-34,-62,86),(52,-54,94),(-60,2,70),(66,-2,110),(-4,-40,160),(-24,46,10)]: props.append(prop("TownWreck",x,TOP,z,face,block_blocks))
-    deco+=[cylinder("Fountain",1.6,6,(-20,TOP+0.8,-8),STONE,COBBLE),cylinder("FountainTop",4,1.2,(-20,TOP+2.6,-8),STONE,COBBLE)]
-    for (x,z,t) in [(18,-14,20),(24,4,-10),(-12,4,40)]: deco+=[part("Crate",(2.6,2.4,2.6),(x,TOP+1.2,z),c(150,118,74),WOOD,turn=t)]
+    for (x,z,face) in [(5,-50,5),(-34,-62,86),(52,-62.2,94),(-60,4.6,70),(66,-4.6,110),(-4,-40,160),(-28.2,46,10)]: props.append(prop("TownWreck",x,TOP,z,face,block_blocks))
+    deco.append(model("Fountain",[cylinder("Fountain",1.6,6,(-20,TOP+0.8,-8),STONE,COBBLE),cylinder("FountainTop",4,1.2,(-20,TOP+2.6,-8),STONE,COBBLE),dress("Fountain",-20,TOP,-8)]))
+    for (x,z,t) in [(18,-14,20),(24,4,-10),(-12,4,40)]: deco.append(model("Crate",[part("Crate",(2.6,2.4,2.6),(x,TOP+1.2,z),c(150,118,74),WOOD,turn=t),dress("Crate",x,TOP,z,t)]))
+    # what is left on the pavements
+    def bench_blocks(f): return [f.part("Seat",(5.5,1.5,1.5),(0,0.75,0),WOOD_C,WOOD)]
+    def planter_blocks(f): return [f.part("Tub",(4.5,2,4.5),(0,1,0),STONE,COBBLE),f.part("Trunk",(1,6,1),(0,5,0),WOOD_DARK,WOOD)]
+    def weed_blocks(f): return [f.part("Weeds",(1.6,1.4,1.6),(0,0.7,0),c(110,140,70),GRASS,props=GHOST)]
+    for (x,z,face) in [(-28,-20,45),(28,-20,-45),(-11,-22,0),(29,9,-90)]: props.append(prop("TownBench",x,TOP,z,face,bench_blocks))
+    for (x,z) in [(14,-21),(-29,-6),(15,9)]: props.append(prop("TownPlanter",x,TOP,z,0,planter_blocks))
+    weeds=random.Random(10); n=0
+    spots=[(x,z) for _,_,(x,z),_,_ in homes]+[(x,z) for x,z,_ in fronts]
+    while n<44:
+        x,z=weeds.uniform(-100,100),weeds.uniform(-118,60)
+        if city_h(x,z) is None or abs(road(x,z))>1.6 or in_rect(x,z,SQUARE,1) or any(abs(x-a)<11 and abs(z-b)<11 for a,b in spots): continue
+        n+=1; props.append(prop("StreetWeeds",x,city_h(x,z),z,weeds.uniform(0,360),weed_blocks))
     for i,(x,z) in enumerate([(-8.6,-112),(8.6,-92),(-8.6,-72),(8.6,-50),(-8.6,-34),(-30,-50),(34,-65),(-56,-65),(60,-50),(-30,-20),(30,-20),(-30,10),(30,10),(-50,7),(54,-7),(-84,-30),(84,-30),(-18,34),(18,34)]):
         lanterns.append(lantern(f"Lantern{i+1}",x,TOP+0.5,z,WARM if i%3 else c(255,120,80)))
-    quay=[part("Bollard",(1.4,1.8,1.4),(x,TOP+1.4,-122),c(50,50,56),METAL) for x in range(-100,101,20) if abs(x)>12]
+    quay=[model("Bollard",[part("Bollard",(1.4,1.8,1.4),(x,TOP+1.4,-122),c(50,50,56),METAL),dress("Bollard",x,TOP+0.5,-122)]) for x in range(-100,101,20) if abs(x)>12]
     quay+=[pier(26,1.5,-136)]
     walls=[wall("Wall",(2,60,290),(s*111,25,10)) for s in (-1,1)]+[wall("Wall",(100,40,1),(s*57,20,-124)) for s in (-1,1)]+[wall("Wall",(224,60,2),(0,25,150))]
 
@@ -648,6 +665,11 @@ def stage10():
            "E1":(40,-58),"E2":(78,-58),"E3":(78,-28),"E4":(78,0),"E5":(50,0),"NW":(-24,34),"NW2":(-24,60),"NE":(24,34),"NE2":(24,60),
            "G":(0,10),"R1":(0,24,-3),"R2":(0,42,-12),"R3":(0,60,-21),"S1":(0,74,LOW),"S2":(0,90,LOW),"S3":(0,120,LOW),"SW":(-27,106,LOW),"SE":(27,106,LOW)}
     links="Q-M1-M2-M3-Sq-SqW-W5-W4-W3-W2-W1-M2-E1-E2-E3-E4-E5-SqE-Sq-G-R1-R2-R3-S1-S2-S3, SqW-NW-NW2, SqE-NE-NE2, S2-SW-S3-SE-S2, SqW-G-SqE"
+    # into the houses: a point in front of the door, one inside it and one in the room. The first is linked to
+    # the street on both sides: with one link enemies passing by turn back to it and keep walking to and fro
+    for name,street,other in [("Winkel","M1","Q"),("Apotheek","M1","Q"),("Huis1","M1","M2"),("Huis2","M1","M2"),("Postkantoor","W1","W2"),("Huis3","E1","E2"),("Bakker","W5","SqW"),("Huis4","E5","SqE")]:
+        for k,(x,_,z) in zip("abc",doors[name]): nodes[name+k]=(x,z,TOP+(0.5 if k=="a" else 1))
+        links+=f", {street}-{name}a-{name}b-{name}c, {name}a-{other}"
     search=[folder("Key",[folder("Containers",boxes)]),
             folder("Grate",[folder("Locks",[grate]),spawn_model(at([(-24,30),(24,30)]))]),folder("Boss",[])]
     write("Stage10",[
