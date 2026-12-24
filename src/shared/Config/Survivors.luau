@@ -14,16 +14,28 @@ export type Survivor = {
 	shirt: Color3, -- placeholder body colour
 	islandPosition: Vector3, -- lobby: where they stand (Y is found by looking for the ground)
 	islandLine: string, -- what they say on the island
+	freeLine: string, -- what they say when you free them (story stage 15)
 }
 
 local Survivors = {
 	height = 5, -- studs, placeholder figure
+	maxDrop = 4, -- studs: they do not step off anything higher (a pier)
 	followDistance = 6, -- studs behind the player they follow (story)
 	followSpeed = 18, -- studs/s (a bit faster than a player, so they keep up)
 	spread = 3, -- studs between survivors walking behind the same player
 	promptDistance = 8, -- studs (lobby "Praten")
 	talkTime = 5, -- seconds the line stays above their head
-	rescueText = "De overlevenden lopen met je mee. Breng ze naar de boot!",
+	-- In the story enemies can hurt a freed survivor; at 0 health they fall and wait for help.
+	health = 200,
+	regenDelay = 5, -- seconds without being hit before they recover
+	regen = 10, -- health per second
+	reviveTime = 2.5, -- seconds to hold "Overeind helpen"
+	reviveHealth = 0.6, -- share of the health they stand up with
+	enemyDistanceFactor = 1.5, -- to enemies a survivor seems this much further away than a player
+	boatRadius = 32, -- studs from the boat: everyone has to be this close before you can leave
+	downText = "{name} is gevallen! Help {name} overeind.",
+	upText = "{name} staat weer.",
+	missingText = "Nog niet iedereen is bij de boot: {names}",
 
 	list = {
 		{
@@ -32,6 +44,7 @@ local Survivors = {
 			shirt = rgb(200, 60, 60),
 			islandPosition = Vector3.new(38, 0, 8), -- by the keeper's house
 			islandLine = "Ik ben dokter. Dankzij jou kan ik hier weer mensen helpen.",
+			freeLine = "Je hebt mijn oproep gehoord! Is er iemand gewond?",
 		},
 		{
 			id = "Bram",
@@ -39,6 +52,7 @@ local Survivors = {
 			shirt = rgb(60, 110, 200),
 			islandPosition = Vector3.new(-4, 0, -94), -- at the harbour (away from its upgrade sign)
 			islandLine = "Ik vis hier elke ochtend. Pas op voor de meeuwen, die stelen alles.",
+			freeLine = "Eindelijk! Ik heb al dagen niets anders gegeten dan zeewier.",
 		},
 		{
 			id = "Ilse",
@@ -46,6 +60,7 @@ local Survivors = {
 			shirt = rgb(220, 170, 50),
 			islandPosition = Vector3.new(-14, 0, -32), -- by the workbench (away from its sign)
 			islandLine = "Een Grip op je geweer helpt echt tegen de terugslag. Probeer maar.",
+			freeLine = "Dat slot had ik zelf ook open gekregen. Bijna.",
 		},
 		{
 			id = "Tobias",
@@ -53,6 +68,7 @@ local Survivors = {
 			shirt = rgb(70, 160, 90),
 			islandPosition = Vector3.new(-38, 0, 27), -- beside the Kraaienmarkt (not in front of the crow: his prompt would take E)
 			islandLine = "Die kraai op de markt is een sluwe handelaar. Tel je Schroot na!",
+			freeLine = "Is dat beest weg? Echt weg?",
 		},
 		{
 			id = "Noor",
@@ -60,6 +76,7 @@ local Survivors = {
 			shirt = rgb(170, 90, 200),
 			islandPosition = Vector3.new(8.5, 0, -50), -- at the campfire
 			islandLine = "Toen ik het licht van de vuurtoren zag, wist ik dat iemand ons zou komen halen.",
+			freeLine = "Ik zag je licht op zee. Ik wist het!",
 		},
 	} :: { Survivor },
 }

@@ -19,6 +19,12 @@ type Item = { part: BasePart, home: CFrame, carrier: Player?, weld: WeldConstrai
 return function(step: StorySearch.Step, folder: Instance, ctx: Context)
 	local settings = StorySearch.carry
 	local goal = folder:FindFirstChild("Goal")
+	-- The goal of this step stands where a signal step found its transmitter.
+	local other = step.goalAt and folder.Parent and folder.Parent:FindFirstChild(step.goalAt)
+	local found = other and other:FindFirstChild("Found")
+	if goal and goal:IsA("BasePart") and found and found:IsA("BasePart") then
+		goal.CFrame = CFrame.new(found.Position + Vector3.new(0, goal.Size.Y / 2, 0))
+	end
 	local items: { Item } = {}
 	local delivered = 0
 	local deaths: { RBXScriptConnection } = {}

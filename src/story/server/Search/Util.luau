@@ -2,7 +2,10 @@
 -- Small helpers shared by the search step modules (story/server/Search).
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
+
+local StorySearch = require(ReplicatedStorage.Shared.Config.StorySearch)
 
 local Util = {}
 
@@ -136,6 +139,140 @@ function Util.note(part: BasePart, title: string, text: string)
 	padding.PaddingLeft = UDim.new(0.06, 0)
 	padding.PaddingRight = UDim.new(0.06, 0)
 	padding.Parent = label
+end
+
+local function pointNumber(part: Instance): number
+	return tonumber(string.match(part.Name, "%d+")) or 0
+end
+
+-- The points P1..Pn of a trail in order, with End (if there is one) last.
+function Util.trailPoints(trail: Instance): { BasePart }
+	local points: { BasePart } = {}
+	for _, child in trail:GetChildren() do
+		if child:IsA("BasePart") and string.match(child.Name, "^P%d+$") then
+			table.insert(points, child)
+		end
+	end
+	table.sort(points, function(a, b)
+		return pointNumber(a) < pointNumber(b)
+	end)
+	local finish = trail:FindFirstChild("End")
+	if finish and finish:IsA("BasePart") then
+		table.insert(points, finish)
+	end
+	return points
+end
+
+-- Footprints on the ground along the points (Config/StorySearch.trail), put in `parent`.
+function Util.footprints(map: Instance, points: { BasePart }, parent: Instance)
+	local settings = StorySearch.trail
+	local left = true
+	for i = 1, #points - 1 do
+		local a, b = points[i].Position, points[i + 1].Position
+		local flat = Vector3.new(b.X - a.X, 0, b.Z - a.Z)
+		local length = flat.Magnitude
+		if length > 0.1 then
+			local direction = flat.Unit
+			local side = Vector3.new(-direction.Z, 0, direction.X)
+			local distance = 0
+			while distance < length do
+				local at = a + direction * distance + side * (if left then -settings.side else settings.side)
+				local hit = Util.ground(map, Vector3.new(at.X, math.max(a.Y, b.Y) + 12, at.Z), 40)
+				if hit then
+					local position = hit.Position + Vector3.new(0, settings.size.Y / 2, 0)
+					Util.ghostPart("Print", settings.size, CFrame.lookAt(position, position + direction), settings.color, parent, true)
+				end
+				left = not left
+				distance += settings.spacing
+			end
+		end
+	end
+end
+
+-- A lock (model with Lock, Door and perhaps Hinge): "Openbreken" starts the timing game; a miss makes
+-- noise (`failEnemies`). `opened` runs once the door is open. `ctx` = StoryObjectives.Context.
+function Util.pickLock(ctx: any, step: StorySearch.Step, child: Instance, opened: () -> ())
+	local settings = StorySearch.lock
+	local body = Util.body(child, "Lock")
+	if not body then
+		return
+	end
+	local prompt: ProximityPrompt = ctx.prompt(body, "Openbreken", "Slot", 0)
+	prompt.Triggered:Connect(function(player: Player)
+		if not ctx.alive() or not prompt.Enabled then
+			return
+		end
+		prompt.Enabled = false
+		local hits = step.hits or settings.hits
+		ctx.minigame(player, {
+			kind = "lock",
+			hits = hits,
+			sweepTime = settings.sweepTime,
+			zone = settings.zone,
+			shrink = settings.shrink,
+		}, hits * settings.minTime, function(success: boolean, value: any)
+			if not ctx.alive() then
+				return
+			end
+			if success then
+				ctx.sound("Lever", body.Position)
+				Util.swing(child, StorySearch.containers.lidAngle, StorySearch.containers.swingTime)
+				local door = child:FindFirstChild("Door")
+				if door and door:IsA("BasePart") and not child:FindFirstChild("Hinge") then
+					Util.fade(door, 0.6)
+				end
+				opened()
+				return
+			end
+			prompt.Enabled = true
+			if value ~= "cancel" then
+				ctx.say(settings.failText)
+				ctx.spawnAt(step.failEnemies)
+			end
+		end)
+	end)
+end
+
+-- Debris: every piece can be shot `hits` times or pulled away. `cleared` runs after each piece with
+-- how many of these pieces are left. Returns what to call when a part is shot.
+function Util.debris(ctx: any, pieces: { BasePart }, hits: number, cleared: (left: number) -> ()): (part: BasePart) -> ()
+	local settings = StorySearch.debris
+	local hitsLeft: { [BasePart]: number } = {}
+	local left = #pieces
+
+	local function clear(piece: BasePart)
+		if hitsLeft[piece] == nil then
+			return
+		end
+		hitsLeft[piece] = nil
+		ctx.sound("DebrisBreak", piece.Position)
+		Util.fade(piece, settings.fallTime)
+		left -= 1
+		cleared(left)
+	end
+
+	for _, piece in pieces do
+		hitsLeft[piece] = hits
+		piece:SetAttribute("ShootTarget", true) -- CombatService.SHOOT_TARGET_ATTRIBUTE: shots on it are reported
+		local prompt: ProximityPrompt = ctx.prompt(piece, "Wegtrekken", "Puin", settings.pullTime)
+		prompt.Triggered:Connect(function()
+			if ctx.alive() then
+				clear(piece)
+			end
+		end)
+	end
+	return function(part: BasePart)
+		local now = hitsLeft[part]
+		if now == nil then
+			return
+		end
+		hitsLeft[part] = now - 1
+		if now <= 1 then
+			clear(part)
+		else
+			ctx.sound("DebrisBreak", part.Position)
+		end
+	end
 end
 
 -- True when `position` lies inside the box part.

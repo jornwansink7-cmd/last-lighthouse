@@ -9,6 +9,8 @@
 --     the last one gives the clue. Old maps: buildings have a "Doorzoeken" prompt: huts give a story
 --     line, the last building the clue, but only once the group guarding it (guardsClue) is defeated.
 --   * In Studio, Studio.storySearchTest loads the test map with every way of searching.
+--   * Stage 15: the last step frees the survivors (Search/Rescue, SurvivorService); on the way back
+--     `escort` groups come from Map.Escort, and the boat waits until every survivor is beside it.
 --   * With the clue, the boat's "Wegvaren" prompt wins the stage (saved for everyone).
 --   * Everyone dead at the same time = lost. Players do not respawn during a match.
 -- The HUD reads MatchState, Objective, StoryStage(Name), MatchKills and MatchCoins.
@@ -21,6 +23,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
 local Places = require(ReplicatedStorage.Shared.Config.Places)
 local StoryStages = require(ReplicatedStorage.Shared.Config.StoryStages)
+local Survivors = require(ReplicatedStorage.Shared.Config.Survivors)
 local Studio = require(ReplicatedStorage.Shared.Config.Studio)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
@@ -77,32 +80,16 @@ local function storyText(text: string)
 	Remotes.get("StoryText"):FireAllClients(text)
 end
 
--- Stage 15: the survivors appear at Map.Survivors.Spawn* and follow the players to the boat.
-local function releaseSurvivors()
-	local points: { Vector3 } = {}
-	local spawns = map and map:FindFirstChild("Survivors")
-	if spawns then
-		for _, part in spawns:GetChildren() do
-			if part:IsA("BasePart") then
-				table.insert(points, part.Position)
-			end
-		end
-	end
-	if #points == 0 then
-		local startPart = map and map:FindFirstChild("StartSpawn")
-		if startPart and startPart:IsA("BasePart") then
-			table.insert(points, startPart.Position)
-		end
-	end
-	SurvivorService.release(points)
-end
-
 local function objective(): string
 	if state == States.Won then
 		return "Stage gehaald!"
 	elseif state == States.Lost then
 		return "Iedereen is gevallen"
 	elseif clueFound then
+		local fallen = if config.rescue then SurvivorService.fallen() else nil
+		if fallen then
+			return `Help {fallen} overeind`
+		end
 		return if config.rescue then "Breng de overlevenden naar de boot" else "Terug naar de boot"
 	elseif objectives then
 		return objectives.text()
@@ -227,12 +214,38 @@ local function runEncounter(encounter: StoryStages.Encounter, zone: Instance)
 	end
 end
 
--- The stage's clue is found: show it, open the boat (stage 15: the survivors come along).
+-- On the way back to the boat (stage 15) more groups come from the points in Map.Escort.
+local function startEscort(escort: StoryStages.Escort)
+	local points: { Vector3 } = {}
+	local spawns = map and map:FindFirstChild("Escort")
+	if spawns then
+		for _, part in spawns:GetChildren() do
+			if part:IsA("BasePart") then
+				table.insert(points, part.Position)
+			end
+		end
+	end
+	if #points == 0 then
+		return
+	end
+	local match = matchToken
+	task.spawn(function()
+		for _ = 1, escort.groups do
+			task.wait(escort.interval)
+			if matchToken ~= match or state ~= States.Playing then
+				return
+			end
+			runGroup(escort.enemies, points, nil)
+		end
+	end)
+end
+
+-- The stage's clue is found: show it, open the boat.
 local function clueReached()
 	clueFound = true
 	storyText(config.clueText or config.clue or "Je vindt een aanwijzing")
-	if config.rescue then
-		releaseSurvivors()
+	if config.escort then
+		startEscort(config.escort)
 	end
 	if boatPrompt then
 		boatPrompt.Enabled = true
@@ -403,10 +416,18 @@ local function loadMap()
 	if hull and hull:IsA("BasePart") then
 		local prompt = addPrompt(hull, "SailPrompt", "Wegvaren", "Boot", 0)
 		prompt.Enabled = false
-		prompt.Triggered:Connect(function()
-			if clueFound then
-				endMatch(States.Won)
+		prompt.Triggered:Connect(function(player: Player)
+			if not clueFound then
+				return
 			end
+			if config.rescue then
+				local missing = SurvivorService.missing(hull.Position, Survivors.boatRadius)
+				if #missing > 0 then
+					toast(player, (string.gsub(Survivors.missingText, "{names}", table.concat(missing, ", "))), Kinds.Bad)
+					return
+				end
+			end
+			endMatch(States.Won)
 		end)
 		boatPrompt = prompt
 	end
@@ -562,6 +583,12 @@ end
 function StoryMatchService:Start()
 	EnemyService.Killed.Event:Connect(onEnemyKilled)
 	CombatService.TargetShot.Event:Connect(onTargetShot)
+	SurvivorService.Changed.Event:Connect(function(name: string, down: boolean)
+		if state == States.Playing then
+			storyText((string.gsub(if down then Survivors.downText else Survivors.upText, "{name}", name)))
+			publish()
+		end
+	end)
 	Remotes.get("SearchAnswer").OnServerEvent:Connect(function(player: Player, what: any, a: any, b: any)
 		if objectives and state == States.Playing and typeof(what) == "string" then
 			objectives.answer(player, what, a, b)

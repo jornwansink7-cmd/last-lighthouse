@@ -67,6 +67,7 @@ function Exploder.onDeath(enemy: EnemyAI.Enemy, killer: Player?)
 	for _, player in EnemyAI.playersWithin(center, radius, radius) do
 		EnemyAI.damagePlayer(player, playerDamage)
 	end
+	EnemyAI.hurtAlliesWithin(center, radius, radius, playerDamage)
 	local goal = EnemyAI.getGoal()
 	if goal and (goal.position - center).Magnitude <= radius then
 		EnemyAI.damageGoal(enemy, playerDamage)

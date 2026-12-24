@@ -46,6 +46,7 @@ local function slam(enemy: EnemyAI.Enemy)
 	for _, player in EnemyAI.playersWithin(center + Vector3.new(0, 3, 0), range, Enemies.aggroMaxHeight) do
 		EnemyAI.damagePlayer(player, damage)
 	end
+	EnemyAI.hurtAlliesWithin(center + Vector3.new(0, 3, 0), range, Enemies.aggroMaxHeight, damage)
 	local goal = EnemyAI.getGoal()
 	if goal and EnemyAI.horizontalDistance(goal.position + enemy.goalOffset, enemy.feet) <= range then
 		EnemyAI.damageGoal(enemy, damage)

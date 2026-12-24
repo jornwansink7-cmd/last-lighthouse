@@ -2,7 +2,7 @@
 -- Story search on this client (Config/StorySearch, server: story/server/StoryObjectives):
 --   * minigames the server opens with "SearchStart" (lock, code, fish, radio; story/client/Search),
 --     answered with "SearchAnswer" ("result", token, { success, value });
---   * the metal detector while a dig step runs (beeps faster near a hidden spot);
+--   * the metal detector while a dig step runs, the receiver in a signal step (beeps faster near a spot);
 --   * marks of a marks step: only visible in your flashlight beam, reported once seen;
 --   * the air bar under water (attribute Breath) and the carry hint (attribute Carrying, G = drop).
 -- The step being played comes from attribute SearchStep ("<id>:<kind>").
@@ -49,6 +49,7 @@ local activeToken: string? = nil
 local hud: ScreenGui
 local detectorFrame: Frame
 local detectorFill: Frame
+local detectorCaption: TextLabel
 local breathFrame: Frame
 local breathFill: Frame
 local carryLabel: TextLabel
@@ -144,6 +145,7 @@ local function buildHud()
 	hud.ResetOnSpawn = false
 	hud.Parent = player:WaitForChild("PlayerGui")
 	detectorFrame, detectorFill = bar("Detector", "Detector", -200, colors.info)
+	detectorCaption = detectorFrame:FindFirstChild("Caption") :: TextLabel
 	breathFrame, breathFill = bar("Breath", "Adem", -256, colors.info)
 	carryLabel = UiKit.label(hud, "Carry", "", Theme.fonts.title, 22, colors.text)
 	carryLabel.TextXAlignment = Enum.TextXAlignment.Center
@@ -168,15 +170,17 @@ end
 
 -- The detector: beeps faster the closer the nearest hidden spot is.
 local function updateDetector()
-	local active = stepKind == StorySearch.kinds.dig
+	local signal = stepKind == StorySearch.kinds.signal
+	local active = signal or stepKind == StorySearch.kinds.dig
 	detectorFrame.Visible = active
 	if not active then
 		return
 	end
+	detectorCaption.Text = if signal then "Ontvanger" else "Detector"
 	local folder = stepFolder()
 	local spots = folder and folder:FindFirstChild("Spots")
 	local root = rootPart()
-	local settings = StorySearch.dig
+	local settings: { range: number, slowBeep: number, fastBeep: number } = if signal then StorySearch.signal :: any else StorySearch.dig :: any
 	local nearest = math.huge
 	if spots and root then
 		for _, spot in spots:GetChildren() do

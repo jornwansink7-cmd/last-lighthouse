@@ -1,7 +1,7 @@
 # Generates the new Story maps: src/world/StoryMaps/<name>.model.json
 # Run: python tools/generate_story_maps.py           (Blender's python.exe works too)
 #      python tools/generate_story_maps.py Stage1     (only these maps)
-# Stages 6-10 are in tools/story_stages_b.py. Stages 11-15 still come from tools/generate_story_maps.ps1 (the old generator).
+# Stages 6-10 are in tools/story_stages_b.py, stages 11-15 in tools/story_stages_c.py.
 #
 # What StoryMatchService and StoryObjectives read from a map (Roblox: +Z is north, the route
 # runs from the harbour in the south to the goal in the north):
@@ -254,9 +254,12 @@ def nav(nodes,links,floor,fly=None):
 
 def write(name,children):
     os.makedirs(OUT,exist_ok=True)
-    with open(os.path.join(OUT,name+".model.json"),"w",encoding="utf-8",newline="\n") as f:
+    # first beside the maps folder, then swapped in: `rojo serve` must never read a half-written map
+    target=os.path.join(OUT,name+".model.json"); temp=os.path.join(os.path.dirname(OUT),name+".tmp")
+    with open(temp,"w",encoding="utf-8",newline="\n") as f:
         json.dump({"ClassName":"Model","Children":children},f,separators=(",",":"))
         f.write("\n")
+    os.replace(temp,target)
     print(name,"parts",json.dumps(children,separators=(",",":")).count("\"ClassName\":\"Part\""))
 
 def seg_dist(px,pz,a,b):
@@ -1056,5 +1059,7 @@ if __name__=="__main__":
     sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
     import story_stages_b   # stages 6-10 (it uses the building blocks above)
     MAPS.update(story_stages_b.MAPS)
+    import story_stages_c   # stages 11-15
+    MAPS.update(story_stages_c.MAPS)
     wanted=sys.argv[1:] or list(MAPS)
     for name in wanted: MAPS[name]()

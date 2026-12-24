@@ -83,7 +83,7 @@ function Healer.step(enemy: EnemyAI.Enemy, dt: number)
 
 	local target = EnemyAI.updateTarget(enemy, Enemies.aggroRange, Enemies.aggroMaxHeight)
 	local group = findGroup(enemy)
-	if not target or target.kind == "Player" or not group then
+	if not target or target.kind ~= "Goal" or not group then
 		Walker.step(enemy, dt)
 		return
 	end

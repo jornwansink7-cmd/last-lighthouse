@@ -60,6 +60,10 @@ local function spit(enemy: EnemyAI.Enemy, target: EnemyAI.Target)
 				return
 			end
 		end
+		if EnemyAI.hurtAlliesWithin(position, radius, radius, damage) then
+			finish()
+			return
+		end
 		if aimedAtGoal and (aimAt - position).Magnitude <= radius then
 			EnemyAI.damageGoal(enemy, damage)
 			finish()

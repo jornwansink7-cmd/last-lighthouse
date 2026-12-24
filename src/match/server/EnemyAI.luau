@@ -20,9 +20,18 @@ local ENEMY_TAG = "Enemy"
 local ROLE_ATTRIBUTE = GameState.EnemyAttributes.Role
 local ATTACKS_ATTRIBUTE = GameState.EnemyAttributes.Attacks
 
+-- Someone on the players' side who is not a player (Story: the survivors). The owner keeps the
+-- record up to date; enemies only go for allies that are `active`.
+export type Ally = {
+	position: Vector3, -- middle of the body
+	active: boolean, -- false = left alone (waiting, down)
+	hurt: (damage: number) -> (),
+}
+
 export type Target = {
-	kind: string, -- "Player" or "Goal"
+	kind: string, -- "Player", "Ally" or "Goal"
 	player: Player?,
+	ally: Ally?,
 	position: Vector3,
 }
 
@@ -65,6 +74,8 @@ local EnemyAI = {}
 local PLAYER_ROOT_HEIGHT = 3 -- studs from a player's feet to their HumanoidRootPart
 
 local goal: Goal? = nil
+local allies: { Ally } = {}
+local allyDistanceFactor = 1 -- an ally seems this much further away than a player
 local huntRange = 0 -- Story: enemies come for players this far away (see EnemyAI.setHuntRange)
 local groundParams = RaycastParams.new()
 groundParams.FilterType = Enum.RaycastFilterType.Include
@@ -77,6 +88,12 @@ end
 -- Story has no lighthouse: enemies hunt players within this many studs (0 = only aggroRange).
 function EnemyAI.setHuntRange(range: number)
 	huntRange = range
+end
+
+-- Who else enemies may attack (an empty list = nobody). The list is read live.
+function EnemyAI.setAllies(list: { Ally }, distanceFactor: number)
+	allies = list
+	allyDistanceFactor = distanceFactor
 end
 
 function EnemyAI.getGoal(): Goal?
@@ -155,6 +172,21 @@ local function nearestPlayer(from: Vector3, range: number, maxHeight: number?): 
 	return best, bestPosition
 end
 
+-- The nearest ally within `range`, and how far away they seem (compare with a player's distance).
+local function nearestAlly(from: Vector3, range: number, maxHeight: number?): (Ally?, number)
+	local best: Ally? = nil
+	local bestDistance = range
+	for _, ally in allies do
+		if ally.active and (maxHeight == nil or math.abs(ally.position.Y - from.Y) <= maxHeight) then
+			local distance = EnemyAI.horizontalDistance(ally.position, from) * allyDistanceFactor
+			if distance <= bestDistance then
+				best, bestDistance = ally, distance
+			end
+		end
+	end
+	return best, bestDistance
+end
+
 -- Chooses what the enemy goes for: a player within `aggroRange`, otherwise the goal.
 -- Re-chosen every Enemies.thinkInterval; in between it follows a player's live position.
 -- `maxHeight`: how far above or below the enemy a player may be (nil = any height, for flyers).
@@ -162,7 +194,12 @@ function EnemyAI.updateTarget(enemy: Enemy, aggroRange: number, maxHeight: numbe
 	local now = os.clock()
 	local current = enemy.target
 	if current and now < enemy.nextThink then
-		if current.kind ~= "Player" then
+		if current.kind == "Ally" then
+			if current.ally and current.ally.active then
+				current.position = current.ally.position
+				return current
+			end
+		elseif current.kind ~= "Player" then
 			return current
 		end
 		local root = current.player and EnemyAI.playerBody(current.player)
@@ -175,7 +212,11 @@ function EnemyAI.updateTarget(enemy: Enemy, aggroRange: number, maxHeight: numbe
 	enemy.nextThink = now + Enemies.thinkInterval
 	local eyes = enemy.feet + Vector3.new(0, PLAYER_ROOT_HEIGHT, 0)
 	local player, position = nearestPlayer(eyes, math.max(aggroRange, huntRange), maxHeight)
-	if player and position then
+	local reach = if position then math.min(EnemyAI.horizontalDistance(position, eyes), math.max(aggroRange, huntRange)) else math.max(aggroRange, huntRange)
+	local ally = nearestAlly(eyes, reach, maxHeight)
+	if ally then
+		enemy.target = { kind = "Ally", ally = ally, position = ally.position }
+	elseif player and position then
 		enemy.target = { kind = "Player", player = player, position = position }
 	elseif goal then
 		enemy.target = { kind = "Goal", player = nil, position = goal.position + enemy.goalOffset }
@@ -213,7 +254,7 @@ function EnemyAI.walkTowards(enemy: Enemy, point: Vector3, dt: number, stopDista
 	end
 	local waypoint = nil
 	if distance > stopDistance then
-		waypoint = EnemyRoute.waypoint(enemy.feet, point, enemy.state) or WalkGraph.waypoint(enemy.feet, point, enemy.state)
+		waypoint = EnemyRoute.waypoint(enemy.feet, point, enemy.state) or WalkGraph.waypoint(enemy.feet, point, enemy.state, Enemies.otherLevelHeight)
 	end
 	if waypoint then
 		local toWaypoint = flat(waypoint - enemy.feet)
@@ -267,6 +308,22 @@ function EnemyAI.damagePlayer(player: Player, damage: number)
 	end
 end
 
+-- A blast or slam also hurts the allies within `radius` (`maxHeight` like playersWithin).
+-- Returns true when it hit someone.
+function EnemyAI.hurtAlliesWithin(position: Vector3, radius: number, maxHeight: number?, damage: number): boolean
+	local hit = false
+	for _, ally in allies do
+		if ally.active then
+			local offset = ally.position - position
+			if flat(offset).Magnitude <= radius and (maxHeight == nil or math.abs(offset.Y) <= maxHeight) then
+				ally.hurt(damage)
+				hit = true
+			end
+		end
+	end
+	return hit
+end
+
 function EnemyAI.damageGoal(enemy: Enemy, damage: number)
 	if goal then
 		goal.onHit(damage, enemy)
@@ -301,6 +358,8 @@ function EnemyAI.hitTarget(enemy: Enemy, target: Target, damage: number)
 	WorldSound.play("EnemyAttack", enemy.feet)
 	if target.kind == "Player" and target.player then
 		EnemyAI.damagePlayer(target.player, damage)
+	elseif target.kind == "Ally" and target.ally then
+		target.ally.hurt(damage)
 	elseif target.kind == "Goal" then
 		EnemyAI.damageGoal(enemy, damage)
 	end

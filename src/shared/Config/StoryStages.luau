@@ -26,7 +26,8 @@ export type StageConfig = {
 	dark: boolean?, -- dark tunnels: everyone gets a flashlight on their weapon (match/client/FlashlightController)
 	ghosts: boolean?, -- enemies are only visible inside your flashlight beam (match/client/MistGhostController)
 	storm: boolean?, -- now and then the storm knocks out all lights (match/server/StormService)
-	rescue: boolean?, -- the last building holds the survivors instead of a clue; winning rescues them
+	rescue: boolean?, -- the last step frees the survivors; all of them must be at the boat, winning rescues them
+	escort: Escort?, -- groups that come on the way back to the boat (from Map.Escort)
 	-- New maps (tools/generate_story_maps.py): the steps of the stage in order (Config/StorySearch). When
 	-- the last step is done, `clueText` shows and the boat can leave. Without steps the old way holds:
 	-- search the buildings, the last one gives the clue once its guards are defeated.
@@ -39,6 +40,9 @@ export type Encounter = {
 	enemies: { [string]: number }, -- role id -> how many
 	guardsClue: boolean?, -- the last building can only be searched once this group is defeated
 }
+
+-- `groups` groups of `enemies`, one every `interval` seconds once the clue is found.
+export type Escort = { interval: number, groups: number, enemies: { [string]: number } }
 
 -- Gives a step table its type, so missing optional fields are fine.
 local function step(value: StorySearch.Step): StorySearch.Step
@@ -624,8 +628,47 @@ local StoryStages = {
 			theme = "StorySwamp",
 			enemies = "Sporenzombies, sporenrenners",
 			special = "Gifwolken",
-			rule = "Gifwolken hangen tussen de paddenstoelen. Loop eromheen.",
+			rule = "Je ontvanger piept sneller bij het noodsignaal. Gifwolken hangen tussen de paddenstoelen: loop eromheen.",
 			clue = "Een tekening van een haven",
+			-- The new map (tools/story_stages_c.py).
+			steps = {
+				step({
+					id = "Find",
+					kind = "signal",
+					text = "Volg de ontvanger naar de zender",
+					startText = "Je ontvanger vangt een zwak noodsignaal op. Hoe sneller hij piept, hoe dichterbij.",
+					itemTexts = {
+						"De noodzender! Hij doet niets meer: de accu is leeg.",
+					},
+					enemies = { Runner = 2 },
+				}),
+				step({
+					id = "Battery",
+					kind = "carry",
+					text = "Breng een volle accu naar de zender",
+					goalAt = "Find",
+					startText = "In een van de huisjes van de onderzoekers staat vast nog een accu.",
+					itemTexts = {
+						"De zender zoemt. Er klinkt een kinderstem: \"...onder mijn tekening...\"",
+					},
+					enemies = { Walker = 3 },
+				}),
+				step({
+					id = "Drawing",
+					kind = "containers",
+					text = "Zoek de tekening in de huisjes",
+					find = 1,
+					itemTexts = {
+						"Onder in de la: een kindertekening, zorgvuldig opgevouwen.",
+					},
+					emptyTexts = {
+						"Glazen potjes vol sporen. Dicht laten.",
+						"Gasmaskers. Eentje ontbreekt.",
+						"Een schrift vol paddenstoelen, met namen erbij.",
+					},
+					enemies = { Exploder = 2, Walker = 2 },
+				}),
+			},
 			map = "Stage11",
 			names = { Walker = "Sporenzombie", Runner = "Sporenrenner", Exploder = "Sporenbol" },
 			models = { Walker = "SporeZombie", Runner = "SporeBoar", Exploder = "SporeBall" },
@@ -633,12 +676,7 @@ local StoryStages = {
 				{ zone = "Zone1", enemies = { Walker = 5, Runner = 2 } :: { [string]: number } },
 				{ zone = "Zone2", enemies = { Walker = 6, Runner = 3, Exploder = 2 } :: { [string]: number } },
 				{ zone = "Zone3", enemies = { Walker = 7, Runner = 4, Exploder = 2 } :: { [string]: number } },
-				{ zone = "Zone4", enemies = { Walker = 8, Runner = 4, Exploder = 3 } :: { [string]: number }, guardsClue = true },
-			},
-			searchTexts = {
-				Hut1 = "Gasmaskers aan de muur. Eentje ontbreekt.",
-				Hut2 = "Sporen op alles. Hou je adem in en loop door.",
-				Hut3 = "Een kinderbed met een tekening van een vuurtoren erboven.",
+				{ zone = "Zone4", enemies = { Walker = 8, Runner = 4, Exploder = 3 } :: { [string]: number } },
 			},
 			clueText = "Een tekening van een haven met hijskranen, en een bliksemschicht erboven.",
 		},
@@ -647,8 +685,44 @@ local StoryStages = {
 			theme = "Cloud",
 			enemies = "Bliksemwezens, stormschieters",
 			special = "Onweer schakelt licht uit",
-			rule = "Onweer schakelt het licht uit. Je zaklamp springt dan aan.",
+			rule = "Een pad draait om de rots omhoog. Bij elke bliksem valt het licht uit en springt je zaklamp aan.",
 			clue = "Een kompas",
+			-- The new map (tools/story_stages_c.py).
+			steps = {
+				step({
+					id = "Switches",
+					kind = "switches",
+					text = "Zet beide generatoren aan ({n}/{total})",
+					hold = 4,
+					startText = "Het hek op de rots werkt op stroom. Langs het pad staan twee generatoren.",
+					doneText = "Het hek op de rots klikt open.",
+					enemies = { Walker = 2 },
+				}),
+				step({
+					id = "Scratches",
+					kind = "marks",
+					text = "Zoek krassen op de stenen met je zaklamp ({n}/{total})",
+					startText = "Iemand heeft krassen op de stenen langs het pad achtergelaten. Je ziet ze alleen in het licht van je zaklamp.",
+					itemTexts = {
+						"Een sleutel aan een touwtje. Het weerstation op de top is nu open!",
+					},
+					enemies = { Flyer = 3 },
+				}),
+				step({
+					id = "Station",
+					kind = "containers",
+					text = "Doorzoek het weerstation op de top",
+					find = 1,
+					itemTexts = {
+						"Een kompas. De naald trilt, maar wijst niet naar het noorden.",
+					},
+					emptyTexts = {
+						"Weerkaarten. De storm trekt naar het zuiden, naar een vulkaan.",
+						"Verbrande kabels.",
+						"Een regenjas in kindermaat.",
+					},
+				}),
+			},
 			map = "Stage12",
 			storm = true,
 			names = { Flyer = "Bliksemwezen", Walker = "Geëlektrocuteerde matroos", Spitter = "Stormschieter" },
@@ -657,12 +731,7 @@ local StoryStages = {
 				{ zone = "Zone1", enemies = { Flyer = 3, Walker = 3 } :: { [string]: number } },
 				{ zone = "Zone2", enemies = { Flyer = 4, Walker = 4, Spitter = 1 } :: { [string]: number } },
 				{ zone = "Zone3", enemies = { Flyer = 5, Walker = 5, Spitter = 2 } :: { [string]: number } },
-				{ zone = "Zone4", enemies = { Flyer = 6, Walker = 6, Spitter = 2 } :: { [string]: number }, guardsClue = true },
-			},
-			searchTexts = {
-				Hut1 = "Verbrande kabels. De bliksem is hier vaak ingeslagen.",
-				Hut2 = "Een zaklamp met lege batterijen. Gelukkig heb jij er een.",
-				WeatherStation = "Een weerkaart: de storm trekt naar het zuiden, naar een vulkaan.",
+				{ zone = "Zone4", enemies = { Flyer = 6, Walker = 6, Spitter = 2 } :: { [string]: number } },
 			},
 			clueText = "Een kompas dat niet naar het noorden wijst, maar naar een gloeiende kust.",
 		},
@@ -671,8 +740,39 @@ local StoryStages = {
 			theme = "Volcano",
 			enemies = "Lavasalamanders, gloeiende krabben",
 			special = "Lava op de route",
-			rule = "Lava stroomt over de route. Spring over de stapstenen.",
+			rule = "Lava stroomt over de route: spring over de stapstenen. Zolang je een meting draagt kun je niet schieten.",
 			clue = "Coördinaten op een steen",
+			-- The new map (tools/story_stages_c.py).
+			steps = {
+				step({
+					id = "Posts",
+					kind = "debris",
+					text = "Maak de drie meetposten vrij ({n}/{total})",
+					hits = 3,
+					startText = "Hier hebben ze de vulkaan gemeten. De meetposten liggen onder het puin.",
+					doneText = "In elke meetpost zit nog een rol met metingen.",
+					enemies = { Walker = 2, Runner = 1 },
+				}),
+				step({
+					id = "Readings",
+					kind = "carry",
+					text = "Breng de metingen naar het observatorium ({n}/{total})",
+					itemTexts = {
+						"De eerste rol past. Op de kaart gaat een lampje aan.",
+						"Nog een meting.",
+						"De drie lijnen kruisen elkaar. Achter het observatorium schuift een hek open!",
+					},
+					enemies = { Runner = 3 },
+				}),
+				step({
+					id = "Turtle",
+					kind = "clear",
+					text = "Versla de Vulkaanschildpad in de krater",
+					zone = "Zone4",
+					startText = "In de krater achter het observatorium beweegt een heuvel...",
+					doneText = "De schildpad zakt weg. Onder zijn schild lag een steen vol krassen.",
+				}),
+			},
 			map = "Stage13",
 			names = { Walker = "Lavasalamander", Runner = "Gloeiende krab", Giant = "Vulkaanschildpad" },
 			models = { Walker = "LavaSalamander", Runner = "GlowCrab", Giant = "VolcanoTurtleGiant" },
@@ -680,12 +780,7 @@ local StoryStages = {
 				{ zone = "Zone1", enemies = { Walker = 5, Runner = 2 } :: { [string]: number } },
 				{ zone = "Zone2", enemies = { Walker = 6, Runner = 4 } :: { [string]: number } },
 				{ zone = "Zone3", enemies = { Walker = 7, Runner = 4, Giant = 1 } :: { [string]: number } },
-				{ zone = "Zone4", enemies = { Walker = 8, Runner = 5, Giant = 1 } :: { [string]: number }, guardsClue = true },
-			},
-			searchTexts = {
-				Hut1 = "Gesmolten flessen op de vensterbank. Het was hier heet.",
-				Hut2 = "Laarzen met verbrande zolen. Iemand is over de lava gesprongen.",
-				Hut3 = "Een kaart van eilandjes in de mist, met bruggen ertussen.",
+				{ zone = "Zone4", enemies = { Walker = 8, Runner = 5, Giant = 1 } :: { [string]: number } },
 			},
 			clueText = "Coördinaten in een steen gekrast: een eilandengroep vol mist.",
 		},
@@ -694,8 +789,33 @@ local StoryStages = {
 			theme = "StoryMist",
 			enemies = "Mistgeesten",
 			special = "Alleen zichtbaar met je zaklamp",
-			rule = "Mistgeesten zie je alleen in het licht van je zaklamp.",
+			rule = "Mistgeesten zie je alleen in het licht van je zaklamp. Elke lantaarn die je aansteekt maakt de mist dunner.",
 			clue = "Een lichtsignaal in de verte",
+			-- The new map (tools/story_stages_c.py).
+			steps = {
+				step({
+					id = "Lanterns",
+					kind = "lanterns",
+					text = "Steek de lantaarns op de eilandjes aan ({n}/{total})",
+					startText = "Drie lantaarnhuizen in de mist. Begin waar je wilt.",
+					itemTexts = {
+						"De eerste lantaarn brandt. De mist wordt iets dunner.",
+						"De tweede lantaarn brandt. Je ziet de eilandjes nu liggen.",
+						"Alle lantaarns branden!",
+					},
+					failEnemies = { Walker = 2, Runner = 1 },
+				}),
+				step({
+					id = "Signs",
+					kind = "marks",
+					text = "Zoek de tekens die nu oplichten ({n}/{total})",
+					startText = "In het licht van de lantaarns glinstert iets op de stenen. Schijn erop met je zaklamp.",
+					itemTexts = {
+						"Een verrekijker op een standaard. In de verte knippert een licht: kort, kort, lang.",
+					},
+					enemies = { Flyer = 3 },
+				}),
+			},
 			map = "Stage14",
 			dark = true,
 			ghosts = true,
@@ -705,12 +825,7 @@ local StoryStages = {
 				{ zone = "Zone1", enemies = { Walker = 4, Runner = 2 } :: { [string]: number } },
 				{ zone = "Zone2", enemies = { Walker = 5, Runner = 3, Flyer = 2 } :: { [string]: number } },
 				{ zone = "Zone3", enemies = { Walker = 6, Runner = 3, Flyer = 3 } :: { [string]: number } },
-				{ zone = "Zone4", enemies = { Walker = 7, Runner = 4, Flyer = 3 } :: { [string]: number }, guardsClue = true },
-			},
-			searchTexts = {
-				Hut1 = "Een lantaarn die nog warm is. Ze waren hier pas nog.",
-				Hut2 = "Krassen op de deur: \"Niet in de mist kijken.\"",
-				Hut3 = "Een verrekijker. In de verte knippert een licht: kort, kort, lang.",
+				{ zone = "Zone4", enemies = { Walker = 7, Runner = 4, Flyer = 3 } :: { [string]: number } },
 			},
 			clueText = "Een lichtsignaal in de verte: de laatste haven. Daar zijn ze!",
 		},
@@ -719,26 +834,42 @@ local StoryStages = {
 			theme = "Abyss",
 			enemies = "Alles door elkaar",
 			special = "Boss, daarna mensen redden",
-			rule = "Hier zijn ze. Versla De Leviathan, doorzoek de haven en breng iedereen naar huis.",
+			rule = "Versla De Leviathan en zoek de vijf overlevenden in het fort. Ze kunnen vallen: help ze overeind en breng iedereen naar de boot.",
 			bossName = "De Leviathan",
 			bossId = "Leviathan",
+			-- The new map (tools/story_stages_c.py).
+			steps = {
+				step({
+					id = "Boss",
+					kind = "clear",
+					text = "Vecht je door de haven en versla De Leviathan",
+					zone = "Zone4",
+					startText = "Op de muur van het fort zwaait iemand met een lamp. Ze leven nog!",
+					doneText = "De Leviathan zakt terug in zee. De poort van het fort gaat op een kier.",
+				}),
+				step({
+					id = "Rescue",
+					kind = "rescue",
+					text = "Volg de voetsporen en bevrijd de overlevenden ({n}/{total})",
+					hits = 3,
+					startText = "Vijf sporen lopen het fort in, elk een andere kant op.",
+					failEnemies = { Walker = 2, Runner = 1 },
+					enemies = { Walker = 3, Flyer = 2 },
+				}),
+			},
 			map = "Stage15",
 			rescue = true,
+			escort = { interval = 14, groups = 5, enemies = { Walker = 2, Runner = 1, Flyer = 1 } },
 			-- No `models`: this stage has the shared models of Config/EnemyMeshes, one per role.
 			names = { Walker = "Verdronkene", Runner = "Verdronken zwemmer", Flyer = "Spookrog", Spitter = "Kwallenman", ShieldBearer = "Bootsman", Exploder = "Zeemijn", Healer = "Zeeheks", Giant = "Wrakreus" },
 			encounters = {
 				{ zone = "Zone1", enemies = { Walker = 4, Runner = 3, Flyer = 2 } :: { [string]: number } },
 				{ zone = "Zone2", enemies = { Walker = 5, Spitter = 2, ShieldBearer = 2, Exploder = 1 } :: { [string]: number } },
 				{ zone = "Zone3", enemies = { Walker = 6, Runner = 3, Healer = 1, Giant = 1, Flyer = 2 } :: { [string]: number } },
-				-- De Leviathan and his crew; the shelter can only be opened once they are all gone.
-				{ zone = "Zone4", enemies = { Boss = 1, Walker = 5 } :: { [string]: number }, guardsClue = true },
+				-- De Leviathan and his crew; the gate of the fort only opens once they are all gone.
+				{ zone = "Zone4", enemies = { Boss = 1, Walker = 5 } :: { [string]: number } },
 			},
-			searchTexts = {
-				Office = "Een rooster met namen en wachttijden. De laatste dienst is nooit afgelost.",
-				Warehouse = "Lege kratten met eten. Iemand heeft hier lang gewacht.",
-				Canteen = "Vijf borden op tafel, net afgewassen.",
-			},
-			clueText = "Vijf mensen kijken je aan in het licht van je lamp. \"Je bent gekomen!\" Breng ze naar de boot.",
+			clueText = "Alle vijf zijn vrij. \"Je bent gekomen!\" Breng ze naar de boot en blijf bij ze.",
 		},
 	} :: { StageConfig },
 }

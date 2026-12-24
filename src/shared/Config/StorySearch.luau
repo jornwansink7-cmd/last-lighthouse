@@ -19,6 +19,12 @@
 --   radio       Radio: turn the dial until the noise becomes a voice.
 --   carry       Items/<part> and Goal (box): bring every item to the goal; carrying = no shooting.
 --               (carry, dive and marks: parts with the same name are spots for one thing, one is picked per match)
+--   signal      Places/<part>: the Transmitter (a marker part) moves to one of them; your receiver beeps
+--               faster near it. A carry step with `goalAt` = this step's id has its goal there.
+--   lanterns    Houses/<model>: Lock, Door, Hinge, Lamp and Glow: pick the lock and light the lantern, in
+--               any order; every lantern thins the mist.
+--   rescue      Cells/<model>: Spot (a survivor), Trail (footprints to it) and Lock + Door + Hinge or
+--               Debris/<part>: free every survivor, in any order.
 --   defend      Zone (box) and Spawns: stay in the zone for `duration` seconds while enemies come.
 --   clear       defeat the group of encounter zone `zone` (Map.Zones).
 -- Map.Gates.<step id>: parts that block a way until that step is done (then they fade).
@@ -42,6 +48,7 @@ export type Step = {
 	enemies: { [string]: number }?, -- role id -> count, sent when the step starts (defend: per group)
 	failEnemies: { [string]: number }?, -- lock/code/fish failure: the noise brings these
 	coins: number?, -- coins for everyone when the step is done
+	goalAt: string?, -- carry: the goal stands where this signal step found its transmitter
 	zone: string?, -- clear: encounter zone in Map.Zones whose group must be defeated
 }
 
@@ -60,6 +67,9 @@ StorySearch.kinds = {
 	radio = "radio",
 	carry = "carry",
 	defend = "defend",
+	signal = "signal",
+	lanterns = "lanterns",
+	rescue = "rescue",
 	clear = "clear",
 }
 
@@ -88,6 +98,30 @@ StorySearch.dig = {
 	slowBeep = 1.4, -- seconds between beeps at the edge of the range
 	fastBeep = 0.12, -- seconds between beeps on top of a spot
 	moundColor = Color3.fromRGB(110, 85, 60),
+}
+
+-- B without digging: a receiver that beeps faster near a transmitter.
+StorySearch.signal = {
+	range = 170, -- studs: further away the receiver is quiet
+	slowBeep = 1.6, -- seconds between beeps at the edge of the range
+	fastBeep = 0.12,
+	searchTime = 1.5,
+	color = Color3.fromRGB(255, 70, 60),
+}
+
+-- Lantern houses in the mist (stage 14).
+StorySearch.lanterns = {
+	lightTime = 1.5, -- seconds to hold "Aansteken"
+	mistFactor = 0.72, -- each burning lantern leaves this share of the mist
+	mistTime = 3, -- seconds the mist takes to thin
+	range = 55, -- studs of light round the lantern
+	brightness = 2,
+	color = Color3.fromRGB(255, 215, 140),
+}
+
+-- Freeing the survivors (stage 15).
+StorySearch.rescue = {
+	freeTime = 1.5, -- seconds to hold "Bevrijden"
 }
 
 -- C: debris that blocks a way.

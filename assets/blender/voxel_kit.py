@@ -406,6 +406,21 @@ STORY_COLORS["StoryMapB"] = [  # Story maps of stages 6-10: mine, ice, pirates, 
     ("MQ_WINDOW_GLOW", "#F2C470"), ("MQ_GLASS", "#2C3644"), ("MQ_DOOR", "#3E5A4A"), ("MQ_DOOR_DARK", "#2A4034"), ("MQ_CAR", "#9A443A"), ("MQ_CAR_DARK", "#5E2C28"),
     ("MQ_PIPE", "#5E6862"), ("MQ_SLIME", "#5A8A34"), ("MQ_SLIME_GLOW", "#8CE044"),
 ]
+STORY_COLORS["StoryMapC"] = [  # Story maps of stages 11-15: mushrooms, storm cliff, lava, mist, the last harbour
+    ("MR_WOOD", "#7A5638"), ("MR_WOOD_DARK", "#4C3624"), ("MR_WOOD_LIGHT", "#A07A4C"), ("MR_METAL", "#7E848C"), ("MR_METAL_DARK", "#494E56"), ("MR_METAL_LIGHT", "#A4AAB2"),
+    ("MR_RUST", "#8C5230"), ("MR_BLACK", "#1C1C22"), ("MR_BRASS", "#C89A44"), ("MR_ROPE", "#B49C6A"), ("MR_STONE", "#848690"), ("MR_STONE_DARK", "#585A66"),
+    ("MR_STONE_LIGHT", "#A6A8B2"), ("MR_STEM", "#D2C8B4"), ("MR_STEM_DARK", "#AC9E88"), ("MR_RED_CAP", "#A83C48"), ("MR_RED_CAP_DARK", "#742838"), ("MR_RED_CAP_LIGHT", "#C45A5E"),
+    ("MR_CAP_SPOT", "#E8DCC4"), ("MR_GILL", "#8E8272"), ("MR_BLUE_CAP", "#5C4E9C"), ("MR_BLUE_CAP_DARK", "#3E3470"), ("MR_BLUE_CAP_LIGHT", "#7A6CB8"), ("MR_BLUE_SPOT", "#A8A0DC"),
+    ("MR_TEAL_GLOW", "#3C9C86"), ("MR_TEAL_CORE_GLOW", "#7CDCC0"), ("MR_BARK", "#58483A"), ("MR_BARK_DARK", "#3C3028"), ("MR_MOSS", "#5C7A44"), ("MR_FUNGUS", "#D08E48"),
+    ("MR_LAMP_GLOW", "#F0BE70"), ("MR_ARMY", "#5E6E54"), ("MR_ARMY_DARK", "#424E3C"), ("MR_RED_GLOW", "#E83A32"), ("MR_COPPER", "#A86A46"), ("MR_COPPER_LIGHT", "#C88A5E"),
+    ("MR_COPPER_GREEN", "#5E9484"), ("MR_SPARK_GLOW", "#9CC4F4"), ("MR_GREY", "#8E949E"), ("MR_GREY_DARK", "#646A76"), ("MR_GREY_LIGHT", "#AEB4BC"), ("MR_SLATE", "#484C5A"),
+    ("MR_SLATE_DARK", "#343743"), ("MR_WHITE", "#DAD6CC"), ("MR_WHITE_DARK", "#B0ACA2"), ("MR_RED_PAINT", "#B04438"), ("MR_RED_DARK", "#7E3028"), ("MR_BLUE", "#4A6A84"),
+    ("MR_GLASS", "#38465A"), ("MR_PAPER", "#E6DCC0"), ("MR_BASALT", "#4C464C"), ("MR_BASALT_DARK", "#342F34"), ("MR_BASALT_LIGHT", "#686066"), ("MR_LAVA_GLOW", "#F07028"),
+    ("MR_LAVA_CORE_GLOW", "#FFB848"), ("MR_EMBER_GLOW", "#D85424"), ("MR_CHAR", "#3A3232"), ("MR_DRIFT", "#7E8480"), ("MR_DRIFT_DARK", "#5A605E"), ("MR_DRIFT_LIGHT", "#A0A6A0"),
+    ("MR_WILLOW", "#788C7E"), ("MR_WILLOW_DARK", "#5A6E62"), ("MR_WILLOW_LIGHT", "#98AC9C"), ("MR_REED", "#A8A474"), ("MR_REED_DARK", "#827E56"), ("MR_BRICK", "#84503F"),
+    ("MR_BRICK_DARK", "#5C382E"), ("MR_BRICK_LIGHT", "#A06A54"), ("MR_CRANE", "#B07A34"), ("MR_CRANE_DARK", "#7E5626"), ("MR_FORT", "#6E6C78"), ("MR_FORT_DARK", "#4A4854"),
+    ("MR_FORT_LIGHT", "#8E8C98"), ("MR_PURPLE", "#54407A"), ("MR_PURPLE_DARK", "#3A2C58"), ("MR_WATER", "#2E5470"),
+]
 STORY_COLORS["DefenseG"] = [  # Defense maps: one big landmark behind every map (block 3)
     ("DG_NEON_WALL", "#2C2E3C"), ("DG_NEON_WALL_DARK", "#1C1E28"), ("DG_WINDOW_GLOW", "#E8C46A"), ("DG_PINK_GLOW", "#D04A9A"),
     ("DG_CYAN_GLOW", "#3AC8D8"), ("DG_RED_GLOW", "#F03A32"), ("DG_STEEL", "#8A8E98"), ("DG_STEEL_DARK", "#5A5E68"),

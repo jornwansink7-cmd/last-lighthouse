@@ -11,6 +11,7 @@ local StoryMapModels = {
 	textures = {
 		StoryMapA = "rbxassetid://109436023106595", -- assets/models/story/StoryMapA.fbx: Story stages 2-5
 		StoryMapB = "", -- assets/models/story/StoryMapB.fbx: Story stages 6-10 (not imported yet)
+		StoryMapC = "", -- assets/models/story/StoryMapC.fbx: Story stages 11-15 (not imported yet)
 	} :: { [string]: string },
 	-- which set each model belongs to
 	sets = {} :: { [string]: string },
@@ -35,6 +36,17 @@ local SET_B = { -- assets/blender/story_map_shapes_b.py
 }
 for _, id in SET_B do
 	StoryMapModels.sets[id] = "StoryMapB"
+end
+
+local SET_C = { -- assets/blender/story_map_shapes_c.py
+	"MushroomTall", "MushroomMid", "MushroomGlow", "RottenLog", "MushroomHut", "SignalMast", -- stage 11
+	"StormGenerator", "LightningRod", "StormStone", "WeatherStation", "WeatherVane", -- stage 12
+	"MeasurePost", "Observatory", "BasaltColumns", "LavaVent", "BurntTree", -- stage 13
+	"LanternHouse", "MistStone", "Outlook", "MistWillow", "MistReeds", "OldRowboat", -- stage 14
+	"Warehouse", "HarborCrane", "CrateStack", "Bollard", "FortWall", "HavenTower", "FortCell", "FortWell", "FortCannon", -- stage 15
+}
+for _, id in SET_C do
+	StoryMapModels.sets[id] = "StoryMapC"
 end
 
 -- The texture for a model ("" when its set is not imported).

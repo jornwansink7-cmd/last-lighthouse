@@ -108,8 +108,9 @@ local function nearestNode(eyes: Vector3): number
 end
 
 -- Where an enemy with its feet at `from` should walk to now to reach `to` (a player's root part), or
--- nil when it can walk straight there.
-function WalkGraph.waypoint(from: Vector3, to: Vector3, state: { [string]: any }): Vector3?
+-- nil when it can walk straight there. `levelHeight`: someone more than this above or below is never
+-- walked to in a straight line (they may be in sight on top of a cliff); nil for flyers.
+function WalkGraph.waypoint(from: Vector3, to: Vector3, state: { [string]: any }, levelHeight: number?): Vector3?
 	if #nodes == 0 then
 		return nil
 	end
@@ -122,7 +123,7 @@ function WalkGraph.waypoint(from: Vector3, to: Vector3, state: { [string]: any }
 	end
 	local point: Vector3? = nil
 	local eyes = from + Vector3.new(0, EYE_HEIGHT, 0)
-	if not clear(eyes, to) then
+	if (levelHeight and math.abs(to.Y - eyes.Y) > levelHeight) or not clear(eyes, to) then
 		local start, goal = nearestNode(eyes), nearestNode(to)
 		if start ~= goal and costs[start][goal] < math.huge then
 			local after = nodes[nextHop[start][goal]]
