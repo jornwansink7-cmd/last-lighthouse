@@ -113,11 +113,25 @@ function EnemyAI.horizontalDistance(a: Vector3, b: Vector3): number
 	return flat(a - b).Magnitude
 end
 
+-- True when `point` lies inside something solid of the map.
+local function insideRock(point: Vector3): boolean
+	local overlap = OverlapParams.new()
+	overlap.FilterType = Enum.RaycastFilterType.Include
+	overlap.FilterDescendantsInstances = groundParams.FilterDescendantsInstances
+	overlap.MaxParts = 1
+	return #workspace:GetPartBoundsInBox(CFrame.new(point), Vector3.new(0.1, 0.1, 0.1), overlap) > 0
+end
+
 -- The ground point under `position`, or nil over a hole. Looks a little upwards first so enemies
--- can walk up small steps.
+-- can walk up small steps. In a tunnel wall that look starts inside the rock, which a ray does not
+-- see: it would find the level below. There the enemy keeps its height and walks on out of the wall.
 function EnemyAI.groundAt(position: Vector3): Vector3?
 	local probe = Enemies.groundProbeHeight
-	local result = workspace:Raycast(position + Vector3.new(0, probe, 0), Vector3.new(0, -probe - 60, 0), groundParams)
+	local from = position + Vector3.new(0, probe, 0)
+	local result = workspace:Raycast(from, Vector3.new(0, -probe - 60, 0), groundParams)
+	if WalkGraph.active() and (not result or position.Y - result.Position.Y > Enemies.otherLevelHeight) and insideRock(from) then
+		return position
+	end
 	return if result then result.Position else nil
 end
 

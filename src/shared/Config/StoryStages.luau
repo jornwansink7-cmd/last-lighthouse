@@ -616,7 +616,7 @@ local StoryStages = {
 			encounters = {
 				{ zone = "Zone1", enemies = { Walker = 5, Runner = 2 } :: { [string]: number } },
 				{ zone = "Zone2", enemies = { Walker = 6, Runner = 3, Exploder = 1 } :: { [string]: number } },
-				{ zone = "Zone3", enemies = { Walker = 7, Runner = 3, Exploder = 2 } :: { [string]: number } },
+				{ zone = "Zone3", enemies = { Walker = 5, Runner = 2, Exploder = 1 } :: { [string]: number } },
 				{ zone = "Zone4", enemies = { Boss = 1, Walker = 3 } :: { [string]: number } },
 			},
 			clueText = "Een noodsignaal, nog aan: \"Wie dit hoort: we zitten verder naar het noorden, in het bos dat licht geeft.\"",
@@ -855,7 +855,7 @@ local StoryStages = {
 					hits = 3,
 					startText = "Vijf sporen lopen het fort in, elk een andere kant op.",
 					failEnemies = { Walker = 2, Runner = 1 },
-					enemies = { Walker = 3, Flyer = 2 },
+					enemies = { Walker = 2, Flyer = 1 },
 				}),
 			},
 			map = "Stage15",
@@ -864,11 +864,11 @@ local StoryStages = {
 			-- No `models`: this stage has the shared models of Config/EnemyMeshes, one per role.
 			names = { Walker = "Verdronkene", Runner = "Verdronken zwemmer", Flyer = "Spookrog", Spitter = "Kwallenman", ShieldBearer = "Bootsman", Exploder = "Zeemijn", Healer = "Zeeheks", Giant = "Wrakreus" },
 			encounters = {
-				{ zone = "Zone1", enemies = { Walker = 4, Runner = 3, Flyer = 2 } :: { [string]: number } },
-				{ zone = "Zone2", enemies = { Walker = 5, Spitter = 2, ShieldBearer = 2, Exploder = 1 } :: { [string]: number } },
-				{ zone = "Zone3", enemies = { Walker = 5, Runner = 2, Healer = 1, Giant = 1, Flyer = 1 } :: { [string]: number } },
+				{ zone = "Zone1", enemies = { Walker = 3, Runner = 1, Flyer = 1 } :: { [string]: number } },
+				{ zone = "Zone2", enemies = { Walker = 3, Spitter = 1, ShieldBearer = 1, Exploder = 1 } :: { [string]: number } },
+				{ zone = "Zone3", enemies = { Walker = 2, Runner = 1, Healer = 1, Giant = 1 } :: { [string]: number } },
 				-- De Leviathan and his crew; the gate of the fort only opens once they are all gone.
-				{ zone = "Zone4", enemies = { Boss = 1, Walker = 4 } :: { [string]: number } },
+				{ zone = "Zone4", enemies = { Boss = 1, Walker = 2 } :: { [string]: number } },
 			},
 			clueText = "Alle vijf zijn vrij. \"Je bent gekomen!\" Breng ze naar de boot en blijf bij ze.",
 		},

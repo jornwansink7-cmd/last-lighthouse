@@ -212,6 +212,8 @@ function BossAttacks.RocketRain(enemy: EnemyAI.Enemy, _target: Vector3, attack: 
 		end
 	end
 
+	-- The rockets land together and overlap: one volley hurts a player once.
+	local hit: { [Player]: boolean } = {}
 	for _, impact in impacts do
 		local warning = marker(impact, config.radius)
 		task.delay(config.windup - config.fallTime, function()
@@ -235,7 +237,8 @@ function BossAttacks.RocketRain(enemy: EnemyAI.Enemy, _target: Vector3, attack: 
 				blast.Parent = workspace
 				for player in groundPlayers(impact.Y) do
 					local root = EnemyAI.playerBody(player)
-					if root and EnemyAI.horizontalDistance(root.Position, impact) <= config.radius then
+					if root and not hit[player] and EnemyAI.horizontalDistance(root.Position, impact) <= config.radius then
+						hit[player] = true
 						EnemyAI.damagePlayer(player, scaled(enemy, config.damage))
 					end
 				end
