@@ -9,19 +9,21 @@ local UserInputService = game:GetService("UserInputService")
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 
 local MENU_NAME = "Sound"
-local MENU_SIZE = Vector2.new(520, 350)
+local MENU_SIZE = Vector2.new(540, 390)
 local ROW_HEIGHT = 80
 local ROWS_TOP = 80
 local KNOB_SIZE = Vector2.new(18, 34)
 local MARGIN = 24
+local MATCH_LEFT = 160 -- in a match the HP gauge stands in the corner
 
-local colors = Theme.colors
+local colors = Theme.post.colors
 local player = Players.LocalPlayer
 
 type Slider = { group: string, track: TextButton, fill: Frame, knob: Frame, value: TextLabel }
@@ -30,6 +32,7 @@ local SoundMenuController = {}
 
 local gui: ScreenGui
 local menu: Frame
+local paper: Frame
 local sliders: { Slider } = {}
 local dragged: Slider? = nil
 local volumes: { [string]: number } = {}
@@ -78,10 +81,10 @@ end
 
 local function buildSlider(index: number, group: string)
 	local top = ROWS_TOP + (index - 1) * ROW_HEIGHT
-	local name = UiKit.label(menu, group, Sounds.groupNames[group], Theme.fonts.title, 26, colors.text)
+	local name = PostKit.text(paper, group, Sounds.groupNames[group], 22, colors.ink)
 	name.Position = UDim2.fromOffset(32, top)
 	name.Size = UDim2.fromOffset(200, 30)
-	local value = UiKit.label(menu, `{group}Value`, "", Theme.fonts.title, 24, colors.gold)
+	local value = PostKit.text(paper, `{group}Value`, "", 22, colors.red, true)
 	value.TextXAlignment = Enum.TextXAlignment.Right
 	value.AnchorPoint = Vector2.new(1, 0)
 	value.Position = UDim2.new(1, -32, 0, top)
@@ -92,14 +95,14 @@ local function buildSlider(index: number, group: string)
 	track.AutoButtonColor = false
 	track.Text = ""
 	track.BorderSizePixel = 0
-	track.BackgroundColor3 = colors.woodDark
+	track.BackgroundColor3 = colors.paperDark
 	track.Position = UDim2.fromOffset(32, top + 40)
 	track.Size = UDim2.new(1, -64, 0, 18)
-	track.Parent = menu
-	local fill = UiKit.frame(track, "Fill", colors.gold, UDim2.new(), UDim2.fromScale(0, 1))
-	local knob = UiKit.frame(track, "Knob", colors.text, UDim2.new(), UDim2.fromOffset(KNOB_SIZE.X, KNOB_SIZE.Y))
+	track.Parent = paper
+	local fill = UiKit.frame(track, "Fill", colors.red, UDim2.new(), UDim2.fromScale(0, 1))
+	local knob = UiKit.frame(track, "Knob", colors.brass, UDim2.new(), UDim2.fromOffset(KNOB_SIZE.X, KNOB_SIZE.Y))
 	knob.AnchorPoint = Vector2.new(0.5, 0.5)
-	UiKit.border(knob, colors.goldDark, 2)
+	UiKit.border(knob, colors.brassDark, 2)
 
 	local slider: Slider = { group = group, track = track, fill = fill, knob = knob, value = value }
 	track.InputBegan:Connect(function(input: InputObject)
@@ -113,23 +116,18 @@ end
 
 local function buildMenu()
 	gui = Instance.new("ScreenGui")
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Name = "SoundMenu"
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = 20
 	gui.Enabled = false
-	menu = UiKit.menuBoard(gui, MENU_SIZE)
-	UiKit.addRivets(menu)
-	local title = UiKit.label(menu, "Title", "Geluid", Theme.fonts.title, 36, colors.text)
-	title.TextXAlignment = Enum.TextXAlignment.Center
-	title.Position = UDim2.fromOffset(0, 18)
-	title.Size = UDim2.new(1, 0, 0, 42)
+	menu, paper = PostKit.clipboard(gui, MENU_SIZE, "Geluid")
 	for index, group in Sounds.groups do
 		buildSlider(index, group)
 	end
-	UiKit.closeButton(menu, function()
+	PostKit.closeButton(menu, function()
 		MenuStack.close(MENU_NAME)
 	end)
-	UiKit.skin(gui)
 	gui.Parent = player:WaitForChild("PlayerGui")
 end
 
@@ -142,23 +140,22 @@ end
 
 local function buildButton()
 	local buttonGui = Instance.new("ScreenGui")
+	buttonGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	buttonGui.Name = "SoundButton"
 	buttonGui.ResetOnSpawn = false
-	local button = Instance.new("TextButton")
-	button.Name = "Open"
+	local button = PostKit.button(buttonGui, "Open", `Geluid [{Sounds.menuKey.Name}]`, UDim2.new(0, MARGIN, 1, -MARGIN), UDim2.fromOffset(124, 42))
 	button.AnchorPoint = Vector2.new(0, 1)
-	button.Position = UDim2.new(0, MARGIN, 1, -MARGIN)
-	button.Size = UDim2.fromOffset(116, 40)
-	button.BackgroundColor3 = colors.panel
-	button.BackgroundTransparency = 0.15
-	button.FontFace = Theme.fonts.title
-	button.TextSize = 22
-	button.TextColor3 = colors.text
-	button.Text = `Geluid [{Sounds.menuKey.Name}]`
-	button.Parent = buttonGui
+	button.TextSize = 18
+	task.spawn(function()
+		while ReplicatedStorage:GetAttribute(GameState.Attributes.PlaceKind) == nil do
+			ReplicatedStorage.AttributeChanged:Wait()
+		end
+		if ReplicatedStorage:GetAttribute(GameState.Attributes.PlaceKind) ~= GameState.PlaceKinds.Lobby then
+			button.Position = UDim2.new(0, MATCH_LEFT, 1, -MARGIN)
+		end
+	end)
 	button.Activated:Connect(toggle)
 	UiKit.scaleHud(buttonGui)
-	UiKit.skin(buttonGui)
 	buttonGui.Parent = player:WaitForChild("PlayerGui")
 end
 

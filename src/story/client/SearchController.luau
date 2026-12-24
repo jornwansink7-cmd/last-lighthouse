@@ -18,12 +18,14 @@ local GameState = require(ReplicatedStorage.Shared.GameState)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
+local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local SearchPanel = require(script.Parent.Search.SearchPanel)
 
 local Attr = GameState.Attributes
 local PlayerAttr = GameState.PlayerAttributes
 local colors = Theme.colors
+local post = Theme.post.colors
 
 local MENU_NAME = "SearchGame"
 local MENU_SIZE = Vector2.new(520, 340)
@@ -128,30 +130,31 @@ local function buildMenu()
 end
 
 local function bar(name: string, caption: string, y: number, color: Color3): (Frame, Frame)
-	local frame = UiKit.frame(hud, name, colors.panel, UDim2.new(0.5, -130, 1, y), UDim2.fromOffset(260, 46))
-	UiKit.border(frame, colors.gold, 2)
-	local label = UiKit.label(frame, "Caption", caption, Theme.fonts.title, 18, colors.text)
-	label.Position = UDim2.fromOffset(10, 2)
-	label.Size = UDim2.new(1, -20, 0, 20)
-	local track = UiKit.frame(frame, "Track", colors.woodDark, UDim2.fromOffset(10, 26), UDim2.new(1, -20, 0, 12))
-	local fill = UiKit.frame(track, "Fill", color, UDim2.new(), UDim2.fromScale(0, 1))
+	local frame = PostKit.plate(hud, name, UDim2.new(0.5, -140, 1, y), UDim2.fromOffset(280, 54))
+	local label = PostKit.text(frame, "Caption", caption, 17, post.cream)
+	label.Position = UDim2.fromOffset(16, 9)
+	label.Size = UDim2.new(1, -32, 0, 20)
+	local fill = PostKit.bar(frame, UDim2.fromOffset(16, 33), UDim2.new(1, -32, 0, 10), color)
 	frame.Visible = false
 	return frame, fill
 end
 
 local function buildHud()
 	hud = Instance.new("ScreenGui")
+	hud.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	hud.Name = "SearchHud"
 	hud.ResetOnSpawn = false
 	hud.Parent = player:WaitForChild("PlayerGui")
 	detectorFrame, detectorFill = bar("Detector", "Detector", -200, colors.info)
 	detectorCaption = detectorFrame:FindFirstChild("Caption") :: TextLabel
-	breathFrame, breathFill = bar("Breath", "Adem", -256, colors.info)
-	carryLabel = UiKit.label(hud, "Carry", "", Theme.fonts.title, 22, colors.text)
+	breathFrame, breathFill = bar("Breath", "Adem", -264, colors.info)
+	carryLabel = PostKit.text(hud, "Carry", "", 20, post.cream)
 	carryLabel.TextXAlignment = Enum.TextXAlignment.Center
-	carryLabel.TextStrokeTransparency = 0.4
-	carryLabel.Position = UDim2.new(0.5, -200, 1, -150)
-	carryLabel.Size = UDim2.fromOffset(400, 30)
+	carryLabel.BackgroundColor3 = post.enamel
+	carryLabel.BackgroundTransparency = 0.1
+	carryLabel.BorderSizePixel = 0
+	carryLabel.Position = UDim2.new(0.5, -210, 1, -138)
+	carryLabel.Size = UDim2.fromOffset(420, 34)
 	carryLabel.Visible = false
 	UiKit.scaleHud(hud)
 end

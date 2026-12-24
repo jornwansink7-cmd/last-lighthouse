@@ -1,28 +1,31 @@
 --!strict
 -- Schrootexpeditie HUD: the area at the top left, the objective with your backpack and the boat
--- countdown at the top, a red message while you lie down (or someone else does), lines in the middle
+-- countdown at the top, a yellow note while you lie down (or someone else does), lines on a note
 -- ("StoryText"), and the end screen (match/client/MatchEndScreen) once your run is over.
 -- Everything comes from attributes ExpeditionMatchService and DownedService set.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local TweenService = game:GetService("TweenService")
 
 local Expeditions = require(ReplicatedStorage.Shared.Config.Expeditions)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
+local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local MatchEndScreen = require(script.Parent.Match.MatchEndScreen)
 
 local Attr = GameState.Attributes
 local PlayerAttr = GameState.PlayerAttributes
-local colors = Theme.colors
+local colors = Theme.post.colors
 
 local TOP = 20
 local OBJECTIVE_WIDTH = 560
+local STORY_TOP = 156 -- a note with a story line, under the objective
+local STORY_WIDTH = 720
+local STORY_BOSS_TOP = 306 -- under the boss bar and its warning
 local END_MENU = "ExpeditionEnd"
 local STORY_TEXT_SECONDS = 5
 local FADE_SECONDS = 0.6
@@ -32,11 +35,12 @@ local player = Players.LocalPlayer
 local ExpeditionHudController = {}
 
 local areaLabel: TextLabel
+local objectivePanel: Frame
 local objectiveLabel: TextLabel
 local statsLabel: TextLabel
 local timerLabel: TextLabel
 local downedLabel: TextLabel
-local storyLabel: TextLabel
+local storyNote: TextLabel
 local endScreen: MatchEndScreen.EndScreen
 local storyToken = 0
 local lastTick = -1 -- the countdown second that last ticked
@@ -44,17 +48,10 @@ local lastBackpack = 0
 local lastResult = ""
 local TICK_FROM = 10 -- the countdown ticks during its last seconds
 
-local function newLabel(parent: Instance, name: string, font: Font, size: number, color: Color3): TextLabel
-	local label = Instance.new("TextLabel")
-	label.Name = name
-	label.BackgroundTransparency = 1
-	label.FontFace = font
-	label.TextSize = size
-	label.TextColor3 = color
-	label.TextStrokeTransparency = 0.5
+local function newLabel(parent: Instance, name: string, size: number, color: Color3, typed: boolean?): TextLabel
+	local label = PostKit.text(parent, name, "", size, color, typed)
+	label.TextXAlignment = Enum.TextXAlignment.Center
 	label.TextWrapped = true
-	label.Text = ""
-	label.Parent = parent
 	return label
 end
 
@@ -69,47 +66,42 @@ local function mine(name: string, default: any): any
 end
 
 local function build(gui: ScreenGui)
-	areaLabel = newLabel(gui, "Area", Theme.fonts.title, 22, colors.text)
-	areaLabel.Position = UDim2.fromOffset(24, 66) -- under the Roblox buttons
-	areaLabel.Size = UDim2.fromOffset(340, 56)
-	areaLabel.TextYAlignment = Enum.TextYAlignment.Top
-	areaLabel.TextXAlignment = Enum.TextXAlignment.Left
+	local place = PostKit.plate(gui, "Area", UDim2.fromOffset(24, 66), UDim2.fromOffset(0, 42)) -- under the Roblox buttons
+	place.AutomaticSize = Enum.AutomaticSize.X
+	areaLabel = PostKit.text(place, "Text", "", 18, colors.cream)
+	areaLabel.AutomaticSize = Enum.AutomaticSize.X
+	areaLabel.Position = UDim2.fromOffset(18, 0)
+	areaLabel.Size = UDim2.new(0, 0, 1, 0)
+	local padding = Instance.new("UIPadding") -- the same space right of the text
+	padding.PaddingRight = UDim.new(0, 18)
+	padding.Parent = areaLabel
 
-	local panel = Instance.new("Frame")
-	panel.Name = "Objective"
+	local panel = PostKit.plate(gui, "Objective", UDim2.new(0.5, 0, 0, TOP), UDim2.fromOffset(OBJECTIVE_WIDTH, 122))
+	objectivePanel = panel
 	panel.AnchorPoint = Vector2.new(0.5, 0)
-	panel.Position = UDim2.new(0.5, 0, 0, TOP)
-	panel.Size = UDim2.fromOffset(OBJECTIVE_WIDTH, 118)
-	panel.BackgroundColor3 = colors.panel
-	panel.BackgroundTransparency = 0.1
-	panel.Parent = gui
-	UiKit.addRivets(panel)
-	local header = newLabel(panel, "Header", Theme.fonts.body, 18, colors.textMuted)
-	header.Text = "Opdracht"
-	header.Position = UDim2.fromOffset(0, 4)
-	header.Size = UDim2.new(1, 0, 0, 22)
-	objectiveLabel = newLabel(panel, "Text", Theme.fonts.title, 30, colors.gold)
-	objectiveLabel.Position = UDim2.fromOffset(10, 28)
-	objectiveLabel.Size = UDim2.new(1, -20, 0, 32)
-	statsLabel = newLabel(panel, "Stats", Theme.fonts.body, 19, colors.text)
-	statsLabel.Position = UDim2.fromOffset(0, 63)
-	statsLabel.Size = UDim2.new(1, 0, 0, 22)
-	timerLabel = newLabel(panel, "Timer", Theme.fonts.title, 22, colors.info)
+	local header = newLabel(panel, "Header", 15, colors.creamMuted)
+	header.Text = "OPDRACHT"
+	header.Position = UDim2.fromOffset(0, 9)
+	header.Size = UDim2.new(1, 0, 0, 18)
+	objectiveLabel = newLabel(panel, "Text", 26, colors.cream, true)
+	objectiveLabel.Position = UDim2.fromOffset(18, 30)
+	objectiveLabel.Size = UDim2.new(1, -36, 0, 32)
+	objectiveLabel.TextScaled = true
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = 26
+	limit.Parent = objectiveLabel
+	statsLabel = newLabel(panel, "Stats", 17, colors.cream)
+	statsLabel.Position = UDim2.fromOffset(0, 64)
+	statsLabel.Size = UDim2.new(1, 0, 0, 20)
+	timerLabel = newLabel(panel, "Timer", 19, colors.note)
 	timerLabel.Position = UDim2.fromOffset(0, 88)
-	timerLabel.Size = UDim2.new(1, 0, 0, 24)
+	timerLabel.Size = UDim2.new(1, 0, 0, 22)
 
-	downedLabel = newLabel(gui, "Downed", Theme.fonts.title, 34, colors.dangerText)
-	downedLabel.AnchorPoint = Vector2.new(0.5, 0.5)
-	downedLabel.Position = UDim2.fromScale(0.5, 0.62)
-	downedLabel.Size = UDim2.new(0.7, 0, 0, 100)
-	downedLabel.TextStrokeTransparency = 0.3
+	downedLabel = PostKit.note(gui, "Downed", UDim2.fromScale(0.5, 0.56), STORY_WIDTH, 25, colors.note)
+	downedLabel.TextColor3 = colors.red
 
-	storyLabel = newLabel(gui, "StoryText", Theme.fonts.title, 30, colors.text)
-	storyLabel.AnchorPoint = Vector2.new(0.5, 0.5)
-	storyLabel.Position = UDim2.fromScale(0.5, 0.3)
-	storyLabel.Size = UDim2.new(0.6, 0, 0, 90)
-	storyLabel.TextTransparency = 1
-	storyLabel.TextStrokeTransparency = 1
+	storyNote = PostKit.note(gui, "StoryText", UDim2.new(0.5, 0, 0, STORY_TOP), STORY_WIDTH, 22, colors.paper)
+	storyNote.ZIndex = 5
 end
 
 local function seconds(at: any): number
@@ -127,6 +119,7 @@ local function tick()
 	timerLabel.Text = if leaves >= 0 then `De boot vertrekt over {leaves} s`
 		elseif arrives >= 0 then `De boot komt over {arrives} s`
 		else ""
+	objectivePanel.Size = UDim2.fromOffset(OBJECTIVE_WIDTH, if timerLabel.Text == "" then 96 else 122)
 
 	local lines: { string } = {}
 	if mine(PlayerAttr.Downed, false) then
@@ -141,12 +134,14 @@ local function tick()
 		end
 	end
 	downedLabel.Text = table.concat(lines, "\n")
+	downedLabel.Visible = #lines > 0
 end
 
 local function refresh()
 	local areaId = attr(Attr.ExpeditionArea, Expeditions.order[1])
 	local index = Expeditions.index(areaId) or 1
-	areaLabel.Text = `Schrootexpeditie {index}  ·  {attr(Attr.ExpeditionAreaName, "")}`
+	storyNote.Position = UDim2.new(0.5, 0, 0, if attr(Attr.BossName, "") == "" then STORY_TOP else STORY_BOSS_TOP)
+	areaLabel.Text = `Gebied {index}  ·  {attr(Attr.ExpeditionAreaName, "")}`
 	objectiveLabel.Text = attr(Attr.Objective, "")
 	statsLabel.Text = `Rugzak: {UiKit.formatNumber(mine(PlayerAttr.Backpack, 0))}/{UiKit.formatNumber(Expeditions.capacity(areaId))} schroot  ·  {attr(Attr.MatchKills, 0)} verslagen`
 
@@ -175,8 +170,7 @@ local function refresh()
 			},
 		})
 		storyToken += 1
-		storyLabel.TextTransparency = 1
-		storyLabel.TextStrokeTransparency = 1
+		PostKit.hideNote(storyNote)
 	else
 		endScreen.close()
 	end
@@ -185,19 +179,17 @@ end
 local function showStoryText(text: string)
 	storyToken += 1
 	local token = storyToken
-	storyLabel.Text = text
-	storyLabel.TextTransparency = 0
-	storyLabel.TextStrokeTransparency = 0.4
+	PostKit.showNote(storyNote, text)
 	task.delay(STORY_TEXT_SECONDS, function()
 		if token == storyToken then
-			local info = TweenInfo.new(FADE_SECONDS)
-			TweenService:Create(storyLabel, info, { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+			PostKit.hideNote(storyNote, FADE_SECONDS)
 		end
 	end)
 end
 
 function ExpeditionHudController:Start()
 	local gui = Instance.new("ScreenGui")
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Name = "ExpeditionHud"
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
@@ -206,7 +198,6 @@ function ExpeditionHudController:Start()
 	build(gui)
 	endScreen = MatchEndScreen.create(END_MENU)
 	UiKit.scaleHud(gui)
-	UiKit.skin(gui)
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	refresh()

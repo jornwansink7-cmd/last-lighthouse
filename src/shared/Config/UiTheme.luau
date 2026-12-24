@@ -4,6 +4,8 @@
 
 local GRENZE_GOTISCH = "rbxasset://fonts/families/GrenzeGotisch.json"
 local FONDAMENTO = "rbxasset://fonts/families/Fondamento.json"
+local SPECIAL_ELITE = "rbxasset://fonts/families/SpecialElite.json"
+local BUILDER_SANS = "rbxasset://fonts/families/BuilderSans.json"
 
 local UiTheme = {
 	colors = {
@@ -49,6 +51,40 @@ local UiTheme = {
 		panel = 2, -- gold border around panels and menus
 		row = 1, -- thin border around rows and cards
 		button = 2,
+	},
+	-- The "Wachtpost" look: brass gauges, enamel plates and paper notes (shared/PostKit). The colours and
+	-- fonts above are the old look, still used by the menus that are not converted yet.
+	post = {
+		colors = {
+			enamel = Color3.fromRGB(30, 42, 66), -- plates
+			enamelLight = Color3.fromRGB(56, 72, 104), -- empty bars, spent cartridges
+			cream = Color3.fromRGB(240, 231, 208), -- text and rim on enamel
+			creamMuted = Color3.fromRGB(186, 184, 178),
+			paper = Color3.fromRGB(240, 231, 208),
+			paperDark = Color3.fromRGB(202, 192, 164), -- empty ticks on a gauge, lines on paper
+			note = Color3.fromRGB(255, 226, 130), -- yellow warning note, chosen row
+			ink = Color3.fromRGB(30, 42, 66),
+			inkMuted = Color3.fromRGB(104, 104, 104),
+			brass = Color3.fromRGB(222, 176, 98),
+			brassDark = Color3.fromRGB(124, 84, 34),
+			red = Color3.fromRGB(192, 57, 46),
+			green = Color3.fromRGB(62, 146, 84),
+			blue = Color3.fromRGB(78, 128, 196),
+			wood = Color3.fromRGB(110, 72, 42), -- clipboard
+			metal = Color3.fromRGB(176, 182, 194), -- its clip
+			shadow = Color3.fromRGB(8, 10, 18),
+		},
+		fonts = {
+			typed = Font.new(SPECIAL_ELITE), -- titles and big numbers only
+			body = Font.new(BUILDER_SANS, Enum.FontWeight.Bold), -- everything else
+		},
+		corner = 6,
+		gaugeTicks = 27,
+		gaugeSweep = 270, -- degrees from empty to full
+		gaugeTime = 0.35, -- seconds the hand takes to turn
+		cartridges = 15, -- at most this many on the weapon plate; a bigger magazine shares them
+		stampTime = 0.22,
+		swayAngle = 4, -- degrees a photo sways when it is hung up
 	},
 	menuMargin = 40, -- pixels kept free around a menu before it shrinks on small screens
 	hudSize = Vector2.new(1280, 680), -- on smaller screens the match HUD shrinks (minimum hudMinScale)

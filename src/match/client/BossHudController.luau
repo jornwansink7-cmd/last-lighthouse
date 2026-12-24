@@ -1,27 +1,30 @@
 --!strict
 -- The boss HUD, in every match place: the health bar at the top while a boss lives (attributes
--- BossName/BossHealth/BossMaxHealth written by the Boss role) and the big text announcing its
--- next attack (remote BossAlert). Hidden once the match is won or lost.
+-- BossName/BossHealth/BossMaxHealth written by the Boss role) and the yellow note announcing
+-- its next attack (remote BossAlert). Hidden once the match is won or lost.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 
 local Bosses = require(ReplicatedStorage.Shared.Config.Bosses)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 
 local Attr = GameState.Attributes
 local States = GameState.MatchStates
-local colors = Theme.colors
+local colors = Theme.post.colors
 
-local BAR_TOP = 158 -- pixels from the top: under the defense wave lantern and the story objective
-local BAR_WIDTH = 640
-local PANEL_HEIGHT = 70
-local BAR_HEIGHT = 18
-local MARKS = { 0.25, 0.5, 0.75 } -- dividers on the bar
-local ALERT_TOP = 246
+local BAR_TOP = 142 -- pixels from the top: under the defense wave gauge and the story objective
+local BAR_WIDTH = 620
+local PANEL_HEIGHT = 66
+local GAUGE_SIZE = 92 -- hangs over the left end of the plate
+local TEXT_LEFT = 58
+local ALERT_TOP = 244
+local ALERT_WIDTH = 760
 
 local BossHudController = {}
 
@@ -29,8 +32,9 @@ local panel: Frame
 local nameLabel: TextLabel
 local healthLabel: TextLabel
 local fill: Frame
-local alertBand: Frame
-local alertLabel: TextLabel
+local gauge: PostKit.Gauge
+local alert: TextLabel
+local alertScale: UIScale
 local alertToken = 0
 
 local function attr(name: string, default: any): any
@@ -39,56 +43,37 @@ local function attr(name: string, default: any): any
 end
 
 local function build(gui: ScreenGui)
-	panel = UiKit.frame(gui, "BossBar", colors.panel, UDim2.new(0.5, 0, 0, BAR_TOP), UDim2.fromOffset(BAR_WIDTH, PANEL_HEIGHT))
+	panel = PostKit.plate(gui, "BossBar", UDim2.new(0.5, GAUGE_SIZE / 4, 0, BAR_TOP), UDim2.fromOffset(BAR_WIDTH, PANEL_HEIGHT))
 	panel.AnchorPoint = Vector2.new(0.5, 0)
-	panel.BackgroundTransparency = 0.1
 	panel.Visible = false
-	UiKit.border(panel, colors.boss, 2)
-	nameLabel = UiKit.label(panel, "Name", "", Theme.fonts.title, 30, colors.text)
-	nameLabel.Position = UDim2.fromOffset(16, 4)
-	nameLabel.Size = UDim2.new(0.65, -16, 0, 34)
-	healthLabel = UiKit.label(panel, "Health", "", Theme.fonts.title, 22, colors.textMuted)
+	nameLabel = PostKit.text(panel, "Name", "", 23, colors.cream, true)
+	nameLabel.Position = UDim2.fromOffset(TEXT_LEFT, 9)
+	nameLabel.Size = UDim2.new(0.65, -TEXT_LEFT, 0, 28)
+	healthLabel = PostKit.text(panel, "Health", "", 18, colors.creamMuted)
 	healthLabel.TextXAlignment = Enum.TextXAlignment.Right
 	healthLabel.AnchorPoint = Vector2.new(1, 0)
-	healthLabel.Position = UDim2.new(1, -16, 0, 8)
-	healthLabel.Size = UDim2.new(0.35, 0, 0, 28)
-	local bar = UiKit.frame(panel, "Bar", colors.row, UDim2.new(0, 16, 1, -10), UDim2.new(1, -32, 0, BAR_HEIGHT))
-	bar.AnchorPoint = Vector2.new(0, 1)
-	fill = UiKit.frame(bar, "Fill", colors.boss, UDim2.new(), UDim2.fromScale(1, 1))
-	for _, mark in MARKS do
-		UiKit.frame(bar, "Mark", colors.textStroke, UDim2.fromScale(mark, 0), UDim2.new(0, 2, 1, 0)).ZIndex = 2
-	end
+	healthLabel.Position = UDim2.new(1, -18, 0, 9)
+	healthLabel.Size = UDim2.new(0.35, 0, 0, 26)
+	fill = PostKit.bar(panel, UDim2.new(0, TEXT_LEFT, 1, -27), UDim2.new(1, -TEXT_LEFT - 18, 0, 13), colors.red)
+	gauge = PostKit.gauge(panel, "Gauge", UDim2.new(0, -GAUGE_SIZE / 2, 0.5, -GAUGE_SIZE / 2), GAUGE_SIZE, "BAAS")
+	gauge.root.ZIndex = 3
 
-	-- The warning stands on a red band that fades out to both sides.
-	alertBand = UiKit.frame(gui, "BossAlert", colors.danger, UDim2.new(0.5, 0, 0, ALERT_TOP), UDim2.fromOffset(0, 54))
-	alertBand.AnchorPoint = Vector2.new(0.5, 0)
-	alertBand.AutomaticSize = Enum.AutomaticSize.X
-	alertBand.Visible = false
-	local fade = Instance.new("UIGradient")
-	fade.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 1),
-		NumberSequenceKeypoint.new(0.18, 0.15),
-		NumberSequenceKeypoint.new(0.82, 0.15),
-		NumberSequenceKeypoint.new(1, 1),
-	})
-	fade.Parent = alertBand
-	local padding = Instance.new("UIPadding")
-	padding.PaddingLeft = UDim.new(0, 70)
-	padding.PaddingRight = UDim.new(0, 70)
-	padding.Parent = alertBand
-	alertLabel = UiKit.label(alertBand, "Text", "", Theme.fonts.body, 30, colors.text)
-	alertLabel.AutomaticSize = Enum.AutomaticSize.X
-	alertLabel.Size = UDim2.fromScale(0, 1)
+	alert = PostKit.note(gui, "BossAlert", UDim2.new(0.5, 0, 0, ALERT_TOP), ALERT_WIDTH, 26, colors.note)
+	alert.ZIndex = 4
+	alertScale = Instance.new("UIScale")
+	alertScale.Parent = alert
 end
 
 local function showAlert(text: string)
 	alertToken += 1
 	local token = alertToken
-	alertLabel.Text = text
-	alertBand.Visible = true
+	PostKit.showNote(alert, text)
+	alertScale.Scale = 1.25
+	local info = TweenInfo.new(Theme.openTime, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+	TweenService:Create(alertScale, info, { Scale = 1 }):Play()
 	task.delay(Bosses.announceTime, function()
 		if alertToken == token then
-			alertBand.Visible = false
+			PostKit.hideNote(alert)
 		end
 	end)
 end
@@ -102,19 +87,22 @@ local function refresh()
 		local maxHealth = math.max(attr(Attr.BossMaxHealth, 1), 1)
 		nameLabel.Text = bossName
 		healthLabel.Text = `{UiKit.formatNumber(math.ceil(health))} / {UiKit.formatNumber(math.ceil(maxHealth))}`
-		UiKit.setBar(fill, health / maxHealth)
+		local fraction = math.clamp(health / maxHealth, 0, 1)
+		UiKit.setBar(fill, fraction)
+		gauge.value.Text = `{math.ceil(fraction * 100)}%`
+		gauge.set(fraction, colors.red)
 	end
 end
 
 function BossHudController:Start()
 	local gui = Instance.new("ScreenGui")
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Name = "BossHud"
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
 	gui.DisplayOrder = 2
 	build(gui)
 	UiKit.scaleHud(gui)
-	UiKit.skin(gui)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 
 	ReplicatedStorage.AttributeChanged:Connect(refresh)

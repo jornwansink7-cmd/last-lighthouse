@@ -1,9 +1,10 @@
 --!strict
--- Defense HUD (top of the screen): the wave number in a burning lantern in the middle, the lighthouse's health on the
--- left and the enemies left on the right, with a status line under the diamond (shoot the bell,
--- countdown to the next wave). The boss bar is match/client/BossHudController. Also the label above
--- the wave bell and the end screen (match/client/MatchEndScreen). Everything is read from
--- ReplicatedStorage attributes written by the server.
+-- Defense HUD (top of the screen): a brass gauge with the wave in the middle (its hand shows how many
+-- enemies of the wave are beaten), enamel plates with the lighthouse's health on the left and the
+-- enemies left on the right, and a status line under them (shoot the bell, countdown to the next
+-- wave). The boss bar is match/client/BossHudController. Also the label above the wave bell and the
+-- end screen (match/client/MatchEndScreen). Everything is read from ReplicatedStorage attributes
+-- written by the server.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -12,32 +13,30 @@ local RunService = game:GetService("RunService")
 local Waves = require(ReplicatedStorage.Shared.Config.Waves)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local MatchEndScreen = require(script.Parent.Match.MatchEndScreen)
 
 local Attr = GameState.Attributes
 local States = GameState.MatchStates
-local colors = Theme.colors
+local colors = Theme.post.colors
 
-local LANTERN_Y = 80 -- centre of the lantern, pixels from the top
-local LANTERN_SIZE = 94 -- side of the rotated square (its diagonal is 1.41 times this)
-local GLASS_SIZE = 76
-local PANEL_TOP = 52
-local PANEL_WIDTH = 272
-local PANEL_HEIGHT = 62
-local PANEL_GAP = 74 -- pixels from the screen centre to the inner edge of a side panel
-local BAR_HEIGHT = 10
-local BEAM_WIDTH = 1000
-local STATUS_TOP = 156
+local GAUGE_TOP = 14 -- pixels from the top
+local GAUGE_SIZE = 116
+local PANEL_TOP = 32
+local PANEL_WIDTH = 270
+local PANEL_HEIGHT = 58
+local PANEL_GAP = 40 -- pixels from the screen centre to the inner edge of a plate (behind the gauge)
+local TEXT_MARGIN = 34 -- the gauge covers this much of a plate
+local STATUS_TOP = 138
 local END_MENU = "MatchEnd"
 
 local DefenseHudController = {}
 
-local waveLabel: TextLabel
+local waveGauge: PostKit.Gauge
 local healthLabel: TextLabel
 local healthFill: Frame
 local enemiesLabel: TextLabel
-local enemiesFill: Frame
 local statusLabel: TextLabel
 local bellLabel: TextLabel?
 local endScreen: MatchEndScreen.EndScreen
@@ -48,83 +47,47 @@ local function attr(name: string, default: any): any
 	return if value == nil then default else value
 end
 
--- A side panel with a caption, a big value and a bar. Returns the value label and the bar fill.
-local function newSidePanel(parent: Instance, name: string, onLeft: boolean, caption: string, barColor: Color3): (TextLabel, Frame)
-	local panel = UiKit.frame(
+-- An enamel plate that comes out from behind the gauge.
+local function newSidePlate(parent: Instance, name: string, onLeft: boolean, caption: string): (Frame, TextLabel)
+	local plate = PostKit.plate(
 		parent,
 		name,
-		colors.panel,
 		UDim2.new(0.5, if onLeft then -PANEL_GAP else PANEL_GAP, 0, PANEL_TOP),
 		UDim2.fromOffset(PANEL_WIDTH, PANEL_HEIGHT)
 	)
-	panel.AnchorPoint = Vector2.new(if onLeft then 1 else 0, 0)
-	panel.BackgroundTransparency = 0.12
-	UiKit.addRivets(panel)
-
-	local captionLabel = UiKit.label(panel, "Caption", caption, Theme.fonts.body, 21, colors.text)
-	captionLabel.Position = UDim2.fromOffset(14, 2)
-	captionLabel.Size = UDim2.new(0.6, -14, 0, 40)
-	local value = UiKit.label(panel, "Value", "", Theme.fonts.title, 32, colors.text)
+	plate.AnchorPoint = Vector2.new(if onLeft then 1 else 0, 0)
+	local left = if onLeft then 18 else TEXT_MARGIN
+	local captionLabel = PostKit.text(plate, "Caption", caption, 20, colors.cream)
+	captionLabel.Position = UDim2.fromOffset(left, 0)
+	captionLabel.Size = UDim2.new(0.6, 0, 1, 0)
+	local value = PostKit.text(plate, "Value", "", 26, colors.cream, true)
 	value.AnchorPoint = Vector2.new(1, 0)
-	value.Position = UDim2.new(1, -14, 0, 2)
-	value.Size = UDim2.new(0.4, 0, 0, 40)
+	value.Position = UDim2.new(1, if onLeft then -TEXT_MARGIN else -18, 0, 2)
+	value.Size = UDim2.new(0.4, 0, 1, 0)
 	value.TextXAlignment = Enum.TextXAlignment.Right
-
-	local bar = UiKit.frame(panel, "Bar", colors.row, UDim2.new(0, 14, 1, -8), UDim2.new(1, -28, 0, BAR_HEIGHT))
-	bar.AnchorPoint = Vector2.new(0, 1)
-	local fill = UiKit.frame(bar, "Fill", barColor, UDim2.new(), UDim2.fromScale(1, 1))
-	return value, fill
-end
-
--- A square standing on its corner, centred on the lantern.
-local function newDiamond(gui: ScreenGui, name: string, size: number, color: Color3, transparency: number): Frame
-	local diamond = UiKit.frame(gui, name, color, UDim2.new(0.5, 0, 0, LANTERN_Y), UDim2.fromOffset(size, size))
-	diamond.AnchorPoint = Vector2.new(0.5, 0.5)
-	diamond.Rotation = 45
-	diamond.BackgroundTransparency = transparency
-	return diamond
+	return plate, value
 end
 
 local function buildTop(gui: ScreenGui)
-	-- The lighthouse beam behind everything, strongest at the lantern.
-	local beam = UiKit.frame(gui, "Beam", colors.waveLight, UDim2.new(0.5, 0, 0, PANEL_TOP - 4), UDim2.fromOffset(BEAM_WIDTH, PANEL_HEIGHT + 8))
-	beam.AnchorPoint = Vector2.new(0.5, 0)
-	local fade = Instance.new("UIGradient")
-	fade.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 1),
-		NumberSequenceKeypoint.new(0.5, 0.6),
-		NumberSequenceKeypoint.new(1, 1),
-	})
-	fade.Parent = beam
+	local healthPlate, healthValue = newSidePlate(gui, "LighthousePanel", true, "Vuurtoren")
+	healthLabel = healthValue
+	healthFill = PostKit.bar(healthPlate, UDim2.new(0, 18, 1, -15), UDim2.new(1, -18 - TEXT_MARGIN, 0, 5), colors.green)
+	local _, enemiesValue = newSidePlate(gui, "EnemiesPanel", false, "Vijanden over")
+	enemiesLabel = enemiesValue
 
-	healthLabel, healthFill = newSidePanel(gui, "LighthousePanel", true, "Vuurtoren", colors.healthFull)
-	enemiesLabel, enemiesFill = newSidePanel(gui, "EnemiesPanel", false, "Vijanden over", colors.kill)
+	waveGauge = PostKit.gauge(gui, "WaveGauge", UDim2.new(0.5, -GAUGE_SIZE / 2, 0, GAUGE_TOP), GAUGE_SIZE, "WAVE")
+	waveGauge.root.ZIndex = 2
 
-	newDiamond(gui, "GlowOuter", LANTERN_SIZE + 34, colors.wave, 0.88)
-	newDiamond(gui, "GlowInner", LANTERN_SIZE + 16, colors.waveLight, 0.8)
-	local rim = newDiamond(gui, "LanternRim", LANTERN_SIZE, colors.textStroke, 0)
-	UiKit.border(rim, colors.gold, 3)
-	local glass = newDiamond(gui, "WaveDiamond", GLASS_SIZE, colors.wave, 0)
-	UiKit.gradient(glass, colors.waveLight, colors.wave, 45)
-
-	local waveCaption = UiKit.label(gui, "WaveCaption", "Wave", Theme.fonts.title, 22, colors.buttonText)
-	waveCaption.TextXAlignment = Enum.TextXAlignment.Center
-	waveCaption.AnchorPoint = Vector2.new(0.5, 1)
-	waveCaption.Position = UDim2.new(0.5, 0, 0, LANTERN_Y - 11)
-	waveCaption.Size = UDim2.fromOffset(80, 24)
-	waveLabel = UiKit.label(gui, "WaveNumber", "", Theme.fonts.title, 50, colors.buttonText)
-	waveLabel.TextXAlignment = Enum.TextXAlignment.Center
-	waveLabel.AnchorPoint = Vector2.new(0.5, 0)
-	waveLabel.Position = UDim2.new(0.5, 0, 0, LANTERN_Y - 16)
-	waveLabel.Size = UDim2.fromOffset(80, 50)
-
-	statusLabel = UiKit.label(gui, "Status", "", Theme.fonts.body, 20, colors.text)
+	statusLabel = PostKit.text(gui, "Status", "", 20, colors.cream)
 	statusLabel.AutomaticSize = Enum.AutomaticSize.X
-	statusLabel.BackgroundColor3 = colors.textStroke -- no panel colour: this line has no border
-	statusLabel.BackgroundTransparency = 0.25
+	statusLabel.BackgroundColor3 = colors.enamel
+	statusLabel.BackgroundTransparency = 0.1
 	statusLabel.AnchorPoint = Vector2.new(0.5, 0)
 	statusLabel.Position = UDim2.new(0.5, 0, 0, STATUS_TOP)
 	statusLabel.Size = UDim2.fromOffset(0, 32)
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, Theme.post.corner)
+	corner.Parent = statusLabel
 	local padding = Instance.new("UIPadding")
 	padding.PaddingLeft = UDim.new(0, 18)
 	padding.PaddingRight = UDim.new(0, 18)
@@ -133,12 +96,15 @@ end
 
 -- Top left, under the Roblox buttons: the location and difficulty being played.
 local function buildLocationLabel(gui: ScreenGui)
-	locationLabel = UiKit.label(gui, "Location", "", Theme.fonts.title, 22, colors.text)
-	locationLabel.TextStrokeTransparency = 0.4
-	locationLabel.Position = UDim2.fromOffset(24, 66)
-	locationLabel.Size = UDim2.fromOffset(260, 56)
-	locationLabel.TextYAlignment = Enum.TextYAlignment.Top
-	locationLabel.TextWrapped = true
+	local plate = PostKit.plate(gui, "Location", UDim2.fromOffset(24, 66), UDim2.fromOffset(0, 42))
+	plate.AutomaticSize = Enum.AutomaticSize.X
+	locationLabel = PostKit.text(plate, "Text", "", 18, colors.cream)
+	locationLabel.AutomaticSize = Enum.AutomaticSize.X
+	locationLabel.Position = UDim2.fromOffset(18, 0)
+	locationLabel.Size = UDim2.new(0, 0, 1, 0)
+	local padding = Instance.new("UIPadding") -- the same space right of the text
+	padding.PaddingRight = UDim.new(0, 18)
+	padding.Parent = locationLabel
 end
 
 -- Text above the wave bell.
@@ -154,10 +120,9 @@ local function buildBellLabel()
 	billboard.MaxDistance = 250
 	billboard.Adornee = bell
 	billboard.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-	local label = UiKit.label(billboard, "Text", "", Theme.fonts.title, 22, colors.gold)
+	local label = PostKit.text(billboard, "Text", "", 22, colors.note)
 	label.TextXAlignment = Enum.TextXAlignment.Center
-	label.TextStrokeColor3 = colors.textStroke
-	label.TextStrokeTransparency = 0.4
+	PostKit.outline(label)
 	label.Size = UDim2.fromScale(1, 1)
 	bellLabel = label
 end
@@ -169,19 +134,18 @@ local function refresh()
 	local active = attr(Attr.ActiveWaves, 0)
 	local bellReady = attr(Attr.BellReady, false)
 
-	waveLabel.Text = tostring(math.max(wave, 1))
-
 	local health = attr(Attr.LighthouseHealth, 0)
 	local maxHealth = math.max(attr(Attr.LighthouseMaxHealth, 1), 1)
 	local healthFraction = math.clamp(health / maxHealth, 0, 1)
 	healthLabel.Text = `{math.ceil(healthFraction * 100)}%`
 	UiKit.setBar(healthFill, healthFraction)
-	healthFill.BackgroundColor3 = UiKit.healthColor(healthFraction)
+	healthFill.BackgroundColor3 = PostKit.healthColor(healthFraction)
 
 	local left = attr(Attr.EnemiesLeft, 0)
 	local total = attr(Attr.EnemiesTotal, 0)
 	enemiesLabel.Text = tostring(left)
-	UiKit.setBar(enemiesFill, if total > 0 then left / total else 0)
+	waveGauge.value.Text = `{math.max(wave, 1)}/{waveCount}`
+	waveGauge.set(if total > 0 then 1 - left / total else 0, colors.red)
 
 	local status = ""
 	if state == States.Waiting then
@@ -205,10 +169,10 @@ local function refresh()
 		label.Visible = wavesLeft
 		if bellReady then
 			label.Text = if state == States.Waiting then "Schiet op de bel" else "Bel: volgende wave"
-			label.TextColor3 = colors.gold
+			label.TextColor3 = colors.note
 		else
 			label.Text = `Max. {Waves.maxActiveWaves} waves tegelijk`
-			label.TextColor3 = colors.textMuted
+			label.TextColor3 = colors.creamMuted
 		end
 	end
 
@@ -233,6 +197,7 @@ end
 
 function DefenseHudController:Start()
 	local gui = Instance.new("ScreenGui")
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Name = "DefenseHud"
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
@@ -242,7 +207,6 @@ function DefenseHudController:Start()
 	buildLocationLabel(gui)
 	endScreen = MatchEndScreen.create(END_MENU)
 	UiKit.scaleHud(gui)
-	UiKit.skin(gui)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	task.spawn(buildBellLabel)
 

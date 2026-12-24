@@ -1,6 +1,6 @@
 --!strict
--- Shooting input and the combat HUD: crosshair, HP bar, weapon card (name, rarity, ammo, loadout
--- slots), shot visuals and floating damage numbers. Only sends requests ("Fire" with the aim
+-- Shooting input and the combat HUD: crosshair, HP gauge, weapon plate (name, tier, a row of
+-- cartridges, loadout slots), shot visuals and floating damage numbers. Only sends requests ("Fire" with the aim
 -- direction, "Reload", "Trigger" for the Minigun spin-up, "SwitchWeapon" with keys 1/2);
 -- the server decides hits and damage. The viewmodel, aiming and the scope live in ViewmodelController.
 
@@ -17,6 +17,7 @@ local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
+local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local WeaponTiers = require(ReplicatedStorage.Shared.Config.WeaponTiers)
 local WeaponUtil = require(ReplicatedStorage.Shared.WeaponUtil)
@@ -27,13 +28,15 @@ local ViewmodelController = require(script.Parent.ViewmodelController)
 local CROSSHAIR_GAP = 3
 local CROSSHAIR_LENGTH = 6
 local CROSSHAIR_THICKNESS = 2
-local CARD_WIDTH = 304
-local CARD_HEIGHT = 118
-local STRIP_HEIGHT = 32
-local HEALTH_HEIGHT = 34
-local HUD_GAP = 8
+local CARD_WIDTH = 330
+local CARD_HEIGHT = 92 -- with two weapons SLOTS_HEIGHT higher
+local SLOTS_HEIGHT = 26
+local CARTRIDGE = Vector2.new(10, 24)
+local CARTRIDGE_GAP = 4
+local GAUGE_SIZE = 124
 local MARGIN = 24
 
+local colors = Theme.post.colors
 local player = Players.LocalPlayer
 
 local WeaponController = {}
@@ -41,33 +44,21 @@ local WeaponController = {}
 local triggerHeld = false
 local triggerDownAt = 0
 local lastShotTime = 0
+local card: Frame
 local slotsLabel: TextLabel
 local crosshair: Frame
 local hitmarkerToken = 0
 local crosshairBars: { Frame } = {}
 local ammoLabel: TextLabel
-local ammoMaxLabel: TextLabel
+local cartridgeRow: Frame
+local cartridges: { Frame } = {}
+local reloadLabel: TextLabel
 local weaponLabel: TextLabel
 local tierLabel: TextLabel
-local tierGradient: UIGradient
-local healthFill: Frame
-local healthLabel: TextLabel
+local healthGauge: PostKit.Gauge
 local random = Random.new()
 local tracerFolder: Folder
 local gui: ScreenGui
-
-local function newLabel(parent: Instance, name: string, font: Font, size: number, color: Color3): TextLabel
-	local label = Instance.new("TextLabel")
-	label.Name = name
-	label.BackgroundTransparency = 1
-	label.FontFace = font
-	label.TextSize = size
-	label.TextColor3 = color
-	label.TextStrokeTransparency = 0.5
-	label.Text = ""
-	label.Parent = parent
-	return label
-end
 
 local function buildCrosshair(parent: Instance)
 	local center = Instance.new("Frame")
@@ -98,102 +89,85 @@ local function buildCrosshair(parent: Instance)
 	end
 end
 
--- Bottom-right: HP bar with the weapon card under it.
-local function buildBottomRight(parent: Instance)
-	local corner = Instance.new("Frame")
-	corner.Name = "BottomRight"
-	corner.BackgroundTransparency = 1
-	corner.AnchorPoint = Vector2.new(1, 1)
-	corner.Position = UDim2.new(1, -MARGIN, 1, -MARGIN)
-	corner.Size = UDim2.fromOffset(CARD_WIDTH, CARD_HEIGHT + HUD_GAP + HEALTH_HEIGHT)
-	corner.Parent = parent
+-- Bottom-left: your HP on a brass gauge. Bottom-right: the plate of the weapon in your hands.
+local function buildCorners(parent: Instance)
+	healthGauge = PostKit.gauge(parent, "Health", UDim2.new(0, MARGIN, 1, -MARGIN - GAUGE_SIZE), GAUGE_SIZE, "HP")
 
-	local card = UiKit.frame(corner, "WeaponCard", Theme.colors.panel, UDim2.fromScale(0, 1), UDim2.new(1, 0, 0, CARD_HEIGHT))
-	card.AnchorPoint = Vector2.new(0, 1)
-	card.BackgroundTransparency = 0.12
-	UiKit.addRivets(card)
+	card = PostKit.plate(parent, "WeaponCard", UDim2.new(1, -MARGIN, 1, -MARGIN), UDim2.fromOffset(CARD_WIDTH, CARD_HEIGHT))
+	card.AnchorPoint = Vector2.new(1, 1)
+	weaponLabel = PostKit.text(card, "WeaponName", "", 20, colors.cream)
+	weaponLabel.Position = UDim2.fromOffset(18, 13)
+	weaponLabel.Size = UDim2.fromOffset(0, 24)
+	weaponLabel.AutomaticSize = Enum.AutomaticSize.X
+	tierLabel = PostKit.text(card, "Tier", "", 17, colors.cream)
+	tierLabel.TextXAlignment = Enum.TextXAlignment.Center
+	tierLabel.BackgroundTransparency = 0
+	tierLabel.BorderSizePixel = 0
+	tierLabel.Size = UDim2.fromOffset(38, 22)
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(1, 0)
+	corner.Parent = tierLabel
+	PostKit.outline(tierLabel)
+	tierLabel.Parent = card
+	weaponLabel:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		local scale = if card.AbsoluteSize.X > 0 then card.AbsoluteSize.X / CARD_WIDTH else 1
+		tierLabel.Position = UDim2.fromOffset(26 + weaponLabel.AbsoluteSize.X / scale, 14)
+	end)
 
-	-- Top strip: weapon name and tier on a tier-coloured gradient.
-	local strip = UiKit.frame(card, "TierStrip", Color3.new(1, 1, 1), UDim2.new(), UDim2.new(1, 0, 0, STRIP_HEIGHT))
-	tierGradient = Instance.new("UIGradient")
-	tierGradient.Parent = strip
+	ammoLabel = PostKit.text(card, "Ammo", "", 42, colors.cream, true)
+	ammoLabel.TextXAlignment = Enum.TextXAlignment.Right
+	ammoLabel.AnchorPoint = Vector2.new(1, 0)
+	ammoLabel.Position = UDim2.new(1, -18, 0, 28)
+	ammoLabel.Size = UDim2.fromOffset(84, 48)
+	cartridgeRow = UiKit.frame(card, "Cartridges", colors.enamel, UDim2.fromOffset(18, 47), UDim2.fromOffset(210, CARTRIDGE.Y))
+	cartridgeRow.BackgroundTransparency = 1
+	reloadLabel = PostKit.text(card, "Reload", "Herladen…", 20, colors.creamMuted)
+	reloadLabel.Position = cartridgeRow.Position
+	reloadLabel.Size = cartridgeRow.Size
+	reloadLabel.Visible = false
 
-	weaponLabel = newLabel(strip, "WeaponName", Theme.fonts.title, 22, Theme.colors.text)
-	weaponLabel.Position = UDim2.fromOffset(12, 0)
-	weaponLabel.Size = UDim2.new(0.6, -12, 1, 0)
-	weaponLabel.TextXAlignment = Enum.TextXAlignment.Left
-	tierLabel = newLabel(strip, "Tier", Theme.fonts.title, 20, Theme.colors.text)
-	tierLabel.AnchorPoint = Vector2.new(1, 0)
-	tierLabel.Position = UDim2.new(1, -12, 0, 0)
-	tierLabel.Size = UDim2.new(0.4, 0, 1, 0)
-	tierLabel.TextXAlignment = Enum.TextXAlignment.Right
-
-	-- Ammo: the maximum sits against the right edge, the number left of it however wide it is.
-	local ammo = Instance.new("Frame")
-	ammo.Name = "AmmoRow"
-	ammo.BackgroundTransparency = 1
-	ammo.AnchorPoint = Vector2.new(1, 1)
-	ammo.Position = UDim2.new(1, -12, 1, -8)
-	ammo.Size = UDim2.fromOffset(160, 60)
-	ammo.Parent = card
-	local layout = Instance.new("UIListLayout")
-	layout.FillDirection = Enum.FillDirection.Horizontal
-	layout.HorizontalAlignment = Enum.HorizontalAlignment.Right
-	layout.VerticalAlignment = Enum.VerticalAlignment.Bottom
-	layout.SortOrder = Enum.SortOrder.LayoutOrder
-	layout.Padding = UDim.new(0, 4)
-	layout.Parent = ammo
-	ammoLabel = newLabel(ammo, "Ammo", Theme.fonts.title, 50, Theme.colors.text)
-	ammoLabel.AutomaticSize = Enum.AutomaticSize.X
-	ammoLabel.Size = UDim2.fromOffset(0, 60)
-	ammoLabel.LayoutOrder = 1
-	ammoMaxLabel = newLabel(ammo, "AmmoMax", Theme.fonts.title, 24, Theme.colors.textMuted)
-	ammoMaxLabel.AutomaticSize = Enum.AutomaticSize.X
-	ammoMaxLabel.Size = UDim2.fromOffset(0, 46)
-	ammoMaxLabel.LayoutOrder = 2
-
-	-- Left in the card: the loadout slots (keys 1 and 2), the active one in gold.
-	slotsLabel = newLabel(card, "Slots", Theme.fonts.body, 18, Theme.colors.textMuted)
+	-- Under it: the loadout slots (keys 1 and 2), the active one bright.
+	slotsLabel = PostKit.text(card, "Slots", "", 16, colors.creamMuted)
 	slotsLabel.AnchorPoint = Vector2.new(0, 1)
-	slotsLabel.Position = UDim2.new(0, 12, 1, -12)
-	slotsLabel.Size = UDim2.fromOffset(160, 50)
-	slotsLabel.TextXAlignment = Enum.TextXAlignment.Left
-	slotsLabel.TextYAlignment = Enum.TextYAlignment.Center
-	slotsLabel.LineHeight = 1.15
+	slotsLabel.Position = UDim2.new(0, 18, 1, -12)
+	slotsLabel.Size = UDim2.new(1, -36, 0, 20)
+	slotsLabel.TextTruncate = Enum.TextTruncate.AtEnd
 	slotsLabel.RichText = true
+end
 
-	local health = UiKit.frame(corner, "Health", Theme.colors.panel, UDim2.new(), UDim2.new(1, 0, 0, HEALTH_HEIGHT))
-	health.BackgroundTransparency = 0.12
-	healthFill = UiKit.frame(health, "Fill", Theme.colors.healthFull, UDim2.new(), UDim2.fromScale(1, 1))
-	local healthTitle = newLabel(health, "Title", Theme.fonts.title, 22, Theme.colors.text)
-	healthTitle.Position = UDim2.fromOffset(12, 0)
-	healthTitle.Size = UDim2.new(0.5, 0, 1, 0)
-	healthTitle.TextXAlignment = Enum.TextXAlignment.Left
-	healthTitle.Text = "HP"
-	healthLabel = newLabel(health, "Value", Theme.fonts.title, 22, Theme.colors.text)
-	healthLabel.AnchorPoint = Vector2.new(1, 0)
-	healthLabel.Position = UDim2.new(1, -12, 0, 0)
-	healthLabel.Size = UDim2.new(0.5, 0, 1, 0)
-	healthLabel.TextXAlignment = Enum.TextXAlignment.Right
+-- One brass cartridge per shot, or per few shots with a big magazine.
+local function buildCartridges(count: number)
+	for _, cartridge in cartridges do
+		cartridge:Destroy()
+	end
+	table.clear(cartridges)
+	for index = 1, count do
+		local x = (index - 1) * (CARTRIDGE.X + CARTRIDGE_GAP)
+		local cartridge = UiKit.frame(cartridgeRow, "Cartridge", colors.brass, UDim2.fromOffset(x, 0), UDim2.fromOffset(CARTRIDGE.X, CARTRIDGE.Y))
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0, 4)
+		corner.Parent = cartridge
+		cartridges[index] = cartridge
+	end
 end
 
 local function buildGui()
 	gui = Instance.new("ScreenGui")
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Name = "CombatHud"
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
 	buildCrosshair(gui)
-	UiKit.skin(gui)
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	-- Own ScreenGui, so it shrinks on small screens with its margins (the crosshair keeps its size).
 	local cardGui = Instance.new("ScreenGui")
+	cardGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	cardGui.Name = "WeaponHud"
 	cardGui.ResetOnSpawn = false
 	cardGui.IgnoreGuiInset = true
-	buildBottomRight(cardGui)
+	buildCorners(cardGui)
 	UiKit.scaleHud(cardGui)
-	UiKit.skin(cardGui)
 	cardGui.Parent = player:WaitForChild("PlayerGui")
 end
 
@@ -232,9 +206,10 @@ local function showDamageNumber(position: Vector3, damage: number, weakPoint: bo
 	billboard.AlwaysOnTop = true
 	billboard.LightInfluence = 0
 	billboard.Parent = anchor
-	local label = newLabel(billboard, "Damage", Theme.fonts.title, 24, Theme.colors.hit)
+	local label = PostKit.text(billboard, "Damage", "", 24, Theme.colors.hit)
+	label.TextXAlignment = Enum.TextXAlignment.Center
 	label.Size = UDim2.fromScale(1, 1)
-	label.TextStrokeColor3 = Theme.colors.textStroke
+	PostKit.outline(label)
 	if damage <= 0 then
 		-- The shot was blocked (ShieldBearer's shield).
 		SoundPlayer.play("Blocked")
@@ -292,8 +267,11 @@ local function refreshWeaponCard()
 	weaponLabel.Text = if weapon then weapon.displayName else ""
 	local heldId = player:GetAttribute(GameState.PlayerAttributes.WeaponId)
 	local tierId = if typeof(heldId) == "string" then AttachmentUtil.forPlayer(player).tiers[heldId] else nil
-	tierLabel.Text = if tierId then `Tier {tierId}` else ""
-	tierGradient.Color = ColorSequence.new(Theme.colors.row, if tierId then WeaponTiers.list[tierId].color else Theme.colors.row)
+	tierLabel.Visible = tierId ~= nil
+	if tierId then
+		tierLabel.Text = tierId
+		tierLabel.BackgroundColor3 = WeaponTiers.list[tierId].color
+	end
 
 	-- Only with two weapons is there something to switch between.
 	local loadout = getLoadout()
@@ -302,26 +280,33 @@ local function refreshWeaponCard()
 	if #loadout > 1 then
 		for slot, weaponId in loadout do
 			local name = if Weapons[weaponId] then Weapons[weaponId].displayName else weaponId
-			local gold = Theme.colors.gold
-			local color = string.format("#%02X%02X%02X", gold.R * 255, gold.G * 255, gold.B * 255)
-			table.insert(lines, if slot == active then `<font color="{color}">{slot}  {name}</font>` else `{slot}  {name}`)
+			table.insert(lines, if slot == active then `<font color="#{colors.note:ToHex()}">{slot} {name}</font>` else `{slot} {name}`)
 		end
 	end
-	slotsLabel.Text = table.concat(lines, "\n")
+	slotsLabel.Text = table.concat(lines, "    ")
+	card.Size = UDim2.fromOffset(CARD_WIDTH, CARD_HEIGHT + (if #lines > 0 then SLOTS_HEIGHT else 0))
 end
 
 local function refreshAmmo()
 	local magazineSize = player:GetAttribute("MagazineSize")
-	if isReloading() then
-		ammoLabel.Text = "Herladen…"
-		ammoLabel.TextSize = 32
-		ammoLabel.TextColor3 = Theme.colors.textMuted
-	elseif typeof(magazineSize) == "number" then
-		ammoLabel.Text = tostring(getAmmo())
-		ammoLabel.TextSize = 50
-		ammoLabel.TextColor3 = if getAmmo() > 0 then Theme.colors.text else Theme.colors.danger
+	local reloading = isReloading()
+	reloadLabel.Visible = reloading
+	cartridgeRow.Visible = not reloading
+	if typeof(magazineSize) ~= "number" or magazineSize <= 0 then
+		ammoLabel.Text = ""
+		return
 	end
-	ammoMaxLabel.Text = if typeof(magazineSize) == "number" then `/ {magazineSize}` else ""
+	local ammo = getAmmo()
+	ammoLabel.Text = if reloading then "-" else tostring(ammo)
+	ammoLabel.TextColor3 = if ammo > 0 or reloading then colors.cream else Theme.colors.dangerText
+	local count = math.min(magazineSize, Theme.post.cartridges)
+	if #cartridges ~= count then
+		buildCartridges(count)
+	end
+	local full = math.ceil(ammo / magazineSize * count)
+	for index, cartridge in cartridges do
+		cartridge.BackgroundColor3 = if index <= full then colors.brass else colors.enamelLight
+	end
 end
 
 local function refreshHealth()
@@ -331,9 +316,9 @@ local function refreshHealth()
 		return
 	end
 	local ratio = if humanoid.MaxHealth > 0 then math.clamp(humanoid.Health / humanoid.MaxHealth, 0, 1) else 0
-	UiKit.setBar(healthFill, ratio)
-	healthFill.BackgroundColor3 = UiKit.healthColor(ratio)
-	healthLabel.Text = `{math.ceil(humanoid.Health)} / {math.floor(humanoid.MaxHealth)}`
+	healthGauge.set(ratio, PostKit.healthColor(ratio))
+	healthGauge.value.Text = tostring(math.ceil(humanoid.Health))
+	healthGauge.caption.Text = `/ {math.floor(humanoid.MaxHealth)} HP`
 end
 
 -- Draws one shot from `from` to `to` in the weapon's style (Config/Combat.shotVisuals).

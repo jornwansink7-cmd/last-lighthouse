@@ -49,7 +49,7 @@ local function apply(player: Player)
 	local name = Instance.new("TextLabel")
 	name.Name = "PlayerName"
 	name.BackgroundTransparency = 1
-	name.FontFace = Theme.fonts.body
+	name.FontFace = Theme.post.fonts.body
 	name.TextSize = 18
 	name.TextColor3 = Theme.colors.text
 	name.TextStrokeTransparency = 0.4
@@ -59,7 +59,7 @@ local function apply(player: Player)
 	local title = Instance.new("TextLabel")
 	title.Name = "Title"
 	title.BackgroundTransparency = 1
-	title.FontFace = Theme.fonts.title
+	title.FontFace = Theme.post.fonts.typed
 	title.TextSize = 22
 	title.TextColor3 = Theme.colors.gold
 	title.TextStrokeTransparency = 0.3

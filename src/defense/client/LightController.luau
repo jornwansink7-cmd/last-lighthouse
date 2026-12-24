@@ -100,9 +100,9 @@ local function buildGui()
 	keeperHint.Position = UDim2.new(0.5, 0, 1, -90)
 	keeperHint.Size = UDim2.fromOffset(600, 26)
 	keeperHint.BackgroundTransparency = 1
-	keeperHint.FontFace = Theme.fonts.body
+	keeperHint.FontFace = Theme.post.fonts.body
 	keeperHint.TextSize = 18
-	keeperHint.TextColor3 = Theme.colors.gold
+	keeperHint.TextColor3 = Theme.post.colors.note
 	keeperHint.TextStrokeTransparency = 0.4
 	keeperHint.Text = `Lichtwachter · richt met de muis · {Lighthouse.toggleLightKey.Name} licht aan/uit · {Lighthouse.releaseKey.Name} loslaten`
 	keeperHint.Visible = false

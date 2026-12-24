@@ -1,6 +1,6 @@
 --!strict
 -- Small messages: bottom-right in the lobby; on the left in a match (kill rewards, drops).
--- A dark strip that fades out, with a coloured edge per kind; amounts like "+15" are gold.
+-- An enamel strip that fades out, with a coloured edge per kind; amounts like "+15" are gold.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -8,6 +8,7 @@ local TweenService = game:GetService("TweenService")
 
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
+local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 
@@ -41,9 +42,9 @@ local function show(text: string, kind: string)
 		elseif kind == Kinds.Bad then Theme.colors.danger
 		else Theme.colors.info
 	toastCount += 1
-	local toast = UiKit.frame(container, "Toast", Theme.colors.textStroke, UDim2.new(), UDim2.fromOffset(0, TOAST_HEIGHT))
+	local toast = UiKit.frame(container, "Toast", Theme.post.colors.enamel, UDim2.new(), UDim2.fromOffset(0, TOAST_HEIGHT))
 	toast.AutomaticSize = Enum.AutomaticSize.X
-	toast.BackgroundTransparency = 0.15
+	toast.BackgroundTransparency = 0.05
 	toast.LayoutOrder = toastCount
 	-- Fades out on the side away from the screen edge.
 	local fade = Instance.new("UIGradient")
@@ -55,10 +56,8 @@ local function show(text: string, kind: string)
 	fade.Rotation = if inMatch then 0 else 180
 	fade.Parent = toast
 
-	local label = UiKit.label(toast, "Text", richText(text), Theme.fonts.body, 20, Theme.colors.text)
+	local label = PostKit.text(toast, "Text", richText(text), 19, Theme.post.colors.cream)
 	label.RichText = true
-	label.TextStrokeColor3 = Theme.colors.textStroke
-	label.TextStrokeTransparency = 0.5
 	label.AutomaticSize = Enum.AutomaticSize.X
 	label.Size = UDim2.fromScale(0, 1)
 	local padding = Instance.new("UIPadding")
@@ -84,7 +83,7 @@ local function show(text: string, kind: string)
 	task.delay(TOAST_TIME, function()
 		if toast.Parent then
 			local info = TweenInfo.new(FADE_TIME)
-			TweenService:Create(label, info, { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+			TweenService:Create(label, info, { TextTransparency = 1 }):Play()
 			TweenService:Create(edge, info, { BackgroundTransparency = 1 }):Play()
 			local tween = TweenService:Create(toast, info, { BackgroundTransparency = 1 })
 			tween.Completed:Connect(function()
@@ -102,6 +101,7 @@ function ToastController:Start()
 	inMatch = ReplicatedStorage:GetAttribute(GameState.Attributes.PlaceKind) ~= GameState.PlaceKinds.Lobby
 
 	local gui = Instance.new("ScreenGui")
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Name = "ToastHud"
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = 6 -- above the menus: "niet genoeg coins" must be readable in the shop
@@ -122,7 +122,6 @@ function ToastController:Start()
 	layout.Parent = container
 
 	UiKit.scaleHud(gui)
-	UiKit.skin(gui)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 
 	Remotes.get("Toast").OnClientEvent:Connect(show)
