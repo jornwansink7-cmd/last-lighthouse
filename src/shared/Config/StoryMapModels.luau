@@ -14,6 +14,7 @@ local StoryMapModels = {
 		StoryMapB = "rbxassetid://122802537561351", -- assets/models/story/StoryMapB.fbx: Story stages 6-10
 		StoryMapC = "rbxassetid://100271348403007", -- assets/models/story/StoryMapC.fbx: Story stages 11-15
 		StoryMapD = "", -- assets/models/story/StoryMapD.fbx: shared by every stage
+		StoryMapE = "", -- assets/models/story/StoryMapE.fbx: buildings of stages 1 and 8
 	} :: { [string]: string },
 	-- which set each model belongs to
 	sets = {} :: { [string]: string },
@@ -56,6 +57,14 @@ local SET_D = { -- assets/blender/story_map_shapes_d.py: shared by every stage
 }
 for _, id in SET_D do
 	StoryMapModels.sets[id] = "StoryMapD"
+end
+
+local SET_E = { -- assets/blender/story_map_shapes_e.py: buildings you walk into (floor plans in story_buildings_plan.py)
+	"FisherHouse", "FisherHouseBlue", "FisherHouseRuin", "NetShed", "HarbourMaster", "VillageWell", "DryingRack", "BeachRowboat", "HavenFlag", -- stage 1
+	"PirateHut", "PirateHutRum", "PirateFlag", "PirateFire", "GoldPile", "PirateFort", "FortGate", -- stage 8
+}
+for _, id in SET_E do
+	StoryMapModels.sets[id] = "StoryMapE"
 end
 
 -- The texture for a model ("" when its set is not imported).

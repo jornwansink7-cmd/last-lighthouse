@@ -476,6 +476,12 @@ STORY_COLORS["StoryMapD"] = [  # Story maps, shared by every stage: containers, 
     ("MS_LEAF_LIGHT", "#74AC50"), ("MS_COCONUT", "#5A3E28"), ("MS_HULL", "#3E6E8C"), ("MS_HULL_DARK", "#2C5068"), ("MS_HULL_LIGHT", "#5888A4"), ("MS_SAIL", "#C8BC9E"),
     ("MS_NET", "#6A7A5A"),
 ]
+STORY_COLORS["StoryMapE"] = STORY_COLORS["ExpMapA"] + [  # buildings of stages 1 and 8: the colours of ExpMapA first, its houses are reused
+    ("MT_WHITE", "#E2DED0"), ("MT_WHITE_MID", "#CCC6B4"), ("MT_WHITE_DARK", "#A29C8A"), ("MT_THATCH", "#B8984E"), ("MT_THATCH_DARK", "#8A6E36"), ("MT_THATCH_LIGHT", "#D2B468"),
+    ("MT_DRIFT", "#8C8272"), ("MT_DRIFT_DARK", "#645C50"), ("MT_DRIFT_LIGHT", "#A89E8C"), ("MT_FORT", "#988E7C"), ("MT_FORT_DARK", "#6A6256"), ("MT_FORT_LIGHT", "#B2A894"),
+    ("MT_FORT_SHADE", "#4C463E"), ("MT_NET", "#7E8E60"), ("MT_NET_DARK", "#56643E"), ("MT_GOLD", "#D8A830"), ("MT_GOLD_DARK", "#A47A20"), ("MT_GOLD_LIGHT", "#F2D060"),
+    ("MT_GOLD_GLOW", "#FFC83C"), ("MT_EMBER_GLOW", "#F07A30"), ("MT_KEY_GLOW", "#60D88C"),
+]
 STORY_COLORS["AttachPreview"] = STORY_COLORS["Weapons"]
 STORY_COLORS["Keeper"] = STORY_COLORS["Smithy"]  # the ghost fisherman: the colours of the smithy, so its texture fits
 

@@ -54,7 +54,7 @@ def walk(x,inside=False):
         if x['Name'] in src and x['Properties'].get('Transparency')==1: put(x['Name'],cf(x)); dressed=True
         elif glow or not dressed: box(x)
         if glow:
-            l=bpy.data.lights.new('l','POINT'); l.energy=6000; l.color=(1,.7,.4); l.use_shadow=False; o=bpy.data.objects.new('l',l); o.matrix_world=cf(x,-1); scene.collection.objects.link(o)
+            l=bpy.data.lights.new('l','POINT'); l.energy=6000 if x["Properties"]["Size"][0]>1 else 500; l.color=(1,.7,.4); l.use_shadow=False; o=bpy.data.objects.new('l',l); o.matrix_world=cf(x,-1); scene.collection.objects.link(o)
     for k in kids:
         if k['ClassName']!='CFrameValue': walk(k,dressed)
 for k in mp['Children']: walk(k)

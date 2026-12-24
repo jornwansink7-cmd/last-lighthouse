@@ -15,6 +15,9 @@ import json, math, os, random, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "src", "world", "StoryMaps")
+sys.path.insert(0, os.path.join(ROOT, "assets", "blender"))
+sys.dont_write_bytecode = True
+from story_buildings_plan import PLANS, FLOOR, WALL, LAMP, DOOR_LAMP, footprint  # floor plans, shared with the voxel models
 
 PLASTIC=256; SMOOTH=272; NEON=288; WOOD=512; PLANKS=528; SLATE=800; CONCRETE=816; COBBLE=880
 ROCK=896; METAL=1088; MUD_M=1344; FABRIC=1312; GRASS=1280; SAND=1296; ICE=1536; SNOW=1328; BRICK=848; GROUND=1360; GLASS=1568; MUD=1344
@@ -169,6 +172,35 @@ def house(name,f,w,d,wall=WALL_C,roof=ROOF_C,h=9.0,containers=None,prefix="",lam
         boxes.append(container(kind,f"{prefix}{kind.capitalize()}{i+1}",Frame(*f.at(lx,0.4,lz),f.turn+turn)))
     return model(name,parts),boxes
 
+def building(name,plan_id,f,wall=WALL_C,roof=ROOF_C,containers=None,prefix=""):
+    """A furnished building from a floor plan of assets/blender/story_buildings_plan.py; the voxel model
+    of that name lies over these blocks. containers: (kind, local x, local z, turn)."""
+    p=PLANS[plan_id]; w,d,h=p.w,p.d,p.h; parts=[]
+    def box(n,b,col,mat):
+        x0,x1,y0,y1,z0,z1=b
+        parts.append(f.part(n,(x1-x0,y1-y0,z1-z0),((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),col,mat))
+    box("Floor",(-w/2,w/2,0,FLOOR,-d/2,d/2),WOOD_C,PLANKS)
+    for b in p.outer(): box("Wall",b,wall,SLATE)
+    for b in p.inside(): box("InnerWall",b,wall,SMOOTH)
+    for kind,x,z,turn in p.furniture: box(kind.capitalize(),footprint(kind,x,z,turn),WOOD_DARK,WOOD)
+    a,b=p.ceiling; whole=b==w/2                 # else the right end of the roof came down
+    box("Ceiling",(a,b,h,h+.5,-d/2,d/2),WOOD_DARK,WOOD)
+    x0,x1=a-1,b+1 if whole else b
+    run=d/2+1; angle=math.degrees(math.atan2(p.rise,run)); slab=math.hypot(run,p.rise)
+    for s in (-1,1):
+        parts.append(f.part("Roof",(x1-x0,0.8,slab),((x0+x1)/2,h+p.rise/2-.4,s*run/2),roof,SLATE,tilt=s*angle))
+        if s<0 or whole:
+            for i in range(4):
+                gd=d*(1-(i+.5)/4)
+                parts.append(f.part("Gable",(.5,p.rise*.8/4,gd),(s*(w/2-.25),h+p.rise*.8/4*(i+.5),0),wall,SLATE))
+    dx,dy,dz=DOOR_LAMP
+    parts.append(f.part("LanternGlow",(0.8,0.8,0.8),(dx,dy,d/2+dz),WARM,NEON,props=GHOST,children=[light(10,0.3,WARM)]))
+    # named Lantern: the theme does not colour it, inside it is always warm
+    parts.append(f.part("Lantern",(0.7,0.7,0.7),(LAMP[0],h+LAMP[1],LAMP[2]),WARM,NEON,props=GHOST,children=[light(15,0.8,WARM)]))
+    parts.append(dressed(plan_id,f))
+    boxes=[container(kind,f"{prefix}{kind.capitalize()}{i+1}",Frame(*f.at(lx,FLOOR,lz),f.turn+turn)) for i,(kind,lx,lz,turn) in enumerate(containers or [])]
+    return model(name,parts),boxes
+
 # ---------------------------------------------------------------------------------------------
 # Ground: a height function -> merged columns.
 
@@ -321,7 +353,7 @@ def along(points,spacing):
 def stage1():
     rng=random.Random(11)
     PATH=[(0,-160),(0,-140),(-22,-114),(-34,-82),(-14,-50),(18,-28),(16,0),(0,24),(0,58),(14,92),(30,112),(38,128)]
-    VILLAGE=(0,60); VILLAGE_R=44; VILLAGE_TOP=2.0
+    VILLAGE=(0,60); VILLAGE_R=51; VILLAGE_TOP=2.0; SHED=(-38,10)
     RISE=(38,140); RISE_R=16; RISE_TOP=5.5
 
     def edge(x,z):
@@ -339,6 +371,7 @@ def stage1():
         rise=max(0,RISE_TOP*(1-(dr-RISE_R)/26)) if dr<RISE_R+26 else 0
         if dv<VILLAGE_R: return max(VILLAGE_TOP,rise)
         flat=max(base,VILLAGE_TOP*max(0,1-(dv-VILLAGE_R)/14))
+        if math.hypot(x-SHED[0],z-SHED[1])<12: return VILLAGE_TOP
         dp=path_dist(x,z,PATH)
         dunes=max(0,dune(x,z))*min(1,max(0,(dp-5)/10))*min(1,(1-q)/0.2)
         return max(flat+dunes,rise,base if dp<5 else 0)
@@ -357,43 +390,45 @@ def stage1():
     # harbour: a pier from the beach, the boat beside it
     harbour=[pier(34,0.9,-170)]
     for i,(x,z) in enumerate([(-26,-152),(30,-146)]):
-        harbour.append(part("Rowboat",(4,1.4,9),(x,top_at(x,z)+0.4,z),c(80,110,140),PLANKS,turn=rng.uniform(-40,40),roll=12))
+        t=rng.uniform(-40,40); y=top_at(x,z)
+        harbour.append(model("Rowboat",[part("Rowboat",(4,1.4,9),(x,y+0.4,z),c(80,110,140),PLANKS,turn=t,roll=12),dress("BeachRowboat",x,y-.2,z,t)]))
 
     # the village: six houses round a square, crates and barrels outside
     buildings=[]; boxes=[]
     houses=[
-        ("House1",(-27,38),90,12,10,[("cupboard",-3.6,-3.2,0),("chest",3.0,-3.0,0),("drawer",-5.0,1.0,90)]),
-        ("House2",(-29,72),90,12,10,[("cupboard",2.5,-3.2,0),("chest",-4.6,0.5,90)]),
-        ("House3",(27,36),-90,12,10,[("drawer",-3.0,-3.2,0),("cupboard",4.8,0.0,-90)]),
-        ("House4",(29,72),-90,12,10,[("chest",-2.6,-3.0,0),("cupboard",3.2,-3.2,0)]),
-        ("House5",(-14,96),180,12,10,[("cupboard",-3.2,-3.2,0),("drawer",3.0,-3.2,0)]),
-        ("NetShed",(-38,10),45,10,8,[("crate",-2.4,-1.8,0),("barrel",2.6,-2.0,0)]),
+        ("House1","FisherHouse",(-27,38),90,[("cupboard",-0.9,-4.6,0),("chest",-4.8,-4.2,0),("drawer",-6.1,0.2,90)]),
+        ("House2","FisherHouseBlue",(-29,72),90,[("cupboard",-0.5,-4.6,0),("chest",4.5,-4.3,0)]),
+        ("House3","FisherHouse",(27,36),-90,[("drawer",-6.1,0.2,90),("cupboard",-0.9,-4.6,0)]),
+        ("House4","FisherHouseRuin",(29,72),-90,[("chest",-2.8,-4.3,0),("cupboard",2.5,-4.6,0)]),
+        ("House5","FisherHouseBlue",(-14,96),180,[("cupboard",-0.5,-4.6,0),("drawer",4.5,-4.5,0)]),
+        ("NetShed","NetShed",SHED,45,[("crate",4,-3.6,0),("barrel",1,-3.8,0)]),
     ]
-    for i,(name,(x,z),turn,w,d,inside) in enumerate(houses):
+    for i,(name,plan_id,(x,z),turn,inside) in enumerate(houses):
         style=i%2
-        m,b=house(name,Frame(x,top_at(x,z),z,turn),w,d,WALL_C if style==0 else WALL_B,ROOF_C if style==0 else ROOF_B,containers=inside,prefix=f"{name}")
+        m,b=building(name,plan_id,Frame(x,top_at(x,z),z,turn),WALL_C if style==0 else WALL_B,ROOF_C if style==0 else ROOF_B,containers=inside,prefix=name)
         buildings.append(m); boxes+=b
     for i,(kind,x,z,turn) in enumerate([("crate",-8,48,20),("barrel",9,46,0),("crate",12,74,-15),("barrel",-10,76,0)]):
         boxes.append(container(kind,f"Square{kind.capitalize()}{i+1}",Frame(x,top_at(x,z),z,turn)))
     # village dressing: a well, drying racks with nets, a dead fire
     deco=[]
-    deco+=[cylinder("Well",2.4,2.4,(0,VILLAGE_TOP+1.2,60),STONE,COBBLE),part("WellRoof",(6,0.6,6),(0,VILLAGE_TOP+6,60),ROOF_C,SLATE,turn=45)]
-    for x in (-2.2,2.2): deco.append(part("WellPost",(0.5,4.4,0.5),(x,VILLAGE_TOP+3.8,60),WOOD_DARK,WOOD))
-    for (x,z,t) in [(-14,28,10),(16,90,-20),(-20,58,80)]:
+    deco.append(model("Well",[cylinder("Well",2.4,2.4,(0,VILLAGE_TOP+1.2,60),STONE,COBBLE),part("WellRoof",(6,0.6,6),(0,VILLAGE_TOP+6,60),ROOF_C,SLATE,turn=45)]
+        +[part("WellPost",(0.5,4.4,0.5),(x,VILLAGE_TOP+3.8,60),WOOD_DARK,WOOD) for x in (-2.2,2.2)]+[dress("VillageWell",0,VILLAGE_TOP,60)]))
+    for (x,z,t) in [(-14,28,10),(16,90,-20),(-20,55,80)]:
         f=Frame(x,top_at(x,z),z,t)
-        deco+=[f.part("RackPost",(0.4,4,0.4),(-3,2,0),WOOD_DARK,WOOD),f.part("RackPost",(0.4,4,0.4),(3,2,0),WOOD_DARK,WOOD),
-               f.part("Rack",(6.4,0.3,0.3),(0,3.9,0),WOOD_DARK,WOOD),f.part("Net",(6,2.6,0.15),(0,2.5,0),NET_C,FABRIC,props={"Transparency":0.3})]
+        deco.append(model("DryingRack",[f.part("RackPost",(0.4,4,0.4),(-3,2,0),WOOD_DARK,WOOD),f.part("RackPost",(0.4,4,0.4),(3,2,0),WOOD_DARK,WOOD),
+               f.part("Rack",(6.4,0.3,0.3),(0,3.9,0),WOOD_DARK,WOOD),f.part("Net",(6,2.6,0.15),(0,2.5,0),NET_C,FABRIC,props={"Transparency":0.3}),dressed("DryingRack",f)]))
     for (x,z) in [(-30,-130),(34,-100),(-56,-20),(52,-60),(-60,40),(58,20),(-50,110),(66,90),(-30,150),(70,150),(5,-90),(-40,-50)]:
         island+=palm(x,top_at(x,z),z,rng)
     for (x,z,s) in [(-70,-90,7),(62,-120,6),(-80,60,8),(80,40,7),(-60,150,6),(15,170,7),(70,-10,5),(-75,0,6)]:
         island+=rock("Rock",x,top_at(x,z),z,s,rng)
 
     # the harbour master's house on the high dune
-    hm,hb=house("HarbourmasterHouse",Frame(RISE[0],RISE_TOP,RISE[1],180),14,12,c(170,160,150),c(70,70,90),
-                containers=[("chest",-4.2,-3.6,0),("cupboard",0.0,-4.0,0),("drawer",4.6,-3.6,0),("chest",-5.2,1.6,90)],prefix="Harbourmaster")
+    hm,hb=building("HarbourmasterHouse","HarbourMaster",Frame(RISE[0],RISE_TOP,RISE[1],180),c(170,160,150),c(70,70,90),
+                   containers=[("chest",-4.5,-5.8,0),("cupboard",0.5,-6.0,0),("drawer",7.9,4.4,-90),("chest",-7.8,2.6,90)],prefix="Harbourmaster")
     buildings.append(hm)
-    deco+=[part("Flagpole",(0.4,14,0.4),(RISE[0]+9,RISE_TOP+7,RISE[1]+6),WOOD_DARK,WOOD),
-           part("Flag",(3.6,2.2,0.15),(RISE[0]+10.9,RISE_TOP+12.6,RISE[1]+6),RED,FABRIC)]
+    x,z=RISE[0]+13,RISE[1]+6
+    deco.append(model("Flag",[part("Flagpole",(0.4,14,0.4),(x,RISE_TOP+7,z),WOOD_DARK,WOOD),
+           part("Flag",(3.6,2.2,0.15),(x+1.9,RISE_TOP+12.6,z),RED,FABRIC),dress("HavenFlag",x,RISE_TOP,z)]))
 
     # lanterns along the path, alternating sides
     lanterns=[]

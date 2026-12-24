@@ -318,7 +318,7 @@ def stage8():
         if q>1: return 0.8-(q-1)*28
         base=0.8+min(1,(1-q)/0.14)*1.4
         dv=math.hypot(x-VILLAGE[0],z-VILLAGE[1]); dp=path_dist(x,z,PATH)
-        bumps=max(0,1.8*math.sin(x/15)*math.cos(z/19)+0.8*math.sin((x+z)/9))*min(1,max(0,(dp-5)/9))*min(1,max(0,(dv-VILLAGE[2])/10))*min(1,(1-q)/0.2)
+        bumps=max(0,1.8*math.sin(x/15)*math.cos(z/19)+0.8*math.sin((x+z)/9))*min(1,max(0,(dp-5)/9))*min(1,max(0,(dv-VILLAGE[2]-10)/10))*min(1,(1-q)/0.2)
         # the fort hill: a flat top with gentle sides (enemies step up 4 at most)
         dx=max(0,abs(x-FORT[0])-FW/2-5); dz=max(0,abs(z-FORT[1])-FD/2-5); hill=TOP-math.hypot(dx,dz)*0.42
         return max(base+bumps,hill)
@@ -344,6 +344,7 @@ def stage8():
     fort.append(part("GateBeam",(12,2.4,3),(fx,TOP+H-0.4,south+1),WOOD_DARK,WOOD))
     for s in (-1,1):
         fort.append(part("GuardWall",(3,40,FD+40),(fx+s*(FW/2+1.5),TOP+20,fz),wall_c,COBBLE,props=dict(WALL_PROPS)))   # nobody climbs over
+    fort.append(dress("PirateFort",fx,TOP,fz))      # walls, gate and treasure room in one model; the gate looks south
     def tower_blocks(f):
         return [f.part("Tower",(9,16,9),(0,8,0),wall_c,COBBLE),f.part("Top",(11,2,11),(0,17,0),wall_c,COBBLE),f.part("Flagpole",(0.4,8,0.4),(0,22,0),WOOD_DARK,WOOD),
                 f.part("Flag",(4,2.4,0.15),(2.2,24.6,0),c(30,30,34),FABRIC,props=GHOST)]
@@ -358,10 +359,10 @@ def stage8():
     for i in range(6):
         cracked.append(part(f"Crack{i+1}",(3.9,2.4,1.6),(fx-2+(i%2)*4,TOP+1.2+(i//2)*2.45,rz-0.3),c(168,148,118) if i%3 else c(150,132,106),ROCK,turn=rng.uniform(-3,3)))
     chests=[chest(f"Chest{i+1}",Frame(fx-6+i*6,TOP,rz+7,180)) for i in range(3)]
-    deco+=[part("GoldGlow",(3,0.8,3),(fx+dx,TOP+0.4,rz+9),c(255,200,60),NEON,GHOST,[light(16,0.8,c(255,200,90))] if dx==0 else None) for dx in (-3,0,3)]
+    deco+=[model("Gold",[part("GoldGlow",(3,0.8,3),(fx+dx,TOP+0.4,rz+9),c(255,200,60),NEON,GHOST,[light(16,0.8,c(255,200,90))] if dx==0 else None),dress("GoldPile",fx+dx,TOP,rz+9,dx*40)]) for dx in (-3,0,3)]
     # the gate itself: Safe with a keypad beside it (Body), a door that swings (Door, Hinge)
     gate=model("Safe",[part("Body",(1.6,2,0.8),(fx-7.4,TOP+4,south-0.6),c(70,72,80),METAL),
-        part("Door",(10,9,0.8),(fx,TOP+4.5,south+1),c(96,68,44),PLANKS),part("Hinge",(0.2,9,0.2),(fx+5,TOP+4.5,south+1),c(255,80,80),props=HIDDEN)])
+        part("Door",(10,9,0.8),(fx,TOP+4.5,south+1),c(96,68,44),PLANKS),part("Hinge",(0.2,9,0.2),(fx+5,TOP+4.5,south+1),c(255,80,80),props=HIDDEN),dress("FortGate",fx,TOP,south+1,180)])
     def cannon_blocks(f):
         return [f.part("Carriage",(2.6,1.8,4),(0,0.9,-0.6),WOOD_DARK,WOOD),cannon_barrel(f)]
     def cannon_barrel(f): return f.part("Barrel",(1.6,1.6,6),(0,2.4,0.8),c(54,54,60),METAL,tilt=-8)
@@ -370,14 +371,15 @@ def stage8():
 
     # the village: huts round a square, notes with the code on four of them
     buildings=[]; notes=[]; boxes=[]
-    for i,(x,z,turn,w,d) in enumerate([(-27,-4,90,11,10),(-28,26,90,12,10),(27,-2,-90,12,10),(28,26,-90,11,10),(-17,44,150,11,9),(20,45,-150,11,9)]):
-        f=Frame(x,top_at(x,z),z,turn)
-        m,_=house(f"Hut{i+1}",f,w,d,c(128,98,66) if i%2 else c(146,112,76),c(96,72,48) if i%2 else c(120,60,48),h=8.5)
+    for i,(x,z,turn) in enumerate([(-27,-4,90),(-28,26,90),(27,-2,-90),(28,26,-90),(-17,41,150),(20,42,-150)]):
+        f=Frame(x,top_at(x,z),z,turn); plan_id="PirateHutRum" if i%2 else "PirateHut"; w,d=PLANS[plan_id].w,PLANS[plan_id].d
+        m,_=building(f"Hut{i+1}",plan_id,f,c(128,98,66) if i%2 else c(146,112,76),c(150,126,70))
         buildings.append(m)
         notes.append(f.part(f"Note{i+1}",(2.4,1.8,0.2),(-w/2+2.8,4.4,-d/2+1.15),c(230,220,190),SMOOTH,turn=180))   # on the back wall, inside
-    deco+=[cylinder("FirePit",0.8,2.6,(0,VILLAGE_Y(top_at)+0.4,12),STONE,COBBLE),part("LanternGlow",(1.4,1.2,1.4),(0,VILLAGE_Y(top_at)+1.4,12),c(255,150,70),NEON,GHOST,[light(34,1.3,c(255,160,80))]),
-           part("FlagPole",(0.5,16,0.5),(9,VILLAGE_Y(top_at)+8,14),WOOD_DARK,WOOD),part("RedFlag",(5,3,0.15),(11.7,VILLAGE_Y(top_at)+14,14),RED,FABRIC,props=GHOST)]
-    for (x,z,t) in [(-9,4,20),(9,22,-30),(-8,24,60)]: deco.append(part("Crate",(2.4,2.2,2.4),(x,top_at(x,z)+1.1,z),c(150,118,74),WOOD,turn=t))
+    y=VILLAGE_Y(top_at)
+    deco+=[model("Fire",[cylinder("FirePit",0.8,2.6,(0,y+0.4,12),STONE,COBBLE),part("LanternGlow",(1.4,1.2,1.4),(0,y+1.4,12),c(255,150,70),NEON,GHOST,[light(34,1.3,c(255,160,80))]),dress("PirateFire",0,y,12,20)]),
+           model("PirateFlag",[part("FlagPole",(0.5,16,0.5),(9,y+8,14),WOOD_DARK,WOOD),part("RedFlag",(5,3,0.15),(11.7,y+14,14),RED,FABRIC,props=GHOST),dress("PirateFlag",9,y,14)])]
+    for (x,z,t) in [(-9,4,20),(9,22,-30),(-8,24,60)]: deco.append(model("Crate",[part("Crate",(2.4,2.2,2.4),(x,top_at(x,z)+1.1,z),c(150,118,74),WOOD,turn=t),dress("Crate",x,top_at(x,z),z,t)]))
 
     def tree_blocks(f):
         out=[f.part("Trunk",(1.8,15,1.8),(0,7.5,0),c(98,74,50),WOOD)]
@@ -404,7 +406,7 @@ def stage8():
     zones=[
         zone("Zone1",(23,6,-90),(40,14,16),spawns([(44,-66),(0,-60),(50,-100)])),
         zone("Zone2",(-22,6,-42),(44,14,16),spawns([(-50,-20),(6,-24),(-40,-70)])),
-        zone("Zone3",(0,8,-2),(50,14,14),spawns([(-20,38),(22,38),(0,46)])),
+        zone("Zone3",(0,8,-2),(50,14,14),spawns([(-13,32),(13,32),(0,46)])),
         zone("Zone4",(fx,TOP+6,south+8),(44,12,10),[(x,TOP+1,z) for x,z in [(-16,102),(16,102),(-6,108),(8,106)]]),
     ]
     search=[folder("Map",[folder("Areas",areas),spawn_model(spawns([(-20,-100),(-50,-30),(50,-30)]))]),
