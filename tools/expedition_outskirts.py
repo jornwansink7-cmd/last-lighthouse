@@ -161,7 +161,7 @@ def tall(plan):
     """Furniture and stairs that enemies must walk round."""
     boxes=[footprint(k,x,z,t) for k,x,z,t in plan.furniture]+list(getattr(plan,"decks",()))
     return [(q[0],q[1],q[2],max(q[3],4) if q[3]>1.8 else q[3],q[4],q[5]) for q in boxes] # too high to step on
-def walk_graph(buildings,nodes,top_at,obstacles=(),furniture=False,apart=(),extra=()):
+def walk_graph(buildings,nodes,top_at,obstacles=(),furniture=False,apart=(),extra=(),fly=None):
     """Map.Nav: adds points at the doors and in the rooms to `nodes` {name: (x, z, floor)} and joins every two
     points with a free line between them. obstacles = Sites nothing walks through; apart = points that are
     only joined by the pairs in `extra` (upper floors)."""
@@ -200,7 +200,7 @@ def walk_graph(buildings,nodes,top_at,obstacles=(),furniture=False,apart=(),extr
         for q in joined[todo.pop()]-seen: seen.add(q); todo.append(q)
     lost=[n for n in names if n not in seen]
     print("  nav",len(nodes),"links",len(links),"unreachable",lost)
-    return nav(nodes,",".join(links),None)
+    return nav(nodes,",".join(links),None,fly)
 
 def outskirts():
     rng=random.Random(23)

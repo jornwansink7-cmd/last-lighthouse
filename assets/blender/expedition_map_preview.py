@@ -6,10 +6,11 @@ sys.dont_write_bytecode=True
 sys.path.insert(0,'assets/blender')
 import voxel_kit as kit
 a=sys.argv[sys.argv.index('--')+1:]; MAP,out,views=a[0],a[1],json.loads(a[2])
-kit.use_story_palette('ExpMapA' if MAP=='Outskirts' else 'ExpMapB') # B starts with the colours of A
+kit.use_story_palette({'Outskirts':'ExpMapA','Factory':'ExpMapB','Military':'ExpMapC'}[MAP]) # each starts with the colours of the one before
 import expedition_map_shapes_a
 if MAP!='Outskirts': import expedition_map_shapes_b
-ROLES=expedition_map_shapes_a.ROLES+(expedition_map_shapes_b.ROLES if MAP!='Outskirts' else [])
+if MAP=='Military': import expedition_map_shapes_c
+ROLES=expedition_map_shapes_a.ROLES+(expedition_map_shapes_b.ROLES if MAP!='Outskirts' else [])+(expedition_map_shapes_c.ROLES if MAP=='Military' else [])
 for o in list(bpy.data.objects): bpy.data.objects.remove(o,do_unlink=True)
 img=kit.save_palette(os.path.join(out,'pal.png'),name='pal')
 def mat(name,col=None,glow=False,tex=False):

@@ -362,6 +362,13 @@ return {
 		Floor = { mesh = "rbxassetid://85221166430366", size = Vector3.new(20.5, 0.5, 22.5), center = Vector3.new(0.25, 0.25, 27.25), joint = Vector3.new(0, 0, 0) },
 		Gear = { mesh = "rbxassetid://81328163502838", size = Vector3.new(18.5, 0.5, 22), center = Vector3.new(-1.25, 0.75, 27.5), joint = Vector3.new(0, 0, 0) },
 	},
+	QuestBoard = {
+		Board = { mesh = "rbxassetid://88945772524854", size = Vector3.new(7.8, 7.2, 3), center = Vector3.new(0.1, 3.6, 0.3), joint = Vector3.new(0, 0, 0) },
+		BoardGlow = { mesh = "rbxassetid://90892225022637", size = Vector3.new(7.6, 0.6, 2.4), center = Vector3.new(0, 4.9, 0), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#DE8A2C") },
+	},
+	QuestBoardOld = {
+		Board = { mesh = "rbxassetid://89061191219633", size = Vector3.new(7.2, 6.2, 2.8), center = Vector3.new(0, 3.1, 0), joint = Vector3.new(0, 0, 0) },
+	},
 	RadioHut = {
 		Floor = { mesh = "rbxassetid://131750671336316", size = Vector3.new(7.2, 0.4, 6.4), center = Vector3.new(0, 0.2, 0), joint = Vector3.new(0, 0, 0) },
 		Gear = { mesh = "rbxassetid://126328593125155", size = Vector3.new(7.2, 10, 8), center = Vector3.new(-0.4, 5, -1.2), joint = Vector3.new(0, 0, 0) },

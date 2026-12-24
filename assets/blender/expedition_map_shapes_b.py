@@ -157,6 +157,7 @@ def hall(name, wall, roof="gable", seed=0, base=concrete, skylights=False, sign=
             g.box(top, x0, x1, y, y + .5, -d / 2, d / 2, lambda i, j, k: OU_MOSS if wave(i // 3, j // 3, 0) > 1.3 else concrete(i, j, k))
             for a0, a1, b0, b1 in ((x0 - .5, x1 + .5, d / 2 - .5, d / 2 + .5), (x0 - .5, x1 + .5, -d / 2 - .5, -d / 2 + .5), (x0 - .5, x0 + .5, -d / 2, d / 2), (x1 - .5, x1 + .5, -d / 2, d / 2)): g.box(top, a0, a1, y, y + 1, b0, b1, concrete)
             for n in range(6): blob(g, top, x0 + 2 + n * (x1 - x0 - 4) / 5, y + .7, (-1) ** n * d / 4, .9, leaf)
+        elif callable(roof): roof(g, top, inside, p)
         elif roof == "saw":  # north lights: every tooth climbs and drops with a glass face
             tooth = 11
             for i in g.rng(x0, x1 + 3):

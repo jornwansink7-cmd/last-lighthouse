@@ -460,6 +460,11 @@ STORY_COLORS["ExpMapB"] = STORY_COLORS["ExpMapA"] + [  # area 2, the factory: th
     ("FA_PANE", "#A9BFC0"), ("FA_PANE_DARK", "#5F7579"), ("FA_SILO", "#C9C6BA"), ("FA_SILO_DARK", "#A29F93"), ("FA_TOXIC", "#8CB83C"), ("FA_TOXIC_DARK", "#5E8228"),
     ("FA_TOXIC_GLOW", "#A6E83A"), ("FA_FIRE_GLOW", "#FF8A3C"),
 ]
+STORY_COLORS["ExpMapC"] = STORY_COLORS["ExpMapB"] + [  # area 3, the army base: the colours of ExpMapB first
+    ("MI_OLIVE", "#66703F"), ("MI_OLIVE_LIGHT", "#808A54"), ("MI_OLIVE_DARK", "#48502E"), ("MI_BROWN", "#75603E"), ("MI_SAND", "#B8A474"), ("MI_SAND_LIGHT", "#D0BE90"), ("MI_SAND_DARK", "#8C7A52"),
+    ("MI_CANVAS", "#7E7E58"), ("MI_CANVAS_LIGHT", "#98986E"), ("MI_CANVAS_DARK", "#5E5E40"), ("MI_PLANE", "#8E9890"), ("MI_PLANE_LIGHT", "#AAB4AC"), ("MI_PLANE_DARK", "#6A746E"),
+    ("MI_LAB", "#C4CCCC"), ("MI_LAB_LIGHT", "#DCE2E0"), ("MI_LAB_DARK", "#98A2A4"), ("MI_SPECIMEN_GLOW", "#5FD088"), ("MI_SCREEN_GLOW", "#58B8D0"),
+]
 STORY_COLORS["AttachPreview"] = STORY_COLORS["Weapons"]
 STORY_COLORS["Keeper"] = STORY_COLORS["Smithy"]  # the ghost fisherman: the colours of the smithy, so its texture fits
 

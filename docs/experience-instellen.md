@@ -94,7 +94,7 @@ Eerst: `IslandH.fbx` importeren in de lobby en de ids aan Claude geven (zonder d
 
 ## Opdrachten voor Schroot (prikbord)
 
-Eerst: `assets/models/lobby/IslandI.fbx` importeren in de lobby-place (zonder import staat er een eenvoudig houten bord; alles werkt wel). Daarna alle vier de places opnieuw publiceren.
+`IslandI.fbx` is geïmporteerd. Daarna alle vier de places opnieuw publiceren.
 
 - [ ] Vóór het Botenhuis staat er een kapot bord en zegt het "Herstel eerst: Botenhuis". Erna hangt er een nieuw bord met drie opdrachten.
 - [ ] Speel een potje: er komt een melding als je verder bent, en een geluid als een opdracht klaar is.
@@ -107,7 +107,7 @@ Eerst: `assets/models/lobby/IslandI.fbx` importeren in de lobby-place (zonder im
 
 ## Story-stages 1 t/m 15
 
-Eerst: `StoryMapB.fbx` en `StoryMapC.fbx` importeren in de story-place (zonder import zie je op stage 6 t/m 15 eenvoudige blokken; spelen kan wel). Daarna lobby en Story opnieuw publiceren.
+`StoryMapB.fbx` en `StoryMapC.fbx` zijn geïmporteerd. Daarna lobby en Story opnieuw publiceren.
 
 ### Alleen
 

@@ -10,8 +10,8 @@ local StoryMapModels = {
 	-- texture of the Studio import of each set (empty until imported)
 	textures = {
 		StoryMapA = "rbxassetid://109436023106595", -- assets/models/story/StoryMapA.fbx: Story stages 2-5
-		StoryMapB = "", -- assets/models/story/StoryMapB.fbx: Story stages 6-10 (not imported yet)
-		StoryMapC = "", -- assets/models/story/StoryMapC.fbx: Story stages 11-15 (not imported yet)
+		StoryMapB = "rbxassetid://122802537561351", -- assets/models/story/StoryMapB.fbx: Story stages 6-10
+		StoryMapC = "rbxassetid://100271348403007", -- assets/models/story/StoryMapC.fbx: Story stages 11-15
 	} :: { [string]: string },
 	-- which set each model belongs to
 	sets = {} :: { [string]: string },
