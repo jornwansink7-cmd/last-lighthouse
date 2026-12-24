@@ -11,7 +11,11 @@
 #   Lanterns/<parts>        lights (coloured by the theme)
 #   PoisonClouds/<parts>    toxic pools that hurt players (match/server/HazardService)
 # Roblox: +X east, +Z north. The sea is in the north.
-import json, math, os, random
+# Area 1 (Outskirts) is in tools/expedition_outskirts.py and uses voxel models (Map.Props).
+import json, math, os, random, sys
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+sys.dont_write_bytecode=True
+from expedition_outskirts import outskirts
 
 PLASTIC=256; SMOOTH=272; WOOD=512; WOODPLANKS=528; SLATE=800; CONCRETE=816; BRICK=848; COBBLE=880; CORRODED=1040
 DIAMOND=1056; METAL=1088; GRASS=1280; NEON=288; ASPHALT=1376; FABRIC=1312; GROUND=1360
@@ -55,57 +59,6 @@ def wall(name,axis,fixed,a,b,h,t,color,holes=(),material=BRICK):
         put(f"{name}Above{k}",cen-w/2,cen+w/2,y1,h)
     return parts
 
-# A house you can walk into, two rooms. `face` = +1 when the street (and door) is north, -1 south.
-def house(rnd,name,x,z,face,loot):
-    w,d=rnd.choice([(20,16),(22,16),(18,14),(24,18)]); h=10; t=0.8
-    col=rnd.choice(WALLS); ruined=rnd.random()<0.3
-    p=[part("Floor",(w,0.4,d),(x,0.2,z),c(95,80,62),WOODPLANKS)]
-    zf=z+face*(d/2-t/2); zb=z-face*(d/2-t/2)
-    door=x+rnd.choice([-1,1])*w/5
-    wins=[hh for hh in [(x-w/2+3.5,3,3,6.5),(x+w/2-3.5,3,3,6.5)] if abs(hh[0]-door)>4.5]
-    p+=wall("Front","x",zf,x-w/2,x+w/2,h,t,col,[(door,4.5,0,7.5)]+wins)
-    p+=wall("Back","x",zb,x-w/2,x+w/2,h,t,col,[(x,4,3,6.5)])
-    p+=wall("West","z",x-w/2+t/2,z-d/2+t,z+d/2-t,h,t,col,[(z,4,3,6.5)])
-    p+=wall("East","z",x+w/2-t/2,z-d/2+t,z+d/2-t,h,t,col,[] if rnd.random()<0.5 else [(z,4,3,6.5)])
-    p+=wall("Inner","z",x,z-d/2+t,z+d/2-t,h,0.5,c(190,185,170),[(z-face*(d/4),4,0,7.5)],material=PLASTIC)
-    roof=rnd.choice(ROOFS)
-    if ruined:
-        p.append(part("RoofHalf",(w/2+0.6,0.8,d+1),(x-w/4,h+0.4,z),roof,SLATE))
-        p.append(part("Rubble",(5,1.2,4),(x+w/4,0.8,z+face*2),GREY,COBBLE,turn=rnd.uniform(0,90)))
-        p.append(part("FallenBeam",(9,0.8,0.8),(x+w/4,1.6,z),WOOD_D,WOOD,turn=rnd.uniform(-40,40),tilt=12))
-    else:
-        p.append(part("Roof",(w+1.2,0.8,d+1.2),(x,h+0.4,z),roof,SLATE))
-        p.append(part("Chimney",(2,4,2),(x+w/2-3,h+2,z-face*2),GREY_D,BRICK))
-    left,right=x-w/4,x+w/4
-    p.append(part("Table",(4,2.6,2.6),(left,1.5,z),WOODC,WOOD))
-    p.append(part("Couch",(6,2.4,2.4),(left,1.4,z-face*(d/2-2.5)),rnd.choice([BLUE,RED,c(90,110,70)]),FABRIC))
-    p.append(part("Bed",(4.5,1.6,7),(right,1,z-face*(d/2-4.5)),c(170,160,150),FABRIC))
-    p.append(part("Cupboard",(5,6,1.6),(right,3.2,z+face*(d/2-1.8)),WOOD_D,WOOD))
-    loot.append(part("Crate",(2.6,2.6,2.6),(right+rnd.uniform(-1.5,1.5),1.7,z+face*1.5),WOODC,WOOD))
-    if rnd.random()<0.3: loot.append(part("Pile",(3,1.4,3),(left+1,1.1,z+face*3.5),GREY_D,CORRODED))
-    return model(name,p)
-
-# The yard around a house: low fence on three sides with a gate, a hedge at the back, a tree.
-def garden(rnd,name,x,z,face,lot_w,lot_d,loot):
-    p=[]; fz=z+face*lot_d/2; gate=x+rnd.choice([-1,1])*4
-    for i,(a,b) in enumerate([(x-lot_w/2,gate-1.5),(gate+1.5,x+lot_w/2)]):
-        if rnd.random()<0.85: p.append(part(f"FenceFront{i}",(b-a,1.8,0.3),((a+b)/2,0.9,fz),WHITE if rnd.random()<0.5 else WOOD_D,WOODPLANKS))
-    hedge=rnd.choice([0,1])
-    for i,sx in enumerate((x-lot_w/2,x+lot_w/2)):
-        if i==hedge: p.append(part("Hedge",(1.6,2.6,lot_d*0.7),(sx,1.3,z-face*lot_d*0.15),HEDGE,GRASS))
-        elif rnd.random()<0.8: p.append(part(f"FenceSide{i}",(0.3,1.8,lot_d),(sx,0.9,z),WOOD_D,WOODPLANKS))
-    tx=x+rnd.choice([-1,1])*(lot_w/2-3.5); tz=z+face*(lot_d/2-4.5)
-    p.append(part("TreeTrunk",(1.4,9,1.4),(tx,4.5,tz),TRUNK,WOOD))
-    if rnd.random()<0.6:
-        p.append(part("TreeLeaves",(7,5,7),(tx,10,tz),LEAF,GRASS))
-        p.append(part("TreeTop",(4.5,3,4.5),(tx,13.5,tz),LEAF,GRASS))
-    else:
-        p.append(part("Branch",(5,0.7,0.7),(tx+1.5,8,tz),TRUNK,WOOD,turn=rnd.uniform(0,180),tilt=25))
-    p.append(part("Mailbox",(0.8,3.4,0.8),(gate+2.5,1.7,fz-face*0.8),GREY_D,METAL))
-    p.append(part("TrashCan",(1.6,2.4,1.6),(gate-3,1.2,fz-face*1.2),c(60,80,60),METAL))
-    if rnd.random()<0.3: loot.append(part("Pile",(3,1.4,3),(x+rnd.uniform(-lot_w/3,lot_w/3),0.7,fz-face*3),GREY_D,CORRODED))
-    return model(name,p)
-
 def wreck(rnd,loot,x,z,turn):
     col=rnd.choice([RUST,BURNT,c(90,30,30),c(50,70,100),c(150,150,140)])
     loot.append(part("Wreck",(4.6,2.4,8.6),(x,1.3,z),col,CORRODED,turn=turn))
@@ -116,124 +69,6 @@ def street_lamp(name,x,z,working,lean=0):
     head=part(f"{name}Lamp",(1.6,0.8,1.6),(x,9.2,z),WARM if working else GREY_D,NEON if working else METAL,
               props={"CanCollide":False},children=[light(34,0.9,WARM)] if working else None)
     return [post,head]
-
-def outskirts():
-    rnd=random.Random(11)
-    world=[]; loot=[]; houses=[]; gardens=[]; props=[]; lanterns=[]
-    # Ground: the town ends at walls in the east, south and west, at the quay and the sea in the north.
-    world.append(part("Ground",(330,4,300),(0,-2,-5),GRASSC,GRASS))
-    world.append(part("Sea",(500,2,200),(0,-2.5,240),WATER,SMOOTH,props={"Transparency":0.25,**GHOST}))
-    world.append(part("SeaFloor",(500,2,200),(0,-6,240),c(30,40,50),GROUND))
-    for i,(size,pos) in enumerate([((330,7,3),(0,3.5,-155)),((3,7,300),(-165,3.5,-5)),((3,7,300),(165,3.5,-5))]):
-        world.append(part(f"EdgeWall{i}",size,pos,GREY,CONCRETE))
-    NS=[-75,0,75]; EW=[-70,10,80]
-    for i,x in enumerate(NS):
-        z0,z1=(-150,128) if x==0 else (-120,128)
-        world.append(part(f"RoadNS{i}",(14,0.2,z1-z0),(x,0.1,(z0+z1)/2),ROAD,ASPHALT))
-        for s in (-1,1): world.append(part(f"WalkNS{i}_{s}",(3,0.5,z1-z0),(x+s*8.5,0.25,(z0+z1)/2),WALK,CONCRETE))
-    for i,z in enumerate(EW):
-        world.append(part(f"RoadEW{i}",(300,0.2,14),(0,0.12,z),ROAD,ASPHALT))
-        for s in (-1,1): world.append(part(f"WalkEW{i}_{s}",(300,0.5,3),(0,0.26,z+s*8.5),WALK,CONCRETE))
-    for i,z in enumerate(range(-140,125,12)): world.append(part(f"LineNS{i}",(0.4,0.05,5),(0,0.23,z),WHITE,SMOOTH,props=GHOST))
-    for i in range(16):
-        x=rnd.choice(NS)+rnd.uniform(-5,5); z=rnd.uniform(-140,120)
-        world.append(part(f"Crack{i}",(rnd.uniform(1,3),0.06,rnd.uniform(4,9)),(x,0.24,z),c(30,30,34),SMOOTH,props=GHOST,turn=rnd.uniform(0,180)))
-    world.append(part("Quay",(330,3,22),(0,-1.4,140),GREY,CONCRETE))
-    for i,x in enumerate(range(-150,151,25)): world.append(part(f"Bollard{i}",(1,1.4,1),(x,0.8,149.5),GREY_D,METAL))
-
-    # Houses: lots of 30 deep along the east-west streets, two per block side.
-    blocks=[(-150,-75),(-75,0),(0,75),(75,150)]
-    rows=[(-70,+1),(-70,-1),(10,+1),(10,-1),(80,+1),(80,-1)] # (street z, side: +1 = lot south of it)
-    n=0
-    for bx0,bx1 in blocks:
-        for street,side in rows:
-            lotc=street-side*22.5 # lot centre (lots are 25 deep)
-            if bx0==-150 and street==80 and side==-1: continue # supermarket
-            if bx0==75 and lotc>-70 and lotc<10: continue # gas station
-            for lx in (bx0+23.75,bx1-23.75):
-                face=+1 if side==+1 else -1 # door towards the street
-                n+=1
-                houses.append(house(rnd,f"House{n}",lx,lotc-face*3,face,loot))
-                gardens.append(garden(rnd,f"Garden{n}",lx,lotc,face,25.5,25,loot))
-
-    # Supermarket (north-west) with the best loot, guarded by the boss.
-    sx,sz,sw,sd,sh=-112,108,46,30,13
-    front=sz-sd/2+0.5
-    sm=[part("Floor",(sw,0.4,sd),(sx,0.2,sz),c(150,150,145),DIAMOND)]
-    sm+=wall("Front","x",front,sx-sw/2,sx+sw/2,sh,1,SHOP,[(sx,8,0,8),(sx-14,10,2,9),(sx+14,10,2,9)],material=CONCRETE)
-    sm+=wall("Back","x",sz+sd/2-0.5,sx-sw/2,sx+sw/2,sh,1,SHOP,[(sx+16,4,0,7.5)],material=CONCRETE)
-    sm+=wall("West","z",sx-sw/2+0.5,sz-sd/2+1,sz+sd/2-1,sh,1,SHOP,material=CONCRETE)
-    sm+=wall("East","z",sx+sw/2-0.5,sz-sd/2+1,sz+sd/2-1,sh,1,SHOP,material=CONCRETE)
-    sm.append(part("Roof",(sw+1,1,sd+1),(sx,sh+0.5,sz),GREY_D,CONCRETE))
-    sm.append(part("Sign",(22,3,0.6),(sx,sh-1.5,front-0.8),c(180,40,40),SMOOTH))
-    sm.append(part("SignLight",(16,1.4,0.1),(sx,sh-1.5,front-1.15),c(240,230,200),NEON,props={"Transparency":0.2,"CanCollide":False}))
-    for i,dx in enumerate((-15,-7,1,9)): sm.append(part(f"Shelf{i}",(3,6,18),(sx+dx,3.2,sz+3),c(110,110,115),METAL))
-    for i,dx in enumerate((-14,-5)): sm.append(part(f"Checkout{i}",(5,3,2),(sx+dx,1.7,front+4),c(90,90,95),METAL))
-    sm.append(part("Freezer",(14,4,3),(sx+11,2.2,sz+sd/2-2.5),c(170,190,200),METAL))
-    for dx,dz in [(-11,6),(-3,-2),(5,9),(13,0),(18,-6)]:
-        loot.append(part("Crate",(2.6,2.6,2.6),(sx+dx,1.7,sz+dz),WOODC,WOOD))
-    for dx in (-20,20): loot.append(part("Safe",(3.4,4,3),(sx+dx,2.2,sz+sd/2-3),c(60,65,70),DIAMOND))
-    for i in range(5): sm.append(part(f"Trolley{i}",(1.6,2.2,2.4),(sx-20+i*9+rnd.uniform(-2,2),1.1,front-3.5),GREY_L,METAL,turn=rnd.uniform(0,90)))
-    wreck(rnd,loot,sx-14,front-14,90); wreck(rnd,loot,sx+16,front-13,80)
-    boss=[part("Spawn",(4,1,4),(sx,0.5,front-10),RED,NEON,props=HIDDEN,turn=180)]
-
-    # Gas station (east, between the two middle streets).
-    gx,gz=112,-30
-    gs=[part("Forecourt",(50,0.3,44),(gx,0.15,gz),c(90,90,92),CONCRETE),
-        part("Canopy",(26,1.2,16),(gx-6,9,gz),c(210,210,205),METAL),
-        part("CanopyStripe",(26.2,0.6,16.2),(gx-6,8.4,gz),RED,SMOOTH)]
-    for i,(dx,dz) in enumerate([(-17,-6),(-17,6),(5,-6),(5,6)]): gs.append(part(f"Pillar{i}",(1,8.4,1),(gx+dx,4.2,gz+dz),GREY_L,METAL))
-    for i,dx in enumerate((-12,-1)): gs.append(part(f"Pump{i}",(1.6,3.6,2.4),(gx+dx,1.8,gz),c(200,60,50),METAL))
-    gs+=wall("ShopFront","z",gx+14,gz-10,gz+10,9,0.8,SHOP,[(gz,4,0,7.5),(gz-6,4,2.5,6.5)],material=CONCRETE)
-    gs+=wall("ShopBack","z",gx+24,gz-10,gz+10,9,0.8,SHOP,material=CONCRETE)
-    gs+=wall("ShopNorth","x",gz+10,gx+14.4,gx+23.6,9,0.8,SHOP,material=CONCRETE)
-    gs+=wall("ShopSouth","x",gz-10,gx+14.4,gx+23.6,9,0.8,SHOP,material=CONCRETE)
-    gs.append(part("ShopRoof",(11,0.8,21),(gx+19,9.4,gz),GREY_D,CONCRETE))
-    gs.append(part("Counter",(2,3,6),(gx+21,1.6,gz+4),c(120,90,70),WOOD))
-    loot.append(part("Crate",(2.6,2.6,2.6),(gx+19,1.7,gz-5),WOODC,WOOD))
-    loot.append(part("Crate",(2.6,2.6,2.6),(gx+21,1.7,gz-7.5),WOODC,WOOD))
-    loot.append(part("Pile",(3,1.4,3),(gx-20,0.9,gz+15),GREY_D,CORRODED))
-    wreck(rnd,loot,gx-12,gz+5,0)
-
-    # Wrecked cars on the streets (all searchable), barricades, dumpsters, a police car.
-    for x,z,turn in [(-3,-120,8),(4,-48,-12),(-40,-66,85),(30,-73,95),(-78,-30,170),(78,40,10),(3,35,-6),(-120,12,90),
-                     (50,83,80),(-4,95,4),(-60,78,100),(120,8,92)]:
-        wreck(rnd,loot,x,z,turn)
-    for i,(x,z,turn) in enumerate([(-78,-58,0),(-72,-58,0),(72,100,0),(78,100,0),(37,10,90),(43,10,90)]):
-        props.append(part(f"Barrier{i}",(6,2.2,1.4),(x,1.1,z),GREY_L,CONCRETE,turn=turn))
-    props.append(model("PoliceCar",[part("Body",(4.6,2.4,8.6),(-8,1.3,14),c(230,230,230),SMOOTH,turn=70),
-        part("Lights",(3,0.5,0.8),(-8,2.75,14),c(60,80,200),NEON,turn=70,props={"CanCollide":False})]))
-    for i in range(8):
-        x=rnd.choice(NS)+rnd.choice([-1,1])*rnd.uniform(4,6); z=rnd.uniform(-140,125)
-        loot.append(part("Pile",(3,1.4,3),(x,0.9,z),GREY_D,CORRODED))
-    for i in range(6):
-        x=rnd.choice([-1,1])*rnd.uniform(15,140); z=rnd.choice(EW)+rnd.choice([-1,1])*11.5
-        props.append(part(f"Dumpster{i}",(5,3.4,3),(x,1.7,z),c(50,80,60),METAL))
-
-    # Street lamps: about two in three still work.
-    k=0
-    for x in NS:
-        for z in range(-130,125,40):
-            k+=1; lanterns+=street_lamp(f"L{k}",x+9.5,z+5,rnd.random()<0.65,0 if rnd.random()<0.85 else rnd.choice([-20,20]))
-    for z in EW:
-        for x in range(-140,141,45):
-            if abs(x)<15: continue
-            k+=1; lanterns+=street_lamp(f"L{k}",x,z+9.5,rnd.random()<0.65)
-
-    spawns=[part(f"Spawn{n}",(2,1,2),(x,0.6,z),RED,NEON,props=HIDDEN) for n,(x,z) in enumerate(
-        [(-150,-130),(150,-130),(-150,-40),(150,-40),(-150,40),(150,40),(-145,125),(145,125),(-110,-140),(110,-140),
-         (-38,-95),(38,-95),(-38,45),(38,45),(0,122),(110,60)])]
-    ex=60
-    extraction=[part("Beacon",(1.2,5,1.2),(ex+14,2.6,136),RED,NEON,children=[light(22,1.2,RED)]),
-                part("BeaconBase",(3,1,3),(ex+14,0.6,136),GREY_D,METAL),
-                part("Jetty",(10,1,24),(ex,-0.6,162),WOODC,WOODPLANKS),
-                part("Zone",(12,10,24),(ex,4,162),c(90,200,120),SMOOTH,props=HIDDEN),
-                model("Boat",[part("Hull",(10,3,22),(ex+11,-0.5,164),WHITE,SMOOTH),part("Deck",(8.4,0.4,20),(ex+11,1.2,164),WOODC,WOODPLANKS),
-                              part("Cabin",(5,5,6),(ex+11,4,169),WHITE,SMOOTH),part("Gangway",(4,0.4,6),(ex+5,0.3,162),WOODC,WOODPLANKS)])]
-    return "Outskirts",model("Outskirts",[model("Island",world),folder("Houses",houses),folder("Gardens",gardens),
-        model("Supermarket",sm),model("GasStation",gs),folder("Props",props),folder("Loot",loot),folder("Spawns",spawns),
-        folder("Lanterns",lanterns),folder("Boss",boss),model("Extraction",extraction),
-        part("StartSpawn",(8,1,8),(0,0.5,-140),GREY_L,SMOOTH,props=HIDDEN,turn=180)])
 
 # ---------------------------------------------------------------- Area 2: Industriële fabriek
 TOXIC=c(120,200,40); YELLOW=c(220,170,40); SODIUM=c(255,170,80); STEEL=c(105,110,118); STEEL_D=c(62,66,72)
@@ -565,9 +400,13 @@ def military():
 out=os.path.join(os.path.dirname(__file__),"..","src","world","ExpeditionMaps")
 os.makedirs(out,exist_ok=True)
 def count(node): return 1+sum(count(ch) for ch in node.get("Children",[]))
-for name,m in [outskirts(),factory(),military()]:
+BUILD={"Outskirts":outskirts,"Factory":factory,"Military":military}
+for name,m in [BUILD[n]() for n in sys.argv[1:] or BUILD]: # names = only these maps
     m.pop("Name") # Rojo takes the name from the file
-    json.dump(m,open(os.path.join(out,name+".model.json"),"w"),indent=1)
+    # beside the maps folder first, then swapped in: `rojo serve` must never read a half-written map
+    temp=os.path.join(out,"..",name+".tmp")
+    with open(temp,"w",newline="\n") as f: json.dump(m,f,separators=(",",":")) if name=="Outskirts" else json.dump(m,f,indent=1)
+    os.replace(temp,os.path.join(out,name+".model.json"))
     kinds={}
     for ch in m["Children"]:
         if ch["Name"]=="Loot":

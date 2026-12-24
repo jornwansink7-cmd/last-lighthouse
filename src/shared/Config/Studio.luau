@@ -33,7 +33,7 @@ local Studio = {
 	difficulty = "Normal", -- key in Config/Difficulty
 	storyStage = 1,
 	storySearchTest = false, -- true: the Story place loads the test map with every way of searching (StorySearch.testMap)
-	expeditionArea = "Military", -- key in Config/Expeditions
+	expeditionArea = "Outskirts", -- key in Config/Expeditions
 	startWave = 1, -- Defense: begin at this wave
 	wavePause = 3 :: number?, -- Defense: seconds between waves instead of Config/Waves.pauseBetweenWaves (nil = normal)
 

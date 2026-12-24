@@ -438,13 +438,28 @@ STORY_COLORS["DefenseG"] = [  # Defense maps: one big landmark behind every map 
     ("DG_GOLD", "#D8B040"), ("DG_CLOUD", "#F4F6FA"), ("DG_VOID_ROCK", "#2E2638"), ("DG_VOID_ROCK_DARK", "#1A1622"),
     ("DG_RIFT_GLOW", "#A050F0"), ("DG_BONE", "#C8C0AE"),
 ]
+STORY_COLORS["ExpMapA"] = [  # Schrootexpeditie area 1: houses, wrecks, plants and the scrap itself
+    ("OU_WOOD", "#7A5A3C"), ("OU_WOOD_DARK", "#4E3826"), ("OU_WOOD_LIGHT", "#9E7A50"), ("OU_CREAM", "#E2D6B8"), ("OU_SIDING", "#CDBF9E"), ("OU_SIDING_DARK", "#A89A7C"), ("OU_WHITE", "#E6E4DC"),
+    ("OU_WHITE_DIRTY", "#C2BEB0"), ("OU_BLUE_WALL", "#7E98A8"), ("OU_BLUE_WALL_LIGHT", "#9CB2BE"), ("OU_BLUE_WALL_DARK", "#5E7684"), ("OU_GREEN_WALL", "#93A07C"), ("OU_GREEN_WALL_LIGHT", "#AEB896"), ("OU_GREEN_WALL_DARK", "#707C5C"),
+    ("OU_BRICK", "#94523E"), ("OU_BRICK_LIGHT", "#B06A50"), ("OU_BRICK_DARK", "#6E3A2E"), ("OU_SAND", "#BCA27A"), ("OU_SAND_LIGHT", "#D2BC94"), ("OU_SAND_DARK", "#94805E"), ("OU_PLASTER", "#C8BEA6"),
+    ("OU_PLASTER_DARK", "#A09680"), ("OU_ROOF_RED", "#A04A38"), ("OU_ROOF_RED_DARK", "#7A3428"), ("OU_ROOF_GREY", "#5A5E68"), ("OU_ROOF_DARK", "#3E424C"), ("OU_ROOF_BROWN", "#7E5C44"), ("OU_ROOF_BROWN_DARK", "#5C4232"),
+    ("OU_FLOOR", "#8E6C48"), ("OU_FLOOR_LIGHT", "#A68258"), ("OU_FLOOR_DARK", "#6A4E34"), ("OU_TILE", "#C4C2B6"), ("OU_TILE_DARK", "#8E9490"), ("OU_GLASS", "#34424E"), ("OU_GLASS_EDGE", "#9CC0C8"),
+    ("OU_METAL", "#8A9096"), ("OU_METAL_DARK", "#50565E"), ("OU_METAL_LIGHT", "#B2B8BC"), ("OU_RUST", "#96562E"), ("OU_RUST_LIGHT", "#B87440"), ("OU_RUST_DARK", "#663A22"), ("OU_CONCRETE", "#96948C"),
+    ("OU_CONCRETE_DARK", "#706E68"), ("OU_CONCRETE_LIGHT", "#B0AEA4"), ("OU_IVY", "#4C7A34"), ("OU_IVY_LIGHT", "#6C9C44"), ("OU_IVY_DARK", "#345824"), ("OU_MOSS", "#6E8A3E"), ("OU_GRASS", "#6E9440"),
+    ("OU_GRASS_LIGHT", "#90B054"), ("OU_GRASS_DARK", "#4E7032"), ("OU_LEAF", "#547E36"), ("OU_LEAF_LIGHT", "#769E48"), ("OU_LEAF_DARK", "#385A28"), ("OU_DRY", "#A08A44"), ("OU_DRY_LIGHT", "#C2AA5C"),
+    ("OU_BARK", "#6A5038"), ("OU_BARK_DARK", "#4A3828"), ("OU_FLOWER", "#E8C0D8"), ("OU_MUD", "#5E4C38"), ("OU_BLACK", "#1E1E22"), ("OU_BAG", "#34363E"), ("OU_BLUE", "#46709C"),
+    ("OU_BLUE_LIGHT", "#6890B8"), ("OU_BLUE_DARK", "#304E72"), ("OU_VAN", "#B87A34"), ("OU_VAN_LIGHT", "#D2964C"), ("OU_VAN_DARK", "#88561F"), ("OU_BURNT", "#3C3632"), ("OU_RED", "#B4402E"),
+    ("OU_RED_DARK", "#7E2C22"), ("OU_YELLOW", "#D8AC3A"), ("OU_GREEN", "#48704A"), ("OU_GREEN_DARK", "#335236"), ("OU_COUCH", "#8C4E4A"), ("OU_COUCH_DARK", "#6A3838"), ("OU_DOOR", "#3E6656"),
+    ("OU_DOOR_DARK", "#2C4A3E"), ("OU_BRASS", "#C89C48"), ("OU_COPPER", "#C87848"), ("OU_CARD", "#B08C5C"), ("OU_CARD_DARK", "#8C6C44"), ("OU_CRATE", "#A87E4A"), ("OU_CRATE_LIGHT", "#C69A60"),
+    ("OU_CRATE_DARK", "#78582F"), ("OU_SAFE", "#5C6670"), ("OU_SAFE_DARK", "#424A54"), ("OU_LAMP_GLOW", "#FFC46C"), ("OU_RED_GLOW", "#F03C30"),
+]
 STORY_COLORS["AttachPreview"] = STORY_COLORS["Weapons"]
 STORY_COLORS["Keeper"] = STORY_COLORS["Smithy"]  # the ghost fisherman: the colours of the smithy, so its texture fits
 
 
 def use_story_palette(name):
     """Call this before importing the shape modules: they copy COLORS."""
-    kept = [] if name in ("Chests", "Weapons", "Attachments", "AttachPreview") or name.startswith(("Island", "Defense", "StoryMap")) else [(n, c) for n, c in PALETTE if not n.startswith(STORY_DROP)]
+    kept = [] if name in ("Chests", "Weapons", "Attachments", "AttachPreview") or name.startswith(("Island", "Defense", "StoryMap", "ExpMap")) else [(n, c) for n, c in PALETTE if not n.startswith(STORY_DROP)]
     PALETTE[:] = kept + STORY_COLORS[name]
     assert len(PALETTE) <= GRID * GRID
     COLORS.clear()

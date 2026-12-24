@@ -257,6 +257,7 @@ local function onSearch(player: Player, part: BasePart, prompt: ProximityPrompt)
 	end
 	prompt.Enabled = false
 	part.Color = part.Color:Lerp(Color3.new(0, 0, 0), 0.5)
+	part:SetAttribute("Searched", true) -- ExpeditionMapModelsController shows the emptied model
 	local amount = math.max(1, math.floor(random:NextInteger(kind.min, kind.max) * area.scrap + 0.5))
 	local fitted = addToBackpack(player, amount)
 	WorldSound.play("Rummage", part.Position)
@@ -379,6 +380,7 @@ local function loadMap()
 	end
 	local newMap = source:Clone() :: Model
 	newMap.Name = "Map"
+	newMap.ModelStreamingMode = Enum.ModelStreamingMode.Persistent -- the voxel models need every marker
 	newMap.Parent = workspace
 	map = newMap
 	EnemyAI.setGround({ newMap, workspace.Terrain })
