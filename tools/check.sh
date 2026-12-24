@@ -17,23 +17,32 @@ declare -A DIRS=(
 	[expedition]="src/shared src/first src/common src/match src/expedition"
 )
 
-for place in lobby defense story expedition; do
+check() { # one place; prints its findings, returns 1 when something is wrong
+	local place="$1"
 	echo "== $place"
 	if ! rojo build "$place.project.json" -o "$OUT/$place.rbxl" >/dev/null; then
 		echo "rojo build failed"
-		status=1
-		continue
+		return 1
 	fi
 	if [ -z "$DEFS" ]; then
 		echo "(no type definitions given: skipping luau-lsp)"
-		continue
+		return 0
 	fi
 	rojo sourcemap "$place.project.json" -o "$OUT/$place.sourcemap.json" >/dev/null
 	# shellcheck disable=SC2086
-	if ! luau-lsp analyze --platform=roblox --sourcemap="$OUT/$place.sourcemap.json" \
-		--definitions="$DEFS" --ignore="**/Packages/**" ${DIRS[$place]}; then
-		status=1
-	fi
+	luau-lsp analyze --platform=roblox --sourcemap="$OUT/$place.sourcemap.json" \
+		--definitions="$DEFS" --ignore="**/Packages/**" ${DIRS[$place]}
+}
+
+# The places do not depend on each other: check them at the same time, print them in order.
+declare -A PIDS
+for place in lobby defense story expedition; do
+	check "$place" >"$OUT/$place.log" 2>&1 &
+	PIDS[$place]=$!
+done
+for place in lobby defense story expedition; do
+	wait "${PIDS[$place]}" || status=1
+	cat "$OUT/$place.log"
 done
 
 if [ $status -eq 0 ]; then

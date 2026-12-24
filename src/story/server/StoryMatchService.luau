@@ -35,6 +35,7 @@ local BossRole = require(script.Parent.Match.Roles.Boss)
 local CombatService = require(script.Parent.Match.CombatService)
 local SurvivorService = require(script.Parent.SurvivorService)
 local StoryObjectives = require(script.Parent.StoryObjectives)
+local MapLift = require(script.Parent.MapLift)
 local WorldSound = require(script.Parent.Match.WorldSound)
 
 local Attr = GameState.Attributes
@@ -46,8 +47,6 @@ local ZONE_CHECK_INTERVAL = 0.2 -- seconds between checks whether a player walke
 local ROOM_CHECK_INTERVAL = 0.5 -- seconds to wait when the enemy limit is reached
 local SPAWN_JITTER = 4 -- studs around a spawn point
 local SPAWN_HEIGHT = 3 -- studs above the start spawn where characters appear
-
-local TREASURE_WALL_NAME = "CrackedWall" -- part in Map.Treasure
 
 local StoryMatchService = {}
 
@@ -67,8 +66,6 @@ local objectives: StoryObjectives.Runner? = nil -- the steps of a new map
 local enemyEncounter: { [Model]: StoryStages.Encounter } = {}
 local searched: { [string]: boolean } = {}
 local clueFound = false
-local treasureHits = 0 -- shots on Map.Treasure.CrackedWall this match (stage 8)
-local treasureOpened = false
 local boatPrompt: ProximityPrompt? = nil
 local random = Random.new()
 
@@ -263,6 +260,13 @@ local function startObjectives()
 		zoneLeft = function(zone: string): number
 			return zoneLeft[zone] or -1
 		end,
+		reward = function(coins: number)
+			for _, player in Players:GetPlayers() do
+				DataService.addCoins(player, coins)
+			end
+			coinsEarned += coins
+			storyText((string.gsub(StoryStages.coinsText, "{coins}", tostring(coins))))
+		end,
 		changed = publish,
 		finished = function()
 			if matchToken == match and state == States.Playing then
@@ -377,13 +381,7 @@ local function loadMap()
 		end
 	end
 	EnemyAI.setGround({ newMap, workspace.Terrain })
-	-- The cracked wall of a treasure room reacts to shots (set here too, in case a sync dropped the
-	-- attribute from the map file).
-	local treasure = newMap:FindFirstChild("Treasure")
-	local wall = treasure and treasure:FindFirstChild(TREASURE_WALL_NAME)
-	if wall and wall:IsA("BasePart") then
-		wall:SetAttribute(CombatService.SHOOT_TARGET_ATTRIBUTE, true)
-	end
+	MapLift.attach(newMap)
 
 	local buildings = newMap:FindFirstChild("Buildings")
 	if buildings then
@@ -448,7 +446,6 @@ local function startMatch()
 	guardsLeft = -1
 	clueFound = false
 	kills, coinsEarned = 0, 0
-	treasureHits, treasureOpened = 0, false
 	state = States.Playing
 	loadMap()
 	startObjectives()
@@ -523,32 +520,10 @@ local function onPlayerAdded(player: Player)
 	end
 end
 
--- Stage 8: shooting the cracked wall often enough breaks it open; everyone gets the treasure.
 local function onTargetShot(part: BasePart, shooter: Player)
 	if objectives and state == States.Playing then
 		objectives.shot(part, shooter)
 	end
-	if part.Name ~= TREASURE_WALL_NAME or treasureOpened or state ~= States.Playing or not map or not part:IsDescendantOf(map) then
-		return
-	end
-	local settings = StoryStages.treasure
-	treasureHits += 1
-	if treasureHits < settings.wallHits then
-		return
-	end
-	treasureOpened = true
-	local blast = Instance.new("Explosion")
-	blast.Position = part.Position
-	blast.BlastPressure = 0 -- visual only
-	blast.DestroyJointRadiusPercent = 0
-	blast.Parent = workspace
-	part:Destroy()
-	for _, player in Players:GetPlayers() do
-		DataService.addCoins(player, settings.coins)
-	end
-	coinsEarned += settings.coins
-	storyText((string.gsub(settings.text, "{coins}", tostring(settings.coins))))
-	publish()
 end
 
 local function onEnemyKilled(model: Model, _roleId: string, _killer: Player?, coins: number)

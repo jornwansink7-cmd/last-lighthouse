@@ -21,6 +21,7 @@
 --               (carry, dive and marks: parts with the same name are spots for one thing, one is picked per match)
 --   defend      Zone (box) and Spawns: stay in the zone for `duration` seconds while enemies come.
 --   clear       defeat the group of encounter zone `zone` (Map.Zones).
+-- Map.Gates.<step id>: parts that block a way until that step is done (then they fade).
 -- Every step folder may have Spawns/<part>: the step's `enemies` come from there when it starts.
 
 local StorySearch = {}
@@ -40,6 +41,7 @@ export type Step = {
 	interval: number?, -- defend: seconds between two groups
 	enemies: { [string]: number }?, -- role id -> count, sent when the step starts (defend: per group)
 	failEnemies: { [string]: number }?, -- lock/code/fish failure: the noise brings these
+	coins: number?, -- coins for everyone when the step is done
 	zone: string?, -- clear: encounter zone in Map.Zones whose group must be defeated
 }
 

@@ -1,9 +1,10 @@
 --!strict
 -- Damaging areas on Story and Defense maps, for players only (enemies walk through them):
 --   PoisonCloud (stage 11): parts with that attribute or directly in Map.PoisonClouds
+--   IceWater    (stage 7): parts with that attribute or directly in Map.IceWater (WaterService also slows there)
 --   Lava        (stage 13, Defense Vulkaanvuurtoren): parts with that attribute or directly in Map.Lava
 -- A player whose feet are inside such a part's box takes the hazard's damage every interval
--- (Config/StoryStages poisonCloud / lava). The parts have no collision or raycasts.
+-- (Config/StoryStages poisonCloud / iceWater / lava). The parts have no collision or raycasts.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -28,6 +29,7 @@ local HazardService = {}
 
 local hazards: { Hazard } = {
 	{ attribute = "PoisonCloud", folder = "PoisonClouds", settings = StoryStages.poisonCloud, parts = {}, elapsed = 0 },
+	{ attribute = "IceWater", folder = "IceWater", settings = StoryStages.iceWater, parts = {}, elapsed = 0 },
 	{ attribute = "Lava", folder = "Lava", settings = StoryStages.lava, parts = {}, elapsed = 0 },
 }
 

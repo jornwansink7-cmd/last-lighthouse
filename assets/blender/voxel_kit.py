@@ -392,6 +392,20 @@ STORY_COLORS["StoryMapA"] = [  # Story maps of stages 2-5: huts, wrecks, swamp t
     ("MP_MOSS", "#4A5E3A"), ("MP_DIRT", "#5A4A38"), ("MP_DEADWOOD", "#4A4038"), ("MP_DEADWOOD_DARK", "#302A24"),
     ("MP_PAINT_TEAL", "#3E7E7A"), ("MP_PAINT_WHITE", "#D8D2C0"), ("MP_CANDLE_GLOW", "#FFC24A"),
 ]
+STORY_COLORS["StoryMapB"] = [  # Story maps of stages 6-10: mine, ice, pirates, lagoon, town
+    ("MQ_WOOD", "#7A5638"), ("MQ_WOOD_DARK", "#4C3624"), ("MQ_WOOD_LIGHT", "#A07A4C"), ("MQ_METAL", "#7E848C"), ("MQ_METAL_DARK", "#494E56"), ("MQ_RUST", "#8C5230"),
+    ("MQ_IRON", "#33363E"), ("MQ_IRON_LIGHT", "#565A66"), ("MQ_BRASS", "#C89A44"), ("MQ_ROCK", "#6C665E"), ("MQ_ROCK_DARK", "#48443E"), ("MQ_STONE", "#8C867A"),
+    ("MQ_STONE_DARK", "#5E5A52"), ("MQ_STONE_LIGHT", "#ACA698"), ("MQ_BLACK", "#1C1C22"), ("MQ_BONE", "#DED6BE"), ("MQ_LAMP_GLOW", "#FFC878"), ("MQ_CRYSTAL_GLOW", "#4AD8C4"),
+    ("MQ_CRYSTAL_CORE_GLOW", "#A8F8E8"), ("MQ_ICE", "#94CCEC"), ("MQ_ICE_LIGHT", "#CCEAFA"), ("MQ_ICE_DARK", "#649EC8"), ("MQ_SNOW", "#F0F5FA"), ("MQ_HULL", "#5C4A42"),
+    ("MQ_HULL_DARK", "#3C302C"), ("MQ_HULL_LIGHT", "#7C6656"), ("MQ_SAIL", "#C8C4B4"), ("MQ_SAIL_DARK", "#9A968A"), ("MQ_TENT", "#D07A34"), ("MQ_TENT_DARK", "#A05A28"),
+    ("MQ_TENT_LIGHT", "#E89A50"), ("MQ_CLOTH", "#6A5A54"), ("MQ_CLOTH_DARK", "#524640"), ("MQ_FLAG", "#E6503A"), ("MQ_FLAG_DARK", "#B03A2C"), ("MQ_BARK", "#6A4E34"),
+    ("MQ_BARK_DARK", "#4A3624"), ("MQ_LEAF", "#3E7A38"), ("MQ_LEAF_DARK", "#2A5628"), ("MQ_LEAF_LIGHT", "#5E9C48"), ("MQ_THATCH", "#A89458"), ("MQ_MOSS", "#5A7A40"),
+    ("MQ_GREEN_GLOW", "#78FF96"), ("MQ_RED", "#C04438"), ("MQ_RED_GLOW", "#F23A32"), ("MQ_TEAL", "#3E7E80"), ("MQ_TEAL_DARK", "#2C5A5E"), ("MQ_CORAL", "#E88AA8"),
+    ("MQ_CORAL_GLOW", "#E860B0"), ("MQ_CORAL_CORE_GLOW", "#FFB0DC"), ("MQ_DRIFT", "#8A9088"), ("MQ_DRIFT_DARK", "#646A64"), ("MQ_DRIFT_LIGHT", "#AAB0A6"), ("MQ_BRICK", "#8A5244"),
+    ("MQ_BRICK_DARK", "#643A32"), ("MQ_BRICK_LIGHT", "#A66A58"), ("MQ_GREY", "#70747E"), ("MQ_GREY_DARK", "#50545E"), ("MQ_GREY_LIGHT", "#8C909A"), ("MQ_ROOF", "#3C3E48"),
+    ("MQ_WINDOW_GLOW", "#F2C470"), ("MQ_GLASS", "#2C3644"), ("MQ_DOOR", "#3E5A4A"), ("MQ_DOOR_DARK", "#2A4034"), ("MQ_CAR", "#9A443A"), ("MQ_CAR_DARK", "#5E2C28"),
+    ("MQ_PIPE", "#5E6862"), ("MQ_SLIME", "#5A8A34"), ("MQ_SLIME_GLOW", "#8CE044"),
+]
 STORY_COLORS["DefenseG"] = [  # Defense maps: one big landmark behind every map (block 3)
     ("DG_NEON_WALL", "#2C2E3C"), ("DG_NEON_WALL_DARK", "#1C1E28"), ("DG_WINDOW_GLOW", "#E8C46A"), ("DG_PINK_GLOW", "#D04A9A"),
     ("DG_CYAN_GLOW", "#3AC8D8"), ("DG_RED_GLOW", "#F03A32"), ("DG_STEEL", "#8A8E98"), ("DG_STEEL_DARK", "#5A5E68"),

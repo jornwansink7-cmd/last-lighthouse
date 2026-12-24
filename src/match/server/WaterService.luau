@@ -1,6 +1,6 @@
 --!strict
 -- Slow water (story stage 3, Defense Onderwaterkoepel): parts in Workspace.Map with the attribute SlowWater, or directly in
--- Map.Water. Whoever stands
+-- Map.Water or Map.IceWater (stage 7). Whoever stands
 -- in one (feet inside its box) walks at StoryStages.waterSlowMultiplier of their speed: players
 -- through their WalkSpeed, enemies through EnemySpeed (attribute InWater). Flyers are above it,
 -- walkways and islets stand higher than its top. The water itself has no collision or raycasts.
@@ -19,7 +19,7 @@ local EnemyAI = require(script.Parent.EnemyAI)
 local EnemySpeed = require(script.Parent.EnemySpeed)
 
 local SLOW_WATER_ATTRIBUTE = "SlowWater"
-local WATER_FOLDER = "Water" -- every part directly in Map.Water counts as well
+local WATER_FOLDERS = { "Water", "IceWater" } -- every part directly in one of these in Map counts as well
 local ELECTRIC_ATTRIBUTE = "ElectricWater"
 local ELECTRIC_FOLDER = "ElectricWater"
 local FLICKER_STEP = 0.15 -- seconds between two flicker frames
@@ -45,7 +45,7 @@ local function collectWater()
 		return
 	end
 	for _, item in map:GetDescendants() do
-		local inWaterFolder = item.Parent ~= nil and item.Parent.Name == WATER_FOLDER and item.Parent.Parent == map
+		local inWaterFolder = item.Parent ~= nil and table.find(WATER_FOLDERS, item.Parent.Name) ~= nil and item.Parent.Parent == map
 		if item:IsA("BasePart") and (item:GetAttribute(SLOW_WATER_ATTRIBUTE) == true or inWaterFolder) then
 			table.insert(waterParts, item)
 		end

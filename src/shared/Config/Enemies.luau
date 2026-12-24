@@ -65,6 +65,7 @@ local Enemies = {
 	groundProbeHeight = 4, -- studs above the feet where the ground ray starts (highest step they walk up)
 
 	-- Flyer: flies at flyHeight, straight to its target, and dives when it gets close.
+	otherLevelHeight = 10, -- maps with tunnels (Map.Nav): a height difference above this is another level
 	flyHeight = 12, -- studs above the ground
 	flyerDiveDistance = 16, -- horizontal studs from the target where the dive starts
 	flyerAttackHeight = 3, -- studs above the target's position while attacking

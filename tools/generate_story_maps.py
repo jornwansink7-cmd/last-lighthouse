@@ -1,7 +1,7 @@
 # Generates the new Story maps: src/world/StoryMaps/<name>.model.json
 # Run: python tools/generate_story_maps.py           (Blender's python.exe works too)
 #      python tools/generate_story_maps.py Stage1     (only these maps)
-# Stages that are not here yet still come from tools/generate_story_maps.ps1 (the old generator).
+# Stages 6-10 are in tools/story_stages_b.py. Stages 11-15 still come from tools/generate_story_maps.ps1 (the old generator).
 #
 # What StoryMatchService and StoryObjectives read from a map (Roblox: +Z is north, the route
 # runs from the harbour in the south to the goal in the north):
@@ -17,7 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "src", "world", "StoryMaps")
 
 PLASTIC=256; SMOOTH=272; NEON=288; WOOD=512; PLANKS=528; SLATE=800; CONCRETE=816; COBBLE=880
-ROCK=896; METAL=1088; MUD_M=1344; FABRIC=1312; GRASS=1280; SAND=1296; GROUND=1360; GLASS=1568; MUD=1344
+ROCK=896; METAL=1088; MUD_M=1344; FABRIC=1312; GRASS=1280; SAND=1296; ICE=1536; SNOW=1328; BRICK=848; GROUND=1360; GLASS=1568; MUD=1344
 CYLINDER=2; BALL=0
 FRONT_FACE=5  # NormalId.Front
 
@@ -170,7 +170,9 @@ class Rects:
     def all(self): return self.done+list(self.open.values())
 
 def ground(bounds,height,look,cell=2,bottom=-10):
-    """`height(x, z)` -> top (None = no ground); `look(top, x, z)` -> (name, rgb, material)."""
+    """`height(x, z)` -> top (None = no ground); `look(top, x, z)` -> (name, rgb, material).
+    `bottom`: a number, or a function (x, z) for a layer that hangs over rooms (mines, sewers)."""
+    low=bottom if callable(bottom) else (lambda x,z: bottom)
     x0,x1,z0,z1=bounds; rects=Rects()
     z=z0
     while z<z1:
@@ -180,7 +182,7 @@ def ground(bounds,height,look,cell=2,bottom=-10):
             if x<x1:
                 xc,zc=x+cell/2,z+cell/2; top=height(xc,zc)
                 if top is not None:
-                    top=round(top*2)/2; name,rgb,mat=look(top,xc,zc); key=(top,name,tuple(rgb),mat)
+                    top=round(top*2)/2; name,rgb,mat=look(top,xc,zc); key=(top,name,tuple(rgb),mat,low(xc,zc))
             if run and key==run[0]: run[2]=x+cell
             else:
                 if run: rects.add(run[0],run[1],run[2],z,z+cell)
@@ -188,12 +190,19 @@ def ground(bounds,height,look,cell=2,bottom=-10):
             x+=cell
         z+=cell
     parts=[]
-    for (top,name,rgb,mat),a,b,za,zb in rects.all():
-        parts.append(part(name,(b-a,top-bottom,zb-za),((a+b)/2,(top+bottom)/2,(za+zb)/2),list(rgb),mat))
+    for (top,name,rgb,mat,under),a,b,za,zb in rects.all():
+        parts.append(part(name,(b-a,top-under,zb-za),((a+b)/2,(top+under)/2,(za+zb)/2),list(rgb),mat))
     return parts
 
-def sea(size=1400,solid=True):
-    """solid=False: you walk under the surface (diving) instead of on it."""
+def sea(size=1400,solid=True,hole=None):
+    """solid=False: you walk under the surface (diving) instead of on it.
+    hole = (x0, x1, z0, z1): no sea there (rooms under the ground)."""
+    if hole:
+        x0,x1,z0,z1=hole; s=size/2; out=[]
+        for a,b,q,w in ((-s,x0,-s,s),(x1,s,-s,s),(x0,x1,-s,z0),(x0,x1,z1,s)):
+            out.append(part("Sea",(b-a,1,w-q),((a+b)/2,-3.5,(q+w)/2),SEA_C,GLASS,{"Transparency":0.25,"CanQuery":False,"CanCollide":solid}))
+            out.append(part("SeaFloor",(b-a,1,w-q),((a+b)/2,-12,(q+w)/2),SEA_DEEP,NEON,{"CanQuery":False}))
+        return out
     return [part("Sea",(size,1,size),(0,-3.5,0),SEA_C,GLASS,{"Transparency":0.25,"CanQuery":False,"CanCollide":solid}),
             part("SeaFloor",(size,1,size),(0,-12,0),SEA_DEEP,NEON,{"CanQuery":False})]
 
@@ -228,6 +237,20 @@ def palm(x,y,z,rng):
         a=k*60+rng.uniform(-10,10)
         parts.append(part("Leaf",(1.6,0.3,6),(top[0]+math.sin(math.radians(a))*2.6,top[1]-0.5,top[2]+math.cos(math.radians(a))*2.6),c(70,120,60),GRASS,GHOST,turn=a,tilt=18))
     return parts
+
+def nav(nodes,links,floor,fly=None):
+    """Map.Nav for match/server/WalkGraph: nodes {name: (x, z)} or (x, z, floor), links "a-b-c, d-e"."""
+    joined={n:[] for n in nodes}
+    for chain in links.split(","):
+        names=chain.strip().split("-")
+        for a,b in zip(names,names[1:]): joined[a].append(b)
+    parts=[]
+    for n,p in nodes.items():
+        y=p[2] if len(p)>2 else floor(p[0],p[1])
+        h=hidden(n,(1,1,1),(p[0],y+3.5,p[1])); h["Children"]=[{"Name":"Links","ClassName":"StringValue","Properties":{"Value":",".join(joined[n])}}]
+        parts.append(h)
+    if fly: parts.append({"Name":"FlyHeight","ClassName":"NumberValue","Properties":{"Value":fly}})
+    return folder("Nav",parts)
 
 def write(name,children):
     os.makedirs(OUT,exist_ok=True)
@@ -1030,5 +1053,8 @@ def stage5():
 MAPS={"Stage1":stage1,"Stage2":stage2,"Stage3":stage3,"Stage4":stage4,"Stage5":stage5,"SearchTest":search_test}
 
 if __name__=="__main__":
+    sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+    import story_stages_b   # stages 6-10 (it uses the building blocks above)
+    MAPS.update(story_stages_b.MAPS)
     wanted=sys.argv[1:] or list(MAPS)
     for name in wanted: MAPS[name]()

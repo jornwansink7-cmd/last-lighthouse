@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
 local EnemyAI = require(script.Parent.Parent.EnemyAI)
+local WalkGraph = require(script.Parent.Parent.WalkGraph)
 
 local STOP_FRACTION = 0.6 -- horizontal stop distance as a fraction of the attack range
 
@@ -24,13 +25,15 @@ function Flyer.step(enemy: EnemyAI.Enemy, dt: number)
 	local config = enemy.config
 	local feet = enemy.feet
 
-	-- Horizontal: straight towards the target.
-	local toTarget = Vector3.new(target.position.X - feet.X, 0, target.position.Z - feet.Z)
+	-- Horizontal: straight towards the target (in tunnels along the way there, Map.Nav).
+	local waypoint = WalkGraph.waypoint(feet, target.position, enemy.state)
+	local aim = waypoint or target.position
+	local toTarget = Vector3.new(aim.X - feet.X, 0, aim.Z - feet.Z)
 	local horizontal = toTarget.Magnitude
 	if horizontal > 0.01 then
 		enemy.facing = toTarget.Unit
 	end
-	local stop = config.attackRange * STOP_FRACTION
+	local stop = if waypoint then 0 else config.attackRange * STOP_FRACTION
 	if horizontal > stop then
 		local stepSize = math.min(enemy.humanoid.WalkSpeed * dt, horizontal - stop)
 		feet += toTarget.Unit * stepSize
@@ -39,9 +42,11 @@ function Flyer.step(enemy: EnemyAI.Enemy, dt: number)
 
 	-- Vertical: cruise above the ground, dive to the target's height when close.
 	local desiredY: number
-	if horizontal > Enemies.flyerDiveDistance then
-		local ground = EnemyAI.groundAt(Vector3.new(feet.X, target.position.Y, feet.Z))
-		desiredY = (if ground then ground.Y else target.position.Y) + Enemies.flyHeight
+	if horizontal > Enemies.flyerDiveDistance or waypoint then
+		-- In a tunnel the ground right below counts, not the level the target is on.
+		local lookFrom = if WalkGraph.active() then feet.Y else target.position.Y
+		local ground = EnemyAI.groundAt(Vector3.new(feet.X, lookFrom, feet.Z))
+		desiredY = (if ground then ground.Y else target.position.Y) + (WalkGraph.flyHeight() or Enemies.flyHeight)
 	else
 		desiredY = target.position.Y + Enemies.flyerAttackHeight - config.size.Y / 2
 	end

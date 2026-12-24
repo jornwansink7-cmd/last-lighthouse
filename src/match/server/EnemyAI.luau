@@ -13,6 +13,7 @@ local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local StorySearch = require(ReplicatedStorage.Shared.Config.StorySearch)
 local EnemyRoute = require(script.Parent.EnemyRoute)
+local WalkGraph = require(script.Parent.WalkGraph)
 local WorldSound = require(script.Parent.WorldSound)
 
 local ENEMY_TAG = "Enemy"
@@ -203,7 +204,17 @@ end
 function EnemyAI.walkTowards(enemy: Enemy, point: Vector3, dt: number, stopDistance: number): number
 	local toPoint = flat(point - enemy.feet)
 	local distance = toPoint.Magnitude
-	local waypoint = if distance > stopDistance then EnemyRoute.waypoint(enemy.feet, point, enemy.state) else nil
+	if WalkGraph.active() then
+		-- Tunnels: someone on another level is not close, even right above or below.
+		local height = math.abs(point.Y - enemy.feet.Y)
+		if height > Enemies.otherLevelHeight then
+			distance += height
+		end
+	end
+	local waypoint = nil
+	if distance > stopDistance then
+		waypoint = EnemyRoute.waypoint(enemy.feet, point, enemy.state) or WalkGraph.waypoint(enemy.feet, point, enemy.state)
+	end
 	if waypoint then
 		local toWaypoint = flat(waypoint - enemy.feet)
 		local left = toWaypoint.Magnitude
@@ -215,10 +226,10 @@ function EnemyAI.walkTowards(enemy: Enemy, point: Vector3, dt: number, stopDista
 		EnemyAI.place(enemy)
 		return distance
 	end
-	if distance > 0.01 then
+	if toPoint.Magnitude > 0.01 then
 		enemy.facing = toPoint.Unit
 	end
-	if distance > stopDistance then
+	if distance > stopDistance and toPoint.Magnitude > 0.01 then
 		local step = math.min(enemy.humanoid.WalkSpeed * dt, distance - stopDistance)
 		local nextFeet = enemy.feet + toPoint.Unit * step
 		enemy.feet = EnemyAI.groundAt(nextFeet) or nextFeet

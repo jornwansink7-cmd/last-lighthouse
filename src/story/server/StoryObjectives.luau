@@ -13,7 +13,10 @@ local StorySearch = require(ReplicatedStorage.Shared.Config.StorySearch)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 
+local Util = require(script.Parent.Search.Util)
+
 local Attr = GameState.Attributes
+local GATE_FADE = 1 -- seconds
 
 local StoryObjectives = {}
 
@@ -23,6 +26,7 @@ export type Hooks = {
 	sound: (name: string, position: Vector3) -> (),
 	spawn: (enemies: { [string]: number }, points: { Vector3 }) -> (),
 	zoneLeft: (zone: string) -> number, -- enemies of an encounter zone still alive (-1 = not come yet)
+	reward: (coins: number) -> (), -- coins for everyone
 	changed: () -> (), -- the objective text changed
 	finished: () -> (), -- the last step is done
 }
@@ -185,6 +189,15 @@ function StoryObjectives.start(map: Model, steps: { StorySearch.Step }, hooks: H
 				if step.doneText then
 					hooks.say(step.doneText)
 				end
+				if step.coins then
+					hooks.reward(step.coins)
+				end
+				-- Whatever waits for this step: gates on the way, the lift (MapLift).
+				local gates = map:FindFirstChild("Gates")
+				for _, part in Util.parts(gates and gates:FindFirstChild(step.id)) do
+					Util.fade(part, GATE_FADE)
+				end
+				map:SetAttribute("Done_" .. step.id, true)
 				endStep()
 				task.delay(StorySearch.doneDelay, function()
 					if running then
