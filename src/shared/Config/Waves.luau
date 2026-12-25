@@ -1,6 +1,10 @@
 --!strict
--- Defense mode: 7 waves per location. Waves 1-6 have 12 enemies each; wave 7 is the boss.
+-- Defense mode: which enemies come. Every location has a list of six waves from light to heavy, and who
+-- comes with the boss; the levels (Config/DefenseLevels) take their waves from it, also in between two.
 -- Role ids are keys in Config/Enemies.roles.
+
+local DefenseLevels = require(script.Parent.DefenseLevels)
+local Enemies = require(script.Parent.Enemies)
 
 export type WaveConfig = {
 	enemies: { [string]: number }, -- role id -> how many
@@ -25,8 +29,8 @@ local Waves = {
 		{ boss = true, enemies = { Walker = 6 } },
 	} :: { WaveConfig },
 
-	-- Own waves per location (key in DefenseLocations; others play `list`). Also 7 waves of 12
-	-- enemies, and per wave about the same total health as `list`.
+	-- Own waves per location (key in DefenseLocations; others play `list`), per wave about the same
+	-- total health as `list`. The last one (boss) gives the mix that comes with a boss.
 	byLocation = {
 		-- Many drones and riot police
 		NeonLighthouse = {
@@ -131,9 +135,60 @@ local Waves = {
 	} :: { [string]: { WaveConfig } },
 }
 
--- The waves of a location.
-function Waves.forLocation(locationId: string): { WaveConfig }
-	return Waves.byLocation[locationId] or Waves.list
+-- Divides `count` enemies over the roles in proportion to `weights`.
+local function share(weights: { [string]: number }, count: number): { [string]: number }
+	local total = 0
+	for _, weight in weights do
+		total += weight
+	end
+	local result: { [string]: number } = {}
+	local rests: { { roleId: string, rest: number } } = {}
+	local left = count
+	for _, roleId in Enemies.order do
+		local exact = (weights[roleId] or 0) / total * count
+		if exact > 0 then
+			result[roleId] = math.floor(exact)
+			left -= math.floor(exact)
+			table.insert(rests, { roleId = roleId, rest = exact % 1 })
+		end
+	end
+	table.sort(rests, function(a, b)
+		if a.rest ~= b.rest then
+			return a.rest > b.rest
+		end
+		return a.roleId < b.roleId
+	end)
+	for index = 1, left do
+		result[rests[index].roleId] += 1
+	end
+	return result
+end
+
+-- Ordinary waves at these places in the location's list (see DefenseLevels), and then the boss.
+local function build(locationId: string, places: { number }): { WaveConfig }
+	local list = Waves.byLocation[locationId] or Waves.list
+	local waves: { WaveConfig } = {}
+	for _, place in places do
+		local low = list[math.floor(place)].enemies
+		local high = list[math.ceil(place)].enemies
+		local weights: { [string]: number } = {}
+		for _, roleId in Enemies.order do
+			weights[roleId] = (low[roleId] or 0) * (1 - place % 1) + (high[roleId] or 0) * (place % 1)
+		end
+		table.insert(waves, { boss = false, enemies = share(weights, DefenseLevels.waveSize) })
+	end
+	table.insert(waves, { boss = true, enemies = share(list[#list].enemies, DefenseLevels.bossEscort) })
+	return waves
+end
+
+-- The waves of a level (1..7) of a location.
+function Waves.forLevel(locationId: string, level: number): { WaveConfig }
+	return build(locationId, DefenseLevels.list[level].waves)
+end
+
+-- One round of endless mode.
+function Waves.endlessRound(locationId: string): { WaveConfig }
+	return build(locationId, DefenseLevels.endless)
 end
 
 return Waves

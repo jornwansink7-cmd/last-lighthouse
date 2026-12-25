@@ -1,7 +1,7 @@
 --!strict
 -- The end screen of a match (all modes): a clipboard with the result and a stamp, three stat cards,
--- what it unlocked, a photo of the attachment for winning Defense, and the buttons "Opnieuw spelen"
--- and "Terug naar eiland". The HUD of the mode fills it; the buttons only send requests.
+-- what it unlocked, a photo of the attachment for winning Defense, and the buttons "Opnieuw spelen",
+-- "Terug naar eiland" and sometimes one for the next level. The HUD of the mode fills it; the buttons only send requests.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -24,6 +24,7 @@ local colors = Theme.post.colors
 local BOARD = Vector2.new(780, 540) -- with an attachment; lower without one
 local EDGE = 28 -- pixels kept free on the paper
 local STAT_COUNT = 3
+local BUTTON_GAP = 16
 local ROW_Y = 186 -- the attachment and what was unlocked
 local ROW_HEIGHT = 208
 local PHOTO_WIDTH = 210
@@ -36,6 +37,7 @@ export type Result = {
 	text: string,
 	stamp: string?, -- instead of VOLBRACHT or MISLUKT
 	stats: { { value: string, caption: string } }, -- three of them
+	nextText: string?, -- shows a button with this text that plays the next level (RestartMatch "Next")
 }
 
 export type EndScreen = {
@@ -45,21 +47,25 @@ export type EndScreen = {
 
 local MatchEndScreen = {}
 
-local function newButton(paper: Frame, name: string, text: string, onLeft: boolean, remoteName: string)
-	local button = PostKit.button(
-		paper,
-		name,
-		text,
-		UDim2.new(if onLeft then 0 else 1, if onLeft then EDGE else -EDGE, 1, -20),
-		UDim2.new(0.5, -EDGE - 8, 0, 62),
-		if onLeft then colors.enamel else colors.red
-	)
-	button.AnchorPoint = Vector2.new(if onLeft then 0 else 1, 1)
+local function newButton(paper: Frame, name: string, text: string, color: Color3, remoteName: string, argument: string?): TextButton
+	local button = PostKit.button(paper, name, text, UDim2.new(), UDim2.new(), color)
+	button.AnchorPoint = Vector2.new(0, 1)
 	button.Modal = true -- frees the mouse in first person
-	button.TextSize = 23
 	button.Activated:Connect(function()
-		Remotes.get(remoteName):FireServer()
+		Remotes.get(remoteName):FireServer(argument)
 	end)
+	return button
+end
+
+-- Side by side at the bottom, all as wide.
+local function placeButtons(buttons: { TextButton })
+	local count = #buttons
+	local width = (BOARD.X - 36 - EDGE * 2 - BUTTON_GAP * (count - 1)) / count
+	for index, button in buttons do
+		button.Position = UDim2.new(0, EDGE + (index - 1) * (width + BUTTON_GAP), 1, -20)
+		button.Size = UDim2.fromOffset(width, 62)
+		button.TextSize = if count > 2 then 20 else 23
+	end
 end
 
 -- Puts the attachment in the window of the photo, once its model is there.
@@ -134,8 +140,9 @@ function MatchEndScreen.create(menuName: string): EndScreen
 	limit.MaxTextSize = 18
 	limit.Parent = unlocks
 
-	newButton(paper, "PlayAgain", "Opnieuw spelen", true, "RestartMatch")
-	newButton(paper, "ReturnToLobby", "Terug naar eiland", false, "ReturnToLobby")
+	local again = newButton(paper, "PlayAgain", "Opnieuw spelen", colors.enamel, "RestartMatch")
+	local onwards = newButton(paper, "PlayNext", "", colors.green, "RestartMatch", "Next")
+	local back = newButton(paper, "ReturnToLobby", "Terug naar eiland", colors.red, "ReturnToLobby")
 
 	gui.Parent = player:WaitForChild("PlayerGui")
 	MenuStack.register(menuName, function(visible: boolean)
@@ -154,6 +161,9 @@ function MatchEndScreen.create(menuName: string): EndScreen
 				values[index].Text = stat.value
 				captions[index].Text = stat.caption
 			end
+			onwards.Visible = result.nextText ~= nil
+			onwards.Text = result.nextText or ""
+			placeButtons(if result.nextText then { again, onwards, back } else { again, back })
 			local unlockText = player:GetAttribute(PlayerAttr.MatchUnlocks)
 			unlocks.Text = if result.won and typeof(unlockText) == "string" then unlockText else ""
 			unlockCard.Visible = unlocks.Text ~= ""

@@ -1,6 +1,6 @@
 --!strict
--- Endless mode of Defense (difficulty Difficulty.endless): the waves of the location go on after the
--- last one, stronger every wave, with the boss again every round. It ends when the lighthouse falls,
+-- Endless mode of Defense (difficulty Difficulty.endless): rounds of waves (DefenseLevels.endless)
+-- with the boss at the end of every round, after the first round stronger every wave. It ends when the lighthouse falls,
 -- or when everyone chooses to stop during a pause. The rules are in shared/EndlessUtil.
 
 local Endless = {

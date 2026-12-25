@@ -4,11 +4,13 @@
 --   * When every running wave is cleared, the next one starts by itself after a pause; shooting
 --     the bell starts it right away. At most Waves.maxActiveWaves waves run at the same time.
 --   * Lost when the lighthouse falls; won when the last wave is cleared.
---   * A win is saved for every player (DataService.markDefenseCleared: opens Hard, the next location), and
+--   * A win is saved for every player (DataService.markDefenseLevel: opens the next level, Hard, the next
+--     location), and
 --     gives everyone a random attachment (chances in Config/Attachments).
---   * After the match a player presses "Opnieuw spelen" (RestartMatch) or "Terug naar eiland"
+--   * After the match a player presses "Opnieuw spelen" (RestartMatch), after a win
+--     "Level N spelen" (RestartMatch "Next") or "Terug naar eiland"
 --     (ReturnToLobby, takes the whole party back to one lobby server).
--- A boss wave (Config/Waves boss = true, wave 7) spawns the location's boss first; it counts for
+-- A boss wave (Config/Waves boss = true, the last one of a level) spawns the location's boss first; it counts for
 -- the maximum of running waves like any other wave.
 -- Endless mode (difficulty Endless, Config/Endless): the waves go on, stronger every time, until the
 -- lighthouse falls or every player asks to stop during a pause (StopEndless). Records are saved after
@@ -23,6 +25,7 @@ local TweenService = game:GetService("TweenService")
 local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
 local Studio = require(ReplicatedStorage.Shared.Config.Studio)
 local Waves = require(ReplicatedStorage.Shared.Config.Waves)
+local DefenseLevels = require(ReplicatedStorage.Shared.Config.DefenseLevels)
 local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
 local Endless = require(ReplicatedStorage.Shared.Config.Endless)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
@@ -71,9 +74,9 @@ local wantsToStop: { [Player]: boolean } = {} -- endless: asked during this paus
 local bell: BasePart
 local random = Random.new()
 
--- The waves of this location (known once DefenseMatchService has the teleport data).
+-- The waves of this level (known once DefenseMatchService has the teleport data).
 local function playable(): { Waves.WaveConfig }
-	return Waves.forLocation(DefenseMatchService.getLocationId())
+	return Waves.forLevel(DefenseMatchService.getLocationId(), DefenseMatchService.getLevel())
 end
 
 local function isEndless(): boolean
@@ -185,24 +188,25 @@ local function startPause()
 	end)
 end
 
--- An attachment with the chances of a difficulty. With a full inventory it is dismantled for coins at once.
-local function giveAttachment(player: Player, locationId: string, difficultyId: string)
+-- An attachment with the chances of a difficulty (`luck`: see AttachmentUtil.chances). With a full inventory it is dismantled for coins at once.
+local function giveAttachment(player: Player, locationId: string, difficultyId: string, luck: number?)
 	if not DataService.isLoaded(player) then
 		return
 	end
-	local rolled = AttachmentUtil.roll(DefenseProgress.locationIndex(locationId) or 1, difficultyId, random)
+	local rolled = AttachmentUtil.roll(DefenseProgress.locationIndex(locationId) or 1, difficultyId, random, luck)
 	local stored, scrapCoins = DataService.grantAttachment(player, rolled)
 	local reward: AttachmentUtil.Reward = { attachment = stored or rolled, scrapCoins = scrapCoins }
 	player:SetAttribute(GameState.PlayerAttributes.MatchAttachment, AttachmentUtil.encodeReward(reward))
 end
 
--- Saves the cleared location and difficulty for everyone and tells each player what opened.
+-- Saves the won level for everyone and tells each player what opened.
 local function saveWin()
 	local locationId, difficultyId = DefenseMatchService.getLocationId(), DefenseMatchService.getDifficultyId()
+	local level = DefenseMatchService.getLevel()
 	for _, player in Players:GetPlayers() do
-		local unlocked = DataService.markDefenseCleared(player, locationId, difficultyId)
+		local unlocked = DataService.markDefenseLevel(player, locationId, difficultyId, level)
 		player:SetAttribute(GameState.PlayerAttributes.MatchUnlocks, table.concat(unlocked, "\n"))
-		giveAttachment(player, locationId, difficultyId)
+		giveAttachment(player, locationId, difficultyId, DefenseLevels.list[level].attachmentLuck)
 	end
 	QuestProgressService.countAll("DefenseWin")
 	if difficultyId ~= "Normal" then
@@ -352,9 +356,31 @@ local function onTargetShot(part: BasePart, shooter: Player)
 	end
 end
 
-local function restart()
+-- Whether the next level can follow: this one was won and everyone here may play the next.
+local function canPlayNext(): boolean
+	local nextLevel = DefenseMatchService.getLevel() + 1
+	if state ~= States.Won or isEndless() or not DefenseLevels.list[nextLevel] then
+		return false
+	end
+	for _, player in Players:GetPlayers() do
+		local levels = DataService.getDefenseLevels(player)
+		if not DefenseProgress.isLevelUnlocked(levels, DefenseMatchService.getLocationId(), DefenseMatchService.getDifficultyId(), nextLevel) then
+			return false
+		end
+	end
+	return true
+end
+
+local function restart(player: Player, choice: any)
 	if state ~= States.Won and state ~= States.Lost then
 		return
+	end
+	if choice == "Next" then
+		if not canPlayNext() then
+			Remotes.get("Toast"):FireClient(player, "Het volgende level is nog niet voor iedereen open", GameState.AnnouncementKinds.Bad)
+			return
+		end
+		DefenseMatchService.setLevel(DefenseMatchService.getLevel() + 1)
 	end
 	matchToken += 1
 	cancelPause()
@@ -366,11 +392,11 @@ local function restart()
 	kills, coinsEarned, wavesBeaten = 0, 0, 0
 	ReplicatedStorage:SetAttribute(Attr.StoppedByPlayers, false)
 	DefenseMatchService.resetLighthouse()
-	for _, player in Players:GetPlayers() do
-		player:SetAttribute(GameState.PlayerAttributes.MatchUnlocks, "")
-		player:SetAttribute(GameState.PlayerAttributes.MatchAttachment, "")
-		player:SetAttribute(GameState.PlayerAttributes.MatchRecord, false)
-		player:LoadCharacter()
+	for _, other in Players:GetPlayers() do
+		other:SetAttribute(GameState.PlayerAttributes.MatchUnlocks, "")
+		other:SetAttribute(GameState.PlayerAttributes.MatchAttachment, "")
+		other:SetAttribute(GameState.PlayerAttributes.MatchRecord, false)
+		other:LoadCharacter()
 	end
 	publish()
 end

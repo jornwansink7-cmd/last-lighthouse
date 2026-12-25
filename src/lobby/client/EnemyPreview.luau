@@ -36,8 +36,8 @@ local EnemyPreview = {}
 local cache: { [string]: Model } = {} -- model id -> finished body
 
 -- The enemies of a location or stage: the strongest first, the boss last. `healthScale` is how much
--- stronger they are there.
-function EnemyPreview.items(names: { [string]: string }, models: { [string]: string }?, boss: Boss?, healthScale: number): { Item }
+-- stronger they are there, `bossScale` counts for the boss only (default 1).
+function EnemyPreview.items(names: { [string]: string }, models: { [string]: string }?, boss: Boss?, healthScale: number, bossScale: number?): { Item }
 	local roleIds = {}
 	for _, roleId in Enemies.order do
 		if roleId ~= "Boss" and names[roleId] then
@@ -57,7 +57,7 @@ function EnemyPreview.items(names: { [string]: string }, models: { [string]: str
 		})
 	end
 	if boss then
-		local health = Enemies.roles.Boss.maxHealth * Bosses.list[boss.id].healthScale * healthScale
+		local health = Enemies.roles.Boss.maxHealth * Bosses.list[boss.id].healthScale * healthScale * (bossScale or 1)
 		table.insert(items, {
 			roleId = "Boss",
 			modelId = Bosses.list[boss.id].model or "Boss",

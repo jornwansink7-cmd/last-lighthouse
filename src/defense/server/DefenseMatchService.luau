@@ -1,12 +1,12 @@
 --!strict
--- Sets up a Defense match: which location and difficulty are played, the enemy names of that
+-- Sets up a Defense match: which location, difficulty and level are played, the enemy names of that
 -- location, and the lighthouse as the enemies' goal. Enemies that reach the door hit the
 -- lighthouse's health (GameState LighthouseHealth). Waves, winning and losing are in
 -- WaveService.
--- The location and difficulty come from the teleport data of the first player (the lobby's
+-- The location, difficulty and level come from the teleport data of the first player (the lobby's
 -- location menu, see Config/Places.TeleportData). They are checked against that player's saved
 -- progress (shared/DefenseProgress); anything not unlocked falls back to location 1 on Normal.
--- In Studio, Config/Studio (defenseLocation, difficulty) is used instead.
+-- In Studio, Config/Studio (defenseLocation, difficulty, defenseLevel) is used instead.
 -- The location's map (ServerStorage.DefenseMaps.<map>) is cloned into Workspace as "Map" once the
 -- choice is known; other services wait for it (WaitForChild "Map"). It is never swapped afterwards.
 
@@ -15,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 
+local DefenseLevels = require(ReplicatedStorage.Shared.Config.DefenseLevels)
 local DefenseLocations = require(ReplicatedStorage.Shared.Config.DefenseLocations)
 local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
 local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
@@ -37,6 +38,7 @@ local DefenseMatchService = {}
 
 local location: DefenseLocations.LocationConfig = DefenseLocations.list[1]
 local difficultyId = Difficulty.default
+local level = 1 -- 1..7 (Config/DefenseLevels); not used in endless mode
 local chosen = false -- the first player's choice was applied
 local mapLoaded = false
 local MAPS_FOLDER = "DefenseMaps"
@@ -51,13 +53,20 @@ function DefenseMatchService.resetLighthouse()
 	ReplicatedStorage:SetAttribute(Attr.LighthouseHealth, health)
 end
 
--- Sets the location and difficulty: enemy names, the boss, and the attributes for the HUD and
+-- Sets the location, difficulty and level: enemy names, the boss, and the attributes for the HUD and
 -- LightingService.
-local function apply(newLocation: DefenseLocations.LocationConfig, newDifficultyId: string)
-	location, difficultyId = newLocation, newDifficultyId
-	-- The boss (wave 7) is called after the location's boss and uses its attacks.
+local function apply(newLocation: DefenseLocations.LocationConfig, newDifficultyId: string, newLevel: number)
+	location, difficultyId, level = newLocation, newDifficultyId, newLevel
+	local endless = difficultyId == Difficulty.endless
+	local config = DefenseLevels.list[level]
+	-- The boss is called after the location's boss and uses its attacks. Only the last level (and
+	-- endless mode) has the real one, the other levels a smaller one.
+	local isMain = endless or config.boss == "Main"
 	local names = table.clone(location.names)
-	names.Boss = location.bossName
+	names.Boss = if isMain then location.bossName else `Jonge {location.bossName}`
+	EnemyService.setBossScale(if endless then 1 else config.bossScale)
+	ReplicatedStorage:SetAttribute(Attr.BossTrophy, isMain)
+	ReplicatedStorage:SetAttribute(Attr.DefenseLevel, if endless then 0 else level)
 	EnemyService.configure(names, difficultyId, DefenseLocations.scaling(location.id))
 	EnemyService.setGlow(location.enemyGlow)
 	EnemyModels.setSkin(location.skin)
@@ -140,6 +149,15 @@ function DefenseMatchService.getDifficultyId(): string
 	return difficultyId
 end
 
+function DefenseMatchService.getLevel(): number
+	return level
+end
+
+-- Another level of the same location and difficulty (between two matches: the map stays).
+function DefenseMatchService.setLevel(newLevel: number)
+	apply(location, difficultyId, newLevel)
+end
+
 -- The first player's teleport data, if they may play it; otherwise location 1 on Normal.
 local function applyTeleportChoice(player: Player)
 	local data = player:GetJoinData().TeleportData :: any -- passes through the client: checked below
@@ -150,15 +168,17 @@ local function applyTeleportChoice(player: Player)
 	while player.Parent == Players and not DataService.isLoaded(player) do
 		task.wait(0.1)
 	end
-	local cleared = DataService.getDefenseCleared(player)
+	local requestedLevel = if typeof(data) == "table" then data.level else nil
 	if
 		requested
 		and typeof(requestedDifficulty) == "string"
-		and DefenseProgress.isDifficultyUnlocked(cleared, requested.id, requestedDifficulty)
+		and typeof(requestedLevel) == "number"
+		and DefenseLevels.list[requestedLevel]
+		and DefenseProgress.isLevelUnlocked(DataService.getDefenseLevels(player), requested.id, requestedDifficulty, requestedLevel)
 	then
-		apply(requested, requestedDifficulty)
+		apply(requested, requestedDifficulty, requestedLevel)
 	else
-		apply(DefenseLocations.list[1], Difficulty.default)
+		apply(DefenseLocations.list[1], Difficulty.default, 1)
 	end
 end
 
@@ -189,11 +209,11 @@ end
 function DefenseMatchService:Init()
 	if RunService:IsStudio() then
 		local studioLocation = DefenseLocations.byId[Studio.defenseLocation] or DefenseLocations.list[1]
-		apply(studioLocation, if Difficulty.list[Studio.difficulty] then Studio.difficulty else Difficulty.default)
+		apply(studioLocation, if Difficulty.list[Studio.difficulty] then Studio.difficulty else Difficulty.default, math.clamp(Studio.defenseLevel, 1, #DefenseLevels.list))
 		chosen = true
 		loadMap()
 	else
-		apply(DefenseLocations.list[1], Difficulty.default)
+		apply(DefenseLocations.list[1], Difficulty.default, 1)
 	end
 end
 

@@ -9,8 +9,8 @@ export type Stat =
 	"Always" -- 1 for everyone
 	| "Story" -- highest story stage cleared
 	| "Survivors" -- 1 once they are rescued
-	| "Defense" -- locations won (on any difficulty)
-	| "DefenseNightmare" -- locations won on Nightmare
+	| "Defense" -- locations with every level won (on Normal)
+	| "DefenseNightmare" -- locations with every level won on Nightmare
 	| "Kills"
 	| "Bosses" -- different bosses defeated, in every mode
 	| "HallBosses" -- the ones with a plinth in the Trofeeënhal
@@ -59,7 +59,7 @@ local Titles = {
 	-- From easy to hard: whoever earns their first ones wears the last of them.
 	list = {
 		{ id = "Strandjutter", displayName = "Strandjutter", how = "Haal stage 1 van Story", level = "Bronze", stat = "Story", goal = 1 },
-		{ id = "Lampenist", displayName = "Lampenist", how = "Win een locatie in Verdedigen", level = "Bronze", stat = "Defense", goal = 1 },
+		{ id = "Lampenist", displayName = "Lampenist", how = "Win alle 7 levels van een vuurtoren", level = "Bronze", stat = "Defense", goal = 1 },
 		{ id = "Spokenjager", displayName = "Spokenjager", how = "Haal stage 5 van Story", level = "Bronze", stat = "Story", goal = 5 },
 		{ id = "TrouweWachter", displayName = "Trouwe wachter", how = "Draai 7 dagen op rij aan het geluksrad", level = "Bronze", stat = "Streak", goal = 7 },
 		{ id = "Rioolheld", displayName = "Rioolheld", how = "Haal stage 10 van Story", level = "Silver", stat = "Story", goal = 10 },
@@ -67,10 +67,10 @@ local Titles = {
 		{ id = "Smokkelaar", displayName = "Smokkelaar", how = "Ontsnap uit alle drie de schrootgebieden", level = "Silver", stat = "Areas", goal = 3 },
 		{ id = "Redder", displayName = "Redder", how = "Red de overlevenden in stage 15 van Story", level = "Silver", stat = "Survivors", goal = 1 },
 		{ id = "Verzamelaar", displayName = "Verzamelaar", how = "Krijg een Mythisch attachment", level = "Silver", stat = "Mythic", goal = 1 },
-		{ id = "Vuurtorenheld", displayName = "Vuurtorenheld", how = "Win alle tien de locaties in Verdedigen", level = "Silver", stat = "Defense", goal = 10 },
+		{ id = "Vuurtorenheld", displayName = "Vuurtorenheld", how = "Win alle levels van alle tien de vuurtorens", level = "Silver", stat = "Defense", goal = 10 },
 		{ id = "Schrootkoning", displayName = "Schrootkoning", how = "Breng 5.000 Schroot thuis van expedities", level = "Gold", stat = "ScrapHome", goal = 5000 },
 		{ id = "Bazenjager", displayName = "Bazenjager", how = "Versla alle 13 bazen van de Trofeeënhal", level = "Gold", stat = "HallBosses", goal = 13 },
-		{ id = "Nachtmerriewachter", displayName = "Nachtmerriewachter", how = "Win alle tien de locaties op Nightmare", level = "Gold", stat = "DefenseNightmare", goal = 10 },
+		{ id = "Nachtmerriewachter", displayName = "Nachtmerriewachter", how = "Win alle levels van alle vuurtorens op Nightmare", level = "Gold", stat = "DefenseNightmare", goal = 10 },
 		{ id = "LaatsteWachter", displayName = "Laatste Wachter", how = "Herstel het hele eiland (14 upgrades)", level = "Gold", stat = "Upgrades", goal = 14 },
 	} :: { Title },
 

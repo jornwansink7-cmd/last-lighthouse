@@ -27,7 +27,7 @@ export type Event =
 -- Which progress a quest needs before it can be drawn.
 export type Needs = {
 	storyCleared: number?, -- highest story stage cleared, at least this
-	defenseLevel: number?, -- some location cleared at this level (1 Normal, 2 Hard)
+	defenseLevel: number?, -- some location with all its levels won on this difficulty (1 Normal, 2 Hard)
 }
 
 export type QuestConfig = {

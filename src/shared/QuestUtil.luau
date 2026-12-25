@@ -6,7 +6,6 @@ local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Quests = require(ReplicatedStorage.Shared.Config.Quests)
-local DefenseProgress = require(ReplicatedStorage.Shared.DefenseProgress)
 
 export type Quest = { id: string, progress: number, claimed: boolean }
 export type State = {
@@ -14,7 +13,7 @@ export type State = {
 	list: { Quest },
 	swaps: number, -- used today
 }
-export type Progress = { storyCleared: number, defenseCleared: DefenseProgress.Cleared }
+export type Progress = { storyCleared: number, defenseCleared: { [string]: number } }
 
 local QuestUtil = {}
 

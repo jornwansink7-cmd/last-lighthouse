@@ -69,6 +69,8 @@ export type ChartMenu = {
 local ChartMenu = {}
 
 ChartMenu.EDGE = EDGE
+ChartMenu.RULE_POSITION = Vector2.new(RIGHT_X, 86) -- of `rule`, across the whole right side
+ChartMenu.RULE_SIZE = Vector2.new(RIGHT_WIDTH, 50)
 ChartMenu.BOTTOM_Y = BOTTOM_Y
 ChartMenu.BOTTOM_HEIGHT = BOTTOM_HEIGHT
 

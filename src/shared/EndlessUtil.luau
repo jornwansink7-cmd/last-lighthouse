@@ -15,9 +15,9 @@ export type Ranking = { [string]: { Entry } } -- location id -> the best players
 
 local EndlessUtil = {}
 
--- Wave `index` of a location, also past its last one: the same waves again with more enemies.
+-- Wave `index` of a location: rounds of the same waves, every round with more enemies.
 function EndlessUtil.wave(locationId: string, index: number): Waves.WaveConfig
-	local list = Waves.forLocation(locationId)
+	local list = Waves.endlessRound(locationId)
 	local config = list[(index - 1) % #list + 1]
 	local round = (index - 1) // #list
 	if round == 0 then
@@ -37,7 +37,7 @@ end
 
 -- How much stronger the enemies of wave `index` are than those of the first round.
 function EndlessUtil.scaling(locationId: string, index: number): Difficulty.Scaling
-	local steps = math.max(0, index - #Waves.forLocation(locationId))
+	local steps = math.max(0, index - #Waves.endlessRound(locationId))
 	return {
 		health = (1 + Endless.healthPerWave) ^ steps,
 		damage = (1 + Endless.damagePerWave) ^ steps,

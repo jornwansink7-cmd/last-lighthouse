@@ -169,10 +169,18 @@ Test dit met een account dat het spel nog nooit gespeeld heeft.
 - [ ] Met twee spelers: de ander ziet je naam en titel boven je hoofd, op het eiland en in een potje. Zelf zie je hem niet.
 - [ ] Verdien er een in een potje (bijvoorbeeld stage 1 van Story): de melding komt meteen.
 
+### Levels in Verdedigen
+
+- [ ] Had je een locatie al gehaald? Dan zijn daar alle 7 levels groen op die moeilijkheid.
+- [ ] Een nieuwe locatie begint bij level 1; level 2 is grijs tot je level 1 wint.
+- [ ] Na een gewonnen level staat er een groene knop voor het volgende level. Die start meteen, zonder terug te varen.
+- [ ] Na level 7 op Normaal gaan Hard en de volgende locatie open.
+- [ ] Met twee spelers: heeft een van de twee het level nog niet open, dan kunnen jullie er niet samen heen.
+
 ### Eindeloos (Verdedigen)
 
-- [ ] Win een locatie op Hard: het eindscherm zegt "Eindeloos ontgrendeld!" en in het menu bij de motorboot is de vierde knop open.
-- [ ] Na wave 7 gaat het door met wave 8 en komt de baas terug op wave 14.
+- [ ] Win level 7 van een locatie op Hard: het eindscherm zegt "Eindeloos ontgrendeld!" en in het menu bij de motorboot is de vierde knop open.
+- [ ] Na wave 5 gaat het door met wave 6 en komt de baas terug op wave 10.
 - [ ] Druk in een pauze twee keer op X (of op Stoppen): je ziet hoe ver je kwam, met stempel RECORD als het je beste is.
 - [ ] Met twee spelers: het potje stopt pas als jullie allebei op Stoppen drukken.
 - [ ] Terug op het eiland staat je record in het menu en na een paar minuten op het rechterbord achterin de Trofeeënhal (ranglijsten werken niet in Studio).

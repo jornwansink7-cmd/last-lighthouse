@@ -20,6 +20,8 @@ local Studio = {
 	-- Pretend these Defense locations are cleared (location id -> 1 Normal, 2 Hard, 3 Nightmare), e.g.
 	-- { NeonLighthouse = 1 } opens Hard there and the Vulkaanvuurtoren. nil = your saved progress.
 	defenseCleared = nil :: { [string]: number }?,
+	-- The same per level: location id -> levels won (1-7 Normal, 8-14 Hard, 15-21 Nightmare), e.g. { NeonLighthouse = 4 }.
+	defenseLevels = nil :: { [string]: number }?,
 	-- Give these test attachments (rarity id, optionally ":" and a tier; random slot and bonus) when you
 	-- have none at all, e.g. { "Common", "Rare:S", "Epic:B", "Mythic:SSS" } to try the workbench.
 	-- nil = your saved attachments.
@@ -37,6 +39,7 @@ local Studio = {
 
 	-- Match places started directly in Studio (without teleport data from the lobby):
 	defenseLocation = "NeonLighthouse", -- key in Config/DefenseLocations
+	defenseLevel = 1, -- 1..7 (Config/DefenseLevels)
 	endlessBest = nil :: { [string]: number }?, -- your record per location in endless mode, e.g. { NeonLighthouse = 12 }
 	difficulty = "Normal", -- key in Config/Difficulty
 	storyStage = 1,

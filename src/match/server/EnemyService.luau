@@ -62,6 +62,7 @@ local difficulty: Difficulty.DifficultyConfig = Difficulty.list[Difficulty.defau
 local NO_SCALING: Difficulty.Scaling = { health = 1, damage = 1, coins = 1 }
 local scaling = NO_SCALING -- of the Defense location or story stage
 local waveScaling = NO_SCALING -- on top of `scaling`, for enemies that spawn from now on (setWaveScaling)
+local bossScale = 1 -- on the boss's health and coins (setBossScale)
 local expectedPlayers = 1 -- co-op: how many players the lobby sent along (see setExpectedPlayers)
 local spawnPoints: { Vector3 } = {}
 local seaPoints: { [number]: boolean } = {} -- indexes in spawnPoints that lie in Map.EnemySpawns.Sea (EnemyArrival)
@@ -84,6 +85,11 @@ end
 -- Endless mode: enemies that spawn from now on are this much stronger (nil = normal).
 function EnemyService.setWaveScaling(newScaling: Difficulty.Scaling?)
 	waveScaling = newScaling or NO_SCALING
+end
+
+-- Defense levels: how much of its health and coins the boss of this level has.
+function EnemyService.setBossScale(newScale: number)
+	bossScale = newScale
 end
 
 -- How many players this match is for (teleport data `party`). Enemy health goes up by
@@ -209,7 +215,7 @@ function EnemyService.spawn(roleId: string, position: Vector3?): Model?
 	if roleId == "Boss" then
 		local bossId = ReplicatedStorage:GetAttribute(GameState.Attributes.BossId)
 		local boss = (if typeof(bossId) == "string" then Bosses.list[bossId] else nil) or Bosses.list[Bosses.default]
-		health *= boss.healthScale
+		health *= boss.healthScale * bossScale
 	end
 
 	local humanoid = Instance.new("Humanoid")
@@ -247,7 +253,7 @@ function EnemyService.spawn(roleId: string, position: Vector3?): Model?
 		config = config,
 		displayName = displayName,
 		damageMultiplier = difficulty.enemyDamage * scaling.damage * waveScaling.damage,
-		coinMultiplier = difficulty.coins * scaling.coins * waveScaling.coins,
+		coinMultiplier = difficulty.coins * scaling.coins * waveScaling.coins * (if roleId == "Boss" then bossScale else 1),
 		feet = feet,
 		facing = if flatTowards.Magnitude > 0.01 then flatTowards.Unit else Vector3.new(0, 0, -1),
 		offset = offset,

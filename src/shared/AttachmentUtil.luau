@@ -40,8 +40,7 @@ export type Collection = {
 
 local AttachmentUtil = {}
 
--- The chance of every rarity (percent) for winning this location (its number) on this difficulty.
-function AttachmentUtil.chances(location: number, difficultyId: string): { [string]: number }
+local function groupChances(location: number, difficultyId: string): { [string]: number }
 	local groups = Attachments.chanceGroups
 	for _, group in groups do
 		if location <= group.lastLocation then
@@ -51,8 +50,29 @@ function AttachmentUtil.chances(location: number, difficultyId: string): { [stri
 	return groups[#groups].chances[difficultyId]
 end
 
-local function pickRarity(location: number, difficultyId: string, random: Random): string
-	local chances = AttachmentUtil.chances(location, difficultyId)
+-- The chance of every rarity (percent) for winning this location (its number) on this difficulty.
+-- `luck` (default 1) multiplies the chances of the better ones (Attachments.luckFrom).
+function AttachmentUtil.chances(location: number, difficultyId: string, luck: number?): { [string]: number }
+	local base = groupChances(location, difficultyId)
+	local better = table.find(Attachments.rarityOrder, Attachments.luckFrom) or 1
+	local low, high = 0, 0
+	for index, rarityId in Attachments.rarityOrder do
+		if index < better then
+			low += base[rarityId]
+		else
+			high += base[rarityId]
+		end
+	end
+	local factor = if low > 0 then luck or 1 else 1
+	local result: { [string]: number } = {}
+	for index, rarityId in Attachments.rarityOrder do
+		result[rarityId] = base[rarityId] * (if index >= better then factor elseif low > 0 then (low + high * (1 - factor)) / low else 1)
+	end
+	return result
+end
+
+local function pickRarity(location: number, difficultyId: string, random: Random, luck: number?): string
+	local chances = AttachmentUtil.chances(location, difficultyId, luck)
 	local total = 0
 	for _, rarityId in Attachments.rarityOrder do
 		total += chances[rarityId] or 0
@@ -226,9 +246,9 @@ function AttachmentUtil.reroll(attachment: Attachment, mode: string, random: Ran
 end
 
 -- A new random attachment; its rarity follows the chances of the location and the difficulty, its tier
--- (rolled apart) those of the difficulty.
-function AttachmentUtil.roll(location: number, difficultyId: string, random: Random): Attachment
-	local rarityId = pickRarity(location, difficultyId, random)
+-- (rolled apart) those of the difficulty. `luck`: see AttachmentUtil.chances.
+function AttachmentUtil.roll(location: number, difficultyId: string, random: Random, luck: number?): Attachment
+	local rarityId = pickRarity(location, difficultyId, random, luck)
 	return AttachmentUtil.rollWithRarity(rarityId, AttachmentUtil.rollTier(difficultyId, random), random)
 end
 

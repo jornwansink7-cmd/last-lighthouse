@@ -37,7 +37,7 @@ function DefenseTipsController:Start()
 	while player:GetAttribute(PlayerAttr.DataLoaded) ~= true do
 		player:GetAttributeChangedSignal(PlayerAttr.DataLoaded):Wait()
 	end
-	local isNew = next(DefenseProgress.decode(player:GetAttribute(PlayerAttr.DefenseCleared))) == nil
+	local isNew = next(DefenseProgress.decode(player:GetAttribute(PlayerAttr.DefenseLevels))) == nil
 	if not isNew or GuideUtil.decode(player:GetAttribute(PlayerAttr.Guide))[Guide.flags.DefenseTips] then
 		return
 	end

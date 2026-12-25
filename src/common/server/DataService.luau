@@ -56,7 +56,8 @@ export type PlayerData = {
 	NextAttachmentId: number,
 	StoryStageCleared: number, -- highest story stage cleared (0 = none)
 	StoryModes: StoryProgress.Modes, -- story stage -> difficulties cleared there, when more than Normal
-	DefenseCleared: { [string]: number }, -- location id -> difficulties cleared (1 Normal, 2 Hard, 3 Nightmare)
+	DefenseCleared: { [string]: number }, -- the same as whole difficulties (1 Normal, 2 Hard, 3 Nightmare); follows DefenseLevels
+	DefenseLevels: DefenseProgress.Levels, -- location id -> levels won, all difficulties together (1..21)
 	EndlessBest: EndlessUtil.Best, -- location id -> most waves beaten in endless mode
 	SurvivorsRescued: boolean,
 	Scrap: number, -- Schroot, from the Schrootexpeditie
@@ -85,6 +86,7 @@ local function makeTemplate(): PlayerData
 		StoryStageCleared = 0,
 		StoryModes = {},
 		DefenseCleared = {},
+		DefenseLevels = {},
 		EndlessBest = {},
 		SurvivorsRescued = false,
 		Scrap = 0,
@@ -139,7 +141,7 @@ local function publish(player: Player, data: PlayerData)
 	player:SetAttribute(PlayerAttr.Chests, ChestUtil.encode(data.Chests))
 	player:SetAttribute(PlayerAttr.StoryStageCleared, data.StoryStageCleared)
 	player:SetAttribute(PlayerAttr.StoryModes, StoryProgress.encodeModes(data.StoryModes))
-	player:SetAttribute(PlayerAttr.DefenseCleared, DefenseProgress.encode(data.DefenseCleared))
+	player:SetAttribute(PlayerAttr.DefenseLevels, DefenseProgress.encode(data.DefenseLevels))
 	player:SetAttribute(PlayerAttr.EndlessBest, EndlessUtil.encode(data.EndlessBest))
 	player:SetAttribute(PlayerAttr.AttachmentData, AttachmentUtil.encode(collection(data)))
 	player:SetAttribute(PlayerAttr.TotalKills, data.TotalKills)
@@ -163,15 +165,14 @@ local function changed(player: Player, data: PlayerData)
 	DataService.Changed:Fire(player)
 end
 
--- Keeps only known locations, with a level between 1 and the number of difficulties.
-local function cleanDefenseCleared(cleared: { [string]: number }): { [string]: number }
-	local result: { [string]: number } = {}
-	for locationId, level in cleared do
-		if DefenseProgress.locationIndex(locationId) and typeof(level) == "number" and level >= 1 then
-			result[locationId] = math.clamp(math.floor(level), 1, #Difficulty.order)
-		end
+-- Data from before there were levels only has DefenseCleared: those locations keep all their levels.
+local function cleanDefense(data: PlayerData)
+	local levels = DefenseProgress.clean(data.DefenseLevels)
+	for locationId, count in DefenseProgress.fromDifficulties(data.DefenseCleared) do
+		levels[locationId] = math.max(levels[locationId] or 0, count)
 	end
-	return result
+	data.DefenseLevels = levels
+	data.DefenseCleared = DefenseProgress.toDifficulties(levels)
 end
 
 -- Attachments in the inventory (not on a weapon); the limit (Config/Attachments) counts these.
@@ -268,7 +269,7 @@ local function clean(data: PlayerData)
 	if not data.Titles[data.Title] then
 		data.Title = ""
 	end
-	data.DefenseCleared = cleanDefenseCleared(data.DefenseCleared)
+	cleanDefense(data)
 	data.EndlessBest = EndlessUtil.cleanBest(data.EndlessBest)
 	data.Volumes = cleanVolumes(data.Volumes)
 	cleanAttachments(data)
@@ -335,8 +336,11 @@ local function applyStudioSettings(data: PlayerData)
 		data.EndlessBest = EndlessUtil.cleanBest(Studio.endlessBest)
 	end
 	local studioCleared = Studio.defenseCleared
-	if studioCleared then
-		data.DefenseCleared = cleanDefenseCleared(studioCleared)
+	local studioLevels = Studio.defenseLevels
+	if studioCleared or studioLevels then
+		data.DefenseCleared = studioCleared or {}
+		data.DefenseLevels = studioLevels or {}
+		cleanDefense(data)
 	end
 	-- Test attachments, only into an empty collection so they do not pile up every join.
 	local studioAttachments = Studio.attachments
@@ -539,23 +543,22 @@ end
 
 -- Defense progress
 
-function DataService.getDefenseCleared(player: Player): { [string]: number }
+function DataService.getDefenseLevels(player: Player): DefenseProgress.Levels
 	local data = DataService.getData(player)
-	return if data then data.DefenseCleared else {}
+	return if data then data.DefenseLevels else {}
 end
 
--- Saves a won Defense match. Returns the texts of what it newly unlocked (for the end screen).
-function DataService.markDefenseCleared(player: Player, locationId: string, difficultyId: string): { string }
+-- Saves a won Defense level (only the next one: levels cannot be skipped). Returns the texts of what it newly unlocked (for the end screen).
+function DataService.markDefenseLevel(player: Player, locationId: string, difficultyId: string, level: number): { string }
 	local data = DataService.getData(player)
-	local level = table.find(Difficulty.order, difficultyId)
-	if not data or not level or not DefenseProgress.locationIndex(locationId) then
+	local step = DefenseProgress.step(difficultyId, level)
+	if not data or not step or not DefenseProgress.locationIndex(locationId) or step ~= (data.DefenseLevels[locationId] or 0) + 1 then
 		return {}
 	end
-	local unlocked = DefenseProgress.unlocksAfterWin(data.DefenseCleared, locationId, difficultyId)
-	if (data.DefenseCleared[locationId] or 0) < level then
-		data.DefenseCleared[locationId] = level
-		changed(player, data)
-	end
+	local unlocked = DefenseProgress.unlocksAfterWin(data.DefenseLevels, locationId, difficultyId, level)
+	data.DefenseLevels[locationId] = step
+	data.DefenseCleared = DefenseProgress.toDifficulties(data.DefenseLevels)
+	changed(player, data)
 	return unlocked
 end
 

@@ -1,12 +1,13 @@
 --!strict
 -- The location menu at the harbour (lobby): a prompt "Uitvaren" at the motorboat once upgrade
 -- Harbor is restored opens the menu (LocationMenuController). "Vertrekken" asks to sail to a Defense
--- location on a difficulty; it is checked here against the saved progress (shared/DefenseProgress)
+-- location, on a difficulty and a level; it is checked here against the saved progress (shared/DefenseProgress)
 -- for every party member (PartyService: everyone near the boat) and then the party is teleported
 -- together to a reserved Defense server with that choice as teleport data.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local DefenseLevels = require(ReplicatedStorage.Shared.Config.DefenseLevels)
 local DefenseLocations = require(ReplicatedStorage.Shared.Config.DefenseLocations)
 local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
 local Lobby = require(ReplicatedStorage.Shared.Config.Lobby)
@@ -40,13 +41,13 @@ local function canUseHarbor(player: Player): boolean
 	return true
 end
 
-local function onStartDefense(player: Player, locationId: any, difficultyId: any)
-	if typeof(locationId) ~= "string" or typeof(difficultyId) ~= "string" or not canUseHarbor(player) then
+local function onStartDefense(player: Player, locationId: any, difficultyId: any, level: any)
+	if typeof(locationId) ~= "string" or typeof(difficultyId) ~= "string" or typeof(level) ~= "number" or not canUseHarbor(player) then
 		return
 	end
 	local location = DefenseLocations.byId[locationId]
 	local difficulty = Difficulty.list[difficultyId]
-	if not location or not difficulty then
+	if not location or not difficulty or not DefenseLevels.list[level] then
 		return
 	end
 	local now = os.clock()
@@ -54,13 +55,13 @@ local function onStartDefense(player: Player, locationId: any, difficultyId: any
 		return
 	end
 	lastSail[player] = now
-	local data: Places.DefenseTeleportData = { locationId = locationId, difficultyId = difficultyId }
+	local data: Places.DefenseTeleportData = { locationId = locationId, difficultyId = difficultyId, level = level }
+	local where = if difficultyId == Difficulty.endless then location.displayName else `{location.displayName} level {level}`
 	PartyService.sail(player, Places.defensePlaceId, data, function(member: Player): string?
-		local cleared = DataService.getDefenseCleared(member)
-		return if DefenseProgress.isDifficultyUnlocked(cleared, locationId, difficultyId)
+		return if DefenseProgress.isLevelUnlocked(DataService.getDefenseLevels(member), locationId, difficultyId, level)
 			then nil
-			else `{location.displayName} op {difficulty.displayName} is nog dicht`
-	end, `{location.displayName} ({difficulty.displayName})`)
+			else `{where} op {difficulty.displayName} is nog dicht`
+	end, `{where} ({difficulty.displayName})`)
 end
 
 local function addPrompt()

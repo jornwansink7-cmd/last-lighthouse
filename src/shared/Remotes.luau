@@ -63,11 +63,11 @@ local EVENT_NAMES: { string } = {
 	"ReleaseLight", -- client -> server: Light Keeper stops steering the beam
 	-- Defense match
 	"StopEndless", -- client -> server: this player wants to stop the endless match (during a pause)
-	"RestartMatch", -- client -> server: play again after winning or losing
+	"RestartMatch", -- client -> server: play again after winning or losing ("Next": Defense, the next level)
 	"ReturnToLobby", -- client -> server: teleport back to the island
 	-- Location menu (lobby)
 	"OpenLocationMenu", -- server -> one client: open the location menu at the harbour
-	"StartDefense", -- client -> server: (locationId: string, difficultyId: string) sail to a Defense location
+	"StartDefense", -- client -> server: (locationId: string, difficultyId: string, level: number) sail to a Defense location
 	-- Story menu (lobby)
 	"OpenStoryMenu", -- server -> one client: open the story stage menu at the old rowboat
 	"StartStory", -- client -> server: (stage: number, difficultyId: string) sail to a story stage

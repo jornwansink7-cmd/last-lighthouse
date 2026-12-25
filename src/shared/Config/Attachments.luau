@@ -93,6 +93,9 @@ local Attachments = {
 		Nightmare = { F = 14, E = 18, D = 18, C = 16, B = 13, A = 9.5, S = 6.5, SS = 3.5, SSS = 1.5 },
 	} :: { [string]: { [string]: number } },
 	-- Chances in percent, per group of locations.
+	-- A Defense level can make this rarity and the better ones less likely (DefenseLevels.attachmentLuck);
+	-- what they lose goes to the rarities below it.
+	luckFrom = "Rare",
 	chanceGroups = {
 		{
 			lastLocation = 3,

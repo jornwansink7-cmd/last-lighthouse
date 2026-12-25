@@ -13,7 +13,7 @@ Je bent de laatste vuurtorenwachter. Je eiland is oud en overgroeid en de vuurto
 | --- | --- |
 | **Lobby** | Je eigen eiland met de laatste vuurtoren: je base. Hier koop je upgrades en wapens en zet je attachments op. |
 | **Story mode** | 15 stages: je vaart naar eilanden en zoekt naar bevolking. |
-| **Verdedigen** | Losse potjes: je beschermt een andere vuurtoren tegen 7 waves. 10 locaties. |
+| **Verdedigen** | Losse potjes: je beschermt een andere vuurtoren tegen 5 waves per level. 10 locaties met elk 7 levels. |
 
 Solo of co-op met maximaal 4 spelers.
 
@@ -155,7 +155,7 @@ Kansen in procenten:
 
 ## 6. Attachments: door te winnen in Verdedigen
 
-- Win je alle 7 waves in Verdedigen, dan krijgt elke speler in de groep **1 willekeurig attachment**, elke keer opnieuw. Verlies je, dan niets. Story-bosses geven er geen meer.
+- Win je een level in Verdedigen, dan krijgt elke speler in de groep **1 willekeurig attachment**, elke keer opnieuw. Verlies je, dan niets. Story-bosses geven er geen meer.
 - Hoe verder de locatie en hoe hoger de moeilijkheid, hoe beter de kans. Kans op Episch of hoger (Normaal / Hard / Nightmare): locatie 1–3: 5 / 15 / 45%, 4–6: 8 / 21 / 55%, 7–10: 12 / 28 / 65%. Mythisch: hooguit 0,1 / 1 / 5%.
 - op de **werkbank** zet je ze op je wapens; daarvoor blijven ze in je inventaris.
 - Een attachment past op elk wapen, zolang het slot klopt.
@@ -221,11 +221,11 @@ Elk thema gebruikt dezelfde **9 rollen**, elk met een eigen uiterlijk en naam pe
 | Stand | HP vijanden | Schade vijanden | Coins per kill | Ontgrendeld na |
 | --- | --- | --- | --- | --- |
 | Normaal | ×1 | ×1 | ×1 | – |
-| Hard | ×1,8 | ×1,5 | ×2 | Normaal gehaald op die locatie |
-| Nightmare | ×3 | ×2 | ×4 | Hard gehaald op die locatie |
-| Eindeloos | begint op ×1, groeit | begint op ×1, groeit | begint op ×1, groeit | Hard gehaald op die locatie |
+| Hard | ×1,8 | ×1,5 | ×2 | alle 7 levels op Normaal op die locatie |
+| Nightmare | ×3 | ×2 | ×4 | alle 7 levels op Hard op die locatie |
+| Eindeloos | begint op ×1, groeit | begint op ×1, groeit | begint op ×1, groeit | alle 7 levels op Hard op die locatie |
 
-**Eindeloos** (`Config/Endless`): eerst de 7 waves van de locatie, daarna gaan ze door. Elke wave na de zevende geeft ×1,10 HP, ×1,04 schade en ×1,05 coins, en per ronde van 7 komen er 25% meer vijanden (hooguit 24 per wave). Elke 7 waves komt de baas terug; versla je hem, dan herstelt 15% van de vuurtoren. Elke 10 waves krijgt iedereen een attachment (wave 10 met de kansen van Normaal, 20 van Hard, vanaf 30 van Nightmare). In een pauze mag je stoppen; alles wat je verdiend hebt houd je altijd. Per locatie wordt je hoogste wave bewaard, met een top 10 in de Trofeeënhal.
+**Eindeloos** (`Config/Endless`): rondes van 5 waves, de laatste met de grote baas. Elke wave na de vijfde geeft ×1,10 HP, ×1,04 schade en ×1,05 coins, en per ronde komen er 25% meer vijanden (hooguit 24 per wave). Elke 5 waves komt de baas terug; versla je hem, dan herstelt 15% van de vuurtoren. Elke 10 waves krijgt iedereen een attachment (wave 10 met de kansen van Normaal, 20 van Hard, vanaf 30 van Nightmare). In een pauze mag je stoppen; alles wat je verdiend hebt houd je altijd. Per locatie wordt je hoogste wave bewaard, met een top 10 in de Trofeeënhal.
 
 Elke volgende locatie komt daar bovenop: ×1,12 HP, ×1,07 schade en ×1,15 coins (locatie 10 ≈ ×2,8 HP, ×1,8 schade, ×3,5 coins). De baas-HP staat per baas in `Config/Bosses` (`healthScale`): van 7.500 op locatie 1 tot ongeveer 27.000 op locatie 10. De vuurtoren heeft 2.000 HP en per volgende locatie ×1,05.
 
@@ -236,9 +236,12 @@ Maximaal ~30 vijanden tegelijk.
 ## 8. Game mode: Verdedigen
 
 - Je vaart naar een andere vuurtoren en beschermt die. De vuurtoren heeft HP; op 0 heb je verloren.
-- **7 waves**: wave 1–6 hebben elk **12 vijanden**, later met meer zware rollen. Wave 7 is een **grote boss** in het thema van de locatie, met een paar gewone vijanden.
+- Elke locatie heeft **7 levels** (`Config/DefenseLevels`), op elke moeilijkheid. Een level heeft **5 waves**: vier van **12 vijanden** en dan een **baas met 11 vijanden**. Hoe hoger het level, hoe zwaarder de rollen.
+- **Level 1–4 en 6**: een aanvoerder als baas. **Level 5**: een speciale, nieuwe baas per locatie. **Level 7**: de grote baas van de locatie, die op de helft van zijn HP woedend wordt.
+- De levels gaan op volgorde open. Na een gewonnen level kun je meteen door naar het volgende.
+- Elk gewonnen level geeft een attachment; de kans op Zeldzaam en beter is iets lager dan in de tabel (×0,8, level 5 ×0,85, level 7 ×0,9).
 - Tussen de waves 15 seconden pauze.
-- De volgende locatie gaat open als je de vorige op **Normaal** hebt gehaald.
+- De volgende locatie gaat open als je op de vorige alle 7 levels op **Normaal** hebt gehaald.
 
 ### Lichtbundel (blijft uit het oude plan)
 
@@ -250,6 +253,8 @@ Maximaal ~30 vijanden tegelijk.
 
 ### Wave-opbouw (12 per wave)
 
+Van licht (1) naar zwaar (6); een level neemt hier vier waves uit, ook tussen twee in (2,5 = half 2 en half 3). Elke locatie heeft een eigen lijst.
+
 | Wave | Samenstelling |
 | --- | --- |
 | 1 | 8 lopers, 4 renners |
@@ -258,11 +263,11 @@ Maximaal ~30 vijanden tegelijk.
 | 4 | 3 lopers, 2 vliegers, 2 spugers, 2 ontploffers, 2 schildragers, 1 reus |
 | 5 | 2 renners, 2 kruipers, 2 spugers, 2 schildragers, 2 genezers, 2 reuzen |
 | 6 | 2 vliegers, 2 kruipers, 2 ontploffers, 2 schildragers, 1 genezer, 3 reuzen |
-| 7 | Boss + 6 lopers |
+| Baas | Baas + 11 vijanden, vooral lopers |
 
 ### De 10 locaties
 
-| # | Locatie | Vijanden (voorbeelden) | Boss (wave 7) |
+| # | Locatie | Vijanden (voorbeelden) | Grote baas (level 7) |
 | --- | --- | --- | --- |
 | 1 | Neon-vuurtoren (futuristisch) | Robotzombies (loper), drones (vlieger), laserspuwers (spuger), mecha-reuzen | Mecha-Kolos |
 | 2 | Vulkaanvuurtoren | Lavazombies, vuurvogels, magmaspuwers, magmareuzen | De Vulkaandraak |

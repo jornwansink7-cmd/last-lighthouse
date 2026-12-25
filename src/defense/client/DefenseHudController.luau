@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
+local DefenseLevels = require(ReplicatedStorage.Shared.Config.DefenseLevels)
 local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
 local Endless = require(ReplicatedStorage.Shared.Config.Endless)
 local Waves = require(ReplicatedStorage.Shared.Config.Waves)
@@ -231,7 +232,10 @@ local function refresh()
 	end
 
 	refreshStop()
-	locationLabel.Text = `{attr(Attr.LocationName, "")}  ·  {attr(Attr.DifficultyName, "")}`
+	local level = attr(Attr.DefenseLevel, 0)
+	locationLabel.Text = if level > 0
+		then `{attr(Attr.LocationName, "")}  ·  Level {level}  ·  {attr(Attr.DifficultyName, "")}`
+		else `{attr(Attr.LocationName, "")}  ·  {attr(Attr.DifficultyName, "")}`
 
 	if (state == States.Won or state == States.Lost) and waveCount == 0 then
 		local player = Players.LocalPlayer
@@ -254,7 +258,8 @@ local function refresh()
 		local won = state == States.Won
 		endScreen.update({
 			won = won,
-			title = if won then "Gewonnen!" else "Verloren",
+			title = if won then `Level {level} gehaald!` else "Verloren",
+			nextText = if won and DefenseLevels.list[level + 1] then `Level {level + 1} spelen` else nil,
 			text = if won then "De vuurtoren houdt stand." else "De vuurtoren is gevallen.",
 			stats = {
 				{ value = `{wave} / {waveCount}`, caption = "wave" },

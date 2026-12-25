@@ -1,19 +1,19 @@
 --!strict
 -- The location menu at the harbour (lobby): the sea chart (ChartMenu) with the 10 lighthouses to
 -- defend. Opens when the server sends "OpenLocationMenu" (prompt "Uitvaren" at the motorboat).
--- Shows the chosen location's rule, how much stronger the enemies are, its enemies and
--- boss in 3D, and the chances of every attachment rarity on the chosen location and difficulty.
--- Only asks the server ("StartDefense"); the progress comes from the DefenseCleared attribute.
+-- Shows the seven levels of the chosen location (LevelPicker), its rule, how much stronger the enemies are, its enemies and
+-- boss in 3D, and the chances of every attachment rarity on the chosen level.
+-- Only asks the server ("StartDefense"); the progress comes from the DefenseLevels attribute.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Attachments = require(ReplicatedStorage.Shared.Config.Attachments)
 local Bosses = require(ReplicatedStorage.Shared.Config.Bosses)
+local DefenseLevels = require(ReplicatedStorage.Shared.Config.DefenseLevels)
 local DefenseLocations = require(ReplicatedStorage.Shared.Config.DefenseLocations)
 local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
 local Endless = require(ReplicatedStorage.Shared.Config.Endless)
-local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
 local DefenseProgress = require(ReplicatedStorage.Shared.DefenseProgress)
@@ -23,6 +23,7 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local ChartMenu = require(script.Parent.ChartMenu)
 local EnemyPreview = require(script.Parent.EnemyPreview)
 local DifficultyPicker = require(script.Parent.DifficultyPicker)
+local LevelPicker = require(script.Parent.LevelPicker)
 local PartySlots = require(script.Parent.PartySlots)
 
 local PlayerAttr = GameState.PlayerAttributes
@@ -40,42 +41,33 @@ local LocationMenuController = {}
 local chart: ChartMenu.ChartMenu
 local selectedLocation = DefenseLocations.list[1].id
 local selectedDifficulty = Difficulty.default
+local selectedLevel = 1
 local refreshPicker: DifficultyPicker.Refresh
+local refreshLevels: LevelPicker.Refresh
 local refreshParty: (PartySlots.LockCheck) -> ()
 
-local function cleared(): DefenseProgress.Cleared
-	return DefenseProgress.decode(player:GetAttribute(PlayerAttr.DefenseCleared))
+local function levels(): DefenseProgress.Levels
+	return DefenseProgress.decode(player:GetAttribute(PlayerAttr.DefenseLevels))
 end
 
--- The previous location, which has to be cleared on Normal before `locationId` opens.
+-- The previous location, where every level has to be won on Normal before `locationId` opens.
 local function previousLocation(locationId: string): DefenseLocations.LocationConfig?
 	local index = DefenseProgress.locationIndex(locationId)
 	return if index and index > 1 then DefenseLocations.list[index - 1] else nil
 end
 
-local function enemyList(location: DefenseLocations.LocationConfig): string
-	local names = {}
-	for _, roleId in Enemies.order do
-		local name = location.names[roleId]
-		if name then
-			table.insert(names, name)
-		end
-	end
-	return table.concat(names, ", ")
-end
-
 -- 4.5 -> "4,5%"
 local function percent(value: number): string
-	local text = string.gsub(tostring(value), "%.", ",")
+	local text = string.gsub(tostring(math.floor(value * 100 + 0.5) / 100), "%.", ",")
 	return `{text}%`
 end
 
--- One row per rarity: its chance here on this difficulty, or on which difficulties you can get it.
-local function chanceRows(location: number, difficultyId: string): { ChartMenu.ListRow }
+-- One row per rarity: its chance for this level, or on which difficulties you can get it.
+local function chanceRows(location: number, difficultyId: string, luck: number): { ChartMenu.ListRow }
 	local rows: { ChartMenu.ListRow } = {}
 	for _, rarityId in Attachments.rarityOrder do
 		local rarity = Attachments.rarities[rarityId]
-		local chance = AttachmentUtil.chances(location, difficultyId)[rarityId]
+		local chance = AttachmentUtil.chances(location, difficultyId, luck)[rarityId]
 		local value = percent(chance)
 		if chance <= 0 then
 			local names = {}
@@ -118,7 +110,7 @@ local function endlessRows(): { ChartMenu.ListRow }
 	return rows
 end
 
-local function refreshDifficulties(progress: DefenseProgress.Cleared)
+local function refreshDifficulties(progress: DefenseProgress.Levels)
 	local function isOpen(difficultyId: string): boolean
 		return DefenseProgress.isDifficultyUnlocked(progress, selectedLocation, difficultyId)
 	end
@@ -130,30 +122,39 @@ local function refreshDifficulties(progress: DefenseProgress.Cleared)
 				selectedDifficulty = difficultyId
 			end
 		end
+		selectedLevel = DefenseProgress.newestLevel(progress, selectedLocation, selectedDifficulty)
 	end
 	refreshPicker(selectedDifficulty, isOpen)
+	-- The same for the level.
+	if not DefenseProgress.isLevelUnlocked(progress, selectedLocation, selectedDifficulty, selectedLevel) then
+		selectedLevel = DefenseProgress.newestLevel(progress, selectedLocation, selectedDifficulty)
+	end
 end
 
 local function refresh()
-	local progress = cleared()
+	local progress = levels()
 	local location = DefenseLocations.byId[selectedLocation]
 	local index = DefenseProgress.locationIndex(selectedLocation) or 1
 	local unlocked = DefenseProgress.isLocationUnlocked(progress, selectedLocation)
-	local level = DefenseProgress.clearedLevel(progress, selectedLocation)
+	local endless = selectedDifficulty == Difficulty.endless
+	local difficultiesWon = DefenseProgress.clearedDifficulties(progress, selectedLocation)
 	refreshDifficulties(progress)
 
 	chart.header.Text = `Vuurtoren {index} van {#DefenseLocations.list}`
 	chart.title.Text = location.displayName
-	chart.rule.Text = location.rule
-	chart.enemies.Text = enemyList(location)
+	-- The levels lie where the other menus have the rule; the rule goes under the photo.
+	local won = DefenseProgress.levelsWon(progress, selectedLocation, selectedDifficulty)
+	refreshLevels(if endless then nil else selectedLevel, won, unlocked)
+	chart.rule.Text = if endless then "Rondes van 5 waves, elke ronde met de grote baas. Na de eerste ronde wordt elke wave sterker, tot de vuurtoren valt of je stopt." else ""
+	chart.enemies.Text = location.rule
 	if not unlocked then
 		local previous = previousLocation(selectedLocation)
 		chart.status.Text = if previous then `Dicht: haal eerst {previous.displayName}` else "Dicht"
 		chart.status.TextColor3 = colors.red
 	else
-		chart.status.Text = if level > 0
-			then `Gehaald op {Difficulty.list[Difficulty.order[level]].displayName}`
-			else "Nog niet gehaald"
+		chart.status.Text = if not endless
+			then `Level {selectedLevel}: {DefenseLevels.list[selectedLevel].displayName}`
+			else `Alle levels gehaald op {Difficulty.list[Difficulty.order[difficultiesWon]].displayName}`
 		chart.status.TextColor3 = colors.ink
 	end
 
@@ -163,31 +164,34 @@ local function refresh()
 	chart.stats[2].value.Text = ChartMenu.times(difficulty.enemyDamage * scaling.damage)
 	chart.stats[3].value.Text = ChartMenu.times(difficulty.coins * scaling.coins)
 
-	local boss: EnemyPreview.Boss = { id = location.bossId or Bosses.default, name = location.bossName }
-	chart.setPreview(selectedLocation, EnemyPreview.items(location.names, location.models, boss, difficulty.enemyHealth * scaling.health))
-	if selectedDifficulty == Difficulty.endless then
+	local levelConfig = DefenseLevels.list[selectedLevel]
+	local isMain = endless or levelConfig.boss == "Main"
+	local boss: EnemyPreview.Boss = { id = location.bossId or Bosses.default, name = if isMain then location.bossName else `Jonge {location.bossName}` }
+	local bossScale = if endless then 1 else levelConfig.bossScale
+	chart.setPreview(selectedLocation, EnemyPreview.items(location.names, location.models, boss, difficulty.enemyHealth * scaling.health, bossScale))
+	if endless then
 		chart.listTitle.Text = "Hoe ver kom jij?"
 		chart.listNote.Text = "Na de baas wordt elke wave sterker:"
 		chart.setList(endlessRows())
 	else
 		chart.listTitle.Text = "Beloning als je wint"
 		chart.listNote.Text = `1 attachment per speler, kans op {difficulty.displayName}:`
-		chart.setList(chanceRows(DefenseProgress.locationIndex(selectedLocation) or 1, selectedDifficulty))
+		chart.setList(chanceRows(DefenseProgress.locationIndex(selectedLocation) or 1, selectedDifficulty, levelConfig.attachmentLuck))
 	end
 
 	for position, other in DefenseLocations.list do
 		chart.setPoint(position, {
 			open = DefenseProgress.isLocationUnlocked(progress, other.id),
 			selected = other.id == selectedLocation,
-			cleared = DefenseProgress.clearedLevel(progress, other.id) > 0,
+			cleared = DefenseProgress.clearedDifficulties(progress, other.id) > 0,
 		})
 	end
 
 	chart.setStartEnabled(unlocked)
 	chart.startNote.Text = if unlocked then PartySlots.summary() else "nog dicht"
 	refreshParty(function(member: Player): string?
-		local memberCleared = DefenseProgress.decode(member:GetAttribute(PlayerAttr.DefenseCleared))
-		return if DefenseProgress.isDifficultyUnlocked(memberCleared, selectedLocation, selectedDifficulty)
+		local memberLevels = DefenseProgress.decode(member:GetAttribute(PlayerAttr.DefenseLevels))
+		return if DefenseProgress.isLevelUnlocked(memberLevels, selectedLocation, selectedDifficulty, selectedLevel)
 			then nil
 			else "nog dicht"
 	end)
@@ -196,6 +200,7 @@ end
 local function build()
 	chart = ChartMenu.create(MENU_NAME, #DefenseLocations.list, function(index: number)
 		selectedLocation = DefenseLocations.list[index].id
+		selectedLevel = DefenseProgress.newestLevel(levels(), selectedLocation, selectedDifficulty)
 		refresh()
 	end)
 	chart.stats[1].caption.Text = "HP vijanden"
@@ -204,27 +209,35 @@ local function build()
 	local ids = table.clone(Difficulty.order)
 	table.insert(ids, Difficulty.endless)
 	refreshPicker = DifficultyPicker.create(chart.paper, PICKER_LEFT, PICKER_WIDTH, ids, function(difficultyId: string)
-		if DefenseProgress.isDifficultyUnlocked(cleared(), selectedLocation, difficultyId) then
+		if DefenseProgress.isDifficultyUnlocked(levels(), selectedLocation, difficultyId) then
 			selectedDifficulty = difficultyId
+			selectedLevel = DefenseProgress.newestLevel(levels(), selectedLocation, difficultyId)
+			refresh()
+		end
+	end)
+	refreshLevels = LevelPicker.create(chart.paper, ChartMenu.RULE_POSITION, ChartMenu.RULE_SIZE, function(level: number)
+		if DefenseProgress.isLevelUnlocked(levels(), selectedLocation, selectedDifficulty, level) then
+			selectedLevel = level
 			refresh()
 		end
 	end)
 	refreshParty = PartySlots.create(chart.paper, Vector2.new(ChartMenu.EDGE, ChartMenu.BOTTOM_Y), PARTY_WIDTH, ChartMenu.BOTTOM_HEIGHT)
 	chart.start.Activated:Connect(function()
 		if chart.start.Active then
-			Remotes.get("StartDefense"):FireServer(selectedLocation, selectedDifficulty)
+			Remotes.get("StartDefense"):FireServer(selectedLocation, selectedDifficulty, selectedLevel)
 		end
 	end)
 end
 
 local function open()
-	-- Start on the newest open location.
-	local progress = cleared()
+	-- Start on the newest open location and level.
+	local progress = levels()
 	for _, location in DefenseLocations.list do
 		if DefenseProgress.isLocationUnlocked(progress, location.id) then
 			selectedLocation = location.id
 		end
 	end
+	selectedLevel = DefenseProgress.newestLevel(progress, selectedLocation, selectedDifficulty)
 	refresh()
 	chart.open()
 end
@@ -233,7 +246,7 @@ function LocationMenuController:Start()
 	build()
 	refresh()
 	Remotes.get("OpenLocationMenu").OnClientEvent:Connect(open)
-	player:GetAttributeChangedSignal(PlayerAttr.DefenseCleared):Connect(refresh)
+	player:GetAttributeChangedSignal(PlayerAttr.DefenseLevels):Connect(refresh)
 	player:GetAttributeChangedSignal(PlayerAttr.EndlessBest):Connect(refresh)
 	ReplicatedStorage:GetAttributeChangedSignal(GameState.Attributes.EndlessRanking):Connect(refresh)
 	player:GetAttributeChangedSignal(PlayerAttr.PartyMembers):Connect(refresh)

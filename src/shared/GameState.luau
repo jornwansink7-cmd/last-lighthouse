@@ -32,6 +32,8 @@ local GameState = {
 		MatchState = "MatchState", -- one of GameState.MatchStates
 		Wave = "Wave", -- highest wave started so far (0 before the first)
 		WaveCount = "WaveCount", -- waves to win (0 = endless)
+		DefenseLevel = "DefenseLevel", -- level being played (0 = endless mode)
+		BossTrophy = "BossTrophy", -- false: this boss gets no statue in the Trofeeënhal
 		WavesBeaten = "WavesBeaten", -- endless: waves beaten this match
 		StoppedByPlayers = "StoppedByPlayers", -- endless: ended because everyone chose to stop
 		ActiveWaves = "ActiveWaves", -- waves running right now
@@ -78,7 +80,7 @@ local GameState = {
 		ActiveSlot = "ActiveSlot", -- match: loadout slot of the weapon in the player's hands
 		StoryStageCleared = "StoryStageCleared", -- highest story stage cleared (0 = none)
 		StoryModes = "StoryModes", -- JSON: story stage -> difficulties cleared there, when more than Normal (see shared/StoryProgress)
-		DefenseCleared = "DefenseCleared", -- JSON: location id -> difficulties cleared there (see shared/DefenseProgress)
+		DefenseLevels = "DefenseLevels", -- JSON: location id -> levels won there, all difficulties together (see shared/DefenseProgress)
 		EndlessBest = "EndlessBest", -- JSON: location id -> most waves beaten in endless mode
 		MatchRecord = "MatchRecord", -- match: this player beat their own endless record
 		MatchUnlocks = "MatchUnlocks", -- match: what winning unlocked or gave this player (lines of text, "" = nothing)

@@ -8,6 +8,7 @@
 export type DefenseTeleportData = {
 	locationId: string, -- Config/DefenseLocations
 	difficultyId: string, -- Config/Difficulty
+	level: number, -- 1..7 (Config/DefenseLevels); endless mode ignores it
 	party: { number }?, -- user ids of everyone who sails along (co-op health scaling)
 	destination: string?, -- text for the loading screen (added by TeleportUtil)
 }
