@@ -29,13 +29,14 @@ local colors = Theme.post.colors
 
 local GAUGE_TOP = 14 -- pixels from the top
 local GAUGE_SIZE = 116
-local PANEL_TOP = 32
+local PANEL_TOP = 30
 local PANEL_WIDTH = 270
-local PANEL_HEIGHT = 58
+local PANEL_HEIGHT = 68
 local PANEL_GAP = 40 -- pixels from the screen centre to the inner edge of a plate (behind the gauge)
+local EDGE = 28 -- at the outer end of a plate, past its screws
 local TEXT_MARGIN = 34 -- the gauge covers this much of a plate
-local STATUS_TOP = 138
-local STOP_TOP = 178
+local STATUS_TOP = 140
+local STOP_TOP = 190
 local END_MENU = "MatchEnd"
 
 local DefenseHudController = {}
@@ -45,6 +46,7 @@ local healthLabel: TextLabel
 local healthFill: Frame
 local enemiesLabel: TextLabel
 local statusLabel: TextLabel
+local statusPlate: Frame
 local stopButton: TextButton -- endless, during a pause
 local stopAskedAt = -math.huge -- the first press
 local stopSent = false
@@ -63,16 +65,18 @@ local function newSidePlate(parent: Instance, name: string, onLeft: boolean, cap
 		parent,
 		name,
 		UDim2.new(0.5, if onLeft then -PANEL_GAP else PANEL_GAP, 0, PANEL_TOP),
-		UDim2.fromOffset(PANEL_WIDTH, PANEL_HEIGHT)
+		UDim2.fromOffset(PANEL_WIDTH, PANEL_HEIGHT),
+		nil,
+		true
 	)
 	plate.AnchorPoint = Vector2.new(if onLeft then 1 else 0, 0)
-	local left = if onLeft then 18 else TEXT_MARGIN
+	local left = if onLeft then EDGE else TEXT_MARGIN
 	local captionLabel = PostKit.text(plate, "Caption", caption, 20, colors.cream)
 	captionLabel.Position = UDim2.fromOffset(left, 0)
 	captionLabel.Size = UDim2.new(0.6, 0, 1, 0)
 	local value = PostKit.text(plate, "Value", "", 26, colors.cream, true)
 	value.AnchorPoint = Vector2.new(1, 0)
-	value.Position = UDim2.new(1, if onLeft then -TEXT_MARGIN else -18, 0, 2)
+	value.Position = UDim2.new(1, if onLeft then -TEXT_MARGIN else -EDGE, 0, 2)
 	value.Size = UDim2.new(0.4, 0, 1, 0)
 	value.TextXAlignment = Enum.TextXAlignment.Right
 	return plate, value
@@ -81,27 +85,22 @@ end
 local function buildTop(gui: ScreenGui)
 	local healthPlate, healthValue = newSidePlate(gui, "LighthousePanel", true, "Vuurtoren")
 	healthLabel = healthValue
-	healthFill = PostKit.bar(healthPlate, UDim2.new(0, 18, 1, -15), UDim2.new(1, -18 - TEXT_MARGIN, 0, 5), colors.green)
+	-- The texts above the bar.
+	for _, name in { "Caption", "Value" } do
+		local label = healthPlate:FindFirstChild(name) :: TextLabel
+		label.Position += UDim2.fromOffset(0, 9)
+		label.Size = UDim2.new(label.Size.X, UDim.new(0, 26))
+	end
+	healthFill = PostKit.bar(healthPlate, UDim2.new(0, EDGE, 1, -30), UDim2.new(1, -EDGE - TEXT_MARGIN, 0, 15), colors.green)
 	local _, enemiesValue = newSidePlate(gui, "EnemiesPanel", false, "Vijanden over")
 	enemiesLabel = enemiesValue
 
 	waveGauge = PostKit.gauge(gui, "WaveGauge", UDim2.new(0.5, -GAUGE_SIZE / 2, 0, GAUGE_TOP), GAUGE_SIZE, "WAVE")
 	waveGauge.root.ZIndex = 2
 
-	statusLabel = PostKit.text(gui, "Status", "", 20, colors.cream)
-	statusLabel.AutomaticSize = Enum.AutomaticSize.X
-	statusLabel.BackgroundColor3 = colors.enamel
-	statusLabel.BackgroundTransparency = 0.1
-	statusLabel.AnchorPoint = Vector2.new(0.5, 0)
-	statusLabel.Position = UDim2.new(0.5, 0, 0, STATUS_TOP)
-	statusLabel.Size = UDim2.fromOffset(0, 32)
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, Theme.post.corner)
-	corner.Parent = statusLabel
-	local padding = Instance.new("UIPadding")
-	padding.PaddingLeft = UDim.new(0, 18)
-	padding.PaddingRight = UDim.new(0, 18)
-	padding.Parent = statusLabel
+	statusLabel = PostKit.namePlate(gui, "Status", UDim2.new(0.5, 0, 0, STATUS_TOP), 40, 19)
+	statusPlate = statusLabel.Parent :: Frame
+	statusPlate.AnchorPoint = Vector2.new(0.5, 0)
 end
 
 local function canStop(): boolean
@@ -208,7 +207,7 @@ local function refresh()
 	end
 	statusLabel.Text = status
 	-- The boss bar takes this place while a boss lives.
-	statusLabel.Visible = status ~= "" and attr(Attr.BossName, "") == ""
+	statusPlate.Visible = status ~= "" and attr(Attr.BossName, "") == ""
 
 	local label = bellLabel
 	if label then

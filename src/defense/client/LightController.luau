@@ -12,6 +12,8 @@ local UserInputService = game:GetService("UserInputService")
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Lighthouse = require(ReplicatedStorage.Shared.Config.Lighthouse)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
+local PostKit = require(ReplicatedStorage.Shared.PostKit)
+local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 
 local Attr = GameState.Attributes
@@ -34,7 +36,7 @@ local pools: { Part } = {}
 local displayYaw = 0
 local lastAimSent = 0
 
-local keeperHint: TextLabel
+local keeperHint: Frame
 
 local function makeAnchoredPart(name: string, parent: Instance): Part
 	local part = Instance.new("Part")
@@ -92,21 +94,16 @@ local function buildGui()
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "LightHud"
 	gui.ResetOnSpawn = false
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 
-	keeperHint = Instance.new("TextLabel")
-	keeperHint.Name = "KeeperHint"
+	local hint = PostKit.namePlate(gui, "KeeperHint", UDim2.new(0.5, 0, 1, -90), 40, 18)
+	hint.TextColor3 = Theme.post.colors.note
+	hint.Text = `Lichtwachter · richt met de muis · {Lighthouse.toggleLightKey.Name} licht aan/uit · {Lighthouse.releaseKey.Name} loslaten`
+	keeperHint = hint.Parent :: Frame
 	keeperHint.AnchorPoint = Vector2.new(0.5, 1)
-	keeperHint.Position = UDim2.new(0.5, 0, 1, -90)
-	keeperHint.Size = UDim2.fromOffset(600, 26)
-	keeperHint.BackgroundTransparency = 1
-	keeperHint.FontFace = Theme.post.fonts.body
-	keeperHint.TextSize = 18
-	keeperHint.TextColor3 = Theme.post.colors.note
-	keeperHint.TextStrokeTransparency = 0.4
-	keeperHint.Text = `Lichtwachter · richt met de muis · {Lighthouse.toggleLightKey.Name} licht aan/uit · {Lighthouse.releaseKey.Name} loslaten`
 	keeperHint.Visible = false
-	keeperHint.Parent = gui
 
+	UiKit.scaleHud(gui)
 	gui.Parent = player:WaitForChild("PlayerGui")
 end
 

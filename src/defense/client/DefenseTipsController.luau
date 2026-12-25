@@ -62,7 +62,7 @@ function DefenseTipsController:Start()
 			if isOver() then
 				break
 			end
-			note.Position = UDim2.new(0.5, 0, 0, if attr(Attr.BossName, "") == "" then NOTE_TOP else NOTE_BOSS_TOP)
+			note.root.Position = UDim2.new(0.5, 0, 0, if attr(Attr.BossName, "") == "" then NOTE_TOP else NOTE_BOSS_TOP)
 			PostKit.showNote(note, line)
 			local hideAt = os.clock() + tips.seconds
 			while os.clock() < hideAt and not isOver() do

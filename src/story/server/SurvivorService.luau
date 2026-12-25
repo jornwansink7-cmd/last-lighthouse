@@ -110,6 +110,15 @@ local function build(survivor: Survivors.Survivor): (Model, Frame, ProximityProm
 	bar.BackgroundColor3 = BAR_FULL
 	bar.BorderSizePixel = 0
 	bar.Parent = track
+	for _, part in { track, bar } do
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(1, 0)
+		corner.Parent = part
+	end
+	local rim = Instance.new("UIStroke")
+	rim.Color = Theme.post.colors.brass
+	rim.Thickness = 1.5
+	rim.Parent = track
 	tag.Parent = model
 
 	local prompt = Instance.new("ProximityPrompt")

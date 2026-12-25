@@ -44,6 +44,10 @@ UiImages.sprites = {
 	scrap = sprite(71757811018857),
 	gem = sprite(133716216949563), -- grey, for a rarity colour
 	lock = sprite(97584233822269),
+	-- On the weapon plate, not stretched: a shot (10 x 24) and its empty place, the counter (72 x 64).
+	cartridge = sprite(77544809679105, 2),
+	cartridgeEmpty = sprite(134209803055346, 2),
+	counter = sprite(73175020977552, 4),
 	compass = sprite(110500410714219),
 	tower = sprite(72120343605667), -- the lighthouse of the loading screen
 }

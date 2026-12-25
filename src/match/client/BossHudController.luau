@@ -20,9 +20,9 @@ local colors = Theme.post.colors
 
 local BAR_TOP = 142 -- pixels from the top: under the defense wave gauge and the story objective
 local BAR_WIDTH = 620
-local PANEL_HEIGHT = 66
-local GAUGE_SIZE = 92 -- hangs over the left end of the plate
-local TEXT_LEFT = 58
+local PANEL_HEIGHT = 74
+local GAUGE_SIZE = 98 -- hangs over the left end of the plate
+local TEXT_LEFT = 60
 local ALERT_TOP = 244
 local ALERT_WIDTH = 760
 
@@ -33,7 +33,7 @@ local nameLabel: TextLabel
 local healthLabel: TextLabel
 local fill: Frame
 local gauge: PostKit.Gauge
-local alert: TextLabel
+local alert: PostKit.Note
 local alertScale: UIScale
 local alertToken = 0
 
@@ -43,7 +43,7 @@ local function attr(name: string, default: any): any
 end
 
 local function build(gui: ScreenGui)
-	panel = PostKit.plate(gui, "BossBar", UDim2.new(0.5, GAUGE_SIZE / 4, 0, BAR_TOP), UDim2.fromOffset(BAR_WIDTH, PANEL_HEIGHT))
+	panel = PostKit.plate(gui, "BossBar", UDim2.new(0.5, GAUGE_SIZE / 4, 0, BAR_TOP), UDim2.fromOffset(BAR_WIDTH, PANEL_HEIGHT), nil, true)
 	panel.AnchorPoint = Vector2.new(0.5, 0)
 	panel.Visible = false
 	nameLabel = PostKit.text(panel, "Name", "", 23, colors.cream, true)
@@ -52,16 +52,16 @@ local function build(gui: ScreenGui)
 	healthLabel = PostKit.text(panel, "Health", "", 18, colors.creamMuted)
 	healthLabel.TextXAlignment = Enum.TextXAlignment.Right
 	healthLabel.AnchorPoint = Vector2.new(1, 0)
-	healthLabel.Position = UDim2.new(1, -18, 0, 9)
+	healthLabel.Position = UDim2.new(1, -28, 0, 11)
 	healthLabel.Size = UDim2.new(0.35, 0, 0, 26)
-	fill = PostKit.bar(panel, UDim2.new(0, TEXT_LEFT, 1, -27), UDim2.new(1, -TEXT_LEFT - 18, 0, 13), colors.red)
+	fill = PostKit.bar(panel, UDim2.new(0, TEXT_LEFT, 1, -34), UDim2.new(1, -TEXT_LEFT - 28, 0, 17), colors.red)
 	gauge = PostKit.gauge(panel, "Gauge", UDim2.new(0, -GAUGE_SIZE / 2, 0.5, -GAUGE_SIZE / 2), GAUGE_SIZE, "BAAS")
 	gauge.root.ZIndex = 3
 
 	alert = PostKit.note(gui, "BossAlert", UDim2.new(0.5, 0, 0, ALERT_TOP), ALERT_WIDTH, 26, colors.note)
-	alert.ZIndex = 4
+	alert.root.ZIndex = 4
 	alertScale = Instance.new("UIScale")
-	alertScale.Parent = alert
+	alertScale.Parent = alert.root
 end
 
 local function showAlert(text: string)

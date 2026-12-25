@@ -18,6 +18,8 @@ local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
+local Relief = require(ReplicatedStorage.Shared.Relief)
+local UiImages = require(ReplicatedStorage.Shared.Config.UiImages)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local WeaponTiers = require(ReplicatedStorage.Shared.Config.WeaponTiers)
 local WeaponUtil = require(ReplicatedStorage.Shared.WeaponUtil)
@@ -28,15 +30,18 @@ local ViewmodelController = require(script.Parent.ViewmodelController)
 local CROSSHAIR_GAP = 3
 local CROSSHAIR_LENGTH = 6
 local CROSSHAIR_THICKNESS = 2
-local CARD_WIDTH = 330
-local CARD_HEIGHT = 92 -- with two weapons SLOTS_HEIGHT higher
+local CARD_WIDTH = 344
+local CARD_HEIGHT = 96 -- with two weapons SLOTS_HEIGHT higher
 local SLOTS_HEIGHT = 26
 local CARTRIDGE = Vector2.new(10, 24)
 local CARTRIDGE_GAP = 4
 local GAUGE_SIZE = 124
 local MARGIN = 24
+local EDGE = 26 -- pixels: text on the plate, past its screws
+local COUNTER = Vector2.new(72, 62)
 
 local colors = Theme.post.colors
+local sprites = UiImages.sprites
 local player = Players.LocalPlayer
 
 local WeaponController = {}
@@ -51,7 +56,7 @@ local hitmarkerToken = 0
 local crosshairBars: { Frame } = {}
 local ammoLabel: TextLabel
 local cartridgeRow: Frame
-local cartridges: { Frame } = {}
+local cartridges: { ImageLabel } = {}
 local reloadLabel: TextLabel
 local weaponLabel: TextLabel
 local tierLabel: TextLabel
@@ -96,21 +101,28 @@ local function buildCorners(parent: Instance)
 	card = PostKit.plate(parent, "WeaponCard", UDim2.new(1, -MARGIN, 1, -MARGIN), UDim2.fromOffset(CARD_WIDTH, CARD_HEIGHT))
 	card.AnchorPoint = Vector2.new(1, 1)
 	weaponLabel = PostKit.text(card, "WeaponName", "", 20, colors.cream)
-	weaponLabel.Position = UDim2.fromOffset(18, 13)
+	weaponLabel.Position = UDim2.fromOffset(EDGE, 13)
 	weaponLabel.Size = UDim2.fromOffset(0, 24)
 	weaponLabel.AutomaticSize = Enum.AutomaticSize.X
 	tierLabel = PostKit.tierBadge(card, "F", colors.enamelLight, UDim2.new(), UDim2.fromOffset(38, 22))
 	weaponLabel:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 		local scale = if card.AbsoluteSize.X > 0 then card.AbsoluteSize.X / CARD_WIDTH else 1
-		tierLabel.Position = UDim2.fromOffset(26 + weaponLabel.AbsoluteSize.X / scale, 14)
+		tierLabel.Position = UDim2.fromOffset(EDGE + 10 + weaponLabel.AbsoluteSize.X / scale, 14)
 	end)
 
-	ammoLabel = PostKit.text(card, "Ammo", "", 42, colors.cream, true)
-	ammoLabel.TextXAlignment = Enum.TextXAlignment.Right
-	ammoLabel.AnchorPoint = Vector2.new(1, 0)
-	ammoLabel.Position = UDim2.new(1, -18, 0, 28)
-	ammoLabel.Size = UDim2.fromOffset(84, 48)
-	cartridgeRow = UiKit.frame(card, "Cartridges", colors.enamel, UDim2.fromOffset(18, 47), UDim2.fromOffset(210, CARTRIDGE.Y))
+	local counter = UiKit.frame(card, "Counter", colors.shadow, UDim2.new(1, -20, 0, 17), UDim2.fromOffset(COUNTER.X, COUNTER.Y))
+	counter.AnchorPoint = Vector2.new(1, 0)
+	counter.BackgroundTransparency = 1
+	Relief.over(counter, "Window", sprites.counter)
+	ammoLabel = PostKit.text(counter, "Ammo", "", 42, colors.cream, true)
+	ammoLabel.TextXAlignment = Enum.TextXAlignment.Center
+	ammoLabel.Position = UDim2.fromOffset(9, 9)
+	ammoLabel.Size = UDim2.new(1, -18, 1, -16)
+	ammoLabel.TextScaled = true -- three figures fit too
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = 42
+	limit.Parent = ammoLabel
+	cartridgeRow = UiKit.frame(card, "Cartridges", colors.enamel, UDim2.fromOffset(EDGE, 50), UDim2.fromOffset(210, CARTRIDGE.Y))
 	cartridgeRow.BackgroundTransparency = 1
 	reloadLabel = PostKit.text(card, "Reload", "Herladen…", 20, colors.creamMuted)
 	reloadLabel.Position = cartridgeRow.Position
@@ -120,8 +132,8 @@ local function buildCorners(parent: Instance)
 	-- Under it: the loadout slots (keys 1 and 2), the active one bright.
 	slotsLabel = PostKit.text(card, "Slots", "", 16, colors.creamMuted)
 	slotsLabel.AnchorPoint = Vector2.new(0, 1)
-	slotsLabel.Position = UDim2.new(0, 18, 1, -12)
-	slotsLabel.Size = UDim2.new(1, -36, 0, 20)
+	slotsLabel.Position = UDim2.new(0, EDGE, 1, -13)
+	slotsLabel.Size = UDim2.new(1, -EDGE * 2, 0, 20)
 	slotsLabel.TextTruncate = Enum.TextTruncate.AtEnd
 	slotsLabel.RichText = true
 end
@@ -134,10 +146,14 @@ local function buildCartridges(count: number)
 	table.clear(cartridges)
 	for index = 1, count do
 		local x = (index - 1) * (CARTRIDGE.X + CARTRIDGE_GAP)
-		local cartridge = UiKit.frame(cartridgeRow, "Cartridge", colors.brass, UDim2.fromOffset(x, 0), UDim2.fromOffset(CARTRIDGE.X, CARTRIDGE.Y))
-		local corner = Instance.new("UICorner")
-		corner.CornerRadius = UDim.new(0, 4)
-		corner.Parent = cartridge
+		local margin = sprites.cartridge.margin
+		local cartridge = Relief.icon(
+			cartridgeRow,
+			"Cartridge",
+			sprites.cartridge,
+			UDim2.fromOffset(x - margin, -margin),
+			UDim2.fromOffset(CARTRIDGE.X + margin * 2, CARTRIDGE.Y + margin * 2)
+		)
 		cartridges[index] = cartridge
 	end
 end
@@ -296,7 +312,7 @@ local function refreshAmmo()
 	end
 	local full = math.ceil(ammo / magazineSize * count)
 	for index, cartridge in cartridges do
-		cartridge.BackgroundColor3 = if index <= full then colors.brass else colors.enamelLight
+		cartridge.Image = (if index <= full then sprites.cartridge else sprites.cartridgeEmpty).image
 	end
 end
 

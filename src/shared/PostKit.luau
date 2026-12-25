@@ -17,6 +17,10 @@ local sprites = UiImages.sprites
 
 local SCREWS_FROM = Vector2.new(150, 96) -- plates at least this big have screws in their corners
 local NAME_MARGIN = 18 -- pixels left and right of the text on a name plate
+local STRIP_MARGIN = 16 -- pixels right of the text on a strip
+local NOTE_MARGIN = Vector2.new(26, 14)
+local NOTE_HEIGHT = 300 -- room for the longest text
+local RULER = 100
 local TUBE_FROM = 9 -- bars at least this high are a glass tube
 
 local PostKit = {}
@@ -28,19 +32,13 @@ export type Gauge = {
 	set: (fraction: number, color: Color3) -> (),
 }
 
+-- A loose note of paper; move and scale `root`.
+export type Note = { root: Frame, label: TextLabel }
+
 local function round(target: GuiObject, radius: UDim)
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = radius
 	corner.Parent = target
-end
-
-local function pad(target: GuiObject, x: number, y: number)
-	local padding = Instance.new("UIPadding")
-	padding.PaddingLeft = UDim.new(0, x)
-	padding.PaddingRight = UDim.new(0, x)
-	padding.PaddingTop = UDim.new(0, y)
-	padding.PaddingBottom = UDim.new(0, y)
-	padding.Parent = target
 end
 
 -- Text on enamel (cream) or paper (ink). `typed` = typewriter letters, for titles and big numbers.
@@ -54,31 +52,58 @@ function PostKit.outline(label: TextLabel)
 	label.TextStrokeTransparency = 0.35
 end
 
--- An enamel plate in a brass rim, e.g. behind the lighthouse's health.
-function PostKit.plate(parent: Instance, name: string, position: UDim2, size: UDim2, color: Color3?): Frame
+-- An enamel plate in a brass rim, e.g. behind the lighthouse's health. `screws`: also on a low plate.
+function PostKit.plate(parent: Instance, name: string, position: UDim2, size: UDim2, color: Color3?, screws: boolean?): Frame
 	local plate = UiKit.frame(parent, name, color or colors.enamel, position, size)
 	round(plate, UDim.new(0, Post.corner))
-	local big = size.X.Offset >= SCREWS_FROM.X and size.Y.Offset >= SCREWS_FROM.Y
+	local big = screws or size.X.Offset >= SCREWS_FROM.X and size.Y.Offset >= SCREWS_FROM.Y
 	Relief.shade(plate, 6)
 	Relief.over(plate, "Rim", if big then sprites.plate else sprites.plateSmall)
 	return plate
 end
 
--- A plate with one line of text, always as wide as that text. (AutomaticSize would count the rim, which
--- sticks out.) Returns the text.
+-- Keeps `target` as big as the text on it plus a margin; without `marginY` its height stays the same.
+-- (AutomaticSize would count the pictures of Relief, which stick out.) `property`: AbsoluteSize for a
+-- label that grows with its text, TextBounds for one with a fixed box.
+local function hug(target: GuiObject, label: TextLabel, marginX: number, marginY: number?, property: string?)
+	local measure = property or "AbsoluteSize"
+	local ruler = UiKit.frame(target, "Ruler", Color3.new(), UDim2.new(), UDim2.fromOffset(RULER, RULER)) -- measures how far the HUD is shrunk
+	ruler.BackgroundTransparency = 1
+	local function fit()
+		local scale = ruler.AbsoluteSize.X / RULER
+		if scale > 0 then
+			local measured = (label :: any)[measure] / scale
+			target.Size = UDim2.fromOffset(
+				math.ceil(measured.X) + marginX,
+				if marginY then math.ceil(measured.Y) + marginY else target.Size.Y.Offset
+			)
+		end
+	end
+	label:GetPropertyChangedSignal(measure):Connect(fit)
+	ruler:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	fit()
+end
+
+-- A plate with one line of text, always as wide as that text. Returns the text.
 function PostKit.namePlate(parent: Instance, name: string, position: UDim2, height: number, size: number): TextLabel
 	local plate = PostKit.plate(parent, name, position, UDim2.fromOffset(NAME_MARGIN * 2, height))
 	local label = PostKit.text(plate, "Text", "", size, colors.cream)
 	label.AutomaticSize = Enum.AutomaticSize.X
 	label.Position = UDim2.fromOffset(NAME_MARGIN, 0)
 	label.Size = UDim2.new(0, 0, 1, 0)
-	label:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-		local scale = plate.AbsoluteSize.Y / height -- of the HUD
-		if scale > 0 then
-			plate.Size = UDim2.fromOffset(math.ceil(label.AbsoluteSize.X / scale) + NAME_MARGIN * 2, height)
-		end
-	end)
+	hug(plate, label, NAME_MARGIN * 2)
 	return label
+end
+
+-- A strip of paper with one line, as wide as that text, `left` pixels free before it (for an icon).
+function PostKit.strip(parent: Instance, name: string, height: number, size: number, left: number): (Frame, TextLabel)
+	local strip = PostKit.paper(parent, name, UDim2.new(), UDim2.fromOffset(left, height))
+	local label = PostKit.text(strip, "Text", "", size, colors.ink)
+	label.AutomaticSize = Enum.AutomaticSize.X
+	label.Position = UDim2.fromOffset(left, 0)
+	label.Size = UDim2.new(0, 0, 1, 0)
+	hug(strip, label, left + STRIP_MARGIN)
+	return strip, label
 end
 
 -- A stack of paper.
@@ -90,53 +115,87 @@ function PostKit.paper(parent: Instance, name: string, position: UDim2, size: UD
 end
 
 -- One line (or a few) on a loose note that is as big as its text, e.g. a story line or a warning.
-function PostKit.note(parent: Instance, name: string, position: UDim2, maxWidth: number, size: number, color: Color3): TextLabel
-	local note = PostKit.text(parent, name, "", size, colors.ink, true)
-	note.BackgroundColor3 = color
-	note.BackgroundTransparency = 0
-	note.BorderSizePixel = 0
-	note.TextXAlignment = Enum.TextXAlignment.Center
-	note.TextWrapped = true
-	note.AutomaticSize = Enum.AutomaticSize.XY
-	note.AnchorPoint = Vector2.new(0.5, 0)
-	note.Position = position
-	note.Rotation = -0.8
-	note.Visible = false
-	pad(note, 26, 12)
-	local limit = Instance.new("UISizeConstraint")
-	limit.MaxSize = Vector2.new(maxWidth, math.huge)
-	limit.Parent = note
-	return note
+function PostKit.note(parent: Instance, name: string, position: UDim2, maxWidth: number, size: number, color: Color3): Note
+	local root = PostKit.paper(parent, name, position, UDim2.new())
+	root.BackgroundColor3 = color
+	root.AnchorPoint = Vector2.new(0.5, 0)
+	root.Rotation = -0.8
+	root.Visible = false
+	local label = PostKit.text(root, "Text", "", size, colors.ink, true)
+	label.TextXAlignment = Enum.TextXAlignment.Center
+	label.TextWrapped = true
+	-- A box as wide as the note may get; the note itself is as big as the text in it.
+	label.TextYAlignment = Enum.TextYAlignment.Top
+	label.AnchorPoint = Vector2.new(0.5, 0)
+	label.Position = UDim2.new(0.5, 0, 0, NOTE_MARGIN.Y)
+	label.Size = UDim2.fromOffset(maxWidth - NOTE_MARGIN.X * 2, NOTE_HEIGHT)
+	hug(root, label, NOTE_MARGIN.X * 2, NOTE_MARGIN.Y * 2, "TextBounds")
+	PostKit.pin(root).Position = UDim2.new(0.5, 0, 0, 1)
+	return { root = root, label = label }
 end
 
-local fades: { [TextLabel]: Tween } = setmetatable({}, { __mode = "k" }) :: any -- notes fading out right now
+-- What makes a kind of object see-through.
+local function transparencyOf(object: Instance): string?
+	return if object:IsA("ImageLabel") then "ImageTransparency"
+		elseif object:IsA("TextLabel") then "TextTransparency"
+		elseif object:IsA("Frame") then "BackgroundTransparency"
+		else nil
+end
 
-function PostKit.showNote(note: TextLabel, text: string)
-	local fade = fades[note]
-	if fade then
-		fade:Cancel() -- otherwise it would hide the new text as well
-		fades[note] = nil
+-- Fades something out with everything on it. Returns a function that stops and shows it again.
+function PostKit.fadeOut(root: GuiObject, seconds: number, onDone: () -> ()): () -> ()
+	local info = TweenInfo.new(seconds)
+	local objects = root:GetDescendants()
+	table.insert(objects, root)
+	local before: { [Instance]: number } = {}
+	local tweens: { Tween } = {}
+	for _, object in objects do
+		local property = transparencyOf(object)
+		if property then
+			before[object] = (object :: any)[property]
+			local tween = TweenService:Create(object, info, { [property] = 1 } :: any)
+			table.insert(tweens, tween)
+			tween:Play()
+		end
 	end
-	note.Text = text
-	note.TextTransparency = 0
-	note.BackgroundTransparency = 0
-	note.Visible = true
+	local stopped = false
+	task.delay(seconds, function()
+		if not stopped then
+			onDone()
+		end
+	end)
+	return function()
+		stopped = true
+		for _, tween in tweens do
+			tween:Cancel()
+		end
+		for object, value in before do
+			(object :: any)[transparencyOf(object) :: string] = value
+		end
+	end
+end
+
+local fades: { [Frame]: () -> () } = setmetatable({}, { __mode = "k" }) :: any -- notes fading out (or faded), and how to undo that
+
+function PostKit.showNote(note: Note, text: string)
+	local undo = fades[note.root]
+	if undo then
+		undo()
+		fades[note.root] = nil
+	end
+	note.label.Text = text
+	note.root.Visible = true
 end
 
 -- Fades a note out in `seconds` (nil: at once).
-function PostKit.hideNote(note: TextLabel, seconds: number?)
-	if not seconds then
-		note.Visible = false
-		return
+function PostKit.hideNote(note: Note, seconds: number?)
+	if not seconds or not note.root.Visible then
+		note.root.Visible = false
+	elseif not fades[note.root] then
+		fades[note.root] = PostKit.fadeOut(note.root, seconds, function()
+			note.root.Visible = false
+		end)
 	end
-	local tween = TweenService:Create(note, TweenInfo.new(seconds), { TextTransparency = 1, BackgroundTransparency = 1 })
-	fades[note] = tween
-	tween.Completed:Connect(function(state: Enum.PlaybackState)
-		if state == Enum.PlaybackState.Completed and note.TextTransparency >= 1 then
-			note.Visible = false
-		end
-	end)
-	tween:Play()
 end
 
 -- A round brass gauge: ticks around a paper dial light up to `fraction`, a hand turns along.
@@ -224,11 +283,12 @@ end
 
 -- A bar on a plate, a glass tube if it is high enough. Returns the fill (move it with UiKit.setBar).
 function PostKit.bar(parent: Instance, position: UDim2, size: UDim2, color: Color3): Frame
-	local track = UiKit.frame(parent, "Bar", colors.enamelLight, position, size)
+	local isTube = size.Y.Offset >= TUBE_FROM
+	local track = UiKit.frame(parent, "Bar", if isTube then colors.shadow else colors.enamelLight, position, size)
 	round(track, UDim.new(1, 0))
 	local fill = UiKit.frame(track, "Fill", color, UDim2.new(), UDim2.fromScale(1, 1))
 	round(fill, UDim.new(1, 0))
-	if size.Y.Offset >= TUBE_FROM then
+	if isTube then
 		Relief.over(track, "Glass", sprites.tube, 2)
 	end
 	return fill
@@ -517,6 +577,13 @@ function PostKit.tierBadge(parent: Instance, tierId: string, color: Color3, posi
 	badge.Position = position
 	badge.Size = size
 	round(badge, UDim.new(1, 0))
+	Relief.shade(badge, 0, UDim.new(1, 0))
+	local rim = UiKit.border(badge, color, 1.5)
+	local function tint()
+		rim.Color = badge.BackgroundColor3:Lerp(colors.shadow, 0.5)
+	end
+	badge:GetPropertyChangedSignal("BackgroundColor3"):Connect(tint)
+	tint()
 	PostKit.outline(badge)
 	return badge
 end
@@ -546,10 +613,11 @@ function PostKit.stamp(parent: Instance, text: string, position: UDim2, size: UD
 end
 
 -- A red pin at the top of something that hangs on the board.
-function PostKit.pin(target: GuiObject)
+function PostKit.pin(target: GuiObject): ImageLabel
 	local pin = Relief.icon(target, "Pin", sprites.pin, UDim2.new(0.5, 0, 0, 9), UDim2.fromOffset(42, 42))
 	pin.AnchorPoint = Vector2.new(0.5, 0.5)
 	pin.ZIndex = 4
+	return pin
 end
 
 -- A photo hung up with a red pin. Returns the photo and the window inside its white border, which

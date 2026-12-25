@@ -36,7 +36,7 @@ local StoryHudController = {}
 local stageLabel: TextLabel
 local objectiveLabel: TextLabel
 local statsLabel: TextLabel
-local storyNote: TextLabel
+local storyNote: PostKit.Note
 local endScreen: MatchEndScreen.EndScreen
 local storyQueue: { string } = {}
 local storyBusy = false
@@ -74,12 +74,12 @@ local function buildTop(gui: ScreenGui)
 	statsLabel.Size = UDim2.new(1, 0, 0, 20)
 
 	storyNote = PostKit.note(gui, "StoryText", UDim2.new(0.5, 0, 0, STORY_TOP), STORY_WIDTH, 22, colors.paper)
-	storyNote.ZIndex = 5
+	storyNote.root.ZIndex = 5
 end
 
 local function refresh()
 	local stage = attr(Attr.StoryStage, 1)
-	storyNote.Position = UDim2.new(0.5, 0, 0, if attr(Attr.BossName, "") == "" then STORY_TOP else STORY_BOSS_TOP)
+	storyNote.root.Position = UDim2.new(0.5, 0, 0, if attr(Attr.BossName, "") == "" then STORY_TOP else STORY_BOSS_TOP)
 	stageLabel.Text = `Stage {stage}  ·  {attr(Attr.StoryStageName, "")}  ·  {attr(Attr.DifficultyName, "")}`
 	objectiveLabel.Text = attr(Attr.Objective, "")
 	statsLabel.Text = `{attr(Attr.MatchKills, 0)} verslagen  ·  +{UiKit.formatNumber(attr(Attr.MatchCoins, 0))} coins`

@@ -47,8 +47,8 @@ function Relief.over(target: GuiObject, name: string, sprite: UiImages.Sprite, z
 end
 
 -- Light from above over a surface, `inset` pixels from its edge. (Not in the pictures: there it would
--- stretch in steps.)
-function Relief.shade(target: GuiObject, inset: number)
+-- stretch in steps.) `radius`: of its corners, if not the usual one.
+function Relief.shade(target: GuiObject, inset: number, radius: UDim?)
 	local shade = Instance.new("Frame")
 	shade.Name = "Shade"
 	shade.BorderSizePixel = 0
@@ -57,7 +57,7 @@ function Relief.shade(target: GuiObject, inset: number)
 	shade.Size = UDim2.new(1, -inset * 2, 1, -inset * 2)
 	shade.ZIndex = 0
 	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, Theme.post.corner)
+	corner.CornerRadius = radius or UDim.new(0, Theme.post.corner)
 	corner.Parent = shade
 	local gradient = Instance.new("UIGradient")
 	gradient.Rotation = 90

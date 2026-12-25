@@ -39,8 +39,8 @@ local objectivePanel: Frame
 local objectiveLabel: TextLabel
 local statsLabel: TextLabel
 local timerLabel: TextLabel
-local downedLabel: TextLabel
-local storyNote: TextLabel
+local downedNote: PostKit.Note
+local storyNote: PostKit.Note
 local endScreen: MatchEndScreen.EndScreen
 local storyToken = 0
 local lastTick = -1 -- the countdown second that last ticked
@@ -89,11 +89,11 @@ local function build(gui: ScreenGui)
 	timerLabel.Position = UDim2.fromOffset(0, 88)
 	timerLabel.Size = UDim2.new(1, 0, 0, 22)
 
-	downedLabel = PostKit.note(gui, "Downed", UDim2.fromScale(0.5, 0.56), STORY_WIDTH, 25, colors.note)
-	downedLabel.TextColor3 = colors.red
+	downedNote = PostKit.note(gui, "Downed", UDim2.fromScale(0.5, 0.56), STORY_WIDTH, 25, colors.note)
+	downedNote.label.TextColor3 = colors.red
 
 	storyNote = PostKit.note(gui, "StoryText", UDim2.new(0.5, 0, 0, STORY_TOP), STORY_WIDTH, 22, colors.paper)
-	storyNote.ZIndex = 5
+	storyNote.root.ZIndex = 5
 end
 
 local function seconds(at: any): number
@@ -125,14 +125,17 @@ local function tick()
 			end
 		end
 	end
-	downedLabel.Text = table.concat(lines, "\n")
-	downedLabel.Visible = #lines > 0
+	if #lines > 0 then
+		PostKit.showNote(downedNote, table.concat(lines, "\n"))
+	else
+		PostKit.hideNote(downedNote)
+	end
 end
 
 local function refresh()
 	local areaId = attr(Attr.ExpeditionArea, Expeditions.order[1])
 	local index = Expeditions.index(areaId) or 1
-	storyNote.Position = UDim2.new(0.5, 0, 0, if attr(Attr.BossName, "") == "" then STORY_TOP else STORY_BOSS_TOP)
+	storyNote.root.Position = UDim2.new(0.5, 0, 0, if attr(Attr.BossName, "") == "" then STORY_TOP else STORY_BOSS_TOP)
 	areaLabel.Text = `Gebied {index}  ·  {attr(Attr.ExpeditionAreaName, "")}`
 	objectiveLabel.Text = attr(Attr.Objective, "")
 	statsLabel.Text = `Rugzak: {UiKit.formatNumber(mine(PlayerAttr.Backpack, 0))}/{UiKit.formatNumber(Expeditions.capacity(areaId))} schroot  ·  {attr(Attr.MatchKills, 0)} verslagen`

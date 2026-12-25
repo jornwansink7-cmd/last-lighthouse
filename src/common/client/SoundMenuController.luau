@@ -10,6 +10,8 @@ local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
+local Relief = require(ReplicatedStorage.Shared.Relief)
+local UiImages = require(ReplicatedStorage.Shared.Config.UiImages)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
@@ -102,7 +104,14 @@ local function buildSlider(index: number, group: string)
 	local fill = UiKit.frame(track, "Fill", colors.red, UDim2.new(), UDim2.fromScale(0, 1))
 	local knob = UiKit.frame(track, "Knob", colors.brass, UDim2.new(), UDim2.fromOffset(KNOB_SIZE.X, KNOB_SIZE.Y))
 	knob.AnchorPoint = Vector2.new(0.5, 0.5)
-	UiKit.border(knob, colors.brassDark, 2)
+	knob.ZIndex = 3
+	for _, part in { track, fill, knob } :: { GuiObject } do
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = if part == knob then UDim.new(0, Theme.post.corner) else UDim.new(1, 0)
+		corner.Parent = part
+	end
+	Relief.over(track, "Glass", UiImages.sprites.tube, 2)
+	Relief.raise(knob)
 
 	local slider: Slider = { group = group, track = track, fill = fill, knob = knob, value = value }
 	track.InputBegan:Connect(function(input: InputObject)

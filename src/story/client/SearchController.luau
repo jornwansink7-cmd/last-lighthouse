@@ -54,6 +54,7 @@ local detectorCaption: TextLabel
 local breathFrame: Frame
 local breathFill: Frame
 local carryLabel: TextLabel
+local carryPlate: Frame
 local stepId, stepKind = "", ""
 local nextBeep = 0
 local markClock = 0
@@ -132,11 +133,11 @@ local function buildMenu()
 end
 
 local function bar(name: string, caption: string, y: number, color: Color3): (Frame, Frame)
-	local frame = PostKit.plate(hud, name, UDim2.new(0.5, -140, 1, y), UDim2.fromOffset(280, 54))
+	local frame = PostKit.plate(hud, name, UDim2.new(0.5, -140, 1, y), UDim2.fromOffset(280, 60))
 	local label = PostKit.text(frame, "Caption", caption, 17, post.cream)
 	label.Position = UDim2.fromOffset(16, 9)
 	label.Size = UDim2.new(1, -32, 0, 20)
-	local fill = PostKit.bar(frame, UDim2.fromOffset(16, 33), UDim2.new(1, -32, 0, 10), color)
+	local fill = PostKit.bar(frame, UDim2.fromOffset(16, 34), UDim2.new(1, -32, 0, 14), color)
 	frame.Visible = false
 	return frame, fill
 end
@@ -147,17 +148,13 @@ local function buildHud()
 	hud.Name = "SearchHud"
 	hud.ResetOnSpawn = false
 	hud.Parent = player:WaitForChild("PlayerGui")
-	detectorFrame, detectorFill = bar("Detector", "Detector", -200, post.blue)
+	detectorFrame, detectorFill = bar("Detector", "Detector", -204, post.blue)
 	detectorCaption = detectorFrame:FindFirstChild("Caption") :: TextLabel
-	breathFrame, breathFill = bar("Breath", "Adem", -264, post.blue)
-	carryLabel = PostKit.text(hud, "Carry", "", 20, post.cream)
-	carryLabel.TextXAlignment = Enum.TextXAlignment.Center
-	carryLabel.BackgroundColor3 = post.enamel
-	carryLabel.BackgroundTransparency = 0.1
-	carryLabel.BorderSizePixel = 0
-	carryLabel.Position = UDim2.new(0.5, -210, 1, -138)
-	carryLabel.Size = UDim2.fromOffset(420, 34)
-	carryLabel.Visible = false
+	breathFrame, breathFill = bar("Breath", "Adem", -270, post.blue)
+	carryLabel = PostKit.namePlate(hud, "Carry", UDim2.new(0.5, 0, 1, -140), 42, 20)
+	carryPlate = carryLabel.Parent :: Frame
+	carryPlate.AnchorPoint = Vector2.new(0.5, 0)
+	carryPlate.Visible = false
 	UiKit.scaleHud(hud)
 end
 
@@ -274,7 +271,7 @@ end
 local function updateCarry()
 	local carrying = player:GetAttribute(PlayerAttr.Carrying)
 	local show = typeof(carrying) == "string" and carrying ~= ""
-	carryLabel.Visible = show
+	carryPlate.Visible = show
 	if show then
 		local key = if UserInputService.KeyboardEnabled then StorySearch.carry.dropKey.Name else "tik"
 		carryLabel.Text = `Je draagt: {carrying}  ({key} = neerleggen)`
@@ -320,7 +317,7 @@ function SearchController:Start()
 	tap.Text = ""
 	tap.BackgroundTransparency = 1
 	tap.Size = UDim2.fromScale(1, 1)
-	tap.Parent = carryLabel
+	tap.Parent = carryPlate
 	tap.Activated:Connect(dropCarried)
 	player.CharacterAdded:Connect(function()
 		if activeToken then
