@@ -9,6 +9,7 @@ local Studio = {
 	survivorsRescued = true :: boolean?, -- pretend the survivors of stage 15 are rescued (they stand on the island)
 	scrap = nil :: number?, -- set the player's Schroot to exactly this when joining
 	expeditionCleared = nil :: number?, -- pretend you got away from expedition areas 1..N (0-3)
+	expeditionModes = nil :: { [string]: number }?, -- difficulties you got away from per area (2 Hard, 3 Nightmare), e.g. { Outskirts = 2 }
 	guide = nil :: boolean?, -- true: the guide for new players starts again (set coins, upgradesBought and storyStageCleared to 0 as well)
 	quests = nil :: { string }?, -- have exactly these assignments today, with their progress after the colon (ids in Config/Quests), e.g. { "Kill40:38", "DefenseWin1", "Boss2:2" }
 	-- The lucky wheel: days in a row so far, days missed since then (0 = spun yesterday, -1 = already
@@ -47,6 +48,7 @@ local Studio = {
 	storyModes = nil :: { [string]: number }?, -- difficulties cleared per story stage (2 Hard, 3 Nightmare), e.g. { ["1"] = 2 }
 	storySearchTest = false, -- true: the Story place loads the test map with every way of searching (StorySearch.testMap)
 	expeditionArea = "Military", -- key in Config/Expeditions
+	expeditionDifficulty = "Normal", -- Schrootexpeditie: Normal, Hard or Nightmare
 	startWave = 1, -- Defense: begin at this wave
 	wavePause = 3 :: number?, -- Defense: seconds between waves instead of Config/Waves.pauseBetweenWaves (nil = normal)
 

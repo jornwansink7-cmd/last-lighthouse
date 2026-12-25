@@ -51,6 +51,7 @@ Alleen:
 - [ ] Stap in de zone: "Ontsnapt!", je hoort de overwinning, en terug op het eiland staat je Schroot bovenin.
 - [ ] Laat je doodmaken: "Gevallen", je houdt de helft.
 - [ ] Na ontsnappen uit gebied 1 is gebied 2 open (en na 2 gebied 3).
+- [ ] Na ontsnappen op Normaal is Hard open in dat gebied (en na Hard Nightmare): je krijgt meer schroot per hoop en je rugzak is groter.
 - [ ] Hoe lang duurde een volle rugzak in gebied 1? Doel is ongeveer 8 minuten; in gebied 2 en 3 10-12.
 
 Met een vriend of tweede account:

@@ -1,8 +1,8 @@
 --!strict
 -- Runs a Schrootexpeditie (Config/Expeditions):
---   * The area comes from the first player's teleport data (the lobby's expedition menu), checked
---     against their progress (shared/ExpeditionProgress); otherwise the first area. In Studio:
---     Studio.expeditionArea.
+--   * The area and difficulty come from the first player's teleport data (the lobby's expedition menu), checked
+--     against their progress (shared/ExpeditionProgress); otherwise the first area on Normal. In Studio:
+--     Studio.expeditionArea and expeditionDifficulty.
 --   * The area's map is cloned from ServerStorage.ExpeditionMaps into Workspace as "Map". Players
 --     start at Map.StartSpawn and do not respawn during a run.
 --   * Parts in Map.Loot named after a kind in Expeditions.loot get a "Doorzoeken" prompt: the scrap
@@ -51,6 +51,7 @@ local ExpeditionMatchService = {}
 
 local areaId = Expeditions.order[1]
 local area: Expeditions.AreaConfig = Expeditions.list[1]
+local difficultyId = Difficulty.default
 local chosen = false -- the first player's choice was applied
 local started = false
 local state = States.Waiting
@@ -83,7 +84,7 @@ end
 
 -- Puts scrap in the backpack up to its size; returns how much fitted.
 local function addToBackpack(player: Player, amount: number): number
-	local fits = math.clamp(Expeditions.capacity(areaId) - backpack(player), 0, amount)
+	local fits = math.clamp(Expeditions.capacity(areaId, difficultyId) - backpack(player), 0, amount)
 	player:SetAttribute(PlayerAttr.Backpack, backpack(player) + fits)
 	return fits
 end
@@ -106,6 +107,7 @@ local function publish()
 	ReplicatedStorage:SetAttribute(Attr.Objective, objective())
 	ReplicatedStorage:SetAttribute(Attr.MatchKills, kills)
 	ReplicatedStorage:SetAttribute(Attr.MatchCoins, coinsEarned)
+	ReplicatedStorage:SetAttribute(Attr.DifficultyId, difficultyId)
 	ReplicatedStorage:SetAttribute(Attr.ExpeditionArea, areaId)
 	ReplicatedStorage:SetAttribute(Attr.ExpeditionAreaName, area.displayName)
 	ReplicatedStorage:SetAttribute(Attr.ExtractionEndsAt, extractionEndsAt)
@@ -233,9 +235,9 @@ local function finishRun(player: Player, how: string)
 	QuestProgressService.count(player, "ScrapSaved", saved)
 	local lines: { string } = {}
 	if how == EXTRACTED then
-		lines = DataService.markExpeditionCleared(player, areaId)
+		lines = DataService.markExpeditionCleared(player, areaId, difficultyId)
 		QuestProgressService.count(player, "Escape", 1)
-		if carried >= Expeditions.capacity(areaId) then
+		if carried >= Expeditions.capacity(areaId, difficultyId) then
 			QuestProgressService.count(player, "EscapeFull", 1)
 		end
 	end
@@ -251,14 +253,14 @@ local function onSearch(player: Player, part: BasePart, prompt: ProximityPrompt)
 	if not kind then
 		return
 	end
-	if backpack(player) >= Expeditions.capacity(areaId) then
+	if backpack(player) >= Expeditions.capacity(areaId, difficultyId) then
 		toast(player, "Je rugzak is vol: roep de boot!", Kinds.Bad) -- the pile stays for someone else
 		return
 	end
 	prompt.Enabled = false
 	part.Color = part.Color:Lerp(Color3.new(0, 0, 0), 0.5)
 	part:SetAttribute("Searched", true) -- ExpeditionMapModelsController shows the emptied model
-	local amount = math.max(1, math.floor(random:NextInteger(kind.min, kind.max) * area.scrap + 0.5))
+	local amount = math.max(1, math.floor(random:NextInteger(kind.min, kind.max) * Expeditions.scaling(areaId, difficultyId).scrap + 0.5))
 	local fitted = addToBackpack(player, amount)
 	WorldSound.play("Rummage", part.Position)
 	QuestProgressService.count(player, "Search", 1)
@@ -479,16 +481,18 @@ local function startMatch()
 	end)
 end
 
-local function applyArea(newAreaId: string)
+local function applyArea(newAreaId: string, newDifficultyId: string)
 	local index = Expeditions.index(newAreaId) or 1
 	areaId = Expeditions.order[index]
 	area = Expeditions.list[index]
+	difficultyId = newDifficultyId
 	local names = table.clone(area.names)
 	if area.boss then
 		names.Boss = area.boss.name
 	end
 	BossRole.setBossId(if area.boss then area.boss.id else nil)
-	EnemyService.configure(names, Difficulty.default, { health = area.health, damage = area.damage, coins = 1 })
+	local scaling = Expeditions.scaling(areaId, difficultyId)
+	EnemyService.configure(names, Difficulty.default, { health = scaling.health, damage = scaling.damage, coins = 1 })
 	EnemyModels.setModels(area.models)
 	EnemyModels.load()
 	publish()
@@ -497,7 +501,8 @@ local function applyArea(newAreaId: string)
 	end
 end
 
--- The first player's teleport data, if they may play that area; otherwise the first area.
+-- The first player's teleport data, if they may play that area; otherwise the first area. A
+-- difficulty they have not opened becomes Normal.
 local function applyTeleportChoice(player: Player)
 	local data = player:GetJoinData().TeleportData :: any -- passes through the client: checked below
 	EnemyService.setExpectedPlayers(TeleportUtil.partySize(data))
@@ -505,10 +510,16 @@ local function applyTeleportChoice(player: Player)
 	while player.Parent == Players and not DataService.isLoaded(player) do
 		task.wait(0.1)
 	end
-	local reason = ExpeditionProgress.lockReason(requested, DataService.getExpeditionCleared(player), DataService.getUpgradesBought(player))
-	local newAreaId = if reason == nil then requested else Expeditions.order[1]
-	if newAreaId ~= areaId then
-		applyArea(newAreaId)
+	local cleared, upgrades = DataService.getExpeditionCleared(player), DataService.getUpgradesBought(player)
+	local newAreaId = if ExpeditionProgress.lockReason(requested, cleared, upgrades) == nil then requested else Expeditions.order[1]
+	local newDifficulty = Difficulty.default
+	if typeof(data) == "table" and typeof(data.difficultyId) == "string" and newAreaId == requested then
+		if ExpeditionProgress.difficultyLock(newAreaId, data.difficultyId, cleared, DataService.getExpeditionModes(player), upgrades) == nil then
+			newDifficulty = data.difficultyId
+		end
+	end
+	if newAreaId ~= areaId or newDifficulty ~= difficultyId then
+		applyArea(newAreaId, newDifficulty)
 	end
 end
 
@@ -549,13 +560,14 @@ local function onEnemyKilled(_model: Model, roleId: string, killer: Player?, coi
 	coinsEarned += coins
 	if roleId == "Boss" and area.boss and state == States.Playing then
 		-- A big pile of scrap for everyone still in the run.
+		local amount = Expeditions.bossScrap(area.boss, difficultyId)
 		for _, player in Players:GetPlayers() do
 			if result(player) == "" then
-				addToBackpack(player, area.boss.scrap)
+				addToBackpack(player, amount)
 				QuestProgressService.count(player, "ExpeditionBoss", 1)
 			end
 		end
-		Remotes.get("StoryText"):FireAllClients(`{area.boss.name} is verslagen! Iedereen krijgt {area.boss.scrap} schroot in zijn rugzak.`)
+		Remotes.get("StoryText"):FireAllClients(`{area.boss.name} is verslagen! Iedereen krijgt {amount} schroot in zijn rugzak.`)
 	end
 	publish()
 end
@@ -564,13 +576,14 @@ function ExpeditionMatchService:Init()
 	Players.CharacterAutoLoads = false -- nobody respawns during a run
 	EnemyAI.setHuntRange(Expeditions.huntRange)
 	EnemyService.setGoal(nil)
-	local startArea = Expeditions.order[1]
+	local startArea, startDifficulty = Expeditions.order[1], Difficulty.default
 	if RunService:IsStudio() then
 		local index = Expeditions.index(Studio.expeditionArea)
 		startArea = if index and Expeditions.list[index].map then Studio.expeditionArea else startArea
+		startDifficulty = if Difficulty.expedition[Studio.expeditionDifficulty] then Studio.expeditionDifficulty else startDifficulty
 		chosen = true
 	end
-	applyArea(startArea)
+	applyArea(startArea, startDifficulty)
 end
 
 function ExpeditionMatchService:Start()

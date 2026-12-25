@@ -18,6 +18,13 @@ export type StoryDifficulty = {
 	color: Color3, -- badge of its chests in the smithy
 }
 
+-- Schrootexpeditie: what a difficulty does in an area, on top of the area's own numbers (Config/Expeditions).
+export type ExpeditionDifficulty = {
+	health: number, -- multiplier on enemy and boss health
+	damage: number,
+	scrap: number, -- multiplier on the scrap of every pile and the boss, and on the backpack
+}
+
 -- Extra multipliers on top of the difficulty: per Defense location (DefenseLocations.scaling) and
 -- per story stage (StoryStages.scaling).
 export type Scaling = {
@@ -71,6 +78,12 @@ local Difficulty = {
 		Hard = { health = 1.5, damage = 1.3, coins = 1.5, tierUp = 0.25, color = Color3.fromRGB(190, 100, 30) },
 		Nightmare = { health = 2, damage = 1.5, coins = 2.5, tierUp = 0.5, color = Color3.fromRGB(120, 50, 140) },
 	} :: { [string]: StoryDifficulty },
+	-- And in the Schrootexpeditie (counted per area)
+	expedition = {
+		Normal = { health = 1, damage = 1, scrap = 1 },
+		Hard = { health = 1.5, damage = 1.3, scrap = 1.5 },
+		Nightmare = { health = 2, damage = 1.5, scrap = 2.5 },
+	} :: { [string]: ExpeditionDifficulty },
 }
 
 return Difficulty

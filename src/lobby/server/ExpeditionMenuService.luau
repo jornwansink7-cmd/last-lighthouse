@@ -1,12 +1,13 @@
 --!strict
 -- The Schrootexpeditie at the sailboat by the boathouse (after upgrade Boathouse): the prompt
 -- "Op expeditie" opens the area menu (ExpeditionMenuController). "Vertrekken" asks to sail to an
--- area; it is checked here for every party member (shared/ExpeditionProgress; PartyService: everyone
+-- area on a difficulty; it is checked here for every party member (shared/ExpeditionProgress; PartyService: everyone
 -- near the boat) and then the party is teleported together to a reserved expedition server.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
 local Expeditions = require(ReplicatedStorage.Shared.Config.Expeditions)
 local Lobby = require(ReplicatedStorage.Shared.Config.Lobby)
 local Places = require(ReplicatedStorage.Shared.Config.Places)
@@ -26,8 +27,11 @@ local function toast(player: Player, text: string, kind: string)
 	Remotes.get("Toast"):FireClient(player, text, kind)
 end
 
-local function onStart(player: Player, areaId: any)
+local function onStart(player: Player, areaId: any, difficultyId: any)
 	if typeof(areaId) ~= "string" or not Expeditions.index(areaId) then
+		return
+	end
+	if typeof(difficultyId) ~= "string" or not Difficulty.expedition[difficultyId] then
 		return
 	end
 	if not DataService.isLoaded(player) then
@@ -40,9 +44,15 @@ local function onStart(player: Player, areaId: any)
 	end
 	lastSail[player] = now
 	local area = Expeditions.list[Expeditions.index(areaId) :: number]
-	local data: Places.ExpeditionTeleportData = { areaId = areaId }
+	local data: Places.ExpeditionTeleportData = { areaId = areaId, difficultyId = difficultyId }
 	PartyService.sail(player, Places.expeditionPlaceId, data, function(member: Player): string?
-		return ExpeditionProgress.lockReason(areaId, DataService.getExpeditionCleared(member), DataService.getUpgradesBought(member))
+		return ExpeditionProgress.difficultyLock(
+			areaId,
+			difficultyId,
+			DataService.getExpeditionCleared(member),
+			DataService.getExpeditionModes(member),
+			DataService.getUpgradesBought(member)
+		)
 	end, area.displayName)
 end
 

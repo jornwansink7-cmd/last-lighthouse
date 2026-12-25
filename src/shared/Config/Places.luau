@@ -24,6 +24,7 @@ export type StoryTeleportData = {
 -- What the lobby sends along to a Schrootexpeditie (checked against the saved progress there too).
 export type ExpeditionTeleportData = {
 	areaId: string, -- Config/Expeditions
+	difficultyId: string, -- Difficulty.expedition
 	party: { number }?,
 	destination: string?,
 }

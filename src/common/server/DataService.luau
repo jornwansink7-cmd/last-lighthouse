@@ -65,6 +65,7 @@ export type PlayerData = {
 	Titles: TitleUtil.Earned, -- titles earned (Config/Titles)
 	Title: string, -- the one above their head ("" = none)
 	ExpeditionCleared: number, -- how many expedition areas the player got away from (they open in order)
+	ExpeditionModes: ExpeditionProgress.Modes, -- area id -> difficulties they got away from there, when more than Normal
 	Quests: QuestUtil.State, -- today's assignments from the notice board (Config/Quests)
 	Wheel: WheelUtil.State, -- lucky wheel: last free spin, days in a row, extra spins (Config/Wheel)
 	Guide: { [string]: boolean }, -- what the guide for new players showed (Config/Guide.flags)
@@ -94,6 +95,7 @@ local function makeTemplate(): PlayerData
 		Titles = {},
 		Title = "",
 		ExpeditionCleared = 0,
+		ExpeditionModes = {},
 		Quests = QuestUtil.empty(),
 		Wheel = WheelUtil.empty(),
 		Guide = {},
@@ -149,6 +151,7 @@ local function publish(player: Player, data: PlayerData)
 	player:SetAttribute(PlayerAttr.SurvivorsRescued, data.SurvivorsRescued)
 	player:SetAttribute(PlayerAttr.Scrap, data.Scrap)
 	player:SetAttribute(PlayerAttr.ExpeditionCleared, data.ExpeditionCleared)
+	player:SetAttribute(PlayerAttr.ExpeditionModes, ExpeditionProgress.encodeModes(data.ExpeditionModes))
 	player:SetAttribute(PlayerAttr.Quests, QuestUtil.encode(data.Quests))
 	player:SetAttribute(PlayerAttr.Titles, TitleUtil.encodeEarned(data.Titles))
 	player:SetAttribute(PlayerAttr.Title, data.Title)
@@ -262,6 +265,7 @@ local function clean(data: PlayerData)
 	data.StoryModes = StoryProgress.cleanModes(data.StoryModes)
 	data.Scrap = math.max(0, math.floor(data.Scrap))
 	data.ExpeditionCleared = math.clamp(math.floor(data.ExpeditionCleared), 0, #Expeditions.list)
+	data.ExpeditionModes = ExpeditionProgress.cleanModes(data.ExpeditionModes)
 	data.Quests = QuestUtil.clean(data.Quests)
 	data.Wheel = WheelUtil.clean(data.Wheel)
 	data.ScrapHome = math.max(0, math.floor(data.ScrapHome))
@@ -314,6 +318,9 @@ local function applyStudioSettings(data: PlayerData)
 	end
 	if Studio.expeditionCleared then
 		data.ExpeditionCleared = math.clamp(Studio.expeditionCleared, 0, #Expeditions.list)
+	end
+	if Studio.expeditionModes then
+		data.ExpeditionModes = ExpeditionProgress.cleanModes(Studio.expeditionModes)
 	end
 	if Studio.guide then
 		data.Guide = {}
@@ -1076,15 +1083,24 @@ function DataService.getExpeditionCleared(player: Player): number
 	return if data then data.ExpeditionCleared else 0
 end
 
+function DataService.getExpeditionModes(player: Player): ExpeditionProgress.Modes
+	local data = DataService.getData(player)
+	return if data then data.ExpeditionModes else {}
+end
+
 -- Saves that the player got away from an area. Returns what it newly opened (texts for the end screen).
-function DataService.markExpeditionCleared(player: Player, areaId: string): { string }
+function DataService.markExpeditionCleared(player: Player, areaId: string, difficultyId: string): { string }
 	local data = DataService.getData(player)
 	local index = Expeditions.index(areaId)
 	if not data or not index then
 		return {}
 	end
-	local unlocked = ExpeditionProgress.unlocksAfterEscape(data.ExpeditionCleared, areaId)
+	local unlocked = ExpeditionProgress.unlocksAfterEscape(data.ExpeditionCleared, data.ExpeditionModes, areaId, difficultyId)
 	data.ExpeditionCleared = math.max(data.ExpeditionCleared, index)
+	local level = table.find(Difficulty.order, difficultyId) or 1
+	if level > ExpeditionProgress.clearedLevel(data.ExpeditionCleared, data.ExpeditionModes, areaId) then
+		data.ExpeditionModes[areaId] = level
+	end
 	changed(player, data)
 	return unlocked
 end

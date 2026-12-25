@@ -4,6 +4,9 @@
 -- What you find goes into your backpack; it is only yours once you get away. Fall and a teammate can
 -- help you up; nobody does in time and you are out, keeping deathKeep of your backpack.
 -- Areas open one after another: an area opens once you got away from the one before.
+-- Every area has Normal, Hard and Nightmare (Difficulty.expedition).
+
+local Difficulty = require(script.Parent.Difficulty)
 
 export type LootKind = { min: number, max: number, displayName: string }
 
@@ -132,11 +135,22 @@ function Expeditions.index(areaId: string): number?
 	return table.find(Expeditions.order, areaId)
 end
 
--- Most scrap a backpack holds in this area.
-function Expeditions.capacity(areaId: string): number
-	local index = Expeditions.index(areaId)
-	local factor = if index then Expeditions.list[index].scrap else 1
-	return math.floor(Expeditions.backpackSize * factor + 0.5)
+-- The numbers of an area on a difficulty: enemy health and damage, and scrap.
+function Expeditions.scaling(areaId: string, difficultyId: string): Difficulty.ExpeditionDifficulty
+	local area = Expeditions.list[Expeditions.index(areaId) or 1]
+	local mode = Difficulty.expedition[difficultyId] or Difficulty.expedition[Difficulty.default]
+	return { health = area.health * mode.health, damage = area.damage * mode.damage, scrap = area.scrap * mode.scrap }
+end
+
+-- Most scrap a backpack holds in this area: as many searches on every difficulty.
+function Expeditions.capacity(areaId: string, difficultyId: string): number
+	return math.floor(Expeditions.backpackSize * Expeditions.scaling(areaId, difficultyId).scrap + 0.5)
+end
+
+-- What the boss of an area puts in everyone's backpack.
+function Expeditions.bossScrap(boss: AreaBoss, difficultyId: string): number
+	local mode = Difficulty.expedition[difficultyId] or Difficulty.expedition[Difficulty.default]
+	return math.floor(boss.scrap * mode.scrap + 0.5)
 end
 
 return Expeditions

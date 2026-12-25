@@ -99,6 +99,7 @@ local GameState = {
 		BossesDefeated = "BossesDefeated", -- JSON list of boss names this player helped defeat (Trofeeënhal statues)
 		SurvivorsRescued = "SurvivorsRescued", -- true once story stage 15 is won: the survivors live on the island
 		Scrap = "Scrap", -- Schroot: the second currency, from the Schrootexpeditie
+		ExpeditionModes = "ExpeditionModes", -- JSON: area id -> difficulties they got away from there, when more than Normal (see shared/ExpeditionProgress)
 		ExpeditionCleared = "ExpeditionCleared", -- how many expedition areas the player got away from (they open in order)
 		Quests = "Quests", -- JSON: today's assignments (see shared/QuestUtil)
 		Wheel = "Wheel", -- JSON: last free spin, days in a row, extra spins (see shared/WheelUtil)

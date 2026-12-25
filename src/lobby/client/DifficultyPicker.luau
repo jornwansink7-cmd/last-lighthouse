@@ -1,6 +1,6 @@
 --!strict
--- The row of difficulty cards at the bottom of a boat menu (LocationMenuController and
--- StoryMenuController). The chosen one is stamped in red, locked ones say what to do first.
+-- The row of difficulty cards at the bottom of a boat menu (LocationMenuController,
+-- StoryMenuController and ExpeditionMenuController). The chosen one is stamped in red, locked ones say what to do first.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 

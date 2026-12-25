@@ -8,6 +8,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
 local Expeditions = require(ReplicatedStorage.Shared.Config.Expeditions)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
@@ -136,13 +137,16 @@ local function refresh()
 	local areaId = attr(Attr.ExpeditionArea, Expeditions.order[1])
 	local index = Expeditions.index(areaId) or 1
 	storyNote.root.Position = UDim2.new(0.5, 0, 0, if attr(Attr.BossName, "") == "" then STORY_TOP else STORY_BOSS_TOP)
-	areaLabel.Text = `Gebied {index}  ·  {attr(Attr.ExpeditionAreaName, "")}`
+	local difficultyId = attr(Attr.DifficultyId, Difficulty.default)
+	local mode = Difficulty.list[difficultyId]
+	local capacity = Expeditions.capacity(areaId, difficultyId)
+	areaLabel.Text = `Gebied {index}  ·  {attr(Attr.ExpeditionAreaName, "")}  ·  {if mode then mode.displayName else ""}`
 	objectiveLabel.Text = attr(Attr.Objective, "")
-	statsLabel.Text = `Rugzak: {UiKit.formatNumber(mine(PlayerAttr.Backpack, 0))}/{UiKit.formatNumber(Expeditions.capacity(areaId))} schroot  ·  {attr(Attr.MatchKills, 0)} verslagen`
+	statsLabel.Text = `Rugzak: {UiKit.formatNumber(mine(PlayerAttr.Backpack, 0))}/{UiKit.formatNumber(capacity)} schroot  ·  {attr(Attr.MatchKills, 0)} verslagen`
 
 	local carried = mine(PlayerAttr.Backpack, 0)
 	if carried > lastBackpack then
-		SoundPlayer.play(if carried >= Expeditions.capacity(areaId) then "BackpackFull" else "ScrapGain")
+		SoundPlayer.play(if carried >= capacity then "BackpackFull" else "ScrapGain")
 	end
 	lastBackpack = carried
 
