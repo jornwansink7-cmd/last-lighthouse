@@ -145,7 +145,7 @@ local function refresh()
 	end
 
 	local scaling = StoryStages.scaling(selectedStage, selectedDifficulty)
-	chart.stats[1].value.Text = ChartMenu.times(scaling.health)
+	chart.setTier(StoryStages.power(selectedStage, selectedDifficulty))
 	chart.stats[2].value.Text = ChartMenu.times(scaling.damage)
 	chart.stats[3].value.Text = ChartMenu.times(scaling.coins)
 
@@ -177,7 +177,6 @@ local function build()
 		selectedStage = stage
 		refresh()
 	end)
-	chart.stats[1].caption.Text = "HP vijanden"
 	chart.stats[2].caption.Text = "schade"
 	chart.stats[3].caption.Text = "coins"
 	chart.listTitle.Text = "Wat het oplevert"

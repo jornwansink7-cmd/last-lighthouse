@@ -84,7 +84,7 @@ local STATS: { { key: string, label: string, get: (Weapons.WeaponConfig) -> numb
 			return w.damage * w.pellets
 		end,
 		format = function(v)
-			return tostring(math.floor(v + 0.5))
+			return UiKit.formatNumber(v + 0.5)
 		end,
 	},
 	{
@@ -212,7 +212,7 @@ local function refreshDetail()
 		local value = stat.get(weapon)
 		local ratio = value / statMax[stat.key]
 		if stat.key == "damage" then
-			ratio = math.sqrt(ratio) -- damage runs from 10 to almost 1000: keep low tiers visible
+			ratio = math.log(value) / math.log(statMax[stat.key]) -- damage runs from 12 to millions: every tier one step
 		end
 		UiKit.setBar(bar.fill, math.clamp(ratio, 0.03, 1))
 		bar.value.Text = stat.format(value)

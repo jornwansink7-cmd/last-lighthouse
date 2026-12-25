@@ -43,7 +43,7 @@ local function pulse(position: Vector3)
 end
 
 local function heal(enemy: EnemyAI.Enemy)
-	local amount = Enemies.healerHealPerSecond * Enemies.healerTickInterval
+	local amount = Enemies.healerHealPerSecond * Enemies.healerTickInterval * enemy.healthMultiplier
 	local healedAny = false
 	for _, other in EnemyAI.enemiesWithin(enemy.model:GetPivot().Position, Enemies.healerRadius, enemy.model) do
 		local humanoid = other:FindFirstChildOfClass("Humanoid")

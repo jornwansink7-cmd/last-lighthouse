@@ -10,8 +10,10 @@
 -- or from here (`gravity`: workspace.Gravity during the match, `jumpHeight`,
 -- `sandstorm`: defense/server/SandstormService, `dark`: match/client/FlashlightController).
 
+local DefenseLevels = require(script.Parent.DefenseLevels)
 local Difficulty = require(script.Parent.Difficulty)
 local Enemies = require(script.Parent.Enemies)
+local Power = require(script.Parent.Power)
 
 local rgb = Color3.fromRGB
 
@@ -37,9 +39,14 @@ export type LocationConfig = {
 }
 
 local DefenseLocations = {
+	-- The weapon tier a location asks for (Config/Power; the enemies' health follows from it): location 1
+	-- starts at 0 (F) and location 10 at 7 (SS), and within a location it goes up a little every level.
+	-- Keep powerPerLocation above powerInLocation + the power of Hard: then the last level on
+	-- Hard has weaker enemies than the first level of the next location.
+	powerPerLocation = 7 / 9,
+	powerInLocation = 0.35, -- from level 1 to level 7
 	-- Every next location multiplies these once more (location 1 = 1, location 10 = the 9th power).
-	healthPerLocation = 1.12, -- location 10: x2.8
-	damagePerLocation = 1.07, -- location 10: x1.8 (a Giant still leaves you alive on Normal)
+	damagePerLocation = 1.08, -- location 10: x2 (a Giant still leaves you alive on Normal)
 	coinsPerLocation = 1.15, -- location 10: x3.5
 
 	-- Sandstorm (locations with sandstorm = true): first a calm of `interval` seconds, then the air
@@ -196,11 +203,20 @@ end
 -- are 1.5 times as big since 18-12-2026; bosses and flyers too).
 DefenseLocations.enemySpeed = 0.75
 
-function DefenseLocations.scaling(locationId: string): Difficulty.Scaling
+-- The power a location asks for in a level (nil = endless mode, which starts like level 1). A
+-- difficulty comes on top (Difficulty.list.power).
+function DefenseLocations.power(locationId: string, level: number?): number
+	local location = DefenseLocations.byId[locationId]
+	local steps = (if location then table.find(DefenseLocations.list, location) or 1 else 1) - 1
+	local progress = ((level or 1) - 1) / (#DefenseLevels.list - 1)
+	return DefenseLocations.powerPerLocation * steps + DefenseLocations.powerInLocation * progress
+end
+
+function DefenseLocations.scaling(locationId: string, level: number?): Difficulty.Scaling
 	local location = DefenseLocations.byId[locationId]
 	local steps = (if location then table.find(DefenseLocations.list, location) or 1 else 1) - 1
 	return {
-		health = DefenseLocations.healthPerLocation ^ steps,
+		health = Power.factor(DefenseLocations.power(locationId, level)),
 		damage = DefenseLocations.damagePerLocation ^ steps,
 		coins = DefenseLocations.coinsPerLocation ^ steps,
 		speed = DefenseLocations.enemySpeed,

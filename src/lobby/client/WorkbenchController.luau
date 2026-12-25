@@ -61,7 +61,7 @@ local function trim(value: number, decimals: number): string
 end
 
 local STAT_LINES: { StatLine } = {
-	{ label = "Schade", get = function(w) return w.damage end, format = function(v) return trim(v, 1) end, lowerIsBetter = false },
+	{ label = "Schade", get = function(w) return w.damage end, format = function(v) return UiKit.formatNumber(v + 0.5) end, lowerIsBetter = false },
 	{ label = "Vuursnelheid", get = function(w) return w.fireRate end, format = function(v) return `{trim(v, 2)}/s` end, lowerIsBetter = false },
 	{ label = "Magazijn", get = function(w) return w.magazineSize end, format = function(v) return trim(v, 0) end, lowerIsBetter = false },
 	{ label = "Herlaadtijd", get = function(w) return w.reloadTime end, format = function(v) return `{trim(v, 2)} s` end, lowerIsBetter = true },

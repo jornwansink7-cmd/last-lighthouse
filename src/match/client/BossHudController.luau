@@ -89,7 +89,7 @@ local function refresh()
 			then `{bossName} (woedend)`
 			elseif attr(Attr.BossGuarded, false) then `{bossName} (beschermd)`
 			else bossName
-		healthLabel.Text = `{UiKit.formatNumber(math.ceil(health))} / {UiKit.formatNumber(math.ceil(maxHealth))}`
+		healthLabel.Text = `{UiKit.formatNumber(math.max(0, math.ceil(health)))} / {UiKit.formatNumber(math.ceil(maxHealth))}`
 		local fraction = math.clamp(health / maxHealth, 0, 1)
 		UiKit.setBar(fill, fraction)
 		gauge.value.Text = `{math.ceil(fraction * 100)}%`

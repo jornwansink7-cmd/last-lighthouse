@@ -66,7 +66,7 @@ local function apply(newLocation: DefenseLocations.LocationConfig, newDifficulty
 	EnemyService.setBossScale(boss.scale)
 	ReplicatedStorage:SetAttribute(Attr.BossTrophy, boss.main)
 	ReplicatedStorage:SetAttribute(Attr.DefenseLevel, if endless then 0 else level)
-	EnemyService.configure(names, difficultyId, DefenseLocations.scaling(location.id))
+	EnemyService.configure(names, difficultyId, DefenseLocations.scaling(location.id, if endless then nil else level))
 	EnemyService.setGlow(location.enemyGlow)
 	EnemyModels.setSkin(location.skin)
 	EnemyModels.setModels(location.models)

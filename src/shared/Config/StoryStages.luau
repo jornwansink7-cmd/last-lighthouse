@@ -1,11 +1,12 @@
 --!strict
--- The 15 story stages. Enemies get `healthPerStage` more health and `damagePerStage` more damage every stage
+-- The 15 story stages. Enemies get more health (`power`) and `damagePerStage` more damage every stage
 -- (stage 1 = x1). Stages 6-10 need upgrade Boathouse, 11-15 upgrade RadioTower.
 -- One story: five people (Config/Survivors) fled in the storm. Stages 1-14 each end with a clue that
 -- leads to the next island; in stage 15 you find them and bring them to the boat.
 
 local Difficulty = require(script.Parent.Difficulty)
 local StorySearch = require(script.Parent.StorySearch)
+local Power = require(script.Parent.Power)
 
 export type StageConfig = {
 	displayName: string,
@@ -48,8 +49,10 @@ local function step(value: StorySearch.Step): StorySearch.Step
 end
 
 local StoryStages = {
-	-- Every next stage multiplies these once more (stage 1 = 1, stage 15 = the 14th power).
-	healthPerStage = 1.15, -- stage 15: x7.1
+	-- The weapon tier the last stage asks for (Config/Power; the enemies' health follows from it): from 0
+	-- (F) at stage 1 it goes up evenly to this.
+	lastPower = 6, -- S
+	-- Every next stage multiplies this once more (stage 1 = 1, stage 15 = the 14th power).
 	damagePerStage = 1.05, -- stage 15: x2 (players keep about 100 HP and do not respawn)
 	huntRange = 140, -- studs: on an island enemies come for players this far away (no lighthouse goal)
 	boatPartName = "Hull", -- part in Map.Boat with the "Wegvaren" prompt
@@ -907,11 +910,16 @@ StoryStages.searchTest = {
 	},
 } :: StageConfig
 
+-- The power a stage asks for on a difficulty (0 = weapon tier F, 8 = SSS).
+function StoryStages.power(stage: number, difficultyId: string): number
+	return StoryStages.lastPower * (stage - 1) / (#StoryStages.list - 1) + Difficulty.story[difficultyId].power
+end
+
 -- Multipliers of a stage on a difficulty (Difficulty.story); all 1 for stage 1 on Normal.
 function StoryStages.scaling(stage: number, difficultyId: string): Difficulty.Scaling
 	local difficulty = Difficulty.story[difficultyId]
 	return {
-		health = StoryStages.healthPerStage ^ (stage - 1) * difficulty.health,
+		health = Power.factor(StoryStages.power(stage, difficultyId)),
 		damage = StoryStages.damagePerStage ^ (stage - 1) * difficulty.damage,
 		coins = difficulty.coins,
 	}

@@ -98,7 +98,7 @@ local function refresh()
 	end
 
 	local scaling = Expeditions.scaling(area.id, selectedDifficulty)
-	chart.stats[1].value.Text = ChartMenu.times(scaling.health)
+	chart.setTier(Expeditions.power(area.id, selectedDifficulty))
 	chart.stats[2].value.Text = ChartMenu.times(scaling.damage)
 	chart.stats[3].value.Text = ChartMenu.times(scaling.scrap)
 
@@ -126,7 +126,6 @@ local function build()
 		selected = index
 		refresh()
 	end)
-	chart.stats[1].caption.Text = "HP vijanden"
 	chart.stats[2].caption.Text = "schade"
 	chart.stats[3].caption.Text = "schroot"
 	chart.listTitle.Text = "Zo gaat het"

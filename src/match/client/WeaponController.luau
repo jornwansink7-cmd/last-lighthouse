@@ -226,17 +226,17 @@ local function showDamageNumber(position: Vector3, damage: number, weakPoint: bo
 	elseif weakPoint then
 		SoundPlayer.play("WeakPoint")
 		-- A boss weak point (more damage), maybe also critical.
-		label.Text = `{if critical then "Kritiek! " else ""}Zwakke plek! {math.floor(damage + 0.5)}`
+		label.Text = `{if critical then "Kritiek! " else ""}Zwakke plek! {UiKit.formatNumber(damage + 0.5)}`
 		label.TextColor3 = Theme.colors.weakPoint
-		billboard.Size = UDim2.fromOffset(if critical then 260 else 180, 30)
+		billboard.Size = UDim2.fromOffset(if critical then 300 else 220, 30)
 	elseif critical then
 		-- A critical hit (Laser attachment).
 		SoundPlayer.play("WeakPoint")
-		label.Text = `Kritiek! {math.floor(damage + 0.5)}`
+		label.Text = `Kritiek! {UiKit.formatNumber(damage + 0.5)}`
 		label.TextColor3 = Theme.colors.critical
 		billboard.Size = UDim2.fromOffset(160, 30)
 	else
-		label.Text = tostring(math.floor(damage + 0.5))
+		label.Text = UiKit.formatNumber(damage + 0.5)
 	end
 
 	local info = TweenInfo.new(Combat.damageNumberTime, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)

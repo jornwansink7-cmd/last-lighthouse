@@ -7,6 +7,9 @@
 -- Every area has Normal, Hard and Nightmare (Difficulty.expedition).
 
 local Difficulty = require(script.Parent.Difficulty)
+local Power = require(script.Parent.Power)
+
+export type Scaling = { health: number, damage: number, scrap: number }
 
 export type LootKind = { min: number, max: number, displayName: string }
 
@@ -27,7 +30,7 @@ export type AreaConfig = {
 	models: { [string]: string }?, -- role id -> model id (Config/EnemyMeshes); nil = the shared models
 	boss: AreaBoss?, -- guards the best loot (at Map.Boss.Spawn); nil = no boss
 	roleWeights: { [string]: number }, -- how often each role comes in a group
-	health: number, -- enemy health and damage compared to the base values
+	power: number, -- the weapon tier it asks for on Normal (Config/Power)
 	damage: number,
 	scrap: number, -- multiplies the scrap of every pile
 	groupSize: number, -- enemies in a roaming group
@@ -85,7 +88,7 @@ local Expeditions = {
 			models = { Walker = "Resident", Runner = "StrayDog", Spitter = "Gardener", Exploder = "BagMan", ShieldBearer = "RiotCop", Giant = "BinGiant" },
 			boss = { id = "Sloper", name = "De Sloper", scrap = 100 },
 			roleWeights = { Walker = 6, Runner = 3, Spitter = 2, Exploder = 1, ShieldBearer = 0.8, Giant = 0.3 },
-			health = 1.2,
+			power = 2, -- weapon tier D
 			damage = 1.1,
 			scrap = 1,
 			groupSize = 3,
@@ -103,7 +106,7 @@ local Expeditions = {
 			models = { Walker = "FactoryWorker", Runner = "ScrapHound", Spitter = "Welder", Exploder = "BarrelZombie", ShieldBearer = "FactoryGuard", Giant = "ForkliftGiant" },
 			boss = { id = "Ploegbaas", name = "De Ploegbaas", scrap = 160 },
 			roleWeights = { Walker = 5, Runner = 3, Spitter = 2, Exploder = 1, ShieldBearer = 1, Giant = 0.5 },
-			health = 1.8,
+			power = 3.5, -- between C and B
 			damage = 1.35,
 			scrap = 1.6,
 			groupSize = 3,
@@ -121,7 +124,7 @@ local Expeditions = {
 			models = { Walker = "Soldier", Runner = "GuardDog", Flyer = "ArmyDrone", Spitter = "Flamethrower", Exploder = "MineZombie", ShieldBearer = "RiotSoldier", Healer = "ArmyMedic", Giant = "ArmourGiant" },
 			boss = { id = "Proefreus", name = "De Proefreus", scrap = 240 },
 			roleWeights = { Walker = 5, Runner = 3, Flyer = 1.4, Spitter = 0.8, Exploder = 1, ShieldBearer = 1, Healer = 0.7, Giant = 0.5 },
-			health = 2.6,
+			power = 5, -- weapon tier A
 			damage = 1.5,
 			scrap = 2.4,
 			groupSize = 3,
@@ -135,11 +138,18 @@ function Expeditions.index(areaId: string): number?
 	return table.find(Expeditions.order, areaId)
 end
 
--- The numbers of an area on a difficulty: enemy health and damage, and scrap.
-function Expeditions.scaling(areaId: string, difficultyId: string): Difficulty.ExpeditionDifficulty
+-- The power an area asks for on a difficulty (0 = weapon tier F, 8 = SSS).
+function Expeditions.power(areaId: string, difficultyId: string): number
 	local area = Expeditions.list[Expeditions.index(areaId) or 1]
 	local mode = Difficulty.expedition[difficultyId] or Difficulty.expedition[Difficulty.default]
-	return { health = area.health * mode.health, damage = area.damage * mode.damage, scrap = area.scrap * mode.scrap }
+	return area.power + mode.power
+end
+
+-- The numbers of an area on a difficulty: enemy health and damage, and scrap.
+function Expeditions.scaling(areaId: string, difficultyId: string): Scaling
+	local area = Expeditions.list[Expeditions.index(areaId) or 1]
+	local mode = Difficulty.expedition[difficultyId] or Difficulty.expedition[Difficulty.default]
+	return { health = Power.factor(Expeditions.power(areaId, difficultyId)), damage = area.damage * mode.damage, scrap = area.scrap * mode.scrap }
 end
 
 -- Most scrap a backpack holds in this area: as many searches on every difficulty.

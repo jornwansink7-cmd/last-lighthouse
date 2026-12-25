@@ -113,8 +113,8 @@ Bouwvolgorde: (1) wapens met tiers, (2) kisten, kraampje en animatie, (3) nieuwe
 
 - Wapens komen **alleen uit kisten**. Je hebt van elk wapen één exemplaar, met een **tier**: F, E, D, C, B, A, S, SS, SSS. Je begint met een pistool F en houdt wapens voor altijd.
 - Je neemt 1 wapen mee in een potje (2 na upgrade Arsenaal).
-- De tier vermenigvuldigt de schade (`Config/WeaponTiers`): ×1, 1,25, 1,55, 1,9, 2,4, 3, 3,7, 4,6, 5,8. Elke tier heeft een eigen kleur op het wapen en de wapenkaart.
-- Bij dezelfde tier zijn de negen gewone wapens ongeveer even sterk, maar schieten ze anders. De drie beste bestaan pas vanaf tier S en zijn iets sterker.
+- De tier vermenigvuldigt de schade (`Config/Power`): elke tier is **3 keer** zo sterk als de vorige, dus F ×1, E ×3, D ×9 … S ×729, SS ×2.187, SSS ×6.561. Een SSS-wapen zonder attachments doet ongeveer 1 miljoen schade per seconde. Elke tier heeft een eigen kleur op het wapen en de wapenkaart.
+- Bij dezelfde tier zijn de negen gewone wapens met herladen meegerekend ongeveer even sterk (150-171 per seconde op tier F), maar schieten ze anders. De drie beste bestaan pas vanaf tier S en zijn iets sterker.
 
 | Vanaf tier F | Alleen S, SS en SSS |
 | --- | --- |
@@ -205,29 +205,29 @@ Elk thema gebruikt dezelfde **9 rollen**, elk met een eigen uiterlijk en naam pe
 
 | Rol | Gedrag | HP | Coins |
 | --- | --- | --- | --- |
-| Loper | Loopt naar het doel en slaat | 100 | 5 |
-| Renner | Snel, weinig HP | 60 | 6 |
-| Vlieger | Vliegt over obstakels | 80 | 8 |
-| Kruiper | Klimt de vuurtoren op en valt de lamp aan (licht even uit) | 90 | 8 |
-| Spuger | Valt van afstand aan | 110 | 10 |
-| Ontploffer | Rent naar je toe en ontploft | 70 | 10 |
-| Schildrager | Schild aan de voorkant: breekt na 5 schoten, of raak hem van opzij | 250 | 15 |
-| Genezer | Geneest vijanden in de buurt | 150 | 15 |
-| Reus | Traag, veel HP, grote schade | 800 | 40 |
-| Boss | Eigen aanvallen per thema, levensbalk bovenin, zwakke plekken | 15.000 × `healthScale` | 500 |
+| Loper | Loopt naar het doel en slaat | 200 | 5 |
+| Renner | Snel, weinig HP | 120 | 6 |
+| Vlieger | Vliegt over obstakels | 160 | 8 |
+| Kruiper | Klimt de vuurtoren op en valt de lamp aan (licht even uit) | 180 | 8 |
+| Spuger | Valt van afstand aan | 220 | 10 |
+| Ontploffer | Rent naar je toe en ontploft | 140 | 10 |
+| Schildrager | Schild aan de voorkant: breekt na 5 schoten, of raak hem van opzij | 500 | 15 |
+| Genezer | Geneest vijanden in de buurt | 300 | 15 |
+| Reus | Traag, veel HP, grote schade | 1.600 | 40 |
+| Boss | Eigen aanvallen per thema, levensbalk bovenin, zwakke plekken | 30.000 × `healthScale` | 500 |
 
 **Moeilijkheid:**
 
 | Stand | HP vijanden | Schade vijanden | Coins per kill | Ontgrendeld na |
 | --- | --- | --- | --- | --- |
 | Normaal | ×1 | ×1 | ×1 | – |
-| Hard | ×1,8 | ×1,5 | ×2 | alle 7 levels op Normaal op die locatie |
-| Nightmare | ×3 | ×2 | ×4 | alle 7 levels op Hard op die locatie |
+| Hard | ×1,55 (0,4 tier) | ×1,07 | ×2 | alle 7 levels op Normaal op die locatie |
+| Nightmare | ×5,2 (1,5 tier) | ×1,5 | ×4 | alle 7 levels op Hard op die locatie |
 | Eindeloos | begint op ×1, groeit | begint op ×1, groeit | begint op ×1, groeit | alle 7 levels op Hard op die locatie |
 
-**Eindeloos** (`Config/Endless`): rondes van 5 waves, de laatste met de grote baas. Elke wave na de vijfde geeft ×1,10 HP, ×1,04 schade en ×1,05 coins, en per ronde komen er 25% meer vijanden (hooguit 24 per wave). Elke 5 waves komt de baas terug; versla je hem, dan herstelt 15% van de vuurtoren. Elke 10 waves krijgt iedereen een attachment (wave 10 met de kansen van Normaal, 20 van Hard, vanaf 30 van Nightmare). In een pauze mag je stoppen; alles wat je verdiend hebt houd je altijd. Per locatie wordt je hoogste wave bewaard, met een top 10 in de Trofeeënhal.
+**Eindeloos** (`Config/Endless`): rondes van 5 waves, de laatste met de grote baas. Elke wave na de vijfde geeft ×1,25 HP, ×1,04 schade en ×1,05 coins, en per ronde komen er 25% meer vijanden (hooguit 24 per wave). Elke 5 waves komt de baas terug; versla je hem, dan herstelt 15% van de vuurtoren. Elke 10 waves krijgt iedereen een attachment (wave 10 met de kansen van Normaal, 20 van Hard, vanaf 30 van Nightmare). In een pauze mag je stoppen; alles wat je verdiend hebt houd je altijd. Per locatie wordt je hoogste wave bewaard, met een top 10 in de Trofeeënhal.
 
-Elke volgende locatie komt daar bovenop: ×1,12 HP, ×1,07 schade en ×1,15 coins (locatie 10 ≈ ×2,8 HP, ×1,8 schade, ×3,5 coins). De baas-HP staat per baas in `Config/Bosses` (`healthScale`): van 7.500 op locatie 1 tot ongeveer 27.000 op locatie 10. De vuurtoren heeft 2.000 HP en per volgende locatie ×1,05.
+Elke volgende locatie vraagt 7/9 wapentier meer (HP ×2,35) en binnen een locatie loopt dat van level 1 naar 7 met 0,35 tier op: locatie 1 is te doen met F, locatie 10 met SS, op Nightmare met SSS en goede attachments. Regel: elke vijand op Hard is zwakker dan in level 1 van de volgende locatie. Per locatie ook ×1,08 schade en ×1,15 coins. De grote baas heeft op Normaal 22.000 HP op locatie 1 en 63 miljoen op locatie 10. Het menu toont de tier die je nodig hebt, rood als je wapen te zwak is. De vuurtoren heeft 2.000 HP en per volgende locatie ×1,05.
 
 Maximaal ~30 vijanden tegelijk.
 
@@ -292,7 +292,7 @@ Van licht (1) naar zwaar (6); een level neemt hier vier waves uit, ook tussen tw
 
 ## 9. Game mode: Story mode
 
-- **15 stages**, elke stage moeilijker: vijanden krijgen per stage ×1,15 HP en ×1,05 schade (stage 15 ≈ ×7,1 HP en ×2 schade t.o.v. stage 1).
+- **15 stages**, elke stage moeilijker: stage 1 vraagt een wapen van tier F, stage 15 tier S (`StoryStages.lastPower`), Hard één tier meer en Nightmare twee; de schade stijgt ×1,05 per stage.
 - Elke stage kan op **Normaal, Hard en Nightmare**. Hard gaat open na Normaal op die stage, Nightmare na Hard; de volgende stage gaat open na Normaal. Hard: ×1,5 HP, ×1,3 schade, ×1,5 coins. Nightmare: ×2 HP, ×1,5 schade, ×2,5 coins, bovenop de stage (`Difficulty.story`). De beloning is vooral de betere kist (hoofdstuk 5).
 - Eén verhaal: vijf mensen (Mara, Bram, Ilse, Tobias en Noor) zijn verdwenen in de storm. Je volgt hun spoor van eiland naar eiland.
 - Elke stage is een eigen kaart met een eigen route. Je komt aan met de boot, leest één zin over waar je bent, en doet een paar **zoekstappen** na elkaar. Voorwerpen liggen elk potje ergens anders.

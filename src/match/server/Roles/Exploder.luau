@@ -73,7 +73,7 @@ function Exploder.onDeath(enemy: EnemyAI.Enemy, killer: Player?)
 		EnemyAI.damageGoal(enemy, playerDamage)
 	end
 	for _, other in EnemyAI.enemiesWithin(center, radius, enemy.model) do
-		CombatService.damageEnemy(other, Enemies.exploderDamage, killer, center)
+		CombatService.damageEnemy(other, Enemies.exploderEnemyDamage * enemy.healthMultiplier, killer, center)
 	end
 end
 

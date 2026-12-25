@@ -42,6 +42,7 @@ export type Enemy = {
 	config: Enemies.RoleConfig,
 	displayName: string,
 	damageMultiplier: number,
+	healthMultiplier: number, -- of its health, compared to Config/Enemies (healing and blasts grow along)
 	coinMultiplier: number, -- on the coins of its role
 	feet: Vector3, -- bottom centre of the body (in the air for flyers)
 	facing: Vector3, -- horizontal unit vector the enemy looks along

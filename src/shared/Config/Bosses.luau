@@ -813,7 +813,7 @@ local Bosses = {
 			specialInterval = 5,
 			weakPointColor = rgb(70, 235, 225),
 			accentColor = rgb(255, 70, 220),
-			healthScale = 0.5, -- 7.5 thousand HP at location 1 on Normal: beatable with only the pistol
+			healthScale = 0.5, -- about 22 thousand HP in level 7 of location 1 on Normal
 		},
 		Spookkapitein = {
 			model = "GhostCaptain",
@@ -823,7 +823,7 @@ local Bosses = {
 			specialInterval = 4.5,
 			weakPointColor = rgb(120, 255, 190),
 			accentColor = rgb(60, 90, 80),
-			healthScale = 0.2, -- a story boss: players have fewer weapons and upgrades by stage 5
+			healthScale = 0.22, -- about 43 thousand HP at stage 5
 		},
 		Sloper = {
 			model = "Demolisher",
@@ -833,7 +833,7 @@ local Bosses = {
 			specialInterval = 4.5,
 			weakPointColor = rgb(255, 140, 40),
 			accentColor = rgb(230, 170, 40),
-			healthScale = 0.25, -- about 4.500 HP in area 1 (x1.2), more with more players
+			healthScale = 0.25, -- about 68 thousand HP in area 1, more with more players
 			bodyColor = rgb(200, 150, 40),
 			guardRadius = 45, -- stays at the supermarket
 			guardAnger = 10,
@@ -846,7 +846,7 @@ local Bosses = {
 			specialInterval = 4.2,
 			weakPointColor = rgb(255, 90, 40),
 			accentColor = rgb(230, 120, 40),
-			healthScale = 0.26, -- about 7.000 HP in area 2 (x1.8), more with more players
+			healthScale = 0.3, -- about 420 thousand HP in area 2, more with more players
 			bodyColor = rgb(220, 115, 40),
 			guardRadius = 45, -- stays at the vault
 			guardAnger = 10,
@@ -859,7 +859,7 @@ local Bosses = {
 			specialInterval = 4,
 			weakPointColor = rgb(120, 255, 60),
 			accentColor = rgb(220, 180, 40),
-			healthScale = 0.25, -- about 9.750 HP in area 3 (x2.6), more with more players
+			healthScale = 0.33, -- about 2,4 million HP in area 3, more with more players
 			bodyColor = rgb(210, 175, 45),
 			guardRadius = 45, -- stays at the lab entrance
 			guardAnger = 10,
@@ -872,7 +872,7 @@ local Bosses = {
 			specialInterval = 4,
 			weakPointColor = rgb(150, 255, 60),
 			accentColor = rgb(90, 75, 55),
-			healthScale = 0.12, -- about 6.300 HP at stage 10
+			healthScale = 0.19, -- about 395 thousand HP at stage 10
 		},
 		Leviathan = {
 			model = "Leviathan",
@@ -882,7 +882,7 @@ local Bosses = {
 			specialInterval = 3.5,
 			weakPointColor = rgb(60, 220, 255),
 			accentColor = rgb(25, 60, 75),
-			healthScale = 0.085, -- about 9.000 HP at stage 15 (stage scaling is x7 by then)
+			healthScale = 0.2, -- about 4,4 million HP at stage 15
 		},
 		Vulkaandraak = {
 			model = "VolcanoDragon",
@@ -892,7 +892,7 @@ local Bosses = {
 			specialInterval = 4.5,
 			weakPointColor = rgb(255, 200, 60),
 			accentColor = rgb(255, 90, 30),
-			healthScale = 0.6, -- about 10.1 thousand HP at location 2 on Normal
+			healthScale = 0.55, -- about 57 thousand HP in level 7 of location 2 on Normal
 			bodyColor = rgb(85, 45, 40),
 		},
 		Kraterwurm = {
@@ -903,7 +903,7 @@ local Bosses = {
 			specialInterval = 4.5,
 			weakPointColor = rgb(170, 255, 80),
 			accentColor = rgb(200, 220, 255),
-			healthScale = 0.7, -- about 13.2 thousand HP at location 3 on Normal
+			healthScale = 0.6, -- about 146 thousand HP in level 7 of location 3 on Normal
 			bodyColor = rgb(120, 120, 130),
 		},
 		IJsmammoet = {
@@ -914,7 +914,7 @@ local Bosses = {
 			specialInterval = 4.5,
 			weakPointColor = rgb(80, 200, 255),
 			accentColor = rgb(230, 245, 255),
-			healthScale = 0.7, -- about 14.8 thousand HP at location 4 on Normal
+			healthScale = 0.6, -- about 343 thousand HP in level 7 of location 4 on Normal
 			bodyColor = rgb(120, 95, 80),
 		},
 		Kraken = {
@@ -925,7 +925,7 @@ local Bosses = {
 			specialInterval = 4.5,
 			weakPointColor = rgb(255, 240, 120),
 			accentColor = rgb(70, 235, 225),
-			healthScale = 0.9, -- about 21.2 thousand HP at location 5 on Normal
+			healthScale = 0.65, -- about 874 thousand HP in level 7 of location 5 on Normal
 			bodyColor = rgb(95, 45, 85),
 		},
 		Zandfarao = {
@@ -936,7 +936,7 @@ local Bosses = {
 			specialInterval = 4.5,
 			weakPointColor = rgb(80, 230, 220),
 			accentColor = rgb(255, 200, 60),
-			healthScale = 0.85, -- about 22.5 thousand HP at location 6 on Normal
+			healthScale = 0.65, -- about 2,1 million HP in level 7 of location 6 on Normal
 			bodyColor = rgb(190, 155, 95),
 		},
 		Spookwachter = {
@@ -947,7 +947,7 @@ local Bosses = {
 			specialInterval = 4.5,
 			weakPointColor = rgb(120, 255, 190),
 			accentColor = rgb(200, 255, 225),
-			healthScale = 0.8, -- about 23.7 thousand HP at location 7 on Normal
+			healthScale = 0.65, -- about 4,8 million HP in level 7 of location 7 on Normal
 			bodyColor = rgb(50, 60, 65),
 		},
 		Tempelgolem = {
@@ -958,7 +958,7 @@ local Bosses = {
 			specialInterval = 4.2,
 			weakPointColor = rgb(255, 230, 80),
 			accentColor = rgb(110, 190, 80),
-			healthScale = 0.75, -- about 24.9 thousand HP at location 8 on Normal
+			healthScale = 0.65, -- about 11 million HP in level 7 of location 8 on Normal
 			bodyColor = rgb(105, 110, 85),
 		},
 		Stormfeniks = {
@@ -969,7 +969,7 @@ local Bosses = {
 			specialInterval = 4.2,
 			weakPointColor = rgb(255, 235, 110),
 			accentColor = rgb(120, 190, 255),
-			healthScale = 0.7, -- about 26 thousand HP at location 9 on Normal
+			healthScale = 0.65, -- about 27 million HP in level 7 of location 9 on Normal
 			bodyColor = rgb(85, 95, 150),
 		},
 		Schaduwkoning = {
@@ -980,7 +980,7 @@ local Bosses = {
 			specialInterval = 4.2,
 			weakPointColor = rgb(255, 60, 110),
 			accentColor = rgb(150, 70, 235),
-			healthScale = 0.65, -- about 27 thousand HP at location 10 on Normal
+			healthScale = 0.65, -- about 63 million HP in level 7 of location 10 on Normal
 			bodyColor = rgb(28, 20, 40),
 		},
 	} :: { [string]: BossConfig },

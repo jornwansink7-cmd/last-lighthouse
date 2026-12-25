@@ -21,6 +21,7 @@ local UiImages = require(ReplicatedStorage.Shared.Config.UiImages)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
+local PowerUtil = require(ReplicatedStorage.Shared.PowerUtil)
 local Relief = require(ReplicatedStorage.Shared.Relief)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local EnemyPreview = require(script.Parent.EnemyPreview)
@@ -65,7 +66,8 @@ export type ChartMenu = {
 	header: TextLabel,
 	title: TextLabel,
 	rule: TextLabel,
-	stats: { { value: TextLabel, caption: TextLabel } },
+	stats: { { value: TextLabel, caption: TextLabel } }, -- the first is filled by setTier
+	setTier: (power: number) -> (), -- the weapon tier the place asks for (Config/Power); red when yours is lower
 	enemies: TextLabel,
 	status: TextLabel,
 	listTitle: TextLabel,
@@ -402,6 +404,13 @@ function ChartMenu.create(menuName: string, count: number, onSelect: (number) ->
 		title = title,
 		rule = rule,
 		stats = stats,
+		setTier = function(power: number)
+			local weak = PowerUtil.isTooWeak(Players.LocalPlayer, power)
+			stats[1].value.Text = PowerUtil.tierFor(power)
+			stats[1].value.TextColor3 = if weak then colors.red else colors.green
+			stats[1].caption.Text = if weak then `jij hebt {PowerUtil.bestTier(Players.LocalPlayer)}` else "wapen-tier"
+			stats[1].caption.TextColor3 = if weak then colors.red else colors.inkMuted
+		end,
 		enemies = enemies,
 		status = status,
 		listTitle = listTitle,

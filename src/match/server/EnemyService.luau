@@ -214,7 +214,8 @@ function EnemyService.spawn(roleId: string, position: Vector3?): Model?
 	local model, offset = EnemyModels.build(roleId)
 	local bossConfig: Bosses.BossConfig? = nil
 	local displayName = EnemyService.getName(if isBoss then "Boss" else roleId)
-	local health = config.maxHealth * difficulty.enemyHealth * scaling.health * waveScaling.health * coopHealthScale()
+	local healthMultiplier = difficulty.enemyHealth * scaling.health * waveScaling.health * coopHealthScale()
+	local health = config.maxHealth * healthMultiplier
 	if isBoss then
 		local bossId = ReplicatedStorage:GetAttribute(GameState.Attributes.BossId)
 		local boss = (if typeof(bossId) == "string" then Bosses.list[bossId] else nil) or Bosses.list[Bosses.default]
@@ -267,6 +268,7 @@ function EnemyService.spawn(roleId: string, position: Vector3?): Model?
 		config = config,
 		displayName = displayName,
 		damageMultiplier = difficulty.enemyDamage * scaling.damage * waveScaling.damage * (if bossConfig then bossConfig.damageScale or 1 else 1),
+		healthMultiplier = healthMultiplier,
 		coinMultiplier = difficulty.coins * scaling.coins * waveScaling.coins * (if roleId == "Boss" then bossScale else 1),
 		feet = feet,
 		facing = if flatTowards.Magnitude > 0.01 then flatTowards.Unit else Vector3.new(0, 0, -1),

@@ -92,7 +92,8 @@ local Enemies = {
 	-- Exploder: chases the nearest player, lights its fuse when close and explodes. It also explodes
 	-- when it is shot down. The blast hits players, the goal and other enemies.
 	exploderRadius = 10, -- studs
-	exploderDamage = 35,
+	exploderDamage = 35, -- to players and the goal
+	exploderEnemyDamage = 70, -- to other enemies, at power 0; grows with their health
 	exploderChaseRange = 60, -- studs: chases players this far away (otherwise the goal)
 	exploderFuseTime = 0.5, -- seconds of blinking before it explodes
 	exploderFuseColor = rgb(255, 140, 40),
@@ -108,7 +109,7 @@ local Enemies = {
 
 	-- Healer: stays with the group and heals every other enemy around it (not itself).
 	healerRadius = 18, -- studs
-	healerHealPerSecond = 12,
+	healerHealPerSecond = 24, -- at power 0; grows with the health of the enemies
 	healerTickInterval = 0.5, -- seconds between heals
 	healerFollowDistance = 6, -- studs it keeps from the enemy it follows
 	healerPulseColor = rgb(110, 230, 120),
@@ -117,16 +118,16 @@ local Enemies = {
 
 	order = { "Walker", "Runner", "Flyer", "Climber", "Spitter", "Exploder", "ShieldBearer", "Healer", "Giant", "Boss" },
 	roles = {
-		Walker = { displayName = "Loper", description = "Loopt naar het doel en slaat", maxHealth = 100, coins = 5, walkSpeed = 7.5, damage = 10, attackInterval = 1.2, attackRange = 5, size = Vector3.new(2, 5, 1.2), color = rgb(130, 135, 130) },
-		Runner = { displayName = "Renner", description = "Snel, weinig HP", maxHealth = 60, coins = 6, walkSpeed = 15, damage = 6, attackInterval = 0.8, attackRange = 5, size = Vector3.new(1.6, 4, 1), color = rgb(165, 160, 140) },
-		Flyer = { displayName = "Vlieger", description = "Vliegt over obstakels", maxHealth = 80, coins = 8, walkSpeed = 10, damage = 8, attackInterval = 1, attackRange = 6, size = Vector3.new(4, 2, 2), color = rgb(120, 130, 150) },
-		Climber = { displayName = "Kruiper", description = "Klimt de vuurtoren op en valt de lamp aan", maxHealth = 90, coins = 8, walkSpeed = 8.5, damage = 0, attackInterval = 1, attackRange = 4, size = Vector3.new(2.5, 2, 2.5), color = rgb(110, 120, 105) },
-		Spitter = { displayName = "Spuger", description = "Valt van afstand aan", maxHealth = 110, coins = 10, walkSpeed = 7, damage = 9, attackInterval = 2, attackRange = 32, size = Vector3.new(2.2, 5, 1.4), color = rgb(120, 140, 115) },
-		Exploder = { displayName = "Ontploffer", description = "Rent naar je toe en ontploft", maxHealth = 70, coins = 10, walkSpeed = 13.5, damage = 0, attackInterval = 0, attackRange = 6, size = Vector3.new(2.4, 3.5, 2.4), color = rgb(150, 120, 110) },
-		ShieldBearer = { displayName = "Schildrager", description = "Schild aan de voorkant: schiet het kapot of raak hem van opzij", maxHealth = 250, coins = 15, walkSpeed = 6, damage = 14, attackInterval = 1.4, attackRange = 5, size = Vector3.new(2.6, 5.5, 1.4), color = rgb(115, 115, 125) },
-		Healer = { displayName = "Genezer", description = "Geneest vijanden in de buurt", maxHealth = 150, coins = 15, walkSpeed = 7, damage = 6, attackInterval = 1.5, attackRange = 5, size = Vector3.new(2, 5.5, 1.2), color = rgb(140, 150, 145) },
-		Giant = { displayName = "Reus", description = "Traag, veel HP, grote schade", maxHealth = 800, coins = 40, walkSpeed = 4.5, damage = 45, attackInterval = 2, attackRange = 9, size = Vector3.new(7, 17, 4), color = rgb(105, 100, 100) },
-		Boss = { displayName = "Boss", description = "Eigen aanvallen per thema, levensbalk bovenin", maxHealth = 15000, coins = 500, walkSpeed = 4, damage = 60, attackInterval = 3, attackRange = 14, size = Vector3.new(14, 35, 8), color = rgb(90, 85, 90) },
+		Walker = { displayName = "Loper", description = "Loopt naar het doel en slaat", maxHealth = 200, coins = 5, walkSpeed = 7.5, damage = 10, attackInterval = 1.2, attackRange = 5, size = Vector3.new(2, 5, 1.2), color = rgb(130, 135, 130) },
+		Runner = { displayName = "Renner", description = "Snel, weinig HP", maxHealth = 120, coins = 6, walkSpeed = 15, damage = 6, attackInterval = 0.8, attackRange = 5, size = Vector3.new(1.6, 4, 1), color = rgb(165, 160, 140) },
+		Flyer = { displayName = "Vlieger", description = "Vliegt over obstakels", maxHealth = 160, coins = 8, walkSpeed = 10, damage = 8, attackInterval = 1, attackRange = 6, size = Vector3.new(4, 2, 2), color = rgb(120, 130, 150) },
+		Climber = { displayName = "Kruiper", description = "Klimt de vuurtoren op en valt de lamp aan", maxHealth = 180, coins = 8, walkSpeed = 8.5, damage = 0, attackInterval = 1, attackRange = 4, size = Vector3.new(2.5, 2, 2.5), color = rgb(110, 120, 105) },
+		Spitter = { displayName = "Spuger", description = "Valt van afstand aan", maxHealth = 220, coins = 10, walkSpeed = 7, damage = 9, attackInterval = 2, attackRange = 32, size = Vector3.new(2.2, 5, 1.4), color = rgb(120, 140, 115) },
+		Exploder = { displayName = "Ontploffer", description = "Rent naar je toe en ontploft", maxHealth = 140, coins = 10, walkSpeed = 13.5, damage = 0, attackInterval = 0, attackRange = 6, size = Vector3.new(2.4, 3.5, 2.4), color = rgb(150, 120, 110) },
+		ShieldBearer = { displayName = "Schildrager", description = "Schild aan de voorkant: schiet het kapot of raak hem van opzij", maxHealth = 500, coins = 15, walkSpeed = 6, damage = 14, attackInterval = 1.4, attackRange = 5, size = Vector3.new(2.6, 5.5, 1.4), color = rgb(115, 115, 125) },
+		Healer = { displayName = "Genezer", description = "Geneest vijanden in de buurt", maxHealth = 300, coins = 15, walkSpeed = 7, damage = 6, attackInterval = 1.5, attackRange = 5, size = Vector3.new(2, 5.5, 1.2), color = rgb(140, 150, 145) },
+		Giant = { displayName = "Reus", description = "Traag, veel HP, grote schade", maxHealth = 1600, coins = 40, walkSpeed = 4.5, damage = 45, attackInterval = 2, attackRange = 9, size = Vector3.new(7, 17, 4), color = rgb(105, 100, 100) },
+		Boss = { displayName = "Boss", description = "Eigen aanvallen per thema, levensbalk bovenin", maxHealth = 30000, coins = 500, walkSpeed = 4, damage = 60, attackInterval = 3, attackRange = 14, size = Vector3.new(14, 35, 8), color = rgb(90, 85, 90) },
 	} :: { [string]: RoleConfig },
 }
 

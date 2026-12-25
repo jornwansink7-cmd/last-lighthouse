@@ -4,8 +4,8 @@
 -- or when everyone chooses to stop during a pause. The rules are in shared/EndlessUtil.
 
 local Endless = {
-	-- From the second round on, for every wave (compound: 0.1 = 10% more than the wave before)
-	healthPerWave = 0.1,
+	-- From the second round on, for every wave (compound: 0.25 = 25% more than the wave before)
+	healthPerWave = 0.25, -- five waves: about one weapon tier (Config/Power)
 	damagePerWave = 0.04,
 	coinsPerWave = 0.05,
 	extraEnemies = 0.25, -- every round has this part more enemies than the first one
