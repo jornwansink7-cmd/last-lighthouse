@@ -227,7 +227,7 @@ Elk thema gebruikt dezelfde **9 rollen**, elk met een eigen uiterlijk en naam pe
 
 **Eindeloos** (`Config/Endless`): rondes van 5 waves, de laatste met de grote baas. Elke wave na de vijfde geeft ×1,25 HP, ×1,04 schade en ×1,05 coins, en per ronde komen er 25% meer vijanden (hooguit 24 per wave). Elke 5 waves komt de baas terug; versla je hem, dan herstelt 15% van de vuurtoren. Elke 10 waves krijgt iedereen een attachment (wave 10 met de kansen van Normaal, 20 van Hard, vanaf 30 van Nightmare). In een pauze mag je stoppen; alles wat je verdiend hebt houd je altijd. Per locatie wordt je hoogste wave bewaard, met een top 10 in de Trofeeënhal.
 
-Elke volgende locatie vraagt 7/9 wapentier meer (HP ×2,35) en binnen een locatie loopt dat van level 1 naar 7 met 0,35 tier op: locatie 1 is te doen met F, locatie 10 met SS, op Nightmare met SSS en goede attachments. Regel: elke vijand op Hard is zwakker dan in level 1 van de volgende locatie. Per locatie ook ×1,08 schade en ×1,15 coins. De grote baas heeft op Normaal 22.000 HP op locatie 1 en 63 miljoen op locatie 10. Het menu toont de tier die je nodig hebt, rood als je wapen te zwak is. De vuurtoren heeft 2.000 HP en per volgende locatie ×1,05.
+Elke volgende locatie vraagt 7/9 wapentier meer (HP ×2,35) en binnen een locatie loopt dat van level 1 naar 7 met 0,35 tier op: locatie 1 is te doen met F, locatie 10 met SS, op Nightmare met SSS en goede attachments. Regel: elke vijand op Hard is zwakker dan in level 1 van de volgende locatie. Per locatie ook ×1,08 schade en ×1,15 coins. De grote baas heeft op Normaal 22.000 HP op locatie 1 en 63 miljoen op locatie 10. De vuurtoren heeft 2.000 HP en per volgende locatie ×1,05.
 
 Maximaal ~30 vijanden tegelijk.
 

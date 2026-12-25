@@ -5,7 +5,7 @@
 --   Left: the chart, a dashed route along islands (cleared = green, chosen = red, locked = grey). With
 --   setTheme it is a painted chart in the theme of the chosen place (Config/UiImages), dark with a lock
 --   when that is closed.
---   Right: name and special rule, a photo with the enemies in 3D (EnemyPreview), three stat cards,
+--   Right: name and special rule, a photo with the enemies in 3D (EnemyPreview),
 --   the status and a list with rewards.
 --   Bottom: party slots, room for choice buttons, and "Vertrekken".
 -- Opening, closing (also by walking away) and ending the party are handled here too.
@@ -21,7 +21,6 @@ local UiImages = require(ReplicatedStorage.Shared.Config.UiImages)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
-local PowerUtil = require(ReplicatedStorage.Shared.PowerUtil)
 local Relief = require(ReplicatedStorage.Shared.Relief)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local EnemyPreview = require(script.Parent.EnemyPreview)
@@ -37,14 +36,13 @@ local GRID = 60
 local RIGHT_X, RIGHT_WIDTH = 456, 664
 local PHOTO_SIZE = Vector2.new(280, 330)
 local INFO_X, INFO_WIDTH = 752, 368
-local TOP = 146 -- of the photo and the stat cards
-local LIST_TOP = 302
-local LIST_ROWS, ROW_STEP, ROW_HEIGHT = 6, 41, 36
+local TOP = 146 -- of the photo and the status
+local LIST_TOP = 244
+local LIST_ROWS, ROW_STEP, ROW_HEIGHT = 6, 50, 43
 local BOTTOM_Y, BOTTOM_HEIGHT = 562, 92
 local START_WIDTH = 264
 local SHORT_ROUTE = { Vector2.new(0.12, 0.92), Vector2.new(0.85, 0.5), Vector2.new(0.25, 0.06) } -- at most three places
 local BIG_SIZE, SMALL_SIZE = 48, 36 -- the chosen and the other places on the route
-local STAT_COLORS = { colors.red, colors.enamel, colors.brass }
 local TAG_HEIGHT = 26
 local TAG_EDGE = 16 -- the middle of the tag stays this far from the edge of the chart
 local TAG_DOWN, TAG_ASIDE = { 39, -42 }, { 0, -40, 40, -80, 80 } -- places to try for the name tag, from the chosen place
@@ -66,8 +64,6 @@ export type ChartMenu = {
 	header: TextLabel,
 	title: TextLabel,
 	rule: TextLabel,
-	stats: { { value: TextLabel, caption: TextLabel } }, -- the first is filled by setTier
-	setTier: (power: number) -> (), -- the weapon tier the place asks for (Config/Power); red when yours is lower
 	enemies: TextLabel,
 	status: TextLabel,
 	listTitle: TextLabel,
@@ -298,22 +294,10 @@ function ChartMenu.create(menuName: string, count: number, onSelect: (number) ->
 	enemies.TextColor3 = colors.inkMuted
 	shrink(enemies)
 
-	-- Beside it: how strong they are, the status and the list.
-	local stats = {}
-	local cardWidth = (INFO_WIDTH - 20) / 3
-	for index = 1, 3 do
-		local value, caption = PostKit.statCard(
-			paper,
-			`Stat{index}`,
-			UDim2.fromOffset(INFO_X + (index - 1) * (cardWidth + 10), TOP),
-			UDim2.fromOffset(cardWidth, 66),
-			STAT_COLORS[index]
-		)
-		stats[index] = { value = value, caption = caption }
-	end
-	local status = text("Status", 18, INFO_X, 220, INFO_WIDTH, 24)
-	local listTitle = text("ListTitle", 23, INFO_X, 250, INFO_WIDTH, 28, true)
-	local listNote = text("ListNote", 15, INFO_X, 278, INFO_WIDTH, 20)
+	-- Beside it: the status and the list.
+	local status = text("Status", 18, INFO_X, TOP + 2, INFO_WIDTH, 24)
+	local listTitle = text("ListTitle", 23, INFO_X, TOP + 36, INFO_WIDTH, 28, true)
+	local listNote = text("ListNote", 15, INFO_X, TOP + 66, INFO_WIDTH, 20)
 	listNote.TextColor3 = colors.inkMuted
 	local note = text("Note", 17, INFO_X, LIST_TOP + ROW_STEP * 4 + 4, INFO_WIDTH, 74)
 	shrink(note)
@@ -403,14 +387,6 @@ function ChartMenu.create(menuName: string, count: number, onSelect: (number) ->
 		header = header,
 		title = title,
 		rule = rule,
-		stats = stats,
-		setTier = function(power: number)
-			local weak = PowerUtil.isTooWeak(Players.LocalPlayer, power)
-			stats[1].value.Text = PowerUtil.tierFor(power)
-			stats[1].value.TextColor3 = if weak then colors.red else colors.green
-			stats[1].caption.Text = if weak then `jij hebt {PowerUtil.bestTier(Players.LocalPlayer)}` else "wapen-tier"
-			stats[1].caption.TextColor3 = if weak then colors.red else colors.inkMuted
-		end,
 		enemies = enemies,
 		status = status,
 		listTitle = listTitle,
@@ -501,12 +477,6 @@ function ChartMenu.create(menuName: string, count: number, onSelect: (number) ->
 			MenuStack.open(menuName)
 		end,
 	}
-end
-
--- 1.57 -> "×1,6"
-function ChartMenu.times(value: number): string
-	local text = string.gsub(tostring(math.floor(value * 10 + 0.5) / 10), "%.", ",")
-	return `×{text}`
 end
 
 return ChartMenu

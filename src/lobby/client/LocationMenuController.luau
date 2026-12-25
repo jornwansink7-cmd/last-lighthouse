@@ -1,7 +1,7 @@
 --!strict
 -- The location menu at the harbour (lobby): the sea chart (ChartMenu) with the 10 lighthouses to
 -- defend. Opens when the server sends "OpenLocationMenu" (prompt "Uitvaren" at the motorboat).
--- Shows the seven levels of the chosen location (LevelPicker), its rule, the weapon tier it asks for, its enemies and
+-- Shows the seven levels of the chosen location (LevelPicker), its rule, its enemies and
 -- boss in 3D, and the chances of every attachment rarity on the chosen level.
 -- Only asks the server ("StartDefense"); the progress comes from the DefenseLevels attribute.
 
@@ -161,9 +161,6 @@ local function refresh()
 	local difficulty = Difficulty.list[selectedDifficulty]
 	local playedLevel = if endless then nil else selectedLevel
 	local scaling = DefenseLocations.scaling(selectedLocation, playedLevel)
-	chart.setTier(DefenseLocations.power(selectedLocation, playedLevel) + difficulty.power)
-	chart.stats[2].value.Text = ChartMenu.times(difficulty.enemyDamage * scaling.damage)
-	chart.stats[3].value.Text = ChartMenu.times(difficulty.coins * scaling.coins)
 
 	local levelConfig = DefenseLevels.list[selectedLevel]
 	local levelBoss = LevelBoss.of(location, playedLevel)
@@ -204,8 +201,6 @@ local function build()
 		selectedLevel = DefenseProgress.newestLevel(levels(), selectedLocation, selectedDifficulty)
 		refresh()
 	end)
-	chart.stats[2].caption.Text = "schade"
-	chart.stats[3].caption.Text = "coins"
 	local ids = table.clone(Difficulty.order)
 	table.insert(ids, Difficulty.endless)
 	refreshPicker = DifficultyPicker.create(chart.paper, PICKER_LEFT, PICKER_WIDTH, ids, function(difficultyId: string)
@@ -247,7 +242,6 @@ function LocationMenuController:Start()
 	refresh()
 	Remotes.get("OpenLocationMenu").OnClientEvent:Connect(open)
 	player:GetAttributeChangedSignal(PlayerAttr.DefenseLevels):Connect(refresh)
-	player:GetAttributeChangedSignal(PlayerAttr.Loadout):Connect(refresh)
 	player:GetAttributeChangedSignal(PlayerAttr.EndlessBest):Connect(refresh)
 	ReplicatedStorage:GetAttributeChangedSignal(GameState.Attributes.EndlessRanking):Connect(refresh)
 	player:GetAttributeChangedSignal(PlayerAttr.PartyMembers):Connect(refresh)

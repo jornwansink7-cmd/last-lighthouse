@@ -1,7 +1,7 @@
 --!strict
 -- The story menu at the old rowboat (lobby): the sea chart (ChartMenu) with the 15 islands. Opens
 -- when the server sends "OpenStoryMenu".
--- Shows what is special about the chosen island, how you search there, how strong its enemies are, all
+-- Shows what is special about the chosen island, how you search there, all
 -- its enemies in 3D, what finishing it gives, and the clue you found there (or the one that leads there).
 -- Only asks the server ("StartStory"); progress comes from the StoryStageCleared,
 -- StoryModes and UpgradesBought attributes.
@@ -145,9 +145,6 @@ local function refresh()
 	end
 
 	local scaling = StoryStages.scaling(selectedStage, selectedDifficulty)
-	chart.setTier(StoryStages.power(selectedStage, selectedDifficulty))
-	chart.stats[2].value.Text = ChartMenu.times(scaling.damage)
-	chart.stats[3].value.Text = ChartMenu.times(scaling.coins)
 
 	local boss: EnemyPreview.Boss? = nil
 	if config.bossName then
@@ -177,8 +174,6 @@ local function build()
 		selectedStage = stage
 		refresh()
 	end)
-	chart.stats[2].caption.Text = "schade"
-	chart.stats[3].caption.Text = "coins"
 	chart.listTitle.Text = "Wat het oplevert"
 	chart.listNote.Text = "Als je levend wegvaart:"
 	refreshPicker = DifficultyPicker.create(chart.paper, PICKER_LEFT, PICKER_WIDTH, Difficulty.order, function(difficultyId: string)

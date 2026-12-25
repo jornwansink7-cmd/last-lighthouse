@@ -1,7 +1,7 @@
 --!strict
 -- The Schrootexpeditie menu at the sailboat by the boathouse (lobby): the sea chart (ChartMenu) with
 -- the three areas. Opens when the server sends "OpenExpeditionMenu".
--- Shows what the chosen area is like, how strong its enemies are, how much scrap it gives, its
+-- Shows what the chosen area is like, its
 -- enemies in 3D, and how a run goes.
 -- Only asks the server ("StartExpedition"); progress comes from the ExpeditionCleared,
 -- ExpeditionModes and UpgradesBought attributes.
@@ -98,9 +98,6 @@ local function refresh()
 	end
 
 	local scaling = Expeditions.scaling(area.id, selectedDifficulty)
-	chart.setTier(Expeditions.power(area.id, selectedDifficulty))
-	chart.stats[2].value.Text = ChartMenu.times(scaling.damage)
-	chart.stats[3].value.Text = ChartMenu.times(scaling.scrap)
 
 	chart.setPreview(`Expedition{selected}`, EnemyPreview.items(area.names, area.models, nil, scaling.health))
 	chart.setList(howRows(area.id))
@@ -126,8 +123,6 @@ local function build()
 		selected = index
 		refresh()
 	end)
-	chart.stats[2].caption.Text = "schade"
-	chart.stats[3].caption.Text = "schroot"
 	chart.listTitle.Text = "Zo gaat het"
 	chart.listNote.Text = "Je rugzak is pas van jou als je ontsnapt:"
 	refreshPicker = DifficultyPicker.create(chart.paper, PICKER_LEFT, PICKER_WIDTH, Difficulty.order, function(difficultyId: string)
