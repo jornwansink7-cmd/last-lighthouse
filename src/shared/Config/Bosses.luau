@@ -8,6 +8,7 @@
 -- weakSpotMultiplier times the damage (per weapon, Config/Weapons).
 
 local Captains = require(script.Parent.Captains)
+local EnemyMeshParts = require(script.Parent.EnemyMeshParts)
 local SpecialBosses = require(script.Parent.SpecialBosses)
 
 local rgb = Color3.fromRGB
@@ -1035,7 +1036,7 @@ for id, special in SpecialBosses.byId do
 	Bosses.list[id] = {
 		trick = trick,
 		favourite = if config.favourite then attackIds[config.favourite] else nil,
-		model = config.model,
+		model = if EnemyMeshParts[config.model] then config.model else nil,
 		attacks = attackIds,
 		specialRange = SpecialBosses.specialRange,
 		firstSpecialAfter = SpecialBosses.firstSpecialAfter,

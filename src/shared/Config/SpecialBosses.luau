@@ -14,7 +14,7 @@ local rgb = Color3.fromRGB
 
 export type SpecialConfig = {
 	name: string,
-	model: string?, -- key in Config/EnemyBossModels; nil = the placeholder in these colours
+	model: string, -- key in Config/EnemySpecialBossModels; until it is imported the placeholder in these colours
 	color: Color3, -- its attacks, its weak points and what goes with its rule
 	bodyColor: Color3, -- placeholder
 	speedScale: number?,
@@ -70,6 +70,7 @@ local SpecialBosses = {
 	byLocation = {
 		NeonLighthouse = {
 			name = "De Stroomkoning",
+			model = "PowerKing",
 			color = rgb(90, 220, 255),
 			bodyColor = rgb(50, 55, 85),
 			trick = guard("{boss} krijgt stroom: schiet de drie generatoren kapot!"),
@@ -81,6 +82,7 @@ local SpecialBosses = {
 		},
 		VolcanoLighthouse = {
 			name = "De Lavagolem",
+			model = "LavaGolem",
 			color = rgb(255, 150, 40),
 			bodyColor = rgb(70, 45, 40),
 			trick = split("{boss} breekt doormidden: nu zijn het er twee!"),
@@ -92,6 +94,7 @@ local SpecialBosses = {
 		},
 		MoonBase = {
 			name = "Het Moederschip",
+			model = "MotherShip",
 			color = rgb(130, 255, 140),
 			bodyColor = rgb(135, 140, 155),
 			trick = guard("{boss} heeft een schild: schiet de drie zendmasten kapot!"),
@@ -103,6 +106,7 @@ local SpecialBosses = {
 		},
 		PolarLighthouse = {
 			name = "De Sneeuwreus",
+			model = "SnowGiant",
 			color = rgb(120, 215, 255),
 			bodyColor = rgb(225, 235, 245),
 			trick = split("{boss} valt in twee stukken uit elkaar: pas op!"),
@@ -114,6 +118,7 @@ local SpecialBosses = {
 		},
 		UnderwaterDome = {
 			name = "De Reuzenmurene",
+			model = "GiantMoray",
 			color = rgb(255, 215, 90),
 			bodyColor = rgb(60, 95, 75),
 			speedScale = 1.3,
@@ -127,6 +132,7 @@ local SpecialBosses = {
 		},
 		DesertLighthouse = {
 			name = "De Sfinx",
+			model = "Sphinx",
 			color = rgb(80, 235, 220),
 			bodyColor = rgb(205, 170, 105),
 			favourite = 1,
@@ -139,6 +145,7 @@ local SpecialBosses = {
 		},
 		GhostLighthouse = {
 			name = "De Spiegelgeest",
+			model = "MirrorGhost",
 			color = rgb(150, 255, 215),
 			bodyColor = rgb(75, 85, 105),
 			favourite = 1,
@@ -151,6 +158,7 @@ local SpecialBosses = {
 		},
 		JungleTemple = {
 			name = "De Vleesetende Plant",
+			model = "CarnivorePlant",
 			color = rgb(255, 110, 170),
 			bodyColor = rgb(65, 120, 55),
 			speedScale = 0.8,
@@ -163,6 +171,7 @@ local SpecialBosses = {
 		},
 		CloudIsland = {
 			name = "De Wolkenwalvis",
+			model = "CloudWhale",
 			color = rgb(255, 235, 130),
 			bodyColor = rgb(170, 190, 225),
 			favourite = 1,
@@ -175,6 +184,7 @@ local SpecialBosses = {
 		},
 		TheAbyss = {
 			name = "De Schaduwtweeling",
+			model = "ShadowTwins",
 			color = rgb(255, 80, 200),
 			bodyColor = rgb(45, 30, 65),
 			speedScale = 1.2,

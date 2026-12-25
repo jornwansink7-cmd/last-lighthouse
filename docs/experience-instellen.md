@@ -177,6 +177,10 @@ Test dit met een account dat het spel nog nooit gespeeld heeft.
 - [ ] Na level 7 op Normaal gaan Hard en de volgende locatie open.
 - [ ] Met twee spelers: heeft een van de twee het level nog niet open, dan kunnen jullie er niet samen heen.
 - [ ] Aanvoerders: heeft elk level (1-4 en 6) een andere? Kun je de rode baan van level 2 ontwijken en breekt het schild van level 4?
+- [ ] Level 5: snap je de regel van de baas zonder uitleg? Neon = drie generatoren kapotschieten, Vulkaan = breekt in tweeën, Onderwater = rode cirkel ontwijken, Woestijn = de echte van drie vinden.
+- [ ] Level 5 met twee spelers: tellen schoten van jullie allebei op de bronnen?
+- [ ] Level 7: op de helft van zijn HP wordt de baas rood en gebeurt er iets met de locatie. Is het spannend, maar nog te doen?
+- [ ] Druk na een verloren level 7 op Opnieuw spelen: zijn licht en lantaarns weer normaal?
 
 ### Eindeloos (Verdedigen)
 

@@ -13,6 +13,7 @@ local EnemyBossModels = require(script.Parent.EnemyBossModels)
 local EnemyMeshParts = require(script.Parent.EnemyMeshParts)
 local EnemyMotions = require(script.Parent.EnemyMotions)
 local EnemyCaptainModels = require(script.Parent.EnemyCaptainModels)
+local EnemySpecialBossModels = require(script.Parent.EnemySpecialBossModels)
 local EnemyThemeModels = require(script.Parent.EnemyThemeModels)
 
 export type Motion = EnemyMotions.Motion
@@ -210,6 +211,9 @@ local EnemyMeshes = {
 }
 
 for id, config in EnemyBossModels do
+	EnemyMeshes.models[id] = config
+end
+for id, config in EnemySpecialBossModels do
 	EnemyMeshes.models[id] = config
 end
 for id, config in EnemyThemeModels do

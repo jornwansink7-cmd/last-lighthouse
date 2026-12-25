@@ -244,6 +244,13 @@ Maximaal ~30 vijanden tegelijk.
 - Tussen de waves 15 seconden pauze.
 - De volgende locatie gaat open als je op de vorige alle 7 levels op **Normaal** hebt gehaald.
 
+- **Level 5** (`Config/SpecialBosses`): elke locatie heeft een eigen speciale baas met één regel:
+  - **Beschermd** (De Stroomkoning, Het Moederschip, De Vleesetende Plant): schiet eerst drie gloeiende bronnen kapot; op de helft van zijn HP komen ze één keer terug.
+  - **Splitst** (De Lavagolem, De Sneeuwreus, De Schaduwtweeling): op de helft van zijn HP zijn het er twee, die de rest van de HP delen.
+  - **Duikt weg** (De Reuzenmurene, De Wolkenwalvis): verdwijnt en komt boven in een rode cirkel bij een speler.
+  - **Dubbelgangers** (De Sfinx, De Spiegelgeest): er staan er drie, alleen de echte heeft gloeiende plekken.
+- **Level 7** (`Config/BossRage`): op de helft van zijn HP wordt de grote baas woedend (sneller, vaker aanvallen) en de locatie zelf gevaarlijk: stroomuitval, lavaregen, meteoren, sneeuwstorm, lekken, zandstorm, gif, bliksem of scheuren.
+
 ### Lichtbundel (blijft uit het oude plan)
 
 - Bovenin de vuurtoren draait een lichtbundel. Vijanden in het licht lopen **40% trager** en krijgen **25% meer schade**.

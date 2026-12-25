@@ -312,6 +312,32 @@ STORY_COLORS["BossExpC"] = [  # De Proefreus, boss of Schrootexpeditie area 3
     ("PR_TUBE", "#3A8A5A"), ("PR_TAG", "#E8E8E0"), ("PR_GOO", "#7AC03A"), ("PR_MASK", "#2E3236"), ("PR_MASK_FILTER", "#5A5E62"), ("PR_CANISTER", "#4A8AA8"),
     ("PR_CORE_GLOW", "#7AFF3A"), ("PR_VENT_GLOW", "#3AFFD0"), ("PR_EYE_GLOW", "#FF3A2A"), ("PR_PUSTULE_GLOW", "#C0FF40"), ("PR_SPRAY_GLOW", "#9AFF5A"),
 ]
+STORY_COLORS["BossSpecial"] = [  # the special bosses of level 5 in Defense; they use only these colours
+    ("PK_PLATE", "#39425E"), ("PK_PLATE_DARK", "#232A40"), ("PK_PLATE_LIGHT", "#5F6D92"), ("PK_COPPER", "#C8743A"), ("PK_COPPER_DARK", "#8A4A22"),
+    ("PK_CERAMIC", "#D8D2C2"), ("PK_CERAMIC_DARK", "#8F8778"), ("PK_RUBBER", "#17181E"), ("PK_HAZARD", "#E8B820"), ("PK_GOLD", "#D8A83A"), ("PK_GOLD_DARK", "#97701F"),
+    ("PK_CLOAK", "#5A2470"), ("PK_CLOAK_DARK", "#3A164A"), ("PK_GLOW", "#5ADCFF"), ("PK_SPARK_GLOW", "#8CC8FF"),
+    ("LG_ROCK", "#4A4042"), ("LG_ROCK_DARK", "#2F282C"), ("LG_ROCK_LIGHT", "#6A5C5A"), ("LG_OBSIDIAN", "#1C1624"), ("LG_OBSIDIAN_LIGHT", "#43365A"),
+    ("LG_LAVA_GLOW", "#FF6A1E"), ("LG_CORE_GLOW", "#FFC04A"), ("LG_EYE_GLOW", "#FFE88A"),
+    ("MS_HULL", "#9AA3B4"), ("MS_HULL_DARK", "#6A7284"), ("MS_HULL_LIGHT", "#C6CEDA"), ("MS_PANEL", "#343A4C"), ("MS_PANEL_LIGHT", "#535C74"), ("MS_PATCH", "#A8643A"),
+    ("MS_SKIN", "#5FA054"), ("MS_SKIN_DARK", "#3C6E3C"), ("MS_SKIN_LIGHT", "#8CC878"), ("MS_BRAIN", "#C67AA8"), ("MS_BRAIN_DARK", "#8E4A78"),
+    ("MS_CORE_GLOW", "#82FF8C"), ("MS_BEAM_GLOW", "#5AE8FF"), ("MS_LAMP_GLOW", "#FFD24A"), ("MS_EYE_GLOW", "#F4FF6A"),
+    ("SG_FUR", "#CBD8E6"), ("SG_FUR_DARK", "#93A8C2"), ("SG_FUR_LIGHT", "#EEF4FA"), ("SG_SNOW", "#FAFCFF"), ("SG_ICE", "#74B8E0"), ("SG_ICE_LIGHT", "#B4E2F6"),
+    ("SG_SKIN", "#4F7096"), ("SG_SKIN_DARK", "#354E70"), ("SG_SKIN_LIGHT", "#6E90B4"), ("SG_CLAW", "#E8DFC4"), ("SG_MOUTH", "#3A1C2C"), ("SG_TRUNK", "#5A3E2A"), ("SG_WOOD", "#9A7044"),
+    ("SG_PINE", "#2F6A4A"), ("SG_PINE_DARK", "#1F4A36"), ("SG_CORE_GLOW", "#78D7FF"), ("SG_EYE_GLOW", "#FFF0A0"),
+    ("MO_SKIN", "#4F6B3A"), ("MO_DARK", "#2E4028"), ("MO_SPOT", "#D8C25A"), ("MO_BELLY", "#D0C48E"), ("MO_BELLY_DARK", "#A3965E"), ("MO_FIN", "#8A4A2E"), ("MO_FIN_LIGHT", "#B06A3E"),
+    ("MO_FIN_EDGE", "#EFD98A"), ("MO_MOUTH", "#C25A62"), ("MO_MOUTH_DARK", "#8A343E"), ("MO_TOOTH", "#F2EEDC"), ("MO_SHELL", "#D8CFC0"), ("MO_ANEMONE", "#E07AA8"),
+    ("MO_ROPE", "#A48A5A"), ("MO_BRASS", "#C2913A"), ("MO_BRASS_DARK", "#80591F"), ("MO_GLASS", "#22384A"), ("MO_CORE_GLOW", "#FFD75A"), ("MO_EYE_GLOW", "#7AFFE0"),
+    ("SX_STONE", "#C9A46A"), ("SX_STONE_DARK", "#9C7A48"), ("SX_STONE_LIGHT", "#E4C78E"), ("SX_CRACK", "#6E5230"), ("SX_BLUE", "#2A5AA0"), ("SX_GOLD", "#E0AC36"), ("SX_GOLD_DARK", "#A67A20"),
+    ("SX_TURQUOISE", "#2FA79A"), ("SX_RED", "#A8402E"), ("SX_PAINT", "#241C1A"), ("SX_CORE_GLOW", "#50EBDC"), ("SX_EYE_GLOW", "#FFF2A8"),
+    ("MG_ROBE", "#4B5878"), ("MG_ROBE_DARK", "#323C58"), ("MG_ROBE_LIGHT", "#6C7C9E"), ("MG_GOLD", "#C29A4A"), ("MG_GOLD_DARK", "#846428"), ("MG_GOLD_LIGHT", "#E8C878"),
+    ("MG_MIRROR", "#A8C6D6"), ("MG_MIRROR_LIGHT", "#DCEEF6"), ("MG_MIRROR_DARK", "#6E90A8"), ("MG_HAIR", "#20222E"), ("MG_ROSE", "#8E2A44"), ("MG_CORE_GLOW", "#96FFD7"), ("MG_EYE_GLOW", "#E4FFF6"),
+    ("CP_STEM", "#4C8A3A"), ("CP_STEM_DARK", "#2F5E2A"), ("CP_STEM_LIGHT", "#7AB84E"), ("CP_ROOT", "#6E5236"), ("CP_ROOT_DARK", "#4A3522"), ("CP_LIP", "#C8D86A"), ("CP_MOUTH", "#C23A62"), ("CP_MOUTH_DARK", "#86204A"),
+    ("CP_TOOTH", "#F0ECC8"), ("CP_PETAL", "#E07ABF"), ("CP_PETAL_DARK", "#A84488"), ("CP_BONE", "#E6DEC6"), ("CP_HAT", "#B08A54"), ("CP_CORE_GLOW", "#FF6EAA"), ("CP_EYE_GLOW", "#FFE24A"),
+    ("CW_SKIN", "#51709E"), ("CW_SKIN_DARK", "#36507A"), ("CW_SKIN_LIGHT", "#7496C2"), ("CW_BELLY", "#D6DCE8"), ("CW_BELLY_DARK", "#A2AEC6"), ("CW_CLOUD", "#F2F5FC"), ("CW_CLOUD_DARK", "#C2CCE0"),
+    ("CW_MARBLE", "#E6E0D2"), ("CW_MARBLE_DARK", "#B4AC9A"), ("CW_GOLD", "#DDB34A"), ("CW_GRASS", "#6AA04E"), ("CW_BARNACLE", "#C8C2B0"), ("CW_RAIN_GLOW", "#7AC8FF"), ("CW_CORE_GLOW", "#FFEB82"), ("CW_EYE_GLOW", "#FFFFFF"),
+    ("ST_CLOTH", "#352A56"), ("ST_CLOTH_DARK", "#1E1736"), ("ST_CLOTH_LIGHT", "#544482"), ("ST_PALE", "#8E86A8"), ("ST_PALE_DARK", "#625A80"), ("ST_PALE_LIGHT", "#B8B0D0"), ("ST_MASK", "#EDE6F0"), ("ST_MASK_DARK", "#241A34"),
+    ("ST_SILVER", "#A8A4C0"), ("ST_SILVER_DARK", "#6A6684"), ("ST_GOLD", "#B08A3E"), ("ST_CORE_GLOW", "#FF50C8"), ("ST_EYE_GLOW", "#FF8AE0"), ("ST_BLADE_GLOW", "#B46AFF"),
+]
 STORY_COLORS["DefenseA"] = [  # Defense maps Neon, Vulkaan, Maan: lighthouses, bridges and props
     ("DA_PLATE", "#3A3E52"), ("DA_PLATE_DARK", "#262938"), ("DA_PLATE_LIGHT", "#555B78"), ("DA_PLATE_SEAM", "#1A1C26"), ("DA_CABLE", "#14151C"),
     ("DA_DOOR", "#2E3244"), ("DA_SCREEN", "#10121C"), ("DA_CRATE", "#4A4E66"), ("DA_CRATE_DARK", "#33364A"),
@@ -495,7 +521,7 @@ STORY_COLORS["Keeper"] = STORY_COLORS["Smithy"]  # the ghost fisherman: the colo
 
 def use_story_palette(name):
     """Call this before importing the shape modules: they copy COLORS."""
-    kept = [] if name in ("Chests", "Weapons", "Attachments", "AttachPreview") or name.startswith(("Island", "Defense", "StoryMap", "ExpMap")) else [(n, c) for n, c in PALETTE if not n.startswith(STORY_DROP)]
+    kept = [] if name in ("Chests", "Weapons", "Attachments", "AttachPreview", "BossSpecial") or name.startswith(("Island", "Defense", "StoryMap", "ExpMap")) else [(n, c) for n, c in PALETTE if not n.startswith(STORY_DROP)]
     PALETTE[:] = kept + STORY_COLORS[name]
     assert len(PALETTE) <= GRID * GRID
     COLORS.clear()

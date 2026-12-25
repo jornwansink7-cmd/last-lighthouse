@@ -1,5 +1,5 @@
 # Builds a set of voxel enemies: Enemies (enemy_shapes.py), ThemesA (Neon, Volcano, Moon), ThemesB
-# (Polar, Underwater, Desert), ThemesC (Ghost, Jungle), ThemesD (Cloud, Abyss), StoryA (Story stages 1-5), StoryB (6-10), StoryC (11-14) BossA, BossB and BossC (bosses of Defense locations 1-5, 6-10 and of Story), Smithy and Chests (lobby), Weapons (and hands), IslandA, IslandB, IslandC to IslandJ (lobby island), each with its own palette; see SETS below.
+# (Polar, Underwater, Desert), ThemesC (Ghost, Jungle), ThemesD (Cloud, Abyss), StoryA (Story stages 1-5), StoryB (6-10), StoryC (11-14) BossA, BossB and BossC (bosses of Defense locations 1-5, 6-10 and of Story), BossSpecial (level 5 of every Defense location), Smithy and Chests (lobby), Weapons (and hands), IslandA, IslandB, IslandC to IslandJ (lobby island), each with its own palette; see SETS below.
 #   blender -b --factory-startup --python assets/blender/build_enemies.py -- <set> [--render <folder>] [--export]
 # --render writes preview pictures (one sheet with the front and one with the back of every enemy).
 # --export writes assets/models/enemies/<set>.fbx (all enemies in a row, objects named
@@ -34,6 +34,7 @@ SETS = {"Enemies": ["enemy_shapes"], "ThemesA": ["theme_shapes_a", "theme_shapes
         "BossExpA": ["boss_shapes_exp_a"],
         "BossExpB": ["boss_shapes_exp_b"],
         "BossExpC": ["boss_shapes_exp_c"],
+        "BossSpecial": ["boss_shapes_s1", "boss_shapes_s2"],
         "Smithy": ["smithy_shapes"], "Chests": ["chest_shapes"], "Weapons": ["weapon_shapes"],
         "IslandA": ["island_shapes_a"], "IslandB": ["island_shapes_b"], "IslandC": ["island_shapes_c"], "IslandD": ["island_shapes_d"], "IslandE": ["island_shapes_e"], "IslandF": ["island_shapes_f"], "IslandG": ["island_shapes_g"], "IslandH": ["island_shapes_h"], "IslandI": ["island_shapes_i"], "IslandJ": ["island_shapes_j"], "Keeper": ["keeper_shapes"],
         "DefenseA": ["defense_shapes_a"], "DefenseB": ["defense_shapes_b"], "DefenseC": ["defense_shapes_c"], "DefenseD": ["defense_shapes_d"], "DefenseE": ["defense_shapes_e"], "DefenseF": ["defense_shapes_f"], "DefenseG": ["defense_shapes_g"], "StoryMapA": ["story_map_shapes_a"], "StoryMapB": ["story_map_shapes_b"], "StoryMapC": ["story_map_shapes_c"], "StoryMapD": ["story_map_shapes_d"], "StoryMapE": ["story_map_shapes_e"], "StoryMapF": ["story_map_shapes_f"], "ExpMapA": ["expedition_map_shapes_a"], "ExpMapB": ["expedition_map_shapes_b"], "ExpMapC": ["expedition_map_shapes_c"],
