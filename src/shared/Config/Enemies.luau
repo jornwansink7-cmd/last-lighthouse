@@ -130,4 +130,8 @@ local Enemies = {
 	} :: { [string]: RoleConfig },
 }
 
+-- A second body of a boss (match/server/BossTricks): not in `order`, so no wave or menu has it.
+Enemies.roles.BossCopy = table.clone(Enemies.roles.Boss)
+Enemies.roles.BossCopy.coins = 0
+
 return Enemies

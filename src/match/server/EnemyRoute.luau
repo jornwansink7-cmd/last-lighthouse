@@ -87,6 +87,11 @@ function EnemyRoute.setMoat(moat: Instance?)
 	end
 end
 
+-- Centre and radii of the moat; nil, 0, 0 without one.
+function EnemyRoute.getMoat(): (Vector3?, number, number)
+	return center, innerRadius, outerRadius
+end
+
 -- "in" (on the hill), "out" (the field) or "ring" (on a bridge or in the moat).
 local function side(position: Vector3): string
 	local middle = center :: Vector3
@@ -248,6 +253,11 @@ function EnemyRoute.waypoint(from: Vector3, to: Vector3, state: { [string]: any 
 		return aroundTo(from, entry)
 	end
 	return entry
+end
+
+-- Whether a big enemy can appear at `point`: not in the ring and not against the lighthouse.
+function EnemyRoute.canStand(point: Vector3): boolean
+	return center == nil or (side(point) ~= "ring" and flat(point - center).Magnitude >= TOWER_RADIUS)
 end
 
 -- Whether an enemy may run straight from `from` to `to` without a bridge: both on the field, clear of

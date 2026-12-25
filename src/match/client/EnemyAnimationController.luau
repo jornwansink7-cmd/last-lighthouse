@@ -24,7 +24,7 @@ local RECOVER_TIME = 0.6
 local SHAKE_SPEED = 22 -- radians per second
 local RESCAN_INTERVAL = 1 -- seconds between looking for parts that are not streamed in (or broken off)
 
-type Joint = { motor: Motor6D, rest: CFrame, motion: EnemyMeshes.Motion }
+type Joint = { motor: Motor6D, rest: CFrame, scale: number, motion: EnemyMeshes.Motion }
 type Rig = {
 	model: Model,
 	config: EnemyMeshes.ModelConfig,
@@ -34,6 +34,7 @@ type Rig = {
 	nextScan: number,
 	lastPosition: Vector3,
 	speed: number,
+	scale: number, -- of the body (attribute BodyScale)
 	phase: number, -- radians of the walk cycle
 	walk: number, -- 0 = standing, 1 = walking
 	attackStart: number,
@@ -56,7 +57,7 @@ local function findJoints(rig: Rig, now: number)
 			local part = rig.model:FindFirstChild(name)
 			local motor = part and part:FindFirstChildOfClass("Motor6D")
 			if motor then
-				rig.joints[name] = { motor = motor, rest = motor.C0, motion = motion }
+				rig.joints[name] = { motor = motor, rest = motor.C0, scale = rig.scale, motion = motion }
 			else
 				rig.missing = true
 			end
@@ -82,6 +83,7 @@ local function buildRig(model: Model, now: number): Rig?
 		nextScan = 0,
 		lastPosition = root.Position,
 		speed = 0,
+		scale = (model:GetAttribute(Attr.BodyScale) :: number?) or 1,
 		phase = random:NextNumber(0, 2 * math.pi),
 		walk = 0,
 		attackStart = -math.huge,
@@ -89,6 +91,9 @@ local function buildRig(model: Model, now: number): Rig?
 		specialStart = -math.huge,
 		offset = random:NextNumber(0, 10),
 		connections = {
+			model:GetAttributeChangedSignal(Attr.BodyScale):Connect(function()
+				rig.scale = (model:GetAttribute(Attr.BodyScale) :: number?) or 1
+			end),
 			model:GetAttributeChangedSignal(Attr.Attacks):Connect(function()
 				rig.attackStart = os.clock()
 			end),
@@ -131,7 +136,7 @@ local function specialAmounts(special: any, t: number): (number?, number, number
 		return charge, strike, 0
 	end
 	local ready = windup * 0.5
-	local ending = windup + (special.sweepTime or special.dashTime or 0)
+	local ending = windup + (special.sweepTime or special.dashTime or special.hidden or 0)
 	if t > ending + RECOVER_TIME then
 		return nil, 0, 0
 	end
@@ -205,7 +210,11 @@ local function animate(rig: Rig, dt: number, now: number, cameraPosition: Vector
 		if motion.fall then
 			move -= Vector3.new(0, time * EnemyMeshes.fallsPerSecond % 1 * motion.fall, 0)
 		end
-		joint.motor.C0 = joint.rest * CFrame.new(move) * CFrame.Angles(math.rad(angles.X), math.rad(angles.Y), math.rad(angles.Z))
+		local rest = joint.rest
+		if rig.scale ~= joint.scale then -- made smaller after its joints were read
+			rest = rest.Rotation + rest.Position * (rig.scale / joint.scale)
+		end
+		joint.motor.C0 = rest * CFrame.new(move * rig.scale) * CFrame.Angles(math.rad(angles.X), math.rad(angles.Y), math.rad(angles.Z))
 	end
 end
 

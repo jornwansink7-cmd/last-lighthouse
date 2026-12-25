@@ -8,6 +8,7 @@
 -- weakSpotMultiplier times the damage (per weapon, Config/Weapons).
 
 local Captains = require(script.Parent.Captains)
+local SpecialBosses = require(script.Parent.SpecialBosses)
 
 local rgb = Color3.fromRGB
 
@@ -48,7 +49,44 @@ export type RocketRainConfig = {
 	text: string,
 }
 
+-- Rule of a level 5 boss (match/server/BossTricks)
+export type TrickConfig = {
+	kind: "Guard" | "Split",
+	at: number, -- part of its health: Split happens then, the sources of Guard come back once
+	text: string,
+	color: Color3,
+	radius: number?, -- studs: sources this far outside the moat; the halves this far to the side
+	count: number?, -- Guard: sources
+	hits: number?, -- Guard: shots each source takes
+	stun: number?, -- Guard: seconds it stands still when the last one breaks
+	scale: number?, -- Split: size of both halves
+}
+
+export type DiveConfig = {
+	kind: string, -- "Dive"
+	color: Color3,
+	windup: number, -- seconds it takes to sink away
+	hidden: number, -- seconds the red circle shows
+	riseTime: number,
+	radius: number,
+	damage: number,
+	text: string,
+}
+
+export type DecoysConfig = {
+	kind: string, -- "Decoys"
+	color: Color3,
+	windup: number,
+	distance: number, -- studs between the bodies
+	duration: number, -- seconds the decoys stay
+	health: number, -- of a decoy, as part of the boss's full health
+	damageScale: number, -- on the blows of a decoy
+	text: string,
+}
+
 export type BossConfig = {
+	trick: TrickConfig?,
+	favourite: string?, -- one of `attacks` that it uses every other time
 	model: string?, -- its 3D model (key in Config/EnemyBossModels); nil = the grey placeholder
 	attacks: { string }, -- ids in Bosses.attacks it picks from at random
 	specialRange: number, -- studs: only uses specials when a player is this close
@@ -975,6 +1013,40 @@ for id, captain in Captains.byId do
 		speedScale = captain.config.speedScale,
 		shieldHits = captain.config.shieldHits,
 		glowRange = Captains.glowRange,
+	}
+end
+
+-- So is the special boss of level 5 (Config/SpecialBosses).
+for id, special in SpecialBosses.byId do
+	local config = special.config
+	local attackIds = {}
+	for index, attack in config.attacks do
+		local copy = table.clone(attack)
+		copy.color = config.color
+		local attackId = `{id}Attack{index}`;
+		(Bosses.attacks :: any)[attackId] = copy
+		table.insert(attackIds, attackId)
+	end
+	local trick: any = nil
+	if config.trick then
+		trick = table.clone(config.trick)
+		trick.color = config.color
+	end
+	Bosses.list[id] = {
+		trick = trick,
+		favourite = if config.favourite then attackIds[config.favourite] else nil,
+		model = config.model,
+		attacks = attackIds,
+		specialRange = SpecialBosses.specialRange,
+		firstSpecialAfter = SpecialBosses.firstSpecialAfter,
+		specialInterval = SpecialBosses.specialInterval,
+		weakPointColor = config.color,
+		accentColor = config.color,
+		bodyColor = config.bodyColor,
+		healthScale = Bosses.list[special.bossId].healthScale,
+		damageScale = SpecialBosses.damageScale,
+		speedScale = config.speedScale,
+		glowRange = SpecialBosses.glowRange,
 	}
 end
 

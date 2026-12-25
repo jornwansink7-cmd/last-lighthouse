@@ -48,6 +48,7 @@ local GameState = {
 		BossHealth = "BossHealth",
 		BossMaxHealth = "BossMaxHealth",
 		BossId = "BossId", -- key in Config/Bosses of the boss this match uses (set by the Boss role)
+		BossGuarded = "BossGuarded", -- true while the boss of level 5 cannot be hurt (match/server/BossTricks)
 		BossRaging = "BossRaging", -- true while the boss of level 7 is furious (match/server/BossRage)
 		SearchStep = "SearchStep", -- story: "<step id>:<kind>" of the step being played ("" = none; Config/StorySearch)
 		SearchLight = "SearchLight", -- story: true while a step needs the flashlight (marks)
@@ -66,6 +67,8 @@ local GameState = {
 		Burning = "Burning", -- true while the enemy burns
 		Attacks = "Attacks", -- goes up by one for every attack (the client plays the motion)
 		Special = "Special", -- bosses: "<id in Bosses.attacks>:<number>", changes with every special attack (the client plays the motion)
+		Guarded = "Guarded", -- true while nothing hurts the enemy (match/server/BossTricks)
+		BodyScale = "BodyScale", -- Model:GetScale() of a body that was made smaller during the match
 		Role = "Role", -- role id (Config/Enemies.roles), set by EnemyService
 		ModelId = "ModelId", -- key in Config/EnemyMeshes.models, set by EnemyModels (placeholders have none)
 	},

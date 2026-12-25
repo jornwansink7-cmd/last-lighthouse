@@ -34,7 +34,7 @@ local function alive(enemy: EnemyAI.Enemy): boolean
 	return enemy.humanoid.Health > 0 and enemy.model.Parent ~= nil
 end
 
-local function effectPart(name: string, size: Vector3, cframe: CFrame, color: Color3, transparency: number): Part
+function BossAttacks.effectPart(name: string, size: Vector3, cframe: CFrame, color: Color3, transparency: number): Part
 	local part = Instance.new("Part")
 	part.Name = name
 	part.Anchored = true
@@ -50,8 +50,10 @@ local function effectPart(name: string, size: Vector3, cframe: CFrame, color: Co
 	return part
 end
 
+local effectPart = BossAttacks.effectPart
+
 -- A flat red disc on the ground.
-local function marker(center: Vector3, radius: number): Part
+function BossAttacks.marker(center: Vector3, radius: number): Part
 	return effectPart(
 		"BossMarker",
 		Vector3.new(MARKER_HEIGHT, radius * 2, radius * 2),
@@ -60,6 +62,8 @@ local function marker(center: Vector3, radius: number): Part
 		Bosses.markerTransparency
 	)
 end
+
+local marker = BossAttacks.marker
 
 local function fadeAndDestroy(part: BasePart, time: number)
 	local tween = TweenService:Create(part, TweenInfo.new(time), { Transparency = 1 })

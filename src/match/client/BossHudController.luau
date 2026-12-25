@@ -85,7 +85,10 @@ local function refresh()
 	if panel.Visible then
 		local health = attr(Attr.BossHealth, 0)
 		local maxHealth = math.max(attr(Attr.BossMaxHealth, 1), 1)
-		nameLabel.Text = if attr(Attr.BossRaging, false) then `{bossName} (woedend)` else bossName
+		nameLabel.Text = if attr(Attr.BossRaging, false)
+			then `{bossName} (woedend)`
+			elseif attr(Attr.BossGuarded, false) then `{bossName} (beschermd)`
+			else bossName
 		healthLabel.Text = `{UiKit.formatNumber(math.ceil(health))} / {UiKit.formatNumber(math.ceil(maxHealth))}`
 		local fraction = math.clamp(health / maxHealth, 0, 1)
 		UiKit.setBar(fill, fraction)

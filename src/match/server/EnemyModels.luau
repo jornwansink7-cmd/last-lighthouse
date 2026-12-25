@@ -30,10 +30,10 @@ local BODY_PARTS = { Legs = true, Torso = true, Arms = true, Head = true, Body =
 
 -- The model a role uses here (key in EnemyMeshes.models). A boss has its own (Config/Bosses `model`).
 local function modelIdOf(roleId: string): string
-	if roleId == "Boss" then
+	if roleId == "Boss" or roleId == "BossCopy" then
 		local bossId = ReplicatedStorage:GetAttribute(GameState.Attributes.BossId)
 		local boss = if typeof(bossId) == "string" then Bosses.list[bossId] else nil
-		return (boss and boss.model) or roleId
+		return (boss and boss.model) or "Boss"
 	end
 	return modelIds[roleId] or roleId
 end
@@ -107,7 +107,7 @@ end
 -- ServerStorage.EnemyModels and the boss keep their own look.
 local function applySkin(model: Model, roleId: string)
 	local current = skin
-	if not current or roleId == "Boss" then
+	if not current or roleId == "Boss" or roleId == "BossCopy" then
 		return
 	end
 	for _, part in model:GetChildren() do
@@ -187,7 +187,7 @@ function EnemyModels.build(roleId: string): (Model, CFrame)
 		model = template:Clone()
 	else
 		local bossId = ReplicatedStorage:GetAttribute(GameState.Attributes.BossId)
-		model = EnemyShapes.build(roleId, if typeof(bossId) == "string" then bossId else nil)
+		model = EnemyShapes.build(if roleId == "BossCopy" then "Boss" else roleId, if typeof(bossId) == "string" then bossId else nil)
 		applySkin(model, roleId)
 		local root = makePart(model, "HumanoidRootPart", Vector3.new(config.size.X * 0.5, config.size.Y * 0.5, config.size.Z), Vector3.new(0, config.size.Y / 2, 0), config.color)
 		root.Transparency = 1

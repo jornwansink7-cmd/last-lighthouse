@@ -28,6 +28,7 @@ local EnemyAI = require(script.Parent.EnemyAI)
 local EnemyRoute = require(script.Parent.EnemyRoute)
 local WalkGraph = require(script.Parent.WalkGraph)
 local BossAttacks = require(script.Parent.BossAttacks)
+local BossTricks = require(script.Parent.BossTricks)
 local EnemyModels = require(script.Parent.EnemyModels)
 local EnemySpeed = require(script.Parent.EnemySpeed)
 
@@ -209,11 +210,12 @@ function EnemyService.spawn(roleId: string, position: Vector3?): Model?
 		return nil
 	end
 
+	local isBoss = roleId == "Boss" or roleId == "BossCopy"
 	local model, offset = EnemyModels.build(roleId)
 	local bossConfig: Bosses.BossConfig? = nil
-	local displayName = EnemyService.getName(roleId)
+	local displayName = EnemyService.getName(if isBoss then "Boss" else roleId)
 	local health = config.maxHealth * difficulty.enemyHealth * scaling.health * waveScaling.health * coopHealthScale()
-	if roleId == "Boss" then
+	if isBoss then
 		local bossId = ReplicatedStorage:GetAttribute(GameState.Attributes.BossId)
 		local boss = (if typeof(bossId) == "string" then Bosses.list[bossId] else nil) or Bosses.list[Bosses.default]
 		health *= boss.healthScale * bossScale
@@ -285,7 +287,7 @@ function EnemyService.spawn(roleId: string, position: Vector3?): Model?
 		EnemyArrival.rise(enemy, holeSplash) -- climbs out of a manhole, crack, ice hole or grave
 	end
 
-	model:SetAttribute(GameState.EnemyAttributes.Role, roleId)
+	model:SetAttribute(GameState.EnemyAttributes.Role, if isBoss then "Boss" else roleId)
 	local root = model:FindFirstChild("HumanoidRootPart")
 	local glowRange = if bossConfig then bossConfig.glowRange else 1 -- nil = none (the real bosses)
 	if glow and root and glowRange then
@@ -313,6 +315,37 @@ function EnemyService.spawn(roleId: string, position: Vector3?): Model?
 	alive[model] = enemy
 	aliveCount += 1
 	return model
+end
+
+-- Another body of the boss `owner` (match/server/BossTricks), without coins. A fake one has no weak points.
+local function spawnCopy(owner: EnemyAI.Enemy, position: Vector3, options: BossTricks.CopyOptions): EnemyAI.Enemy?
+	local model = EnemyService.spawn("BossCopy", position)
+	local copy = if model then alive[model] else nil
+	if not model or not copy then
+		return nil
+	end
+	copy.noReward = true
+	copy.damageMultiplier = owner.damageMultiplier * options.damage
+	copy.facing = owner.facing
+	copy.state.fake = options.fake
+	copy.humanoid.MaxHealth = options.health
+	copy.humanoid.Health = options.health
+	if options.scale ~= 1 then
+		model:SetAttribute(GameState.EnemyAttributes.BodyScale, options.scale)
+		model:ScaleTo(options.scale)
+		copy.offset = copy.offset.Rotation + copy.offset.Position * options.scale
+	end
+	if options.fake then
+		for _, part in model:GetDescendants() do
+			if part:IsA("BasePart") and part:GetAttribute(Bosses.WEAK_POINT_ATTRIBUTE) == true then
+				part:SetAttribute(Bosses.WEAK_POINT_ATTRIBUTE, nil)
+				part.Material = Enum.Material.SmoothPlastic
+				part.Color = Color3.new(0.08, 0.08, 0.1)
+			end
+		end
+	end
+	EnemyAI.place(copy)
+	return copy
 end
 
 -- Removes every enemy at once (no coins).
@@ -371,6 +404,7 @@ end
 
 function EnemyService:Init()
 	BossAttacks.setSpawner(EnemyService.spawn) -- bosses that summon enemies
+	BossTricks.setCopySpawner(spawnCopy)
 	folder = Instance.new("Folder")
 	folder.Name = FOLDER_NAME
 	folder.Parent = workspace

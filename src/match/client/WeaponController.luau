@@ -204,7 +204,7 @@ local function showDamageNumber(position: Vector3, damage: number, weakPoint: bo
 	if damage <= 0 then
 		-- The shot was blocked (ShieldBearer's shield).
 		SoundPlayer.play("Blocked")
-		label.Text = if shieldHitsLeft == 0 then "Schild kapot!" else `Schild: nog {shieldHitsLeft}`
+		label.Text = if shieldHitsLeft == 0 then "Kapot!" elseif shieldHitsLeft == -1 then "Beschermd!" else `Schild: nog {shieldHitsLeft}`
 		label.TextColor3 = if shieldHitsLeft == 0 then Theme.colors.weakPoint else Theme.colors.textMuted
 		billboard.Size = UDim2.fromOffset(180, 30)
 	elseif weakPoint then

@@ -145,6 +145,7 @@ CombatService.EnemyKilled = Instance.new("BindableEvent")
 CombatService.SHOOT_TARGET_ATTRIBUTE = "ShootTarget"
 CombatService.TargetShot = Instance.new("BindableEvent")
 
+local GUARDED = -1 -- "hits left" of a boss that nothing can hurt (DamageNumber shows "Beschermd!")
 local shotNumber = 0 -- goes up with every shot, so one shot counts once on a shield
 local SHIELD_HITS_ATTRIBUTE = "HitsLeft"
 local SHIELD_TOTAL_ATTRIBUTE = Enemies.shieldHitsAttribute
@@ -227,6 +228,13 @@ end
 function CombatService.damageEnemy(enemy: Model, baseDamage: number, attacker: Player?, from: Vector3?, weakPoint: boolean?, critical: boolean?): boolean
 	local humanoid = enemy:FindFirstChildOfClass("Humanoid")
 	if not humanoid or humanoid.Health <= 0 then
+		return false
+	end
+	if enemy:GetAttribute(GameState.EnemyAttributes.Guarded) == true then
+		local root = enemy.PrimaryPart
+		if attacker and root then
+			Remotes.get("DamageNumber"):FireClient(attacker, root.Position + Vector3.new(0, root.Size.Y / 2 + 1, 0), 0, false, GUARDED)
+		end
 		return false
 	end
 	if from and CombatService.isShielded(enemy, from) then

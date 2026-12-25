@@ -1,11 +1,13 @@
 --!strict
--- Which boss a Defense level ends with: a captain (Config/Captains), or the boss of the location. Used by
+-- Which boss a Defense level ends with: a captain (Config/Captains), the special boss of
+-- level 5 (Config/SpecialBosses), or the boss of the location. Used by
 -- the match and by the location menu.
 
 local Bosses = require(script.Parent.Config.Bosses)
 local Captains = require(script.Parent.Config.Captains)
 local DefenseLevels = require(script.Parent.Config.DefenseLevels)
 local DefenseLocations = require(script.Parent.Config.DefenseLocations)
+local SpecialBosses = require(script.Parent.Config.SpecialBosses)
 
 export type LevelBoss = {
 	id: string, -- key in Config/Bosses.list
@@ -27,6 +29,10 @@ function LevelBoss.of(location: DefenseLocations.LocationConfig, level: number?)
 	local captain = if config.boss == "Captain" then Captains.of(location.id, level) else nil
 	if captain then
 		return { id = captain.id, name = captain.name, scale = config.bossScale, rages = false, main = false }
+	end
+	local special = if config.boss == "Special" then SpecialBosses.of(location.id) else nil
+	if special then
+		return { id = special.id, name = special.name, scale = config.bossScale, rages = false, main = false }
 	end
 	return { id = bossId, name = `Jonge {location.bossName}`, scale = config.bossScale, rages = false, main = false }
 end

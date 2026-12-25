@@ -14,6 +14,7 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Rage = require(ReplicatedStorage.Shared.Config.BossRage)
 local BossRage = require(script.Parent.Parent.BossRage)
 local BossAttacks = require(script.Parent.Parent.BossAttacks)
+local BossTricks = require(script.Parent.Parent.BossTricks)
 local EnemyAI = require(script.Parent.Parent.EnemyAI)
 local WorldSound = require(script.Parent.Parent.WorldSound)
 local Giant = require(script.Parent.Giant)
@@ -41,6 +42,7 @@ end
 local function clearHealthBar()
 	ReplicatedStorage:SetAttribute(Attr.BossName, "")
 	ReplicatedStorage:SetAttribute(Attr.BossHealth, 0)
+	ReplicatedStorage:SetAttribute(Attr.BossGuarded, false)
 end
 
 local function start(enemy: EnemyAI.Enemy, config: Bosses.BossConfig)
@@ -61,6 +63,10 @@ end
 local function pickAttack(enemy: EnemyAI.Enemy, config: Bosses.BossConfig): string
 	local options = table.clone(config.attacks)
 	local last = enemy.state.lastSpecial
+	local favourite = config.favourite
+	if favourite and last ~= favourite then
+		return favourite
+	end
 	if #options > 1 and last then
 		local index = table.find(options, last)
 		if index then
@@ -73,7 +79,7 @@ end
 local function useSpecial(enemy: EnemyAI.Enemy, config: Bosses.BossConfig, target: Vector3)
 	local attackId = pickAttack(enemy, config)
 	local attackConfig = (Bosses.attacks :: any)[attackId]
-	local attack = (BossAttacks :: any)[attackConfig.kind] :: (EnemyAI.Enemy, Vector3, any) -> number
+	local attack = ((BossAttacks :: any)[attackConfig.kind] or (BossTricks :: any)[attackConfig.kind]) :: (EnemyAI.Enemy, Vector3, any) -> number
 	local text = string.gsub(attackConfig.text, "{boss}", enemy.displayName)
 	Remotes.get("BossAlert"):FireAllClients(text)
 	WorldSound.play("BossWarning", enemy.feet)
@@ -130,7 +136,20 @@ function Boss.step(enemy: EnemyAI.Enemy, dt: number)
 		BossRage.begin(enemy, danger)
 		return
 	end
-	if now >= enemy.state.nextSpecial then
+	if config.trick then
+		BossTricks.step(enemy, config.trick)
+	end
+	Boss.fight(enemy, dt)
+end
+
+-- Special attacks, and in between walking and slamming (also Roles/BossCopy).
+function Boss.fight(enemy: EnemyAI.Enemy, dt: number)
+	local config = Bosses.list[bossId]
+	local now = os.clock()
+	if now < (enemy.state.busyUntil or 0) then
+		return
+	end
+	if now >= (enemy.state.nextSpecial or math.huge) then
 		local nearest: Vector3? = nil
 		local nearestDistance = config.specialRange
 		for _, player in Players:GetPlayers() do
