@@ -9,6 +9,7 @@ local Studio = {
 	survivorsRescued = true :: boolean?, -- pretend the survivors of stage 15 are rescued (they stand on the island)
 	scrap = nil :: number?, -- set the player's Schroot to exactly this when joining
 	expeditionCleared = nil :: number?, -- pretend you got away from expedition areas 1..N (0-3)
+	guide = nil :: boolean?, -- true: the guide for new players starts again (set coins, upgradesBought and storyStageCleared to 0 as well)
 	quests = nil :: { string }?, -- have exactly these assignments today, with their progress after the colon (ids in Config/Quests), e.g. { "Kill40:38", "DefenseWin1", "Boss2:2" }
 	-- Pretend these Defense locations are cleared (location id -> 1 Normal, 2 Hard, 3 Nightmare), e.g.
 	-- { NeonLighthouse = 1 } opens Hard there and the Vulkaanvuurtoren. nil = your saved progress.

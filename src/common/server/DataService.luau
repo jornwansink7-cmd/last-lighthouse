@@ -26,6 +26,8 @@ local EnchantUtil = require(ReplicatedStorage.Shared.EnchantUtil)
 local DefenseProgress = require(ReplicatedStorage.Shared.DefenseProgress)
 local ExpeditionProgress = require(ReplicatedStorage.Shared.ExpeditionProgress)
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local GuideConfig = require(ReplicatedStorage.Shared.Config.Guide)
+local GuideUtil = require(ReplicatedStorage.Shared.GuideUtil)
 local QuestUtil = require(ReplicatedStorage.Shared.QuestUtil)
 local StoryProgress = require(ReplicatedStorage.Shared.StoryProgress)
 local WeaponUtil = require(ReplicatedStorage.Shared.WeaponUtil)
@@ -53,6 +55,7 @@ export type PlayerData = {
 	Scrap: number, -- Schroot, from the Schrootexpeditie
 	ExpeditionCleared: number, -- how many expedition areas the player got away from (they open in order)
 	Quests: QuestUtil.State, -- today's assignments from the notice board (Config/Quests)
+	Guide: { [string]: boolean }, -- what the guide for new players showed (Config/Guide.flags)
 	TotalKills: number, -- enemies this player finished off, in every match (Trofeeënhal ranking)
 	BossesDefeated: { string }, -- boss names (as shown in the boss bar) this player helped defeat
 	Volumes: { [string]: number }, -- Config/Sounds group -> 0..1
@@ -74,6 +77,7 @@ local function makeTemplate(): PlayerData
 		Scrap = 0,
 		ExpeditionCleared = 0,
 		Quests = QuestUtil.empty(),
+		Guide = {},
 		TotalKills = 0,
 		BossesDefeated = {},
 		Volumes = table.clone(Sounds.defaultVolumes),
@@ -125,6 +129,7 @@ local function publish(player: Player, data: PlayerData)
 	player:SetAttribute(PlayerAttr.Scrap, data.Scrap)
 	player:SetAttribute(PlayerAttr.ExpeditionCleared, data.ExpeditionCleared)
 	player:SetAttribute(PlayerAttr.Quests, QuestUtil.encode(data.Quests))
+	player:SetAttribute(PlayerAttr.Guide, GuideUtil.encode(data.Guide))
 	for _, group in Sounds.groups do
 		player:SetAttribute(GameState.VolumeAttributes[group], data.Volumes[group])
 	end
@@ -268,6 +273,9 @@ local function applyStudioSettings(data: PlayerData)
 	end
 	if Studio.expeditionCleared then
 		data.ExpeditionCleared = math.clamp(Studio.expeditionCleared, 0, #Expeditions.list)
+	end
+	if Studio.guide then
+		data.Guide = {}
 	end
 	local studioQuests = Studio.quests
 	if studioQuests then
@@ -816,6 +824,15 @@ function DataService.trySpendScrap(player: Player, amount: number): boolean
 	data.Scrap -= amount
 	changed(player, data)
 	return true
+end
+
+-- The guide for new players (Config/Guide.flags; the caller checks the name)
+function DataService.setGuideFlag(player: Player, flag: string)
+	local data = DataService.getData(player)
+	if data and GuideConfig.flags[flag] and not data.Guide[flag] then
+		data.Guide[flag] = true
+		changed(player, data)
+	end
 end
 
 -- Assignments (Config/Quests; the rules are in shared/QuestUtil)

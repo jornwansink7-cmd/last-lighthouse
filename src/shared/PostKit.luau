@@ -95,7 +95,14 @@ function PostKit.note(parent: Instance, name: string, position: UDim2, maxWidth:
 	return note
 end
 
+local fades: { [TextLabel]: Tween } = setmetatable({}, { __mode = "k" }) :: any -- notes fading out right now
+
 function PostKit.showNote(note: TextLabel, text: string)
+	local fade = fades[note]
+	if fade then
+		fade:Cancel() -- otherwise it would hide the new text as well
+		fades[note] = nil
+	end
 	note.Text = text
 	note.TextTransparency = 0
 	note.BackgroundTransparency = 0
@@ -109,6 +116,7 @@ function PostKit.hideNote(note: TextLabel, seconds: number?)
 		return
 	end
 	local tween = TweenService:Create(note, TweenInfo.new(seconds), { TextTransparency = 1, BackgroundTransparency = 1 })
+	fades[note] = tween
 	tween.Completed:Connect(function(state: Enum.PlaybackState)
 		if state == Enum.PlaybackState.Completed and note.TextTransparency >= 1 then
 			note.Visible = false

@@ -9,10 +9,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local Guide = require(ReplicatedStorage.Shared.Config.Guide)
 local LobbyMeshParts = require(ReplicatedStorage.Shared.Config.LobbyMeshParts)
 local LobbyModelBuilder = require(script.Parent.LobbyModelBuilder)
 local LobbyModels = require(ReplicatedStorage.Shared.Config.LobbyModels)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
+local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local UpgradeMenuController = require(script.Parent.UpgradeMenuController)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 
@@ -125,7 +127,10 @@ function GhostFisherController:Start()
 	prompt.MaxActivationDistance = config.promptDistance
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = anchor
-	prompt.Triggered:Connect(UpgradeMenuController.open)
+	prompt.Triggered:Connect(function()
+		UpgradeMenuController.open()
+		Remotes.get("GuideEvent"):FireServer(Guide.flags.Talked)
+	end)
 
 	local bubble, label = PostKit.speech(anchor, 2.2)
 	local said = 0

@@ -89,6 +89,7 @@ local GameState = {
 		Scrap = "Scrap", -- Schroot: the second currency, from the Schrootexpeditie
 		ExpeditionCleared = "ExpeditionCleared", -- how many expedition areas the player got away from (they open in order)
 		Quests = "Quests", -- JSON: today's assignments (see shared/QuestUtil)
+		Guide = "Guide", -- comma-separated: what the guide for new players showed (see shared/GuideUtil)
 		-- Schrootexpeditie match
 		Backpack = "Backpack", -- scrap carried this run, not saved until you get away
 		Downed = "Downed", -- true while the player lies down and can be helped up

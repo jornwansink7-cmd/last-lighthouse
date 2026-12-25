@@ -142,3 +142,13 @@ Eerst: `IslandH.fbx` importeren in de lobby en de ids aan Claude geven (zonder d
 ## Veilig houden
 
 Laat in de experience-instellingen **Enable Studio Access to API Services** uit. Staat die aan, dan schrijft Studio de testinstellingen (75.000 coins) in je echte opgeslagen gegevens.
+
+### Uitleg voor nieuwe spelers
+
+Test dit met een account dat het spel nog nooit gespeeld heeft.
+
+- [ ] Je krijgt bovenin "Eerste stappen 1 van 5" en lichtjes naar de spookvisser.
+- [ ] Na stage 1 en terug op het eiland gaat de uitleg verder met de haven.
+- [ ] In je eerste potje Verdedigen verschijnen tips op een geel briefje, in het tweede potje niet meer.
+- [ ] Na je eerste kist verdwijnt de uitleg en komt hij niet meer terug.
+- [ ] Telefoon: twee keer op Overslaan tikken stopt de uitleg.
