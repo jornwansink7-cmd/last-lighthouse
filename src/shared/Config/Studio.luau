@@ -11,6 +11,10 @@ local Studio = {
 	expeditionCleared = nil :: number?, -- pretend you got away from expedition areas 1..N (0-3)
 	guide = nil :: boolean?, -- true: the guide for new players starts again (set coins, upgradesBought and storyStageCleared to 0 as well)
 	quests = nil :: { string }?, -- have exactly these assignments today, with their progress after the colon (ids in Config/Quests), e.g. { "Kill40:38", "DefenseWin1", "Boss2:2" }
+	-- The lucky wheel: days in a row so far, days missed since then (0 = spun yesterday, -1 = already
+	-- today), extra spins, and a prize that always comes up (ids in Config/Wheel), e.g.
+	-- { streak = 6, missed = 0, extra = 2, prize = "Jackpot" }. nil = your own.
+	wheel = nil :: { streak: number, missed: number, extra: number, prize: string? }?,
 	-- Pretend these Defense locations are cleared (location id -> 1 Normal, 2 Hard, 3 Nightmare), e.g.
 	-- { NeonLighthouse = 1 } opens Hard there and the Vulkaanvuurtoren. nil = your saved progress.
 	defenseCleared = nil :: { [string]: number }?,

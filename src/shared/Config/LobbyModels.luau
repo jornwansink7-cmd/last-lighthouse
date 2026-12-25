@@ -412,6 +412,7 @@ local LobbyModels = {
 			{ x = -40.2, z = -18.8, radius = 11.5 }, -- smithy
 			{ x = -21.8, z = -37.8, radius = 10 }, -- workbench
 			{ x = 15, z = -56, radius = 9.5 }, -- campfire
+			{ x = -10.5, z = -54, radius = 5 }, -- lucky wheel
 			{ x = 45.5, z = 0, radius = 12.5 }, -- keeper's house
 			{ x = 60, z = 60, radius = 14 }, -- radio tower
 			{ x = 36, z = 28, radius = 5 }, -- lane to the hill
@@ -520,6 +521,18 @@ local LobbyModels = {
 		turn = 168, -- degrees: its front looks at the lighthouse
 		light = { color = Color3.fromRGB(255, 190, 105), range = 10, brightness = 0.3, at = v(0, 4.6, -1.2) },
 		markHeight = 8.6, -- studs: the "!" above it when a reward is waiting
+	},
+
+	-- The lucky wheel beside the lane to the square, across from the campfire (lobby/client/WheelController):
+	-- everyone walks past it. Worn until the upgrade Wheel.restoredBy; works from the start.
+	luckyWheel = {
+		model = "LuckyWheel",
+		old = "LuckyWheelOld",
+		position = v(-10.5, 0, -54), -- its feet (tools/generate_lobby.py reads this line and the next)
+		turn = 290, -- degrees: its front looks at the lane and the place where you start
+		axle = v(0, 5, -0.8), -- the middle of the wheel, from its feet (as in assets/blender/island_shapes_j.py)
+		light = { color = Color3.fromRGB(255, 190, 105), range = 12, brightness = 0.35, at = v(0, 6, -3) },
+		markHeight = 11.4, -- studs: the "!" above it when a spin is waiting
 	},
 
 	-- The ghost smith (lobby/client/GhostSmith), from the middle of the smithy

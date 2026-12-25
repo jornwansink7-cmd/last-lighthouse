@@ -333,7 +333,11 @@ FISHER=[float(n) for n in re.search(r"\n\tfisher = \{\s*\n\t\tmodel = [^\n]*\n\t
 # The notice board with assignments (LobbyModels.questBoard): solid; the server puts the prompt on it
 BOARD=re.search(r"old = \"QuestBoardOld\",\n\t\tposition = v\(([^)]*)\)[^\n]*\n\t\tturn = (-?[\d.]+)",CONFIG)
 BOARD_AT=[float(n) for n in BOARD.group(1).split(",")]
+# The lucky wheel (LobbyModels.luckyWheel): solid; the server puts the prompt on it
+WHEEL=re.search(r"old = \"LuckyWheelOld\",\n\t\tposition = v\(([^)]*)\)[^\n]*\n\t\tturn = (-?[\d.]+)",CONFIG)
+WHEEL_AT=[float(n) for n in WHEEL.group(1).split(",")]
 island=[
+ yawed(part("LuckyWheel",(7.6,9.6,2),(WHEEL_AT[0],WHEEL_AT[1]+4.8,WHEEL_AT[2]),WOOD_D,WOOD,props={"Transparency":1}),float(WHEEL.group(2))),
  yawed(part("QuestBoard",(6.8,6.4,1),(BOARD_AT[0],BOARD_AT[1]+3.2,BOARD_AT[2]),WOOD_D,WOOD,props={"Transparency":1}),float(BOARD.group(2))),
  part("Sea",(1400,1,1400),(0,-3.5,0),c(30,150,150),GLASS,props={"Transparency":0.25}),
  part("SeaGlow",(1400,1,1400),(0,-7,0),c(10,80,85),NEON),

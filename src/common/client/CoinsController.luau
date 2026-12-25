@@ -31,7 +31,7 @@ local scrapLabel: TextLabel? = nil
 
 local function refreshScrap()
 	local label = scrapLabel
-	if not label then
+	if not label or player:GetAttribute(PlayerAttr.HoldMoney) then
 		return
 	end
 	local scrap = player:GetAttribute(PlayerAttr.Scrap)
@@ -39,6 +39,9 @@ local function refreshScrap()
 end
 
 local function refresh()
+	if player:GetAttribute(PlayerAttr.HoldMoney) then
+		return -- the lucky wheel is still turning
+	end
 	local coins = player:GetAttribute(PlayerAttr.Coins)
 	if player:GetAttribute(PlayerAttr.DataLoaded) ~= true or typeof(coins) ~= "number" then
 		amountLabel.Text = "…"
@@ -88,6 +91,10 @@ function CoinsController:Start()
 	player:GetAttributeChangedSignal(PlayerAttr.Coins):Connect(refresh)
 	player:GetAttributeChangedSignal(PlayerAttr.Scrap):Connect(refreshScrap)
 	refreshScrap()
+	player:GetAttributeChangedSignal(PlayerAttr.HoldMoney):Connect(function()
+		refresh()
+		refreshScrap()
+	end)
 	player:GetAttributeChangedSignal(PlayerAttr.DataLoaded):Connect(refresh)
 	refresh()
 end

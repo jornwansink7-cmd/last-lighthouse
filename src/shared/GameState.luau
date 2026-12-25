@@ -89,6 +89,8 @@ local GameState = {
 		Scrap = "Scrap", -- Schroot: the second currency, from the Schrootexpeditie
 		ExpeditionCleared = "ExpeditionCleared", -- how many expedition areas the player got away from (they open in order)
 		Quests = "Quests", -- JSON: today's assignments (see shared/QuestUtil)
+		Wheel = "Wheel", -- JSON: last free spin, days in a row, extra spins (see shared/WheelUtil)
+		HoldMoney = "HoldMoney", -- set by the client itself: true while the wheel turns, so the counters do not give the prize away
 		Guide = "Guide", -- comma-separated: what the guide for new players showed (see shared/GuideUtil)
 		-- Schrootexpeditie match
 		Backpack = "Backpack", -- scrap carried this run, not saved until you get away

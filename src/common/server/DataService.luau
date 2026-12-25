@@ -30,6 +30,8 @@ local GuideConfig = require(ReplicatedStorage.Shared.Config.Guide)
 local GuideUtil = require(ReplicatedStorage.Shared.GuideUtil)
 local QuestUtil = require(ReplicatedStorage.Shared.QuestUtil)
 local StoryProgress = require(ReplicatedStorage.Shared.StoryProgress)
+local WheelUtil = require(ReplicatedStorage.Shared.WheelUtil)
+local WheelConfig = require(ReplicatedStorage.Shared.Config.Wheel)
 local WeaponUtil = require(ReplicatedStorage.Shared.WeaponUtil)
 local ProfileStore = require(script.Parent.Packages.ProfileStore)
 
@@ -55,6 +57,7 @@ export type PlayerData = {
 	Scrap: number, -- Schroot, from the Schrootexpeditie
 	ExpeditionCleared: number, -- how many expedition areas the player got away from (they open in order)
 	Quests: QuestUtil.State, -- today's assignments from the notice board (Config/Quests)
+	Wheel: WheelUtil.State, -- lucky wheel: last free spin, days in a row, extra spins (Config/Wheel)
 	Guide: { [string]: boolean }, -- what the guide for new players showed (Config/Guide.flags)
 	TotalKills: number, -- enemies this player finished off, in every match (Trofeeënhal ranking)
 	BossesDefeated: { string }, -- boss names (as shown in the boss bar) this player helped defeat
@@ -77,6 +80,7 @@ local function makeTemplate(): PlayerData
 		Scrap = 0,
 		ExpeditionCleared = 0,
 		Quests = QuestUtil.empty(),
+		Wheel = WheelUtil.empty(),
 		Guide = {},
 		TotalKills = 0,
 		BossesDefeated = {},
@@ -129,6 +133,7 @@ local function publish(player: Player, data: PlayerData)
 	player:SetAttribute(PlayerAttr.Scrap, data.Scrap)
 	player:SetAttribute(PlayerAttr.ExpeditionCleared, data.ExpeditionCleared)
 	player:SetAttribute(PlayerAttr.Quests, QuestUtil.encode(data.Quests))
+	player:SetAttribute(PlayerAttr.Wheel, WheelUtil.encode(data.Wheel))
 	player:SetAttribute(PlayerAttr.Guide, GuideUtil.encode(data.Guide))
 	for _, group in Sounds.groups do
 		player:SetAttribute(GameState.VolumeAttributes[group], data.Volumes[group])
@@ -238,6 +243,7 @@ local function clean(data: PlayerData)
 	data.Scrap = math.max(0, math.floor(data.Scrap))
 	data.ExpeditionCleared = math.clamp(math.floor(data.ExpeditionCleared), 0, #Expeditions.list)
 	data.Quests = QuestUtil.clean(data.Quests)
+	data.Wheel = WheelUtil.clean(data.Wheel)
 	data.DefenseCleared = cleanDefenseCleared(data.DefenseCleared)
 	data.Volumes = cleanVolumes(data.Volumes)
 	cleanAttachments(data)
@@ -285,6 +291,11 @@ local function applyStudioSettings(data: PlayerData)
 			table.insert(list, { id = id or text, progress = tonumber(progress) or 0, claimed = false })
 		end
 		data.Quests = QuestUtil.clean({ day = QuestUtil.today(os.time()), list = list, swaps = 0 })
+	end
+	local studioWheel = Studio.wheel
+	if studioWheel then
+		local day = WheelUtil.today(os.time()) - 1 - studioWheel.missed
+		data.Wheel = WheelUtil.clean({ day = day, streak = studioWheel.streak, extra = studioWheel.extra })
 	end
 	local studioCleared = Studio.defenseCleared
 	if studioCleared then
@@ -899,6 +910,42 @@ function DataService.swapQuest(player: Player, index: number, random: Random): s
 		changed(player, data)
 	end
 	return problem
+end
+
+-- Uses a spin of the lucky wheel and gives its prize at once. Returns nil when no spin is waiting.
+function DataService.spinWheel(player: Player, random: Random): WheelUtil.Result?
+	local data = DataService.getData(player)
+	if not data then
+		return nil
+	end
+	local didSpin, streakBonus = WheelUtil.useSpin(data.Wheel, WheelUtil.today(os.time()))
+	if not didSpin then
+		return nil
+	end
+	local prize = WheelUtil.roll(random)
+	local studioWheel = Studio.wheel
+	if RunService:IsStudio() and studioWheel and studioWheel.prize then
+		prize = WheelConfig.prizes[WheelUtil.indexOf(studioWheel.prize) or 1]
+	end
+
+	local text = `+{prize.text}`
+	if prize.kind == "Coins" then
+		data.Coins += prize.amount
+	elseif prize.kind == "Scrap" then
+		data.Scrap += prize.amount
+		text = `+{prize.amount} Schroot`
+	elseif prize.kind == "Chest" then
+		local stage = ChestUtil.stageForSale(data.StoryStageCleared) or 1
+		DataService.addChests(player, stage, prize.amount)
+		text = `{ChestUtil.displayName(stage)} voor de smederij`
+	else
+		local tierId = AttachmentUtil.rollTier(WheelConfig.attachmentDifficulty, random)
+		local attachment = AttachmentUtil.rollWithRarity(WheelConfig.attachmentRarity, tierId, random)
+		local stored, coins = DataService.grantAttachment(player, attachment)
+		text = if stored then `{AttachmentUtil.title(attachment)}, tier {tierId}` else `Magazijn vol, dus +{coins} coins`
+	end
+	changed(player, data)
+	return { prizeId = prize.id, text = text, streakBonus = streakBonus }
 end
 
 function DataService.getExpeditionCleared(player: Player): number

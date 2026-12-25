@@ -152,3 +152,12 @@ Test dit met een account dat het spel nog nooit gespeeld heeft.
 - [ ] In je eerste potje Verdedigen verschijnen tips op een geel briefje, in het tweede potje niet meer.
 - [ ] Na je eerste kist verdwijnt de uitleg en komt hij niet meer terug.
 - [ ] Telefoon: twee keer op Overslaan tikken stopt de uitleg.
+
+### Geluksrad (lobby, naast de laan naar het plein)
+
+- [ ] Er zweeft een geel "!" boven het rad en het draait langzaam. Druk op E: het menu opent met het rad, de kansen en de dagen op rij.
+- [ ] Klik op Gratis draaien: het rad stopt bij de prijs die eronder staat, en pas dan veranderen je coins of Schroot.
+- [ ] Daarna staat er "Morgen weer" en is het "!" weg. Kom de volgende dag terug (na 01:00 of 02:00 Nederlandse tijd): dag 2 is aan de beurt.
+- [ ] Sla een dag over: je gaat één dag terug, niet naar het begin.
+- [ ] Dag 7 geeft een extra draai.
+- [ ] Verlaat het spel en kom terug: je kunt niet nog een keer draaien.
