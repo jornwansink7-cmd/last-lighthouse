@@ -15,6 +15,8 @@ local Studio = {
 	-- today), extra spins, and a prize that always comes up (ids in Config/Wheel), e.g.
 	-- { streak = 6, missed = 0, extra = 2, prize = "Jackpot" }. nil = your own.
 	wheel = nil :: { streak: number, missed: number, extra: number, prize: string? }?,
+	kills = nil :: number?, -- set the number of enemies you defeated (titles, ranking)
+	scrapHome = nil :: number?, -- set the Schroot you brought home so far (title Schrootkoning)
 	-- Pretend these Defense locations are cleared (location id -> 1 Normal, 2 Hard, 3 Nightmare), e.g.
 	-- { NeonLighthouse = 1 } opens Hard there and the Vulkaanvuurtoren. nil = your saved progress.
 	defenseCleared = nil :: { [string]: number }?,

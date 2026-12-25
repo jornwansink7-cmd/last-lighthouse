@@ -11,10 +11,12 @@ local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 
 local Kinds = GameState.AnnouncementKinds
 
 local TOAST_TIME = 2.5
+local TITLE_TIME = 6 -- a new title stays longer
 local FADE_TIME = 0.4
 local MAX_TOASTS = 5
 local TOAST_HEIGHT = 32
@@ -36,7 +38,7 @@ local function richText(text: string): string
 	return (string.gsub(escaped, "%+%d+", title))
 end
 
-local function show(text: string, kind: string)
+local function show(text: string, kind: string, seconds: number?)
 	local accent = if kind == Kinds.Good
 		then Theme.colors.coin
 		elseif kind == Kinds.Bad then Theme.colors.danger
@@ -80,7 +82,7 @@ local function show(text: string, kind: string)
 		toasts[1]:Destroy()
 	end
 
-	task.delay(TOAST_TIME, function()
+	task.delay(seconds or TOAST_TIME, function()
 		if toast.Parent then
 			local info = TweenInfo.new(FADE_TIME)
 			TweenService:Create(label, info, { TextTransparency = 1 }):Play()
@@ -124,7 +126,13 @@ function ToastController:Start()
 	UiKit.scaleHud(gui)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 
-	Remotes.get("Toast").OnClientEvent:Connect(show)
+	Remotes.get("Toast").OnClientEvent:Connect(function(text: string, kind: string)
+		show(text, kind)
+	end)
+	Remotes.get("TitleEarned").OnClientEvent:Connect(function(text: string)
+		SoundPlayer.play("TitleEarned")
+		show(text, Kinds.Good, TITLE_TIME)
+	end)
 end
 
 return ToastController

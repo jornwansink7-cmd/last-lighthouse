@@ -229,7 +229,7 @@ local function finishRun(player: Player, how: string)
 	player:SetAttribute(PlayerAttr.RunResult, how)
 	player:SetAttribute(PlayerAttr.RunScrap, saved)
 	player:SetAttribute(PlayerAttr.Untargetable, true)
-	DataService.addScrap(player, saved)
+	DataService.bringScrapHome(player, saved)
 	QuestProgressService.count(player, "ScrapSaved", saved)
 	local lines: { string } = {}
 	if how == EXTRACTED then

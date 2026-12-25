@@ -30,6 +30,8 @@ local GuideConfig = require(ReplicatedStorage.Shared.Config.Guide)
 local GuideUtil = require(ReplicatedStorage.Shared.GuideUtil)
 local QuestUtil = require(ReplicatedStorage.Shared.QuestUtil)
 local StoryProgress = require(ReplicatedStorage.Shared.StoryProgress)
+local TitleUtil = require(ReplicatedStorage.Shared.TitleUtil)
+local Titles = require(ReplicatedStorage.Shared.Config.Titles)
 local WheelUtil = require(ReplicatedStorage.Shared.WheelUtil)
 local WheelConfig = require(ReplicatedStorage.Shared.Config.Wheel)
 local WeaponUtil = require(ReplicatedStorage.Shared.WeaponUtil)
@@ -55,6 +57,9 @@ export type PlayerData = {
 	DefenseCleared: { [string]: number }, -- location id -> difficulties cleared (1 Normal, 2 Hard, 3 Nightmare)
 	SurvivorsRescued: boolean,
 	Scrap: number, -- Schroot, from the Schrootexpeditie
+	ScrapHome: number, -- Schroot brought home from expeditions, all together (titles)
+	Titles: TitleUtil.Earned, -- titles earned (Config/Titles)
+	Title: string, -- the one above their head ("" = none)
 	ExpeditionCleared: number, -- how many expedition areas the player got away from (they open in order)
 	Quests: QuestUtil.State, -- today's assignments from the notice board (Config/Quests)
 	Wheel: WheelUtil.State, -- lucky wheel: last free spin, days in a row, extra spins (Config/Wheel)
@@ -78,6 +83,9 @@ local function makeTemplate(): PlayerData
 		DefenseCleared = {},
 		SurvivorsRescued = false,
 		Scrap = 0,
+		ScrapHome = 0,
+		Titles = {},
+		Title = "",
 		ExpeditionCleared = 0,
 		Quests = QuestUtil.empty(),
 		Wheel = WheelUtil.empty(),
@@ -133,6 +141,9 @@ local function publish(player: Player, data: PlayerData)
 	player:SetAttribute(PlayerAttr.Scrap, data.Scrap)
 	player:SetAttribute(PlayerAttr.ExpeditionCleared, data.ExpeditionCleared)
 	player:SetAttribute(PlayerAttr.Quests, QuestUtil.encode(data.Quests))
+	player:SetAttribute(PlayerAttr.Titles, TitleUtil.encodeEarned(data.Titles))
+	player:SetAttribute(PlayerAttr.Title, data.Title)
+	player:SetAttribute(PlayerAttr.TitleStats, TitleUtil.encodeStats(TitleUtil.stats(data)))
 	player:SetAttribute(PlayerAttr.Wheel, WheelUtil.encode(data.Wheel))
 	player:SetAttribute(PlayerAttr.Guide, GuideUtil.encode(data.Guide))
 	for _, group in Sounds.groups do
@@ -244,6 +255,11 @@ local function clean(data: PlayerData)
 	data.ExpeditionCleared = math.clamp(math.floor(data.ExpeditionCleared), 0, #Expeditions.list)
 	data.Quests = QuestUtil.clean(data.Quests)
 	data.Wheel = WheelUtil.clean(data.Wheel)
+	data.ScrapHome = math.max(0, math.floor(data.ScrapHome))
+	data.Titles = TitleUtil.cleanEarned(data.Titles)
+	if not data.Titles[data.Title] then
+		data.Title = ""
+	end
 	data.DefenseCleared = cleanDefenseCleared(data.DefenseCleared)
 	data.Volumes = cleanVolumes(data.Volumes)
 	cleanAttachments(data)
@@ -276,6 +292,12 @@ local function applyStudioSettings(data: PlayerData)
 	end
 	if Studio.scrap then
 		data.Scrap = Studio.scrap
+	end
+	if Studio.kills then
+		data.TotalKills = Studio.kills
+	end
+	if Studio.scrapHome then
+		data.ScrapHome = Studio.scrapHome
 	end
 	if Studio.expeditionCleared then
 		data.ExpeditionCleared = math.clamp(Studio.expeditionCleared, 0, #Expeditions.list)
@@ -826,6 +848,15 @@ function DataService.addScrap(player: Player, amount: number)
 	changed(player, data)
 end
 
+-- Schroot from an expedition: also counts for the titles.
+function DataService.bringScrapHome(player: Player, amount: number)
+	local data = DataService.getData(player)
+	if data and amount > 0 then
+		data.ScrapHome += math.floor(amount)
+		DataService.addScrap(player, amount)
+	end
+end
+
 -- Removes scrap if the player has enough. Returns whether it succeeded.
 function DataService.trySpendScrap(player: Player, amount: number): boolean
 	local data = DataService.getData(player)
@@ -911,6 +942,53 @@ function DataService.swapQuest(player: Player, index: number, random: Random): s
 	end
 	return problem
 end
+
+-- Titles (Config/Titles; the rules are in shared/TitleUtil)
+
+-- Saves the titles the player has reached by now and pays their Schroot. Returns the new ones. With the
+-- very first ones the player wears the last of them at once.
+function DataService.earnTitles(player: Player): { string }
+	local data = DataService.getData(player)
+	if not data then
+		return {}
+	end
+	local new = TitleUtil.newlyEarned(TitleUtil.stats(data), data.Titles)
+	if #new > 0 then
+		if next(data.Titles) == nil then
+			data.Title = new[#new]
+		end
+		for _, id in new do
+			data.Titles[id] = true
+		end
+		data.Scrap += #new * Titles.rewardScrap
+		changed(player, data)
+	end
+	return new
+end
+
+function DataService.getTitleProgress(player: Player): (TitleUtil.Stats, TitleUtil.Earned)
+	local data = DataService.getData(player)
+	if not data then
+		return {}, {}
+	end
+	return TitleUtil.stats(data), data.Titles
+end
+
+function DataService.getTitle(player: Player): string
+	local data = DataService.getData(player)
+	return if data then data.Title else ""
+end
+
+-- Wears an earned title, or none ("").
+function DataService.setTitle(player: Player, id: string)
+	local data = DataService.getData(player)
+	if data and data.Title ~= id and (id == "" or data.Titles[id]) then
+		data.Title = id
+		changed(player, data)
+	end
+end
+
+-- Lucky wheel
 
 -- Uses a spin of the lucky wheel and gives its prize at once. Returns nil when no spin is waiting.
 function DataService.spinWheel(player: Player, random: Random): WheelUtil.Result?

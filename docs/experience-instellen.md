@@ -161,3 +161,29 @@ Test dit met een account dat het spel nog nooit gespeeld heeft.
 - [ ] Sla een dag over: je gaat één dag terug, niet naar het begin.
 - [ ] Dag 7 geeft een extra draai.
 - [ ] Verlaat het spel en kom terug: je kunt niet nog een keer draaien.
+
+### Titels (knop linksonder op het eiland, of T)
+
+- [ ] Je krijgt kort na het laden een melding over de titels die je al verdiend had, met 50 Schroot per titel. De volgende keer komt die melding niet nog een keer.
+- [ ] Kies een andere titel met Dragen en zet hem uit met Afdoen. Verlaat het spel en kom terug: je keuze is bewaard.
+- [ ] Met twee spelers: de ander ziet je naam en titel boven je hoofd, op het eiland en in een potje. Zelf zie je hem niet.
+- [ ] Verdien er een in een potje (bijvoorbeeld stage 1 van Story): de melding komt meteen.
+
+### Badges aanmaken (één keer)
+
+Een badge maak je op create.roblox.com: kies het spel "last lighthouse", dan Engagement en Badges, en Create Badge. Neem de naam en de tekst uit de tabel en het plaatje uit `assets/badges/`. Kijk voor je op maken klikt of het gratis is: Roblox laat je maar een paar gratis badges per dag maken, de rest kan een andere dag. Geef daarna van elke badge het nummer door (het staat in het adres van de pagina van de badge). Dat komt in `id` in `Config/Titles.badges`; tot dan slaat het spel die badge over. Wie hem al verdiend had, krijgt hem de volgende keer dat hij speelt.
+
+| Plaatje | Naam | Tekst |
+|---|---|---|
+| `01_welkom.png` | Welkom op het eiland | Je hebt voor het eerst voet op je eiland gezet. |
+| `02_eerste_tocht.png` | De eerste tocht | Je hebt stage 1 van Story gehaald. |
+| `03_eerste_vuurtoren.png` | Het licht brandt nog | Je hebt je eerste vuurtoren verdedigd. |
+| `04_eerste_baas.png` | Eerste baas | Je hebt je eerste baas verslagen. |
+| `05_ontsnapt.png` | Net op tijd | Je bent voor het eerst ontsnapt met Schroot. |
+| `06_zeven_dagen.png` | Zeven dagen op rij | Je hebt 7 dagen op rij aan het geluksrad gedraaid. |
+| `07_redder.png` | Redder | Je hebt alle vijf de overlevenden thuisgebracht. |
+| `08_vuurtorenheld.png` | Vuurtorenheld | Je hebt alle tien de vuurtorens verdedigd. |
+| `09_bazenjager.png` | Bazenjager | Je hebt alle 13 bazen van de Trofeeënhal verslagen. |
+| `10_laatste_wachter.png` | Laatste Wachter | Je hebt het hele eiland hersteld. |
+
+- [ ] Na het invullen en publiceren: kom op het eiland, je krijgt "Welkom op het eiland" (badges werken niet in Studio).

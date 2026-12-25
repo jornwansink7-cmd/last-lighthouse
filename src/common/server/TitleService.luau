@@ -1,42 +1,30 @@
 --!strict
--- The title "Laatste Wachter" (Upgrades.effects.title) after the last upgrade (Lighthouse): a gold name tag
--- above the player's head, in the lobby and in matches. Other players see it; the player
--- themself does not (it would float in front of the first-person camera).
+-- Titles (Config/Titles), in every place: notices when a player has earned one, gives the Schroot and
+-- the Roblox badges that belong to it, and shows the chosen title above the player's head. Other
+-- players see it; the player themself does not (it would float in front of the first-person camera).
 
+local BadgeService = game:GetService("BadgeService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
+local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
-local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
+local Titles = require(ReplicatedStorage.Shared.Config.Titles)
+local TitleUtil = require(ReplicatedStorage.Shared.TitleUtil)
 local DataService = require(script.Parent.DataService)
 
 local TAG_NAME = "TitleTag"
-local TITLE_UPGRADE_ID = "Lighthouse"
 
 local TitleService = {}
 
-local function apply(player: Player)
-	local character = player.Character
-	local head = character and character:FindFirstChild("Head")
-	if not head or not head:IsA("BasePart") then
-		return
-	end
-	local existing = head:FindFirstChild(TAG_NAME)
-	local hasTitle = DataService.isLoaded(player) and DataService.hasUpgrade(player, TITLE_UPGRADE_ID)
-	if not hasTitle then
-		if existing then
-			existing:Destroy()
-		end
-		return
-	end
-	if existing then
-		return
-	end
-	local humanoid = (character :: Model):FindFirstChildOfClass("Humanoid")
-	if humanoid then
-		humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None -- the tag shows the name
-	end
+local loadedAt: { [Player]: number } = {}
+local lastChoice: { [Player]: number } = {}
+local badgeTried: { [Player]: { [number]: number } } = {} -- badge id -> when it may be tried again
 
+-- Above the head -------------------------------------------------------------------------------------
+
+local function newTag(player: Player, head: BasePart): BillboardGui
 	local tag = Instance.new("BillboardGui")
 	tag.Name = TAG_NAME
 	tag.Size = UDim2.fromOffset(220, 54)
@@ -56,18 +44,101 @@ local function apply(player: Player)
 	name.Text = player.DisplayName
 	name.Size = UDim2.new(1, 0, 0.45, 0)
 	name.Parent = tag
-	local title = Instance.new("TextLabel")
-	title.Name = "Title"
-	title.BackgroundTransparency = 1
-	title.FontFace = Theme.post.fonts.typed
-	title.TextSize = 22
-	title.TextColor3 = Theme.post.colors.note
-	title.TextStrokeTransparency = 0.3
-	title.Text = Upgrades.effects.title
-	title.Position = UDim2.fromScale(0, 0.45)
-	title.Size = UDim2.new(1, 0, 0.55, 0)
-	title.Parent = tag
+	local label = Instance.new("TextLabel")
+	label.Name = "Title"
+	label.BackgroundTransparency = 1
+	label.FontFace = Theme.post.fonts.typed
+	label.TextSize = 22
+	label.TextStrokeTransparency = 0.3
+	label.Position = UDim2.fromScale(0, 0.45)
+	label.Size = UDim2.new(1, 0, 0.55, 0)
+	label.Parent = tag
 	tag.Parent = head
+	return tag
+end
+
+local function apply(player: Player)
+	local character = player.Character
+	local head = character and character:FindFirstChild("Head")
+	if not character or not head or not head:IsA("BasePart") then
+		return
+	end
+	local title = Titles.byId[DataService.getTitle(player)]
+	local existing = head:FindFirstChild(TAG_NAME)
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if humanoid then -- the tag shows the name as well
+		humanoid.DisplayDistanceType = if title then Enum.HumanoidDisplayDistanceType.None else Enum.HumanoidDisplayDistanceType.Viewer
+	end
+	if not title then
+		if existing then
+			existing:Destroy()
+		end
+		return
+	end
+	local tag = existing or newTag(player, head)
+	local label = tag:FindFirstChild("Title") :: TextLabel
+	label.Text = title.displayName
+	label.TextColor3 = Titles.levels[title.level].tag
+end
+
+-- Badges ---------------------------------------------------------------------------------------------
+
+local function awardBadge(player: Player, badge: Titles.Badge)
+	local tried = badgeTried[player]
+	if not tried or os.clock() < (tried[badge.id] or 0) then
+		return
+	end
+	tried[badge.id] = math.huge
+	task.spawn(function()
+		local ok, result = pcall(function(): boolean
+			return BadgeService:UserHasBadgeAsync(player.UserId, badge.id) or BadgeService:AwardBadgeAsync(player.UserId, badge.id)
+		end)
+		if not ok or not result then
+			warn(`[TitleService] badge "{badge.displayName}" was not given: {result}`)
+			if badgeTried[player] then
+				badgeTried[player][badge.id] = os.clock() + Titles.badgeRetry
+			end
+		end
+	end)
+end
+
+-- Earning --------------------------------------------------------------------------------------------
+
+local function tell(player: Player, ids: { string })
+	local scrap = `+{#ids * Titles.rewardScrap} Schroot`
+	if #ids > Titles.maxMessages then
+		Remotes.get("TitleEarned"):FireClient(player, `{#ids} nieuwe titels verdiend! {scrap}`)
+		return
+	end
+	for _, id in ids do
+		Remotes.get("TitleEarned"):FireClient(player, `Nieuwe titel: {Titles.byId[id].displayName}! +{Titles.rewardScrap} Schroot`)
+	end
+end
+
+local function check(player: Player)
+	if not DataService.isLoaded(player) then
+		return
+	end
+	loadedAt[player] = loadedAt[player] or os.clock()
+	badgeTried[player] = badgeTried[player] or {}
+	local new = DataService.earnTitles(player) -- fires Changed again when there are any
+	if #new > 0 then
+		local wait = loadedAt[player] + Titles.joinDelay - os.clock()
+		task.delay(math.max(0, wait), function()
+			if player.Parent == Players then
+				tell(player, new)
+			end
+		end)
+	end
+	if not RunService:IsStudio() then -- badges do not work in Studio
+		local stats, earned = DataService.getTitleProgress(player)
+		for _, badge in Titles.badges do
+			if badge.id ~= 0 and TitleUtil.hasBadge(badge, stats, earned) then
+				awardBadge(player, badge)
+			end
+		end
+	end
+	apply(player)
 end
 
 local function onPlayerAdded(player: Player)
@@ -75,16 +146,32 @@ local function onPlayerAdded(player: Player)
 		character:WaitForChild("Head", 10)
 		apply(player)
 	end)
-	if player.Character then
-		apply(player)
-	end
+	apply(player)
+end
+
+function TitleService:Init()
+	-- "" = no title
+	Remotes.get("SetTitle").OnServerEvent:Connect(function(player: Player, id: any)
+		local now = os.clock()
+		if typeof(id) ~= "string" or now - (lastChoice[player] or -math.huge) < Titles.cooldown then
+			return
+		end
+		lastChoice[player] = now
+		DataService.setTitle(player, id)
+	end)
+	Players.PlayerRemoving:Connect(function(player: Player)
+		loadedAt[player] = nil
+		lastChoice[player] = nil
+		badgeTried[player] = nil
+	end)
 end
 
 function TitleService:Start()
-	DataService.Changed.Event:Connect(apply)
+	DataService.Changed.Event:Connect(check)
 	Players.PlayerAdded:Connect(onPlayerAdded)
 	for _, player in Players:GetPlayers() do
 		onPlayerAdded(player)
+		check(player)
 	end
 end
 

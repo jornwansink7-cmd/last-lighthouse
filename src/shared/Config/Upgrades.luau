@@ -16,7 +16,6 @@ local Upgrades = {
 		lobbyWalkSpeedBonus = 0.2, -- PathsAndStairs: +20% walk speed in the lobby
 		maxHealthBonus = 0.1, -- KeeperHouse: +10% max HP in every mode
 		healBetweenWaves = 0.15, -- Campfire: 15% of max HP back between waves
-		title = "Laatste Wachter", -- Lighthouse
 	},
 	list = {
 		{ id = "Harbor", displayName = "Haven herstellen", price = 250, change = "Nieuwe steiger en een motorboot", effect = "Ontgrendelt de modus Verdedigen" },

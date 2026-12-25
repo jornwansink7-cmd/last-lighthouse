@@ -91,6 +91,9 @@ local GameState = {
 		Quests = "Quests", -- JSON: today's assignments (see shared/QuestUtil)
 		Wheel = "Wheel", -- JSON: last free spin, days in a row, extra spins (see shared/WheelUtil)
 		HoldMoney = "HoldMoney", -- set by the client itself: true while the wheel turns, so the counters do not give the prize away
+		Titles = "Titles", -- comma-separated ids of the titles this player earned (see shared/TitleUtil)
+		Title = "Title", -- id of the title above their head ("" = none)
+		TitleStats = "TitleStats", -- JSON: the numbers the titles count
 		Guide = "Guide", -- comma-separated: what the guide for new players showed (see shared/GuideUtil)
 		-- Schrootexpeditie match
 		Backpack = "Backpack", -- scrap carried this run, not saved until you get away

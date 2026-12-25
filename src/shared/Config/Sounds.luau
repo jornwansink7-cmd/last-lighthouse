@@ -131,6 +131,8 @@ local Sounds = {
 		QuestDone = { id = 9125492333, volume = 0.5, pitch = 1.35, limit = 1 }, -- during a match: finished
 		QuestClaim = { id = 127645268874265, volume = 0.7, length = 0.9, pitch = 0.85, limit = 1 }, -- Schroot fetched
 
+		TitleEarned = { id = 9125492333, volume = 0.6, pitch = 0.9, limit = 1, gap = 0.5 },
+
 		-- Lucky wheel
 		WheelTick = { id = 9116785204, volume = 0.5, length = 0.08, pitch = 0.85, pitchSpread = 0.06, limit = 3, gap = 0.03 }, -- a prize passes the pointer
 		WheelPrize = { id = 9125492333, volume = 0.6, pitch = 1.2, limit = 1 },
