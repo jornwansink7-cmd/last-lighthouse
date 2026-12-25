@@ -15,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 
+local BossRage = require(ReplicatedStorage.Shared.Config.BossRage)
 local DefenseLevels = require(ReplicatedStorage.Shared.Config.DefenseLevels)
 local DefenseLocations = require(ReplicatedStorage.Shared.Config.DefenseLocations)
 local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
@@ -70,6 +71,7 @@ local function apply(newLocation: DefenseLocations.LocationConfig, newDifficulty
 	EnemyModels.setSkin(location.skin)
 	EnemyModels.setModels(location.models)
 	BossRole.setBossId(boss.id)
+	BossRole.setRage(if boss.rages then BossRage.byLocation[location.id] else nil)
 	ReplicatedStorage:SetAttribute(Attr.LocationId, location.id)
 	ReplicatedStorage:SetAttribute(Attr.LocationName, location.displayName)
 	ReplicatedStorage:SetAttribute(Attr.DifficultyId, difficultyId)
@@ -102,6 +104,12 @@ local function loadMap()
 		for _, child in workspace:GetChildren() do
 			if child:IsA("SpawnLocation") then
 				child.CFrame = playerSpawn.CFrame
+				child.Transparency = 1 -- the place's own tile would lie on the hill
+				for _, decal in child:GetChildren() do
+					if decal:IsA("Decal") then
+						decal:Destroy()
+					end
+				end
 			end
 		end
 		for _, player in Players:GetPlayers() do

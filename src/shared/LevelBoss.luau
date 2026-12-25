@@ -11,6 +11,7 @@ export type LevelBoss = {
 	id: string, -- key in Config/Bosses.list
 	name: string,
 	scale: number, -- on its health and coins
+	rages: boolean, -- gets furious at half its health (Config/BossRage)
 	main: boolean, -- the real boss of the location: counts for the trophy hall
 }
 
@@ -21,13 +22,13 @@ function LevelBoss.of(location: DefenseLocations.LocationConfig, level: number?)
 	local bossId = location.bossId or Bosses.default
 	local config = if level then DefenseLevels.list[level] else nil
 	if not level or not config or config.boss == "Main" then
-		return { id = bossId, name = location.bossName, scale = if config then config.bossScale else 1, main = true }
+		return { id = bossId, name = location.bossName, scale = if config then config.bossScale else 1, rages = level ~= nil, main = true }
 	end
 	local captain = if config.boss == "Captain" then Captains.of(location.id, level) else nil
 	if captain then
-		return { id = captain.id, name = captain.name, scale = config.bossScale, main = false }
+		return { id = captain.id, name = captain.name, scale = config.bossScale, rages = false, main = false }
 	end
-	return { id = bossId, name = `Jonge {location.bossName}`, scale = config.bossScale, main = false }
+	return { id = bossId, name = `Jonge {location.bossName}`, scale = config.bossScale, rages = false, main = false }
 end
 
 return LevelBoss

@@ -225,10 +225,11 @@ function BossAttacks.RocketRain(enemy: EnemyAI.Enemy, _target: Vector3, attack: 
 				warning:Destroy()
 				return
 			end
-			local rocket = effectPart("BossRocket", ROCKET_SIZE, CFrame.new(impact + Vector3.new(0, ROCKET_START_HEIGHT, 0)), config.color or Bosses.rocketColor, 0)
-			rocket.Material = Enum.Material.Metal
+			local size = config.size or ROCKET_SIZE
+			local rocket = effectPart("BossRocket", size, CFrame.new(impact + Vector3.new(0, ROCKET_START_HEIGHT, 0)), config.color or Bosses.rocketColor, 0)
+			rocket.Material = if config.glowing then Enum.Material.Neon else Enum.Material.Metal
 			local fall = TweenService:Create(rocket, TweenInfo.new(config.fallTime, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
-				CFrame = CFrame.new(impact + Vector3.new(0, ROCKET_SIZE.Y / 2, 0)),
+				CFrame = CFrame.new(impact + Vector3.new(0, size.Y / 2, 0)),
 			})
 			fall.Completed:Connect(function()
 				rocket:Destroy()

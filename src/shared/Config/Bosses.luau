@@ -42,6 +42,8 @@ export type RocketRainConfig = {
 	spread: number, -- studs around the player for the other rockets
 	radius: number, -- studs of each impact
 	fallTime: number, -- seconds a rocket takes to come down
+	size: Vector3?, -- of what falls; nil = a rocket
+	glowing: boolean?, -- made of light instead of metal
 	damage: number,
 	text: string,
 }

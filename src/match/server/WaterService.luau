@@ -28,6 +28,7 @@ local ENEMY_TAG = "Enemy"
 local CHECK_INTERVAL = 0.1 -- seconds
 local PLAYER_FEET_OFFSET = 3 -- studs from a player's HumanoidRootPart down to the feet
 local SURFACE_MARGIN = 0.1 -- feet must be this far below the water top to count as wading
+local POOL_REACH = 2 -- studs above or below a puddle that still count
 local DEPTH_MARGIN = 2 -- studs below the water bottom that still count (feet on the mud)
 
 local EnemyAttr = GameState.EnemyAttributes
@@ -56,6 +57,33 @@ local function collectWater()
 	end
 end
 
+export type Pool = { center: Vector3, radius: number }
+local pools: { Pool } = {} -- round puddles that come and go during a match
+
+-- A puddle that slows like the water of the map, until removePool.
+function WaterService.addPool(center: Vector3, radius: number): Pool
+	local pool = { center = center, radius = radius }
+	table.insert(pools, pool)
+	return pool
+end
+
+function WaterService.removePool(pool: Pool)
+	local index = table.find(pools, pool)
+	if index then
+		table.remove(pools, index)
+	end
+end
+
+local function inPool(feet: Vector3): boolean
+	for _, pool in pools do
+		local away = feet - pool.center
+		if math.abs(away.Y) <= POOL_REACH and Vector2.new(away.X, away.Z).Magnitude <= pool.radius then
+			return true
+		end
+	end
+	return false
+end
+
 local function inWater(feet: Vector3, parts: { BasePart }?): boolean
 	local list: { BasePart } = parts or waterParts
 	for _, part in list do
@@ -80,7 +108,8 @@ local function updatePlayer(player: Player)
 	if not humanoid or not root or not root:IsA("BasePart") then
 		return
 	end
-	local wading = humanoid.Health > 0 and inWater(root.Position - Vector3.new(0, PLAYER_FEET_OFFSET, 0))
+	local feet = root.Position - Vector3.new(0, PLAYER_FEET_OFFSET, 0)
+	local wading = humanoid.Health > 0 and (inWater(feet) or inPool(feet))
 	local drySpeed = humanoid:GetAttribute(DRY_SPEED_ATTRIBUTE)
 	if wading and typeof(drySpeed) ~= "number" then
 		humanoid:SetAttribute(DRY_SPEED_ATTRIBUTE, humanoid.WalkSpeed)
@@ -161,15 +190,17 @@ function WaterService:Start()
 	end)
 
 	local elapsed = 0
+	local hadPools = false
 	RunService.Heartbeat:Connect(function(dt)
 		elapsed += dt
 		if elapsed < CHECK_INTERVAL then
 			return
 		end
 		elapsed = 0
-		if #waterParts == 0 then
+		if #waterParts == 0 and #pools == 0 and not hadPools then
 			return
 		end
+		hadPools = #pools > 0 -- one more round after the last puddle, to give everyone their speed back
 		for _, player in Players:GetPlayers() do
 			updatePlayer(player)
 		end

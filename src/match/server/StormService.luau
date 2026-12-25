@@ -64,14 +64,18 @@ local function setLights(on: boolean)
 	end
 end
 
+-- The lights of the map out, with flashlights on for everyone, or back on (also match/server/BossRage).
+function StormService.setOutage(out: boolean)
+	ReplicatedStorage:SetAttribute(Attr.StormOutage, out)
+	setLights(not out)
+end
+
 local function strike()
 	local settings = StoryStages.storm
 	announce(settings.text)
-	ReplicatedStorage:SetAttribute(Attr.StormOutage, true)
-	setLights(false)
+	StormService.setOutage(true)
 	task.wait(settings.outage)
-	setLights(true)
-	ReplicatedStorage:SetAttribute(Attr.StormOutage, false)
+	StormService.setOutage(false)
 end
 
 function StormService:Start()

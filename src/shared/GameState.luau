@@ -48,6 +48,7 @@ local GameState = {
 		BossHealth = "BossHealth",
 		BossMaxHealth = "BossMaxHealth",
 		BossId = "BossId", -- key in Config/Bosses of the boss this match uses (set by the Boss role)
+		BossRaging = "BossRaging", -- true while the boss of level 7 is furious (match/server/BossRage)
 		SearchStep = "SearchStep", -- story: "<step id>:<kind>" of the step being played ("" = none; Config/StorySearch)
 		SearchLight = "SearchLight", -- story: true while a step needs the flashlight (marks)
 		StormOutage = "StormOutage", -- true while the storm has knocked out the lights (story stage 12, Wolkeneiland)

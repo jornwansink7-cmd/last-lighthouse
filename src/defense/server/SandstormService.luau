@@ -28,6 +28,10 @@ local function playing(): boolean
 	return ReplicatedStorage:GetAttribute(Attr.MatchState) == GameState.MatchStates.Playing
 end
 
+local function raging(): boolean
+	return ReplicatedStorage:GetAttribute(Attr.BossRaging) == true
+end
+
 local function fadeTo(density: number, haze: number, color: Color3)
 	local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
 	if atmosphere then
@@ -55,6 +59,9 @@ local function storm(location: DefenseLocations.LocationConfig)
 	end
 	fadeTo(settings.density, settings.haze, settings.color)
 	waitWhilePlaying(settings.duration)
+	if raging() then
+		return -- the furious boss keeps the storm going (match/server/BossRage)
+	end
 	local calm = Themes[location.theme].atmosphere
 	fadeTo(calm.density, calm.haze, calm.color)
 end
@@ -63,7 +70,7 @@ function SandstormService:Start()
 	while true do
 		local location = currentLocation()
 		if location and location.sandstorm and playing() then
-			if waitWhilePlaying(DefenseLocations.sandstorm.interval) then
+			if waitWhilePlaying(DefenseLocations.sandstorm.interval) and not raging() then
 				storm(location)
 			end
 		else

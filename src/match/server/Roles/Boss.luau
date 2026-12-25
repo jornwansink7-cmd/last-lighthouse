@@ -11,6 +11,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Bosses = require(ReplicatedStorage.Shared.Config.Bosses)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Rage = require(ReplicatedStorage.Shared.Config.BossRage)
+local BossRage = require(script.Parent.Parent.BossRage)
 local BossAttacks = require(script.Parent.Parent.BossAttacks)
 local EnemyAI = require(script.Parent.Parent.EnemyAI)
 local WorldSound = require(script.Parent.Parent.WorldSound)
@@ -27,6 +29,13 @@ function Boss.setBossId(id: string?)
 	bossId = if id and Bosses.list[id] then id else Bosses.default
 	-- EnemyModels and EnemyService read it here (colours, health) without requiring this module.
 	ReplicatedStorage:SetAttribute(Attr.BossId, bossId)
+end
+
+local danger: Rage.Danger? = nil -- set: this boss gets furious at half its health
+
+-- Level 7: the boss gets furious and this danger starts (nil = it stays calm).
+function Boss.setRage(newDanger: Rage.Danger?)
+	danger = newDanger
 end
 
 local function clearHealthBar()
@@ -76,7 +85,7 @@ local function useSpecial(enemy: EnemyAI.Enemy, config: Bosses.BossConfig, targe
 	local now = os.clock()
 	enemy.state.lastSpecial = attackId
 	enemy.state.busyUntil = now + busy
-	enemy.state.nextSpecial = now + busy + config.specialInterval
+	enemy.state.nextSpecial = now + busy + config.specialInterval * (if enemy.state.raging then Rage.interval else 1)
 end
 
 -- A guarding boss (config.guardRadius): is any player close to the place it guards?
@@ -113,6 +122,13 @@ function Boss.step(enemy: EnemyAI.Enemy, dt: number)
 	local now = os.clock()
 	if now < enemy.state.busyUntil then
 		return -- stands still during a special attack
+	end
+	if danger and not enemy.state.raging and enemy.humanoid.Health <= enemy.humanoid.MaxHealth * Rage.at then
+		enemy.state.raging = true
+		enemy.state.busyUntil = now + Rage.pause
+		enemy.state.nextSpecial = now + Rage.dangerDelay + Bosses.announceTime
+		BossRage.begin(enemy, danger)
+		return
 	end
 	if now >= enemy.state.nextSpecial then
 		local nearest: Vector3? = nil
