@@ -7,13 +7,17 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
+local UiImages = require(ReplicatedStorage.Shared.Config.UiImages)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
+local Relief = require(ReplicatedStorage.Shared.Relief)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local SearchPanel = require(script.Parent.SearchPanel)
 
 local colors = SearchPanel.colors
-local DIAL_MARKS = 40 -- stripes on the scale
+local sprites = UiImages.sprites
+local KNOB_TURN = 2.7 -- degrees per step of the dial
+local NEEDLE_EDGE = 6 -- pixels the needle stays away from both ends of the scale
 local ACTION = "SearchRadioDial"
 
 local function open(panel: Frame, data: { [string]: any }, finish: SearchPanel.Finish): () -> ()
@@ -23,22 +27,25 @@ local function open(panel: Frame, data: { [string]: any }, finish: SearchPanel.F
 	local speed = tonumber(data.speed) or 30
 	SearchPanel.title(panel, "Radio afstemmen")
 	local info = SearchPanel.text(panel, "Info", "Draai met A en D tot je een stem hoort", 20, 70)
-	-- The dial: a lit paper scale with stripes, a red needle runs over it.
-	local bar = SearchPanel.plate(panel, "Dial", 114, 72)
-	bar.BackgroundColor3 = colors.note
-	for index = 1, DIAL_MARKS - 1 do
-		local long = index % 5 == 0
-		UiKit.frame(bar, "Mark", colors.ink, UDim2.new(index / DIAL_MARKS, -1, 0, 0), UDim2.new(0, 2, if long then 0.55 else 0.3, 0))
-	end
-	local needle = UiKit.frame(bar, "Needle", colors.red, UDim2.fromScale(0, 0), UDim2.new(0, 5, 1, 0))
+	-- A wooden radio: a red needle runs over the lit scale and the knob turns along.
+	Relief.icon(panel, "Radio", sprites.radio, UDim2.fromOffset(40, 106), UDim2.fromOffset(444, 178))
+	local bar = UiKit.frame(panel, "Dial", colors.note, UDim2.fromOffset(60, 122), UDim2.fromOffset(404, 62))
+	bar.BackgroundTransparency = 1
+	Relief.setSunken(bar, true)
+	local needle = UiKit.frame(bar, "Needle", colors.red, UDim2.fromScale(0, 0), UDim2.new(0, 4, 1, 0))
+	UiKit.border(needle, colors.shadow, 1).Transparency = 0.6
+	local knob = Relief.icon(panel, "Knob", sprites.knob, UDim2.fromOffset(414, 234), UDim2.fromOffset(56, 56))
+	knob.AnchorPoint = Vector2.new(0.5, 0.5)
 	needle.AnchorPoint = Vector2.new(0.5, 0)
-	local caption = SearchPanel.text(panel, "SignalCaption", "Ontvangst", 17, 194)
+	local caption = SearchPanel.text(panel, "SignalCaption", "Ontvangst", 17, 196)
+	caption.TextColor3 = colors.cream
 	caption.TextXAlignment = Enum.TextXAlignment.Left
-	caption.Position = UDim2.fromOffset(42, 194)
-	local signal = PostKit.bar(panel, UDim2.fromOffset(142, 202), UDim2.new(1, -184, 0, 14), colors.green)
+	caption.Position = UDim2.fromOffset(214, 196)
+	caption.Size = UDim2.fromOffset(140, 28)
+	local signal = PostKit.bar(panel, UDim2.fromOffset(214, 230), UDim2.fromOffset(140, 20), colors.green)
 	signal.Size = UDim2.fromScale(0, 1)
-	local left = SearchPanel.button(panel, "Left", "<", UDim2.new(0.5, -150, 0, 246), UDim2.fromOffset(120, 60))
-	local right = SearchPanel.button(panel, "Right", ">", UDim2.new(0.5, 30, 0, 246), UDim2.fromOffset(120, 60))
+	local left = SearchPanel.button(panel, "Left", "<", UDim2.new(0.5, -140, 0, 296), UDim2.fromOffset(130, 50))
+	local right = SearchPanel.button(panel, "Right", ">", UDim2.new(0.5, 10, 0, 296), UDim2.fromOffset(130, 50))
 	local value = if target > 50 then 5 else 95
 	local direction = 0
 	local held = 0
@@ -77,7 +84,8 @@ local function open(panel: Frame, data: { [string]: any }, finish: SearchPanel.F
 		end
 		local move = if direction ~= 0 then direction else buttonHeld
 		value = math.clamp(value + move * speed * dt, 0, 100)
-		needle.Position = UDim2.fromScale(value / 100, 0)
+		needle.Position = UDim2.new(value / 100, (50 - value) / 50 * NEEDLE_EDGE, 0, 0)
+		knob.Rotation = (value - 50) * KNOB_TURN
 		local off = math.abs(value - target)
 		local strength = math.clamp(1 - off / 30, 0, 1)
 		signal.Size = UDim2.fromScale(strength, 1)

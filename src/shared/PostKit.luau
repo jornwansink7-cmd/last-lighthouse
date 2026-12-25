@@ -23,6 +23,8 @@ local NOTE_HEIGHT = 300 -- room for the longest text
 local RULER = 100
 local TUBE_FROM = 9 -- bars at least this high are a glass tube
 
+local SPEECH_TAIL = Vector2.new(34, 20)
+
 local PostKit = {}
 
 export type Gauge = {
@@ -525,18 +527,22 @@ function PostKit.setEnabled(button: TextButton, enabled: boolean, color: Color3)
 end
 
 -- What someone in the world says: a note of paper `lift` studs above `anchor`. Returns it (switched
--- off) and its text.
-function PostKit.speech(anchor: BasePart, lift: number): (BillboardGui, TextLabel)
+-- off) and its text. `forward`: studs towards the camera, so nothing hangs in front of it.
+function PostKit.speech(anchor: BasePart, lift: number, forward: number?): (BillboardGui, TextLabel)
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "Speech"
-	gui.Size = UDim2.fromOffset(300, 78)
-	gui.StudsOffset = Vector3.new(0, lift, 0)
+	gui.Size = UDim2.fromOffset(300, 78 + SPEECH_TAIL.Y)
+	gui.StudsOffset = Vector3.new(0, lift, forward or 0)
 	gui.MaxDistance = 60
 	gui.LightInfluence = 0
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Adornee = anchor
 	gui.Enabled = false
-	local paper = PostKit.paper(gui, "Paper", UDim2.fromOffset(2, 2), UDim2.new(1, -4, 1, -4))
+	local paper = PostKit.paper(gui, "Paper", UDim2.fromOffset(2, 2), UDim2.new(1, -4, 1, -4 - SPEECH_TAIL.Y))
+	local tail = Relief.icon(gui, "Tail", sprites.speechTail, UDim2.new(0.5, 0, 1, -SPEECH_TAIL.Y - 3), UDim2.fromOffset(SPEECH_TAIL.X, SPEECH_TAIL.Y))
+	tail.AnchorPoint = Vector2.new(0.5, 0)
+	tail.ImageColor3 = colors.paper
+	tail.ZIndex = 2
 	local label = PostKit.text(paper, "Text", "", 18, colors.ink)
 	label.TextXAlignment = Enum.TextXAlignment.Center
 	label.TextWrapped = true

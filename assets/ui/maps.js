@@ -3,6 +3,7 @@
 // The places lie exactly where ChartMenu.routePoint puts them.
 const W = 412, H = 480;
 function route(count) {
+  if (count <= 3) return [[.12, .92], [.85, .5], [.25, .06]].map(([x, y]) => [52 + x * (W - 104), 76 + y * (H - 152)]); // SHORT_ROUTE
   const roomX = W - 52 * 2, roomY = H - 76 * 2, columns = Math.ceil(Math.sqrt(count)), rows = Math.ceil(count / columns);
   return Array.from({ length: count }, (_, i) => {
     const row = Math.floor(i / columns); let column = i % columns;

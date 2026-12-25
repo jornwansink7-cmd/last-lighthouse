@@ -475,6 +475,7 @@ local LobbyModels = {
 		menuDistance = 16, -- studs: walk further away and the menu closes (the server allows Reroll.distance)
 		greetDistance = 14, -- studs: closer than this he says something
 		talkTime = 4, -- seconds a line stays
+		speechForward = 4, -- studs his note hangs towards you: in front of the awning and its lamps
 		hopEvery = 6, -- seconds between his little hops and head tilts (on average)
 		flapTime = 0.9, -- seconds his wings flap during a reroll
 		lines = {

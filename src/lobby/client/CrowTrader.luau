@@ -122,7 +122,7 @@ function CrowTrader.start(restored: Instance)
 	home = LobbyModels.frame(spot) * CFrame.new(config.offset)
 	local anchor = restored:WaitForChild("CrowSpot", 30)
 	if anchor and anchor:IsA("BasePart") then
-		bubble, bubbleLabel = PostKit.speech(anchor, 1.6)
+		bubble, bubbleLabel = PostKit.speech(anchor, 1.6, config.speechForward)
 	end
 	task.spawn(function()
 		local ok, err = (pcall :: any)(load, restored)

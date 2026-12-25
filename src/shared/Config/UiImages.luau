@@ -54,6 +54,16 @@ UiImages.sprites = {
 	wheelHandle = sprite(94694252833655),
 	stud = sprite(131644479128612),
 	wheelPointer = sprite(78177529850389),
+	-- The search games of Story (assets/ui/sprites.js says where the moving parts go).
+	lockPlate = sprite(109317977831332), -- 444 x 118
+	pick = sprite(96508767310103), -- 24 x 104
+	safeDoor = sprite(114030533989660), -- 444 x 296
+	seaView = sprite(115032898286110), -- 430 x 116
+	seaFront = sprite(138427049782023), -- 460 x 60
+	bobber = sprite(117533251470381), -- 28 x 56
+	radio = sprite(108115280775924), -- 444 x 178
+	knob = sprite(81911192916178), -- 56 x 56
+	speechTail = sprite(112712108585694), -- 34 x 20, white
 	compass = sprite(110500410714219),
 	tower = sprite(72120343605667), -- the lighthouse of the loading screen
 }
@@ -86,6 +96,10 @@ UiImages.maps = {
 	Stage13 = map(98827083773892, 255, 243, 184),
 	Stage14 = map(103951839793944, 255, 217, 138),
 	Stage15 = map(121686423396570, 255, 212, 90),
+	-- Areas of the Schrootexpeditie (assets/ui/expedition_maps.js)
+	Outskirts = map(104900809307439, 255, 224, 138),
+	Factory = map(130181182701970, 255, 224, 138),
+	Military = map(88129441651263, 255, 224, 138),
 } :: { [string]: Map }
 
 return UiImages

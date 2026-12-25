@@ -1,16 +1,20 @@
 --!strict
--- Picking a lock: a needle sweeps over a bar; press (click, space or E) while it is in the green part.
+-- Picking a lock: a pick sweeps over a bar; press (click, space or E) while it is in the green part.
 -- `hits` good presses open the lock; one miss makes noise (the server sends enemies).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
+local UiImages = require(ReplicatedStorage.Shared.Config.UiImages)
+local Relief = require(ReplicatedStorage.Shared.Relief)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local SearchPanel = require(script.Parent.SearchPanel)
 
 local colors = SearchPanel.colors
+local sprites = UiImages.sprites
+local PICK_TOP = 6 -- pixels from the top of the slot to the tip of the pick
 
 local function open(panel: Frame, data: { [string]: any }, finish: SearchPanel.Finish): () -> ()
 	local hits = tonumber(data.hits) or 3
@@ -18,12 +22,18 @@ local function open(panel: Frame, data: { [string]: any }, finish: SearchPanel.F
 	local zoneWidth = tonumber(data.zone) or 0.15
 	local shrink = tonumber(data.shrink) or 0
 	SearchPanel.title(panel, "Slot openbreken")
-	local info = SearchPanel.text(panel, "Info", `Klik als de naald in het groen staat (0/{hits})`, 20, 74)
-	local bar = SearchPanel.plate(panel, "Bar", 132, 74)
+	local info = SearchPanel.text(panel, "Info", `Klik als de loper in het groen staat (0/{hits})`, 20, 74)
+	-- The slot in the brass plate; the pick sticks into it from below.
+	Relief.icon(panel, "Plate", sprites.lockPlate, UDim2.fromOffset(40, 112), UDim2.fromOffset(444, 118))
+	local lamps = SearchPanel.lamps(panel, hits, 134)
+	local bar = UiKit.frame(panel, "Bar", colors.shadow, UDim2.fromOffset(70, 158), UDim2.fromOffset(384, 44))
+	bar.BackgroundTransparency = 1
 	local zone = UiKit.frame(bar, "Zone", colors.green, UDim2.fromScale(0.5, 0), UDim2.fromScale(zoneWidth, 1))
-	local needle = UiKit.frame(bar, "Needle", colors.cream, UDim2.fromScale(0, -0.1), UDim2.new(0, 5, 1.2, 0))
+	Relief.shade(zone, 0)
+	local needle = Relief.icon(bar, "Needle", sprites.pick, UDim2.fromOffset(0, PICK_TOP), UDim2.fromOffset(24, 104))
+	needle.ZIndex = 3
 	needle.AnchorPoint = Vector2.new(0.5, 0)
-	local button = SearchPanel.button(panel, "Press", "Nu!", UDim2.new(0.5, -110, 0, 244), UDim2.fromOffset(220, 62), colors.red)
+	local button = SearchPanel.button(panel, "Press", "Nu!", UDim2.new(0.5, -110, 0, 288), UDim2.fromOffset(220, 56), colors.red)
 	local random = Random.new()
 	local good = 0
 	local over = false
@@ -45,9 +55,10 @@ local function open(panel: Frame, data: { [string]: any }, finish: SearchPanel.F
 		local left = zone.Position.X.Scale
 		if at >= left and at <= left + zoneWidth then
 			good += 1
+			lamps(good)
 			SoundPlayer.play("LockPin")
 			UiKit.flash(zone, colors.note)
-			info.Text = `Klik als de naald in het groen staat ({good}/{hits})`
+			info.Text = `Klik als de loper in het groen staat ({good}/{hits})`
 			if good >= hits then
 				over = true
 				info.Text = "Open!"
@@ -73,7 +84,7 @@ local function open(panel: Frame, data: { [string]: any }, finish: SearchPanel.F
 	local step = RunService.RenderStepped:Connect(function(dt: number)
 		if not over then
 			t += dt
-			needle.Position = UDim2.fromScale(needleAt(), -0.1)
+			needle.Position = UDim2.new(needleAt(), 0, 0, PICK_TOP)
 		end
 	end)
 	return function()

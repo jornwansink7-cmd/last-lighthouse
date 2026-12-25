@@ -9,6 +9,7 @@ local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 
 local colors = Theme.post.colors
+local LAMP, LAMP_STEP = 20, 30
 local INSET = 7 -- pixels between the edge of a plate and what moves on it
 
 local SearchPanel = {}
@@ -39,6 +40,21 @@ function SearchPanel.plate(parent: Instance, name: string, y: number, height: nu
 	local plate = PostKit.plate(parent, name, UDim2.fromOffset(40, y), UDim2.new(1, -80, 0, height))
 	local inside = UiKit.frame(plate, "Inside", colors.enamel, UDim2.fromOffset(INSET, INSET), UDim2.new(1, -INSET * 2, 1, -INSET * 2))
 	return inside
+end
+
+-- A row of lamps that turn green one by one. `y`: their middle. Returns how to set how many are lit.
+function SearchPanel.lamps(parent: Instance, count: number, y: number): (lit: number) -> ()
+	local stones: { Frame } = {}
+	for index = 1, count do
+		stones[index] = PostKit.stone(parent, UDim2.new(0.5, (index - (count + 1) / 2) * LAMP_STEP, 0, y), LAMP, "")
+	end
+	local function set(lit: number)
+		for index, stone in stones do
+			stone.BackgroundColor3 = if index <= lit then colors.green else colors.inkMuted
+		end
+	end
+	set(0)
+	return set
 end
 
 function SearchPanel.button(parent: Instance, name: string, text: string, position: UDim2, size: UDim2, color: Color3?): TextButton

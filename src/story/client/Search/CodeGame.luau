@@ -4,11 +4,14 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
+local UiImages = require(ReplicatedStorage.Shared.Config.UiImages)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
+local Relief = require(ReplicatedStorage.Shared.Relief)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local SearchPanel = require(script.Parent.SearchPanel)
 
 local colors = SearchPanel.colors
+local KEYS_TOP, KEY_STEP = 140, 48
 local NUMBER_KEYS: { [Enum.KeyCode]: string } = {
 	[Enum.KeyCode.Zero] = "0", [Enum.KeyCode.One] = "1", [Enum.KeyCode.Two] = "2", [Enum.KeyCode.Three] = "3",
 	[Enum.KeyCode.Four] = "4", [Enum.KeyCode.Five] = "5", [Enum.KeyCode.Six] = "6", [Enum.KeyCode.Seven] = "7",
@@ -21,7 +24,8 @@ local NUMBER_KEYS: { [Enum.KeyCode]: string } = {
 local function open(panel: Frame, data: { [string]: any }, finish: SearchPanel.Finish): () -> ()
 	local digits = tonumber(data.digits) or 4
 	SearchPanel.title(panel, "Kluis")
-	local plate = PostKit.plate(panel, "Plate", UDim2.new(0.5, -84, 0, 68), UDim2.fromOffset(164, 50))
+	Relief.icon(panel, "Door", UiImages.sprites.safeDoor, UDim2.fromOffset(40, 62), UDim2.fromOffset(444, 296))
+	local plate = PostKit.plate(panel, "Plate", UDim2.new(0.5, -84, 0, 80), UDim2.fromOffset(164, 50))
 	local display = PostKit.text(plate, "Display", string.rep("_ ", digits), 32, colors.note, true)
 	display.TextXAlignment = Enum.TextXAlignment.Center
 	display.Position = UDim2.fromOffset(0, 3)
@@ -50,21 +54,21 @@ local function open(panel: Frame, data: { [string]: any }, finish: SearchPanel.F
 		over = true
 		finish(true, typed)
 	end
-	local size = 48
+	local size = 44
 	for i = 0, 9 do
 		local column = (if i == 0 then 1 else (i - 1) % 3)
 		local row = if i == 0 then 3 else math.floor((i - 1) / 3)
-		local button = SearchPanel.button(panel, `Key{i}`, tostring(i), UDim2.new(0.5, -84 + column * 58, 0, 128 + row * 54), UDim2.fromOffset(size, size))
+		local button = SearchPanel.button(panel, `Key{i}`, tostring(i), UDim2.new(0.5, -82 + column * 58, 0, KEYS_TOP + row * KEY_STEP), UDim2.fromOffset(size, size))
 		button.Activated:Connect(function()
 			add(tostring(i))
 		end)
 	end
-	local back = SearchPanel.button(panel, "Back", "<", UDim2.new(0.5, -84, 0, 128 + 3 * 54), UDim2.fromOffset(size, size))
+	local back = SearchPanel.button(panel, "Back", "<", UDim2.new(0.5, -82, 0, KEYS_TOP + 3 * KEY_STEP), UDim2.fromOffset(size, size))
 	back.Activated:Connect(function()
 		typed = string.sub(typed, 1, -2)
 		show()
 	end)
-	local ok = SearchPanel.button(panel, "Ok", "OK", UDim2.new(0.5, 32, 0, 128 + 3 * 54), UDim2.fromOffset(size, size), colors.red)
+	local ok = SearchPanel.button(panel, "Ok", "OK", UDim2.new(0.5, 34, 0, KEYS_TOP + 3 * KEY_STEP), UDim2.fromOffset(size, size), colors.red)
 	ok.Activated:Connect(submit)
 	local input = UserInputService.InputBegan:Connect(function(object: InputObject)
 		local digit = NUMBER_KEYS[object.KeyCode]

@@ -75,6 +75,7 @@ local function refresh()
 	chart.setPreview(`Expedition{selected}`, EnemyPreview.items(area.names, area.models, nil, area.health))
 	chart.setList(howRows())
 
+	chart.setTheme(area.id, reason ~= nil)
 	for index = 1, #Expeditions.list do
 		chart.setPoint(index, {
 			open = lockReason(player, index) == nil,

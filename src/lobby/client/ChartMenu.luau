@@ -48,7 +48,9 @@ local TAG_HEIGHT = 26
 local TAG_EDGE = 16 -- the middle of the tag stays this far from the edge of the chart
 local TAG_DOWN, TAG_ASIDE = { 39, -42 }, { 0, -40, 40, -80, 80 } -- places to try for the name tag, from the chosen place
 local DASH, DASH_GAP = 10, 7
-local LONG_ROUTE = 10 -- with more places the lock hangs somewhere else, between the points
+-- Where the lock hangs: between the points, so it depends on how many there are.
+local LONG_ROUTE = 10
+local LOCK_SHORT, LOCK_MIDDLE, LOCK_LONG = UDim2.fromScale(0.72, 0.76), UDim2.fromScale(0.45, 0.67), UDim2.fromScale(0.51, 0.5)
 local MAP_LOCKED = Color3.fromRGB(84, 88, 104) -- over the chart of a closed place
 
 local player = Players.LocalPlayer
@@ -199,7 +201,8 @@ local function addTheme(map: Frame, count: number): (id: string, locked: boolean
 		return image
 	end
 	local below, above = layer("ChartBelow"), layer("ChartAbove")
-	local lock = Relief.icon(map, "Lock", sprites.lock, if count > LONG_ROUTE then UDim2.fromScale(0.51, 0.5) else UDim2.fromScale(0.45, 0.67), UDim2.fromOffset(84, 95))
+	local lockAt = if count > LONG_ROUTE then LOCK_LONG elseif count > #SHORT_ROUTE then LOCK_MIDDLE else LOCK_SHORT
+	local lock = Relief.icon(map, "Lock", sprites.lock, lockAt, UDim2.fromOffset(84, 95))
 	lock.AnchorPoint = Vector2.new(0.5, 0.5)
 	lock.ZIndex = 3
 	lock.Visible = false
