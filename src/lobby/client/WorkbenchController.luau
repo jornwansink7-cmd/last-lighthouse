@@ -12,6 +12,7 @@ local RunService = game:GetService("RunService")
 
 local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
 local Attachments = require(ReplicatedStorage.Shared.Config.Attachments)
+local CoinUtil = require(ReplicatedStorage.Shared.CoinUtil)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Lobby = require(ReplicatedStorage.Shared.Config.Lobby)
@@ -247,7 +248,7 @@ local function renderInventory(collection: AttachmentUtil.Collection)
 			Remotes.get("EquipAttachment"):FireServer(selectedWeapon, attachment.id)
 		end)
 
-		local coins = AttachmentUtil.scrapCoins(attachment)
+		local coins = CoinUtil.scaled(AttachmentUtil.scrapCoins(attachment), CoinUtil.factorOf(player))
 		local confirming = confirmingScrap == attachment.id
 		local scrap = PostKit.button(card, "Scrap", if confirming then `Zeker? +{UiKit.formatNumber(coins)}` else `Ontmantel +{UiKit.formatNumber(coins)}`, UDim2.new(1, -8, 0, buttonY), UDim2.new(1, -SMALL_BUTTON.X - 31, 0, SMALL_BUTTON.Y), if confirming then colors.green else colors.enamel)
 		scrap.AnchorPoint = Vector2.new(1, 0)

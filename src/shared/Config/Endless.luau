@@ -7,7 +7,7 @@ local Endless = {
 	-- From the second round on, for every wave (compound: 0.25 = 25% more than the wave before)
 	healthPerWave = 0.25, -- five waves: about one weapon tier (Config/Power)
 	damagePerWave = 0.04,
-	coinsPerWave = 0.05,
+	coinsPerWave = 0.18,
 	extraEnemies = 0.25, -- every round has this part more enemies than the first one
 	maxEnemies = 24, -- in one wave
 	bossRepair = 0.15, -- part of the lighthouse's health that comes back when the boss falls
@@ -21,7 +21,7 @@ local Endless = {
 	stopConfirmTime = 4, -- seconds in which the second press counts
 
 	-- Ranking: the highest wave of every player, one OrderedDataStore per location
-	storeName = "EndlessBest_v1_", -- + location id
+	storeName = "EndlessBest_v2_", -- + location id (v2: big numbers, everyone started over)
 	rankingSize = 10,
 	rankingStep = 20, -- seconds between reading two locations (DataStore limits)
 	boardTime = 8, -- seconds a location stays on the board in the Trofeeënhal

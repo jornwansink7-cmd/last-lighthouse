@@ -38,14 +38,14 @@ end
 local function richText(text: string): string
 	local escaped = string.gsub(string.gsub(string.gsub(text, "&", "&amp;"), "<", "&lt;"), ">", "&gt;")
 	local title = `<font color="{hex(Theme.post.colors.brassDark)}">%0</font>`
-	return (string.gsub(escaped, "%+%d+", title))
+	return (string.gsub(escaped, "%+[%d%.,]*%d[KMB]?", title))
 end
 
 -- "+15" and "+15 coins" are coins, "+15 Schroot" is Schroot, "+15 HP" is neither.
 local function earned(text: string): UiImages.Sprite?
-	local after = string.match(string.lower(text), "%+[%d%.]+%s*(%a*)")
+	local after = string.match(string.lower(text), "%+[%d%.,]+[kmb]?%s*(%a*)")
 	return if after == "schroot" then UiImages.sprites.scrap
-		elseif after == "coins" or (after == "" and string.match(text, "%d$")) then UiImages.sprites.coin
+		elseif after == "coins" or (after == "" and string.match(text, "[%dKMB]$")) then UiImages.sprites.coin
 		else nil
 end
 

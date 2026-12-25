@@ -38,7 +38,7 @@ local Lobby = {
 
 	-- Trofeeënhal (upgrade TrophyHall): statues of defeated bosses and the kills ranking
 	trophyHallUpgradeId = "TrophyHall",
-	leaderboardStoreName = "TotalKills_v1", -- OrderedDataStore with everyone's total kills
+	leaderboardStoreName = "TotalKills_v2", -- OrderedDataStore with everyone's total kills
 	leaderboardSize = 10, -- names on the board
 	leaderboardRefresh = 120, -- seconds between two updates of the board (DataStore limits)
 	leaderboardJoinDelay = 10, -- seconds after someone joins before the board updates once extra

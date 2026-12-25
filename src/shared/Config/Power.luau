@@ -7,11 +7,17 @@
 
 local Power = {
 	tierStep = 3, -- F to SSS: x6561
+	coinStep = 2.44, -- coins per kill for every level: the same growth as DefenseLocations.coinsPerLocation
 }
 
 -- The multiplier on damage or health at a power level (may lie between two tiers).
 function Power.factor(level: number): number
 	return Power.tierStep ^ level
+end
+
+-- The multiplier on the coins of a kill at a power level (Story and the Schrootexpeditie).
+function Power.coins(level: number): number
+	return Power.coinStep ^ level
 end
 
 return Power

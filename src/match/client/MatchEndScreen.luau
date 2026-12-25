@@ -190,7 +190,7 @@ function MatchEndScreen.create(menuName: string): EndScreen
 				local attachment = item.attachment
 				rewardCaption.Text = if item.scrapCoins > 0 then "Je inventaris is vol: ontmanteld" else "Nieuw attachment"
 				rewardName.Text = AttachmentUtil.title(attachment)
-				rewardText.Text = if item.scrapCoins > 0 then `+{item.scrapCoins} coins` else AttachmentUtil.describe(attachment)
+				rewardText.Text = if item.scrapCoins > 0 then `+{UiKit.formatNumber(item.scrapCoins)} coins` else AttachmentUtil.describe(attachment)
 				rewardTier.Text = AttachmentUtil.tierOf(attachment)
 				rewardTier.BackgroundColor3 = AttachmentUtil.tierColor(attachment)
 			end

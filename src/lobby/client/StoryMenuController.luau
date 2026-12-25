@@ -15,6 +15,8 @@ local StorySearch = require(ReplicatedStorage.Shared.Config.StorySearch)
 local StoryStages = require(ReplicatedStorage.Shared.Config.StoryStages)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local CoinUtil = require(ReplicatedStorage.Shared.CoinUtil)
+local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local ChestUtil = require(ReplicatedStorage.Shared.ChestUtil)
 local StoryProgress = require(ReplicatedStorage.Shared.StoryProgress)
@@ -83,7 +85,7 @@ local function rewardRows(stage: number, config: StoryStages.StageConfig): { Cha
 	end
 	for _, step in stepsOf(config) do
 		if step.coins then
-			table.insert(rows, { text = "Een schat", value = `+{step.coins} coins`, color = colors.coin })
+			table.insert(rows, { text = "Een schat", value = `+{NumberFormat.short(CoinUtil.scaled(step.coins, StoryStages.scaling(stage, selectedDifficulty).coins))} coins`, color = colors.coin })
 		end
 	end
 	if config.rescue then

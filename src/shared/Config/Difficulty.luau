@@ -23,6 +23,7 @@ export type StoryDifficulty = {
 export type ExpeditionDifficulty = {
 	power: number, -- weapon tiers more than Normal asks for
 	damage: number,
+	coins: number, -- multiplier on coins per kill
 	scrap: number, -- multiplier on the scrap of every pile and the boss, and on the backpack
 }
 
@@ -59,7 +60,7 @@ local Difficulty = {
 			power = 0.4,
 			enemyHealth = 1,
 			enemyDamage = 1.07,
-			coins = 2,
+			coins = 1.5,
 			requires = "Normal",
 		},
 		Nightmare = {
@@ -68,7 +69,7 @@ local Difficulty = {
 			power = 1.5,
 			enemyHealth = 1,
 			enemyDamage = 1.5, -- far less than the health: a player has about 100 HP
-			coins = 4,
+			coins = 3,
 			requires = "Hard",
 		},
 		-- Starts as strong as Normal and grows (Config/Endless)
@@ -85,13 +86,13 @@ local Difficulty = {
 	story = {
 		Normal = { power = 0, damage = 1, coins = 1, tierUp = 0, color = Color3.fromRGB(58, 112, 84) },
 		Hard = { power = 1, damage = 1.3, coins = 1.5, tierUp = 0.25, color = Color3.fromRGB(190, 100, 30) },
-		Nightmare = { power = 2, damage = 1.5, coins = 2.5, tierUp = 0.5, color = Color3.fromRGB(120, 50, 140) },
+		Nightmare = { power = 2, damage = 1.5, coins = 3, tierUp = 0.5, color = Color3.fromRGB(120, 50, 140) },
 	} :: { [string]: StoryDifficulty },
 	-- And in the Schrootexpeditie (counted per area)
 	expedition = {
-		Normal = { power = 0, damage = 1, scrap = 1 },
-		Hard = { power = 1, damage = 1.3, scrap = 1.5 },
-		Nightmare = { power = 2, damage = 1.5, scrap = 2.5 },
+		Normal = { power = 0, damage = 1, coins = 1, scrap = 1 },
+		Hard = { power = 1, damage = 1.3, coins = 1.5, scrap = 1.5 },
+		Nightmare = { power = 2, damage = 1.5, coins = 3, scrap = 2.5 },
 	} :: { [string]: ExpeditionDifficulty },
 }
 

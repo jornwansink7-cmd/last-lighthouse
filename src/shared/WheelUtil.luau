@@ -5,6 +5,8 @@
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local CoinUtil = require(ReplicatedStorage.Shared.CoinUtil)
+local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local Wheel = require(ReplicatedStorage.Shared.Config.Wheel)
 
 export type State = {
@@ -68,6 +70,19 @@ function WheelUtil.useSpin(state: State, today: number): (boolean, boolean)
 		return true, false
 	end
 	return false, false
+end
+
+-- How much a prize gives; `factor` = CoinUtil.factor of the player (counts for coins only).
+function WheelUtil.amount(prize: Wheel.Prize, factor: number): number
+	return if prize.kind == "Coins" then CoinUtil.scaled(prize.amount, factor) else prize.amount
+end
+
+function WheelUtil.text(prize: Wheel.Prize, factor: number): string
+	return prize.text or `{NumberFormat.short(WheelUtil.amount(prize, factor))} coins`
+end
+
+function WheelUtil.short(prize: Wheel.Prize, factor: number): { string }
+	return prize.short or { NumberFormat.short(WheelUtil.amount(prize, factor)), "coins" }
 end
 
 function WheelUtil.roll(random: Random): Wheel.Prize

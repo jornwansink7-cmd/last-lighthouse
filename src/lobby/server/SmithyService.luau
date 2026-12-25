@@ -13,6 +13,7 @@ local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Lobby = require(ReplicatedStorage.Shared.Config.Lobby)
+local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
@@ -54,7 +55,7 @@ local function onBuyChest(player: Player)
 	end
 	local price = Chests.list[stage].price
 	if not DataService.trySpendCoins(player, price) then
-		toast(player, `Je hebt {price - DataService.getCoins(player)} coins te weinig`, Kinds.Bad)
+		toast(player, `Je hebt {NumberFormat.short(price - DataService.getCoins(player))} coins te weinig`, Kinds.Bad)
 		return
 	end
 	DataService.addChests(player, stage, Difficulty.default, 1)

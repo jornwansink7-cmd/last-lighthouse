@@ -4,6 +4,7 @@
 
 local ChestUtil = require(script.Parent.ChestUtil)
 local Guide = require(script.Parent.Config.Guide)
+local NumberFormat = require(script.Parent.NumberFormat)
 local Upgrades = require(script.Parent.Config.Upgrades)
 
 export type State = {
@@ -39,7 +40,7 @@ end
 function GuideUtil.text(stepId: string, state: State): string
 	local upgrade = Upgrades.list[state.upgradesBought + 1]
 	local missing = if upgrade then math.max(0, upgrade.price - state.coins) else 0
-	return (string.gsub(Guide.steps[stepId].text, "{coins}", tostring(missing)))
+	return (string.gsub(Guide.steps[stepId].text, "{coins}", NumberFormat.short(missing)))
 end
 
 -- The flags as an attribute: comma-separated.

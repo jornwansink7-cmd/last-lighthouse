@@ -9,7 +9,7 @@
 local Difficulty = require(script.Parent.Difficulty)
 local Power = require(script.Parent.Power)
 
-export type Scaling = { health: number, damage: number, scrap: number }
+export type Scaling = { health: number, damage: number, coins: number, scrap: number }
 
 export type LootKind = { min: number, max: number, displayName: string }
 
@@ -149,7 +149,12 @@ end
 function Expeditions.scaling(areaId: string, difficultyId: string): Scaling
 	local area = Expeditions.list[Expeditions.index(areaId) or 1]
 	local mode = Difficulty.expedition[difficultyId] or Difficulty.expedition[Difficulty.default]
-	return { health = Power.factor(Expeditions.power(areaId, difficultyId)), damage = area.damage * mode.damage, scrap = area.scrap * mode.scrap }
+	return {
+		health = Power.factor(Expeditions.power(areaId, difficultyId)),
+		damage = area.damage * mode.damage,
+		coins = Power.coins(area.power) * mode.coins,
+		scrap = area.scrap * mode.scrap,
+	}
 end
 
 -- Most scrap a backpack holds in this area: as many searches on every difficulty.

@@ -490,7 +490,7 @@ local StoryStages = {
 					kind = "containers",
 					text = "Open de schatkisten",
 					find = 1,
-					coins = 150,
+					coins = 150, -- times what a kill gives more here (scaling)
 					itemTexts = {
 						"Een kist vol goud! En onderin een opgerolde kaart.",
 					},
@@ -921,7 +921,7 @@ function StoryStages.scaling(stage: number, difficultyId: string): Difficulty.Sc
 	return {
 		health = Power.factor(StoryStages.power(stage, difficultyId)),
 		damage = StoryStages.damagePerStage ^ (stage - 1) * difficulty.damage,
-		coins = difficulty.coins,
+		coins = Power.coins(StoryStages.power(stage, Difficulty.default)) * difficulty.coins,
 	}
 end
 

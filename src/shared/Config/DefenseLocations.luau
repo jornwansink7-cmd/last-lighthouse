@@ -47,7 +47,7 @@ local DefenseLocations = {
 	powerInLocation = 0.35, -- from level 1 to level 7
 	-- Every next location multiplies these once more (location 1 = 1, location 10 = the 9th power).
 	damagePerLocation = 1.08, -- location 10: x2 (a Giant still leaves you alive on Normal)
-	coinsPerLocation = 1.15, -- location 10: x3.5
+	coinsPerLocation = 2, -- goes up evenly over the levels: location 10 level 1 x512, level 7 x927
 
 	-- Sandstorm (locations with sandstorm = true): first a calm of `interval` seconds, then the air
 	-- fills with dust for `duration` seconds, so you only see enemies when they are close.
@@ -218,7 +218,7 @@ function DefenseLocations.scaling(locationId: string, level: number?): Difficult
 	return {
 		health = Power.factor(DefenseLocations.power(locationId, level)),
 		damage = DefenseLocations.damagePerLocation ^ steps,
-		coins = DefenseLocations.coinsPerLocation ^ steps,
+		coins = DefenseLocations.coinsPerLocation ^ (steps + ((level or 1) - 1) / #DefenseLevels.list),
 		speed = DefenseLocations.enemySpeed,
 	}
 end

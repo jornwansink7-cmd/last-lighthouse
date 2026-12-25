@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local LobbyModels = require(ReplicatedStorage.Shared.Config.LobbyModels)
+local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 local DataService = require(script.Parent.Common.DataService)
@@ -56,7 +57,7 @@ local function tryBuy(player: Player, index: number)
 		return
 	end
 	if not DataService.trySpendCoins(player, upgrade.price) then
-		toast(player, `Niet genoeg coins: je hebt er {upgrade.price} nodig`, Kinds.Bad)
+		toast(player, `Niet genoeg coins: je hebt er {NumberFormat.short(upgrade.price)} nodig`, Kinds.Bad)
 		return
 	end
 	DataService.addNextUpgrade(player)

@@ -169,7 +169,7 @@ local function resultText(reward: Reward): (string, Color3)
 	if reward.result == "Upgrade" then
 		return `Beter! Tier {reward.previousTier} wordt tier {reward.tier}`, Theme.post.colors.green
 	elseif reward.result == "Duplicate" then
-		return `Dubbel (je hebt al tier {reward.previousTier}): +{reward.refund} coins`, Theme.post.colors.brassDark
+		return `Dubbel (je hebt al tier {reward.previousTier}): +{UiKit.formatNumber(reward.refund)} coins`, Theme.post.colors.brassDark
 	end
 	return "Nieuw wapen!", Theme.post.colors.green
 end

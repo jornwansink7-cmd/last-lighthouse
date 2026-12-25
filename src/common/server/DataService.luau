@@ -21,6 +21,8 @@ local StoryStages = require(ReplicatedStorage.Shared.Config.StoryStages)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 local WeaponConfigs = require(ReplicatedStorage.Shared.Config.Weapons)
 local ChestUtil = require(ReplicatedStorage.Shared.ChestUtil)
+local CoinUtil = require(ReplicatedStorage.Shared.CoinUtil)
+local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
 local EnchantUtil = require(ReplicatedStorage.Shared.EnchantUtil)
 local DefenseProgress = require(ReplicatedStorage.Shared.DefenseProgress)
@@ -40,8 +42,9 @@ local ProfileStore = require(script.Parent.Packages.ProfileStore)
 
 local PlayerAttr = GameState.PlayerAttributes
 
--- A new name starts everyone with fresh data (v1: the old game design, v2: weapons without tiers).
-local STORE_NAME = "PlayerData_v3"
+-- A new name starts everyone with fresh data (v1: the old game design, v2: weapons without tiers,
+-- v3: small numbers).
+local STORE_NAME = "PlayerData_v4"
 
 export type Attachment = AttachmentUtil.Attachment
 
@@ -125,6 +128,15 @@ end
 
 local function collection(data: PlayerData): AttachmentUtil.Collection
 	return { items = data.Attachments, equipped = data.WeaponAttachments, tiers = data.Weapons }
+end
+
+-- Coins outside enemies grow with the player's progress (shared/CoinUtil).
+local function coinFactor(data: PlayerData): number
+	return CoinUtil.factor(data.DefenseLevels, data.StoryStageCleared)
+end
+
+local function scrapValue(data: PlayerData, attachment: Attachment): number
+	return CoinUtil.scaled(AttachmentUtil.scrapCoins(attachment), coinFactor(data))
 end
 
 -- How many weapons the player may take into a match: one, or two after upgrade Arsenal.
@@ -673,7 +685,7 @@ function DataService.grantAttachment(player: Player, attachment: Attachment): (A
 		return nil, 0
 	end
 	if inventoryCount(data) >= Attachments.inventoryLimit then
-		local coins = AttachmentUtil.scrapCoins(attachment)
+		local coins = scrapValue(data, attachment)
 		data.Coins += coins
 		changed(player, data)
 		return nil, coins
@@ -742,7 +754,7 @@ function DataService.scrapAttachment(player: Player, attachmentId: string): numb
 		return 0
 	end
 	table.remove(data.Attachments, table.find(data.Attachments, attachment) :: number)
-	local coins = AttachmentUtil.scrapCoins(attachment)
+	local coins = scrapValue(data, attachment)
 	data.Coins += coins
 	changed(player, data)
 	return coins
@@ -1058,9 +1070,10 @@ function DataService.spinWheel(player: Player, random: Random): WheelUtil.Result
 		prize = WheelConfig.prizes[WheelUtil.indexOf(studioWheel.prize) or 1]
 	end
 
-	local text = `+{prize.text}`
+	local factor = coinFactor(data)
+	local text = `+{WheelUtil.text(prize, factor)}`
 	if prize.kind == "Coins" then
-		data.Coins += prize.amount
+		data.Coins += WheelUtil.amount(prize, factor)
 	elseif prize.kind == "Scrap" then
 		data.Scrap += prize.amount
 		text = `+{prize.amount} Schroot`
@@ -1072,7 +1085,7 @@ function DataService.spinWheel(player: Player, random: Random): WheelUtil.Result
 		local tierId = AttachmentUtil.rollTier(WheelConfig.attachmentDifficulty, random)
 		local attachment = AttachmentUtil.rollWithRarity(WheelConfig.attachmentRarity, tierId, random)
 		local stored, coins = DataService.grantAttachment(player, attachment)
-		text = if stored then `{AttachmentUtil.title(attachment)}, tier {tierId}` else `Magazijn vol, dus +{coins} coins`
+		text = if stored then `{AttachmentUtil.title(attachment)}, tier {tierId}` else `Magazijn vol, dus +{NumberFormat.short(coins)} coins`
 	end
 	changed(player, data)
 	return { prizeId = prize.id, text = text, streakBonus = streakBonus }

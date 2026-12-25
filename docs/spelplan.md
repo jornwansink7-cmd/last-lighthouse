@@ -69,7 +69,7 @@ Ook gedeeld (nog niet als bestand in de map): een boss met een ketting en de waa
 - Hoe hoger de moeilijkheid, hoe meer coins per kill.
 - Verlies je een potje, dan houd je wat je al verdiend hebt.
 - In co-op krijgt **iedereen in de groep** de coins van elke kill (geen kill-stealing).
-- Upgrade 9 (Moestuin) geeft +5% coins per kill.
+- Coins groeien mee: van een paar honderd per potje op locatie 1 tot ruim een miljoen op locatie 10 (`DefenseLocations.coinsPerLocation`, `Power.coins`). Ook de coins van het geluksrad, van ontmantelen en van de schat groeien mee met de verste plek die je op Normaal gehaald hebt (`shared/CoinUtil`).
 
 ---
 
@@ -89,19 +89,19 @@ Een eiland met in het midden de laatste vuurtoren. Aan het begin is alles oud, k
 | # | Upgrade | Prijs | Effect in het spel |
 | --- | --- | --- | --- |
 | 1 | Haven herstellen | 250 | Ontgrendelt de modus Verdedigen |
-| 2 | Smederij (met spooksmid) | 500 | Kisten laten smeden en kopen, wapens kiezen |
-| 3 | Werkbank | 800 | Attachments op wapens zetten en wisselen |
-| 4 | Paden en trappen | 1.200 | +20% loopsnelheid in de lobby |
-| 5 | Wachtershuisje | 1.700 | +10% max HP in alle modes |
-| 6 | Botenhuis | 2.300 | Story stages 6–10 bereikbaar |
-| 7 | Vuurtorenlamp repareren | 3.000 | Lichtbundel +25% bereik |
-| 8 | Moestuin | 4.000 | +5% coins per kill |
-| 9 | Radiotoren | 5.200 | Story stages 11–15 bereikbaar |
-| 10 | Arsenaal | 6.500 | Tweede wapenslot (wisselen in een potje) |
-| 11 | Kampvuurplein | 8.000 | Tussen waves 15% HP terug |
-| 12 | Trofeeënhal | 10.000 | Toont bosses + ranglijst |
-| 13 | Klifkanon | 12.500 | In Verdedigen schiet een kanon bij de vuurtoren zelf |
-| 14 | De vuurtoren | 20.000 | Vuurtoren volledig hersteld, eiland bloeit; lichtbundel maximaal + titel "Laatste Wachter" |
+| 2 | Smederij (met spooksmid) | 750 | Kisten laten smeden en kopen, wapens kiezen |
+| 3 | Werkbank | 2.000 | Attachments op wapens zetten en wisselen |
+| 4 | Paden en trappen | 5.000 | +20% loopsnelheid in de lobby |
+| 5 | Wachtershuisje | 10.000 | +10% max HP in alle modes |
+| 6 | Botenhuis | 25.000 | Story stages 6–10 bereikbaar |
+| 7 | Vuurtorenlamp repareren | 60.000 | Lichtbundel +25% bereik |
+| 8 | Kraaienmarkt | 120.000 | Attachments opnieuw loten voor Schroot |
+| 9 | Radiotoren | 250.000 | Story stages 11–15 bereikbaar |
+| 10 | Arsenaal | 500.000 | Tweede wapenslot (wisselen in een potje) |
+| 11 | Kampvuurplein | 900.000 | Tussen waves 15% HP terug |
+| 12 | Trofeeënhal | 1.500.000 | Toont bosses + ranglijst |
+| 13 | Tovenaarstoren | 2.500.000 | De tovenaar betovert je attachments voor Schroot |
+| 14 | De vuurtoren | 5.000.000 | Vuurtoren volledig hersteld, eiland bloeit; lichtbundel maximaal + titel "Laatste Wachter" |
 
 De lichtbundel werkt in Verdedigen vanaf het begin, maar zwak. Kisten die je verdient voordat de smederij er is, blijven bewaard.
 
@@ -136,20 +136,20 @@ Kansen in procenten:
 | Stage | Prijs | F | E | D | C | B | A | S | SS | SSS |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 150 | 80 | 18 | 2 | | | | | | |
-| 2 | 200 | 65 | 28 | 6 | 1 | | | | | |
-| 3 | 300 | 50 | 33 | 14 | 3 | | | | | |
-| 4 | 400 | 35 | 36 | 21 | 7 | 1 | | | | |
-| 5 | 550 | 22 | 35 | 28 | 12 | 3 | | | | |
-| 6 | 700 | 12 | 30 | 32 | 19 | 6 | 1 | | | |
-| 7 | 900 | | 24 | 34 | 26 | 13 | 3 | | | |
-| 8 | 1.200 | | 14 | 31 | 31 | 18 | 5 | 1 | | |
-| 9 | 1.500 | | 6 | 25 | 33 | 24 | 10 | 2 | | |
-| 10 | 1.900 | | | 17 | 32 | 29 | 17 | 4,5 | 0,5 | |
-| 11 | 2.400 | | | 9 | 27 | 33 | 22 | 7,5 | 1,5 | |
-| 12 | 3.000 | | | | 20 | 33 | 30 | 13 | 3,5 | 0,5 |
-| 13 | 3.700 | | | | 12 | 29 | 34 | 18 | 6 | 1 |
-| 14 | 4.500 | | | | 5 | 23 | 36 | 24 | 10 | 2 |
-| 15 | 5.500 | | | | | 15 | 35 | 30 | 16 | 4 |
+| 2 | 400 | 65 | 28 | 6 | 1 | | | | | |
+| 3 | 1.000 | 50 | 33 | 14 | 3 | | | | | |
+| 4 | 2.000 | 35 | 36 | 21 | 7 | 1 | | | | |
+| 5 | 4.000 | 22 | 35 | 28 | 12 | 3 | | | | |
+| 6 | 8.000 | 12 | 30 | 32 | 19 | 6 | 1 | | | |
+| 7 | 16.000 | | 24 | 34 | 26 | 13 | 3 | | | |
+| 8 | 30.000 | | 14 | 31 | 31 | 18 | 5 | 1 | | |
+| 9 | 55.000 | | 6 | 25 | 33 | 24 | 10 | 2 | | |
+| 10 | 100.000 | | | 17 | 32 | 29 | 17 | 4,5 | 0,5 | |
+| 11 | 170.000 | | | 9 | 27 | 33 | 22 | 7,5 | 1,5 | |
+| 12 | 300.000 | | | | 20 | 33 | 30 | 13 | 3,5 | 0,5 |
+| 13 | 500.000 | | | | 12 | 29 | 34 | 18 | 6 | 1 |
+| 14 | 800.000 | | | | 5 | 23 | 36 | 24 | 10 | 2 |
+| 15 | 1.200.000 | | | | | 15 | 35 | 30 | 16 | 4 |
 
 ---
 
@@ -159,7 +159,7 @@ Kansen in procenten:
 - Hoe verder de locatie en hoe hoger de moeilijkheid, hoe beter de kans. Kans op Episch of hoger (Normaal / Hard / Nightmare): locatie 1–3: 5 / 15 / 45%, 4–6: 8 / 21 / 55%, 7–10: 12 / 28 / 65%. Mythisch: hooguit 0,1 / 1 / 5%.
 - op de **werkbank** zet je ze op je wapens; daarvoor blijven ze in je inventaris.
 - Een attachment past op elk wapen, zolang het slot klopt.
-- Inventaris: maximaal 30. Ontmantelen op de werkbank levert coins op (Gewoon 25 … Mythisch 2.000).
+- Inventaris: maximaal 30. Ontmantelen op de werkbank levert coins op (Gewoon 25 … Mythisch 2.000 voor een nieuwe speler, en meer naarmate je verder bent).
 
 **Slots (elk wapen heeft er 4):**
 
@@ -221,13 +221,13 @@ Elk thema gebruikt dezelfde **9 rollen**, elk met een eigen uiterlijk en naam pe
 | Stand | HP vijanden | Schade vijanden | Coins per kill | Ontgrendeld na |
 | --- | --- | --- | --- | --- |
 | Normaal | ×1 | ×1 | ×1 | – |
-| Hard | ×1,55 (0,4 tier) | ×1,07 | ×2 | alle 7 levels op Normaal op die locatie |
-| Nightmare | ×5,2 (1,5 tier) | ×1,5 | ×4 | alle 7 levels op Hard op die locatie |
+| Hard | ×1,55 (0,4 tier) | ×1,07 | ×1,5 | alle 7 levels op Normaal op die locatie |
+| Nightmare | ×5,2 (1,5 tier) | ×1,5 | ×3 | alle 7 levels op Hard op die locatie |
 | Eindeloos | begint op ×1, groeit | begint op ×1, groeit | begint op ×1, groeit | alle 7 levels op Hard op die locatie |
 
-**Eindeloos** (`Config/Endless`): rondes van 5 waves, de laatste met de grote baas. Elke wave na de vijfde geeft ×1,25 HP, ×1,04 schade en ×1,05 coins, en per ronde komen er 25% meer vijanden (hooguit 24 per wave). Elke 5 waves komt de baas terug; versla je hem, dan herstelt 15% van de vuurtoren. Elke 10 waves krijgt iedereen een attachment (wave 10 met de kansen van Normaal, 20 van Hard, vanaf 30 van Nightmare). In een pauze mag je stoppen; alles wat je verdiend hebt houd je altijd. Per locatie wordt je hoogste wave bewaard, met een top 10 in de Trofeeënhal.
+**Eindeloos** (`Config/Endless`): rondes van 5 waves, de laatste met de grote baas. Elke wave na de vijfde geeft ×1,25 HP, ×1,04 schade en ×1,18 coins, en per ronde komen er 25% meer vijanden (hooguit 24 per wave). Elke 5 waves komt de baas terug; versla je hem, dan herstelt 15% van de vuurtoren. Elke 10 waves krijgt iedereen een attachment (wave 10 met de kansen van Normaal, 20 van Hard, vanaf 30 van Nightmare). In een pauze mag je stoppen; alles wat je verdiend hebt houd je altijd. Per locatie wordt je hoogste wave bewaard, met een top 10 in de Trofeeënhal.
 
-Elke volgende locatie vraagt 7/9 wapentier meer (HP ×2,35) en binnen een locatie loopt dat van level 1 naar 7 met 0,35 tier op: locatie 1 is te doen met F, locatie 10 met SS, op Nightmare met SSS en goede attachments. Regel: elke vijand op Hard is zwakker dan in level 1 van de volgende locatie. Per locatie ook ×1,08 schade en ×1,15 coins. De grote baas heeft op Normaal 22.000 HP op locatie 1 en 63 miljoen op locatie 10. De vuurtoren heeft 2.000 HP en per volgende locatie ×1,05.
+Elke volgende locatie vraagt 7/9 wapentier meer (HP ×2,35) en binnen een locatie loopt dat van level 1 naar 7 met 0,35 tier op: locatie 1 is te doen met F, locatie 10 met SS, op Nightmare met SSS en goede attachments. Regel: elke vijand op Hard is zwakker dan in level 1 van de volgende locatie. Per locatie ook ×1,08 schade en ×2 coins (gelijkmatig over de zeven levels). De grote baas heeft op Normaal 22.000 HP op locatie 1 en 63 miljoen op locatie 10. De vuurtoren heeft 2.000 HP en per volgende locatie ×1,05.
 
 Maximaal ~30 vijanden tegelijk.
 
@@ -293,7 +293,7 @@ Van licht (1) naar zwaar (6); een level neemt hier vier waves uit, ook tussen tw
 ## 9. Game mode: Story mode
 
 - **15 stages**, elke stage moeilijker: stage 1 vraagt een wapen van tier F, stage 15 tier S (`StoryStages.lastPower`), Hard één tier meer en Nightmare twee; de schade stijgt ×1,05 per stage.
-- Elke stage kan op **Normaal, Hard en Nightmare**. Hard gaat open na Normaal op die stage, Nightmare na Hard; de volgende stage gaat open na Normaal. Hard: ×1,5 HP, ×1,3 schade, ×1,5 coins. Nightmare: ×2 HP, ×1,5 schade, ×2,5 coins, bovenop de stage (`Difficulty.story`). De beloning is vooral de betere kist (hoofdstuk 5).
+- Elke stage kan op **Normaal, Hard en Nightmare**. Hard gaat open na Normaal op die stage, Nightmare na Hard; de volgende stage gaat open na Normaal. Hard: één wapentier sterker (×3 HP), ×1,3 schade, ×1,5 coins. Nightmare: twee tiers (×9 HP), ×1,5 schade, ×3 coins, bovenop de stage (`Difficulty.story`). De beloning is vooral de betere kist (hoofdstuk 5).
 - Eén verhaal: vijf mensen (Mara, Bram, Ilse, Tobias en Noor) zijn verdwenen in de storm. Je volgt hun spoor van eiland naar eiland.
 - Elke stage is een eigen kaart met een eigen route. Je komt aan met de boot, leest één zin over waar je bent, en doet een paar **zoekstappen** na elkaar. Voorwerpen liggen elk potje ergens anders.
 - Onderweg komen groepen vijanden op je af, getriggerd door zones op de route.
@@ -313,7 +313,7 @@ Van licht (1) naar zwaar (6); een level neemt hier vier waves uit, ook tussen tw
 | 5 | Spookschipkust | Tekens met je zaklamp, slot van de kajuit | Boss: De Spookkapitein |
 | 6 | Mijneneiland | Hendels in volgorde, puin ruimen, kamp doorzoeken | Donkere mijn met een lift |
 | 7 | IJsschots | Voetsporen, graven met de detector, poolkamp | IJswater, IJsbeerreus |
-| 8 | Pirateneiland | Kaartstukken opgraven, code van het fort, gebarsten muur | Schatkamer: 150 coins |
+| 8 | Pirateneiland | Kaartstukken opgraven, code van het fort, gebarsten muur | Schatkamer: ongeveer 2.200 coins |
 | 9 | Kwallenlagune | Hengelen, antennes aanzetten, radio, standhouden | Elektrisch water |
 | 10 | Vervallen havenstad | Gereedschap in de huizen, rioolhek openbreken | Boss: De Rioolreus in het riool |
 | 11 | Paddenstoelenwoud | Ontvanger volgen, zware accu dragen, havenkaart | Gifwolken |

@@ -9,6 +9,7 @@ local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
 local Attachments = require(ReplicatedStorage.Shared.Config.Attachments)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Lobby = require(ReplicatedStorage.Shared.Config.Lobby)
+local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
@@ -72,7 +73,7 @@ local function onScrap(player: Player, attachmentId: any)
 	local attachment = AttachmentUtil.find(DataService.getAttachments(player), attachmentId)
 	local coins = DataService.scrapAttachment(player, attachmentId)
 	if attachment and coins > 0 then
-		toast(player, `{AttachmentUtil.title(attachment)} ontmanteld: +{coins} coins`, Kinds.Good)
+		toast(player, `{AttachmentUtil.title(attachment)} ontmanteld: +{NumberFormat.short(coins)} coins`, Kinds.Good)
 	end
 end
 

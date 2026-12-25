@@ -11,6 +11,7 @@ local Enchantments = require(script.Parent.Config.Enchantments)
 local WeaponTiers = require(script.Parent.Config.WeaponTiers)
 local Weapons = require(script.Parent.Config.Weapons)
 local GameState = require(script.Parent.GameState)
+local NumberFormat = require(script.Parent.NumberFormat)
 local Reroll = require(script.Parent.Config.Reroll)
 local WeaponUtil = require(script.Parent.WeaponUtil)
 
@@ -116,7 +117,7 @@ function AttachmentUtil.bonusOf(attachment: Attachment): (number, number)
 	return attachment.bonus * factor, attachment.bonus2 * factor
 end
 
--- Coins for dismantling it: the rarity's coins times the tier.
+-- Coins for dismantling it, for a new player: the rarity's coins times the tier (CoinUtil.scaled for others).
 function AttachmentUtil.scrapCoins(attachment: Attachment): number
 	local rarity = Attachments.rarities[attachment.rarity]
 	local coins = if rarity then rarity.scrapCoins else 0
@@ -512,7 +513,7 @@ end
 function AttachmentUtil.rewardText(reward: Reward): string
 	local attachment = reward.attachment
 	if reward.scrapCoins > 0 then
-		return `Inventaris vol: {AttachmentUtil.title(attachment)} ontmanteld (+{reward.scrapCoins} coins)`
+		return `Inventaris vol: {AttachmentUtil.title(attachment)} ontmanteld (+{NumberFormat.short(reward.scrapCoins)} coins)`
 	end
 	return `Attachment: {AttachmentUtil.title(attachment)} ({AttachmentUtil.describe(attachment)})`
 end

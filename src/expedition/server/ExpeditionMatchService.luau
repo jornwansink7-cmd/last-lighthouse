@@ -492,7 +492,7 @@ local function applyArea(newAreaId: string, newDifficultyId: string)
 	end
 	BossRole.setBossId(if area.boss then area.boss.id else nil)
 	local scaling = Expeditions.scaling(areaId, difficultyId)
-	EnemyService.configure(names, Difficulty.default, { health = scaling.health, damage = scaling.damage, coins = 1 })
+	EnemyService.configure(names, Difficulty.default, { health = scaling.health, damage = scaling.damage, coins = scaling.coins })
 	EnemyModels.setModels(area.models)
 	EnemyModels.load()
 	publish()

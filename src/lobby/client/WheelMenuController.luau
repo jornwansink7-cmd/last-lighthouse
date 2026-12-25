@@ -8,6 +8,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local CoinUtil = require(ReplicatedStorage.Shared.CoinUtil)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local LobbyModels = require(ReplicatedStorage.Shared.Config.LobbyModels)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
@@ -61,6 +62,7 @@ local studs: Frame -- turns with the disc, above the rim
 local pointer: ImageLabel
 local button: TextButton
 local rows: { Frame } = {}
+local writers: { (factor: number) -> () } = {} -- write the prizes; the coins grow with your progress
 local boxes: { { frame: Frame, label: TextLabel } } = {}
 local streakText: TextLabel
 local resultCard: Frame
@@ -134,8 +136,15 @@ local function buildWheel(paper: Frame)
 		holder.Rotation = middle
 		holder.ZIndex = 6
 		local ink = if prize.light then colors.ink else colors.cream
-		for line, text in prize.short do
-			local label = PostKit.text(holder, "Line", text, if line == 2 then 15 elseif #text > 5 then 18 else 24, ink, line == 1)
+		for line = 1, 2 do
+			local label = PostKit.text(holder, "Line", "", 15, ink, line == 1)
+			table.insert(writers, function(factor: number)
+				local text = WheelUtil.short(prize, factor)[line]
+				if label.Text ~= text then -- a new TextSize undoes the bigger letters of a small screen
+					label.TextSize = if line == 2 then 15 elseif #text > 5 then 18 else 24
+					label.Text = text
+				end
+			end)
 			label.TextXAlignment = Enum.TextXAlignment.Center
 			label.Position = UDim2.fromOffset(0, if line == 1 then 0 else 28)
 			label.Size = UDim2.new(1, 0, 0, if line == 1 then 28 else 18)
@@ -163,7 +172,10 @@ local function buildOdds(paper: Frame)
 		row.BackgroundTransparency = 1
 		round(row, UDim.new(0, Theme.post.corner))
 		PostKit.gem(row, UDim2.new(0, 16, 0.5, 1), 24, prize.color)
-		local text = PostKit.text(row, "Text", prize.text, 18, colors.ink)
+		local text = PostKit.text(row, "Text", "", 18, colors.ink)
+		table.insert(writers, function(factor: number)
+			text.Text = WheelUtil.text(prize, factor)
+		end)
 		text.Position = UDim2.fromOffset(34, 0)
 		text.Size = UDim2.new(1, -110, 1, 0)
 		local percent = PostKit.text(row, "Percent", `{prize.percent}%`, 19, colors.ink, true)
@@ -199,6 +211,10 @@ local function isBusy(): boolean
 end
 
 local function refresh()
+	local factor = CoinUtil.factorOf(player)
+	for _, write in writers do
+		write(factor)
+	end
 	if not gui or spin then
 		return -- shown once the wheel stands still
 	end

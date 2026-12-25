@@ -18,6 +18,7 @@ local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
 local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
 local Studio = require(ReplicatedStorage.Shared.Config.Studio)
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local WorldSound = require(script.Parent.WorldSound)
@@ -149,8 +150,8 @@ end
 local function rewardGroup(enemy: EnemyAI.Enemy, killer: Player?): number
 	local coins = math.floor(enemy.config.coins * enemy.coinMultiplier + 0.5)
 	local text = if killer
-		then `{killer.DisplayName} versloeg {enemy.displayName}  +{coins}`
-		else `{enemy.displayName} verslagen  +{coins}`
+		then `{killer.DisplayName} versloeg {enemy.displayName}  +{NumberFormat.short(coins)}`
+		else `{enemy.displayName} verslagen  +{NumberFormat.short(coins)}`
 	for _, player in Players:GetPlayers() do
 		DataService.addCoins(player, coins)
 		Remotes.get("Toast"):FireClient(player, text, GameState.AnnouncementKinds.Good)

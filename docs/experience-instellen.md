@@ -161,6 +161,7 @@ Test dit met een account dat het spel nog nooit gespeeld heeft.
 - [ ] Daarna staat er "Morgen weer" en is het "!" weg. Kom de volgende dag terug (na 01:00 of 02:00 Nederlandse tijd): dag 2 is aan de beurt.
 - [ ] Sla een dag over: je gaat één dag terug, niet naar het begin.
 - [ ] Dag 7 geeft een extra draai.
+- [ ] De coins op het rad worden hoger als je een volgend level of een volgende stage haalt.
 - [ ] Verlaat het spel en kom terug: je kunt niet nog een keer draaien.
 
 ### Titels (knop linksonder op het eiland, of T)

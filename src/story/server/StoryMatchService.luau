@@ -25,6 +25,8 @@ local StoryStages = require(ReplicatedStorage.Shared.Config.StoryStages)
 local Survivors = require(ReplicatedStorage.Shared.Config.Survivors)
 local Studio = require(ReplicatedStorage.Shared.Config.Studio)
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local CoinUtil = require(ReplicatedStorage.Shared.CoinUtil)
+local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local ChestUtil = require(ReplicatedStorage.Shared.ChestUtil)
 local StoryProgress = require(ReplicatedStorage.Shared.StoryProgress)
@@ -267,12 +269,13 @@ local function startObjectives()
 		zoneLeft = function(zone: string): number
 			return zoneLeft[zone] or -1
 		end,
-		reward = function(coins: number)
+		reward = function(amount: number)
+			local coins = CoinUtil.scaled(amount, StoryStages.scaling(stage, difficultyId).coins)
 			for _, player in Players:GetPlayers() do
 				DataService.addCoins(player, coins)
 			end
 			coinsEarned += coins
-			storyText((string.gsub(StoryStages.coinsText, "{coins}", tostring(coins))))
+			storyText((string.gsub(StoryStages.coinsText, "{coins}", NumberFormat.short(coins))))
 		end,
 		changed = publish,
 		finished = function()
