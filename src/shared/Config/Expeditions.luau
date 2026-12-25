@@ -6,6 +6,7 @@
 -- Areas open one after another: an area opens once you got away from the one before.
 -- Every area has Normal, Hard and Nightmare (Difficulty.expedition).
 
+local DefenseLocations = require(script.Parent.DefenseLocations)
 local Difficulty = require(script.Parent.Difficulty)
 local Power = require(script.Parent.Power)
 
@@ -37,6 +38,11 @@ export type AreaConfig = {
 	groupInterval: number, -- seconds between two roaming groups
 	maxAlive: number, -- roaming enemies at the same time at most (extraction waves come on top)
 }
+
+-- As strong as the first level of this Defense location: with the weapon that wins there you can do it here.
+local function likeLocation(number: number): number
+	return DefenseLocations.power(DefenseLocations.list[number].id, 1)
+end
 
 local Expeditions = {
 	upgradeId = "Boathouse", -- the sailboat at the boathouse is where you leave
@@ -106,7 +112,7 @@ local Expeditions = {
 			models = { Walker = "FactoryWorker", Runner = "ScrapHound", Spitter = "Welder", Exploder = "BarrelZombie", ShieldBearer = "FactoryGuard", Giant = "ForkliftGiant" },
 			boss = { id = "Ploegbaas", name = "De Ploegbaas", scrap = 160 },
 			roleWeights = { Walker = 5, Runner = 3, Spitter = 2, Exploder = 1, ShieldBearer = 1, Giant = 0.5 },
-			power = 3.5, -- between C and B
+			power = likeLocation(6), -- just under weapon tier B
 			damage = 1.35,
 			scrap = 1.6,
 			groupSize = 3,
@@ -124,7 +130,7 @@ local Expeditions = {
 			models = { Walker = "Soldier", Runner = "GuardDog", Flyer = "ArmyDrone", Spitter = "Flamethrower", Exploder = "MineZombie", ShieldBearer = "RiotSoldier", Healer = "ArmyMedic", Giant = "ArmourGiant" },
 			boss = { id = "Proefreus", name = "De Proefreus", scrap = 240 },
 			roleWeights = { Walker = 5, Runner = 3, Flyer = 1.4, Spitter = 0.8, Exploder = 1, ShieldBearer = 1, Healer = 0.7, Giant = 0.5 },
-			power = 5, -- weapon tier A
+			power = likeLocation(8), -- between A and S
 			damage = 1.5,
 			scrap = 2.4,
 			groupSize = 3,

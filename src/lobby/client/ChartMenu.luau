@@ -48,16 +48,17 @@ local TAG_EDGE = 16 -- the middle of the tag stays this far from the edge of the
 local TAG_DOWN, TAG_ASIDE = { 39, -42 }, { 0, -40, 40, -80, 80 } -- places to try for the name tag, from the chosen place
 local DASH, DASH_GAP = 10, 7
 -- Where the lock hangs: between the points, so it depends on how many there are.
-local LONG_ROUTE = 10
-local LOCK_SHORT, LOCK_MIDDLE, LOCK_LONG = UDim2.fromScale(0.72, 0.76), UDim2.fromScale(0.45, 0.67), UDim2.fromScale(0.51, 0.5)
-local MAP_LOCKED = Color3.fromRGB(84, 88, 104) -- over the chart of a closed place
+local LOCK_SHORT, LOCK_MIDDLE = UDim2.fromScale(0.72, 0.76), UDim2.fromScale(0.45, 0.67)
+-- With pictures of the places the lock is small and hangs beside the chosen one.
+local LOCK_ASIDE, LOCK_SIZE = Vector2.new(27, -24), UDim2.fromOffset(34, 38)
+local MAP_LOCKED = Color3.fromRGB(84, 88, 104) -- over the chart (or the picture) of a closed place
 
 local player = Players.LocalPlayer
 
 export type ListRow = { text: string, value: string, color: Color3, muted: boolean?, gem: boolean? } -- gem: a stone in that colour instead of a stripe
 export type PointState = { open: boolean, selected: boolean, cleared: boolean }
 
-type Point = { mark: Frame, island: Frame, stone: ImageLabel, lip: ImageLabel, number: TextLabel, position: Vector2 }
+type Point = { mark: Frame, island: Frame, stone: ImageLabel, lip: ImageLabel, number: TextLabel, position: Vector2, picture: ImageLabel? }
 
 export type ChartMenu = {
 	paper: Frame,
@@ -188,7 +189,7 @@ local function addCompass(map: Frame, count: number)
 end
 
 -- Two pictures of a chart over each other, so the next one can fade in, and the lock.
-local function addTheme(map: Frame, count: number): (id: string, locked: boolean) -> Color3?
+local function addTheme(map: Frame, count: number, places: UiImages.Places?): ((id: string, locked: boolean) -> Color3?, ImageLabel)
 	local function layer(name: string): ImageLabel
 		local image = Instance.new("ImageLabel")
 		image.Name = name
@@ -199,19 +200,19 @@ local function addTheme(map: Frame, count: number): (id: string, locked: boolean
 		return image
 	end
 	local below, above = layer("ChartBelow"), layer("ChartAbove")
-	local lockAt = if count > LONG_ROUTE then LOCK_LONG elseif count > #SHORT_ROUTE then LOCK_MIDDLE else LOCK_SHORT
-	local lock = Relief.icon(map, "Lock", sprites.lock, lockAt, UDim2.fromOffset(84, 95))
+	local lockAt = if count > #SHORT_ROUTE then LOCK_MIDDLE else LOCK_SHORT
+	local lock = Relief.icon(map, "Lock", sprites.lock, lockAt, if places then LOCK_SIZE else UDim2.fromOffset(84, 95))
 	lock.AnchorPoint = Vector2.new(0.5, 0.5)
-	lock.ZIndex = 3
+	lock.ZIndex = if places then 5 else 3
 	lock.Visible = false
 	local shown: string? = nil
-	return function(id: string, locked: boolean): Color3?
+	local function setPicture(id: string, locked: boolean): Color3?
 		local picture = UiImages.maps[id]
 		if not picture then
 			return nil
 		end
 		lock.Visible = locked
-		local tint = if locked then MAP_LOCKED else Color3.new(1, 1, 1)
+		local tint = if locked and not places then MAP_LOCKED else Color3.new(1, 1, 1)
 		if shown ~= id then
 			-- What you saw until now stays below the new one.
 			below.Image, below.ImageColor3 = above.Image, above.ImageColor3
@@ -224,6 +225,22 @@ local function addTheme(map: Frame, count: number): (id: string, locked: boolean
 		above.ImageColor3 = tint
 		return picture.route
 	end
+	return setPicture, lock
+end
+
+-- The picture of one place, under its number.
+local function addPicture(map: Frame, places: UiImages.Places, index: number, position: Vector2): ImageLabel
+	local image = Instance.new("ImageLabel")
+	image.Name = "Picture"
+	image.BackgroundTransparency = 1
+	image.Image = places.image
+	image.ImageRectSize = Vector2.new(places.cell, places.cell)
+	image.ImageRectOffset = Vector2.new((index - 1) % places.columns, (index - 1) // places.columns) * places.cell
+	image.AnchorPoint = places.middle
+	image.Position = UDim2.fromOffset(position.X, position.Y)
+	image.ZIndex = 3
+	image.Parent = map
+	return image
 end
 
 -- Where the name tag of a place covers the fewest other places: under or over it, or a bit aside.
@@ -249,8 +266,9 @@ local function tagPosition(points: { Point }, index: number, width: number): Vec
 	return best
 end
 
--- Builds the whole menu. `onSelect` is called with the number of the clicked place.
-function ChartMenu.create(menuName: string, count: number, onSelect: (number) -> ()): ChartMenu
+-- Builds the whole menu. `onSelect` is called with the number of the clicked place. `places`: every
+-- place has its own picture on the chart.
+function ChartMenu.create(menuName: string, count: number, onSelect: (number) -> (), places: UiImages.Places?): ChartMenu
 	local gui = Instance.new("ScreenGui")
 	gui.Name = menuName
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
@@ -320,7 +338,7 @@ function ChartMenu.create(menuName: string, count: number, onSelect: (number) ->
 
 	-- The route on the chart, and a tag with the name of the chosen place.
 	local map = newMap(paper)
-	local setPicture = addTheme(map, count)
+	local setPicture, lock = addTheme(map, count, places)
 	local routeColor: Color3? = nil -- on a painted chart
 	addCompass(map, count)
 	local segments: { { Frame } } = {}
@@ -332,6 +350,9 @@ function ChartMenu.create(menuName: string, count: number, onSelect: (number) ->
 		points[index] = newPoint(map, index, routePoint(index, count), function()
 			onSelect(index)
 		end)
+		if places then
+			points[index].picture = addPicture(map, places, index, points[index].position)
+		end
 	end
 	Relief.over(map, "Frame", sprites.frame, 7)
 	local tag = PostKit.text(map, "Tag", "", 16, colors.ink, true)
@@ -407,6 +428,15 @@ function ChartMenu.create(menuName: string, count: number, onSelect: (number) ->
 			local point = points[index]
 			local size = if state.selected then BIG_SIZE else SMALL_SIZE
 			point.mark.Size = UDim2.fromOffset(size, size)
+			local picture = point.picture
+			if places and picture then
+				local side = if state.selected then places.chosenSize else places.size
+				picture.Size = UDim2.fromOffset(side, side)
+				picture.ImageColor3 = if state.open then Color3.new(1, 1, 1) else MAP_LOCKED
+				if state.selected then
+					lock.Position = UDim2.fromOffset(point.position.X + LOCK_ASIDE.X, point.position.Y + LOCK_ASIDE.Y)
+				end
+			end
 			local color = if state.selected
 				then colors.red
 				elseif state.cleared then colors.green

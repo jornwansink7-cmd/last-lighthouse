@@ -14,6 +14,7 @@ local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
 local StorySearch = require(ReplicatedStorage.Shared.Config.StorySearch)
 local StoryStages = require(ReplicatedStorage.Shared.Config.StoryStages)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
+local UiImages = require(ReplicatedStorage.Shared.Config.UiImages)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local CoinUtil = require(ReplicatedStorage.Shared.CoinUtil)
 local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
@@ -155,7 +156,7 @@ local function refresh()
 	chart.setPreview(`Stage{selectedStage}`, EnemyPreview.items(config.names or {}, config.models, boss, scaling.health))
 	chart.setList(rewardRows(selectedStage, config))
 
-	chart.setTheme(`Stage{selectedStage}`, reason ~= nil)
+	chart.setTheme("Story", reason ~= nil)
 	for stage = 1, #StoryStages.list do
 		chart.setPoint(stage, {
 			open = lockReason(player, stage) == nil,
@@ -175,7 +176,7 @@ local function build()
 	chart = ChartMenu.create(MENU_NAME, #StoryStages.list, function(stage: number)
 		selectedStage = stage
 		refresh()
-	end)
+	end, UiImages.storyPlaces)
 	chart.listTitle.Text = "Wat het oplevert"
 	chart.listNote.Text = "Als je levend wegvaart:"
 	refreshPicker = DifficultyPicker.create(chart.paper, PICKER_LEFT, PICKER_WIDTH, Difficulty.order, function(difficultyId: string)
