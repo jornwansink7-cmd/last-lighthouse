@@ -48,6 +48,12 @@ UiImages.sprites = {
 	cartridge = sprite(77544809679105, 2),
 	cartridgeEmpty = sprite(134209803055346, 2),
 	counter = sprite(73175020977552, 4),
+	planks = sprite(103831274744390), -- the top of a workbench
+	-- The lucky wheel: the part that stands still (400 x 408, middle at 200, 200), and what turns along.
+	wheel = sprite(95537085861572),
+	wheelHandle = sprite(94694252833655),
+	stud = sprite(131644479128612),
+	wheelPointer = sprite(78177529850389),
 	compass = sprite(110500410714219),
 	tower = sprite(72120343605667), -- the lighthouse of the loading screen
 }

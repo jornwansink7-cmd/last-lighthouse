@@ -19,6 +19,7 @@ local Lobby = require(ReplicatedStorage.Shared.Config.Lobby)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local ModelWindow = require(ReplicatedStorage.Shared.ModelWindow)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
+local Relief = require(ReplicatedStorage.Shared.Relief)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local StoryStages = require(ReplicatedStorage.Shared.Config.StoryStages)
@@ -139,10 +140,10 @@ local function refreshDetail(counts: ChestUtil.Counts)
 		local percent = odds[tierId]
 		cell.percent.Text = if percent then percentText(percent) else "–"
 		cell.percent.TextColor3 = if percent then colors.ink else colors.inkMuted
-		cell.frame.BackgroundTransparency = if percent then 0 else 0.6
-		cell.tier.BackgroundTransparency = if percent then 0 else 0.7
-		cell.tier.TextTransparency = if percent then 0 else 0.5
-		cell.tier.TextStrokeTransparency = if percent then 0.35 else 1
+		cell.frame.BackgroundColor3 = if percent then colors.card else colors.paperDark
+		Relief.setSunken(cell.frame, percent == nil)
+		cell.tier.BackgroundColor3 = if percent then WeaponTiers.list[tierId].color else colors.inkMuted
+		cell.tier.TextTransparency = if percent then 0 else 0.4
 	end
 	noteLabel.Text = `In elke kist zit één wapen. Heb je het al in die tier of hoger, dan krijg je {UiKit.formatNumber(ChestUtil.refund(selected))} coins terug.`
 
@@ -238,12 +239,13 @@ local function buildList(surface: Frame)
 		local badges: { [string]: TextLabel } = {}
 		for index, difficultyId in Difficulty.order do
 			if difficultyId ~= Difficulty.default then
-				local badge = PostKit.text(button, `Badge{difficultyId}`, Difficulty.list[difficultyId].displayName, 13, colors.cream)
-				badge.BackgroundTransparency = 0
-				badge.BackgroundColor3 = Difficulty.story[difficultyId].color
-				badge.TextXAlignment = Enum.TextXAlignment.Center
-				badge.Position = UDim2.fromOffset(4, 4 + (index - 2) * 20)
-				badge.Size = UDim2.fromOffset(if index == 2 then 42 else 74, 18)
+				local badge = PostKit.tierBadge(
+					button,
+					Difficulty.list[difficultyId].displayName,
+					Difficulty.story[difficultyId].color,
+					UDim2.fromOffset(5, 5 + (index - 2) * 22),
+					UDim2.fromOffset(if index == 2 then 46 else 80, 19)
+				)
 				badge.Visible = false
 				badge.ZIndex = 3
 				badges[difficultyId] = badge
@@ -293,8 +295,7 @@ local function buildDetail(surface: Frame)
 	local odds = UiKit.frame(sheet, "Odds", colors.paper, UDim2.fromOffset(EDGE, y + 108), UDim2.new(1, -EDGE * 2, 0, 74))
 	for index, tierId in WeaponTiers.order do
 		local width = 1 / #WeaponTiers.order
-		local frame = UiKit.frame(odds, `Odds{tierId}`, colors.card, UDim2.new(width * (index - 1), 2, 0, 0), UDim2.new(width, -4, 1, 0))
-		UiKit.border(frame, colors.paperDark, 1)
+		local frame = PostKit.tile(odds, `Odds{tierId}`, UDim2.new(width * (index - 1), 2, 0, 0), UDim2.new(width, -4, 1, 0))
 		local tier = PostKit.tierBadge(frame, tierId, WeaponTiers.list[tierId].color, UDim2.new(0.5, -22, 0, 10), UDim2.fromOffset(44, 28))
 		local percent = PostKit.text(frame, "Percent", "", 17, colors.ink)
 		percent.TextXAlignment = Enum.TextXAlignment.Center

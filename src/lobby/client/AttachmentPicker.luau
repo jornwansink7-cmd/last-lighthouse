@@ -104,9 +104,10 @@ function AttachmentPicker.fillList(list: ScrollingFrame, collection: Collection,
 		local card = PostKit.card(list, `Item{attachment.id}`, UDim2.new(), UDim2.new(1, 0, 0, ROW_HEIGHT))
 		card.LayoutOrder = index
 		PostKit.choose(card, attachment.id == selectedId)
-		UiKit.frame(card, "Stripe", AttachmentUtil.color(attachment), UDim2.new(), UDim2.new(0, 8, 1, 0))
+		PostKit.stripe(card, AttachmentUtil.color(attachment), 8)
+		PostKit.gem(card, UDim2.new(1, -24, 0, 22), 27, AttachmentUtil.color(attachment))
 		PostKit.tierBadge(card, AttachmentUtil.tierOf(attachment), AttachmentUtil.tierColor(attachment), UDim2.fromOffset(18, 9), UDim2.fromOffset(TIER_BADGE.X, TIER_BADGE.Y))
-		AttachmentPicker.line(card, "Title", AttachmentUtil.title(attachment), 20, colors.ink, UDim2.fromOffset(26 + TIER_BADGE.X, 6), UDim2.new(1, -36 - TIER_BADGE.X, 0, 28))
+		AttachmentPicker.line(card, "Title", AttachmentUtil.title(attachment), 20, colors.ink, UDim2.fromOffset(26 + TIER_BADGE.X, 6), UDim2.new(1, -72 - TIER_BADGE.X, 0, 28))
 		AttachmentPicker.line(card, "Info", info(attachment), 17, colors.inkMuted, UDim2.fromOffset(18, 34), UDim2.new(1, -28, 0, 28))
 		card.Activated:Connect(function()
 			pick(attachment.id)
@@ -163,6 +164,7 @@ function AttachmentPicker.newNameSheet(surface: Frame): (attachment: Attachment?
 	local stripe = UiKit.frame(sheet, "Stripe", colors.paperDark, UDim2.new(), UDim2.new(0, 9, 1, 0))
 	local title = AttachmentPicker.line(sheet, "Title", "", 22, colors.ink, UDim2.fromOffset(24, 12), UDim2.new(1, -34, 0, 28))
 	local text = PostKit.paragraph(sheet, "Text", 18, colors.ink, UDim2.fromOffset(24, 46), UDim2.new(1, -38, 1, -54))
+	local gem = PostKit.gem(sheet, UDim2.new(1, -26, 0, 26), 32, colors.paper)
 	local badge: TextLabel? = nil
 	return function(attachment: Attachment?, name: string, info: string)
 		if badge then
@@ -172,13 +174,15 @@ function AttachmentPicker.newNameSheet(surface: Frame): (attachment: Attachment?
 		title.Text = name
 		text.Text = info
 		stripe.BackgroundColor3 = if attachment then AttachmentUtil.color(attachment) else colors.paperDark
+		gem.Visible = attachment ~= nil
+		gem.ImageColor3 = stripe.BackgroundColor3
 		local indent = 24
 		if attachment then
 			badge = PostKit.tierBadge(sheet, AttachmentUtil.tierOf(attachment), AttachmentUtil.tierColor(attachment), UDim2.fromOffset(24, 14), UDim2.fromOffset(TIER_BADGE.X + 4, TIER_BADGE.Y + 2))
 			indent += TIER_BADGE.X + 12
 		end
 		title.Position = UDim2.fromOffset(indent, 12)
-		title.Size = UDim2.new(1, -indent - 10, 0, 28)
+		title.Size = UDim2.new(1, -indent - (if attachment then 48 else 10), 0, 28)
 	end
 end
 

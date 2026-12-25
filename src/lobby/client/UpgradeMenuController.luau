@@ -13,8 +13,10 @@ local Lobby = require(ReplicatedStorage.Shared.Config.Lobby)
 local LobbyModels = require(ReplicatedStorage.Shared.Config.LobbyModels)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
+local Relief = require(ReplicatedStorage.Shared.Relief)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
+local UiImages = require(ReplicatedStorage.Shared.Config.UiImages)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 
@@ -24,12 +26,12 @@ local colors = Theme.post.colors
 local MENU_NAME = "Upgrades"
 local EDGE = 24 -- pixels kept free on the paper
 local HEADER_HEIGHT = 90
-local ROW_HEIGHT, ROW_GAP = 78, 7
+local ROW_HEIGHT, ROW_GAP = 78, Theme.post.listGap
 local BUTTON_SIZE = Vector2.new(170, 40)
 
 local player = Players.LocalPlayer
 
-type Row = { frame: Frame, border: UIStroke, badge: TextLabel, title: TextLabel, info: TextLabel, price: TextLabel, button: TextButton, stamp: TextLabel? }
+type Row = { frame: Frame, border: UIStroke, stone: Frame, lock: ImageLabel, title: TextLabel, info: TextLabel, price: TextLabel, coin: ImageLabel, button: TextButton, stamp: TextLabel? }
 
 local UpgradeMenuController = {}
 
@@ -51,26 +53,28 @@ local function coins(): number
 end
 
 local function buildRow(index: number, upgrade: Upgrades.UpgradeConfig): Row
-	local frame = UiKit.frame(list, upgrade.id, colors.card, UDim2.new(), UDim2.new(1, 0, 0, ROW_HEIGHT))
+	local frame = PostKit.tile(list, upgrade.id, UDim2.new(), UDim2.new(1, 0, 0, ROW_HEIGHT))
 	frame.LayoutOrder = index
-	local border = UiKit.border(frame, colors.paperDark, 1)
+	local border = UiKit.border(frame, colors.red, 3) -- only around the next one
 
-	local badge = PostKit.text(frame, "Number", tostring(index), 28, colors.ink, true)
-	badge.TextXAlignment = Enum.TextXAlignment.Center
-	badge.Position = UDim2.fromOffset(6, 0)
-	badge.Size = UDim2.new(0, 48, 1, 0)
+	local stone = PostKit.stone(frame, UDim2.new(0, 36, 0.5, -1), 44, tostring(index))
+	local lock = Relief.icon(frame, "Lock", UiImages.sprites.lock, UDim2.new(0, 54, 0.5, 14), UDim2.fromOffset(23, 26))
+	lock.AnchorPoint = Vector2.new(0.5, 0.5)
+	lock.ZIndex = 3
 
-	local textWidth = -(62 + BUTTON_SIZE.X + 26)
+	local textWidth = -(74 + BUTTON_SIZE.X + 26)
 	local title = PostKit.text(frame, "Title", upgrade.displayName, 21, colors.ink)
-	title.Position = UDim2.fromOffset(62, 8)
+	title.Position = UDim2.fromOffset(74, 8)
 	title.Size = UDim2.new(1, textWidth, 0, 24)
-	local info = PostKit.paragraph(frame, "Info", 15, colors.inkMuted, UDim2.fromOffset(62, 35), UDim2.new(1, textWidth, 0, 38))
+	local info = PostKit.paragraph(frame, "Info", 15, colors.inkMuted, UDim2.fromOffset(74, 35), UDim2.new(1, textWidth, 0, 38))
 
 	local right = UDim2.new(1, -(BUTTON_SIZE.X + 12), 0, 6)
-	local price = PostKit.text(frame, "Price", `{UiKit.formatNumber(upgrade.price)} coins`, 20, colors.ink, true)
+	local price = PostKit.text(frame, "Price", UiKit.formatNumber(upgrade.price), 20, colors.ink, true)
 	price.TextXAlignment = Enum.TextXAlignment.Center
 	price.Position = right
 	price.Size = UDim2.fromOffset(BUTTON_SIZE.X, 24)
+	local coin = Relief.icon(price, "Coin", UiImages.sprites.coin, UDim2.new(0, 34, 0.5, 0), UDim2.fromOffset(25, 26))
+	coin.AnchorPoint = Vector2.new(0.5, 0.5)
 
 	local button = PostKit.button(frame, "Restore", "Herstellen", right + UDim2.fromOffset(0, 27), UDim2.fromOffset(BUTTON_SIZE.X, BUTTON_SIZE.Y), colors.red)
 	button.TextSize = 18
@@ -80,7 +84,7 @@ local function buildRow(index: number, upgrade: Upgrades.UpgradeConfig): Row
 		end
 	end)
 
-	return { frame = frame, border = border, badge = badge, title = title, info = info, price = price, button = button, stamp = nil }
+	return { frame = frame, border = border, stone = stone, lock = lock, title = title, info = info, price = price, coin = coin, button = button, stamp = nil }
 end
 
 local stampedUpTo: number? = nil -- upgrades with a stamp when the menu was last open
@@ -129,9 +133,10 @@ function UpgradeMenuController.refresh()
 		local isNext = index == done + 1
 		local color = if isDone or isNext then colors.ink else colors.inkMuted
 		row.frame.BackgroundColor3 = if isNext then colors.note elseif isDone then colors.card else colors.paper
-		row.border.Color = if isNext then colors.red else colors.paperDark
-		row.border.Thickness = if isNext then 3 else 1
-		row.badge.TextColor3 = color
+		row.border.Enabled = isNext
+		row.stone.BackgroundColor3 = if isDone then colors.green elseif isNext then colors.red else colors.inkMuted
+		row.lock.Visible = not isDone and not isNext
+		row.coin.ImageTransparency = if isNext then 0 else 0.4
 		row.title.TextColor3 = color
 		row.price.Visible = not isDone
 		-- Without a button the price stands in the middle of the row.

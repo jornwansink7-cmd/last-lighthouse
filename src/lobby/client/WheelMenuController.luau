@@ -12,22 +12,28 @@ local GameState = require(ReplicatedStorage.Shared.GameState)
 local LobbyModels = require(ReplicatedStorage.Shared.Config.LobbyModels)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
+local Relief = require(ReplicatedStorage.Shared.Relief)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
+local UiImages = require(ReplicatedStorage.Shared.Config.UiImages)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local Wheel = require(ReplicatedStorage.Shared.Config.Wheel)
 local WheelUtil = require(ReplicatedStorage.Shared.WheelUtil)
 
 local PlayerAttr = GameState.PlayerAttributes
 local colors = Theme.post.colors
+local sprites = UiImages.sprites
 
 local MENU_NAME = "LuckyWheel"
 local EDGE = 24 -- pixels kept free on the paper
 -- The wheel, in pixels
 local MIDDLE = Vector2.new(234, 326)
-local HANDLE = 208 -- from the middle to the end of the handles
-local RIM = 180
+local HANDLE = 220 -- from the middle to the end of the handles
+local HANDLE_SIZE = Vector2.new(28, 44)
+local STUD_AT = 176 -- brass studs on the rim
+local WHEEL_SIZE = Vector2.new(400, 408) -- the picture, its middle at 200, 200
+local POINTER_TOP = 208 -- above the middle of the wheel
 local FACE = 164 -- the painted parts
 local HUB = 42
 local LABEL_AT = 118
@@ -51,7 +57,8 @@ local random = Random.new()
 local gui: ScreenGui
 local menu: Frame
 local disc: Frame
-local pointer: Frame
+local studs: Frame -- turns with the disc, above the rim
+local pointer: ImageLabel
 local button: TextButton
 local rows: { Frame } = {}
 local boxes: { { frame: Frame, label: TextLabel } } = {}
@@ -63,9 +70,9 @@ local angle = 0 -- degrees, more = clockwise
 local spin: Spin? = nil
 local askedAt = -math.huge -- the server has not answered yet
 
-local function round(target: GuiObject)
+local function round(target: GuiObject, radius: UDim?)
 	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(1, 0)
+	corner.CornerRadius = radius or UDim.new(1, 0)
 	corner.Parent = target
 end
 
@@ -87,16 +94,33 @@ local function ray(name: string, degrees: number, inner: number, outer: number, 
 	strip.ZIndex = layer
 end
 
+-- A picture `distance` pixels out of the middle, that turns along.
+local function turning(parent: Frame, name: string, sprite: UiImages.Sprite, degrees: number, distance: number, size: Vector2)
+	local radians = math.rad(degrees)
+	local image = Relief.icon(parent, name, sprite, UDim2.new(0.5, math.sin(radians) * distance, 0.5, -math.cos(radians) * distance), UDim2.fromOffset(size.X, size.Y))
+	image.AnchorPoint = Vector2.new(0.5, 0.5)
+	image.Rotation = degrees
+end
+
+local function showAngle()
+	disc.Rotation = angle % 360
+	studs.Rotation = disc.Rotation
+end
+
 local function buildWheel(paper: Frame)
 	disc = UiKit.frame(paper, "Wheel", colors.wood, UDim2.fromOffset(MIDDLE.X, MIDDLE.Y), UDim2.fromOffset(HANDLE * 2, HANDLE * 2))
 	disc.AnchorPoint = Vector2.new(0.5, 0.5)
 	disc.BackgroundTransparency = 1
+	studs = disc:Clone()
+	studs.Name = "Studs"
+	studs.ZIndex = 3
+	studs.Parent = paper
 	local part = 360 / #Wheel.prizes
 	for n = 1, #Wheel.prizes do
-		ray("Handle", (n - 0.5) * part, RIM - 6, HANDLE, 15, colors.wood, 1)
+		turning(disc, "Handle", sprites.wheelHandle, (n - 0.5) * part, HANDLE - HANDLE_SIZE.Y / 2, HANDLE_SIZE)
+		turning(studs, "Stud", sprites.stud, (n - 0.5) * part, STUD_AT, Vector2.new(13, 14))
 	end
-	circle(disc, "Rim", RIM, colors.wood, 2)
-	circle(disc, "Brass", FACE + 4, colors.brass, 3)
+	circle(disc, "Back", FACE, colors.brassDark, 3)
 	local width = 2 * math.pi * FACE / (#Wheel.prizes * RAYS) + 1.5
 	for n, prize in Wheel.prizes do
 		local middle = (n - 1) * part
@@ -120,15 +144,13 @@ local function buildWheel(paper: Frame)
 	for n = 1, #Wheel.prizes do -- lines between the parts
 		ray("Line", (n - 0.5) * part, HUB - 6, FACE, 4, colors.brassDark, 5)
 	end
-	circle(disc, "Hub", HUB, colors.brass, 7)
-	circle(disc, "HubWood", HUB - 8, colors.wood, 8)
-	circle(disc, "HubPin", 11, colors.brass, 9)
+	-- Rim, glass and hub do not turn, so the light always comes from above.
+	local still = Relief.icon(paper, "Rim", sprites.wheel, UDim2.fromOffset(MIDDLE.X - 200, MIDDLE.Y - 200), UDim2.fromOffset(WHEEL_SIZE.X, WHEEL_SIZE.Y))
+	still.ZIndex = 2
 
-	pointer = UiKit.frame(paper, "Pointer", colors.red, UDim2.fromOffset(MIDDLE.X, MIDDLE.Y - RIM + 2), UDim2.fromOffset(24, 24))
-	pointer.AnchorPoint = Vector2.new(0.5, 0.5)
-	pointer.Rotation = 45
+	pointer = Relief.icon(paper, "Pointer", sprites.wheelPointer, UDim2.fromOffset(MIDDLE.X, MIDDLE.Y - POINTER_TOP), UDim2.fromOffset(52, 66))
+	pointer.AnchorPoint = Vector2.new(0.5, 0)
 	pointer.ZIndex = 10
-	UiKit.border(pointer, colors.cream, 3)
 end
 
 local function buildOdds(paper: Frame)
@@ -139,8 +161,8 @@ local function buildOdds(paper: Frame)
 	for n, prize in Wheel.prizes do
 		local row = UiKit.frame(paper, `Odds{prize.id}`, colors.card, UDim2.fromOffset(COLUMN, ODDS_TOP + (n - 1) * ROW), width)
 		row.BackgroundTransparency = 1
-		local mark = UiKit.frame(row, "Color", prize.color, UDim2.fromOffset(6, 7), UDim2.fromOffset(16, 16))
-		UiKit.border(mark, colors.ink, 1)
+		round(row, UDim.new(0, Theme.post.corner))
+		PostKit.gem(row, UDim2.new(0, 16, 0.5, 1), 24, prize.color)
 		local text = PostKit.text(row, "Text", prize.text, 18, colors.ink)
 		text.Position = UDim2.fromOffset(34, 0)
 		text.Size = UDim2.new(1, -110, 1, 0)
@@ -158,15 +180,14 @@ local function buildStreak(paper: Frame, paperWidth: number)
 	title.Size = UDim2.new(1, -COLUMN - EDGE, 0, 28)
 	local width = (paperWidth - COLUMN - EDGE - (Wheel.streakDays - 1) * BOX_GAP) / Wheel.streakDays
 	for n = 1, Wheel.streakDays do
-		local frame = UiKit.frame(paper, `Day{n}`, colors.card, UDim2.fromOffset(COLUMN + (n - 1) * (width + BOX_GAP), STREAK_TOP + 32), UDim2.fromOffset(width, 46))
-		UiKit.border(frame, colors.paperDark, 1)
+		local frame = PostKit.tile(paper, `Day{n}`, UDim2.fromOffset(COLUMN + (n - 1) * (width + BOX_GAP), STREAK_TOP + 32), UDim2.fromOffset(width, 46))
 		local label = PostKit.text(frame, "Text", if n == Wheel.streakDays then `+{Wheel.streakSpins}` else tostring(n), 24, colors.ink, true)
 		label.TextXAlignment = Enum.TextXAlignment.Center
 		label.Position = UDim2.fromOffset(0, 2)
 		label.Size = UDim2.fromScale(1, 1)
 		table.insert(boxes, { frame = frame, label = label })
 	end
-	streakText = PostKit.paragraph(paper, "StreakText", 16, colors.inkMuted, UDim2.fromOffset(COLUMN, STREAK_TOP + 84), UDim2.new(1, -COLUMN - EDGE, 0, 44))
+	streakText = PostKit.paragraph(paper, "StreakText", 16, colors.inkMuted, UDim2.fromOffset(COLUMN, STREAK_TOP + 90), UDim2.new(1, -COLUMN - EDGE, 0, 44))
 end
 
 local function state(): (WheelUtil.State, number)
@@ -215,7 +236,7 @@ end
 -- The wheel stands still: show the prize and let the counters go.
 local function land(result: WheelUtil.Result)
 	spin = nil
-	pointer.Rotation = 45
+	pointer.Rotation = 0
 	player:SetAttribute(PlayerAttr.HoldMoney, nil)
 	local index = WheelUtil.indexOf(result.prizeId)
 	local row = if index then rows[index] else nil
@@ -250,7 +271,7 @@ local function turn()
 	end
 	local fraction = (os.clock() - current.startedAt) / Wheel.spinTime
 	angle = current.from + (current.to - current.from) * WheelUtil.ease(fraction)
-	disc.Rotation = angle % 360
+	showAngle()
 	-- A click every time a line between two prizes passes the pointer, which bends along.
 	local part = 360 / #Wheel.prizes
 	local passed = math.floor((angle + part / 2) / part)
@@ -259,7 +280,7 @@ local function turn()
 		SoundPlayer.play("WheelTick")
 	end
 	local since = (angle + part / 2) % part / part
-	pointer.Rotation = 45 + 16 * math.max(0, 1 - since * 4)
+	pointer.Rotation = 16 * math.max(0, 1 - since * 4)
 	if fraction >= 1 then
 		land(current.result)
 	end
@@ -303,8 +324,7 @@ local function build()
 		end)
 	end)
 
-	resultCard = UiKit.frame(paper, "Result", colors.card, UDim2.fromOffset(COLUMN, RESULT_TOP), UDim2.new(1, -COLUMN - EDGE, 0, 80))
-	UiKit.border(resultCard, colors.paperDark, 1)
+	resultCard = PostKit.tile(paper, "Result", UDim2.fromOffset(COLUMN, RESULT_TOP), UDim2.new(1, -COLUMN - EDGE, 0, 80))
 	resultText = PostKit.text(resultCard, "Text", "", 20, colors.ink)
 	resultText.TextWrapped = true
 	resultText.Position = UDim2.fromOffset(16, 0)
@@ -324,7 +344,7 @@ local function build()
 			UiKit.popIn(menu)
 		elseif spin then
 			angle = spin.to
-			disc.Rotation = angle % 360
+			showAngle()
 			land(spin.result) -- the prize is yours, also without watching
 		end
 	end)

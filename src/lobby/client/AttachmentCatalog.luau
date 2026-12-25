@@ -133,18 +133,18 @@ local function renderInfo()
 		local rarity = Attachments.rarities[rarityId]
 		local row = PostKit.card(rarityRows, rarityId, UDim2.fromOffset(0, (index - 1) * (RARITY_ROW + 5)), UDim2.new(1, 0, 0, RARITY_ROW))
 		PostKit.choose(row, rarityId == selectedRarity)
-		UiKit.frame(row, "Stripe", rarity.color, UDim2.new(), UDim2.new(0, 9, 1, 0))
+		PostKit.gem(row, UDim2.new(0, 22, 0.5, 1), 26, rarity.color)
 		local name = PostKit.text(row, "Name", if slot.neuter then rarity.displayName else rarity.deName, 18, colors.ink)
-		name.Position = UDim2.fromOffset(20, 0)
-		name.Size = UDim2.new(0, 125, 1, 0)
+		name.Position = UDim2.fromOffset(42, 0)
+		name.Size = UDim2.new(0, 116, 1, 0)
 		local bonus = AttachmentUtil.rangeText(slot.stat, rarity.minBonus, rarity.maxBonus)
 		if rarity.secondBonus then
 			local factor = Attachments.mythicFactor
 			bonus ..= "\n" .. AttachmentUtil.rangeText(slot.mythicStat, rarity.minBonus * factor, rarity.maxBonus * factor)
 		end
 		local text = PostKit.text(row, "Bonus", bonus, if rarity.secondBonus then 15 else 17, colors.ink)
-		text.Position = UDim2.fromOffset(150, 0)
-		text.Size = UDim2.new(1, -160, 1, 0)
+		text.Position = UDim2.fromOffset(164, 0)
+		text.Size = UDim2.new(1, -172, 1, 0)
 		row.Activated:Connect(function()
 			selectedRarity = rarityId
 			render()
@@ -158,9 +158,10 @@ local function renderInfo()
 		local width = 1 / count
 		local badge = PostKit.tierBadge(tierRow, tierId, tier.color, UDim2.new(width * (index - 1), 2, 0, 0), UDim2.new(width, -4, 0, 30))
 		badge.Name = tierId
-		badge.BackgroundTransparency = if tierId == selectedTier then 0 else 0.55
-		if tierId == selectedTier then
-			UiKit.border(badge, colors.red, 3).ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		local rim = badge:FindFirstChildOfClass("UIStroke")
+		if rim and tierId == selectedTier then
+			rim.Color = colors.red
+			rim.Thickness = 4
 		end
 		local click = Instance.new("TextButton")
 		click.BackgroundTransparency = 1

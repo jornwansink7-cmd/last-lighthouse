@@ -281,10 +281,11 @@ function PostKit.gauge(parent: Instance, name: string, position: UDim2, diameter
 	}
 end
 
--- A bar on a plate, a glass tube if it is high enough. Returns the fill (move it with UiKit.setBar).
-function PostKit.bar(parent: Instance, position: UDim2, size: UDim2, color: Color3): Frame
+-- A bar, a glass tube if it is high enough. `empty`: colour of the empty part (dark, for on a plate).
+-- Returns the fill (move it with UiKit.setBar).
+function PostKit.bar(parent: Instance, position: UDim2, size: UDim2, color: Color3, empty: Color3?): Frame
 	local isTube = size.Y.Offset >= TUBE_FROM
-	local track = UiKit.frame(parent, "Bar", if isTube then colors.shadow else colors.enamelLight, position, size)
+	local track = UiKit.frame(parent, "Bar", empty or (if isTube then colors.shadow else colors.enamelLight), position, size)
 	round(track, UDim.new(1, 0))
 	local fill = UiKit.frame(track, "Fill", color, UDim2.new(), UDim2.fromScale(1, 1))
 	round(fill, UDim.new(1, 0))
@@ -362,17 +363,8 @@ end
 function PostKit.workSurface(gui: ScreenGui, size: Vector2, title: string, titleWidth: number): (Frame, Frame)
 	local board = newBoard(gui, size)
 	local surface = UiKit.frame(board, "Surface", colors.plank, UDim2.fromOffset(18, 18), UDim2.new(1, -36, 1, -36))
-	local height = size.Y - 36
-	local count = math.ceil(height / Post.plankHeight)
-	for index = 0, count - 1 do
-		local y = index * Post.plankHeight
-		local shade = colors.plank:Lerp(colors.shadow, (index * 5 % 3) * 0.07)
-		local plank = UiKit.frame(surface, "Plank", shade, UDim2.fromOffset(0, y), UDim2.new(1, 0, 0, math.min(Post.plankHeight, height - y) - 2))
-		plank.ZIndex = 0
-		-- A joint somewhere in every plank.
-		local joint = UiKit.frame(plank, "Joint", colors.wood:Lerp(colors.shadow, 0.5), UDim2.fromScale(((index * 37 + 45) % 80 + 10) / 100, 0), UDim2.new(0, 2, 1, 0))
-		joint.ZIndex = 0
-	end
+	local planks = Relief.icon(surface, "Planks", sprites.planks, UDim2.new(), UDim2.fromScale(1, 1))
+	planks.ZIndex = 0
 	Relief.over(surface, "Edge", sprites.sunken)
 	local name = PostKit.plate(surface, "TitlePlate", UDim2.fromOffset(20, 14), UDim2.fromOffset(titleWidth, 46))
 	local label = PostKit.text(name, "Title", title, 28, colors.cream, true)
@@ -430,7 +422,7 @@ function PostKit.list(parent: Instance, name: string, position: UDim2, size: UDi
 		layout = grid
 	else
 		local rows = Instance.new("UIListLayout")
-		rows.Padding = UDim.new(0, 7)
+		rows.Padding = UDim.new(0, Post.listGap)
 		layout = rows
 	end
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
@@ -442,6 +434,59 @@ function PostKit.list(parent: Instance, name: string, position: UDim2, size: UDi
 	layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fit)
 	fit()
 	return list
+end
+
+-- A thick card that is not a button, e.g. a row of a list.
+function PostKit.tile(parent: Instance, name: string, position: UDim2, size: UDim2, color: Color3?): Frame
+	local tile = UiKit.frame(parent, name, color or colors.card, position, size)
+	round(tile, UDim.new(0, Post.corner))
+	Relief.raise(tile)
+	return tile
+end
+
+-- A hollow in the wood, for a place where nothing lies yet.
+function PostKit.hollow(parent: Instance, name: string, position: UDim2, size: UDim2): Frame
+	local hollow = UiKit.frame(parent, name, colors.shadow, position, size)
+	hollow.BackgroundTransparency = 0.55
+	round(hollow, UDim.new(0, Post.corner))
+	Relief.setSunken(hollow, true)
+	return hollow
+end
+
+-- A coloured stripe along the left side of a card.
+function PostKit.stripe(card: GuiObject, color: Color3, width: number): Frame
+	return UiKit.frame(card, "Stripe", color, UDim2.fromOffset(0, 4), UDim2.new(0, width, 1, -8))
+end
+
+-- A cut stone in a colour, e.g. of a rarity. `middle`: where its middle is.
+function PostKit.gem(parent: Instance, middle: UDim2, size: number, color: Color3): ImageLabel
+	local gem = Relief.icon(parent, "Gem", sprites.gem, middle, UDim2.fromOffset(size, size * 1.08))
+	gem.AnchorPoint = Vector2.new(0.5, 0.5)
+	gem.ImageColor3 = color
+	return gem
+end
+
+-- A round stone with a number. Colour it with the BackgroundColor3 of the frame. Returns both.
+function PostKit.stone(parent: Instance, middle: UDim2, size: number, text: string): (Frame, TextLabel)
+	local stone = UiKit.frame(parent, "Stone", colors.green, middle, UDim2.fromOffset(size, size))
+	stone.AnchorPoint = Vector2.new(0.5, 0.5)
+	round(stone, UDim.new(1, 0))
+	-- The pictures are 64 x 68 around a stone of 56.
+	local at, area = UDim2.fromScale(-4 / 56, -4 / 56), UDim2.fromScale(64 / 56, 68 / 56)
+	local lip = Relief.icon(stone, "Lip", sprites.stoneLip, at, area)
+	lip.ZIndex = 0
+	Relief.icon(stone, "Light", sprites.stone, at, area)
+	local function tint()
+		lip.ImageColor3 = stone.BackgroundColor3:Lerp(colors.shadow, 0.5)
+	end
+	stone:GetPropertyChangedSignal("BackgroundColor3"):Connect(tint)
+	tint()
+	local number = PostKit.text(stone, "Number", text, math.floor(size * 0.48), colors.cream)
+	number.TextXAlignment = Enum.TextXAlignment.Center
+	number.Size = UDim2.fromScale(1, 1)
+	number.ZIndex = 2
+	PostKit.outline(number)
+	return stone, number
 end
 
 -- A card you can click, e.g. a chest or a weapon; `PostKit.choose` marks the chosen one.

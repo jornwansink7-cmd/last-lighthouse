@@ -13,11 +13,13 @@ local Lobby = require(ReplicatedStorage.Shared.Config.Lobby)
 local LobbyModels = require(ReplicatedStorage.Shared.Config.LobbyModels)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
+local Relief = require(ReplicatedStorage.Shared.Relief)
 local QuestUtil = require(ReplicatedStorage.Shared.QuestUtil)
 local Quests = require(ReplicatedStorage.Shared.Config.Quests)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
+local UiImages = require(ReplicatedStorage.Shared.Config.UiImages)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 
 local PlayerAttr = GameState.PlayerAttributes
@@ -58,8 +60,7 @@ local function state(): QuestUtil.State
 end
 
 local function buildCard(paper: Frame, index: number, height: number): Card
-	local frame = UiKit.frame(paper, `Quest{index}`, colors.card, UDim2.fromOffset(EDGE, HEADER_HEIGHT + (index - 1) * (height + CARD_GAP)), UDim2.new(1, -EDGE * 2, 0, height))
-	UiKit.border(frame, colors.paperDark, 1)
+	local frame = PostKit.tile(paper, `Quest{index}`, UDim2.fromOffset(EDGE, HEADER_HEIGHT + (index - 1) * (height + CARD_GAP)), UDim2.new(1, -EDGE * 2, 0, height))
 	PostKit.pin(frame)
 	local textWidth = -(20 + BUTTON_WIDTH + 40)
 	local tier = PostKit.tierBadge(frame, "", colors.green, UDim2.fromOffset(20, 14), UDim2.fromOffset(96, 24))
@@ -67,9 +68,7 @@ local function buildCard(paper: Frame, index: number, height: number): Card
 	title.TextTruncate = Enum.TextTruncate.AtEnd
 	title.Position = UDim2.fromOffset(20, 44)
 	title.Size = UDim2.new(1, textWidth, 0, 28)
-	local track = UiKit.frame(frame, "Track", colors.paperDark, UDim2.fromOffset(20, 86), UDim2.new(1, textWidth - 90, 0, 16))
-	UiKit.border(track, colors.ink, 1)
-	local fill = UiKit.frame(track, "Fill", colors.blue, UDim2.new(), UDim2.fromScale(0, 1))
+	local fill = PostKit.bar(frame, UDim2.fromOffset(20, 85), UDim2.new(1, textWidth - 90, 0, 19), colors.blue, colors.paperDark)
 	local count = PostKit.text(frame, "Count", "", 21, colors.ink, true)
 	count.AnchorPoint = Vector2.new(1, 0)
 	count.TextXAlignment = Enum.TextXAlignment.Right
@@ -80,6 +79,8 @@ local function buildCard(paper: Frame, index: number, height: number): Card
 	reward.TextXAlignment = Enum.TextXAlignment.Center
 	reward.Position = left + UDim2.fromOffset(0, 10)
 	reward.Size = UDim2.fromOffset(BUTTON_WIDTH, 26)
+	local mark = Relief.icon(reward, "Icon", UiImages.sprites.scrap, UDim2.new(0, 40, 0.5, -1), UDim2.fromOffset(28, 30))
+	mark.AnchorPoint = Vector2.new(0.5, 0.5)
 
 	local claim = PostKit.button(frame, "Claim", "Ophalen", left + UDim2.fromOffset(0, 40), UDim2.fromOffset(BUTTON_WIDTH, 40), colors.red)
 	local swap = PostKit.button(frame, "Swap", "Wisselen", left + UDim2.fromOffset(0, 85), UDim2.fromOffset(BUTTON_WIDTH, 32))
@@ -119,7 +120,7 @@ local function refresh()
 		card.count.Text = `{quest.progress}/{config.goal}`
 		card.fill.BackgroundColor3 = if done then colors.green else colors.blue
 		UiKit.setBar(card.fill, quest.progress / config.goal)
-		card.reward.Text = `{tier.scrap} Schroot`
+		card.reward.Text = `+{tier.scrap}`
 		card.claim.Text = if ready then "Ophalen" else "Nog bezig"
 		card.claim.Visible = not quest.claimed
 		PostKit.setEnabled(card.claim, ready, colors.red)

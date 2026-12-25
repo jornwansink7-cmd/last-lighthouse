@@ -102,7 +102,7 @@ end
 
 -- A stripe in the rarity colour at the left of a card, the tier letter and the name.
 local function drawTitle(card: Frame, attachment: AttachmentUtil.Attachment, y: number)
-	UiKit.frame(card, "Stripe", AttachmentUtil.color(attachment), UDim2.new(), UDim2.new(0, 7, 1, 0))
+	PostKit.stripe(card, AttachmentUtil.color(attachment), 7)
 	PostKit.tierBadge(card, AttachmentUtil.tierOf(attachment), AttachmentUtil.tierColor(attachment), UDim2.fromOffset(15, y), UDim2.fromOffset(TIER_BADGE, 20))
 	line(card, "Title", AttachmentUtil.title(attachment), 17, colors.ink, UDim2.fromOffset(21 + TIER_BADGE, y), UDim2.new(1, -28 - TIER_BADGE, 0, 20))
 end
@@ -129,14 +129,10 @@ local function renderWeapons(collection: AttachmentUtil.Collection)
 		if tierId then
 			PostKit.tierBadge(card, tierId, WeaponTiers.list[tierId].color, UDim2.fromOffset(10, 29), UDim2.fromOffset(TIER_BADGE, 19))
 		end
-		-- A dot in the colour of the best attachment on it.
+		-- A stone in the colour of the best attachment on it.
 		local best = AttachmentUtil.bestRarity(collection, weaponId)
 		if best then
-			local dot = UiKit.frame(card, "Rarity", Attachments.rarities[best].color, UDim2.new(1, -24, 0, 32), UDim2.fromOffset(13, 13))
-			local corner = Instance.new("UICorner")
-			corner.CornerRadius = UDim.new(1, 0)
-			corner.Parent = dot
-			UiKit.border(dot, colors.ink, 1)
+			PostKit.gem(card, UDim2.new(1, -20, 0, 39), 23, Attachments.rarities[best].color)
 		end
 		card.Activated:Connect(function()
 			selectedWeapon = weaponId
@@ -181,17 +177,19 @@ local function renderSlots(collection: AttachmentUtil.Collection)
 	for index, slotId in Attachments.slotOrder do
 		local column, row = (index - 1) % SLOT_COLUMNS, (index - 1) // SLOT_COLUMNS
 		local attachment = onWeapon[slotId]
-		local card = UiKit.frame(slotsFrame, slotId, if attachment then colors.card else colors.paper, UDim2.fromOffset(column * (SLOT_SIZE.X + SLOT_GAP), row * (SLOT_SIZE.Y + SLOT_GAP)), UDim2.fromOffset(SLOT_SIZE.X, SLOT_SIZE.Y))
-		UiKit.border(card, colors.paperDark, 1)
-		line(card, "Slot", Attachments.slots[slotId].displayName, 14, colors.inkMuted, UDim2.fromOffset(15, 3), UDim2.new(1, -110, 0, 18))
+		-- An empty slot is a hollow in the wood, an attachment lies on it as a card.
+		local place = UDim2.fromOffset(column * (SLOT_SIZE.X + SLOT_GAP), row * (SLOT_SIZE.Y + SLOT_GAP))
+		local area = UDim2.fromOffset(SLOT_SIZE.X, SLOT_SIZE.Y)
+		local card = if attachment then PostKit.tile(slotsFrame, slotId, place, area) else PostKit.hollow(slotsFrame, slotId, place, area)
+		line(card, "Slot", Attachments.slots[slotId].displayName, 14, if attachment then colors.inkMuted else colors.cream, UDim2.fromOffset(15, 3), UDim2.new(1, -110, 0, 18))
 
 		local key = `{selectedWeapon}/{slotId}`
 		local id = if attachment then attachment.id else ""
 		if attachment then
-			drawTitle(card, attachment, 23)
-			line(card, "Bonus", AttachmentUtil.describe(attachment), 14, colors.ink, UDim2.fromOffset(15, 45), UDim2.new(1, -20, 0, 17))
-			local off = PostKit.button(card, "Unequip", "Afhalen", UDim2.new(1, -92, 0, 2), UDim2.fromOffset(88, 23))
-			off.TextSize = 14
+			drawTitle(card, attachment, 26)
+			line(card, "Bonus", AttachmentUtil.describe(attachment), 14, colors.ink, UDim2.fromOffset(15, 47), UDim2.new(1, -20, 0, 16))
+			local off = PostKit.button(card, "Unequip", "Afhalen", UDim2.new(1, -82, 0, 3), UDim2.fromOffset(76, 18))
+			off.TextSize = 13
 			off.Activated:Connect(function()
 				Remotes.get("UnequipAttachment"):FireServer(selectedWeapon, slotId)
 			end)
@@ -200,7 +198,7 @@ local function renderSlots(collection: AttachmentUtil.Collection)
 				UiKit.flash(card, AttachmentUtil.color(attachment))
 			end
 		else
-			line(card, "Empty", "Leeg", 17, colors.inkMuted, UDim2.fromOffset(15, 26), UDim2.new(1, -30, 0, 22))
+			line(card, "Empty", "Leeg", 17, colors.creamMuted, UDim2.fromOffset(15, 26), UDim2.new(1, -30, 0, 22))
 		end
 		shownSlots[key] = id
 	end
@@ -236,9 +234,8 @@ local function renderInventory(collection: AttachmentUtil.Collection)
 	end
 	local onWeapon = AttachmentUtil.onWeapon(collection, selectedWeapon)
 	for index, attachment in items do
-		local card = UiKit.frame(inventoryList, `Item{attachment.id}`, colors.card, UDim2.new(), UDim2.new(1, 0, 0, ITEM_ROW))
+		local card = PostKit.tile(inventoryList, `Item{attachment.id}`, UDim2.new(), UDim2.new(1, 0, 0, ITEM_ROW))
 		card.LayoutOrder = index
-		UiKit.border(card, colors.paperDark, 1)
 		drawTitle(card, attachment, 9)
 		line(card, "Bonus", AttachmentUtil.describe(attachment), 15, colors.ink, UDim2.fromOffset(15, 34), UDim2.new(1, -22, 0, 18))
 

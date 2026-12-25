@@ -30,7 +30,7 @@ local OPEN_LEFT = 158 -- next to the sound button
 
 local player = Players.LocalPlayer
 
-type Row = { card: Frame, name: TextLabel, badge: TextLabel, fill: Frame, count: TextLabel, wear: TextButton }
+type Row = { card: Frame, name: TextLabel, gem: ImageLabel, badge: TextLabel, fill: Frame, count: TextLabel, wear: TextButton }
 
 local TitlesController = {}
 
@@ -46,26 +46,23 @@ end
 
 local function buildRow(list: ScrollingFrame, index: number, title: Titles.Title)
 	local level = Titles.levels[title.level]
-	local card = UiKit.frame(list, title.id, colors.card, UDim2.new(), UDim2.new(1, 0, 0, ROW_HEIGHT))
+	local card = PostKit.tile(list, title.id, UDim2.new(), UDim2.new(1, 0, 0, ROW_HEIGHT))
 	card.LayoutOrder = index
-	UiKit.border(card, colors.paperDark, 1)
-	UiKit.frame(card, "Level", level.ink, UDim2.new(), UDim2.new(0, 6, 1, 0))
+	local gem = PostKit.gem(card, UDim2.new(0, 31, 0.5, 1), 36, level.tag)
 
 	local name = PostKit.text(card, "Name", title.displayName, 22, colors.ink, true)
-	name.Position = UDim2.fromOffset(20, 7)
+	name.Position = UDim2.fromOffset(60, 7)
 	name.Size = UDim2.fromOffset(270, 28)
 	local badge = PostKit.text(card, "LevelName", level.displayName, 16, level.ink)
 	badge.TextXAlignment = Enum.TextXAlignment.Right
 	badge.Position = UDim2.new(1, -(BUTTON_SIZE.X + 116), 0, 8)
 	badge.Size = UDim2.fromOffset(84, 24)
 	local how = PostKit.text(card, "How", title.how, 17, colors.inkMuted)
-	how.Position = UDim2.fromOffset(20, 36)
-	how.Size = UDim2.new(1, -(BUTTON_SIZE.X + 290), 0, 22)
+	how.Position = UDim2.fromOffset(60, 36)
+	how.Size = UDim2.new(1, -(BUTTON_SIZE.X + 326), 0, 22)
 
 	local right = BUTTON_SIZE.X + 32 -- taken by the button
-	local track = UiKit.frame(card, "Track", colors.paperDark, UDim2.new(1, -(right + 100), 0, 40), UDim2.fromOffset(100, 12))
-	UiKit.border(track, colors.ink, 1)
-	local fill = UiKit.frame(track, "Fill", colors.blue, UDim2.new(), UDim2.fromScale(0, 1))
+	local fill = PostKit.bar(card, UDim2.new(1, -(right + 100), 0, 38), UDim2.fromOffset(100, 16), colors.blue, colors.paperDark)
 	local count = PostKit.text(card, "Count", "", 17, colors.ink)
 	count.TextXAlignment = Enum.TextXAlignment.Right
 	count.Position = UDim2.new(1, -(right + 222), 0, 35)
@@ -80,7 +77,7 @@ local function buildRow(list: ScrollingFrame, index: number, title: Titles.Title
 			wear(if player:GetAttribute(PlayerAttr.Title) == title.id then "" else title.id)
 		end
 	end)
-	rows[title.id] = { card = card, name = name, badge = badge, fill = fill, count = count, wear = button }
+	rows[title.id] = { card = card, name = name, gem = gem, badge = badge, fill = fill, count = count, wear = button }
 end
 
 local function refresh()
@@ -97,6 +94,7 @@ local function refresh()
 		total += if has then 1 else 0
 		local value = if has then title.goal else math.min(stats[title.stat] or 0, title.goal)
 		row.name.TextColor3 = if has then colors.ink else colors.inkMuted
+		row.gem.ImageTransparency = if has then 0 else 0.6
 		row.count.Text = `{UiKit.formatNumber(value)}/{UiKit.formatNumber(title.goal)}`
 		row.fill.Size = UDim2.fromScale(value / title.goal, 1)
 		row.fill.BackgroundColor3 = if has then colors.green else colors.blue
