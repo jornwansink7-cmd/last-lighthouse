@@ -1,7 +1,7 @@
 --!strict
 -- Runs a Story match (Config/StoryStages):
---   * The stage comes from the first player's teleport data (the lobby's story menu), checked
---     against their progress (shared/StoryProgress); otherwise stage 1. In Studio: Studio.storyStage.
+--   * The stage and difficulty (Difficulty.story) come from the first player's teleport data (the lobby's story menu), checked
+--     against their progress (shared/StoryProgress); otherwise stage 1. In Studio: Studio.storyStage and storyDifficulty.
 --   * The stage's map is cloned from ServerStorage.StoryMaps into Workspace as "Map". Players start
 --     at Map.StartSpawn. Enemies get the stage's names and StoryStages.scaling, and hunt players.
 --   * Walking into a zone (Map.Zones.<zone>.Trigger) sends that zone's group of enemies.
@@ -54,6 +54,7 @@ local SPAWN_HEIGHT = 3 -- studs above the start spawn where characters appear
 local StoryMatchService = {}
 
 local stage = 1
+local difficultyId = Difficulty.default
 local config: StoryStages.StageConfig = StoryStages.list[1]
 local chosen = false -- the first player's choice was applied
 local started = false
@@ -100,6 +101,8 @@ local function publish()
 	ReplicatedStorage:SetAttribute(Attr.MatchCoins, coinsEarned)
 	ReplicatedStorage:SetAttribute(Attr.StoryStage, stage)
 	ReplicatedStorage:SetAttribute(Attr.StoryStageName, config.displayName)
+	ReplicatedStorage:SetAttribute(Attr.DifficultyId, difficultyId)
+	ReplicatedStorage:SetAttribute(Attr.DifficultyName, Difficulty.list[difficultyId].displayName)
 end
 
 local function startCFrame(): CFrame?
@@ -131,11 +134,11 @@ local function endMatch(result: string)
 	end
 	if result == States.Won then
 		for _, player in Players:GetPlayers() do
-			local unlocked = DataService.markStoryStageCleared(player, stage)
+			local unlocked = DataService.markStoryStageCleared(player, stage, difficultyId)
 			-- The chest of this stage, every time it is won; it waits at the smithy on the island.
 			local chests = ChestUtil.clearReward(stage)
-			DataService.addChests(player, stage, chests)
-			table.insert(unlocked, `Je krijgt {if chests > 1 then `{chests}× ` else ""}{ChestUtil.displayName(stage)}. Open {if chests > 1 then "ze" else "hem"} bij de smid op je eiland!`)
+			DataService.addChests(player, stage, difficultyId, chests)
+			table.insert(unlocked, `Je krijgt {if chests > 1 then `{chests}× ` else ""}{ChestUtil.displayName(stage, difficultyId)}. Open {if chests > 1 then "ze" else "hem"} bij de smid op je eiland!`)
 			player:SetAttribute(PlayerAttr.MatchUnlocks, table.concat(unlocked, "\n"))
 		end
 		QuestProgressService.countAll("StoryWin")
@@ -441,15 +444,15 @@ local function configureEnemies(stageNumber: number, stageConfig: StoryStages.St
 	if stageConfig.bossName then
 		names.Boss = stageConfig.bossName
 	end
-	EnemyService.configure(names, Difficulty.default, StoryStages.scaling(stageNumber))
+	EnemyService.configure(names, Difficulty.default, StoryStages.scaling(stageNumber, difficultyId))
 	BossRole.setBossId(stageConfig.bossId)
 	EnemyModels.setModels(stageConfig.models)
 	EnemyModels.load()
 end
 
 -- Sets the stage: enemy names and strength, attributes for the HUD and LightingService.
-local function apply(newStage: number)
-	stage = newStage
+local function apply(newStage: number, newDifficultyId: string)
+	stage, difficultyId = newStage, newDifficultyId
 	config = StoryStages.list[newStage]
 	configureEnemies(newStage, config)
 	publish()
@@ -458,7 +461,8 @@ local function apply(newStage: number)
 	end
 end
 
--- The first player's teleport data, if they may play that stage; otherwise stage 1.
+-- The first player's teleport data, if they may play that stage; otherwise stage 1. A
+-- difficulty they have not opened becomes Normal.
 local function applyTeleportChoice(player: Player)
 	local data = player:GetJoinData().TeleportData :: any -- passes through the client: checked below
 	EnemyService.setExpectedPlayers(TeleportUtil.partySize(data))
@@ -466,10 +470,16 @@ local function applyTeleportChoice(player: Player)
 	while player.Parent == Players and not DataService.isLoaded(player) do
 		task.wait(0.1)
 	end
-	local reason = StoryProgress.lockReason(requested, DataService.getStoryStageCleared(player), DataService.getUpgradesBought(player))
-	local newStage = if reason == nil then requested else 1
-	if newStage ~= stage then
-		apply(newStage)
+	local cleared, upgrades = DataService.getStoryStageCleared(player), DataService.getUpgradesBought(player)
+	local newStage = if StoryProgress.lockReason(requested, cleared, upgrades) == nil then requested else 1
+	local newDifficulty = Difficulty.default
+	if typeof(data) == "table" and typeof(data.difficultyId) == "string" and newStage == requested then
+		if StoryProgress.difficultyLock(newStage, data.difficultyId, cleared, DataService.getStoryModes(player), upgrades) == nil then
+			newDifficulty = data.difficultyId
+		end
+	end
+	if newStage ~= stage or newDifficulty ~= difficultyId then
+		apply(newStage, newDifficulty)
 	end
 end
 
@@ -527,6 +537,9 @@ function StoryMatchService:Init()
 	local startStage = 1
 	if RunService:IsStudio() then
 		startStage = if StoryStages.isBuilt(Studio.storyStage) then Studio.storyStage else 1
+		if Difficulty.story[Studio.storyDifficulty] then
+			difficultyId = Studio.storyDifficulty
+		end
 		chosen = true
 	end
 	stage = startStage

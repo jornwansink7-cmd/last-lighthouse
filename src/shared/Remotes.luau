@@ -25,7 +25,7 @@ local EVENT_NAMES: { string } = {
 	-- Smithy (lobby)
 	"OpenSmithy", -- server -> one client: open the chest menu
 	"BuyChest", -- client -> server: buy the chest of the highest cleared story stage
-	"OpenChest", -- client -> server: (stage: number) open one of your chests of this stage
+	"OpenChest", -- client -> server: (stage: number, difficultyId: string) open one of your chests of this stage
 	"ChestOpened", -- server -> one client: (reward: { stage, weaponId, tier, result, previousTier?, refund }) play the animation
 	"SetLoadout", -- client -> server: (slot: number, weaponId: string) take a weapon into a match
 	-- Upgrades (lobby)
@@ -70,7 +70,7 @@ local EVENT_NAMES: { string } = {
 	"StartDefense", -- client -> server: (locationId: string, difficultyId: string) sail to a Defense location
 	-- Story menu (lobby)
 	"OpenStoryMenu", -- server -> one client: open the story stage menu at the old rowboat
-	"StartStory", -- client -> server: (stage: number) sail to a story stage
+	"StartStory", -- client -> server: (stage: number, difficultyId: string) sail to a story stage
 	-- Story match
 	"StoryText", -- server -> all clients: (text: string) a story or tutorial line in the middle of the screen
 	"SearchStart", -- server -> one client: (data: { token, kind, ... }) open a search minigame (lock, code, fish, radio)

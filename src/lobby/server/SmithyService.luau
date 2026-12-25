@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ChestUtil = require(ReplicatedStorage.Shared.ChestUtil)
 local Chests = require(ReplicatedStorage.Shared.Config.Chests)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
+local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Lobby = require(ReplicatedStorage.Shared.Config.Lobby)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
@@ -56,24 +57,27 @@ local function onBuyChest(player: Player)
 		toast(player, `Je hebt {price - DataService.getCoins(player)} coins te weinig`, Kinds.Bad)
 		return
 	end
-	DataService.addChests(player, stage, 1)
+	DataService.addChests(player, stage, Difficulty.default, 1)
 	toast(player, `{ChestUtil.displayName(stage)} gekocht`, Kinds.Good)
 end
 
-local function onOpenChest(player: Player, stage: any)
-	if typeof(stage) ~= "number" or not Chests.list[stage] or not canUseSmithy(player) then
+local function onOpenChest(player: Player, stage: any, difficultyId: any)
+	if typeof(stage) ~= "number" or not Chests.list[stage] or typeof(difficultyId) ~= "string" or not Difficulty.story[difficultyId] then
+		return
+	end
+	if not canUseSmithy(player) then
 		return
 	end
 	local now = os.clock()
 	if now - (openedAt[player] or -math.huge) < Chests.openCooldown then
 		return
 	end
-	if not DataService.takeChest(player, stage) then
+	if not DataService.takeChest(player, stage, difficultyId) then
 		return
 	end
 	openedAt[player] = now
 
-	local weaponId, tierId = ChestUtil.roll(stage, random)
+	local weaponId, tierId = ChestUtil.roll(stage, difficultyId, random)
 	local previousTier = DataService.getWeaponTier(player, weaponId)
 	local result = DataService.grantWeapon(player, weaponId, tierId)
 	local refund = 0
@@ -83,6 +87,7 @@ local function onOpenChest(player: Player, stage: any)
 	end
 	Remotes.get("ChestOpened"):FireClient(player, {
 		stage = stage,
+		difficultyId = difficultyId,
 		weaponId = weaponId,
 		tier = tierId,
 		result = result,

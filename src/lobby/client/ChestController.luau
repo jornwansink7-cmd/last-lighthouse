@@ -1,7 +1,8 @@
 --!strict
 -- The chest menu of the smithy (lobby). Opens when the server sends "OpenSmithy" (prompt on the
 -- anvil). A work surface with left the 15 chests and how many you have, right a sheet with the odds of the chosen chest, open it or
--- buy it (only the chest of your highest cleared stage is for sale). "Je wapens" opens the weapon menu.
+-- buy it (only the chest of your highest cleared stage is for sale). The three cards on the sheet choose
+-- between the chests earned on Normal, Hard and Nightmare (better odds, never for sale). "Je wapens" opens the weapon menu.
 -- Only asks the server ("BuyChest", "OpenChest"); "ChestOpened" plays the animation (ForgeAnimation).
 
 local Players = game:GetService("Players")
@@ -12,6 +13,7 @@ local ChestModels = require(script.Parent.ChestModels)
 local ForgeAnimation = require(script.Parent.ForgeAnimation)
 local ChestUtil = require(ReplicatedStorage.Shared.ChestUtil)
 local Chests = require(ReplicatedStorage.Shared.Config.Chests)
+local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Lobby = require(ReplicatedStorage.Shared.Config.Lobby)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
@@ -35,14 +37,15 @@ local CELL = Vector2.new(134, 150) -- a chest in the list
 local LIST_TOP = 74
 local LIST_WIDTH = COLUMNS * (CELL.X + 8) + 14
 local SHEET_X = EDGE + LIST_WIDTH + 14
-local PHOTO_HEIGHT = 224
+local PHOTO_HEIGHT = 178
+local MODE_HEIGHT = 36 -- cards Normaal, Hard, Nightmare under the photo
 local BUTTON_HEIGHT = 62
 local SWAY, SWAY_SPEED = 0.55, 0.8 -- the big chest turns left and right (radians, speed)
 local LOAD_TIMEOUT = 20
 
 local player = Players.LocalPlayer
 
-type Row = { button: TextButton, name: TextLabel, status: TextLabel, icon: Frame, window: ViewportFrame }
+type Row = { button: TextButton, name: TextLabel, status: TextLabel, badges: { [string]: TextLabel }, icon: Frame, window: ViewportFrame }
 
 local ChestController = {}
 
@@ -65,6 +68,8 @@ local previewStage = 0 -- the chest in the big window
 local loadStarted = false
 local oddsCells: { [string]: { percent: TextLabel, frame: Frame, tier: TextLabel } } = {}
 local selected = 1
+local selectedMode = Difficulty.default
+local modeCards: { [string]: TextButton } = {}
 local openedAt: Vector3? = nil
 local knownTotal: number? = nil
 local waiting = false -- asked the server to open a chest, or the animation is playing
@@ -78,9 +83,9 @@ local function cleared(): number
 	return getNumber(PlayerAttr.StoryStageCleared)
 end
 
--- "4,5%"
+-- "4,5%"; rounded to one decimal, but never "0%"
 local function percentText(percent: number): string
-	return `{(string.gsub(tostring(percent), "%.", ","))}%`
+	return `{(string.gsub(tostring(math.max(math.round(percent * 10) / 10, 0.1)), "%.", ","))}%`
 end
 
 -- The big chest next to the note, as soon as it has loaded.
@@ -116,13 +121,22 @@ end
 
 local function refreshDetail(counts: ChestUtil.Counts)
 	local config = Chests.list[selected]
-	local count = ChestUtil.count(counts, selected)
+	local count = ChestUtil.count(counts, selected, selectedMode)
+	local modeName = Difficulty.list[selectedMode].displayName
+	local normal = selectedMode == Difficulty.default
+	local odds = ChestUtil.odds(selected, selectedMode)
 	local forSale = ChestUtil.stageForSale(cleared())
 	refreshPreview()
-	nameLabel.Text = ChestUtil.displayName(selected)
-	placeLabel.Text = `Haal stage {selected}, {StoryStages.list[selected].displayName}, en je krijgt er {if ChestUtil.clearReward(selected) > 1 then "twee" else "één"}. Elke keer opnieuw.`
+	nameLabel.Text = ChestUtil.displayName(selected, selectedMode)
+	for difficultyId, card in modeCards do
+		local owned = ChestUtil.count(counts, selected, difficultyId)
+		card.Text = `{Difficulty.list[difficultyId].displayName}  ×{owned}`
+		card.TextColor3 = if owned > 0 then Difficulty.story[difficultyId].color else colors.inkMuted
+		PostKit.choose(card, difficultyId == selectedMode)
+	end
+	placeLabel.Text = `Haal stage {selected}, {StoryStages.list[selected].displayName}{if normal then "" else `, op {modeName}`}, en je krijgt er {if ChestUtil.clearReward(selected) > 1 then "twee" else "één"}. Elke keer opnieuw.`
 	for tierId, cell in oddsCells do
-		local percent = config.odds[tierId]
+		local percent = odds[tierId]
 		cell.percent.Text = if percent then percentText(percent) else "–"
 		cell.percent.TextColor3 = if percent then colors.ink else colors.inkMuted
 		cell.frame.BackgroundTransparency = if percent then 0 else 0.6
@@ -135,7 +149,10 @@ local function refreshDetail(counts: ChestUtil.Counts)
 	countLabel.Text = if count > 0 then `Je hebt er {count}` else "Je hebt deze kist niet"
 	countLabel.TextColor3 = if count > 0 then colors.green else colors.inkMuted
 	PostKit.setEnabled(openButton, count > 0 and not waiting, colors.red)
-	if selected == forSale then
+	if not normal then
+		buyButton.Text = `Niet te koop: alleen te verdienen op {modeName}`
+		PostKit.setEnabled(buyButton, false, colors.enamel)
+	elseif selected == forSale then
 		buyButton.Text = `Kopen  ·  {UiKit.formatNumber(config.price)} coins`
 		-- Too expensive: you can press it, the server says you are short.
 		PostKit.setEnabled(buyButton, true, if getNumber(PlayerAttr.Coins) >= config.price then colors.enamel else colors.enamelLight)
@@ -149,7 +166,10 @@ local function refresh()
 	local counts = ChestUtil.forPlayer(player)
 	local forSale = ChestUtil.stageForSale(cleared())
 	for stage, row in rows do
-		local count = ChestUtil.count(counts, stage)
+		local count = ChestUtil.stageCount(counts, stage)
+		for difficultyId, badge in row.badges do
+			badge.Visible = ChestUtil.count(counts, stage, difficultyId) > 0
+		end
 		local muted = count == 0 and stage ~= forSale
 		row.status.Text = if count > 0 then `×{count}` elseif stage == forSale then "Te koop" elseif stage > cleared() then "Nog dicht" else "×0"
 		row.status.TextColor3 = if count > 0 then colors.green elseif muted then colors.inkMuted else colors.red
@@ -169,11 +189,21 @@ local function refresh()
 	knownTotal = total
 end
 
-local function select(stage: number)
+-- Without `mode`: the best one you have of this stage.
+local function select(stage: number, mode: string?)
 	if stage ~= selected then
 		PostKit.sway(photo)
 	end
 	selected = stage
+	selectedMode = mode or Difficulty.default
+	if not mode then
+		local counts = ChestUtil.forPlayer(player)
+		for _, difficultyId in Difficulty.order do
+			if ChestUtil.count(counts, stage, difficultyId) > 0 then
+				selectedMode = difficultyId
+			end
+		end
+	end
 	refresh()
 end
 
@@ -204,7 +234,22 @@ local function buildList(surface: Frame)
 		button.Activated:Connect(function()
 			select(stage)
 		end)
-		rows[stage] = { button = button, name = name, status = status, icon = icon, window = window }
+		-- Marks for chests earned on Hard and Nightmare
+		local badges: { [string]: TextLabel } = {}
+		for index, difficultyId in Difficulty.order do
+			if difficultyId ~= Difficulty.default then
+				local badge = PostKit.text(button, `Badge{difficultyId}`, Difficulty.list[difficultyId].displayName, 13, colors.cream)
+				badge.BackgroundTransparency = 0
+				badge.BackgroundColor3 = Difficulty.story[difficultyId].color
+				badge.TextXAlignment = Enum.TextXAlignment.Center
+				badge.Position = UDim2.fromOffset(4, 4 + (index - 2) * 20)
+				badge.Size = UDim2.fromOffset(if index == 2 then 42 else 74, 18)
+				badge.Visible = false
+				badge.ZIndex = 3
+				badges[difficultyId] = badge
+			end
+		end
+		rows[stage] = { button = button, name = name, status = status, badges = badges, icon = icon, window = window }
 	end
 end
 
@@ -215,7 +260,23 @@ local function buildDetail(surface: Frame)
 	preview = ModelWindow.new(window, "Chest")
 	preview.Size = UDim2.fromScale(1, 1)
 
-	local y = EDGE + PHOTO_HEIGHT + 12
+	local cardWidth = 1 / #Difficulty.order
+	for index, difficultyId in Difficulty.order do
+		local card = PostKit.card(
+			sheet,
+			difficultyId,
+			UDim2.new(cardWidth * (index - 1), EDGE * (1 - (index - 1) * 2 * cardWidth) + 2, 0, EDGE + PHOTO_HEIGHT + 10),
+			UDim2.new(cardWidth, -EDGE * 2 * cardWidth - 4, 0, MODE_HEIGHT)
+		)
+		card.TextSize = 17
+		card.FontFace = Theme.post.fonts.body
+		card.Activated:Connect(function()
+			select(selected, difficultyId)
+		end)
+		modeCards[difficultyId] = card
+	end
+
+	local y = EDGE + PHOTO_HEIGHT + MODE_HEIGHT + 20
 	nameLabel = PostKit.text(sheet, "Name", "", 32, colors.red, true)
 	nameLabel.Position = UDim2.fromOffset(EDGE, y)
 	nameLabel.Size = UDim2.new(1, -EDGE * 2 - 200, 0, 36)
@@ -250,7 +311,7 @@ local function buildDetail(surface: Frame)
 		if openButton.Active and not waiting then
 			waiting = true
 			refresh()
-			Remotes.get("OpenChest"):FireServer(selected)
+			Remotes.get("OpenChest"):FireServer(selected, selectedMode)
 			-- The server may refuse (too fast): do not stay stuck.
 			task.delay(Chests.openCooldown * 4, function()
 				if waiting and gui.Enabled then
@@ -311,7 +372,7 @@ end
 local function bestStage(): number
 	local counts = ChestUtil.forPlayer(player)
 	for stage = #Chests.list, 1, -1 do
-		if ChestUtil.count(counts, stage) > 0 then
+		if ChestUtil.stageCount(counts, stage) > 0 then
 			return stage
 		end
 	end
@@ -344,9 +405,12 @@ local function onOpened(reward: any)
 		return -- another menu took over
 	end
 	-- Back to the menu: on the same chest while there are more of it.
-	local stage = reward.stage
+	local stage, mode = reward.stage, reward.difficultyId
+	local counts = ChestUtil.forPlayer(player)
 	open()
-	if ChestUtil.count(ChestUtil.forPlayer(player), stage) > 0 then
+	if ChestUtil.count(counts, stage, mode) > 0 then
+		select(stage, mode)
+	elseif ChestUtil.stageCount(counts, stage) > 0 then
 		select(stage)
 	end
 end

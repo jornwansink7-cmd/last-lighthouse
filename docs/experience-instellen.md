@@ -169,6 +169,21 @@ Test dit met een account dat het spel nog nooit gespeeld heeft.
 - [ ] Met twee spelers: de ander ziet je naam en titel boven je hoofd, op het eiland en in een potje. Zelf zie je hem niet.
 - [ ] Verdien er een in een potje (bijvoorbeeld stage 1 van Story): de melding komt meteen.
 
+### Eindeloos (Verdedigen)
+
+- [ ] Win een locatie op Hard: het eindscherm zegt "Eindeloos ontgrendeld!" en in het menu bij de motorboot is de vierde knop open.
+- [ ] Na wave 7 gaat het door met wave 8 en komt de baas terug op wave 14.
+- [ ] Druk in een pauze twee keer op X (of op Stoppen): je ziet hoe ver je kwam, met stempel RECORD als het je beste is.
+- [ ] Met twee spelers: het potje stopt pas als jullie allebei op Stoppen drukken.
+- [ ] Terug op het eiland staat je record in het menu en na een paar minuten op het rechterbord achterin de Trofeeënhal (ranglijsten werken niet in Studio).
+
+### Moeilijkheid in Story
+
+- [ ] Na Normaal gaat Hard open op die stage, na Hard Nightmare. De andere stages blijven zoals ze waren.
+- [ ] Linksboven in het potje staat de gekozen moeilijkheid.
+- [ ] De kist die je krijgt heet bijvoorbeeld "Kist 1 Hard" en ligt bij de smid onder het kaartje Hard, met zijn eigen kansen.
+- [ ] Met twee spelers: heeft een van de twee Hard nog niet open, dan kunnen jullie er niet samen heen.
+
 ### Badges aanmaken (één keer)
 
 Een badge maak je op create.roblox.com: kies het spel "last lighthouse", dan Engagement en Badges, en Create Badge. Neem de naam en de tekst uit de tabel en het plaatje uit `assets/badges/`. Kijk voor je op maken klikt of het gratis is: Roblox laat je maar een paar gratis badges per dag maken, de rest kan een andere dag. Geef daarna van elke badge het nummer door (het staat in het adres van de pagina van de badge). Dat komt in `id` in `Config/Titles.badges`; tot dan slaat het spel die badge over. Wie hem al verdiend had, krijgt hem de volgende keer dat hij speelt.

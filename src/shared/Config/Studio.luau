@@ -32,14 +32,16 @@ local Studio = {
 	-- { "StormRifle:C", "Minigun:SSS" } (ids in Config/Weapons). nil = your own loadout.
 	loadout = nil :: { string }?,
 
-	-- Have exactly these unopened chests when joining (story stage -> count), e.g. { [1] = 5, [15] = 20 }.
-	chests = nil :: { [number]: number }?,
+	-- Have exactly these unopened chests when joining (story stage, or stage:difficulty -> count), e.g. { ["1"] = 5, ["15:Hard"] = 20 }.
+	chests = nil :: { [string]: number }?,
 
 	-- Match places started directly in Studio (without teleport data from the lobby):
 	defenseLocation = "NeonLighthouse", -- key in Config/DefenseLocations
 	endlessBest = nil :: { [string]: number }?, -- your record per location in endless mode, e.g. { NeonLighthouse = 12 }
 	difficulty = "Normal", -- key in Config/Difficulty
 	storyStage = 1,
+	storyDifficulty = "Normal", -- Story: Normal, Hard or Nightmare
+	storyModes = nil :: { [string]: number }?, -- difficulties cleared per story stage (2 Hard, 3 Nightmare), e.g. { ["1"] = 2 }
 	storySearchTest = false, -- true: the Story place loads the test map with every way of searching (StorySearch.testMap)
 	expeditionArea = "Military", -- key in Config/Expeditions
 	startWave = 1, -- Defense: begin at this wave

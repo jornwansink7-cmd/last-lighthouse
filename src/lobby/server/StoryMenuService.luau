@@ -1,13 +1,14 @@
 --!strict
 -- The story menu at the old rowboat (lobby, from the start): the prompt "Uitvaren" opens the
 -- stage menu (StoryMenuController). "Vertrekken" asks to sail to a story stage; it is checked
--- here for every party member (shared/StoryProgress: previous stage cleared, upgrade, map built;
+-- here for every party member (shared/StoryProgress: previous stage cleared, upgrade, map built, difficulty open;
 -- PartyService: everyone near the boat) and then the party is teleported together to a reserved
--- Story server with the stage as teleport data.
+-- Story server with the stage and difficulty as teleport data.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
 local Lobby = require(ReplicatedStorage.Shared.Config.Lobby)
 local Places = require(ReplicatedStorage.Shared.Config.Places)
 local StoryStages = require(ReplicatedStorage.Shared.Config.StoryStages)
@@ -27,8 +28,11 @@ local function toast(player: Player, text: string, kind: string)
 	Remotes.get("Toast"):FireClient(player, text, kind)
 end
 
-local function onStartStory(player: Player, stage: any)
+local function onStartStory(player: Player, stage: any, difficultyId: any)
 	if typeof(stage) ~= "number" or stage % 1 ~= 0 or not StoryStages.list[stage] then
+		return
+	end
+	if typeof(difficultyId) ~= "string" or not Difficulty.story[difficultyId] then
 		return
 	end
 	if not DataService.isLoaded(player) then
@@ -40,10 +44,15 @@ local function onStartStory(player: Player, stage: any)
 		return
 	end
 	lastSail[player] = now
-	local data: Places.StoryTeleportData = { stage = stage }
+	local data: Places.StoryTeleportData = { stage = stage, difficultyId = difficultyId }
 	PartyService.sail(player, Places.storyPlaceId, data, function(member: Player): string?
-		local reason =
-			StoryProgress.lockReason(stage, DataService.getStoryStageCleared(member), DataService.getUpgradesBought(member))
+		local reason = StoryProgress.difficultyLock(
+			stage,
+			difficultyId,
+			DataService.getStoryStageCleared(member),
+			DataService.getStoryModes(member),
+			DataService.getUpgradesBought(member)
+		)
 		return if reason then `stage {stage}: {reason}` else nil
 	end, StoryStages.list[stage].displayName)
 end

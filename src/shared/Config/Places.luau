@@ -15,6 +15,7 @@ export type DefenseTeleportData = {
 -- What the lobby sends along to a Story match (checked against the saved progress there too).
 export type StoryTeleportData = {
 	stage: number, -- Config/StoryStages
+	difficultyId: string, -- Config/Difficulty.story
 	party: { number }?, -- user ids of everyone who sails along
 	destination: string?, -- text for the loading screen (added by TeleportUtil)
 }

@@ -4,17 +4,45 @@
 local HttpService = game:GetService("HttpService")
 
 local Chests = require(script.Parent.Config.Chests)
+local Difficulty = require(script.Parent.Config.Difficulty)
 local StoryStages = require(script.Parent.Config.StoryStages)
 local WeaponTiers = require(script.Parent.Config.WeaponTiers)
 local GameState = require(script.Parent.GameState)
 local WeaponUtil = require(script.Parent.WeaponUtil)
 
-export type Counts = { [string]: number } -- stage number as text -> unopened chests
+export type Counts = { [string]: number } -- see ChestUtil.key -> unopened chests
 
 local ChestUtil = {}
 
-function ChestUtil.displayName(stage: number): string
-	return `Kist {stage}`
+-- Under which name chests are kept: "5" for Normal (also bought ones), "5:Hard" for one earned on Hard.
+function ChestUtil.key(stage: number, difficultyId: string): string
+	return if difficultyId == Difficulty.default then tostring(stage) else `{stage}:{difficultyId}`
+end
+
+function ChestUtil.displayName(stage: number, difficultyId: string?): string
+	return if difficultyId and difficultyId ~= Difficulty.default
+		then `Kist {stage} {Difficulty.list[difficultyId].displayName}`
+		else `Kist {stage}`
+end
+
+-- Tier -> percent. On Hard and Nightmare part of every tier moves up one (Difficulty.story.tierUp).
+function ChestUtil.odds(stage: number, difficultyId: string): { [string]: number }
+	local up = Difficulty.story[difficultyId].tierUp
+	local result: { [string]: number } = {}
+	for index, tierId in WeaponTiers.order do
+		local percent = Chests.list[stage].odds[tierId]
+		if percent then
+			local higher = WeaponTiers.order[index + 1]
+			local moved = if higher then percent * up else 0
+			if percent - moved > 0 then
+				result[tierId] = (result[tierId] or 0) + percent - moved
+			end
+			if higher and moved > 0 then
+				result[higher] = (result[higher] or 0) + moved
+			end
+		end
+	end
+	return result
 end
 
 -- How many chests clearing a stage gives.
@@ -45,8 +73,8 @@ function ChestUtil.weaponsInTier(tierId: string): { string }
 end
 
 -- What comes out of a chest: weapon id and tier. Only the server's roll counts.
-function ChestUtil.roll(stage: number, random: Random): (string, string)
-	local odds = Chests.list[stage].odds
+function ChestUtil.roll(stage: number, difficultyId: string, random: Random): (string, string)
+	local odds = ChestUtil.odds(stage, difficultyId)
 	local total = 0
 	for _, percent in odds do
 		total += percent
@@ -81,8 +109,17 @@ function ChestUtil.forPlayer(player: Player): Counts
 	return if ok and typeof(decoded) == "table" then decoded :: any else {}
 end
 
-function ChestUtil.count(counts: Counts, stage: number): number
-	return counts[tostring(stage)] or 0
+function ChestUtil.count(counts: Counts, stage: number, difficultyId: string): number
+	return counts[ChestUtil.key(stage, difficultyId)] or 0
+end
+
+-- Chests of a stage on all difficulties together.
+function ChestUtil.stageCount(counts: Counts, stage: number): number
+	local total = 0
+	for _, difficultyId in Difficulty.order do
+		total += ChestUtil.count(counts, stage, difficultyId)
+	end
+	return total
 end
 
 function ChestUtil.total(counts: Counts): number

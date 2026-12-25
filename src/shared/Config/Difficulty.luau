@@ -9,6 +9,15 @@ export type DifficultyConfig = {
 	requires: string?, -- difficulty id that must be cleared first on the same location
 }
 
+-- Story: what a difficulty does on a stage, on top of StoryStages.healthPerStage and damagePerStage.
+export type StoryDifficulty = {
+	health: number, -- multiplier on enemy and boss health
+	damage: number,
+	coins: number, -- multiplier on coins per kill
+	tierUp: number, -- chance (0..1) that the weapon in the chest you earn is one tier higher
+	color: Color3, -- badge of its chests in the smithy
+}
+
 -- Extra multipliers on top of the difficulty: per Defense location (DefenseLocations.scaling) and
 -- per story stage (StoryStages.scaling).
 export type Scaling = {
@@ -56,6 +65,12 @@ local Difficulty = {
 			requires = "Hard",
 		},
 	} :: { [string]: DifficultyConfig },
+	-- The same modes in Story (`order` and `requires` count per stage)
+	story = {
+		Normal = { health = 1, damage = 1, coins = 1, tierUp = 0, color = Color3.fromRGB(58, 112, 84) },
+		Hard = { health = 1.5, damage = 1.3, coins = 1.5, tierUp = 0.25, color = Color3.fromRGB(190, 100, 30) },
+		Nightmare = { health = 2, damage = 1.5, coins = 2.5, tierUp = 0.5, color = Color3.fromRGB(120, 50, 140) },
+	} :: { [string]: StoryDifficulty },
 }
 
 return Difficulty

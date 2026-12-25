@@ -49,12 +49,13 @@ export type PlayerData = {
 	Coins: number,
 	UpgradesBought: number, -- lobby upgrades go in order, so this many from the start of the list
 	Weapons: { [string]: string }, -- owned weapon id -> its tier (Config/WeaponTiers)
-	Chests: ChestUtil.Counts, -- unopened weapon chests: story stage (as text) -> how many
+	Chests: ChestUtil.Counts, -- unopened weapon chests: see ChestUtil.key -> how many
 	Loadout: { string }, -- weapons taken into a match: one, or two after upgrade Arsenal
 	Attachments: { Attachment },
 	WeaponAttachments: { [string]: { [string]: string } }, -- weapon id -> slot -> attachment id
 	NextAttachmentId: number,
 	StoryStageCleared: number, -- highest story stage cleared (0 = none)
+	StoryModes: StoryProgress.Modes, -- story stage -> difficulties cleared there, when more than Normal
 	DefenseCleared: { [string]: number }, -- location id -> difficulties cleared (1 Normal, 2 Hard, 3 Nightmare)
 	EndlessBest: EndlessUtil.Best, -- location id -> most waves beaten in endless mode
 	SurvivorsRescued: boolean,
@@ -82,6 +83,7 @@ local function makeTemplate(): PlayerData
 		WeaponAttachments = {},
 		NextAttachmentId = 1,
 		StoryStageCleared = 0,
+		StoryModes = {},
 		DefenseCleared = {},
 		EndlessBest = {},
 		SurvivorsRescued = false,
@@ -136,6 +138,7 @@ local function publish(player: Player, data: PlayerData)
 	player:SetAttribute(PlayerAttr.LoadoutSlots, loadoutSlots(data))
 	player:SetAttribute(PlayerAttr.Chests, ChestUtil.encode(data.Chests))
 	player:SetAttribute(PlayerAttr.StoryStageCleared, data.StoryStageCleared)
+	player:SetAttribute(PlayerAttr.StoryModes, StoryProgress.encodeModes(data.StoryModes))
 	player:SetAttribute(PlayerAttr.DefenseCleared, DefenseProgress.encode(data.DefenseCleared))
 	player:SetAttribute(PlayerAttr.EndlessBest, EndlessUtil.encode(data.EndlessBest))
 	player:SetAttribute(PlayerAttr.AttachmentData, AttachmentUtil.encode(collection(data)))
@@ -255,6 +258,7 @@ local function clean(data: PlayerData)
 
 	data.UpgradesBought = math.clamp(data.UpgradesBought, 0, #Upgrades.list)
 	data.StoryStageCleared = math.clamp(data.StoryStageCleared, 0, #StoryStages.list)
+	data.StoryModes = StoryProgress.cleanModes(data.StoryModes)
 	data.Scrap = math.max(0, math.floor(data.Scrap))
 	data.ExpeditionCleared = math.clamp(math.floor(data.ExpeditionCleared), 0, #Expeditions.list)
 	data.Quests = QuestUtil.clean(data.Quests)
@@ -291,6 +295,9 @@ local function applyStudioSettings(data: PlayerData)
 	end
 	if Studio.storyStageCleared then
 		data.StoryStageCleared = math.clamp(Studio.storyStageCleared, 0, #StoryStages.list)
+	end
+	if Studio.storyModes then
+		data.StoryModes = StoryProgress.cleanModes(Studio.storyModes)
 	end
 	if Studio.survivorsRescued ~= nil then
 		data.SurvivorsRescued = Studio.survivorsRescued
@@ -809,25 +816,26 @@ end
 
 -- Chests
 
-function DataService.addChests(player: Player, stage: number, count: number)
+function DataService.addChests(player: Player, stage: number, difficultyId: string, count: number)
 	local data = DataService.getData(player)
 	if data and count > 0 then
-		data.Chests[tostring(stage)] = ChestUtil.count(data.Chests, stage) + count
+		data.Chests[ChestUtil.key(stage, difficultyId)] = ChestUtil.count(data.Chests, stage, difficultyId) + count
 		changed(player, data)
 	end
 end
 
 -- Takes one unopened chest away. Returns whether there was one.
-function DataService.takeChest(player: Player, stage: number): boolean
+function DataService.takeChest(player: Player, stage: number, difficultyId: string): boolean
 	local data = DataService.getData(player)
-	local count = if data then ChestUtil.count(data.Chests, stage) else 0
+	local count = if data then ChestUtil.count(data.Chests, stage, difficultyId) else 0
 	if not data or count < 1 then
 		return false
 	end
+	local key = ChestUtil.key(stage, difficultyId)
 	if count > 1 then
-		data.Chests[tostring(stage)] = count - 1
+		data.Chests[key] = count - 1
 	else
-		data.Chests[tostring(stage)] = nil
+		data.Chests[key] = nil
 	end
 	changed(player, data)
 	return true
@@ -840,19 +848,29 @@ function DataService.getStoryStageCleared(player: Player): number
 	return if data then data.StoryStageCleared else 0
 end
 
+function DataService.getStoryModes(player: Player): StoryProgress.Modes
+	local data = DataService.getData(player)
+	return if data then data.StoryModes else {}
+end
+
 -- Saves a cleared story stage. Returns the texts of what it newly unlocked (for the end screen).
-function DataService.markStoryStageCleared(player: Player, stage: number): { string }
+function DataService.markStoryStageCleared(player: Player, stage: number, difficultyId: string): { string }
 	local data = DataService.getData(player)
 	if not data or not StoryStages.list[stage] then
 		return {}
 	end
-	local unlocked = StoryProgress.unlocksAfterWin(data.StoryStageCleared, stage)
+	local unlocked = StoryProgress.unlocksAfterWin(data.StoryStageCleared, data.StoryModes, stage, difficultyId)
 	if StoryStages.list[stage].rescue and not data.SurvivorsRescued then
 		data.SurvivorsRescued = true -- they now live on the player's island (lobby/client/SurvivorController)
 		changed(player, data)
 	end
 	if stage > data.StoryStageCleared then
 		data.StoryStageCleared = stage
+		changed(player, data)
+	end
+	local level = table.find(Difficulty.order, difficultyId) or 1
+	if level > StoryProgress.clearedLevel(data.StoryStageCleared, data.StoryModes, stage) then
+		data.StoryModes[tostring(stage)] = level
 		changed(player, data)
 	end
 	return unlocked
@@ -1038,7 +1056,7 @@ function DataService.spinWheel(player: Player, random: Random): WheelUtil.Result
 		text = `+{prize.amount} Schroot`
 	elseif prize.kind == "Chest" then
 		local stage = ChestUtil.stageForSale(data.StoryStageCleared) or 1
-		DataService.addChests(player, stage, prize.amount)
+		DataService.addChests(player, stage, Difficulty.default, prize.amount)
 		text = `{ChestUtil.displayName(stage)} voor de smederij`
 	else
 		local tierId = AttachmentUtil.rollTier(WheelConfig.attachmentDifficulty, random)

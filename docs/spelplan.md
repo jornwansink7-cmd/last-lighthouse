@@ -128,6 +128,7 @@ Echte wapennamen gebruiken we niet (vaak beschermde merken).
 - Met coins koop je bij de smid alleen de kist van de hoogste stage die je hebt gehaald. Coins zijn niet met Robux te koop; de kansen staan er altijd bij.
 - Een kist geeft altijd één wapen: eerst wordt de tier geloot (tabel), dan een wapen dat in die tier bestaat (elk evenveel kans).
 - Nieuw wapen: je krijgt het erbij. Hogere tier dan je had: je wapen wordt beter, attachments blijven erop. Dezelfde of een lagere tier: dubbel, je krijgt 10% van de kistprijs terug.
+- Een kist die je op Hard of Nightmare verdient, heeft betere kansen: 25% (Hard) of 50% (Nightmare) kans dat het wapen één tier hoger is dan de tabel. Die kisten zijn niet te koop.
 - Openen gebeurt op het aambeeld: de spooksmid slaat het slot kapot, er komt gloeiend metaal uit en hij smeedt het. Bij elke klap kan de kleur een tier omhoog springen; pas aan het eind zie je waar het stopt. Dan sist het in het water en zweeft het wapen in beeld met naam, tier en nieuw, beter of dubbel. Hoe beter de tier, hoe groter: A vlammen en een witte flits, S bliksem en vuurwerk, SS donker met een schuddend beeld, SSS een lichtzuil door het dak. Overslaan kan met een klik.
 
 Kansen in procenten:
@@ -222,6 +223,9 @@ Elk thema gebruikt dezelfde **9 rollen**, elk met een eigen uiterlijk en naam pe
 | Normaal | ×1 | ×1 | ×1 | – |
 | Hard | ×1,8 | ×1,5 | ×2 | Normaal gehaald op die locatie |
 | Nightmare | ×3 | ×2 | ×4 | Hard gehaald op die locatie |
+| Eindeloos | begint op ×1, groeit | begint op ×1, groeit | begint op ×1, groeit | Hard gehaald op die locatie |
+
+**Eindeloos** (`Config/Endless`): eerst de 7 waves van de locatie, daarna gaan ze door. Elke wave na de zevende geeft ×1,10 HP, ×1,04 schade en ×1,05 coins, en per ronde van 7 komen er 25% meer vijanden (hooguit 24 per wave). Elke 7 waves komt de baas terug; versla je hem, dan herstelt 15% van de vuurtoren. Elke 10 waves krijgt iedereen een attachment (wave 10 met de kansen van Normaal, 20 van Hard, vanaf 30 van Nightmare). In een pauze mag je stoppen; alles wat je verdiend hebt houd je altijd. Per locatie wordt je hoogste wave bewaard, met een top 10 in de Trofeeënhal.
 
 Elke volgende locatie komt daar bovenop: ×1,12 HP, ×1,07 schade en ×1,15 coins (locatie 10 ≈ ×2,8 HP, ×1,8 schade, ×3,5 coins). De baas-HP staat per baas in `Config/Bosses` (`healthScale`): van 7.500 op locatie 1 tot ongeveer 27.000 op locatie 10. De vuurtoren heeft 2.000 HP en per volgende locatie ×1,05.
 
@@ -276,6 +280,7 @@ Maximaal ~30 vijanden tegelijk.
 ## 9. Game mode: Story mode
 
 - **15 stages**, elke stage moeilijker: vijanden krijgen per stage ×1,15 HP en ×1,05 schade (stage 15 ≈ ×7,1 HP en ×2 schade t.o.v. stage 1).
+- Elke stage kan op **Normaal, Hard en Nightmare**. Hard gaat open na Normaal op die stage, Nightmare na Hard; de volgende stage gaat open na Normaal. Hard: ×1,5 HP, ×1,3 schade, ×1,5 coins. Nightmare: ×2 HP, ×1,5 schade, ×2,5 coins, bovenop de stage (`Difficulty.story`). De beloning is vooral de betere kist (hoofdstuk 5).
 - Eén verhaal: vijf mensen (Mara, Bram, Ilse, Tobias en Noor) zijn verdwenen in de storm. Je volgt hun spoor van eiland naar eiland.
 - Elke stage is een eigen kaart met een eigen route. Je komt aan met de boot, leest één zin over waar je bent, en doet een paar **zoekstappen** na elkaar. Voorwerpen liggen elk potje ergens anders.
 - Onderweg komen groepen vijanden op je af, getriggerd door zones op de route.

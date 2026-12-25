@@ -3,13 +3,14 @@
 -- when the server sends "OpenStoryMenu".
 -- Shows what is special about the chosen island, how you search there, how strong its enemies are, all
 -- its enemies in 3D, what finishing it gives, and the clue you found there (or the one that leads there).
--- Only asks the server ("StartStory"); progress comes from the StoryStageCleared and
--- UpgradesBought attributes.
+-- Only asks the server ("StartStory"); progress comes from the StoryStageCleared,
+-- StoryModes and UpgradesBought attributes.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Bosses = require(ReplicatedStorage.Shared.Config.Bosses)
+local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
 local StorySearch = require(ReplicatedStorage.Shared.Config.StorySearch)
 local StoryStages = require(ReplicatedStorage.Shared.Config.StoryStages)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
@@ -18,6 +19,7 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local ChestUtil = require(ReplicatedStorage.Shared.ChestUtil)
 local StoryProgress = require(ReplicatedStorage.Shared.StoryProgress)
 local ChartMenu = require(script.Parent.ChartMenu)
+local DifficultyPicker = require(script.Parent.DifficultyPicker)
 local EnemyPreview = require(script.Parent.EnemyPreview)
 local PartySlots = require(script.Parent.PartySlots)
 
@@ -26,7 +28,9 @@ local colors = Theme.colors -- stripes in the list
 local post = Theme.post.colors
 
 local MENU_NAME = "StoryMenu"
-local PARTY_WIDTH = 816
+local PARTY_WIDTH = 380
+local PICKER_LEFT = ChartMenu.EDGE + PARTY_WIDTH + 14
+local PICKER_WIDTH = 426
 
 local player = Players.LocalPlayer
 
@@ -34,6 +38,8 @@ local StoryMenuController = {}
 
 local chart: ChartMenu.ChartMenu
 local selectedStage = 1
+local selectedDifficulty = Difficulty.default
+local refreshPicker: DifficultyPicker.Refresh
 local refreshParty: (PartySlots.LockCheck) -> ()
 
 local function number(target: Player, attribute: string): number
@@ -45,6 +51,20 @@ local function lockReason(target: Player, stage: number): string?
 	return StoryProgress.lockReason(stage, number(target, PlayerAttr.StoryStageCleared), number(target, PlayerAttr.UpgradesBought))
 end
 
+local function modes(target: Player): StoryProgress.Modes
+	return StoryProgress.decodeModes(target:GetAttribute(PlayerAttr.StoryModes))
+end
+
+local function difficultyLock(target: Player, difficultyId: string): string?
+	return StoryProgress.difficultyLock(
+		selectedStage,
+		difficultyId,
+		number(target, PlayerAttr.StoryStageCleared),
+		modes(target),
+		number(target, PlayerAttr.UpgradesBought)
+	)
+end
+
 local function stepsOf(config: StoryStages.StageConfig): { StorySearch.Step }
 	return config.steps or {}
 end
@@ -52,7 +72,15 @@ end
 -- What finishing the stage gives: its weapon chest, coins hidden there, a clue.
 local function rewardRows(stage: number, config: StoryStages.StageConfig): { ChartMenu.ListRow }
 	local rows: { ChartMenu.ListRow } = {}
-	table.insert(rows, { text = ChestUtil.displayName(stage), value = `{ChestUtil.clearReward(stage)}× per keer`, color = colors.coin })
+	local difficulty = Difficulty.story[selectedDifficulty]
+	table.insert(rows, {
+		text = ChestUtil.displayName(stage, selectedDifficulty),
+		value = `{ChestUtil.clearReward(stage)}× per keer`,
+		color = difficulty.color,
+	})
+	if difficulty.tierUp > 0 then
+		table.insert(rows, { text = "Wapen één tier hoger", value = `{math.round(difficulty.tierUp * 100)}% kans`, color = difficulty.color })
+	end
 	for _, step in stepsOf(config) do
 		if step.coins then
 			table.insert(rows, { text = "Een schat", value = `+{step.coins} coins`, color = colors.coin })
@@ -95,6 +123,13 @@ local function refresh()
 	local config = StoryStages.list[selectedStage]
 	local reason = lockReason(player, selectedStage)
 	local cleared = number(player, PlayerAttr.StoryStageCleared)
+	local function isOpen(difficultyId: string): boolean
+		return difficultyLock(player, difficultyId) == nil
+	end
+	if not isOpen(selectedDifficulty) then
+		selectedDifficulty = Difficulty.default
+	end
+	refreshPicker(selectedDifficulty, isOpen)
 	chart.header.Text = `Stage {selectedStage} van {#StoryStages.list}`
 	chart.title.Text = config.displayName
 	chart.rule.Text = config.rule
@@ -104,14 +139,15 @@ local function refresh()
 		chart.status.Text = `Dicht: {reason}`
 		chart.status.TextColor3 = post.red
 	else
-		chart.status.Text = if selectedStage <= cleared then "Gehaald" else "Nog niet gehaald"
+		local level = StoryProgress.clearedLevel(cleared, modes(player), selectedStage)
+		chart.status.Text = if level > 0 then `Gehaald op {Difficulty.list[Difficulty.order[level]].displayName}` else "Nog niet gehaald"
 		chart.status.TextColor3 = post.ink
 	end
 
-	local scaling = StoryStages.scaling(selectedStage)
+	local scaling = StoryStages.scaling(selectedStage, selectedDifficulty)
 	chart.stats[1].value.Text = ChartMenu.times(scaling.health)
 	chart.stats[2].value.Text = ChartMenu.times(scaling.damage)
-	chart.stats[3].value.Text = tostring(if config.encounters then #config.encounters else 0)
+	chart.stats[3].value.Text = ChartMenu.times(scaling.coins)
 
 	local boss: EnemyPreview.Boss? = nil
 	if config.bossName then
@@ -131,7 +167,7 @@ local function refresh()
 	chart.setStartEnabled(reason == nil)
 	chart.startNote.Text = if reason then "nog dicht" else PartySlots.summary()
 	refreshParty(function(member: Player): string?
-		return lockReason(member, selectedStage)
+		return if difficultyLock(member, selectedDifficulty) then "nog dicht" else nil
 	end)
 end
 
@@ -142,13 +178,19 @@ local function build()
 	end)
 	chart.stats[1].caption.Text = "HP vijanden"
 	chart.stats[2].caption.Text = "schade"
-	chart.stats[3].caption.Text = "groepen"
+	chart.stats[3].caption.Text = "coins"
 	chart.listTitle.Text = "Wat het oplevert"
 	chart.listNote.Text = "Als je levend wegvaart:"
+	refreshPicker = DifficultyPicker.create(chart.paper, PICKER_LEFT, PICKER_WIDTH, Difficulty.order, function(difficultyId: string)
+		if difficultyLock(player, difficultyId) == nil then
+			selectedDifficulty = difficultyId
+			refresh()
+		end
+	end)
 	refreshParty = PartySlots.create(chart.paper, Vector2.new(ChartMenu.EDGE, ChartMenu.BOTTOM_Y), PARTY_WIDTH, ChartMenu.BOTTOM_HEIGHT)
 	chart.start.Activated:Connect(function()
 		if chart.start.Active then
-			Remotes.get("StartStory"):FireServer(selectedStage)
+			Remotes.get("StartStory"):FireServer(selectedStage, selectedDifficulty)
 		end
 	end)
 end
@@ -169,7 +211,7 @@ function StoryMenuController:Start()
 	build()
 	refresh()
 	Remotes.get("OpenStoryMenu").OnClientEvent:Connect(open)
-	for _, attribute in { PlayerAttr.StoryStageCleared, PlayerAttr.UpgradesBought, PlayerAttr.PartyMembers } do
+	for _, attribute in { PlayerAttr.StoryStageCleared, PlayerAttr.StoryModes, PlayerAttr.UpgradesBought, PlayerAttr.PartyMembers } do
 		player:GetAttributeChangedSignal(attribute):Connect(refresh)
 	end
 end

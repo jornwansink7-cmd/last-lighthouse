@@ -27,6 +27,7 @@ local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 
 export type Reward = {
 	stage: number,
+	difficultyId: string,
 	weaponId: string,
 	tier: string,
 	result: string, -- "New", "Upgrade" or "Duplicate" (DataService.grantWeapon)
@@ -350,7 +351,7 @@ function ForgeAnimation.play(spot: BasePart, reward: Reward)
 	tierLabel.Text = `Tier {reward.tier}`
 	tierLabel.TextColor3 = finalTier.color
 	resultLabel.Text, resultLabel.TextColor3 = resultText(reward)
-	hintLabel.Text = `{ChestUtil.displayName(reward.stage)}  ·  klik om over te slaan`
+	hintLabel.Text = `{ChestUtil.displayName(reward.stage, reward.difficultyId)}  ·  klik om over te slaan`
 	tierLetter.Visible = false
 	whiteFlash.BackgroundTransparency = 1
 

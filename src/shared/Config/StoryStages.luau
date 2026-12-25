@@ -907,12 +907,13 @@ StoryStages.searchTest = {
 	},
 } :: StageConfig
 
--- Health and damage multipliers of a stage (1 for stage 1); coins per kill stay the same.
-function StoryStages.scaling(stage: number): Difficulty.Scaling
+-- Multipliers of a stage on a difficulty (Difficulty.story); all 1 for stage 1 on Normal.
+function StoryStages.scaling(stage: number, difficultyId: string): Difficulty.Scaling
+	local difficulty = Difficulty.story[difficultyId]
 	return {
-		health = StoryStages.healthPerStage ^ (stage - 1),
-		damage = StoryStages.damagePerStage ^ (stage - 1),
-		coins = 1,
+		health = StoryStages.healthPerStage ^ (stage - 1) * difficulty.health,
+		damage = StoryStages.damagePerStage ^ (stage - 1) * difficulty.damage,
+		coins = difficulty.coins,
 	}
 end
 
