@@ -151,15 +151,7 @@ end
 
 -- Top left, under the Roblox buttons: the location and difficulty being played.
 local function buildLocationLabel(gui: ScreenGui)
-	local plate = PostKit.plate(gui, "Location", UDim2.fromOffset(24, 66), UDim2.fromOffset(0, 42))
-	plate.AutomaticSize = Enum.AutomaticSize.X
-	locationLabel = PostKit.text(plate, "Text", "", 18, colors.cream)
-	locationLabel.AutomaticSize = Enum.AutomaticSize.X
-	locationLabel.Position = UDim2.fromOffset(18, 0)
-	locationLabel.Size = UDim2.new(0, 0, 1, 0)
-	local padding = Instance.new("UIPadding") -- the same space right of the text
-	padding.PaddingRight = UDim.new(0, 18)
-	padding.Parent = locationLabel
+	locationLabel = PostKit.namePlate(gui, "Location", UDim2.fromOffset(24, 66), 42, 18)
 end
 
 -- Text above the wave bell.

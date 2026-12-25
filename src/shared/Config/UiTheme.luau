@@ -58,6 +58,7 @@ local UiTheme = {
 		cartridges = 15, -- at most this many on the weapon plate; a bigger magazine shares them
 		plankHeight = 86, -- pixels, planks of a work surface
 		stampTime = 0.22,
+		chartFade = 0.35, -- seconds the sea chart takes to fade into the next theme
 		swayAngle = 4, -- degrees a photo sways when it is hung up
 	},
 	menuMargin = 20, -- pixels kept free around a menu before it shrinks on small screens

@@ -7,7 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
-local UiKit = require(ReplicatedStorage.Shared.UiKit)
+local Relief = require(ReplicatedStorage.Shared.Relief)
 local ChartMenu = require(script.Parent.ChartMenu)
 
 local colors = Theme.post.colors
@@ -26,14 +26,8 @@ function DifficultyPicker.create(paper: Frame, left: number, width: number, ids:
 	local cards: { [string]: Card } = {}
 	local cardWidth = (width - GAP * (#ids - 1)) / #ids
 	for index, id in ids do
-		local button = Instance.new("TextButton")
-		button.Name = id
-		button.Text = ""
-		button.BorderSizePixel = 0
-		button.Position = UDim2.fromOffset(left + (index - 1) * (cardWidth + GAP), ChartMenu.BOTTOM_Y)
-		button.Size = UDim2.fromOffset(cardWidth, ChartMenu.BOTTOM_HEIGHT)
-		button.Parent = paper
-		local border = UiKit.border(button, colors.ink, 1)
+		local button = PostKit.card(paper, id, UDim2.fromOffset(left + (index - 1) * (cardWidth + GAP), ChartMenu.BOTTOM_Y), UDim2.fromOffset(cardWidth, ChartMenu.BOTTOM_HEIGHT))
+		local border = button:FindFirstChildOfClass("UIStroke") :: UIStroke
 		local function line(name: string, text: string, size: number, y: number, height: number): TextLabel
 			local label = PostKit.text(button, name, text, size, colors.ink)
 			label.TextXAlignment = Enum.TextXAlignment.Center
@@ -65,7 +59,7 @@ function DifficultyPicker.create(paper: Frame, left: number, width: number, ids:
 			local color = if selected then colors.red elseif open then colors.ink else colors.inkMuted
 			card.button.BackgroundColor3 = if selected then colors.note elseif open then colors.card else colors.paperDark
 			card.button.AutoButtonColor = open
-			card.button.Rotation = if selected then -2 else 0
+			Relief.setSunken(card.button, selected or not open)
 			card.border.Color = color
 			card.border.Thickness = if selected then 3 else 1
 			card.label.TextColor3 = color

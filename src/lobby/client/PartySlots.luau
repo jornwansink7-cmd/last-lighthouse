@@ -11,6 +11,7 @@ local Places = require(ReplicatedStorage.Shared.Config.Places)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
+local Relief = require(ReplicatedStorage.Shared.Relief)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 
 local PlayerAttr = GameState.PlayerAttributes
@@ -61,7 +62,10 @@ function PartySlots.create(menu: Frame, position: Vector2, width: number, height
 			UDim2.fromOffset(position.X + (index - 1) * (slotWidth + SLOT_GAP), position.Y),
 			UDim2.fromOffset(slotWidth, height)
 		)
-		UiKit.border(box, if index == 1 then colors.brass else colors.paperDark, 2)
+		Relief.raise(box)
+		if index == 1 then
+			UiKit.border(box, colors.brass, 3)
+		end
 		local function line(name: string, size: number, y: number, lineHeight: number): TextLabel
 			local label = PostKit.text(box, name, "", size, colors.ink)
 			label.TextXAlignment = Enum.TextXAlignment.Center
@@ -82,7 +86,8 @@ function PartySlots.create(menu: Frame, position: Vector2, width: number, height
 		local members = PartySlots.members()
 		for index, slot in slots do
 			local member = members[index]
-			slot.box.BackgroundColor3 = if member then colors.card else colors.paper
+			slot.box.BackgroundColor3 = if member then colors.card else colors.paperDark
+			Relief.setSunken(slot.box, not member)
 			if not member then
 				slot.name.Text = "Vrij"
 				slot.name.TextColor3 = colors.inkMuted

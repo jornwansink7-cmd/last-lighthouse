@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf8"><style>*{box-sizing:border-box}html,body{margin:0;background:transparent;overflow:hidden}</style><body><script src="maps.js"></script><script src="sprites.js"></script><script>
+// All pictures on one sheet; build.py cuts them out (same places as `cells` there).
+const maps = location.hash == '#maps';
+let html = DEFS;
+if (maps) for (let i = 0; i < T.length; i++) html += `<iframe scrolling="no" style="position:absolute;border:0;left:${(i % 5) * 412}px;top:${Math.floor(i / 5) * 480}px;width:412px;height:480px" srcdoc='<style>body{margin:0}</style>${chart(i)}'></iframe>`;
+else { let x = 0, y = 0, high = 0; for (const [w, h, inner] of Object.values(SPRITES)) { if (x + w > 1200) { x = 0; y += high; high = 0; } html += `<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;overflow:hidden">${inner}</div>`; x += w; high = Math.max(high, h); } }
+document.body.innerHTML = html;
+</script>

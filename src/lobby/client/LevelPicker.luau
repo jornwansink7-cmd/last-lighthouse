@@ -7,7 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local DefenseLevels = require(ReplicatedStorage.Shared.Config.DefenseLevels)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
-local UiKit = require(ReplicatedStorage.Shared.UiKit)
+local Relief = require(ReplicatedStorage.Shared.Relief)
 
 local colors = Theme.post.colors
 
@@ -26,14 +26,8 @@ function LevelPicker.create(paper: Frame, position: Vector2, size: Vector2, onPi
 	local count = #DefenseLevels.list
 	local width = (size.X - GAP * (count - 1)) / count
 	for index, level in DefenseLevels.list do
-		local button = Instance.new("TextButton")
-		button.Name = `Level{index}`
-		button.Text = ""
-		button.BorderSizePixel = 0
-		button.Position = UDim2.fromOffset(position.X + (index - 1) * (width + GAP), position.Y)
-		button.Size = UDim2.fromOffset(width, size.Y)
-		button.Parent = paper
-		local border = UiKit.border(button, colors.ink, 1)
+		local button = PostKit.card(paper, `Level{index}`, UDim2.fromOffset(position.X + (index - 1) * (width + GAP), position.Y), UDim2.fromOffset(width, size.Y))
+		local border = button:FindFirstChildOfClass("UIStroke") :: UIStroke
 		local number = PostKit.text(button, "Number", tostring(index), 24, colors.ink, true)
 		number.TextXAlignment = Enum.TextXAlignment.Center
 		number.Position = UDim2.fromOffset(0, 3)
@@ -57,7 +51,7 @@ function LevelPicker.create(paper: Frame, position: Vector2, size: Vector2, onPi
 			card.button.Visible = selected ~= nil
 			card.button.AutoButtonColor = open
 			card.button.BackgroundColor3 = if isSelected then colors.note elseif isWon then colors.green elseif open then colors.card else colors.paperDark
-			card.button.Rotation = if isSelected then -2 else 0
+			Relief.setSunken(card.button, isSelected or not open)
 			card.border.Color = if isWon and not isSelected then colors.ink else color
 			card.border.Thickness = if isSelected then 3 else 1
 			card.number.TextColor3 = color

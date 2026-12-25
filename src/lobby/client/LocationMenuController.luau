@@ -78,7 +78,7 @@ local function chanceRows(location: number, difficultyId: string, luck: number):
 			end
 			value = `alleen {table.concat(names, " en ")}`
 		end
-		table.insert(rows, { text = rarity.displayName, value = value, color = rarity.color, muted = chance <= 0 })
+		table.insert(rows, { text = rarity.displayName, value = value, color = rarity.color, muted = chance <= 0, gem = true })
 	end
 	return rows
 end
@@ -178,6 +178,7 @@ local function refresh()
 		chart.setList(chanceRows(DefenseProgress.locationIndex(selectedLocation) or 1, selectedDifficulty, levelConfig.attachmentLuck))
 	end
 
+	chart.setTheme(selectedLocation, not unlocked)
 	for position, other in DefenseLocations.list do
 		chart.setPoint(position, {
 			open = DefenseProgress.isLocationUnlocked(progress, other.id),

@@ -6,11 +6,18 @@
 local TweenService = game:GetService("TweenService")
 
 local Theme = require(script.Parent.Config.UiTheme)
+local UiImages = require(script.Parent.Config.UiImages)
+local Relief = require(script.Parent.Relief)
 local UiKit = require(script.Parent.UiKit)
 
 local Post = Theme.post
 local colors = Post.colors
 local fonts = Post.fonts
+local sprites = UiImages.sprites
+
+local SCREWS_FROM = Vector2.new(150, 96) -- plates at least this big have screws in their corners
+local NAME_MARGIN = 18 -- pixels left and right of the text on a name plate
+local TUBE_FROM = 9 -- bars at least this high are a glass tube
 
 local PostKit = {}
 
@@ -47,31 +54,38 @@ function PostKit.outline(label: TextLabel)
 	label.TextStrokeTransparency = 0.35
 end
 
--- The cream line just inside the edge of an enamel plate.
-local function addRim(plate: GuiObject)
-	local rim = Instance.new("Frame")
-	rim.Name = "Rim"
-	rim.BackgroundTransparency = 1
-	rim.Position = UDim2.fromOffset(4, 4)
-	rim.Size = UDim2.new(1, -8, 1, -8)
-	rim.Parent = plate
-	round(rim, UDim.new(0, Post.corner - 2))
-	UiKit.border(rim, colors.cream, 2)
-end
-
--- An enamel plate, e.g. behind the lighthouse's health.
+-- An enamel plate in a brass rim, e.g. behind the lighthouse's health.
 function PostKit.plate(parent: Instance, name: string, position: UDim2, size: UDim2, color: Color3?): Frame
 	local plate = UiKit.frame(parent, name, color or colors.enamel, position, size)
 	round(plate, UDim.new(0, Post.corner))
-	addRim(plate)
+	local big = size.X.Offset >= SCREWS_FROM.X and size.Y.Offset >= SCREWS_FROM.Y
+	Relief.shade(plate, 6)
+	Relief.over(plate, "Rim", if big then sprites.plate else sprites.plateSmall)
 	return plate
 end
 
--- A piece of paper.
+-- A plate with one line of text, always as wide as that text. (AutomaticSize would count the rim, which
+-- sticks out.) Returns the text.
+function PostKit.namePlate(parent: Instance, name: string, position: UDim2, height: number, size: number): TextLabel
+	local plate = PostKit.plate(parent, name, position, UDim2.fromOffset(NAME_MARGIN * 2, height))
+	local label = PostKit.text(plate, "Text", "", size, colors.cream)
+	label.AutomaticSize = Enum.AutomaticSize.X
+	label.Position = UDim2.fromOffset(NAME_MARGIN, 0)
+	label.Size = UDim2.new(0, 0, 1, 0)
+	label:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		local scale = plate.AbsoluteSize.Y / height -- of the HUD
+		if scale > 0 then
+			plate.Size = UDim2.fromOffset(math.ceil(label.AbsoluteSize.X / scale) + NAME_MARGIN * 2, height)
+		end
+	end)
+	return label
+end
+
+-- A stack of paper.
 function PostKit.paper(parent: Instance, name: string, position: UDim2, size: UDim2): Frame
 	local paper = UiKit.frame(parent, name, colors.paper, position, size)
 	round(paper, UDim.new(0, 2))
-	UiKit.border(paper, colors.paperDark, 1)
+	Relief.over(paper, "Sheets", sprites.paper)
 	return paper
 end
 
@@ -129,15 +143,20 @@ end
 function PostKit.gauge(parent: Instance, name: string, position: UDim2, diameter: number, caption: string): Gauge
 	local root = UiKit.frame(parent, name, Color3.new(1, 1, 1), position, UDim2.fromOffset(diameter, diameter))
 	round(root, UDim.new(1, 0))
-	UiKit.gradient(root, colors.brass, colors.brassDark, 60)
-	UiKit.border(root, colors.shadow, 2)
-	local rim = math.floor(diameter * 0.055)
+	root.BackgroundTransparency = 1
+	local rim = math.floor(diameter * 0.085)
 	local dial = UiKit.frame(root, "Dial", colors.paper, UDim2.fromOffset(rim, rim), UDim2.new(1, -rim * 2, 1, -rim * 2))
 	round(dial, UDim.new(1, 0))
+	Relief.icon(dial, "Face", sprites.gaugeFace, UDim2.new(), UDim2.fromScale(1, 1))
+	-- The brass ring sticks out a bit, and has its shadow below.
+	local ring = Relief.icon(root, "Ring", sprites.gaugeRing, UDim2.fromScale(-0.06, -0.06), UDim2.fromScale(1.12, 1.16))
+	ring.ZIndex = 5
+	local glass = Relief.icon(root, "Glass", sprites.gaugeGlass, UDim2.fromScale(0.1, 0.1), UDim2.fromScale(0.8, 0.8))
+	glass.ZIndex = 5
 
-	local radius = diameter * 0.385
+	local radius = diameter * 0.335
 	local arc = math.rad(Post.gaugeSweep) * radius
-	local tickSize = UDim2.fromOffset(math.max(2, math.floor(arc / Post.gaugeTicks) - 1), math.floor(diameter * 0.1))
+	local tickSize = UDim2.fromOffset(math.max(2, math.floor(arc / Post.gaugeTicks) - 1), math.floor(diameter * 0.095))
 	local ticks: { Frame } = {}
 	local function placeAt(object: GuiObject, distance: number, angle: number)
 		local turn = math.rad(angle)
@@ -151,11 +170,11 @@ function PostKit.gauge(parent: Instance, name: string, position: UDim2, diameter
 		placeAt(tick, radius, ((index - 0.5) / Post.gaugeTicks - 0.5) * Post.gaugeSweep)
 		ticks[index] = tick
 	end
-	local hand = UiKit.frame(root, "Hand", colors.ink, UDim2.new(), UDim2.fromOffset(4, math.floor(diameter * 0.15)))
+	local hand = UiKit.frame(root, "Hand", colors.red, UDim2.new(), UDim2.fromOffset(4, math.floor(diameter * 0.15)))
 	hand.AnchorPoint = Vector2.new(0.5, 0.5)
 	hand.ZIndex = 3
 
-	local value = PostKit.text(root, "Value", "", math.floor(diameter * 0.27), colors.ink, true)
+	local value = PostKit.text(root, "Value", "", math.floor(diameter * 0.25), colors.ink, true)
 	value.TextXAlignment = Enum.TextXAlignment.Center
 	value.AnchorPoint = Vector2.new(0.5, 0.5)
 	value.Position = UDim2.fromScale(0.5, 0.47)
@@ -164,7 +183,7 @@ function PostKit.gauge(parent: Instance, name: string, position: UDim2, diameter
 	local captionLabel = PostKit.text(root, "Caption", caption, math.floor(diameter * 0.12), colors.ink)
 	captionLabel.TextXAlignment = Enum.TextXAlignment.Center
 	captionLabel.AnchorPoint = Vector2.new(0.5, 0.5)
-	captionLabel.Position = UDim2.fromScale(0.5, 0.67)
+	captionLabel.Position = UDim2.fromScale(0.5, 0.72)
 	captionLabel.Size = UDim2.fromScale(0.6, 0.14)
 	captionLabel.ZIndex = 4
 
@@ -203,10 +222,16 @@ function PostKit.gauge(parent: Instance, name: string, position: UDim2, diameter
 	}
 end
 
--- A bar on a plate. Returns the fill (move it with UiKit.setBar).
+-- A bar on a plate, a glass tube if it is high enough. Returns the fill (move it with UiKit.setBar).
 function PostKit.bar(parent: Instance, position: UDim2, size: UDim2, color: Color3): Frame
 	local track = UiKit.frame(parent, "Bar", colors.enamelLight, position, size)
-	return UiKit.frame(track, "Fill", color, UDim2.new(), UDim2.fromScale(1, 1))
+	round(track, UDim.new(1, 0))
+	local fill = UiKit.frame(track, "Fill", color, UDim2.new(), UDim2.fromScale(1, 1))
+	round(fill, UDim.new(1, 0))
+	if size.Y.Offset >= TUBE_FROM then
+		Relief.over(track, "Glass", sprites.tube, 2)
+	end
+	return fill
 end
 
 -- Green, or red when it is low.
@@ -214,7 +239,7 @@ function PostKit.healthColor(fraction: number): Color3
 	return if fraction < Theme.lowHealth then colors.red else colors.green
 end
 
--- An enamel button: red for the main choice, blue enamel (default) for the others.
+-- A thick enamel button: red for the main choice, blue enamel (default) for the others.
 function PostKit.button(parent: Instance, name: string, text: string, position: UDim2, size: UDim2, color: Color3?): TextButton
 	local button = Instance.new("TextButton")
 	button.Name = name
@@ -229,8 +254,9 @@ function PostKit.button(parent: Instance, name: string, text: string, position: 
 	button.Text = text
 	button.Parent = parent
 	round(button, UDim.new(0, Post.corner))
-	UiKit.border(button, colors.shadow, 1)
-	addRim(button)
+	Relief.raise(button)
+	Relief.over(button, "Rim", sprites.rim)
+	Relief.pressable(button)
 	local shine = UiKit.frame(button, "Shine", Color3.new(1, 1, 1), UDim2.new(), UDim2.fromScale(1, 1))
 	shine.BackgroundTransparency = 0.85
 	shine.Visible = false
@@ -250,8 +276,8 @@ local function newBoard(gui: ScreenGui, size: Vector2): Frame
 	local board = UiKit.frame(gui, "Menu", colors.wood, UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(size.X, size.Y))
 	board.AnchorPoint = Vector2.new(0.5, 0.5)
 	board.Active = true
-	round(board, UDim.new(0, 12))
-	UiKit.border(board, colors.shadow, 2)
+	round(board, UDim.new(0, 14))
+	Relief.over(board, "Wood", sprites.board)
 	UiKit.fitToScreen(board)
 	return board
 end
@@ -265,11 +291,9 @@ function PostKit.clipboard(gui: ScreenGui, size: Vector2, title: string): (Frame
 	titleLabel.Position = UDim2.fromOffset(24, 16)
 	titleLabel.Size = UDim2.new(1, -48, 0, 40)
 
-	local clip = UiKit.frame(board, "Clip", colors.metal, UDim2.new(0.5, 0, 0, -16), UDim2.fromOffset(150, 48))
+	local clip = Relief.icon(board, "Clip", sprites.clip, UDim2.new(0.5, 0, 0, -22), UDim2.fromOffset(173, 72))
 	clip.AnchorPoint = Vector2.new(0.5, 0)
 	clip.ZIndex = 3
-	round(clip, UDim.new(0, 8))
-	UiKit.gradient(clip, colors.metal:Lerp(Color3.new(1, 1, 1), 0.4), colors.metal:Lerp(Color3.new(), 0.2))
 	return board, paper
 end
 
@@ -289,6 +313,7 @@ function PostKit.workSurface(gui: ScreenGui, size: Vector2, title: string, title
 		local joint = UiKit.frame(plank, "Joint", colors.wood:Lerp(colors.shadow, 0.5), UDim2.fromScale(((index * 37 + 45) % 80 + 10) / 100, 0), UDim2.new(0, 2, 1, 0))
 		joint.ZIndex = 0
 	end
+	Relief.over(surface, "Edge", sprites.sunken)
 	local name = PostKit.plate(surface, "TitlePlate", UDim2.fromOffset(20, 14), UDim2.fromOffset(titleWidth, 46))
 	local label = PostKit.text(name, "Title", title, 28, colors.cream, true)
 	label.TextXAlignment = Enum.TextXAlignment.Center
@@ -301,15 +326,8 @@ end
 function PostKit.money(parent: Instance, name: string, position: UDim2, size: UDim2, kind: string): TextLabel
 	local tag = PostKit.paper(parent, name, position, size)
 	local isCoin = kind == "Coins"
-	local side = if isCoin then 22 else 17
-	local mark = UiKit.frame(tag, "Icon", if isCoin then Theme.colors.coin else Theme.colors.scrap, UDim2.new(0, 24, 0.5, 0), UDim2.fromOffset(side, side))
+	local mark = Relief.icon(tag, "Icon", if isCoin then sprites.coin else sprites.scrap, UDim2.new(0, 25, 0.5, 1), UDim2.fromOffset(32, 34))
 	mark.AnchorPoint = Vector2.new(0.5, 0.5)
-	if isCoin then
-		round(mark, UDim.new(1, 0))
-	else
-		mark.Rotation = 45
-	end
-	UiKit.border(mark, if isCoin then colors.brassDark else colors.enamelLight, 2)
 	local amount = PostKit.text(tag, "Amount", "…", 25, colors.ink, true)
 	amount.TextXAlignment = Enum.TextXAlignment.Right
 	amount.Position = UDim2.fromOffset(44, 2)
@@ -377,7 +395,10 @@ function PostKit.card(parent: Instance, name: string, position: UDim2, size: UDi
 	card.Position = position
 	card.Size = size
 	card.Parent = parent
+	round(card, UDim.new(0, Post.corner))
 	UiKit.border(card, colors.paperDark, 1)
+	Relief.raise(card)
+	Relief.pressable(card)
 	return card
 end
 
@@ -388,6 +409,7 @@ function PostKit.choose(card: GuiObject, chosen: boolean)
 		border.Color = if chosen then colors.red else colors.paperDark
 		border.Thickness = if chosen then 3 else 1
 	end
+	Relief.setSunken(card, chosen)
 end
 
 -- Switches an enamel button on (in `color`) or off (grey, no clicks).
@@ -451,7 +473,8 @@ end
 -- A paper card with a big value and a small caption under it. Returns both labels.
 function PostKit.statCard(parent: Instance, name: string, position: UDim2, size: UDim2): (TextLabel, TextLabel)
 	local card = UiKit.frame(parent, name, colors.card, position, size)
-	UiKit.border(card, colors.paperDark, 1)
+	round(card, UDim.new(0, Post.corner))
+	Relief.raise(card)
 	local value = PostKit.text(card, "Value", "", 26, colors.ink, true)
 	value.TextXAlignment = Enum.TextXAlignment.Center
 	value.Position = UDim2.fromOffset(0, 8)
@@ -504,21 +527,21 @@ end
 
 -- A red pin at the top of something that hangs on the board.
 function PostKit.pin(target: GuiObject)
-	local pin = UiKit.frame(target, "Pin", colors.red, UDim2.new(0.5, 0, 0, 2), UDim2.fromOffset(22, 22))
+	local pin = Relief.icon(target, "Pin", sprites.pin, UDim2.new(0.5, 0, 0, 9), UDim2.fromOffset(42, 42))
 	pin.AnchorPoint = Vector2.new(0.5, 0.5)
 	pin.ZIndex = 4
-	round(pin, UDim.new(1, 0))
 end
 
 -- A photo hung up with a red pin. Returns the photo and the window inside its white border, which
 -- leaves `bottom` pixels free under it (default: enough for the caption).
 function PostKit.photo(parent: Instance, name: string, position: UDim2, size: UDim2, caption: string?, bottom: number?): (Frame, Frame)
 	local photo = UiKit.frame(parent, name, Color3.new(1, 1, 1), position, size)
-	UiKit.border(photo, colors.paperDark, 1)
+	Relief.over(photo, "Sheets", sprites.paper)
 	local space = bottom or (if caption then 46 else 12)
 	local window = UiKit.frame(photo, "Window", colors.blue, UDim2.fromOffset(12, 12), UDim2.new(1, -24, 1, -12 - space))
 	window.ClipsDescendants = true
 	UiKit.gradient(window, Color3.fromRGB(146, 184, 196), Color3.fromRGB(216, 208, 170))
+	Relief.over(window, "Edge", sprites.sunken, 2)
 	if caption then
 		local label = PostKit.text(photo, "Caption", caption, 22, colors.ink, true)
 		label.TextXAlignment = Enum.TextXAlignment.Center

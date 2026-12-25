@@ -66,15 +66,7 @@ local function mine(name: string, default: any): any
 end
 
 local function build(gui: ScreenGui)
-	local place = PostKit.plate(gui, "Area", UDim2.fromOffset(24, 66), UDim2.fromOffset(0, 42)) -- under the Roblox buttons
-	place.AutomaticSize = Enum.AutomaticSize.X
-	areaLabel = PostKit.text(place, "Text", "", 18, colors.cream)
-	areaLabel.AutomaticSize = Enum.AutomaticSize.X
-	areaLabel.Position = UDim2.fromOffset(18, 0)
-	areaLabel.Size = UDim2.new(0, 0, 1, 0)
-	local padding = Instance.new("UIPadding") -- the same space right of the text
-	padding.PaddingRight = UDim.new(0, 18)
-	padding.Parent = areaLabel
+	areaLabel = PostKit.namePlate(gui, "Area", UDim2.fromOffset(24, 66), 42, 18) -- under the Roblox buttons
 
 	local panel = PostKit.plate(gui, "Objective", UDim2.new(0.5, 0, 0, TOP), UDim2.fromOffset(OBJECTIVE_WIDTH, 122))
 	objectivePanel = panel
