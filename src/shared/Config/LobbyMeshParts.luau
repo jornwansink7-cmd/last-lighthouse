@@ -304,6 +304,17 @@ return {
 		Gear = { mesh = "rbxassetid://91571639628802", size = Vector3.new(29.25, 20.8, 26), center = Vector3.new(0.325, 10.4, 1.3), joint = Vector3.new(0, 0, 0) },
 		Tower = { mesh = "rbxassetid://77861776709767", size = Vector3.new(15.6, 37.05, 16.25), center = Vector3.new(0, 21.125, -0.325), joint = Vector3.new(0, 0, 0) },
 	},
+	LuckyWheel = {
+		Disc = { mesh = "rbxassetid://100063044301274", size = Vector3.new(8, 8, 1), center = Vector3.new(0, 5, -0.7), joint = Vector3.new(0, 5, -0.8) },
+		Frame = { mesh = "rbxassetid://119214432650273", size = Vector3.new(7.2, 11.4, 3.8), center = Vector3.new(0, 5.7, 0.1), joint = Vector3.new(0, 0, 0) },
+		FrameGlow = { mesh = "rbxassetid://102844489960314", size = Vector3.new(5.2, 0.6, 0.6), center = Vector3.new(0, 9.5, -1.5), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#DE8A2C") },
+		Pointer = { mesh = "rbxassetid://70887078364923", size = Vector3.new(1.8, 1.2, 1.6), center = Vector3.new(-0.1, 9.2, -0.6), joint = Vector3.new(0, 9.6, -1) },
+	},
+	LuckyWheelOld = {
+		Disc = { mesh = "rbxassetid://118481158842525", size = Vector3.new(8, 8, 1), center = Vector3.new(0, 5, -0.7), joint = Vector3.new(0, 5, -0.8) },
+		Frame = { mesh = "rbxassetid://118394611341761", size = Vector3.new(7.2, 11.4, 3.8), center = Vector3.new(0, 5.7, 0.1), joint = Vector3.new(0, 0, 0) },
+		Pointer = { mesh = "rbxassetid://103464152093536", size = Vector3.new(1.8, 1.2, 1.6), center = Vector3.new(-0.1, 9.2, -0.6), joint = Vector3.new(0, 9.6, -1) },
+	},
 	MarketStall = {
 		Awning = { mesh = "rbxassetid://137453698914257", size = Vector3.new(11.4, 2.4, 8.7), center = Vector3.new(0, 9.9, -1.05), joint = Vector3.new(0, 0, 0) },
 		Goods = { mesh = "rbxassetid://92087633917543", size = Vector3.new(11.4, 6, 8.1), center = Vector3.new(0, 6, -1.05), joint = Vector3.new(0, 0, 0) },

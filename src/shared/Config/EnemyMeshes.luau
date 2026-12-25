@@ -35,6 +35,9 @@ local EnemyMeshes = {
 	-- Parts that are invisible until something shows them (CombatService: cracks in the shield).
 	hiddenParts = { ShieldCracks = true } :: { [string]: boolean },
 
+	-- Parts that fly or fall around a body: bullets pass through, because the server only knows where they rest.
+	looseParts = { Shards = true, Rain = true } :: { [string]: boolean },
+
 	models = {
 		-- Verdronkene (assets/blender/build_verdronkene.py)
 		Walker = {

@@ -32,6 +32,7 @@ local SOURCE_SPREAD = math.rad(55) -- between two sources, seen from the lightho
 local SOURCE_TURN = math.rad(8) -- looks this much further when something stands there
 local SOURCE_TRIES = 6
 local BESIDE_TURN = math.rad(20) -- looks this much further round the boss for a free place
+local PUSH_SPEED = 1.3 -- times its walking speed, for stepping aside
 local BESIDE_TRIES = 17
 local SHOT_GAP = 0.12 -- seconds: all pellets of one shot count once
 local FIELD_MARGIN = 9 -- studs outside the moat where a diving boss may come up
@@ -232,6 +233,36 @@ local function besideBoss(enemy: Enemy, distance: number): { Vector3 }
 	return places
 end
 
+-- Bodies that belong together do not walk into each other: a body steps aside when another one of its
+-- pack is closer than `state.packDistance` (not on a bridge or a hill path: there they queue).
+function BossTricks.keepApart(enemy: Enemy, dt: number)
+	local push = Vector3.zero
+	for _, other: Enemy in enemy.state.pack or {} do
+		if other ~= enemy and alive(other) then
+			local away = (enemy.feet - other.feet) * Vector3.new(1, 0, 1)
+			if away.Magnitude < enemy.state.packDistance then
+				push += if away.Magnitude > 0.1 then away.Unit else enemy.facing:Cross(Vector3.yAxis)
+			end
+		end
+	end
+	if push.Magnitude < 0.05 then
+		return
+	end
+	local nextFeet = enemy.feet + push.Unit * enemy.humanoid.WalkSpeed * PUSH_SPEED * dt
+	local ground = EnemyAI.groundAt(nextFeet)
+	if ground and EnemyRoute.canStand(ground) and EnemyRoute.canDash(enemy.feet, ground) then
+		enemy.feet = ground
+		EnemyAI.place(enemy)
+	end
+end
+
+local function makePack(bodies: { Enemy }, distance: number)
+	for _, body in bodies do
+		body.state.pack = bodies
+		body.state.packDistance = distance
+	end
+end
+
 -- The health of the boss stays the sum of both halves, so the bar just goes on. Each half falls when
 -- its own share is gone. When the first half falls first, the two change places: the boss lives on in
 -- the body of the other half, and the other half falls where the boss stood.
@@ -253,6 +284,7 @@ local function split(enemy: Enemy, trick: Bosses.TrickConfig)
 	if not twin then
 		return -- no room for another enemy: it fights on alone, smaller
 	end
+	makePack({ enemy, twin }, (trick.radius or 9) * 2)
 	local now = os.clock()
 	enemy.state.busyUntil = now + 1
 	twin.state.busyUntil = now + 1
@@ -433,6 +465,7 @@ function BossTricks.Decoys(enemy: Enemy, _target: Vector3, attack: any): number
 				table.insert(decoys, decoy)
 			end
 		end
+		makePack({ enemy, table.unpack(decoys) }, config.distance)
 		local function clear()
 			for _, decoy in decoys do
 				if alive(decoy) then

@@ -9,7 +9,7 @@ local EnemyMotions = require(script.Parent.EnemyMotions)
 
 local v = Vector3.new
 
-local TEXTURE = "" -- the palette as imported with BossSpecial.fbx
+local TEXTURE = "rbxassetid://99336580811881" -- the palette as imported with BossSpecial.fbx
 
 local ON_TORSO = {
 	Core = "Torso",

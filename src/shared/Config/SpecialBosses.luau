@@ -18,6 +18,7 @@ export type SpecialConfig = {
 	color: Color3, -- its attacks, its weak points and what goes with its rule
 	bodyColor: Color3, -- placeholder
 	speedScale: number?,
+	flashlightBrightness: number?, -- of the players' flashlight while it is there (a light body in a dark location)
 	trick: any?, -- Bosses.TrickConfig without the colour
 	favourite: number?, -- index in `attacks`: used every other time
 	attacks: { any }, -- like in Config/Bosses.attacks
@@ -36,7 +37,7 @@ local function dive(text: string): any
 end
 
 local function decoys(text: string): any
-	return { kind = "Decoys", windup = 1, distance = 15, duration = 14, health = 0.05, damageScale = 0.4, text = text }
+	return { kind = "Decoys", windup = 1, distance = 24, duration = 14, health = 0.05, damageScale = 0.4, text = text }
 end
 
 local function stomp(radius: number, damage: number, text: string): any
@@ -65,7 +66,6 @@ local SpecialBosses = {
 	specialRange = 95,
 	firstSpecialAfter = 4,
 	specialInterval = 4.5,
-	glowRange = 3, -- times the range of DefenseLocations.enemyGlow
 
 	byLocation = {
 		NeonLighthouse = {
@@ -188,6 +188,7 @@ local SpecialBosses = {
 			color = rgb(255, 80, 200),
 			bodyColor = rgb(45, 30, 65),
 			speedScale = 1.2,
+			flashlightBrightness = 4,
 			trick = split("{boss} laat elkaar los: nu vechten ze samen!"),
 			attacks = {
 				sweep(120, 65, 36, "{boss} trekt een lijn van schaduw: ga uit de rode lijn!"),

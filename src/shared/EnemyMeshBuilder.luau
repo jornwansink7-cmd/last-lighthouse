@@ -60,6 +60,9 @@ function EnemyMeshBuilder.build(modelId: string): Model
 			local mesh = part :: MeshPart
 			mesh.TextureID = config.texture
 		end
+		if EnemyMeshes.looseParts[name] then
+			part.CanQuery = false
+		end
 		if EnemyMeshes.hiddenParts[name] then
 			part.Transparency = 1
 		end

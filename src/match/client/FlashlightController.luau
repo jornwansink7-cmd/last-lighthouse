@@ -8,6 +8,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local Bosses = require(ReplicatedStorage.Shared.Config.Bosses)
 local DefenseLocations = require(ReplicatedStorage.Shared.Config.DefenseLocations)
 local StoryStages = require(ReplicatedStorage.Shared.Config.StoryStages)
 local GameState = require(ReplicatedStorage.Shared.GameState)
@@ -34,6 +35,7 @@ end
 
 local function turnOn(brightness: number)
 	if holder then
+		(holder:FindFirstChildOfClass("SpotLight") :: SpotLight).Brightness = brightness
 		return
 	end
 	local settings = StoryStages.flashlight
@@ -70,7 +72,10 @@ local function refresh()
 	local dark = (config ~= nil and config.dark == true) or (location ~= nil and location.dark == true)
 		or ReplicatedStorage:GetAttribute(Attr.SearchLight) == true -- a step with marks seen only in the beam
 	if dark or stormOut then
-		turnOn(if location and location.flashlightBrightness then location.flashlightBrightness else StoryStages.flashlight.brightness)
+		local bossId = ReplicatedStorage:GetAttribute(Attr.BossId)
+		local bossHere = (ReplicatedStorage:GetAttribute(Attr.BossName) or "") ~= ""
+		local boss = if bossHere and typeof(bossId) == "string" then Bosses.list[bossId] else nil
+		turnOn((boss and boss.flashlightBrightness) or (location and location.flashlightBrightness) or StoryStages.flashlight.brightness)
 	else
 		turnOff()
 	end
@@ -81,6 +86,7 @@ function FlashlightController:Start()
 	ReplicatedStorage:GetAttributeChangedSignal(Attr.StormOutage):Connect(refresh)
 	ReplicatedStorage:GetAttributeChangedSignal(Attr.SearchLight):Connect(refresh)
 	ReplicatedStorage:GetAttributeChangedSignal(Attr.LocationId):Connect(refresh)
+	ReplicatedStorage:GetAttributeChangedSignal(Attr.BossName):Connect(refresh)
 	Players.LocalPlayer.CharacterAdded:Connect(refresh)
 	refresh()
 end

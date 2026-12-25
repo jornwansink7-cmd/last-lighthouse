@@ -1,0 +1,7 @@
+LuckyWheelOld_Disc 118481158842525
+LuckyWheelOld_Frame 118394611341761
+LuckyWheelOld_Pointer 103464152093536
+LuckyWheel_Disc 100063044301274
+LuckyWheel_Frame 119214432650273
+LuckyWheel_FrameGlow 102844489960314
+LuckyWheel_Pointer 70887078364923

@@ -531,7 +531,7 @@ local LobbyModels = {
 		position = v(-10.5, 0, -54), -- its feet (tools/generate_lobby.py reads this line and the next)
 		turn = 290, -- degrees: its front looks at the lane and the place where you start
 		axle = v(0, 5, -0.8), -- the middle of the wheel, from its feet (as in assets/blender/island_shapes_j.py)
-		light = { color = Color3.fromRGB(255, 190, 105), range = 12, brightness = 0.35, at = v(0, 6, -3) },
+		light = { color = Color3.fromRGB(255, 190, 105), range = 12, brightness = 0.1, at = v(0, 6, -3) },
 		markHeight = 11.4, -- studs: the "!" above it when a spin is waiting
 	},
 

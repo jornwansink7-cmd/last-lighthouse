@@ -167,6 +167,7 @@ function Boss.fight(enemy: EnemyAI.Enemy, dt: number)
 		end
 	end
 	Giant.step(enemy, dt) -- walk to the goal (or a close player) and slam it
+	BossTricks.keepApart(enemy, dt)
 end
 
 function Boss.onDeath(_enemy: EnemyAI.Enemy, _killer: Player?)

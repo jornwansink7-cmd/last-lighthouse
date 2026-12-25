@@ -102,6 +102,7 @@ export type BossConfig = {
 	attackRange: number?, -- studs of its blow; nil = the Boss role's (Config/Enemies)
 	speedScale: number?, -- on the Boss role's walk speed; nil = 1
 	weakPointMargin: number?, -- studs; nil = Bosses.weakPointMargin
+	flashlightBrightness: number?, -- of the players' flashlight while it is alive; nil = the location's
 	shieldHits: number?, -- shots its shield (a part named Enemies.shieldPartName) can take; nil = like every shield
 	glowRange: number?, -- gets the location's enemyGlow too, with the range times this
 	guardAnger: number?, -- seconds a guarding boss keeps fighting after it was hit, wherever the players are (no sniping it from outside guardRadius)
@@ -1047,7 +1048,7 @@ for id, special in SpecialBosses.byId do
 		healthScale = Bosses.list[special.bossId].healthScale,
 		damageScale = SpecialBosses.damageScale,
 		speedScale = config.speedScale,
-		glowRange = SpecialBosses.glowRange,
+		flashlightBrightness = config.flashlightBrightness,
 	}
 end
 
