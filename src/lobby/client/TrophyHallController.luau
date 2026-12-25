@@ -6,7 +6,8 @@
 --     defeat (attribute BossesDefeated) gets a small statue (its own voxel model; a gold placeholder
 --     while it loads) and its name; the other plinths stay empty with "???".
 --   * On the hall's back wall: the kills ranking (ReplicatedStorage attribute KillsLeaderboard,
---     written by the server's LeaderboardService).
+--     written by the server's LeaderboardService), and next to it the endless mode of Defense, one
+--     location after another (attribute EndlessRanking).
 
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
@@ -14,11 +15,13 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Bosses = require(ReplicatedStorage.Shared.Config.Bosses)
 local DefenseLocations = require(ReplicatedStorage.Shared.Config.DefenseLocations)
+local Endless = require(ReplicatedStorage.Shared.Config.Endless)
 local Lobby = require(ReplicatedStorage.Shared.Config.Lobby)
 local LobbyModels = require(ReplicatedStorage.Shared.Config.LobbyModels)
 local StoryStages = require(ReplicatedStorage.Shared.Config.StoryStages)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
+local EndlessUtil = require(ReplicatedStorage.Shared.EndlessUtil)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local EnemyPreview = require(script.Parent.EnemyPreview)
 
@@ -44,6 +47,8 @@ local TrophyHallController = {}
 local display: Folder
 local pedestals: { Pedestal } = {}
 local rankingText: TextLabel
+local endlessTitle: TextLabel
+local endlessText: TextLabel
 local hallPosition: Vector3
 local isLoading = false
 
@@ -168,10 +173,10 @@ local function makeStatue(pedestal: Pedestal): Model?
 	return statue
 end
 
-local function buildBoard(origin: CFrame)
-	local spec = Lobby.rankingBoard
+-- A ranking on paper on the back wall. Returns its title and its text.
+local function buildBoard(origin: CFrame, name: string, spec: { at: Vector3, size: Vector2 }): (TextLabel, TextLabel)
 	local board = newPart(
-		"RankingBoard",
+		name,
 		Vector3.new(spec.size.X, spec.size.Y, 0.1),
 		origin * CFrame.new(spec.at + Vector3.new(0, 0, 0.05)),
 		colors.paper,
@@ -189,20 +194,42 @@ local function buildBoard(origin: CFrame)
 	title.FontFace = Theme.post.fonts.typed
 	title.TextColor3 = colors.red
 	title.TextScaled = true
-	title.Text = "Meeste vijanden verslagen"
 	title.Size = UDim2.fromScale(1, 0.14)
 	title.Position = UDim2.fromScale(0, 0.02)
 	title.Parent = gui
-	rankingText = Instance.new("TextLabel")
-	rankingText.BackgroundTransparency = 1
-	rankingText.FontFace = Theme.post.fonts.body
-	rankingText.TextColor3 = colors.ink
-	rankingText.TextScaled = true
-	rankingText.TextXAlignment = Enum.TextXAlignment.Left
-	rankingText.TextYAlignment = Enum.TextYAlignment.Top
-	rankingText.Position = UDim2.fromScale(0.06, 0.2)
-	rankingText.Size = UDim2.fromScale(0.88, 0.78)
-	rankingText.Parent = gui
+	local list = Instance.new("TextLabel")
+	list.BackgroundTransparency = 1
+	list.FontFace = Theme.post.fonts.body
+	list.TextColor3 = colors.ink
+	list.TextScaled = true
+	list.TextXAlignment = Enum.TextXAlignment.Left
+	list.TextYAlignment = Enum.TextYAlignment.Top
+	list.Position = UDim2.fromScale(0.06, 0.2)
+	list.Size = UDim2.fromScale(0.88, 0.78)
+	list.Parent = gui
+	-- A short list keeps the size of a full one.
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = 22
+	limit.Parent = list
+	return title, list
+end
+
+-- The endless ranking of the location whose turn it is.
+local function refreshEndless()
+	local locations = DefenseLocations.list
+	local location = locations[math.floor(os.clock() / Endless.boardTime) % #locations + 1]
+	endlessTitle.Text = `Eindeloos: {location.displayName}`
+	local text = ReplicatedStorage:GetAttribute(GameState.Attributes.EndlessRanking)
+	local entries = EndlessUtil.decodeRanking(text)[location.id]
+	if not entries then
+		endlessText.Text = "Ranglijst niet beschikbaar"
+		return
+	end
+	local lines = {}
+	for rank, entry in entries do
+		table.insert(lines, `{rank}.  {entry.name}  —  wave {entry.wave}`)
+	end
+	endlessText.Text = if #lines > 0 then table.concat(lines, "\n") else "Nog niemand op de lijst"
 end
 
 local function refreshRanking()
@@ -273,7 +300,10 @@ local function build()
 		local top = origin * CFrame.new(plinth.at) * CFrame.Angles(0, math.rad(plinth.turn), 0)
 		table.insert(pedestals, buildPedestal(boss, top))
 	end
-	buildBoard(origin)
+	local title
+	title, rankingText = buildBoard(origin, "RankingBoard", Lobby.rankingBoard)
+	title.Text = "Meeste vijanden verslagen"
+	endlessTitle, endlessText = buildBoard(origin, "EndlessBoard", Lobby.endlessBoard)
 end
 
 function TrophyHallController:Start()
@@ -286,6 +316,7 @@ function TrophyHallController:Start()
 		ReplicatedStorage:GetAttributeChangedSignal(GameState.Attributes.KillsLeaderboard):Connect(refreshRanking)
 		while true do
 			refresh()
+			refreshEndless()
 			loadStatues()
 			task.wait(CHECK_INTERVAL)
 		end

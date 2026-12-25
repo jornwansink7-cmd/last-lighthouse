@@ -30,6 +30,7 @@ local GuideConfig = require(ReplicatedStorage.Shared.Config.Guide)
 local GuideUtil = require(ReplicatedStorage.Shared.GuideUtil)
 local QuestUtil = require(ReplicatedStorage.Shared.QuestUtil)
 local StoryProgress = require(ReplicatedStorage.Shared.StoryProgress)
+local EndlessUtil = require(ReplicatedStorage.Shared.EndlessUtil)
 local TitleUtil = require(ReplicatedStorage.Shared.TitleUtil)
 local Titles = require(ReplicatedStorage.Shared.Config.Titles)
 local WheelUtil = require(ReplicatedStorage.Shared.WheelUtil)
@@ -55,6 +56,7 @@ export type PlayerData = {
 	NextAttachmentId: number,
 	StoryStageCleared: number, -- highest story stage cleared (0 = none)
 	DefenseCleared: { [string]: number }, -- location id -> difficulties cleared (1 Normal, 2 Hard, 3 Nightmare)
+	EndlessBest: EndlessUtil.Best, -- location id -> most waves beaten in endless mode
 	SurvivorsRescued: boolean,
 	Scrap: number, -- Schroot, from the Schrootexpeditie
 	ScrapHome: number, -- Schroot brought home from expeditions, all together (titles)
@@ -81,6 +83,7 @@ local function makeTemplate(): PlayerData
 		NextAttachmentId = 1,
 		StoryStageCleared = 0,
 		DefenseCleared = {},
+		EndlessBest = {},
 		SurvivorsRescued = false,
 		Scrap = 0,
 		ScrapHome = 0,
@@ -134,6 +137,7 @@ local function publish(player: Player, data: PlayerData)
 	player:SetAttribute(PlayerAttr.Chests, ChestUtil.encode(data.Chests))
 	player:SetAttribute(PlayerAttr.StoryStageCleared, data.StoryStageCleared)
 	player:SetAttribute(PlayerAttr.DefenseCleared, DefenseProgress.encode(data.DefenseCleared))
+	player:SetAttribute(PlayerAttr.EndlessBest, EndlessUtil.encode(data.EndlessBest))
 	player:SetAttribute(PlayerAttr.AttachmentData, AttachmentUtil.encode(collection(data)))
 	player:SetAttribute(PlayerAttr.TotalKills, data.TotalKills)
 	player:SetAttribute(PlayerAttr.BossesDefeated, HttpService:JSONEncode(data.BossesDefeated))
@@ -261,6 +265,7 @@ local function clean(data: PlayerData)
 		data.Title = ""
 	end
 	data.DefenseCleared = cleanDefenseCleared(data.DefenseCleared)
+	data.EndlessBest = EndlessUtil.cleanBest(data.EndlessBest)
 	data.Volumes = cleanVolumes(data.Volumes)
 	cleanAttachments(data)
 end
@@ -318,6 +323,9 @@ local function applyStudioSettings(data: PlayerData)
 	if studioWheel then
 		local day = WheelUtil.today(os.time()) - 1 - studioWheel.missed
 		data.Wheel = WheelUtil.clean({ day = day, streak = studioWheel.streak, extra = studioWheel.extra })
+	end
+	if Studio.endlessBest then
+		data.EndlessBest = EndlessUtil.cleanBest(Studio.endlessBest)
 	end
 	local studioCleared = Studio.defenseCleared
 	if studioCleared then
@@ -542,6 +550,22 @@ function DataService.markDefenseCleared(player: Player, locationId: string, diff
 		changed(player, data)
 	end
 	return unlocked
+end
+
+function DataService.getEndlessBest(player: Player): EndlessUtil.Best
+	local data = DataService.getData(player)
+	return if data then data.EndlessBest else {}
+end
+
+-- Saves the number of waves beaten in endless mode when it is a record. Returns whether it is.
+function DataService.markEndlessWaves(player: Player, locationId: string, waves: number): boolean
+	local data = DataService.getData(player)
+	if not data or not DefenseProgress.locationIndex(locationId) or waves <= (data.EndlessBest[locationId] or 0) then
+		return false
+	end
+	data.EndlessBest[locationId] = waves
+	changed(player, data)
+	return true
 end
 
 -- Weapons

@@ -3,6 +3,9 @@
 -- an OrderedDataStore (Lobby.leaderboardStoreName). Every Lobby.leaderboardRefresh seconds the lobby
 -- writes the totals of the players here and reads the top Lobby.leaderboardSize, which it publishes
 -- as the ReplicatedStorage attribute KillsLeaderboard (JSON list of { name, kills }).
+-- Endless mode of Defense: one OrderedDataStore per location (Endless.storeName) with the most waves a
+-- player has beaten there. Every Endless.rankingStep seconds one location is read, in turn (DataStore
+-- limits); together they are the attribute EndlessRanking.
 -- Without DataStore access (Studio without "API Services") the attribute stays "" and the board says
 -- the ranking is not available.
 
@@ -11,7 +14,10 @@ local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local DefenseLocations = require(ReplicatedStorage.Shared.Config.DefenseLocations)
+local Endless = require(ReplicatedStorage.Shared.Config.Endless)
 local Lobby = require(ReplicatedStorage.Shared.Config.Lobby)
+local EndlessUtil = require(ReplicatedStorage.Shared.EndlessUtil)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local DataService = require(script.Parent.Common.DataService)
 
@@ -53,6 +59,66 @@ local function save(player: Player)
 	end
 end
 
+-- Endless mode
+
+local endlessStores: { [string]: OrderedDataStore } = {}
+local endlessRanking: EndlessUtil.Ranking = {}
+local endlessWritten: { [Player]: EndlessUtil.Best } = {} -- the records last written for each player
+
+local function saveEndless(player: Player)
+	if not DataService.isLoaded(player) then
+		return
+	end
+	local best = table.clone(DataService.getEndlessBest(player)) -- also after the player left while writing
+	local done = endlessWritten[player] or {}
+	endlessWritten[player] = done
+	for locationId, wave in best do
+		local ordered = endlessStores[locationId]
+		if ordered and done[locationId] ~= wave then
+			local ok, message = pcall(ordered.SetAsync, ordered, tostring(player.UserId), wave)
+			if ok then
+				done[locationId] = wave
+			else
+				warn(`[LeaderboardService] saving the endless record of {player.Name} failed: {message}`)
+			end
+		end
+	end
+end
+
+local function readEndless(locationId: string)
+	local ordered = endlessStores[locationId]
+	if not ordered then
+		return
+	end
+	local ok, pages = pcall(ordered.GetSortedAsync, ordered, false, Endless.rankingSize)
+	if not ok then
+		warn(`[LeaderboardService] reading the endless ranking failed: {pages}`)
+		return
+	end
+	local entries: { EndlessUtil.Entry } = {}
+	for _, item in (pages :: DataStorePages):GetCurrentPage() do
+		local userId = tonumber(item.key)
+		if userId then
+			table.insert(entries, { name = nameOf(userId), wave = item.value })
+		end
+	end
+	endlessRanking[locationId] = entries
+	ReplicatedStorage:SetAttribute(Attr.EndlessRanking, EndlessUtil.encode(endlessRanking))
+end
+
+local function runEndless()
+	while true do
+		for _, location in DefenseLocations.list do
+			for _, player in Players:GetPlayers() do
+				saveEndless(player)
+			end
+			readEndless(location.id)
+			-- The first round goes faster, so the board is not empty for long.
+			task.wait(if endlessRanking[DefenseLocations.list[#DefenseLocations.list].id] then Endless.rankingStep else Endless.rankingStep / 2)
+		end
+	end
+end
+
 local function refresh()
 	local ordered = store
 	if not ordered then
@@ -78,6 +144,13 @@ end
 
 function LeaderboardService:Init()
 	ReplicatedStorage:SetAttribute(Attr.KillsLeaderboard, "")
+	ReplicatedStorage:SetAttribute(Attr.EndlessRanking, "")
+	for _, location in DefenseLocations.list do
+		local ok, ordered = pcall(DataStoreService.GetOrderedDataStore, DataStoreService, Endless.storeName .. location.id)
+		if ok then
+			endlessStores[location.id] = ordered
+		end
+	end
 	local ok, result = pcall(DataStoreService.GetOrderedDataStore, DataStoreService, Lobby.leaderboardStoreName)
 	if ok then
 		store = result
@@ -90,11 +163,13 @@ function LeaderboardService:Start()
 	Players.PlayerRemoving:Connect(function(player: Player)
 		save(player)
 		written[player] = nil
+		endlessWritten[player] = nil
 	end)
 	-- Someone back from a match: put their new total on the board soon.
 	Players.PlayerAdded:Connect(function()
 		task.delay(Lobby.leaderboardJoinDelay, refresh)
 	end)
+	task.spawn(runEndless)
 	task.spawn(function()
 		while true do
 			refresh()

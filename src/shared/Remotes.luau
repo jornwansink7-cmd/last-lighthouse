@@ -62,6 +62,7 @@ local EVENT_NAMES: { string } = {
 	"ToggleLight", -- client -> server: Light Keeper switches the light on/off
 	"ReleaseLight", -- client -> server: Light Keeper stops steering the beam
 	-- Defense match
+	"StopEndless", -- client -> server: this player wants to stop the endless match (during a pause)
 	"RestartMatch", -- client -> server: play again after winning or losing
 	"ReturnToLobby", -- client -> server: teleport back to the island
 	-- Location menu (lobby)

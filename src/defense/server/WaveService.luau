@@ -10,6 +10,9 @@
 --     (ReturnToLobby, takes the whole party back to one lobby server).
 -- A boss wave (Config/Waves boss = true, wave 7) spawns the location's boss first; it counts for
 -- the maximum of running waves like any other wave.
+-- Endless mode (difficulty Endless, Config/Endless): the waves go on, stronger every time, until the
+-- lighthouse falls or every player asks to stop during a pause (StopEndless). Records are saved after
+-- every wave; every so many waves everyone gets an attachment.
 -- The HUD reads everything from ReplicatedStorage attributes (GameState.Attributes).
 
 local Players = game:GetService("Players")
@@ -20,8 +23,11 @@ local TweenService = game:GetService("TweenService")
 local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
 local Studio = require(ReplicatedStorage.Shared.Config.Studio)
 local Waves = require(ReplicatedStorage.Shared.Config.Waves)
+local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
+local Endless = require(ReplicatedStorage.Shared.Config.Endless)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
+local EndlessUtil = require(ReplicatedStorage.Shared.EndlessUtil)
 local DefenseProgress = require(ReplicatedStorage.Shared.DefenseProgress)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
@@ -59,12 +65,23 @@ local CAMPFIRE_UPGRADE_ID = "Campfire"
 local lastBell = -math.huge
 local kills = 0
 local coinsEarned = 0
+local wavesBeaten = 0
+local pausing = false
+local wantsToStop: { [Player]: boolean } = {} -- endless: asked during this pause
 local bell: BasePart
 local random = Random.new()
 
 -- The waves of this location (known once DefenseMatchService has the teleport data).
 local function playable(): { Waves.WaveConfig }
 	return Waves.forLocation(DefenseMatchService.getLocationId())
+end
+
+local function isEndless(): boolean
+	return DefenseMatchService.getDifficultyId() == Difficulty.endless
+end
+
+local function hasWave(index: number): boolean
+	return isEndless() or index <= #playable()
 end
 
 local function pauseLength(): number
@@ -76,14 +93,14 @@ end
 
 local function firstWave(): number
 	if RunService:IsStudio() then
-		return math.clamp(Studio.startWave, 1, #playable())
+		return if isEndless() then math.max(1, Studio.startWave) else math.clamp(Studio.startWave, 1, #playable())
 	end
 	return 1
 end
 
 local function canStartWave(): boolean
 	return (state == States.Waiting or state == States.Playing)
-		and nextWave <= #playable()
+		and hasWave(nextWave)
 		and #active < Waves.maxActiveWaves
 end
 
@@ -95,7 +112,8 @@ local function publish()
 	end
 	ReplicatedStorage:SetAttribute(Attr.MatchState, state)
 	ReplicatedStorage:SetAttribute(Attr.Wave, nextWave - 1)
-	ReplicatedStorage:SetAttribute(Attr.WaveCount, #playable())
+	ReplicatedStorage:SetAttribute(Attr.WaveCount, if isEndless() then 0 else #playable())
+	ReplicatedStorage:SetAttribute(Attr.WavesBeaten, wavesBeaten)
 	ReplicatedStorage:SetAttribute(Attr.ActiveWaves, #active)
 	ReplicatedStorage:SetAttribute(Attr.EnemiesLeft, left)
 	ReplicatedStorage:SetAttribute(Attr.EnemiesTotal, total)
@@ -130,6 +148,8 @@ end
 
 local function cancelPause()
 	pauseToken += 1
+	pausing = false
+	table.clear(wantsToStop)
 	ReplicatedStorage:SetAttribute(Attr.PauseEndsAt, 0)
 end
 
@@ -153,6 +173,7 @@ end
 
 local function startPause()
 	pauseToken += 1
+	pausing = true
 	campfireHeal()
 	local token, match = pauseToken, matchToken
 	local length = pauseLength()
@@ -164,7 +185,7 @@ local function startPause()
 	end)
 end
 
--- The attachment for winning. With a full inventory it is dismantled for coins at once.
+-- An attachment with the chances of a difficulty. With a full inventory it is dismantled for coins at once.
 local function giveAttachment(player: Player, locationId: string, difficultyId: string)
 	if not DataService.isLoaded(player) then
 		return
@@ -192,6 +213,24 @@ local function saveWin()
 	end
 end
 
+-- Endless: a wave more for everyone, and an attachment every so many waves.
+local function saveEndlessWave()
+	local locationId = DefenseMatchService.getLocationId()
+	local chances = EndlessUtil.attachmentChances(wavesBeaten)
+	for _, player in Players:GetPlayers() do
+		if DataService.markEndlessWaves(player, locationId, wavesBeaten) then
+			player:SetAttribute(GameState.PlayerAttributes.MatchRecord, true)
+		end
+		if chances then
+			giveAttachment(player, locationId, chances)
+			local reward = AttachmentUtil.decodeReward(player:GetAttribute(GameState.PlayerAttributes.MatchAttachment))
+			if reward then
+				Remotes.get("Toast"):FireClient(player, `Wave {wavesBeaten} gehaald: {AttachmentUtil.title(reward.attachment)}`, GameState.AnnouncementKinds.Good)
+			end
+		end
+	end
+end
+
 local function endMatch(result: string)
 	if state == States.Won or state == States.Lost then
 		return
@@ -202,7 +241,7 @@ local function endMatch(result: string)
 	table.clear(active)
 	table.clear(enemyWave)
 	EnemyService.clear()
-	if result == States.Won then
+	if result == States.Won and not isEndless() then
 		saveWin()
 	end
 	publish()
@@ -215,8 +254,12 @@ local function finishWave(wave: ActiveWave)
 	end
 	table.remove(active, index)
 	QuestProgressService.countAll("Wave")
+	wavesBeaten += 1
+	if isEndless() then
+		saveEndlessWave()
+	end
 	if #active == 0 then
-		if nextWave > #playable() then
+		if not hasWave(nextWave) then
 			endMatch(States.Won)
 			return
 		end
@@ -233,8 +276,13 @@ startWave = function()
 	state = States.Playing
 	local index = nextWave
 	nextWave += 1
-	local queue = buildQueue(playable()[index])
-	if playable()[index].boss then
+	local config = playable()[index]
+	if isEndless() then
+		config = EndlessUtil.wave(DefenseMatchService.getLocationId(), index)
+		EnemyService.setWaveScaling(EndlessUtil.scaling(DefenseMatchService.getLocationId(), index))
+	end
+	local queue = buildQueue(config)
+	if config.boss then
 		Remotes.get("BossAlert"):FireAllClients(`{EnemyService.getName("Boss")} komt eraan!`)
 	end
 	local wave: ActiveWave = { index = index, total = #queue, left = #queue, queue = queue }
@@ -256,9 +304,13 @@ startWave = function()
 	end)
 end
 
-local function onEnemyKilled(model: Model, _roleId: string, _killer: Player?, coins: number)
+local function onEnemyKilled(model: Model, roleId: string, _killer: Player?, coins: number)
 	kills += 1
 	coinsEarned += coins
+	if roleId == "Boss" and isEndless() then
+		DefenseMatchService.repairLighthouse(Endless.bossRepair)
+		toastAll(`De vuurtoren is hersteld: +{math.floor(Endless.bossRepair * 100 + 0.5)}%`, GameState.AnnouncementKinds.Good)
+	end
 	local wave = enemyWave[model]
 	if wave then
 		enemyWave[model] = nil
@@ -311,14 +363,43 @@ local function restart()
 	table.clear(enemyWave)
 	state = States.Waiting
 	nextWave = firstWave()
-	kills, coinsEarned = 0, 0
+	kills, coinsEarned, wavesBeaten = 0, 0, 0
+	ReplicatedStorage:SetAttribute(Attr.StoppedByPlayers, false)
 	DefenseMatchService.resetLighthouse()
 	for _, player in Players:GetPlayers() do
 		player:SetAttribute(GameState.PlayerAttributes.MatchUnlocks, "")
 		player:SetAttribute(GameState.PlayerAttributes.MatchAttachment, "")
+		player:SetAttribute(GameState.PlayerAttributes.MatchRecord, false)
 		player:LoadCharacter()
 	end
 	publish()
+end
+
+-- Endless: a player asks to stop. Only during a pause, and only when everyone wants it.
+local function stopIfEveryoneWants()
+	if not pausing or not next(wantsToStop) then
+		return
+	end
+	local count, total = 0, 0
+	for _, player in Players:GetPlayers() do
+		total += 1
+		count += if wantsToStop[player] then 1 else 0
+	end
+	if count >= total then
+		ReplicatedStorage:SetAttribute(Attr.StoppedByPlayers, true)
+		endMatch(States.Won)
+	end
+end
+
+local function onStopEndless(player: Player)
+	if not isEndless() or not pausing or state ~= States.Playing or wantsToStop[player] then
+		return
+	end
+	wantsToStop[player] = true
+	if #Players:GetPlayers() > 1 then
+		toastAll(`{player.DisplayName} wil stoppen. Iedereen moet dat kiezen.`, GameState.AnnouncementKinds.Info)
+	end
+	stopIfEveryoneWants()
 end
 
 -- Studio test panel: "Wave klaar" defeats the running waves at once.
@@ -353,6 +434,11 @@ function WaveService:Start()
 		endMatch(States.Lost)
 	end)
 	Remotes.get("RestartMatch").OnServerEvent:Connect(restart)
+	Remotes.get("StopEndless").OnServerEvent:Connect(onStopEndless)
+	Players.PlayerRemoving:Connect(function(player: Player)
+		wantsToStop[player] = nil
+		task.defer(stopIfEveryoneWants) -- the others may all have asked already
+	end)
 	Remotes.get("ReturnToLobby").OnServerEvent:Connect(function(_player: Player)
 		-- The whole party goes back together, into the same lobby server.
 		if (state == States.Won or state == States.Lost) and os.clock() - returnedAt > Places.returnCooldown then

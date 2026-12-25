@@ -61,7 +61,10 @@ local Lobby = {
 		{ at = Vector3.new(0, 2, 8.8), turn = 0 },
 		{ at = Vector3.new(-4.8, 2, 8.8), turn = 0 },
 	},
-	rankingBoard = { at = Vector3.new(0, 8, 9.55), size = Vector2.new(8, 4) }, -- middle of its face (looks to -Z); studs
+	-- Two boards side by side: most kills, and the endless mode of Defense (one location after another).
+	-- `at` = middle of the face (looks to -Z); studs
+	rankingBoard = { at = Vector3.new(3.9, 8, 9.55), size = Vector2.new(7.2, 4) },
+	endlessBoard = { at = Vector3.new(-3.9, 8, 9.55), size = Vector2.new(7.2, 4) },
 	statueSize = Vector2.new(2.4, 3.2), -- studs a boss statue fits in (width, height)
 	statueDistance = 70, -- studs from the hall: only then the statues load and show (they are detailed)
 	statueColor = Color3.fromRGB(205, 170, 90), -- placeholder statue, while or when the real one cannot load

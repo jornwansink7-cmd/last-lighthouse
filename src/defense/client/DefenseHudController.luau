@@ -9,10 +9,15 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 
+local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
+local Endless = require(ReplicatedStorage.Shared.Config.Endless)
 local Waves = require(ReplicatedStorage.Shared.Config.Waves)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local EndlessUtil = require(ReplicatedStorage.Shared.EndlessUtil)
+local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local MatchEndScreen = require(script.Parent.Match.MatchEndScreen)
@@ -29,6 +34,7 @@ local PANEL_HEIGHT = 58
 local PANEL_GAP = 40 -- pixels from the screen centre to the inner edge of a plate (behind the gauge)
 local TEXT_MARGIN = 34 -- the gauge covers this much of a plate
 local STATUS_TOP = 138
+local STOP_TOP = 178
 local END_MENU = "MatchEnd"
 
 local DefenseHudController = {}
@@ -38,6 +44,9 @@ local healthLabel: TextLabel
 local healthFill: Frame
 local enemiesLabel: TextLabel
 local statusLabel: TextLabel
+local stopButton: TextButton -- endless, during a pause
+local stopAskedAt = -math.huge -- the first press
+local stopSent = false
 local bellLabel: TextLabel?
 local endScreen: MatchEndScreen.EndScreen
 local locationLabel: TextLabel
@@ -94,6 +103,51 @@ local function buildTop(gui: ScreenGui)
 	padding.Parent = statusLabel
 end
 
+local function canStop(): boolean
+	return attr(Attr.DifficultyId, "") == Difficulty.endless
+		and attr(Attr.MatchState, "") == States.Playing
+		and attr(Attr.PauseEndsAt, 0) > 0
+end
+
+local function refreshStop()
+	stopButton.Visible = canStop()
+	if not stopButton.Visible then
+		stopAskedAt, stopSent = -math.huge, false
+		return
+	end
+	stopButton.Text = if stopSent
+		then "Wachten op de anderen"
+		elseif os.clock() - stopAskedAt < Endless.stopConfirmTime then `Zeker weten? Nog een keer [{Endless.stopKey.Name}]`
+		else `Stoppen [{Endless.stopKey.Name}]`
+end
+
+-- The first press asks, the second one within a few seconds stops.
+local function pressStop()
+	if not canStop() or stopSent then
+		return
+	end
+	if os.clock() - stopAskedAt < Endless.stopConfirmTime then
+		stopSent = true
+		Remotes.get("StopEndless"):FireServer()
+	else
+		stopAskedAt = os.clock()
+	end
+	refreshStop()
+end
+
+local function buildStop(gui: ScreenGui)
+	stopButton = PostKit.button(gui, "Stop", "", UDim2.new(0.5, 0, 0, STOP_TOP), UDim2.fromOffset(330, 40), colors.red)
+	stopButton.AnchorPoint = Vector2.new(0.5, 0)
+	stopButton.TextSize = 18
+	stopButton.Visible = false
+	stopButton.Activated:Connect(pressStop)
+	UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
+		if not gameProcessed and input.KeyCode == Endless.stopKey then
+			pressStop()
+		end
+	end)
+end
+
 -- Top left, under the Roblox buttons: the location and difficulty being played.
 local function buildLocationLabel(gui: ScreenGui)
 	local plate = PostKit.plate(gui, "Location", UDim2.fromOffset(24, 66), UDim2.fromOffset(0, 42))
@@ -144,7 +198,7 @@ local function refresh()
 	local left = attr(Attr.EnemiesLeft, 0)
 	local total = attr(Attr.EnemiesTotal, 0)
 	enemiesLabel.Text = tostring(left)
-	waveGauge.value.Text = `{math.max(wave, 1)}/{waveCount}`
+	waveGauge.value.Text = if waveCount > 0 then `{math.max(wave, 1)}/{waveCount}` else tostring(math.max(wave, 1))
 	waveGauge.set(if total > 0 then 1 - left / total else 0, colors.red)
 
 	local status = ""
@@ -165,7 +219,7 @@ local function refresh()
 
 	local label = bellLabel
 	if label then
-		local wavesLeft = wave < waveCount and (state == States.Waiting or state == States.Playing)
+		local wavesLeft = (waveCount == 0 or wave < waveCount) and (state == States.Waiting or state == States.Playing)
 		label.Visible = wavesLeft
 		if bellReady then
 			label.Text = if state == States.Waiting then "Schiet op de bel" else "Bel: volgende wave"
@@ -176,9 +230,27 @@ local function refresh()
 		end
 	end
 
+	refreshStop()
 	locationLabel.Text = `{attr(Attr.LocationName, "")}  ·  {attr(Attr.DifficultyName, "")}`
 
-	if state == States.Won or state == States.Lost then
+	if (state == States.Won or state == States.Lost) and waveCount == 0 then
+		local player = Players.LocalPlayer
+		local beaten = attr(Attr.WavesBeaten, 0)
+		local isRecord = player:GetAttribute(GameState.PlayerAttributes.MatchRecord) == true
+		local best = EndlessUtil.decodeBest(player:GetAttribute(GameState.PlayerAttributes.EndlessBest))[attr(Attr.LocationId, "")] or 0
+		local reason = if attr(Attr.StoppedByPlayers, false) then "Je bent op tijd gestopt." else "De vuurtoren is gevallen."
+		endScreen.update({
+			won = isRecord or state == States.Won,
+			title = `{beaten} {if beaten == 1 then "wave" else "waves"} verslagen`,
+			text = if isRecord then `{reason} Dit is je nieuwe record!` else `{reason} Je record is {best}.`,
+			stamp = if isRecord then "RECORD" else "EINDELOOS",
+			stats = {
+				{ value = tostring(beaten), caption = "waves" },
+				{ value = tostring(attr(Attr.MatchKills, 0)), caption = "verslagen" },
+				{ value = `+{UiKit.formatNumber(attr(Attr.MatchCoins, 0))}`, caption = "coins" },
+			},
+		})
+	elseif state == States.Won or state == States.Lost then
 		local won = state == States.Won
 		endScreen.update({
 			won = won,
@@ -205,6 +277,7 @@ function DefenseHudController:Start()
 
 	buildTop(gui)
 	buildLocationLabel(gui)
+	buildStop(gui)
 	endScreen = MatchEndScreen.create(END_MENU)
 	UiKit.scaleHud(gui)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")

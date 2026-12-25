@@ -3,7 +3,7 @@
 -- (PlayerData.DefenseCleared: location id -> how many difficulties are cleared there, in
 -- Config/Difficulty.order: 1 = Normal, 2 = Hard, 3 = Nightmare).
 --   * Location 1 is always open; the next location opens when the previous one was cleared on Normal.
---   * Hard opens after Normal on the same location, Nightmare after Hard.
+--   * Hard opens after Normal on the same location, Nightmare and Eindeloos after Hard.
 -- Used by the server (checks) and the client (locks in the location menu). The client reads the
 -- progress from the player attribute DefenseCleared (JSON, see DefenseProgress.decode).
 
@@ -43,11 +43,12 @@ function DefenseProgress.isLocationUnlocked(cleared: Cleared, locationId: string
 end
 
 function DefenseProgress.isDifficultyUnlocked(cleared: Cleared, locationId: string, difficultyId: string): boolean
-	local level = table.find(Difficulty.order, difficultyId)
-	if not level or not DefenseProgress.isLocationUnlocked(cleared, locationId) then
+	local config = Difficulty.list[difficultyId]
+	if not config or not DefenseProgress.isLocationUnlocked(cleared, locationId) then
 		return false
 	end
-	return DefenseProgress.clearedLevel(cleared, locationId) >= level - 1
+	local required = if config.requires then table.find(Difficulty.order, config.requires) else nil
+	return DefenseProgress.clearedLevel(cleared, locationId) >= (required or 0)
 end
 
 -- What a win on this location and difficulty newly unlocks, as short texts for the end screen.
@@ -60,6 +61,9 @@ function DefenseProgress.unlocksAfterWin(cleared: Cleared, locationId: string, d
 	local nextDifficulty = Difficulty.order[level + 1]
 	if nextDifficulty then
 		table.insert(texts, `{Difficulty.list[nextDifficulty].displayName} ontgrendeld!`)
+	end
+	if difficultyId == Difficulty.list[Difficulty.endless].requires then
+		table.insert(texts, `{Difficulty.list[Difficulty.endless].displayName} ontgrendeld!`)
 	end
 	local index = DefenseProgress.locationIndex(locationId)
 	local nextLocation = if index and level == 1 then DefenseLocations.list[index + 1] else nil

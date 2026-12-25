@@ -37,6 +37,7 @@ local Studio = {
 
 	-- Match places started directly in Studio (without teleport data from the lobby):
 	defenseLocation = "NeonLighthouse", -- key in Config/DefenseLocations
+	endlessBest = nil :: { [string]: number }?, -- your record per location in endless mode, e.g. { NeonLighthouse = 12 }
 	difficulty = "Normal", -- key in Config/Difficulty
 	storyStage = 1,
 	storySearchTest = false, -- true: the Story place loads the test map with every way of searching (StorySearch.testMap)

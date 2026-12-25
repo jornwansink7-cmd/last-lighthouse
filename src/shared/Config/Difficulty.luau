@@ -20,6 +20,7 @@ export type Scaling = {
 
 local Difficulty = {
 	order = { "Normal", "Hard", "Nightmare" },
+	endless = "Endless", -- not in `order`: it cannot be cleared (Config/Endless)
 	default = "Normal",
 	-- Co-op: enemy and boss health goes up by this much for every player beyond the first
 	-- (damage stays the same). 0.4 = +40% per extra player.
@@ -44,6 +45,14 @@ local Difficulty = {
 			enemyHealth = 3,
 			enemyDamage = 2, -- less than the health: a player has about 100 HP
 			coins = 4,
+			requires = "Hard",
+		},
+		-- Starts as strong as Normal and grows (Config/Endless)
+		Endless = {
+			displayName = "Eindeloos",
+			enemyHealth = 1,
+			enemyDamage = 1,
+			coins = 1,
 			requires = "Hard",
 		},
 	} :: { [string]: DifficultyConfig },

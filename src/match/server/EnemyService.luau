@@ -61,6 +61,7 @@ local names: { [string]: string } = {}
 local difficulty: Difficulty.DifficultyConfig = Difficulty.list[Difficulty.default]
 local NO_SCALING: Difficulty.Scaling = { health = 1, damage = 1, coins = 1 }
 local scaling = NO_SCALING -- of the Defense location or story stage
+local waveScaling = NO_SCALING -- on top of `scaling`, for enemies that spawn from now on (setWaveScaling)
 local expectedPlayers = 1 -- co-op: how many players the lobby sent along (see setExpectedPlayers)
 local spawnPoints: { Vector3 } = {}
 local seaPoints: { [number]: boolean } = {} -- indexes in spawnPoints that lie in Map.EnemySpawns.Sea (EnemyArrival)
@@ -78,6 +79,11 @@ function EnemyService.configure(enemyNames: { [string]: string }, difficultyId: 
 	assert(chosen, `Unknown difficulty "{difficultyId}": see Config/Difficulty.luau`)
 	difficulty = chosen
 	scaling = newScaling or NO_SCALING
+end
+
+-- Endless mode: enemies that spawn from now on are this much stronger (nil = normal).
+function EnemyService.setWaveScaling(newScaling: Difficulty.Scaling?)
+	waveScaling = newScaling or NO_SCALING
 end
 
 -- How many players this match is for (teleport data `party`). Enemy health goes up by
@@ -134,7 +140,7 @@ end
 
 -- Gives every player in the server the kill coins and counts the kill for the killer. Returns the coins.
 local function rewardGroup(enemy: EnemyAI.Enemy, killer: Player?): number
-	local coins = math.floor(enemy.config.coins * difficulty.coins * scaling.coins + 0.5)
+	local coins = math.floor(enemy.config.coins * enemy.coinMultiplier + 0.5)
 	local text = if killer
 		then `{killer.DisplayName} versloeg {enemy.displayName}  +{coins}`
 		else `{enemy.displayName} verslagen  +{coins}`
@@ -199,7 +205,7 @@ function EnemyService.spawn(roleId: string, position: Vector3?): Model?
 
 	local model, offset = EnemyModels.build(roleId)
 	local displayName = EnemyService.getName(roleId)
-	local health = config.maxHealth * difficulty.enemyHealth * scaling.health * coopHealthScale()
+	local health = config.maxHealth * difficulty.enemyHealth * scaling.health * waveScaling.health * coopHealthScale()
 	if roleId == "Boss" then
 		local bossId = ReplicatedStorage:GetAttribute(GameState.Attributes.BossId)
 		local boss = (if typeof(bossId) == "string" then Bosses.list[bossId] else nil) or Bosses.list[Bosses.default]
@@ -240,7 +246,8 @@ function EnemyService.spawn(roleId: string, position: Vector3?): Model?
 		roleId = roleId,
 		config = config,
 		displayName = displayName,
-		damageMultiplier = difficulty.enemyDamage * scaling.damage,
+		damageMultiplier = difficulty.enemyDamage * scaling.damage * waveScaling.damage,
+		coinMultiplier = difficulty.coins * scaling.coins * waveScaling.coins,
 		feet = feet,
 		facing = if flatTowards.Magnitude > 0.01 then flatTowards.Unit else Vector3.new(0, 0, -1),
 		offset = offset,

@@ -42,6 +42,7 @@ export type Enemy = {
 	config: Enemies.RoleConfig,
 	displayName: string,
 	damageMultiplier: number,
+	coinMultiplier: number, -- on the coins of its role
 	feet: Vector3, -- bottom centre of the body (in the air for flyers)
 	facing: Vector3, -- horizontal unit vector the enemy looks along
 	offset: CFrame, -- model pivot relative to the feet

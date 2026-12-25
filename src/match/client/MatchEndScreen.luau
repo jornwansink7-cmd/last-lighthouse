@@ -34,6 +34,7 @@ export type Result = {
 	won: boolean,
 	title: string,
 	text: string,
+	stamp: string?, -- instead of VOLBRACHT or MISLUKT
 	stats: { { value: string, caption: string } }, -- three of them
 }
 
@@ -186,7 +187,7 @@ function MatchEndScreen.create(menuName: string): EndScreen
 				end
 				stamp = PostKit.stamp(
 					paper,
-					if result.won then "VOLBRACHT" else "MISLUKT",
+					result.stamp or (if result.won then "VOLBRACHT" else "MISLUKT"),
 					UDim2.new(1, -112, 0, 50),
 					UDim2.fromOffset(160, 44),
 					true

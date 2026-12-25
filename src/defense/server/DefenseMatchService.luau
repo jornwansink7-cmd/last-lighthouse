@@ -165,6 +165,15 @@ end
 -- Fires once when the lighthouse's health reaches 0 (WaveService: the match is lost).
 DefenseMatchService.LighthouseDestroyed = Instance.new("BindableEvent")
 
+-- Gives the lighthouse this part (0-1) of its full health back.
+function DefenseMatchService.repairLighthouse(fraction: number)
+	local health = ReplicatedStorage:GetAttribute(Attr.LighthouseHealth)
+	local maxHealth = ReplicatedStorage:GetAttribute(Attr.LighthouseMaxHealth)
+	if typeof(health) == "number" and typeof(maxHealth) == "number" and health > 0 then
+		ReplicatedStorage:SetAttribute(Attr.LighthouseHealth, math.min(maxHealth, health + maxHealth * fraction))
+	end
+end
+
 local function damageLighthouse(damage: number)
 	local health = ReplicatedStorage:GetAttribute(Attr.LighthouseHealth)
 	if typeof(health) ~= "number" or health <= 0 then
