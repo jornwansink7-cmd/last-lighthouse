@@ -176,6 +176,7 @@ Test dit met een account dat het spel nog nooit gespeeld heeft.
 - [ ] Na een gewonnen level staat er een groene knop voor het volgende level. Die start meteen, zonder terug te varen.
 - [ ] Na level 7 op Normaal gaan Hard en de volgende locatie open.
 - [ ] Met twee spelers: heeft een van de twee het level nog niet open, dan kunnen jullie er niet samen heen.
+- [ ] Aanvoerders: heeft elk level (1-4 en 6) een andere? Kun je de rode baan van level 2 ontwijken en breekt het schild van level 4?
 
 ### Eindeloos (Verdedigen)
 

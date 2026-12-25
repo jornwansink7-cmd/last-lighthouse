@@ -238,6 +238,7 @@ Maximaal ~30 vijanden tegelijk.
 - Je vaart naar een andere vuurtoren en beschermt die. De vuurtoren heeft HP; op 0 heb je verloren.
 - Elke locatie heeft **7 levels** (`Config/DefenseLevels`), op elke moeilijkheid. Een level heeft **5 waves**: vier van **12 vijanden** en dan een **baas met 11 vijanden**. Hoe hoger het level, hoe zwaarder de rollen.
 - **Level 1–4 en 6**: een aanvoerder als baas. **Level 5**: een speciale, nieuwe baas per locatie. **Level 7**: de grote baas van de locatie, die op de helft van zijn HP woedend wordt.
+- Level 1 tot en met 4 en level 6 eindigen met een **aanvoerder** (`Config/Captains`): een grote versie van een vijand van die locatie, met een gloeiende zwakke plek, een levensbalk en eigen aanvallen. Level 1 roept versterking, level 2 stormt over een rode baan, level 3 bestookt je van ver, level 4 heeft een schild dat na 15 schoten breekt, level 6 is een reus.
 - De levels gaan op volgorde open. Na een gewonnen level kun je meteen door naar het volgende.
 - Elk gewonnen level geeft een attachment; de kans op Zeldzaam en beter is iets lager dan in de tabel (×0,8, level 5 ×0,85, level 7 ×0,9).
 - Tussen de waves 15 seconden pauze.

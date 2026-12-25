@@ -5,6 +5,7 @@
 --   Stomp      - a shockwave ring travels outwards over the ground; jump over it.
 --   Laser      - a beam from the eyes sweeps across the ground; walk out of the red line.
 --   RocketRain - red circles under every player, then rockets land in them.
+--   Charge     - a red lane, then the boss runs along it; step aside.
 --   Summon     - red circles around the boss, then enemies of a role appear in them.
 -- Bosses.attacks maps an attack id to its kind (one of the above) and its values, so bosses can
 -- have their own variants (other names, colours, damage).
@@ -16,6 +17,7 @@ local TweenService = game:GetService("TweenService")
 
 local Bosses = require(ReplicatedStorage.Shared.Config.Bosses)
 local EnemyAI = require(script.Parent.EnemyAI)
+local EnemyRoute = require(script.Parent.EnemyRoute)
 local WorldSound = require(script.Parent.WorldSound)
 
 local MARKER_HEIGHT = 0.2
@@ -23,6 +25,8 @@ local ROCKET_START_HEIGHT = 45 -- studs above the impact
 local ROCKET_SIZE = Vector3.new(1.2, 3, 1.2)
 local GROUND_HIT_HEIGHT = 6 -- studs above the boss's feet: higher players are not hit by ground attacks
 local LASER_BEAM_THICKNESS = 0.8
+local DASH_STEP = 2 -- studs between two looks at the ground along a charge
+local DASH_MAX_STEP = 3 -- studs the ground may rise or fall in between
 
 local BossAttacks = {}
 
@@ -247,6 +251,74 @@ function BossAttacks.RocketRain(enemy: EnemyAI.Enemy, _target: Vector3, attack: 
 		end)
 	end
 	return config.windup
+end
+
+-- The way of a charge: points on the ground from the boss towards `direction`, until `length`, a moat,
+-- the lighthouse or an edge.
+local function dashPath(feet: Vector3, direction: Vector3, length: number): { Vector3 }
+	local path = { feet }
+	for distance = DASH_STEP, length, DASH_STEP do
+		local last = path[#path]
+		local point = EnemyAI.groundAt(Vector3.new(feet.X + direction.X * distance, last.Y, feet.Z + direction.Z * distance))
+		if not point or math.abs(point.Y - last.Y) > DASH_MAX_STEP or not EnemyRoute.canDash(feet, point) then
+			break
+		end
+		table.insert(path, point)
+	end
+	return path
+end
+
+function BossAttacks.Charge(enemy: EnemyAI.Enemy, target: Vector3, attack: any): number
+	local config = attack :: Bosses.ChargeConfig
+	local feet = enemy.feet
+	local toTarget = Vector3.new(target.X - feet.X, 0, target.Z - feet.Z)
+	local direction = if toTarget.Magnitude > 0.1 then toTarget.Unit else enemy.facing
+	local path = dashPath(feet, direction, config.length)
+	local finish = path[#path]
+	local lane = finish - feet
+	local reach = lane.Magnitude + config.width
+	local warning = effectPart(
+		"BossChargeWarning",
+		Vector3.new(config.width * 2, MARKER_HEIGHT, reach),
+		CFrame.lookAt(feet, feet + (if lane.Magnitude > 0.1 then lane.Unit else direction)) * CFrame.new(0, MARKER_HEIGHT, -reach / 2),
+		Bosses.markerColor,
+		Bosses.markerTransparency
+	)
+	local steps = #path - 1
+	local runTime = config.dashTime * math.max(steps * DASH_STEP / config.length, 0.2)
+	task.delay(config.windup, function()
+		warning:Destroy()
+		if not alive(enemy) then
+			return
+		end
+		WorldSound.play("BossCharge", feet)
+		local hit: { [Player]: boolean } = {}
+		local started = os.clock()
+		local connection: RBXScriptConnection
+		connection = RunService.Heartbeat:Connect(function()
+			local progress = math.min((os.clock() - started) / runTime, 1)
+			if not alive(enemy) then
+				connection:Disconnect()
+				return
+			end
+			local before = enemy.feet
+			local at = progress * steps
+			local index = math.min(math.floor(at) + 1, #path)
+			enemy.feet = path[index]:Lerp(path[math.min(index + 1, #path)], at % 1)
+			enemy.facing = direction
+			EnemyAI.place(enemy)
+			for player, root in groundPlayers(enemy.feet.Y) do
+				if not hit[player] and distanceToSegment(root.Position, before, enemy.feet) <= config.width then
+					hit[player] = true
+					EnemyAI.damagePlayer(player, scaled(enemy, config.damage))
+				end
+			end
+			if progress >= 1 then
+				connection:Disconnect()
+			end
+		end)
+	end)
+	return config.windup + runTime + 0.4 -- a moment to catch its breath
 end
 
 -- Summon spawns through EnemyService, which requires this module (via the Boss role): it hands

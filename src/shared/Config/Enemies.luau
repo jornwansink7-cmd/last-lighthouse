@@ -99,6 +99,7 @@ local Enemies = {
 
 	-- ShieldBearer: a shield part in front blocks bullets until it breaks; explosions are blocked within this angle.
 	shieldHits = 5, -- shots on the shield before it breaks (a shotgun blast or explosion counts as one)
+	shieldHitsAttribute = "HitsTotal", -- on a shield that can take another number (bosses)
 	shieldDamagedColor = rgb(190, 70, 50), -- the shield turns this colour as it gets weaker
 	shieldBreakTime = 1.2, -- seconds the broken shield takes to fall and fade
 	shieldFrontAngle = 100, -- degrees of its front that the shield covers

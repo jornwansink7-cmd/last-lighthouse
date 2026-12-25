@@ -131,7 +131,7 @@ local function specialAmounts(special: any, t: number): (number?, number, number
 		return charge, strike, 0
 	end
 	local ready = windup * 0.5
-	local ending = windup + (special.sweepTime or 0)
+	local ending = windup + (special.sweepTime or special.dashTime or 0)
 	if t > ending + RECOVER_TIME then
 		return nil, 0, 0
 	end

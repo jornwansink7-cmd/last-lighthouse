@@ -24,6 +24,7 @@ local Studio = require(ReplicatedStorage.Shared.Config.Studio)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local DefenseProgress = require(ReplicatedStorage.Shared.DefenseProgress)
+local LevelBoss = require(ReplicatedStorage.Shared.LevelBoss)
 local DataService = require(script.Parent.Common.DataService)
 local EnemyAI = require(script.Parent.Match.EnemyAI)
 local EnemyService = require(script.Parent.Match.EnemyService)
@@ -58,20 +59,17 @@ end
 local function apply(newLocation: DefenseLocations.LocationConfig, newDifficultyId: string, newLevel: number)
 	location, difficultyId, level = newLocation, newDifficultyId, newLevel
 	local endless = difficultyId == Difficulty.endless
-	local config = DefenseLevels.list[level]
-	-- The boss is called after the location's boss and uses its attacks. Only the last level (and
-	-- endless mode) has the real one, the other levels a smaller one.
-	local isMain = endless or config.boss == "Main"
+	local boss = LevelBoss.of(location, if endless then nil else level)
 	local names = table.clone(location.names)
-	names.Boss = if isMain then location.bossName else `Jonge {location.bossName}`
-	EnemyService.setBossScale(if endless then 1 else config.bossScale)
-	ReplicatedStorage:SetAttribute(Attr.BossTrophy, isMain)
+	names.Boss = boss.name
+	EnemyService.setBossScale(boss.scale)
+	ReplicatedStorage:SetAttribute(Attr.BossTrophy, boss.main)
 	ReplicatedStorage:SetAttribute(Attr.DefenseLevel, if endless then 0 else level)
 	EnemyService.configure(names, difficultyId, DefenseLocations.scaling(location.id))
 	EnemyService.setGlow(location.enemyGlow)
 	EnemyModels.setSkin(location.skin)
 	EnemyModels.setModels(location.models)
-	BossRole.setBossId(location.bossId)
+	BossRole.setBossId(boss.id)
 	ReplicatedStorage:SetAttribute(Attr.LocationId, location.id)
 	ReplicatedStorage:SetAttribute(Attr.LocationName, location.displayName)
 	ReplicatedStorage:SetAttribute(Attr.DifficultyId, difficultyId)
@@ -156,6 +154,7 @@ end
 -- Another level of the same location and difficulty (between two matches: the map stays).
 function DefenseMatchService.setLevel(newLevel: number)
 	apply(location, difficultyId, newLevel)
+	EnemyModels.load() -- this level has another boss
 end
 
 -- The first player's teleport data, if they may play it; otherwise location 1 on Normal.

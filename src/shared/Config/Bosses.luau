@@ -7,6 +7,8 @@
 -- Weak points: neon parts of the boss model with the attribute WEAK_POINT_ATTRIBUTE = true take
 -- weakSpotMultiplier times the damage (per weapon, Config/Weapons).
 
+local Captains = require(script.Parent.Captains)
+
 local rgb = Color3.fromRGB
 
 export type StompConfig = {
@@ -55,7 +57,24 @@ export type BossConfig = {
 	healthScale: number, -- multiplier on the Boss role's health (Config/Enemies), before difficulty or stage scaling
 	bodyColor: Color3?, -- placeholder model; nil = the Boss role's colour (Config/Enemies)
 	guardRadius: number?, -- studs: guards the place where it appeared; only comes for players this close to it and walks back otherwise (Schrootexpeditie). nil = hunts like the other enemies
+	damageScale: number?, -- on all its damage; nil = 1
+	attackRange: number?, -- studs of its blow; nil = the Boss role's (Config/Enemies)
+	speedScale: number?, -- on the Boss role's walk speed; nil = 1
+	weakPointMargin: number?, -- studs; nil = Bosses.weakPointMargin
+	shieldHits: number?, -- shots its shield (a part named Enemies.shieldPartName) can take; nil = like every shield
+	glowRange: number?, -- gets the location's enemyGlow too, with the range times this
 	guardAnger: number?, -- seconds a guarding boss keeps fighting after it was hit, wherever the players are (no sniping it from outside guardRadius)
+}
+
+-- A run in a straight line, never across a moat (match/server/BossAttacks)
+export type ChargeConfig = {
+	kind: string, -- "Charge"
+	windup: number,
+	dashTime: number, -- seconds over the whole length
+	length: number, -- studs
+	width: number, -- studs: players this close to it are hit
+	damage: number, -- once per player
+	text: string,
 }
 
 export type SummonConfig = {
@@ -70,6 +89,7 @@ export type SummonConfig = {
 
 local Bosses = {
 	WEAK_POINT_ATTRIBUTE = "WeakPoint",
+	WEAK_POINT_MARGIN_ATTRIBUTE = "WeakPointMargin", -- on a boss with its own weakPointMargin
 	weakPointMargin = 1.5, -- studs: a shot that hits the boss this close past a weak point still counts for it
 	weakPointDepth = 6, -- studs the weak point may lie in front of or behind the spot that was hit
 
@@ -924,5 +944,36 @@ local Bosses = {
 	} :: { [string]: BossConfig },
 	default = "MechaKolos", -- used when a location has no bossId yet
 }
+
+-- Every captain of the Defense levels is a boss too (Config/Captains).
+for id, captain in Captains.byId do
+	local attackIds = {}
+	for index, attack in captain.config.attacks do
+		local copy = table.clone(attack)
+		copy.color = captain.color
+		if index == 1 then
+			copy.text = captain.text
+		end
+		local attackId = `{id}Attack{index}`;
+		(Bosses.attacks :: any)[attackId] = copy
+		table.insert(attackIds, attackId)
+	end
+	Bosses.list[id] = {
+		model = id,
+		attacks = attackIds,
+		specialRange = Captains.specialRange,
+		firstSpecialAfter = Captains.firstSpecialAfter,
+		specialInterval = Captains.specialInterval,
+		weakPointColor = captain.color,
+		accentColor = captain.color,
+		healthScale = Bosses.list[captain.bossId].healthScale,
+		damageScale = Captains.damageScale,
+		attackRange = Captains.attackRange,
+		weakPointMargin = Captains.weakPointMargin,
+		speedScale = captain.config.speedScale,
+		shieldHits = captain.config.shieldHits,
+		glowRange = Captains.glowRange,
+	}
+end
 
 return Bosses

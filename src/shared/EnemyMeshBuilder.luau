@@ -31,7 +31,9 @@ function EnemyMeshBuilder.build(modelId: string): Model
 
 	local meshes: { [string]: string } = {}
 	for name, partConfig in config.parts do
-		meshes[name] = partConfig.mesh
+		if partConfig.mesh ~= "" then
+			meshes[name] = partConfig.mesh
+		end
 	end
 	local loaded = MeshLoader.load(meshes, function(name: string): Enum.CollisionFidelity
 		return if config.precise and not config.parts[name].glow
@@ -41,7 +43,7 @@ function EnemyMeshBuilder.build(modelId: string): Model
 
 	local parts: { [string]: BasePart } = {}
 	for name, partConfig in config.parts do
-		local part = loaded[name]
+		local part: BasePart = loaded[name] or Instance.new("Part") -- no mesh: a plain block (Core of a captain)
 		part.Name = name
 		part.Size = partConfig.size
 		part.CFrame = CFrame.new(partConfig.center)
@@ -55,7 +57,8 @@ function EnemyMeshBuilder.build(modelId: string): Model
 			end
 		else
 			part.Material = Enum.Material.SmoothPlastic
-			part.TextureID = config.texture
+			local mesh = part :: MeshPart
+			mesh.TextureID = config.texture
 		end
 		if EnemyMeshes.hiddenParts[name] then
 			part.Transparency = 1

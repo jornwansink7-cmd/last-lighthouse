@@ -210,12 +210,24 @@ function EnemyService.spawn(roleId: string, position: Vector3?): Model?
 	end
 
 	local model, offset = EnemyModels.build(roleId)
+	local bossConfig: Bosses.BossConfig? = nil
 	local displayName = EnemyService.getName(roleId)
 	local health = config.maxHealth * difficulty.enemyHealth * scaling.health * waveScaling.health * coopHealthScale()
 	if roleId == "Boss" then
 		local bossId = ReplicatedStorage:GetAttribute(GameState.Attributes.BossId)
 		local boss = (if typeof(bossId) == "string" then Bosses.list[bossId] else nil) or Bosses.list[Bosses.default]
 		health *= boss.healthScale * bossScale
+		bossConfig = boss
+		if boss.attackRange or boss.speedScale then
+			config = table.clone(config)
+			config.attackRange = boss.attackRange or config.attackRange
+			config.walkSpeed *= boss.speedScale or 1
+		end
+		model:SetAttribute(Bosses.WEAK_POINT_MARGIN_ATTRIBUTE, boss.weakPointMargin)
+		local shield = model:FindFirstChild(Enemies.shieldPartName)
+		if shield and boss.shieldHits then
+			shield:SetAttribute(Enemies.shieldHitsAttribute, boss.shieldHits)
+		end
 	end
 
 	local humanoid = Instance.new("Humanoid")
@@ -252,7 +264,7 @@ function EnemyService.spawn(roleId: string, position: Vector3?): Model?
 		roleId = roleId,
 		config = config,
 		displayName = displayName,
-		damageMultiplier = difficulty.enemyDamage * scaling.damage * waveScaling.damage,
+		damageMultiplier = difficulty.enemyDamage * scaling.damage * waveScaling.damage * (if bossConfig then bossConfig.damageScale or 1 else 1),
 		coinMultiplier = difficulty.coins * scaling.coins * waveScaling.coins * (if roleId == "Boss" then bossScale else 1),
 		feet = feet,
 		facing = if flatTowards.Magnitude > 0.01 then flatTowards.Unit else Vector3.new(0, 0, -1),
@@ -275,11 +287,12 @@ function EnemyService.spawn(roleId: string, position: Vector3?): Model?
 
 	model:SetAttribute(GameState.EnemyAttributes.Role, roleId)
 	local root = model:FindFirstChild("HumanoidRootPart")
-	if glow and root and roleId ~= "Boss" then
+	local glowRange = if bossConfig then bossConfig.glowRange else 1 -- nil = none (the real bosses)
+	if glow and root and glowRange then
 		local light = Instance.new("PointLight")
 		light.Name = "EnemyGlow"
 		light.Color = glow.color
-		light.Range = glow.range
+		light.Range = glow.range * glowRange
 		light.Brightness = glow.brightness
 		light.Shadows = false
 		light.Parent = root

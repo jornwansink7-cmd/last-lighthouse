@@ -20,7 +20,7 @@ local States = GameState.MatchStates
 local tips = Guide.defenseTips
 
 local NOTE_TOP = 184 -- pixels: under the status line
-local NOTE_BOSS_TOP = 306 -- under the boss bar and its warning
+local NOTE_BOSS_TOP = 332 -- under the boss bar and its warning (two lines)
 local NOTE_WIDTH = 720
 local FADE_SECONDS = 0.6
 

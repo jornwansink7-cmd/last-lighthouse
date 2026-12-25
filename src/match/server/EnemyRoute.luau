@@ -24,6 +24,7 @@ local ON_KEY = "routeOnBridge" -- enemy.state field: true once it reached the br
 local EDGE_MARGIN = 3 -- studs outside the outer radius that enemies walk round the ring at
 local END_MARGIN = 2 -- studs past the ring edges where a bridge's ends lie
 local ARRIVE = 1.5 -- studs: close enough to a waypoint
+local TOWER_RADIUS = 16 -- studs round the centre of the hill where nobody runs through (canDash)
 local ORBIT_STEP = math.rad(20) -- how far ahead along the edge the next waypoint lies
 
 local center: Vector3? = nil
@@ -247,6 +248,24 @@ function EnemyRoute.waypoint(from: Vector3, to: Vector3, state: { [string]: any 
 		return aroundTo(from, entry)
 	end
 	return entry
+end
+
+-- Whether an enemy may run straight from `from` to `to` without a bridge: both on the field, clear of
+-- the ring, or both on the hill and not into the lighthouse. Without a moat always.
+function EnemyRoute.canDash(from: Vector3, to: Vector3): boolean
+	local middle = center
+	if not middle then
+		return true
+	end
+	local start = side(from)
+	if start == "ring" or side(to) ~= start then
+		return false
+	end
+	if start == "out" then
+		return clearOfRing(from, to)
+	end
+	local now, next = flat(from - middle).Magnitude, flat(to - middle).Magnitude
+	return next >= TOWER_RADIUS or next >= now
 end
 
 return EnemyRoute

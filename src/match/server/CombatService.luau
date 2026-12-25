@@ -147,6 +147,7 @@ CombatService.TargetShot = Instance.new("BindableEvent")
 
 local shotNumber = 0 -- goes up with every shot, so one shot counts once on a shield
 local SHIELD_HITS_ATTRIBUTE = "HitsLeft"
+local SHIELD_TOTAL_ATTRIBUTE = Enemies.shieldHitsAttribute
 local SHIELD_SHOT_ATTRIBUTE = "LastShot"
 local SHIELD_CRACKS_NAME = "ShieldCracks"
 
@@ -185,8 +186,10 @@ local function hitShield(enemy: Model, attacker: Player?, position: Vector3)
 		return
 	end
 	shield:SetAttribute(SHIELD_SHOT_ATTRIBUTE, shotNumber)
+	local own = shield:GetAttribute(SHIELD_TOTAL_ATTRIBUTE)
+	local total = if typeof(own) == "number" then own else Enemies.shieldHits
 	local before = shield:GetAttribute(SHIELD_HITS_ATTRIBUTE)
-	local left = (if typeof(before) == "number" then before else Enemies.shieldHits) - 1
+	local left = (if typeof(before) == "number" then before else total) - 1
 	shield:SetAttribute(SHIELD_HITS_ATTRIBUTE, left)
 	if attacker then
 		Remotes.get("DamageNumber"):FireClient(attacker, position, 0, false, left)
@@ -194,11 +197,11 @@ local function hitShield(enemy: Model, attacker: Player?, position: Vector3)
 	if left <= 0 then
 		breakShield(enemy, shield)
 	else
-		shield.Color = Enemies.shieldColor:Lerp(Enemies.shieldDamagedColor, 1 - left / Enemies.shieldHits)
+		shield.Color = Enemies.shieldColor:Lerp(Enemies.shieldDamagedColor, 1 - left / total)
 		-- A 3D shield has a texture instead of a colour: red cracks show up bit by bit.
 		local cracks = enemy:FindFirstChild(SHIELD_CRACKS_NAME)
 		if cracks and cracks:IsA("BasePart") then
-			cracks.Transparency = left / Enemies.shieldHits * 0.8
+			cracks.Transparency = left / total * 0.8
 		end
 	end
 end
@@ -386,12 +389,14 @@ local function hitsWeakPoint(enemy: Model, hitPart: BasePart, position: Vector3,
 	if hitPart:GetAttribute(Bosses.WEAK_POINT_ATTRIBUTE) == true then
 		return true
 	end
+	local own = enemy:GetAttribute(Bosses.WEAK_POINT_MARGIN_ATTRIBUTE)
+	local margin = if typeof(own) == "number" then own else Bosses.weakPointMargin
 	for _, part in enemy:GetChildren() do
 		if part:IsA("BasePart") and part:GetAttribute(Bosses.WEAK_POINT_ATTRIBUTE) == true then
 			local offset = part.Position - position
 			local along = offset:Dot(direction)
 			local aside = (offset - direction * along).Magnitude
-			if math.abs(along) <= Bosses.weakPointDepth and aside <= math.min(part.Size.X, part.Size.Y) / 2 + Bosses.weakPointMargin then
+			if math.abs(along) <= Bosses.weakPointDepth and aside <= math.min(part.Size.X, part.Size.Y) / 2 + margin then
 				return true
 			end
 		end

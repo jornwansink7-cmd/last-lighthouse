@@ -9,7 +9,6 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Attachments = require(ReplicatedStorage.Shared.Config.Attachments)
-local Bosses = require(ReplicatedStorage.Shared.Config.Bosses)
 local DefenseLevels = require(ReplicatedStorage.Shared.Config.DefenseLevels)
 local DefenseLocations = require(ReplicatedStorage.Shared.Config.DefenseLocations)
 local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
@@ -19,6 +18,7 @@ local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
 local DefenseProgress = require(ReplicatedStorage.Shared.DefenseProgress)
 local EndlessUtil = require(ReplicatedStorage.Shared.EndlessUtil)
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local LevelBoss = require(ReplicatedStorage.Shared.LevelBoss)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local ChartMenu = require(script.Parent.ChartMenu)
 local EnemyPreview = require(script.Parent.EnemyPreview)
@@ -165,10 +165,9 @@ local function refresh()
 	chart.stats[3].value.Text = ChartMenu.times(difficulty.coins * scaling.coins)
 
 	local levelConfig = DefenseLevels.list[selectedLevel]
-	local isMain = endless or levelConfig.boss == "Main"
-	local boss: EnemyPreview.Boss = { id = location.bossId or Bosses.default, name = if isMain then location.bossName else `Jonge {location.bossName}` }
-	local bossScale = if endless then 1 else levelConfig.bossScale
-	chart.setPreview(selectedLocation, EnemyPreview.items(location.names, location.models, boss, difficulty.enemyHealth * scaling.health, bossScale))
+	local levelBoss = LevelBoss.of(location, if endless then nil else selectedLevel)
+	local boss: EnemyPreview.Boss = { id = levelBoss.id, name = levelBoss.name }
+	chart.setPreview(selectedLocation, EnemyPreview.items(location.names, location.models, boss, difficulty.enemyHealth * scaling.health, levelBoss.scale))
 	if endless then
 		chart.listTitle.Text = "Hoe ver kom jij?"
 		chart.listNote.Text = "Na de baas wordt elke wave sterker:"
