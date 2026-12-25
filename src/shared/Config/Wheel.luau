@@ -6,7 +6,7 @@
 export type Prize = {
 	id: string,
 	kind: "Coins" | "Scrap" | "Attachment" | "Chest",
-	amount: number, -- coins for a new player (they grow: shared/CoinUtil), Schroot, attachments or chests
+	amount: number, -- coins: in won matches (CoinUtil.win), Schroot, attachments or chests
 	percent: number, -- all prizes together: 100
 	text: string?, -- in the list with the odds; coins have none, their amount grows (WheelUtil.text)
 	short: { string }?, -- on the wheel, two lines
@@ -25,16 +25,16 @@ local Wheel = {
 	streakSpins = 1,
 	missedStep = 1, -- days the streak goes back per missed day
 
-	-- In the order of the wheel, clockwise: big prizes between small ones. The coins are about half a
+	-- In the order of the wheel, clockwise: big prizes between small ones. The coins are half a
 	-- win, one win and two wins at the furthest place you have won.
 	prizes = {
-		{ id = "CoinsSmall", kind = "Coins", amount = 250, percent = 26, color = CREAM, light = true },
+		{ id = "CoinsSmall", kind = "Coins", amount = 0.5, percent = 26, color = CREAM, light = true },
 		{ id = "Scrap100", kind = "Scrap", amount = 100, percent = 12, text = "100 Schroot", short = { "100", "Schroot" }, color = NAVY },
-		{ id = "CoinsMedium", kind = "Coins", amount = 500, percent = 20, color = RED },
+		{ id = "CoinsMedium", kind = "Coins", amount = 1, percent = 20, color = RED },
 		{ id = "Chest", kind = "Chest", amount = 1, percent = 6, text = "Kist van je hoogste stage", short = { "Kist", "wapen" }, color = CREAM, light = true },
 		{ id = "Scrap50", kind = "Scrap", amount = 50, percent = 20, text = "50 Schroot", short = { "50", "Schroot" }, color = NAVY },
 		{ id = "Attachment", kind = "Attachment", amount = 1, percent = 7, text = "Zeldzaam attachment", short = { "Attach-", "ment" }, color = RED },
-		{ id = "CoinsLarge", kind = "Coins", amount = 1000, percent = 8, color = CREAM, light = true },
+		{ id = "CoinsLarge", kind = "Coins", amount = 2, percent = 8, color = CREAM, light = true },
 		{ id = "Jackpot", kind = "Scrap", amount = 500, percent = 1, text = "Jackpot: 500 Schroot", short = { "JACKPOT", "Schroot" }, color = GOLD, light = true },
 	} :: { Prize },
 	attachmentRarity = "Rare", -- key in Config/Attachments.rarities

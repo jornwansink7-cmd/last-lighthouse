@@ -62,7 +62,7 @@ local studs: Frame -- turns with the disc, above the rim
 local pointer: ImageLabel
 local button: TextButton
 local rows: { Frame } = {}
-local writers: { (factor: number) -> () } = {} -- write the prizes; the coins grow with your progress
+local writers: { (win: number) -> () } = {} -- write the prizes; the coins grow with your progress
 local boxes: { { frame: Frame, label: TextLabel } } = {}
 local streakText: TextLabel
 local resultCard: Frame
@@ -138,8 +138,8 @@ local function buildWheel(paper: Frame)
 		local ink = if prize.light then colors.ink else colors.cream
 		for line = 1, 2 do
 			local label = PostKit.text(holder, "Line", "", 15, ink, line == 1)
-			table.insert(writers, function(factor: number)
-				local text = WheelUtil.short(prize, factor)[line]
+			table.insert(writers, function(win: number)
+				local text = WheelUtil.short(prize, win)[line]
 				if label.Text ~= text then -- a new TextSize undoes the bigger letters of a small screen
 					label.TextSize = if line == 2 then 15 elseif #text > 5 then 18 else 24
 					label.Text = text
@@ -173,8 +173,8 @@ local function buildOdds(paper: Frame)
 		round(row, UDim.new(0, Theme.post.corner))
 		PostKit.gem(row, UDim2.new(0, 16, 0.5, 1), 24, prize.color)
 		local text = PostKit.text(row, "Text", "", 18, colors.ink)
-		table.insert(writers, function(factor: number)
-			text.Text = WheelUtil.text(prize, factor)
+		table.insert(writers, function(win: number)
+			text.Text = WheelUtil.text(prize, win)
 		end)
 		text.Position = UDim2.fromOffset(34, 0)
 		text.Size = UDim2.new(1, -110, 1, 0)
@@ -211,9 +211,9 @@ local function isBusy(): boolean
 end
 
 local function refresh()
-	local factor = CoinUtil.factorOf(player)
+	local win = CoinUtil.winOf(player)
 	for _, write in writers do
-		write(factor)
+		write(win)
 	end
 	if not gui or spin then
 		return -- shown once the wheel stands still

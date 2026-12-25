@@ -69,7 +69,7 @@ Ook gedeeld (nog niet als bestand in de map): een boss met een ketting en de waa
 - Hoe hoger de moeilijkheid, hoe meer coins per kill.
 - Verlies je een potje, dan houd je wat je al verdiend hebt.
 - In co-op krijgt **iedereen in de groep** de coins van elke kill (geen kill-stealing).
-- Coins groeien mee: van een paar honderd per potje op locatie 1 tot ruim een miljoen op locatie 10 (`DefenseLocations.coinsPerLocation`, `Power.coins`). Ook de coins van het geluksrad, van ontmantelen en van de schat groeien mee met de verste plek die je op Normaal gehaald hebt (`shared/CoinUtil`).
+- Coins groeien mee: van een paar honderd per potje op locatie 1 tot ruim een miljoen op locatie 10 (`DefenseLocations.coinsPerLocation`, `Power.coins`). Ook de coins van ontmantelen en van de schat groeien mee met de verste plek die je op Normaal gehaald hebt, en het geluksrad geeft een half, een heel of twee gewonnen potjes van die plek (`shared/CoinUtil`).
 
 ---
 

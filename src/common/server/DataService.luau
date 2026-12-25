@@ -1070,10 +1070,10 @@ function DataService.spinWheel(player: Player, random: Random): WheelUtil.Result
 		prize = WheelConfig.prizes[WheelUtil.indexOf(studioWheel.prize) or 1]
 	end
 
-	local factor = coinFactor(data)
-	local text = `+{WheelUtil.text(prize, factor)}`
+	local win = CoinUtil.win(data.DefenseLevels, data.StoryStageCleared)
+	local text = `+{WheelUtil.text(prize, win)}`
 	if prize.kind == "Coins" then
-		data.Coins += WheelUtil.amount(prize, factor)
+		data.Coins += WheelUtil.amount(prize, win)
 	elseif prize.kind == "Scrap" then
 		data.Scrap += prize.amount
 		text = `+{prize.amount} Schroot`

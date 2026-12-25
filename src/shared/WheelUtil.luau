@@ -72,17 +72,17 @@ function WheelUtil.useSpin(state: State, today: number): (boolean, boolean)
 	return false, false
 end
 
--- How much a prize gives; `factor` = CoinUtil.factor of the player (counts for coins only).
-function WheelUtil.amount(prize: Wheel.Prize, factor: number): number
-	return if prize.kind == "Coins" then CoinUtil.scaled(prize.amount, factor) else prize.amount
+-- How much a prize gives; `win` = CoinUtil.win of the player (counts for coins only).
+function WheelUtil.amount(prize: Wheel.Prize, win: number): number
+	return if prize.kind == "Coins" then CoinUtil.scaled(prize.amount, win) else prize.amount
 end
 
-function WheelUtil.text(prize: Wheel.Prize, factor: number): string
-	return prize.text or `{NumberFormat.short(WheelUtil.amount(prize, factor))} coins`
+function WheelUtil.text(prize: Wheel.Prize, win: number): string
+	return prize.text or `{NumberFormat.short(WheelUtil.amount(prize, win))} coins`
 end
 
-function WheelUtil.short(prize: Wheel.Prize, factor: number): { string }
-	return prize.short or { NumberFormat.short(WheelUtil.amount(prize, factor)), "coins" }
+function WheelUtil.short(prize: Wheel.Prize, win: number): { string }
+	return prize.short or { NumberFormat.short(WheelUtil.amount(prize, win)), "coins" }
 end
 
 function WheelUtil.roll(random: Random): Wheel.Prize

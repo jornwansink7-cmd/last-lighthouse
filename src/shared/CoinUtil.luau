@@ -1,15 +1,19 @@
 --!strict
 -- Coins that do not come from enemies (lucky wheel, dismantling an attachment, the treasure in Story)
 -- grow along with what an enemy gives, so they stay worth it. Amounts in Config are for a new player;
--- `factor` says how much more a kill gives at the furthest place this player has won.
+-- `factor` says how much more a kill gives at the furthest place this player has won. The lucky wheel
+-- counts in won matches instead: `win`.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local DefenseLevels = require(ReplicatedStorage.Shared.Config.DefenseLevels)
 local DefenseLocations = require(ReplicatedStorage.Shared.Config.DefenseLocations)
 local DefenseProgress = require(ReplicatedStorage.Shared.DefenseProgress)
 local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
+local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local StoryStages = require(ReplicatedStorage.Shared.Config.StoryStages)
+local Waves = require(ReplicatedStorage.Shared.Config.Waves)
 
 local CoinUtil = {}
 
@@ -28,13 +32,47 @@ function CoinUtil.factor(levels: DefenseProgress.Levels, storyCleared: number): 
 	return best
 end
 
--- The same from a player's attributes (client and server).
-function CoinUtil.factorOf(player: Player): number
+-- What winning a level in Defense gives on Normal: every enemy and the boss.
+function CoinUtil.levelCoins(locationId: string, level: number): number
+	local coins = 0
+	for _, wave in Waves.forLevel(locationId, level) do
+		for roleId, count in wave.enemies do
+			coins += Enemies.roles[roleId].coins * count
+		end
+		if wave.boss then
+			coins += Enemies.roles.Boss.coins * DefenseLevels.list[level].bossScale
+		end
+	end
+	return coins * DefenseLocations.scaling(locationId, level).coins
+end
+
+-- What a win gives at the furthest place the player has won. A story stage counts as the first level
+-- at that strength (Story itself gives fewer coins: its reward is the chest).
+function CoinUtil.win(levels: DefenseProgress.Levels, storyCleared: number): number
+	local first = CoinUtil.levelCoins(DefenseLocations.list[1].id, 1)
+	local best = first * CoinUtil.factor({}, storyCleared)
+	for _, location in DefenseLocations.list do
+		local won = DefenseProgress.levelsWon(levels, location.id, Difficulty.default)
+		if won > 0 then
+			best = math.max(best, CoinUtil.levelCoins(location.id, won))
+		end
+	end
+	return best
+end
+
+-- The same two from a player's attributes (client and server).
+local function progress(player: Player): (DefenseProgress.Levels, number)
 	local cleared = player:GetAttribute(GameState.PlayerAttributes.StoryStageCleared)
-	return CoinUtil.factor(
-		DefenseProgress.decode(player:GetAttribute(GameState.PlayerAttributes.DefenseLevels)),
+	return DefenseProgress.decode(player:GetAttribute(GameState.PlayerAttributes.DefenseLevels)),
 		if typeof(cleared) == "number" then cleared else 0
-	)
+end
+
+function CoinUtil.factorOf(player: Player): number
+	return CoinUtil.factor(progress(player))
+end
+
+function CoinUtil.winOf(player: Player): number
+	return CoinUtil.win(progress(player))
 end
 
 -- An amount from Config times the factor, rounded to two digits (230, 1.900, 460K).
