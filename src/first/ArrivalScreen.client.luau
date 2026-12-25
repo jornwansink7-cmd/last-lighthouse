@@ -11,6 +11,7 @@ local TeleportService = game:GetService("TeleportService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
 Config:WaitForChild("UiTheme")
+Config:WaitForChild("UiImages")
 local Places = require(Config:WaitForChild("Places")) :: any
 local LoadingScreen = require(Shared:WaitForChild("LoadingScreen")) :: any
 local GameState = require(Shared:WaitForChild("GameState")) :: any

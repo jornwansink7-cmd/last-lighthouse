@@ -18,6 +18,7 @@ local PlayerAttr = GameState.PlayerAttributes
 local colors = Theme.post.colors
 
 local SLOT_GAP = 8
+local FACE = 36 -- pixels
 
 export type LockCheck = (member: Player) -> string?
 
@@ -51,7 +52,7 @@ end
 -- Builds the row in `menu` at `position`, `width` pixels wide. Returns a refresh function that
 -- takes the lock check for the current choice.
 function PartySlots.create(menu: Frame, position: Vector2, width: number, height: number): (LockCheck) -> ()
-	local slots: { { box: Frame, name: TextLabel, note: TextLabel } } = {}
+	local slots: { { box: Frame, name: TextLabel, note: TextLabel, face: ImageLabel } } = {}
 	local count = Places.maxPartySize
 	local slotWidth = (width - SLOT_GAP * (count - 1)) / count
 	for index = 1, count do
@@ -79,6 +80,7 @@ function PartySlots.create(menu: Frame, position: Vector2, width: number, height
 			box = box,
 			name = line("PlayerName", 18, -34, 28),
 			note = line("Note", 14, -6, 36),
+			face = PostKit.portrait(box, UDim2.new(0.5, -FACE / 2, 0, 9), FACE),
 		}
 	end
 
@@ -88,6 +90,12 @@ function PartySlots.create(menu: Frame, position: Vector2, width: number, height
 			local member = members[index]
 			slot.box.BackgroundColor3 = if member then colors.card else colors.paperDark
 			Relief.setSunken(slot.box, not member)
+			-- With a face the texts move down.
+			slot.face.Visible = if member then true else false
+			slot.name.Position = UDim2.new(0, 4, 0.5, if member then 3 else -34)
+			slot.note.Position = UDim2.new(0, 4, 0.5, if member then 20 else -6)
+			slot.note.Size = UDim2.new(1, -8, 0, if member then 22 else 36)
+			slot.name.TextSize = if member then 16 else 18
 			if not member then
 				slot.name.Text = "Vrij"
 				slot.name.TextColor3 = colors.inkMuted
@@ -96,6 +104,7 @@ function PartySlots.create(menu: Frame, position: Vector2, width: number, height
 				continue
 			end
 			local reason = lockReason(member)
+			PostKit.setPortrait(slot.face, member)
 			slot.name.Text = member.DisplayName
 			slot.name.TextColor3 = colors.ink
 			slot.note.Text = reason or (if index == 1 then "Leider" else "Gaat mee")

@@ -43,9 +43,12 @@ local BOTTOM_Y, BOTTOM_HEIGHT = 562, 92
 local START_WIDTH = 264
 local SHORT_ROUTE = { Vector2.new(0.12, 0.92), Vector2.new(0.85, 0.5), Vector2.new(0.25, 0.06) } -- at most three places
 local BIG_SIZE, SMALL_SIZE = 48, 36 -- the chosen and the other places on the route
+local STAT_COLORS = { colors.red, colors.enamel, colors.brass }
 local TAG_HEIGHT = 26
+local TAG_EDGE = 16 -- the middle of the tag stays this far from the edge of the chart
 local TAG_DOWN, TAG_ASIDE = { 39, -42 }, { 0, -40, 40, -80, 80 } -- places to try for the name tag, from the chosen place
 local DASH, DASH_GAP = 10, 7
+local LONG_ROUTE = 10 -- with more places the lock hangs somewhere else, between the points
 local MAP_LOCKED = Color3.fromRGB(84, 88, 104) -- over the chart of a closed place
 
 local player = Players.LocalPlayer
@@ -185,7 +188,7 @@ local function addCompass(map: Frame, count: number)
 end
 
 -- Two pictures of a chart over each other, so the next one can fade in, and the lock.
-local function addTheme(map: Frame): (id: string, locked: boolean) -> Color3?
+local function addTheme(map: Frame, count: number): (id: string, locked: boolean) -> Color3?
 	local function layer(name: string): ImageLabel
 		local image = Instance.new("ImageLabel")
 		image.Name = name
@@ -196,7 +199,7 @@ local function addTheme(map: Frame): (id: string, locked: boolean) -> Color3?
 		return image
 	end
 	local below, above = layer("ChartBelow"), layer("ChartAbove")
-	local lock = Relief.icon(map, "Lock", sprites.lock, UDim2.fromScale(0.45, 0.67), UDim2.fromOffset(84, 95))
+	local lock = Relief.icon(map, "Lock", sprites.lock, if count > LONG_ROUTE then UDim2.fromScale(0.51, 0.5) else UDim2.fromScale(0.45, 0.67), UDim2.fromOffset(84, 95))
 	lock.AnchorPoint = Vector2.new(0.5, 0.5)
 	lock.ZIndex = 3
 	lock.Visible = false
@@ -229,7 +232,7 @@ local function tagPosition(points: { Point }, index: number, width: number): Vec
 	for _, down in TAG_DOWN do
 		for _, aside in TAG_ASIDE do
 			local at = Vector2.new(math.clamp(place.X + aside, width / 2 + 10, MAP_SIZE.X - width / 2 - 10), place.Y + down)
-			local cost = math.abs(aside) / 1000 + (if at.Y < TAG_HEIGHT or at.Y > MAP_SIZE.Y - TAG_HEIGHT then 10 else 0)
+			local cost = math.abs(aside) / 1000 + (if at.Y < TAG_EDGE or at.Y > MAP_SIZE.Y - TAG_EDGE then 10 else 0)
 			for other, point in points do
 				local away = point.position - at
 				local reach = SMALL_SIZE / 2
@@ -298,7 +301,8 @@ function ChartMenu.create(menuName: string, count: number, onSelect: (number) ->
 			paper,
 			`Stat{index}`,
 			UDim2.fromOffset(INFO_X + (index - 1) * (cardWidth + 10), TOP),
-			UDim2.fromOffset(cardWidth, 66)
+			UDim2.fromOffset(cardWidth, 66),
+			STAT_COLORS[index]
 		)
 		stats[index] = { value = value, caption = caption }
 	end
@@ -327,7 +331,7 @@ function ChartMenu.create(menuName: string, count: number, onSelect: (number) ->
 
 	-- The route on the chart, and a tag with the name of the chosen place.
 	local map = newMap(paper)
-	local setPicture = addTheme(map)
+	local setPicture = addTheme(map, count)
 	local routeColor: Color3? = nil -- on a painted chart
 	addCompass(map, count)
 	local segments: { { Frame } } = {}
@@ -349,10 +353,6 @@ function ChartMenu.create(menuName: string, count: number, onSelect: (number) ->
 	tag.ZIndex = 6
 
 	-- Bottom right: "Vertrekken".
-	for index, color in { colors.red, colors.enamel, colors.brass } do -- under each stat its own colour
-		local value = stats[index].value
-		UiKit.frame(value.Parent :: Frame, "Stripe", color, UDim2.fromOffset(0, 4), UDim2.new(0, 6, 1, -8))
-	end
 	UiKit.frame(paper, "Line", colors.paperDark, UDim2.fromOffset(EDGE, BOTTOM_Y - 9), UDim2.new(1, -EDGE * 2, 0, 2))
 	local start = PostKit.button(
 		paper,

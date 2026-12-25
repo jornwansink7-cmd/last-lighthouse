@@ -45,6 +45,7 @@ UiImages.sprites = {
 	gem = sprite(133716216949563), -- grey, for a rarity colour
 	lock = sprite(97584233822269),
 	compass = sprite(110500410714219),
+	tower = sprite(72120343605667), -- the lighthouse of the loading screen
 }
 
 -- The sea chart in the theme of a Defense location (assets/ui/maps.js), with the colour of the route.
@@ -59,6 +60,22 @@ UiImages.maps = {
 	JungleTemple = map(104270894300407, 255, 224, 138),
 	CloudIsland = map(98940379882480, 216, 64, 47),
 	TheAbyss = map(111333842108384, 255, 122, 224),
+	-- Story stages (assets/ui/story_maps.js)
+	Stage1 = map(95416063175621, 216, 64, 47),
+	Stage2 = map(120802898678323, 255, 224, 138),
+	Stage3 = map(99156164913076, 255, 224, 138),
+	Stage4 = map(125954629861859, 255, 224, 138),
+	Stage5 = map(113366994154121, 157, 255, 208),
+	Stage6 = map(129005507948920, 255, 212, 90),
+	Stage7 = map(93825955122076, 216, 64, 47),
+	Stage8 = map(100853250762191, 168, 40, 28),
+	Stage9 = map(134312125682247, 127, 246, 255),
+	Stage10 = map(82321341328982, 255, 224, 138),
+	Stage11 = map(106940817297052, 184, 255, 154),
+	Stage12 = map(79033029618549, 255, 228, 90),
+	Stage13 = map(98827083773892, 255, 243, 184),
+	Stage14 = map(103951839793944, 255, 217, 138),
+	Stage15 = map(121686423396570, 255, 212, 90),
 } :: { [string]: Map }
 
 return UiImages

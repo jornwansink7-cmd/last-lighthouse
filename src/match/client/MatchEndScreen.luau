@@ -11,6 +11,7 @@ local GameState = require(ReplicatedStorage.Shared.GameState)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local ModelWindow = require(ReplicatedStorage.Shared.ModelWindow)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
+local Relief = require(ReplicatedStorage.Shared.Relief)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
@@ -44,6 +45,8 @@ export type EndScreen = {
 	update: (Result) -> (), -- fills the screen and opens it
 	close: () -> (),
 }
+
+local STAT_COLORS = { colors.enamel, colors.red, colors.brass }
 
 local MatchEndScreen = {}
 
@@ -104,7 +107,7 @@ function MatchEndScreen.create(menuName: string): EndScreen
 	local captions: { TextLabel } = {}
 	for index = 1, STAT_COUNT do
 		local width = (BOARD.X - 36 - EDGE * 2 - 24) / STAT_COUNT
-		local value, caption = PostKit.statCard(paper, `Stat{index}`, UDim2.fromOffset(EDGE + (index - 1) * (width + 12), 98), UDim2.fromOffset(width, 72))
+		local value, caption = PostKit.statCard(paper, `Stat{index}`, UDim2.fromOffset(EDGE + (index - 1) * (width + 12), 98), UDim2.fromOffset(width, 72), STAT_COLORS[index])
 		values[index] = value
 		captions[index] = caption
 	end
@@ -128,9 +131,10 @@ function MatchEndScreen.create(menuName: string): EndScreen
 	rewardText.Size = UDim2.new(1, 0, 0, 24)
 	local rewardTier = PostKit.tierBadge(reward, "F", colors.brass, UDim2.new(1, -56, 0, 22), UDim2.fromOffset(56, 32))
 
-	-- What winning unlocked, on a green card.
+	-- What winning unlocked, on a card with a green stripe.
 	local unlockCard = UiKit.frame(paper, "Unlocks", colors.card, UDim2.new(), UDim2.new())
-	UiKit.border(unlockCard, colors.green, 2)
+	UiKit.frame(unlockCard, "Stripe", colors.green, UDim2.fromOffset(0, 4), UDim2.new(0, 6, 1, -8))
+	Relief.raise(unlockCard)
 	local unlocks = PostKit.text(unlockCard, "Text", "", 18, colors.green)
 	unlocks.TextWrapped = true
 	unlocks.TextScaled = true

@@ -470,11 +470,13 @@ function PostKit.closeButton(board: GuiObject, onClose: () -> ()): TextButton
 	return close
 end
 
--- A paper card with a big value and a small caption under it. Returns both labels.
-function PostKit.statCard(parent: Instance, name: string, position: UDim2, size: UDim2): (TextLabel, TextLabel)
+-- A paper card with a big value and a small caption under it, and a stripe in its own colour. Returns
+-- both labels.
+function PostKit.statCard(parent: Instance, name: string, position: UDim2, size: UDim2, stripe: Color3): (TextLabel, TextLabel)
 	local card = UiKit.frame(parent, name, colors.card, position, size)
 	round(card, UDim.new(0, Post.corner))
 	Relief.raise(card)
+	UiKit.frame(card, "Stripe", stripe, UDim2.fromOffset(0, 4), UDim2.new(0, 6, 1, -8))
 	local value = PostKit.text(card, "Value", "", 26, colors.ink, true)
 	value.TextXAlignment = Enum.TextXAlignment.Center
 	value.Position = UDim2.fromOffset(0, 8)
@@ -485,6 +487,24 @@ function PostKit.statCard(parent: Instance, name: string, position: UDim2, size:
 	caption.Position = UDim2.new(0, 0, 1, -6)
 	caption.Size = UDim2.new(1, 0, 0, 20)
 	return value, caption
+end
+
+-- The face of a player in a brass ring; fill it with PostKit.setPortrait.
+function PostKit.portrait(parent: Instance, position: UDim2, size: number): ImageLabel
+	local face = Instance.new("ImageLabel")
+	face.Name = "Portrait"
+	face.BorderSizePixel = 0
+	face.BackgroundColor3 = colors.sea
+	face.Position = position
+	face.Size = UDim2.fromOffset(size, size)
+	face.Parent = parent
+	round(face, UDim.new(1, 0))
+	UiKit.border(face, colors.brass, 3)
+	return face
+end
+
+function PostKit.setPortrait(face: ImageLabel, owner: Player)
+	face.Image = `rbxthumb://type=AvatarHeadShot&id={math.max(owner.UserId, 1)}&w=100&h=100`
 end
 
 -- A round badge with a tier letter.

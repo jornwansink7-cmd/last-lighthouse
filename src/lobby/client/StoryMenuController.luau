@@ -156,6 +156,7 @@ local function refresh()
 	chart.setPreview(`Stage{selectedStage}`, EnemyPreview.items(config.names or {}, config.models, boss, scaling.health))
 	chart.setList(rewardRows(selectedStage, config))
 
+	chart.setTheme(`Stage{selectedStage}`, reason ~= nil)
 	for stage = 1, #StoryStages.list do
 		chart.setPoint(stage, {
 			open = lockReason(player, stage) == nil,

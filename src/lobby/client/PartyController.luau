@@ -31,12 +31,13 @@ function PartyController:Start()
 	local title = PostKit.text(bar, "Title", "", 20, colors.note)
 	title.TextXAlignment = Enum.TextXAlignment.Center
 	title.TextTruncate = Enum.TextTruncate.AtEnd
-	title.Position = UDim2.fromOffset(16, 11)
-	title.Size = UDim2.new(1, -32, 0, 24)
+	title.Position = UDim2.fromOffset(74, 11)
+	title.Size = UDim2.new(1, -92, 0, 24)
 	local hint = PostKit.text(bar, "Hint", "Blijf bij de boot om mee te varen, loop weg om eruit te gaan", 16, colors.cream)
 	hint.TextXAlignment = Enum.TextXAlignment.Center
-	hint.Position = UDim2.fromOffset(0, 37)
-	hint.Size = UDim2.new(1, 0, 0, 20)
+	hint.Position = UDim2.fromOffset(74, 37)
+	hint.Size = UDim2.new(1, -92, 0, 20)
+	local face = PostKit.portrait(bar, UDim2.fromOffset(18, 13), 44) -- of the leader
 
 	UiKit.scaleHud(gui)
 	gui.Parent = player:WaitForChild("PlayerGui")
@@ -48,6 +49,7 @@ function PartyController:Start()
 			else nil
 		gui.Enabled = leader ~= nil
 		if leader then
+			PostKit.setPortrait(face, leader)
 			title.Text = `In de party van {leader.DisplayName}: die kiest waar jullie heen varen`
 		end
 	end

@@ -1,4 +1,4 @@
-# Draws the pictures of the UI (sprites.js, maps.js) with Microsoft Edge, twice as big, and cuts them into
+# Draws the pictures of the UI (sprites.js, maps.js, story_maps.js) with Microsoft Edge, twice as big, and cuts them into
 # assets/ui/out/*.png. Run with a Python that has numpy (the one inside Blender): python assets/ui/build.py
 import os, re, struct, subprocess, sys, tempfile, zlib
 import numpy as np
@@ -55,7 +55,9 @@ for name, w, h in re.findall(r"^  (\w+): \[(\d+), (\d+)", open(os.path.join(HERE
     if x + w > 1200: x = 0; y += high; high = 0
     cells.append((name, x, y, w, h)); x += w; high = max(high, h)
 jobs = [("sprites", 1200, y + high, cells)]
-jobs.append(("maps", 412 * 5, 960, [(f"map{i + 1}", (i % 5) * 412, i // 5 * 480, 412, 480) for i in range(10)]))
+for part, count, prefix in (("maps", 10, "map"), ("story", 15, "stage")):
+    jobs.append((part, 412 * 5, count // 5 * 480, [(f"{prefix}{i + 1}", (i % 5) * 412, i // 5 * 480, 412, 480) for i in range(count)]))
+if len(sys.argv) > 1: jobs = [job for job in jobs if job[0] in sys.argv[1:]] # only: sprites, maps, story
 running = [(shoot(part, w, h), cells) for part, w, h, cells in jobs]
 for (out, process), cells in running:
     try: process.wait(60)
