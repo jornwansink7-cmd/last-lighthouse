@@ -35,9 +35,9 @@ function BlockFx.disc(center: Vector3, radius: number, color: Color3, transparen
 	return make("Disc", { Center = center, Radius = radius, Color = color, Transparency = transparency, Pool = pool == true }, nil, parent)
 end
 
--- A ring of blocks that runs outwards until `radius` in `time` seconds.
-function BlockFx.ring(center: Vector3, radius: number, time: number, color: Color3, height: number)
-	make("Ring", { Center = center, Radius = radius, Time = time, Color = color, Height = height }, time)
+-- A ring that runs outwards until `radius` in `time` seconds. `model`: see Config/BlockFx.looks.
+function BlockFx.ring(center: Vector3, radius: number, time: number, color: Color3, height: number, model: string?)
+	make("Ring", { Center = center, Radius = radius, Time = time, Color = color, Height = height, Model = model }, time)
 end
 
 -- Something that falls on `impact` in `fallTime` seconds: `model` (Config/BlockFx.falling), which grows
@@ -56,9 +56,9 @@ function BlockFx.rocket(impact: Vector3, radius: number, model: string?, size: V
 	}, fallTime)
 end
 
--- A lump that flies in a straight line.
-function BlockFx.shot(from: Vector3, velocity: Vector3, size: number, color: Color3): Folder
-	return make("Shot", { Center = from, Velocity = velocity, Radius = size, Color = color })
+-- A lump that flies in a straight line. `shooter`: the model id of who shoots it (Config/BlockFx.shots).
+function BlockFx.shot(from: Vector3, velocity: Vector3, size: number, color: Color3, shooter: string?): Folder
+	return make("Shot", { Center = from, Velocity = velocity, Radius = size, Color = color, Shooter = shooter })
 end
 
 -- A cloud that hides something appearing or going away.

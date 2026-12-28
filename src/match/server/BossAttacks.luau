@@ -94,7 +94,7 @@ function BossAttacks.Stomp(enemy: EnemyAI.Enemy, _target: Vector3, attack: any):
 			return
 		end
 		WorldSound.play("BossStomp", center)
-		BlockFx.ring(center, config.radius, config.travelTime, config.color or Bosses.shockwaveColor, SHOCKWAVE_HEIGHT)
+		BlockFx.ring(center, config.radius, config.travelTime, config.color or Bosses.shockwaveColor, SHOCKWAVE_HEIGHT, config.model)
 		local hit: { [Player]: boolean } = {}
 		local started = os.clock()
 		local connection: RBXScriptConnection
@@ -142,6 +142,7 @@ function BossAttacks.Laser(enemy: EnemyAI.Enemy, target: Vector3, attack: any): 
 	folder:SetAttribute("Width", config.width)
 	folder:SetAttribute("Color", config.color or Bosses.laserColor)
 	folder:SetAttribute("Style", style)
+	folder:SetAttribute("Model", config.model)
 	local boss = Instance.new("ObjectValue")
 	boss.Name = "Boss"
 	boss.Value = enemy.model

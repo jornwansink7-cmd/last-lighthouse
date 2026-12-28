@@ -5,6 +5,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local BlockFxConfig = require(ReplicatedStorage.Shared.Config.BlockFx)
 local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local BlockFx = require(script.Parent.Parent.BlockFx)
@@ -28,7 +29,7 @@ local function heal(enemy: EnemyAI.Enemy)
 		end
 	end
 	if healedAny then
-		BlockFx.ring(enemy.feet, Enemies.healerRadius, PULSE_TIME, Enemies.healerPulseColor, PULSE_HEIGHT)
+		BlockFx.ring(enemy.feet, Enemies.healerRadius, PULSE_TIME, Enemies.healerPulseColor, PULSE_HEIGHT, BlockFxConfig.pulse)
 	end
 end
 

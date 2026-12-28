@@ -44,8 +44,8 @@ local function stomp(radius: number, damage: number, text: string): any
 	return { kind = "Stomp", windup = 1.3, radius = radius, travelTime = 1.1, ringWidth = 3, damage = damage, text = text }
 end
 
-local function sweep(angle: number, length: number, damage: number, text: string, style: string?): any
-	return { kind = "Laser", style = style, windup = 1.3, sweepTime = 1.8, sweepAngle = angle, length = length, width = 3.5, damage = damage, text = text }
+local function sweep(angle: number, length: number, damage: number, text: string, swing: string?): any
+	return { kind = "Laser", style = if swing then "Swing" else nil, model = swing, windup = 1.3, sweepTime = 1.8, sweepAngle = angle, length = length, width = 3.5, damage = damage, text = text }
 end
 
 local function rain(model: string, count: number, radius: number, damage: number, text: string): any
@@ -125,7 +125,7 @@ local SpecialBosses = {
 			favourite = 1,
 			attacks = {
 				dive("{boss} duikt weg: let op de rode cirkel!"),
-				sweep(130, 45, 34, "{boss} zwiept met zijn staart: ga uit de rode lijn!", "Swing"),
+				sweep(130, 45, 34, "{boss} zwiept met zijn staart: ga uit de rode lijn!", "SwingTail"),
 				charge(50, 36, "{boss} schiet vooruit: ga uit de rode baan!"),
 				rain("FallBubble", 3, 6, 30, "{boss} blaast bellen vol gif: weg uit de rode cirkels!"),
 			},
@@ -165,7 +165,7 @@ local SpecialBosses = {
 			trick = guard("{boss} is geworteld: schiet de drie wortelkristallen kapot!"),
 			attacks = {
 				rain("FallSeed", 4, 6, 32, "{boss} spuugt zaden: weg uit de rode cirkels!"),
-				sweep(140, 45, 36, "{boss} zwiept met haar ranken: ga uit de rode lijn!", "Swing"),
+				sweep(140, 45, 36, "{boss} zwiept met haar ranken: ga uit de rode lijn!", "SwingVine"),
 				summon("Runner", 4, "{boss} laat haar knoppen openspringen!"),
 			},
 		},

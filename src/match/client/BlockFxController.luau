@@ -1,7 +1,8 @@
 --!strict
 -- Draws the effects of match/server/BlockFx, and every Explosion, with blocks (this client only).
 -- Every effect is a list of blocks from a shared pool plus an update that gets the seconds since its
--- start and returns false when it is over. Values in Config/BlockFx.
+-- start and returns false when it is over. Values in Config/BlockFx. Most effects have voxel models
+-- (MeshFx, set DefenseM) and only fall back on blocks when those are not there.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,6 +15,7 @@ local DefenseMapModels = require(ReplicatedStorage.Shared.Config.DefenseMapModel
 local DefenseMeshParts = require(ReplicatedStorage.Shared.Config.DefenseMeshParts)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local MapModelBuilder = require(ReplicatedStorage.Shared.MapModelBuilder)
+local MeshFx = require(script.Parent.MeshFx)
 
 local HIDDEN = CFrame.new(0, -500, 0)
 local UP = Vector3.yAxis
@@ -24,7 +26,8 @@ local MAX_AGE = 30 -- seconds: an effect whose end never arrived
 
 local BlockFxController = {}
 
-type Effect = { blocks: { Part }, update: (time: number) -> boolean, startAt: number, source: Instance?, extra: Instance? }
+type Update = (time: number) -> boolean
+type Effect = { blocks: { Part }, pieces: { MeshFx.Piece }, update: Update, stopped: ((time: number) -> ())?, startAt: number, source: Instance?, extra: Instance? }
 
 local home: Folder
 local free: { Part } = {}
@@ -60,22 +63,42 @@ local function release(effect: Effect)
 		block.CFrame = HIDDEN
 		table.insert(free, block)
 	end
-	used -= #effect.blocks
+	used -= #effect.blocks + #effect.pieces
+	MeshFx.releaseAll(effect.pieces)
 	if effect.extra then
 		effect.extra:Destroy()
 	end
 end
 
 type Data = { center: Vector3, radius: number, color: Color3, time: number, get: (name: string) -> any }
-type Draw = (data: Data, blocks: { Part }) -> ((time: number) -> boolean)
+type Draw = (data: Data, blocks: { Part }, pieces: { MeshFx.Piece }) -> (Update, ((time: number) -> ())?)
 
 local draw: { [string]: Draw } = {}
 
-function draw.Disc(data: Data, blocks: { Part })
+-- Takes a model for the effect that owns `pieces`; nil = draw blocks instead.
+local function takePiece(pieces: { MeshFx.Piece }, id: string?, tint: Color3?): MeshFx.Piece?
+	local piece = MeshFx.take(id, tint)
+	if piece then
+		used += 1
+		table.insert(pieces, piece)
+	end
+	return piece
+end
+
+function draw.Disc(data: Data, blocks: { Part }, pieces: { MeshFx.Piece })
 	local look = Config.disc
 	local center, radius, color = data.center, data.radius, data.color
 	local transparency = data.get("Transparency")
 	local pool = data.get("Pool") == true
+	local puddle = if pool then takePiece(pieces, MeshFx.look("pool")) else nil
+	if puddle then
+		local size = Config.poolModel
+		local scale = Vector3.new(radius / size.radius, size.height, radius / size.radius)
+		return function(time: number): boolean
+			MeshFx.place(puddle, CFrame.new(center), scale, size.transparency, false, math.sin(time * TAU * 0.5) * size.bob)
+			return time < MAX_AGE
+		end
+	end
 	local row = math.clamp(math.round(radius / look.rows * 2) / 2, look.minRow, look.maxRow)
 	local count = math.max(1, math.round(radius * 2 / row))
 	row = radius * 2 / count
@@ -113,11 +136,32 @@ function draw.Disc(data: Data, blocks: { Part })
 	end
 end
 
-function draw.Ring(data: Data, blocks: { Part })
+function draw.Ring(data: Data, blocks: { Part }, pieces: { MeshFx.Piece })
 	local look = Config.ring
 	local center, radius, duration = data.center, data.radius, math.max(data.time, 0.05)
 	local height = data.get("Height") or 1.4
 	local count = math.clamp(math.floor(TAU * radius / look.step), look.minBlocks, look.maxBlocks)
+	local size = Config.waveModel
+	local id = MeshFx.look("wave", data.get("Model"))
+	local waves = MeshFx.takeMany(id, math.clamp(math.floor(TAU * radius / size.width), look.minBlocks, look.maxBlocks))
+	if waves then
+		used += #waves
+		table.move(waves, 1, #waves, 1, pieces)
+		return function(time: number): boolean
+			local progress = time / duration
+			if progress >= 1 then
+				return false
+			end
+			local r = radius * progress
+			local wide = math.max(0.1, TAU * r / #waves / size.width)
+			local fade = progress ^ 3 * 0.8
+			for n, wave in waves do
+				local tall = height / size.height * (0.85 + 0.3 * noise(n)) * (1 - progress * 0.4) * math.min(1, progress * 8)
+				MeshFx.place(wave, CFrame.new(center) * CFrame.Angles(0, n / #waves * TAU, 0) * CFrame.new(0, 0, r), Vector3.new(wide, math.max(tall, 0.05), 1), fade)
+			end
+			return true
+		end
+	end
 	local front, back = {}, {}
 	for n = 1, count do
 		table.insert(front, take(blocks, Vector3.one, data.color:Lerp(BLACK, if n % 3 == 0 then Config.dim * 0.5 else Config.dim), 1, true))
@@ -169,17 +213,27 @@ local function fallingModel(modelId: string): Model?
 	return nil
 end
 
--- Loads what the boss of this match lets fall before its first attack.
+-- Loads what the boss of this match uses before its first attack.
 local function preload()
 	local config = Bosses.list[tostring(ReplicatedStorage:GetAttribute(GameState.Attributes.BossId))]
 	local attacks: { any } = {}
 	for _, id in (if config then config.attacks else {}) :: { string } do
 		table.insert(attacks, (Bosses.attacks :: any)[id])
 	end
+	MeshFx.preload(MeshFx.look("wave"))
+	MeshFx.preload(MeshFx.look("pool"))
 	local danger = BossRage.byLocation[tostring(ReplicatedStorage:GetAttribute(GameState.Attributes.LocationId))]
 	table.insert(attacks, danger and danger.rain)
 	for _, attack in attacks do
-		if attack.model then
+		if attack.kind == "Stomp" then
+			MeshFx.preload(MeshFx.look("wave", attack.model))
+		elseif attack.kind == "Laser" then
+			MeshFx.preload(MeshFx.look(if attack.style == "Spray" then "spray" elseif attack.style == "Swing" then "swing" else "beam", attack.model))
+		end
+		if attack.kind == nil or attack.kind == "RocketRain" then
+			if not attack.model then
+				continue
+			end
 			local model = fallingModel(attack.model)
 			if model then
 				model:Destroy()
@@ -264,9 +318,56 @@ function draw.Rocket(data: Data, blocks: { Part })
 	end
 end
 
-function draw.Shot(data: Data, blocks: { Part })
+-- Pieces that fly out of the point where a shot ended.
+function draw.Splash(data: Data, _: { Part }, pieces: { MeshFx.Piece })
+	local look = Config.shot
+	for _ = 1, look.splash do
+		takePiece(pieces, "FxSplash", data.color)
+	end
+	return function(time: number): boolean
+		local progress = time / look.splashTime
+		if progress >= 1 or #pieces == 0 then
+			return false
+		end
+		for n, piece in pieces do
+			local angle = noise(n) * TAU
+			local out = Vector3.new(math.cos(angle), noise(n + 9) * 1.4 - 0.4, math.sin(angle)) * look.splashSpread * (0.5 + 0.5 * noise(n + 4))
+			MeshFx.place(piece, CFrame.new(data.center + out * (1 - (1 - progress) ^ 2)) * CFrame.Angles(angle, time * 9, 0), Vector3.one * (1 - progress) * 0.6, 0, true)
+		end
+		return true
+	end
+end
+
+local start: (kind: string, data: Data, startAt: number, source: Instance?, extra: Instance?) -> ()
+
+function draw.Shot(data: Data, blocks: { Part }, pieces: { MeshFx.Piece })
 	local look = Config.shot
 	local size, velocity: Vector3 = data.radius, data.get("Velocity")
+	local kind = Config.shots[tostring(data.get("Shooter"))] or Config.shots.Spitter
+	local flying = takePiece(pieces, kind.model)
+	if flying then
+		local drops: { MeshFx.Piece } = {}
+		for _ = 1, look.tail do
+			local drop = takePiece(pieces, "FxSplash", kind.color)
+			if drop then
+				table.insert(drops, drop)
+			end
+		end
+		local aim = CFrame.lookAt(Vector3.zero, velocity)
+		local function update(time: number): boolean
+			local spin = math.rad(time * look.spin)
+			local turn = if kind.fly == "tumble" then CFrame.Angles(-spin, 0, spin * 0.4) elseif kind.fly == "roll" then CFrame.Angles(0, 0, spin) else CFrame.identity
+			MeshFx.place(flying, CFrame.new(data.center + velocity * time) * aim * turn, nil, 0, true)
+			for n, drop in drops do
+				local behind = math.max(0, time - 0.02 - n * 0.028)
+				MeshFx.place(drop, CFrame.new(data.center + velocity * behind) * CFrame.Angles(spin + n, n * 2, 0), Vector3.one * (0.6 - n * 0.12), 0.15 * n, true)
+			end
+			return time < MAX_AGE
+		end
+		return update, function(time: number)
+			start("Splash", { center = data.center + velocity * time, radius = 1, color = kind.color, time = 1, get = data.get }, workspace:GetServerTimeNow())
+		end
+	end
 	local core = take(blocks, Vector3.one * size, data.color:Lerp(BLACK, Config.dim), 0, true)
 	local other = take(blocks, Vector3.one * size * 0.8, data.color:Lerp(BLACK, Config.dim * 0.3), 0, true)
 	local tail = {}
@@ -286,14 +387,19 @@ function draw.Shot(data: Data, blocks: { Part })
 end
 
 -- Blocks that fly apart and shrink; `rise` = studs per second they float up.
-local function burst(blocks: { Part }, center: Vector3, count: number, spread: number, size: number, duration: number, rise: number, paint: (n: number) -> (Color3, boolean)): (time: number) -> boolean
-	local pieces: { { block: Part, out: Vector3, size: number, spin: CFrame } } = {}
+-- `shape` gives a model and its colour; without models `paint` gives the colour of a block.
+local function burst(blocks: { Part }, models: { MeshFx.Piece }, center: Vector3, count: number, spread: number, size: number, duration: number, rise: number, paint: (n: number) -> (Color3, boolean), shape: (n: number) -> (string, Color3?)): Update
+	local pieces: { { block: Part?, model: MeshFx.Piece?, out: Vector3, size: number, spin: CFrame } } = {}
+	if MeshFx.ready("BlastFlame") and MeshFx.ready("BlastRock") and MeshFx.ready("BlastSmoke") then
+		count = math.ceil(count * Config.pieces)
+	end
 	for n = 1, count do
 		local angle, lift = noise(n) * TAU, noise(n + 17) * 1.6 - 0.5
 		local out = Vector3.new(math.cos(angle), lift, math.sin(angle)).Unit * spread * (0.35 + 0.65 * noise(n + 5))
 		local color, glowing = paint(n)
 		local s = size * (0.45 + 0.55 * noise(n + 9))
-		table.insert(pieces, { block = take(blocks, Vector3.one * s, color, 0, glowing), out = out, size = s, spin = CFrame.Angles(noise(n + 2) * TAU, noise(n + 4) * TAU, 0) })
+		local model = takePiece(models, shape(n))
+		table.insert(pieces, { block = if model then nil else take(blocks, Vector3.one * s, color, 0, glowing), model = model, out = out, size = s, spin = CFrame.Angles(noise(n + 2) * TAU, noise(n + 4) * TAU, 0) })
 	end
 	return function(time: number): boolean
 		local progress = time / duration
@@ -303,35 +409,46 @@ local function burst(blocks: { Part }, center: Vector3, count: number, spread: n
 		local far = 1 - (1 - progress) ^ 3
 		local scale = if progress < 0.15 then 0.4 + progress * 4 else math.max(0.05, 1 - ((progress - 0.15) / 0.85) ^ 2)
 		for _, piece in pieces do
-			piece.block.Size = Vector3.one * piece.size * scale
-			piece.block.CFrame = CFrame.new(center + piece.out * far + UP * rise * time) * piece.spin
+			local frame = CFrame.new(center + piece.out * far + UP * rise * time) * piece.spin
+			if piece.model then
+				MeshFx.place(piece.model, frame, Vector3.one * piece.size * scale * 0.7, 0, true) -- the models are about 1.6 studs
+			elseif piece.block then
+				piece.block.Size = Vector3.one * piece.size * scale
+				piece.block.CFrame = frame
+			end
 		end
 		return true
 	end
 end
 
-function draw.Smoke(data: Data, blocks: { Part })
+function draw.Smoke(data: Data, blocks: { Part }, pieces: { MeshFx.Piece })
 	local look = Config.smoke
-	return burst(blocks, data.center + UP * 6, look.blocks, look.spread, look.size, look.time, 4, function(n: number)
+	return burst(blocks, pieces, data.center + UP * 6, look.blocks, look.spread, look.size, look.time, 4, function(n: number)
 		return data.color:Lerp(if n % 2 == 0 then WHITE else BLACK, 0.1 + noise(n + 30) * 0.15), false
+	end, function(n: number)
+		return "BlastSmoke", data.color:Lerp(WHITE, noise(n + 30) * 0.4)
 	end)
 end
 
-local function start(kind: string, data: Data, startAt: number, source: Instance?, extra: Instance?)
+function start(kind: string, data: Data, startAt: number, source: Instance?, extra: Instance?)
 	local make = draw[kind]
 	if not make then
 		return
 	end
 	local blocks: { Part } = {}
-	table.insert(effects, { blocks = blocks, update = make(data, blocks), startAt = startAt, source = source, extra = extra })
+	local pieces: { MeshFx.Piece } = {}
+	local update, stopped = make(data, blocks, pieces)
+	table.insert(effects, { blocks = blocks, pieces = pieces, update = update, stopped = stopped, startAt = startAt, source = source, extra = extra })
 end
 
-function draw.Blast(data: Data, blocks: { Part })
+function draw.Blast(data: Data, blocks: { Part }, pieces: { MeshFx.Piece })
 	local look = Config.blast
 	local count = math.clamp(math.floor(data.radius * look.blocksPerStud), look.minBlocks, look.maxBlocks)
-	return burst(blocks, data.center, count, data.radius, math.max(0.6, data.radius * look.size), look.time, 3, function(n: number)
+	return burst(blocks, pieces, data.center, count, data.radius, math.max(0.6, data.radius * look.size), look.time, 3, function(n: number)
 		local color = look.colors[(n - 1) % #look.colors + 1]
 		return color, n % #look.colors ~= 0
+	end, function(n: number)
+		return ({ "BlastFlame", "BlastFlame", "BlastRock", "BlastSmoke" })[(n - 1) % 4 + 1], look.colors[#look.colors]
 	end)
 end
 
@@ -388,6 +505,24 @@ function BlockFxController:Start()
 		end
 	end)
 
+	for _, id in { "FxStar", "FxFlame", "FxSplash", "BlastFlame", "BlastRock", "BlastSmoke", Config.pulse } do
+		MeshFx.preload(id)
+	end
+	-- What a Spuger spits is loaded when the first one with that model appears.
+	local function onEnemy(model: Instance)
+		local shot = Config.shots[tostring(model:GetAttribute(GameState.EnemyAttributes.ModelId))]
+		if shot then
+			MeshFx.preload(shot.model)
+		end
+	end
+	task.spawn(function()
+		local enemies = workspace:WaitForChild("Enemies")
+		enemies.ChildAdded:Connect(onEnemy)
+		for _, model in enemies:GetChildren() do
+			onEnemy(model)
+		end
+	end)
+
 	task.spawn(preload)
 	ReplicatedStorage:GetAttributeChangedSignal(GameState.Attributes.BossId):Connect(preload)
 	ReplicatedStorage:GetAttributeChangedSignal(GameState.Attributes.LocationId):Connect(preload)
@@ -397,9 +532,13 @@ function BlockFxController:Start()
 		for n = #effects, 1, -1 do
 			local effect = effects[n]
 			local source = effect.source
-			if (source and not source.Parent) or not effect.update(math.max(0, now - effect.startAt)) then
+			local time = math.max(0, now - effect.startAt)
+			if (source and not source.Parent) or not effect.update(time) then
 				table.remove(effects, n)
 				release(effect)
+				if effect.stopped then
+					effect.stopped(time)
+				end
 			end
 		end
 	end)

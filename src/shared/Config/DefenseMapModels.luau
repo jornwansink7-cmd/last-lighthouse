@@ -49,6 +49,7 @@ local DefenseMapModels = {
 	TEXTURE_H = "rbxassetid://134129875494481", -- texture of the import of assets/models/defense/DefenseH.fbx (the land in front of the field)
 	TEXTURE_I = "rbxassetid://96585615126376", -- texture of the import of assets/models/defense/DefenseI.fbx (what the enemies arrive in: Config/Arrivals)
 	TEXTURE_J = "rbxassetid://126500245883826", -- the same of assets/models/defense/DefenseJ.fbx
+	TEXTURE_M = "", -- texture of the import of assets/models/defense/DefenseM.fbx (what enemies and bosses shoot: Config/BlockFx)
 	TEXTURE_L = "", -- texture of the import of assets/models/defense/DefenseL.fbx (the ring round the lighthouse)
 	TEXTURE_K = "rbxassetid://90743480249123", -- texture of the import of assets/models/defense/DefenseK.fbx (doors, crystals, what bosses let fall)
 }

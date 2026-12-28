@@ -19,6 +19,7 @@ export type StompConfig = {
 	windup: number, -- seconds of warning
 	radius: number, -- studs the shockwave travels
 	travelTime: number, -- seconds the shockwave needs to reach its radius
+	model: string?, -- how it looks (set DefenseM); nil = what fits the location (Config/BlockFx.locations)
 	ringWidth: number, -- studs: players this close to the passing ring are hit (unless they jump)
 	damage: number,
 	text: string, -- {boss} is replaced by the boss name
@@ -32,6 +33,7 @@ export type LaserConfig = {
 	sweepAngle: number, -- degrees, centred on the target
 	length: number, -- studs along the ground
 	width: number, -- studs: players this close to the beam are hit
+	model: string?, -- a Beam*, Spray* or Swing* of set DefenseM; nil = what fits the location (not for a Swing)
 	style: ("Beam" | "Spray" | "Swing")?, -- how it looks (match/client/BossLaserController); nil = Beam. Only a Swing passes walls
 	damage: number, -- once per player per sweep
 	text: string,
@@ -156,6 +158,7 @@ local Bosses = {
 		} :: StompConfig,
 		Laser = {
 			kind = "Laser",
+			model = "BeamLaser",
 			windup = 1.4,
 			sweepTime = 2,
 			sweepAngle = 100,
@@ -178,6 +181,7 @@ local Bosses = {
 		-- De Spookkapitein (story stage 5)
 		GhostWave = {
 			kind = "Stomp",
+			model = "WaveGhost",
 			color = rgb(120, 255, 190),
 			windup = 1.4,
 			radius = 40,
@@ -188,6 +192,7 @@ local Bosses = {
 		} :: StompConfig,
 		GhostSaber = {
 			kind = "Laser",
+			model = "SwingSabre",
 			style = "Swing",
 			color = rgb(140, 255, 200),
 			windup = 1.3,
@@ -222,6 +227,7 @@ local Bosses = {
 		-- De Rioolreus (story stage 10)
 		SewerWave = {
 			kind = "Stomp",
+			model = "WaveToxic",
 			color = rgb(140, 170, 60),
 			windup = 1.3,
 			radius = 45,
@@ -232,6 +238,7 @@ local Bosses = {
 		} :: StompConfig,
 		ToxicSpray = {
 			kind = "Laser",
+			model = "SprayToxic",
 			style = "Spray",
 			color = rgb(150, 255, 60),
 			windup = 1.3,
@@ -266,6 +273,7 @@ local Bosses = {
 		-- De Sloper (Schrootexpeditie area 1)
 		DemolishStomp = {
 			kind = "Stomp",
+			model = "WaveRock",
 			color = rgb(230, 170, 40),
 			windup = 1.3,
 			radius = 40,
@@ -276,6 +284,7 @@ local Bosses = {
 		} :: StompConfig,
 		BallSwing = {
 			kind = "Laser",
+			model = "SwingBall",
 			style = "Swing",
 			color = rgb(255, 120, 40),
 			windup = 1.4,
@@ -310,6 +319,7 @@ local Bosses = {
 		-- De Ploegbaas (Schrootexpeditie area 2)
 		ForemanStomp = {
 			kind = "Stomp",
+			model = "WaveRock",
 			color = rgb(230, 120, 40),
 			windup = 1.2,
 			radius = 42,
@@ -320,6 +330,7 @@ local Bosses = {
 		} :: StompConfig,
 		ClawSwing = {
 			kind = "Laser",
+			model = "SwingClaw",
 			style = "Swing",
 			color = rgb(255, 150, 60),
 			windup = 1.3,
@@ -354,6 +365,7 @@ local Bosses = {
 		-- De Proefreus (Schrootexpeditie area 3)
 		LabStomp = {
 			kind = "Stomp",
+			model = "WaveToxic",
 			color = rgb(140, 255, 70),
 			windup = 1.1,
 			radius = 44,
@@ -364,6 +376,7 @@ local Bosses = {
 		} :: StompConfig,
 		ToxicBeam = {
 			kind = "Laser",
+			model = "SprayToxic",
 			style = "Spray",
 			color = rgb(150, 255, 90),
 			windup = 1.2,
@@ -398,6 +411,7 @@ local Bosses = {
 		-- De Leviathan (story stage 15)
 		FloodWave = {
 			kind = "Stomp",
+			model = "WaveWater",
 			color = rgb(60, 200, 255),
 			windup = 1.3,
 			radius = 50,
@@ -408,6 +422,7 @@ local Bosses = {
 		} :: StompConfig,
 		WaterJet = {
 			kind = "Laser",
+			model = "SprayWater",
 			style = "Spray",
 			color = rgb(120, 230, 255),
 			windup = 1.3,
@@ -442,6 +457,7 @@ local Bosses = {
 		-- De Vulkaandraak (Defense location 2)
 		LavaStomp = {
 			kind = "Stomp",
+			model = "WaveFire",
 			color = rgb(255, 120, 30),
 			windup = 1.3,
 			radius = 48,
@@ -452,6 +468,7 @@ local Bosses = {
 		} :: StompConfig,
 		FireBreath = {
 			kind = "Laser",
+			model = "SprayFire",
 			style = "Spray",
 			color = rgb(255, 160, 40),
 			windup = 1.3,
@@ -486,6 +503,7 @@ local Bosses = {
 		-- De Kraterwurm (Defense location 3)
 		QuakeRing = {
 			kind = "Stomp",
+			model = "WaveRock",
 			color = rgb(190, 200, 220),
 			windup = 1.5,
 			radius = 50,
@@ -496,6 +514,7 @@ local Bosses = {
 		} :: StompConfig,
 		AcidSpit = {
 			kind = "Laser",
+			model = "SprayToxic",
 			style = "Spray",
 			color = rgb(170, 255, 80),
 			windup = 1.4,
@@ -530,6 +549,7 @@ local Bosses = {
 		-- De IJsmammoet (Defense location 4)
 		IceStomp = {
 			kind = "Stomp",
+			model = "WaveIce",
 			color = rgb(170, 230, 255),
 			windup = 1.4,
 			radius = 50,
@@ -540,6 +560,7 @@ local Bosses = {
 		} :: StompConfig,
 		FrostBreath = {
 			kind = "Laser",
+			model = "SprayFrost",
 			style = "Spray",
 			color = rgb(140, 220, 255),
 			windup = 1.4,
@@ -574,6 +595,7 @@ local Bosses = {
 		-- De Kraken (Defense location 5)
 		TentacleSlam = {
 			kind = "Stomp",
+			model = "WaveWater",
 			color = rgb(70, 235, 225),
 			windup = 1.4,
 			radius = 50,
@@ -584,6 +606,7 @@ local Bosses = {
 		} :: StompConfig,
 		InkJet = {
 			kind = "Laser",
+			model = "SprayInk",
 			style = "Spray",
 			color = rgb(90, 60, 160),
 			windup = 1.4,
@@ -618,6 +641,7 @@ local Bosses = {
 		-- De Zandfarao (Defense location 6)
 		SandWave = {
 			kind = "Stomp",
+			model = "WaveSand",
 			color = rgb(230, 190, 110),
 			windup = 1.3,
 			radius = 50,
@@ -628,6 +652,7 @@ local Bosses = {
 		} :: StompConfig,
 		SunBeam = {
 			kind = "Laser",
+			model = "BeamSun",
 			color = rgb(255, 220, 90),
 			windup = 1.3,
 			sweepTime = 1.9,
@@ -661,6 +686,7 @@ local Bosses = {
 		-- De Spookwachter (Defense location 7)
 		SoulWave = {
 			kind = "Stomp",
+			model = "WaveGhost",
 			color = rgb(120, 255, 190),
 			windup = 1.4,
 			radius = 52,
@@ -671,6 +697,7 @@ local Bosses = {
 		} :: StompConfig,
 		LanternBeam = {
 			kind = "Laser",
+			model = "BeamSun",
 			color = rgb(190, 255, 210),
 			windup = 1.3,
 			sweepTime = 2,
@@ -704,6 +731,7 @@ local Bosses = {
 		-- De Tempelgolem (Defense location 8)
 		TempleQuake = {
 			kind = "Stomp",
+			model = "WaveRock",
 			color = rgb(150, 210, 90),
 			windup = 1.4,
 			radius = 52,
@@ -714,6 +742,7 @@ local Bosses = {
 		} :: StompConfig,
 		JewelBeam = {
 			kind = "Laser",
+			model = "BeamJewel",
 			color = rgb(255, 230, 80),
 			windup = 1.3,
 			sweepTime = 2,
@@ -747,6 +776,7 @@ local Bosses = {
 		-- De Stormfeniks (Defense location 9)
 		ThunderClap = {
 			kind = "Stomp",
+			model = "WaveSpark",
 			color = rgb(255, 240, 140),
 			windup = 1.2,
 			radius = 54,
@@ -757,6 +787,7 @@ local Bosses = {
 		} :: StompConfig,
 		LightningBeam = {
 			kind = "Laser",
+			model = "BeamBolt",
 			color = rgb(190, 220, 255),
 			windup = 1.2,
 			sweepTime = 1.8,
@@ -790,6 +821,7 @@ local Bosses = {
 		-- De Schaduwkoning (Defense location 10)
 		ShadowWave = {
 			kind = "Stomp",
+			model = "WaveVoid",
 			color = rgb(150, 70, 235),
 			windup = 1.2,
 			radius = 56,
@@ -800,6 +832,7 @@ local Bosses = {
 		} :: StompConfig,
 		DarkScythe = {
 			kind = "Laser",
+			model = "SwingScythe",
 			style = "Swing",
 			color = rgb(255, 60, 110),
 			windup = 1.2,

@@ -14,6 +14,19 @@ local BossFx = {
 		flames = 14, -- cubes that jump up from it
 		flameHeight = 2.6,
 	},
+	-- With the models of set DefenseM (Config/BlockFx.looks) instead of cubes. Beams are 10 studs a piece; swings
+	-- are drawn as long as `swings` says and stretched to the attack.
+	models = {
+		beamPiece = 10,
+		beamSpin = 5, -- radians per second
+		flicker = { BeamBolt = 18 } :: { [string]: number }, -- jumps to another angle so many times per second instead
+		beamEnd = 1.1, -- scale of the star at both ends
+		charge = 1.2, -- scale of the star when it is fully charged
+		drops = 32, -- of a spray
+		dropSize = 0.55, -- times the size of the cubes
+		swings = { SwingSabre = 30, SwingBall = 31.5, SwingClaw = 34.5, SwingScythe = 80, SwingTail = 45, SwingVine = 45 } :: { [string]: number },
+		swingTrails = 3,
+	},
 	charge = { size = 2.6, cubes = 10, distance = 7, spin = 5 }, -- the ball that grows at the eyes, and what it pulls in
 	beam = { core = 0.7, shell = 1.7, rings = 12, ringSize = 2.5, ringSpeed = 70, muzzle = 2.6, sparks = 16, sparkSpeed = 18, sparkTime = 0.5 },
 	spray = { cubes = 46, speed = 1.6, from = 0.8, to = 3.4, wobble = 1.4, arc = 3 }, -- speed: times the whole way per second
