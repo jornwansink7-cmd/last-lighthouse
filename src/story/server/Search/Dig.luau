@@ -39,6 +39,10 @@ return function(step: StorySearch.Step, folder: Instance, ctx: Context)
 			ctx.sound("Dig", position)
 			local mound = Util.ghostPart("Mound", Vector3.new(3, 0.6, 3), CFrame.new(position + Vector3.new(0, 0.3, 0)), settings.moundColor, folder, true)
 			mound.Material = Enum.Material.Ground
+			local blocks = Instance.new("StringValue") -- story/client/BlockModelsController
+			blocks.Name = "Blocks"
+			blocks.Value = "Mound"
+			blocks.Parent = mound
 			found += 1
 			ctx.say(ctx.itemText(found) or "Je graaft iets op!")
 			ctx.progress(found, find)

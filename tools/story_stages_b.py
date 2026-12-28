@@ -95,6 +95,12 @@ def stage6():
     mountain+=ground((BOX[0],BOX[1],BOX[2],BOX[3]),roof_h,rock_look,cell=4,bottom=CEIL)
     upper=ground(BOX,up_h,mine_look(UP),cell=2,bottom=up_bottom)
     lower=ground(BOX,low_h,mine_look(LOW),cell=2)
+    # rough walls: on the mountain and in both levels of the mine
+    near_path=lambda x,z: path_dist(x,z,[(p[0],p[1]) for p in PATH])<8 or z<-112
+    mountain+=crags((-136,136,-176,156),out_h,outside_look,cell=4,every=60,seed=61,skip=lambda x,z: in_box(x,z) or near_path(x,z))
+    away=lambda x,z: not(BOX[0]+2<x<BOX[1]-2 and BOX[2]+2<z<BOX[3]-2) or max(abs(x-SHAFT[0]),abs(z-SHAFT[1]))<SHAFT[2]+4
+    upper+=crags(BOX,up_h,mine_look(UP),every=70,seed=62,skip=away)
+    lower+=crags(BOX,low_h,mine_look(LOW),every=60,seed=63,skip=away)
     mountain+=sea()
     def top_at(x,z): return round((outside(x,z) or 0)*2)/2
 
@@ -113,6 +119,7 @@ def stage6():
         part("CallTop",(0.5,1.4,1),(sx-7.4,UP+3,sz-9),RED,NEON),part("CallBottom",(0.5,1.4,1),(sx-7.4,LOW+3,sz-9),RED,NEON),
         {"Name":"Drop","ClassName":"NumberValue","Properties":{"Value":drop}},{"Name":"Needs","ClassName":"StringValue","Properties":{"Value":"Levers"}}])
     deco=[part("ButtonPost",(0.8,3,0.8),(sx-7.4,f+1.5,sz-9),metal,METAL) for f in (UP,LOW)]
+    deco+=[part(n,s,(sx-7.4,f+y,sz-9),col,METAL,GHOST) for f in (UP,LOW) for n,s,y,col in (("ButtonFoot",(1.6,0.4,1.6),0.2,DARK_ROCK),("ButtonBox",(0.9,1.9,1.4),3,c(196,152,70)),("ButtonCap",(1.2,0.3,1.7),4.1,c(84,86,94)))]
 
     props=[]
     def entrance_blocks(f):
@@ -143,24 +150,24 @@ def stage6():
     levers=[]
     for i,n in enumerate(["Hamer","Lamp","Kanarie"]):
         x=10+i*4; z=70+i*1.5
-        levers.append(part(n,(0.5,3.4,0.5),(x,UP+2.2,z),c(190,60,50),METAL))
-        deco+=[part("LeverBase",(1.6,1,1.6),(x,UP+0.5,z),metal,METAL),
+        levers.append(part(n,(0.5,3.4,0.5),(x,UP+2.2,z),c(190,60,50),METAL,children=[looks("Lever")]))
+        deco+=[part("LeverBase",(1.6,1,1.6),(x,UP+0.5,z),metal,METAL),part("LeverFoot",(2,0.3,2),(x,UP+0.15,z),shade(metal,0.7),METAL,GHOST),part("LeverSlot",(0.9,0.2,1.3),(x,UP+1.05,z),c(50,50,56),METAL,GHOST),
                part("LeverSign",(2.4,1,0.2),(x,UP+0.6,z-0.95),WOOD_C,WOOD,children=[sign_text(n)])]
-    hint=part("Hint",(7,3.6,0.4),(-52,UP+5,50.2),c(220,205,170),WOOD)   # front (-Z) looks into the room
+    hint=part("Hint",(7,3.6,0.4),(-52,UP+5,50.2),c(220,205,170),WOOD,children=[looks("Frame")])   # front (-Z) looks into the room
     deco+=[part("HintPost",(0.6,7,0.6),(-52+s*3,UP+3.5,50.6),WOOD_DARK,WOOD) for s in (-1,1)]
     # step Rubble: stones across the lower tunnel
     rubble=[]
     for i,(dx,y,s) in enumerate([(-3.6,1.8,4.4),(0.6,2.2,4.8),(4.4,1.7,4.2),(-2.0,5.6,4.6),(2.8,5.8,4.6),(0.2,9.6,6.4)]):
-        a=math.radians(48); rubble.append(part(f"Stone{i+1}",(s,s*0.95,s),(-34+dx*math.sin(a),LOW+y,82+dx*math.cos(a)),ROCK_B if i%2 else MOUNTAIN,ROCK,turn=48+rng.uniform(-8,8)))
+        a=math.radians(48); rubble.append(part(f"Stone{i+1}",(s,s*0.95,s),(-34+dx*math.sin(a),LOW+y,82+dx*math.cos(a)),ROCK_B if i%2 else MOUNTAIN,ROCK,turn=48+rng.uniform(-8,8),children=[looks("Stone")]))
     # step Camp: tents, bunks and crates; two crates hold something
     CAMP=ROOMS_LOW[1]; boxes=[]
     for i,(kind,dx,dz,t) in enumerate([("crate",-14,8,120),("chest",-8,14,170),("barrel",6,14,200),("crate",14,4,260),("chest",12,-10,320),("drawer",-4,-16,10),("barrel",-16,-6,80)]):
         boxes.append(container(kind,f"{kind.capitalize()}{i+1}",Frame(CAMP[0]+dx,LOW,CAMP[1]+dz,t)))
-    deco+=[cylinder("FireRing",0.6,2.2,(CAMP[0],LOW+0.3,CAMP[1]),STONE,COBBLE),
+    deco+=campfire(CAMP[0],LOW,CAMP[1],2.2)+[
            part("LanternGlow",(1.2,1.2,1.2),(CAMP[0],LOW+1.2,CAMP[1]),c(255,150,70),NEON,GHOST,[light(34,1.4,c(255,160,80))])]
     for (dx,dz,t) in [(5,4,40),(-5,5,-40),(0,-7,180)]:
-        deco+=[part("Bedroll",(2.4,0.5,5),(CAMP[0]+dx,LOW+0.25,CAMP[1]+dz),c(110,90,120) if dx>0 else c(80,110,100),FABRIC,turn=t)]
-    gate=[part("Planks",(0.8,3,13),(-86,LOW+1.5+i*3.1,44),WOOD_C if i%2 else WOOD_DARK,PLANKS,tilt=rng.uniform(-4,4)) for i in range(5)]
+        deco+=bedroll(CAMP[0]+dx,LOW,CAMP[1]+dz,t,c(110,90,120) if dx>0 else c(80,110,100))
+    gate=[part("Planks",(0.8,3,13),(-86,LOW+1.5+i*3.1,44),WOOD_C if i%2 else WOOD_DARK,PLANKS,tilt=rng.uniform(-4,4),children=[looks("PlankZ")]) for i in range(5)]
 
     lanterns=[]
     for i,(x,z,dx,dz) in enumerate(along([(p[0],p[1]) for p in PATH[1:-1]],26)):
@@ -219,7 +226,7 @@ def stage7():
         return BED
     def look(top,x,z):
         if top<-1.2: return ("SeaBed",c(60,100,130),SAND)
-        if top<1: return ("IceEdge",ICE_D,GLASS)
+        if top<1: return ("IceEdge",ICE_D,GLACIER)   # (Ice is slippery, this is not)
         d=floe(x,z)
         if d>=0: return ("IceBridge",ICE_C,ICE)
         if noise(x+40,z-10,1.2)>1.0 and d<-3: return ("IcePatch",ICE_C,ICE)
@@ -267,7 +274,7 @@ def stage7():
         pts=[(12,-68)]+way(*names)[0:]
         pts[1]=(12+(-6,6,0)[i],-60)
         ch=[hidden(f"P{k+1}",(1,1,1),(x,TOP+1,z)) for k,(x,z) in enumerate(pts)]
-        ch.append(part("End",(2,1.6,1.4),(end[0],top_at(*end)+0.8,end[1]),c(150,70,50),FABRIC))
+        ch.append(part("End",(2,1.6,1.4),(end[0],top_at(*end)+0.8,end[1]),c(150,70,50),FABRIC,children=[looks("Backpack")]))
         trails.append(folder(f"Trail{i+1}",ch))
     # step Dig: boxes well inside the floes
     areas=[hidden(f"Area{n}",(r*1.1,2,r*1.1),(x,TOP+1,z)) for n,(x,z,r) in FLOES.items() if n in ("C","D","E","F","G")]
@@ -276,7 +283,10 @@ def stage7():
         f=Frame(x,TOP+0.3,z,face); boxes.append(container(("chest","crate","chest")[i],f"{('Chest','Crate','Chest')[i]}{i+1}",Frame(*f.at(0,0,-2.6),face)))
     for i,(kind,dx,dz,t) in enumerate([("crate",-8,-6,30),("barrel",9,-5,0),("crate",12,-12,60)]):
         boxes.append(container(kind,f"{kind.capitalize()}{i+4}",Frame(CX+dx,TOP,CZ+dz,t)))
-    deco+=[cylinder("FireRing",0.6,2,(CX,TOP+0.3,CZ+2),STONE,COBBLE),part("Pot",(1.6,1.4,1.6),(CX,TOP+1.3,CZ+2),c(60,60,66),METAL)]
+    iron=c(66,68,76)
+    deco+=campfire(CX,TOP,CZ+2,2)+[part("Pot",(1.6,1.2,1.6),(CX,TOP+1.5,CZ+2),iron,METAL),part("PotRim",(1.9,0.25,1.9),(CX,TOP+2.1,CZ+2),shade(iron,1.3),METAL,GHOST),
+        part("Soup",(1.4,0.1,1.4),(CX,TOP+2.25,CZ+2),c(190,120,60),SMOOTH,GHOST),part("Spoon",(0.2,1.4,0.2),(CX+0.4,TOP+2.7,CZ+2.2),WOOD_C,WOOD,GHOST,roll=-20),
+        part("LanternGlow",(1.1,0.7,1.1),(CX,TOP+0.7,CZ+2),c(255,150,70),NEON,GHOST,[light(18,0.8,c(255,160,80))])]
 
     lanterns=[]
     for i,(x,z) in enumerate([(-7,-136),(-30,-84),(4,-52),(56,-70),(30,2),(60,16),(16,50),(-48,56),(-10,82),(14,112),(-24,-38)]):
@@ -357,7 +367,7 @@ def stage8():
     fort.append(part("RoomRoof",(RW,1,13),(fx,TOP+H-0.5,rz+5.5),c(110,102,92),COBBLE)); fort.append(part("RoomLintel",(8,2.6,2),(fx,TOP+H-2.3,rz),c(122,114,102),COBBLE))
     cracked=[]
     for i in range(6):
-        cracked.append(part(f"Crack{i+1}",(3.9,2.4,1.6),(fx-2+(i%2)*4,TOP+1.2+(i//2)*2.45,rz-0.3),c(168,148,118) if i%3 else c(150,132,106),ROCK,turn=rng.uniform(-3,3)))
+        cracked.append(part(f"Crack{i+1}",(3.9,2.4,1.6),(fx-2+(i%2)*4,TOP+1.2+(i//2)*2.45,rz-0.3),c(168,148,118) if i%3 else c(150,132,106),ROCK,turn=rng.uniform(-3,3),children=[looks("WallStone")]))
     chests=[container("chest",f"Chest{i+1}",Frame(fx-6+i*6,TOP,rz+7,180)) for i in range(3)]
     deco+=[model("Gold",[part("GoldGlow",(3,0.8,3),(fx+dx,TOP+0.4,rz+9),c(255,200,60),NEON,GHOST,[light(16,0.8,c(255,200,90))] if dx==0 else None),dress("GoldPile",fx+dx,TOP,rz+9,dx*40)]) for dx in (-3,0,3)]
     # the gate itself: Safe with a keypad beside it (Body), a door that swings (Door, Hinge)
@@ -375,7 +385,7 @@ def stage8():
         f=Frame(x,top_at(x,z),z,turn); plan_id="PirateHutRum" if i%2 else "PirateHut"; w,d=PLANS[plan_id].w,PLANS[plan_id].d
         m,_=building(f"Hut{i+1}",plan_id,f,c(128,98,66) if i%2 else c(146,112,76),c(150,126,70),glow=0.4)
         buildings.append(m)
-        notes.append(f.part(f"Note{i+1}",(2.4,1.8,0.2),(-w/2+2.8,4.4,-d/2+1.15),c(230,220,190),SMOOTH,turn=180))   # on the back wall, inside
+        notes.append(f.part(f"Note{i+1}",(2.4,1.8,0.2),(-w/2+2.8,4.4,-d/2+1.15),c(230,220,190),SMOOTH,turn=180,children=[looks("Note")]))   # on the back wall, inside
     y=VILLAGE_Y(top_at)
     deco+=[model("Fire",[cylinder("FirePit",0.8,2.6,(0,y+0.4,12),STONE,COBBLE),part("LanternGlow",(1.4,1.2,1.4),(0,y+1.4,12),c(255,150,70),NEON,GHOST,[light(34,1.3,c(255,160,80))]),dress("PirateFire",0,y,12,20)]),
            model("PirateFlag",[part("FlagPole",(0.5,16,0.5),(9,y+8,14),WOOD_DARK,WOOD),part("RedFlag",(5,3,0.15),(11.7,y+14,14),RED,FABRIC,props=GHOST),dress("PirateFlag",9,y,14)])]

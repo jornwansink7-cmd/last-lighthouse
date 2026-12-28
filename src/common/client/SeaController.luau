@@ -22,7 +22,7 @@ local function noise(x: number, z: number): number
 end
 
 local function add(instance: Instance)
-	if instance.Name ~= config.name or not instance:IsA("Part") or not table.find(config.materials, instance.Material) then
+	if not table.find(config.names, instance.Name) or not instance:IsA("Part") or not table.find(config.materials, instance.Material) then
 		return
 	end
 	table.insert(seas, instance)
@@ -32,7 +32,7 @@ local function add(instance: Instance)
 		texture.Face = Enum.NormalId.Top
 		texture.Texture = config.texture
 		texture.StudsPerTileU, texture.StudsPerTileV = layer.studs, layer.studs
-		texture.Color3 = layer.color
+		texture.Color3 = instance.Color:Lerp(if layer.mix > 0 then Color3.new(1, 1, 1) else Color3.new(), math.abs(layer.mix))
 		texture.Transparency = layer.transparency
 		texture.Parent = instance
 		table.insert(layers, { texture = texture, speed = layer.speed, studs = layer.studs })
@@ -50,14 +50,16 @@ local function add(instance: Instance)
 	end)
 end
 
+-- The highest water at a place (a swamp lies above the sea).
 local function seaAt(x: number, z: number): Part?
+	local best: Part? = nil
 	for _, sea in seas do
 		local offset = sea.Position
-		if math.abs(x - offset.X) < sea.Size.X / 2 and math.abs(z - offset.Z) < sea.Size.Z / 2 then
-			return sea
+		if math.abs(x - offset.X) < sea.Size.X / 2 and math.abs(z - offset.Z) < sea.Size.Z / 2 and (not best or offset.Y > best.Position.Y) then
+			best = sea
 		end
 	end
-	return nil
+	return best
 end
 
 function SeaController:Start()

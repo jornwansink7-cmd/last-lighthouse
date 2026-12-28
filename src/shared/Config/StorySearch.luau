@@ -205,7 +205,7 @@ StorySearch.marks = {
 StorySearch.trail = {
 	spacing = 3, -- studs between two prints
 	side = 0.7, -- studs left and right of the line
-	size = Vector3.new(0.9, 0.08, 1.5),
+	size = Vector3.new(0.9, 0.24, 1.5), -- thicker than the loose boards of a boardwalk
 	color = Color3.fromRGB(70, 55, 45),
 	searchTime = 2,
 }

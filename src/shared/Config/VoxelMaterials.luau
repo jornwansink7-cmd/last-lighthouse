@@ -30,15 +30,16 @@ local VoxelMaterials = {
 		CrackedLava = "Lava", Fabric = "Weave",
 	} :: { [string]: string },
 
-	-- The sea: parts with this name and one of these materials get moving voxels on top, and around the camera
+	-- The sea and other water: parts with one of these names and one of these materials get moving voxels on top, and around the camera
 	-- blocks go up and down like waves.
 	sea = {
-		name = "Sea",
+		names = { "Sea", "WaterTop", "Swamp" },
 		materials = { Enum.Material.Glass, Enum.Material.SmoothPlastic }, -- (in some Defense maps the "Sea" is sand or ice)
 		texture = "rbxassetid://130173558782896",
-		layers = { -- two pictures that slide over each other (studs per second)
-			{ studs = 48, color = Color3.fromRGB(150, 235, 235), transparency = 0.45, speed = Vector2.new(1.1, 0.5) },
-			{ studs = 32, color = Color3.fromRGB(20, 90, 120), transparency = 0.35, speed = Vector2.new(-0.6, 0.9) },
+		layers = { -- two pictures that slide over each other (studs per second); mix: from the colour of the
+			-- water towards white, or below 0 towards black
+			{ studs = 48, mix = 0.45, transparency = 0.45, speed = Vector2.new(1.1, 0.5) },
+			{ studs = 32, mix = -0.35, transparency = 0.35, speed = Vector2.new(-0.6, 0.9) },
 		},
 		waves = {
 			cell = 15, -- one block per this many studs

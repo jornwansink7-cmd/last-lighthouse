@@ -20,7 +20,7 @@ sys.dont_write_bytecode = True
 from story_buildings_plan import PLANS, FLOOR, WALL, LAMP, door_lamp, footprint  # floor plans, shared with the voxel models
 
 PLASTIC=256; SMOOTH=272; NEON=288; WOOD=512; PLANKS=528; SLATE=800; CONCRETE=816; COBBLE=880
-ROCK=896; METAL=1088; MUD_M=1344; FABRIC=1312; GRASS=1280; SAND=1296; ICE=1536; SNOW=1328; BRICK=848; GROUND=1360; GLASS=1568; MUD=1344
+ROCK=896; METAL=1088; MUD_M=1344; FABRIC=1312; GRASS=1280; SAND=1296; ICE=1536; SNOW=1328; BRICK=848; GROUND=1360; GLASS=1568; MUD=1344; GLACIER=1552
 CYLINDER=2; BALL=0
 FRONT_FACE=5  # NormalId.Front
 
@@ -79,6 +79,10 @@ class Frame:
         return (self.x+r[0][0]*lx+r[0][2]*lz, self.y+ly, self.z+r[2][0]*lx+r[2][2]*lz)
     def part(self,name,size,local,color,material=PLASTIC,props=None,children=None,tilt=0,roll=0,turn=0):
         return part(name,size,self.at(*local),color,material,props,children,turn=self.turn+turn,tilt=tilt,roll=roll)
+
+def looks(model_id):
+    """Child of a part: it is drawn as this model of blocks (Config/BlockModels), wherever it goes."""
+    return {"Name":"Blocks","ClassName":"StringValue","Properties":{"Value":model_id}}
 
 def dress(model_id,x,y,z,turn=0):
     """Inside a block model: lay this voxel model (set StoryMapD, assets/blender/story_map_shapes_d.py)
@@ -327,6 +331,29 @@ def crags(bounds,height,look,skip=None,seed=1,cell=2,least=3,every=6.0,deepest=1
                         out.append(part("Crag",(d+0.4,h,w) if dx else (w,h,d+0.4),pos,shade(rgb,rng.choice((0.84,0.92,1.06,1.14))),mat,dict(GHOST)))
             x+=cell
         z+=cell
+    return out
+
+def campfire(x,y,z,r):
+    """A ring of stones with crossed logs; the glow comes from the map."""
+    out=[]
+    for i in range(9):
+        a=math.radians(i*40+7); s=(1.1,0.8,1.3)[i%3]
+        out.append(part("FireStone",(s,0.6+0.2*(i%2),s*0.8),(x+math.sin(a)*r,y+0.35,z+math.cos(a)*r),shade(STONE,(0.8,1,1.15)[i%3]),ROCK,turn=i*40+7))
+    for t in (20,80,140): out.append(part("Log",(0.5,0.5,r*1.5),(x,y+0.35+t/400,z),WOOD_C if t==80 else WOOD_DARK,WOOD,GHOST,turn=t))
+    return out
+
+def bedroll(x,y,z,turn,color):
+    f=Frame(x,y,z,turn)
+    return [f.part("Bedroll",(2.4,0.4,5),(0,0.2,0),shade(color,0.8),FABRIC),f.part("Blanket",(2.6,0.3,3.2),(0,0.5,0.8),color,FABRIC,GHOST),
+            f.part("Fold",(2.6,0.2,0.6),(0,0.7,-0.6),shade(color,1.3),FABRIC,GHOST),f.part("Pillow",(1.8,0.4,0.9),(0,0.6,-1.8),c(214,204,182),FABRIC,GHOST)]
+
+def boards(f,width,length,top,color,rng,every=2.4):
+    """Loose boards on a wooden floor (local Z = the way you walk): some stick out, no two alike."""
+    out=[]; z=-length/2+every/2
+    while z<length/2:
+        w=width+rng.choice((-0.6,0,0.4,0.8)); h=rng.choice((0.12,0.16,0.2))
+        out.append(f.part("Board",(w,h,rng.choice((0.8,1,1.3))),(rng.choice((-0.2,0,0.2)),top+h/2-0.04,z+rng.uniform(-0.4,0.4)),shade(color,rng.choice((0.78,0.88,1.1,1.2))),WOOD,GHOST))
+        z+=every
     return out
 
 PALMS=[("PalmTall",13,3.5),("PalmBent",11,5.5)]  # height and bend, as in story_map_shapes_d.py
@@ -751,7 +778,7 @@ def stage2():
     items=[]
     for name,size,color,spots in ITEMS:
         for (x,z) in spots:
-            items.append(part(name,size,(x+2.5,top_at(x+2.5,z)+size[1]/2,z),color,METAL))
+            items.append(part(name,size,(x+2.5,top_at(x+2.5,z)+size[1]/2,z),color,METAL,children=[looks(name)]))
     goal=hidden("Goal",(10,8,8),hut.at(0,4,0))
 
     lanterns=[]
@@ -792,17 +819,20 @@ def stage2():
 
 def boardwalk(points,top=1.5,width=5,color=None):
     """Planks along a polyline on posts, a square at every corner."""
-    out=[]; col=color or c(116,90,60)
+    out=[]; col=color or c(116,90,60); rng=random.Random(len(points)*31+int(points[0][0]*7+points[-1][1]))
     for i in range(len(points)-1):
         (ax,az),(bx,bz)=points[i],points[i+1]
         l=math.hypot(bx-ax,bz-az); turn=math.degrees(math.atan2(bx-ax,bz-az))
         out.append(part("Boardwalk",(width,0.6,l),((ax+bx)/2,top-0.3,(az+bz)/2),col,PLANKS,turn=turn))
+        out+=boards(Frame((ax+bx)/2,0,(az+bz)/2,turn),width,max(1,l-width),top,col,rng)
         n=max(1,int(l//8))
         for k in range(n+1):
             t=k/n; x,z=ax+(bx-ax)*t,az+(bz-az)*t
             for s in (-1,1):
                 ox,oz=math.cos(math.radians(turn))*s*(width/2-0.4),-math.sin(math.radians(turn))*s*(width/2-0.4)
                 out.append(part("Post",(0.6,4,0.6),(x+ox,top-2.4,z+oz),WOOD_DARK,WOOD))
+                if 0<k<n: # the heads of the posts, looks only
+                    out.append(part("PostHead",(0.8,1.2 if (k+s)%3 else 1.8,0.8),(x+ox*1.12,top+0.3,z+oz*1.12),shade(WOOD_DARK,1.2),WOOD,GHOST,turn=turn))
     for (x,z) in points:
         out.append(part("Boardwalk",(width+0.6,0.6,width+0.6),(x,top-0.32,z),col,PLANKS))
     return out
@@ -884,16 +914,17 @@ def stage3():
     deco+=[part("Stair",(5,0.4,1.4),(HOUSE[0],WALK+0.2+i*0.4,HOUSE[1]-16+i*1.4),c(110,86,58),PLANKS) for i in range(5)]
     deco.append(part("LanternGlow",(0.8,0.8,0.8),(HOUSE[0]+3.8,HOUSE_TOP+5.6,HOUSE[1]-7.2),WARM,NEON,props=GHOST,children=[light(14,0.8,WARM)]))
     # planks nailed across the door (local +Z of the house frame is south: the door)
-    door_planks=[hf.part(f"Plank{i+1}",(5.6,0.9,0.5),(0,1.2+i*1.9,6.4),c(140,110,70),PLANKS,roll=rng.uniform(-8,8)) for i in range(3)]
+    door_planks=[hf.part(f"Plank{i+1}",(5.6,0.9,0.5),(0,1.2+i*1.9,6.4),c(140,110,70),PLANKS,roll=rng.uniform(-8,8),children=[looks("Plank")]) for i in range(3)]
 
     # the three trails and where they end (a dropped bag)
     def trail(points,end):
         ch=[hidden(f"P{i+1}",(1,1,1),(x,WALK,z)) for i,(x,z) in enumerate(points)]
-        ex,ez=end; ch.append(part("End",(1.6,1.0,1.2),(ex,WALK+0.5,ez),c(110,90,60),FABRIC))
+        ex,ez=end; ch.append(part("End",(1.6,1.0,1.2),(ex,WALK+0.7,ez),c(110,90,60),FABRIC,children=[looks("Backpack")]))
         return ch
     trails=[folder("Trail1",trail(WEST[:-1],WEST[-1])),folder("Trail2",trail(MIDDLE[:-1],MIDDLE[-1])),folder("Trail3",trail(EAST[:-1],EAST[-1]))]
     for (x,z) in (WEST[-1],MIDDLE[-1],EAST[-1]):
         deco.append(part("Platform",(9,0.6,9),(x,WALK-0.3,z),c(116,90,60),PLANKS))
+        deco+=boards(Frame(x,0,z,90),9,8,WALK,c(116,90,60),random.Random(int(x)))
 
     lanterns=[]
     for i,(x,z) in enumerate([(0,-140),(-14,-112),(-8,-92),(-34,-80),(22,-84),(-4,-66),(-58,20),(10,30),(26,52),(62,8),(14,70)]):
@@ -1005,7 +1036,7 @@ def stage4():
     for i,(a,b) in enumerate([(0,1),(1,2),(2,3)]):
         for g in (a,b):
             gx,gz=GULLIES[g]; ox,oz=rng.uniform(-4,4),rng.uniform(-4,4)
-            pages.append(part(f"Logboekbladzijde {i+1}",(1.4,0.3,1.0),(gx+ox,FLOOR+0.6,gz+oz),c(236,226,196),SMOOTH))
+            pages.append(part(f"Logboekbladzijde {i+1}",(1.4,0.3,1.0),(gx+ox,FLOOR+0.6,gz+oz),c(236,226,196),SMOOTH,children=[looks("Page")]))
     deep=[hidden("Deep",(36,10,36),(gx,FLOOR+4.5,gz)) for gx,gz in GULLIES]
     glows=[part("PageGlow",(0.6,0.6,0.6),(gx,FLOOR+1.5,gz),c(150,230,255),NEON,props=GHOST,children=[light(16,1.2,c(150,230,255))]) for gx,gz in GULLIES]
     deco+=glows
@@ -1071,6 +1102,7 @@ def stage5():
         if top>4.5: return ("Rock",STONE_D,ROCK)
         return ("Grass",GRASS_DARK,GRASS)
     land=ground((-112,140,-174,162),height,look,cell=4)
+    land+=crags((-112,140,-174,162),height,look,cell=4,least=2,every=16,seed=8)
     land+=sea()
     def top_at(x,z): return round((height(x,z) or 0)*2)/2
 
@@ -1078,7 +1110,14 @@ def stage5():
     x0,x1,z0,z1=QUAY
     quay=[part("Quay",(x1-x0,6,z1-z0),((x0+x1)/2,QUAY_TOP-3,(z0+z1)/2),c(96,96,104),COBBLE)]
     for z in range(z0+6,z1,12):
-        if abs(z-113)>8: quay.append(part("Bollard",(1.2,1.6,1.2),(x1-3,QUAY_TOP+0.8,z),c(50,50,56),METAL))
+        if abs(z-113)>8:
+            iron=c(62,62,70)
+            quay+=[part("Bollard",(1.2,1.6,1.2),(x1-3,QUAY_TOP+0.8,z),iron,METAL),part("BollardFoot",(1.8,0.4,1.8),(x1-3,QUAY_TOP+0.2,z),shade(iron,0.8),METAL,GHOST),
+                   part("BollardHead",(1.8,0.5,1.8),(x1-3,QUAY_TOP+1.7,z),shade(iron,1.2),METAL,GHOST),part("Rope",(1.5,0.5,1.5),(x1-3,QUAY_TOP+1,z),c(168,140,92),FABRIC,GHOST)]
+    # rough stones along the edge of the quay
+    quay+=crags((x0-4,x1+4,z0-4,z1+4),lambda x,z: QUAY_TOP if x0<x<x1 and z0<z<z1 else None,lambda top,x,z: ("Quay",c(96,96,104),COBBLE),
+                skip=lambda x,z: z<z0+2,seed=6,every=5,deepest=0.5)
+    quay+=[part("QuayStone",(1.5+(i%3),0.3,1.6),(x0+1+i*6.1,QUAY_TOP+0.05,z1-1),shade(c(96,96,104),(0.85,1.1,1.2)[i%3]),COBBLE,GHOST) for i in range(11)]
     for i,top in enumerate((1.6,0.6,-0.4)):  # broad steps from the beach up to the quay (south side)
         quay.append(part("QuayStep",(x1-x0,top+5,3),((x0+x1)/2,(top-5)/2,z0-1.5-i*3),c(90,90,98),COBBLE))
     for i,top in enumerate((3.7,4.9)):  # steps up to the deck for players
@@ -1109,9 +1148,13 @@ def stage5():
     deco=[]
     cz1=sz-L/2+14
     df=Frame(sx,DECK,cz1-0.5,0)
-    cabin_door=model("CabinDoor",[df.part("Door",(4.8,6.4,0.4),(0,3.2,0),c(40,46,50),PLANKS),
-        df.part("Lock",(0.8,1,0.6),(-1.6,3.2,0.45),c(150,140,90),METAL),
+    cabin_door=model("CabinDoor",[df.part("Door",(4.8,6.4,0.4),(0,3.2,0),c(40,46,50),PLANKS,children=[looks("Door")]),
+        df.part("Lock",(0.8,1,0.6),(-1.6,3.2,0.45),c(150,140,90),METAL,children=[looks("Padlock")]),
         df.part("Hinge",(0.2,6.4,0.2),(2.4,3.2,0),c(255,80,80),props=HIDDEN)])
+    ty,tz=DECK+2.6,cz1-7
+    deco+=[part("TableLeg",(0.4,2.4,0.4),(sx+a*1.6,DECK+1.2,tz+b*0.8),c(48,38,30),WOOD) for a in (-1,1) for b in (-1,1)]
+    deco+=[part("Chart",(2.2,0.08,1.6),(sx-0.6,ty+0.24,tz),c(206,190,146),SMOOTH,GHOST),part("ChartSea",(1.2,0.08,0.9),(sx-0.7,ty+0.28,tz+0.1),c(96,140,140),SMOOTH,GHOST),
+           part("Candle",(0.3,0.7,0.3),(sx+1.3,ty+0.5,tz-0.4),c(226,220,200),SMOOTH,GHOST),part("Flame",(0.2,0.3,0.2),(sx+1.3,ty+1,tz-0.4),c(120,255,170),NEON,GHOST)]
     deco+=[part("CabinTable",(4,0.4,2.4),(sx,DECK+2.6,cz1-7),c(60,48,36),WOOD),
            part("LanternGlow",(0.8,0.8,0.8),(sx+4,DECK+5,cz1-9),c(120,255,170),NEON,props=GHOST,children=[light(14,1,c(120,255,170))])]
 
@@ -1143,9 +1186,12 @@ def stage5():
             nx,nz=min(((px,pz) for px,pz in PATH),key=lambda p:math.hypot(p[0]-x,p[1]-z))
             face=math.degrees(math.atan2(nx-x,nz-z))
             f=Frame(x,top_at(x,z),z,face)
-            deco.append(f.part("Standing",(2.4,4.5,1.2),(0,2.25,0),c(96,98,104),SLATE))
+            grey=c(96,98,104)
+            deco+=[f.part("Standing",(2.4,4.5,1.2),(0,2.25,0),grey,SLATE),f.part("StandingFoot",(3,0.9,1.8),(0.1,0.4,0),shade(grey,0.85),SLATE,GHOST),
+                   f.part("StandingTop",(1.6,0.7,1),(-0.2,4.7,0),shade(grey,1.1),SLATE,GHOST),f.part("StandingSide",(0.5,2,1),(1.35,1.7,0),shade(grey,0.92),SLATE,GHOST),
+                   f.part("StandingSide",(0.4,1.4,0.9),(-1.3,3.1,0),shade(grey,1.08),SLATE,GHOST),f.part("Moss",(1.3,0.25,1.3),(0.5,4.45,0),c(88,110,66),GRASS,GHOST)]
             marks.append(f.part(f"Mark{i+1}",(1.4,1.4,0.1),(0,2.8,0.66),c(255,255,255),props=GHOST))
-    reveal=cf.part("Reveal",(1.2,0.4,0.6),(0,2.2,-5),c(200,180,90),METAL)
+    reveal=cf.part("Reveal",(1.2,0.4,0.6),(0,2.2,-5),c(200,180,90),METAL,children=[looks("Key")])
 
     lanterns=[]
     for i,(x,z) in enumerate([(4,-138),(-16,-96),(-10,-40),(14,4),(18,74),(40,104),(56,132)]):
