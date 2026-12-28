@@ -529,7 +529,8 @@ local LobbyModels = {
 	-- (PotionMenuController; the server checks it in PotionShopService)
 	brewer = {
 		model = "FrogBrewer",
-		offset = v(0, 1.6, -4), -- from the PotionHut spot: on the crate behind the cauldron
+		offset = v(0, 1.6, -3.5), -- from the PotionHut spot: on the crate behind the cauldron
+		scale = 1.5, -- times the size of the model: else he disappears behind the cauldron
 		distance = 90, -- studs from the camera: further away he stands still
 		lookRange = 22, -- studs: closer than this he looks at you
 		lookAngle = 60, -- degrees he turns his head at most

@@ -190,6 +190,13 @@ return {
 	FlowersWarm = {
 		Body = { mesh = "rbxassetid://92178700655772", size = Vector3.new(4.8, 0.9, 5.4), center = Vector3.new(-0.3, 0.45, 0), joint = Vector3.new(0, 0, 0) },
 	},
+	FrogBrewer = {
+		Body = { mesh = "rbxassetid://128184972126885", size = Vector3.new(2, 1.9, 1.6), center = Vector3.new(0, 0.95, 0), joint = Vector3.new(0, 0.2, 0) },
+		Eyes = { mesh = "rbxassetid://78205568990176", size = Vector3.new(1.2, 0.3, 0.2), center = Vector3.new(0, 2.75, -0.5), joint = Vector3.new(0, 1.7, 0), glow = Color3.fromHex("#211F26") },
+		Head = { mesh = "rbxassetid://76223674002679", size = Vector3.new(1.8, 1.3, 1.4), center = Vector3.new(0, 2.35, -0.1), joint = Vector3.new(0, 1.7, 0) },
+		LeftArm = { mesh = "rbxassetid://134072176703422", size = Vector3.new(0.6, 0.9, 1.3), center = Vector3.new(-0.7, 1.45, -0.55), joint = Vector3.new(-0.7, 1.5, 0) },
+		RightArm = { mesh = "rbxassetid://112650631267257", size = Vector3.new(1, 1.3, 3.1), center = Vector3.new(0.4, 1.95, -1.45), joint = Vector3.new(0.7, 1.5, 0) },
+	},
 	Garden = {
 		Crops = { mesh = "rbxassetid://77614773876541", size = Vector3.new(13.8, 5.4, 12), center = Vector3.new(-0.3, 3.6, 0), joint = Vector3.new(0, 0, 0) },
 		Fence = { mesh = "rbxassetid://139665721267195", size = Vector3.new(15, 3.3, 15), center = Vector3.new(0, 1.65, 0), joint = Vector3.new(0, 0, 0) },
@@ -372,6 +379,29 @@ return {
 	PlazaOldB = {
 		Floor = { mesh = "rbxassetid://85221166430366", size = Vector3.new(20.5, 0.5, 22.5), center = Vector3.new(0.25, 0.25, 27.25), joint = Vector3.new(0, 0, 0) },
 		Gear = { mesh = "rbxassetid://81328163502838", size = Vector3.new(18.5, 0.5, 22), center = Vector3.new(-1.25, 0.75, 27.5), joint = Vector3.new(0, 0, 0) },
+	},
+	PotionHut = {
+		Base = { mesh = "rbxassetid://87421486886774", size = Vector3.new(9.6, 0.4, 9.6), center = Vector3.new(0, 0.2, 1.2), joint = Vector3.new(0, 0, 0) },
+		Cauldron = { mesh = "rbxassetid://131617349469774", size = Vector3.new(4.8, 3.2, 4), center = Vector3.new(0, 2, -6.8), joint = Vector3.new(0, 0, 0) },
+		CauldronGlow = { mesh = "rbxassetid://123834580092470", size = Vector3.new(2.4, 0.4, 2.4), center = Vector3.new(0, 3, -6.8), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#B47CFF") },
+		CauldronGlow2 = { mesh = "rbxassetid://106654159312299", size = Vector3.new(2, 0.4, 1.6), center = Vector3.new(-0.2, 3.4, -6.8), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#E0A8FF") },
+		Chimney = { mesh = "rbxassetid://128614348411858", size = Vector3.new(2.4, 11.2, 2.4), center = Vector3.new(4, 10.4, 3.6), joint = Vector3.new(0, 0, 0) },
+		Fire = { mesh = "rbxassetid://82982406009723", size = Vector3.new(4.8, 0.8, 4.8), center = Vector3.new(0, 0.4, -6.8), joint = Vector3.new(0, 0, 0) },
+		FireGlow = { mesh = "rbxassetid://138505128398574", size = Vector3.new(3.6, 0.4, 3.2), center = Vector3.new(-0.2, 0.2, -6.4), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#FFA020") },
+		Front = { mesh = "rbxassetid://78553839631688", size = Vector3.new(8, 5.2, 1.2), center = Vector3.new(0, 3, -2.2), joint = Vector3.new(0, 0, 0) },
+		FrontGlow = { mesh = "rbxassetid://107831481993522", size = Vector3.new(2.4, 2.4, 0.4), center = Vector3.new(1.6, 3.6, -1.8), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#3FBF8A") },
+		FrontGlow2 = { mesh = "rbxassetid://102786874204474", size = Vector3.new(0.8, 0.8, 0.4), center = Vector3.new(-2.8, 4, -2.2), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#B47CFF") },
+		Garland = { mesh = "rbxassetid://97658949708153", size = Vector3.new(12, 3.2, 1.2), center = Vector3.new(0, 4.8, -2.2), joint = Vector3.new(0, 0, 0) },
+		GarlandGlow = { mesh = "rbxassetid://127924152344044", size = Vector3.new(12, 1.2, 1.2), center = Vector3.new(0, 4.2, -2.2), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#DE8A2C") },
+		House = { mesh = "rbxassetid://100843413962815", size = Vector3.new(8.8, 6, 7.2), center = Vector3.new(0, 3.4, 2), joint = Vector3.new(0, 0, 0) },
+		Roof = { mesh = "rbxassetid://124068333282770", size = Vector3.new(11.6, 12.4, 9.6), center = Vector3.new(-0.2, 11.8, 2), joint = Vector3.new(0, 0, 0) },
+		Side = { mesh = "rbxassetid://70565739533038", size = Vector3.new(15.6, 7.2, 13.6), center = Vector3.new(0.2, 3.6, -1.2), joint = Vector3.new(0, 0, 0) },
+	},
+	PotionHutRuin = {
+		Base = { mesh = "rbxassetid://80568407407995", size = Vector3.new(9.6, 0.4, 8), center = Vector3.new(0, 0.2, 2), joint = Vector3.new(0, 0, 0) },
+		House = { mesh = "rbxassetid://78768726202631", size = Vector3.new(8.8, 5.2, 7.2), center = Vector3.new(0, 3, 2), joint = Vector3.new(0, 0, 0) },
+		Junk = { mesh = "rbxassetid://121111115920615", size = Vector3.new(14, 4.4, 14.8), center = Vector3.new(-0.2, 2.2, -1.4), joint = Vector3.new(0, 0, 0) },
+		Roof = { mesh = "rbxassetid://108223599074873", size = Vector3.new(9.2, 8.8, 9.6), center = Vector3.new(2.6, 4.8, 1.2), joint = Vector3.new(0, 0, 0) },
 	},
 	QuestBoard = {
 		Board = { mesh = "rbxassetid://88945772524854", size = Vector3.new(7.8, 7.2, 3), center = Vector3.new(0.1, 3.6, 0.3), joint = Vector3.new(0, 0, 0) },

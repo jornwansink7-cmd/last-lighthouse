@@ -51,9 +51,9 @@ local DefenseMapModels = {
 	TEXTURE_H = "rbxassetid://134129875494481", -- texture of the import of assets/models/defense/DefenseH.fbx (the land in front of the field)
 	TEXTURE_I = "rbxassetid://96585615126376", -- texture of the import of assets/models/defense/DefenseI.fbx (what the enemies arrive in: Config/Arrivals)
 	TEXTURE_J = "rbxassetid://126500245883826", -- the same of assets/models/defense/DefenseJ.fbx
-	TEXTURE_N = "", -- texture of the import of assets/models/defense/DefenseN.fbx (lanterns, Map.Scenery)
-	TEXTURE_M = "", -- texture of the import of assets/models/defense/DefenseM.fbx (what enemies and bosses shoot: Config/BlockFx)
-	TEXTURE_L = "", -- texture of the import of assets/models/defense/DefenseL.fbx (the ring round the lighthouse)
+	TEXTURE_N = "rbxassetid://125686370128866", -- texture of the import of assets/models/defense/DefenseN.fbx (lanterns, Map.Scenery)
+	TEXTURE_M = "rbxassetid://116652973939901", -- texture of the import of assets/models/defense/DefenseM.fbx (what enemies and bosses shoot: Config/BlockFx)
+	TEXTURE_L = "rbxassetid://90974227614176", -- texture of the import of assets/models/defense/DefenseL.fbx (the ring round the lighthouse)
 	TEXTURE_K = "rbxassetid://90743480249123", -- texture of the import of assets/models/defense/DefenseK.fbx (doors, crystals, what bosses let fall)
 }
 
@@ -96,6 +96,8 @@ DefenseMapModels.lanterns = {
 	CloudIsland = "LanternCloud",
 	TheAbyss = "LanternAbyss",
 } :: { [string]: string }
+-- Times the light of every lantern and of the bulbs next to pale marble and sand (default 1).
+DefenseMapModels.lanternLight = { CloudIsland = 0.45, DesertLighthouse = 0.7 } :: { [string]: number }
 DefenseMapModels.lightConsole = "LightConsole" -- over Lighthouse.LightPost, on every map
 
 -- What goes round the lighthouse (set DefenseL, laid out by defense/client/MoatRing).
@@ -104,6 +106,7 @@ DefenseMapModels.lightConsole = "LightConsole" -- over Lighthouse.LightPost, on 
 --           other; `finish` stands at both sides of an opening, `sides` along the parts called TrenchPlank
 export type Ring = {
 	flow: string?,
+	glow: number?, -- 0..1: how bright the glowing parts of a moat are (default 1)
 	pieces: { string }?,
 	width: number?,
 	radius: number?, -- studs from the middle of the lighthouse
@@ -121,9 +124,9 @@ DefenseMapModels.rings = {
 	UnderwaterDome = { flow = "Sea" },
 	DesertLighthouse = { pieces = { "TrenchWall" }, width = 17.5, feet = -3.2, sides = "TrenchSide", hide = { "Sandbags" } },
 	GhostLighthouse = { pieces = { "GraveFence", "GraveFenceB", "GraveFenceB", "GraveFenceB" }, width = 9, radius = 47, hide = { "FenceBar", "FenceRail" } },
-	JungleTemple = { flow = "Jungle" },
+	JungleTemple = { flow = "Jungle", glow = 0.45 },
 	CloudIsland = { flow = "Cloud" },
-	TheAbyss = { flow = "Abyss" },
+	TheAbyss = { flow = "Abyss", glow = 0.6 },
 } :: { [string]: Ring }
 
 -- How a moat moves: degrees per second round the lighthouse, and how far up and down (studs, seconds).

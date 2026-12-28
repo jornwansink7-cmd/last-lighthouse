@@ -73,7 +73,15 @@ end
 type Moving = { part: BasePart, offset: CFrame }
 type Motion = { turn: number, sink: number, rise: number, time: number }
 
-local function buildMoat(map: Instance, name: string, center: Vector3, openings: { Opening }, parent: Instance)
+local function dim(model: Model?, glow: number?)
+	for _, part in (if model and glow then model:GetChildren() else {}) :: { Instance } do
+		if part:IsA("BasePart") and part.Material == Enum.Material.Neon then
+			part.Color = Color3.new():Lerp(part.Color, glow :: number)
+		end
+	end
+end
+
+local function buildMoat(map: Instance, name: string, glow: number?, center: Vector3, openings: { Opening }, parent: Instance)
 	local surface = surfaceOf(map)
 	if not surface or not MapModelBuilder.has(DefenseMeshParts, name .. "Flow") then
 		return
@@ -89,6 +97,7 @@ local function buildMoat(map: Instance, name: string, center: Vector3, openings:
 			if not model then
 				return
 			end
+			dim(model, glow)
 			for _, part in model:GetChildren() do
 				if part:IsA("BasePart") then
 					table.insert(parts, { part = part, offset = part.CFrame })
@@ -103,7 +112,7 @@ local function buildMoat(map: Instance, name: string, center: Vector3, openings:
 		for _, opening in openings do
 			bank = bank or difference(opening.angle, angle) < moatConfig.bridgeRoom
 		end
-		place(name .. (if bank then "Bank" else "Shore"), around(center, angle, moatConfig.radius, moatConfig.bankFeet), parent)
+		dim(place(name .. (if bank then "Bank" else "Shore"), around(center, angle, moatConfig.radius, moatConfig.bankFeet), parent), glow)
 	end
 	-- The plates, crusts and foam of blocks on top are no longer needed.
 	for _, old in { "MoatTop", "Foam" } do
@@ -219,7 +228,7 @@ function MoatRing.build(map: Instance, mapId: string, parent: Instance)
 	end
 	task.spawn(function()
 		if ring.flow then
-			buildMoat(map, ring.flow, center, openings, parent)
+			buildMoat(map, ring.flow, ring.glow, center, openings, parent)
 		elseif ring.pieces then
 			buildWall(map, ring, center, openings, parent)
 		end

@@ -130,6 +130,10 @@ local function onMap(map: Instance)
 	local lanterns = map:FindFirstChild("Lanterns")
 	for _, lantern in (if lanterns then lanterns:GetChildren() else {}) :: { Instance } do
 		dressPost(lantern:FindFirstChild("Post"), DefenseMapModels.lanterns[mapId :: string])
+		local light = lantern:FindFirstChildWhichIsA("Light", true)
+		if light then
+			light.Brightness *= DefenseMapModels.lanternLight[mapId :: string] or 1
+		end
 	end
 
 	MoatRing.build(map, mapId :: string, folder)

@@ -121,6 +121,12 @@ return {
 	Dumpster = {
 		Body = { mesh = "rbxassetid://79135804930729", size = Vector3.new(6.75, 5.5, 3.5), center = Vector3.new(-0.625, 2.75, 0), joint = Vector3.new(0, 0, 0) },
 	},
+	ExpJetty = {
+		Body = { mesh = "rbxassetid://121690688580506", size = Vector3.new(11.5, 2.5, 26), center = Vector3.new(0, 1.25, 0), joint = Vector3.new(0, 0, 0) },
+	},
+	ExpJettyPile = {
+		Body = { mesh = "rbxassetid://90999834304968", size = Vector3.new(1.5, 6, 1.5), center = Vector3.new(0, 3, 0), joint = Vector3.new(0, 0, 0) },
+	},
 	FactoryGate = {
 		Body = { mesh = "rbxassetid://106366431418412", size = Vector3.new(26, 15, 11.5), center = Vector3.new(0, 7.5, -3.75), joint = Vector3.new(0, 0, 0) },
 	},
@@ -178,6 +184,9 @@ return {
 	},
 	Generator = {
 		Body = { mesh = "rbxassetid://122432947239014", size = Vector3.new(6.25, 5.5, 3.75), center = Vector3.new(-0.125, 2.75, -0.125), joint = Vector3.new(0, 0, 0) },
+	},
+	HangLamp = {
+		Body = { mesh = "rbxassetid://94882602313332", size = Vector3.new(3.4, 2.7, 3.4), center = Vector3.new(0, 1.35, 0), joint = Vector3.new(0, 0, 0) },
 	},
 	Hangar = {
 		Inside = { mesh = "rbxassetid://85141349603186", size = Vector3.new(50, 15, 38), center = Vector3.new(0, 7.5, 0), joint = Vector3.new(0, 0, 0) },
@@ -343,6 +352,13 @@ return {
 	},
 	ScrapSafeEmpty = {
 		Body = { mesh = "rbxassetid://122731859115763", size = Vector3.new(3.75, 4, 5.5), center = Vector3.new(-0.125, 2, -1.25), joint = Vector3.new(0, 0, 0) },
+	},
+	ScumDark = {
+		Body = { mesh = "rbxassetid://89391270015219", size = Vector3.new(4, 0.75, 1.5), center = Vector3.new(0, 0.375, 0), joint = Vector3.new(0, 0, 0) },
+	},
+	ScumFoam = {
+		Body = { mesh = "rbxassetid://101092237757342", size = Vector3.new(4, 0.5, 1), center = Vector3.new(0, 0.25, -0.25), joint = Vector3.new(0, 0, 0) },
+		BodyGlow = { mesh = "rbxassetid://90116487384669", size = Vector3.new(3.75, 0.75, 1.5), center = Vector3.new(0.125, 0.375, 0), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#A8D050") },
 	},
 	ShuntLoco = {
 		Body = { mesh = "rbxassetid://118427462782054", size = Vector3.new(9, 11, 20), center = Vector3.new(0, 5.5, -0.5), joint = Vector3.new(0, -0.5, 0) },

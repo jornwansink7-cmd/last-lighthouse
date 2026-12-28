@@ -49,6 +49,7 @@ local function load(parent: Instance)
 	local model = Instance.new("Model")
 	model.Name = config.model
 	for _, part in loaded do
+		part.Size *= config.scale
 		part.CanCollide = false
 		part.CanQuery = false
 		part.Parent = model
@@ -126,14 +127,14 @@ local function update(dt: number, target: Vector3)
 
 	local shapes = LobbyMeshParts[config.model]
 	local function turned(parent: CFrame, name: string, angles: CFrame): CFrame
-		local joint = CFrame.new(shapes[name].joint)
+		local joint = CFrame.new(shapes[name].joint * config.scale)
 		return parent * joint * angles * joint:Inverse()
 	end
 	local function put(name: string, frame: CFrame)
 		for _, partName in { name, name .. "Glow" } do
 			local part = body[partName]
 			if part and shapes[partName] then
-				part.CFrame = frame * CFrame.new(shapes[partName].center)
+				part.CFrame = frame * CFrame.new(shapes[partName].center * config.scale)
 			end
 		end
 	end
@@ -163,7 +164,7 @@ function FrogBrewer.start(restored: Instance)
 	end
 	local anchor = restored:WaitForChild("PotionSpot", 30)
 	if anchor and anchor:IsA("BasePart") then
-		bubble, bubbleLabel = PostKit.speech(anchor, 2.6, config.speechForward)
+		bubble, bubbleLabel = PostKit.speech(anchor, 4, config.speechForward)
 	end
 	task.spawn(function()
 		local ok, err = (pcall :: any)(load, restored)
