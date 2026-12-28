@@ -1,7 +1,8 @@
 --!strict
--- Small things built from blocks in the game itself (no import): what you carry, find, pull or break in
+-- Small things built from blocks in the game itself: what you carry, find, pull or break in
 -- Story. A part of the map with a StringValue "Blocks" in it gets the model of that name on every client
--- (story/client/BlockModelsController); the part itself stays for prompts, shots and collisions.
+-- (story/client/BlockModelsController); the part itself stays for prompts, shots and collisions. With `mesh` the
+-- voxel model of set StoryMapG takes the place of the blocks once it is imported and loaded.
 
 export type Block = {
 	at: Vector3, -- from the middle of the part, in studs (relative: in shares of the part's size)
@@ -10,7 +11,13 @@ export type Block = {
 	shade: number?,
 	glow: boolean?,
 }
+export type Mesh = {
+	id: string, -- in Config/StoryMeshParts; a part of it named Tint* takes the colour of the part
+	bottom: number, -- studs from the middle of the part down to the foot of the model
+	fit: Vector3?, -- the size of the part it was drawn for: it grows along with other sizes
+}
 export type BlockModel = {
+	mesh: Mesh?,
 	relative: boolean?, -- the model grows with the part (planks and stones of all sizes)
 	drift: number?, -- the blocks float up and down this many studs (a cloud)
 	keep: boolean?, -- the part stays visible (a note with its text): the blocks are only a frame
@@ -34,7 +41,7 @@ end
 
 local BlockModels: { [string]: BlockModel } = {
 	-- A mast on a foot with cross bars that get shorter, a small dish and a red light. (part 0.5 x 2.4 x 0.5)
-	Antenne = { blocks = {
+	Antenne = { mesh = { id = "ItemAntenna", bottom = 1.2 }, blocks = {
 		block(0, -1.1, 0, 1.6, 0.2, 1.6, DARK),
 		block(0, -0.9, 0, 0.8, 0.2, 0.8, STEEL),
 		block(0, 0.2, 0, 0.2, 2.2, 0.2, STEEL),
@@ -49,7 +56,7 @@ local BlockModels: { [string]: BlockModel } = {
 		block(0, 1.45, 0, 0.4, 0.3, 0.4, RED, true),
 	} },
 	-- A battery with two poles, a handle and a charge light. (part 1.6 x 1.2 x 1.2)
-	Accu = { blocks = {
+	Accu = { mesh = { id = "ItemBattery", bottom = 0.6, fit = Vector3.new(1.6, 1.2, 1.2) }, blocks = {
 		block(0, -0.1, 0, 1.6, 1, 1.2, DARK),
 		block(0, 0.45, 0, 1.4, 0.1, 1, STEEL),
 		block(0, -0.2, 0, 1.7, 0.2, 1.3, rgb(205, 165, 55)),
@@ -63,7 +70,7 @@ local BlockModels: { [string]: BlockModel } = {
 		block(0.2, 0.15, -0.62, 0.2, 0.2, 0.1, DARK:Lerp(GREEN, 0.3)),
 	} },
 	-- A wooden box with a round cone and a brass edge. (part 1.4 x 1.4 x 1)
-	Luidspreker = { blocks = {
+	Luidspreker = { mesh = { id = "ItemSpeaker", bottom = 0.75 }, blocks = {
 		block(0, 0, 0.05, 1.4, 1.4, 0.9, WOOD),
 		block(0, 0.65, 0.05, 1.5, 0.15, 1, WOOD_DARK),
 		block(0, -0.65, 0.05, 1.5, 0.15, 1, WOOD_DARK),
@@ -76,7 +83,7 @@ local BlockModels: { [string]: BlockModel } = {
 		block(0, 0.8, 0.05, 0.7, 0.15, 0.2, BRASS),
 	} },
 	-- A page of the logbook: torn edge, lines of ink, a red seal. (part 1.4 x 0.3 x 1)
-	Page = { blocks = {
+	Page = { mesh = { id = "ItemPage", bottom = 0.05 }, blocks = {
 		block(0, 0, 0, 1.4, 0.1, 1, PAPER),
 		block(-0.75, 0, -0.2, 0.1, 0.1, 0.5, PAPER_DARK),
 		block(0.75, 0, 0.15, 0.1, 0.1, 0.5, PAPER_DARK),
@@ -87,7 +94,7 @@ local BlockModels: { [string]: BlockModel } = {
 		block(0.45, 0.08, 0.28, 0.25, 0.1, 0.25, RED),
 	} },
 	-- A lost pack with a rolled blanket. (part about 1.8 x 1.2 x 1.3)
-	Backpack = { blocks = {
+	Backpack = { mesh = { id = "ItemBackpack", bottom = 0.65 }, blocks = {
 		block(0, -0.05, 0, 1.4, 1.2, 0.9, CANVAS),
 		block(0, 0.5, -0.1, 1.5, 0.35, 1, CANVAS_DARK),
 		block(0, -0.2, -0.55, 0.9, 0.6, 0.3, CANVAS_DARK),
@@ -99,7 +106,7 @@ local BlockModels: { [string]: BlockModel } = {
 		block(0.5, 0.86, 0, 0.15, 0.45, 0.55, WOOD_DARK),
 	} },
 	-- The key of the captain. (part 1.2 x 0.4 x 0.6)
-	Key = { blocks = {
+	Key = { mesh = { id = "ItemKey", bottom = 0.1 }, blocks = {
 		block(-0.55, 0, -0.2, 0.5, 0.15, 0.15, BRASS),
 		block(-0.55, 0, 0.2, 0.5, 0.15, 0.15, BRASS),
 		block(-0.8, 0, 0, 0.15, 0.15, 0.4, BRASS),
@@ -109,7 +116,7 @@ local BlockModels: { [string]: BlockModel } = {
 		block(0.7, 0, 0.22, 0.12, 0.15, 0.35, BRASS),
 	} },
 	-- A lever with a grip. (part 0.5 x 3.4 x 0.5)
-	Lever = { blocks = {
+	Lever = { mesh = { id = "ItemLever", bottom = 1.7 }, blocks = {
 		block(0, -0.4, 0, 0.35, 2.6, 0.35, STEEL),
 		block(0, -1.5, 0, 0.7, 0.4, 0.7, DARK),
 		block(0, 0.9, 0, 0.5, 0.2, 0.5, BRASS),
@@ -117,7 +124,7 @@ local BlockModels: { [string]: BlockModel } = {
 		block(0, 1.75, 0, 0.4, 0.15, 0.4, rgb(230, 92, 74)),
 	} },
 	-- A padlock. (part 0.8 x 1 x 0.6)
-	Padlock = { blocks = {
+	Padlock = { mesh = { id = "ItemPadlock", bottom = 0.6, fit = Vector3.new(0.8, 1, 0.6) }, blocks = {
 		block(0, -0.2, 0, 0.9, 0.8, 0.45, BRASS),
 		block(0, -0.2, 0.2, 0.7, 0.6, 0.15, rgb(226, 186, 96)),
 		block(-0.3, 0.4, 0, 0.15, 0.5, 0.15, STEEL),
@@ -231,7 +238,7 @@ local BlockModels: { [string]: BlockModel } = {
 		tint(-0.2, -0.4, 0, 0.26, 0.14, 1, 1),
 	} },
 	-- A switch on a wall or a box; the handle shows its colour (front on Z).
-	Switch = { relative = true, blocks = {
+	Switch = { relative = true, mesh = { id = "ItemSwitch", bottom = 0.8, fit = Vector3.new(1, 1.4, 0.4) }, blocks = {
 		{ at = Vector3.new(0, 0, -0.2), size = Vector3.new(1.2, 1.1, 0.6), color = DARK },
 		{ at = Vector3.new(0, 0.5, 0), size = Vector3.new(1, 0.1, 0.9), color = BRASS },
 		{ at = Vector3.new(0, -0.5, 0), size = Vector3.new(1, 0.1, 0.9), color = BRASS },
@@ -239,7 +246,7 @@ local BlockModels: { [string]: BlockModel } = {
 		tint(0, 0.2, 0.7, 0.36, 0.3, 0.6, 1.1),
 	} },
 	-- A roll of paper with a red ribbon. (part 0.9 x 0.9 x 2.4)
-	Scroll = { blocks = {
+	Scroll = { mesh = { id = "ItemScroll", bottom = 0.4 }, blocks = {
 		block(0, 0, 0, 0.7, 0.5, 2.2, PAPER),
 		block(0, 0, 0, 0.5, 0.7, 2.2, PAPER_DARK),
 		block(0, 0, 0, 0.8, 0.8, 0.35, RED),
@@ -247,7 +254,7 @@ local BlockModels: { [string]: BlockModel } = {
 		block(0, 0, -1.15, 0.4, 0.4, 0.15, WOOD_DARK),
 	} },
 	-- A brass spyglass. (part 0.9 x 0.9 x 3)
-	Spyglass = { blocks = {
+	Spyglass = { mesh = { id = "ItemSpyglass", bottom = 0.5 }, blocks = {
 		block(0, 0, -0.9, 0.9, 0.9, 1.2, WOOD),
 		block(0, 0, 0.1, 0.7, 0.7, 1, BRASS),
 		block(0, 0, 1, 0.5, 0.5, 0.9, rgb(226, 186, 96)),
@@ -258,7 +265,7 @@ local BlockModels: { [string]: BlockModel } = {
 		block(0, 0, -1.6, 0.7, 0.7, 0.05, rgb(150, 210, 230)),
 	} },
 	-- The stand with the wick in a lantern house. (part 1.4 x 2.6 x 1.4)
-	Brazier = { blocks = {
+	Brazier = { mesh = { id = "ItemBrazier", bottom = 1.3 }, blocks = {
 		block(0, -1.15, 0, 1.5, 0.3, 1.5, DARK),
 		block(0, -0.3, 0, 0.6, 1.5, 0.6, WOOD),
 		block(0, 0.55, 0, 1.2, 0.3, 1.2, BRASS),
@@ -279,7 +286,7 @@ local BlockModels: { [string]: BlockModel } = {
 		{ at = Vector3.new(-0.42, 0, -0.42), size = Vector3.new(0.12, 0.9, 0.12), color = DARK },
 	} },
 	-- An old radio (front on Z). (part 2.6 x 1.6 x 1.3)
-	Radio = { blocks = {
+	Radio = { mesh = { id = "ItemRadio", bottom = 0.85 }, blocks = {
 		block(0, 0, 0, 2.6, 1.5, 1.2, rgb(126, 82, 50)),
 		block(0, 0.75, 0, 2.8, 0.2, 1.4, WOOD_DARK),
 		block(0, -0.75, 0, 2.8, 0.2, 1.4, WOOD_DARK),
@@ -292,7 +299,7 @@ local BlockModels: { [string]: BlockModel } = {
 		block(0, 1, 0, 1.4, 0.15, 0.2, BRASS),
 	} },
 	-- A bucket with water. (part 1.4 x 1.4 x 1.4)
-	Bucket = { blocks = {
+	Bucket = { mesh = { id = "ItemBucket", bottom = 0.7 }, blocks = {
 		block(0, -0.6, 0, 1, 0.2, 1, DARK),
 		block(0.55, 0, 0, 0.2, 1.3, 1.2, STEEL),
 		block(-0.55, 0, 0, 0.2, 1.3, 1.2, STEEL),

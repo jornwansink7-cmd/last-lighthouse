@@ -7,13 +7,17 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local BlockModels = require(ReplicatedStorage.Shared.Config.BlockModels)
+local MapModelBuilder = require(ReplicatedStorage.Shared.MapModelBuilder)
+local StoryMapModels = require(ReplicatedStorage.Shared.Config.StoryMapModels)
+local StoryMeshParts = require(ReplicatedStorage.Shared.Config.StoryMeshParts)
 
 local BlockModelsController = {}
 
+type Block = { part: BasePart, offset: CFrame, shade: number? }
 type Dressed = {
 	part: BasePart,
 	model: Model,
-	blocks: { { part: Part, offset: CFrame, shade: number? } },
+	blocks: { Block },
 	drift: number,
 	at: CFrame?,
 	color: Color3,
@@ -32,6 +36,45 @@ local function tinted(color: Color3, shade: number): Color3
 	return Color3.new(math.min(color.R * shade, 1), math.min(color.G * shade, 1), math.min(color.B * shade, 1))
 end
 
+-- Puts the voxel model in the place of the blocks. Yields.
+local function useMesh(entry: Dressed, mesh: BlockModels.Mesh)
+	local texture = StoryMapModels.textureOf(mesh.id)
+	if texture == "" or not MapModelBuilder.has(StoryMeshParts, mesh.id) then
+		return
+	end
+	local ok, result = pcall(MapModelBuilder.place, StoryMeshParts, mesh.id, CFrame.identity, texture)
+	if not ok then
+		warn(`[BlockModels] {mesh.id}: {result}`)
+		return
+	elseif not entry.model.Parent then
+		result:Destroy()
+		return
+	end
+	local scale = if mesh.fit then entry.part.Size / mesh.fit else Vector3.one
+	local blocks: { Block } = {}
+	for _, piece in result:GetChildren() do
+		if not piece:IsA("MeshPart") then
+			continue
+		end
+		local tint = string.sub(piece.Name, 1, 4) == "Tint"
+		if tint then
+			piece.TextureID = ""
+			piece.Color = entry.color
+			piece.Material = if entry.material == Enum.Material.Neon then Enum.Material.Neon else Enum.Material.SmoothPlastic
+		end
+		piece.Transparency = entry.transparency
+		piece.Size *= scale
+		table.insert(blocks, { part = piece :: BasePart, offset = CFrame.new((piece.Position - Vector3.new(0, mesh.bottom, 0)) * scale), shade = if tint then 1 else nil })
+	end
+	entry.model:ClearAllChildren()
+	for _, block in blocks do
+		block.part.Parent = entry.model
+	end
+	result:Destroy()
+	entry.blocks = blocks
+	entry.at = nil
+end
+
 local function dress(part: BasePart, look: BlockModels.BlockModel)
 	seen[part] = true
 	if not look.keep then
@@ -40,7 +83,7 @@ local function dress(part: BasePart, look: BlockModels.BlockModel)
 	local model = Instance.new("Model")
 	model.Name = "BlockModel"
 	local scale = if look.relative then part.Size else Vector3.one
-	local blocks = {}
+	local blocks: { Block } = {}
 	for _, info in look.blocks do
 		local shade = if info.color then nil else info.shade or 1
 		local glow = info.glow or (shade ~= nil and part.Material == Enum.Material.Neon)
@@ -55,10 +98,14 @@ local function dress(part: BasePart, look: BlockModels.BlockModel)
 		block.Size = info.size * scale
 		block.Transparency = part.Transparency
 		block.Parent = model
-		table.insert(blocks, { part = block, offset = CFrame.new(info.at * scale), shade = shade })
+		table.insert(blocks, { part = block :: BasePart, offset = CFrame.new(info.at * scale), shade = shade })
 	end
 	model.Parent = workspace
-	table.insert(dressed, { part = part, model = model, blocks = blocks, drift = look.drift or 0, at = nil, color = part.Color, material = part.Material, transparency = part.Transparency })
+	local entry: Dressed = { part = part, model = model, blocks = blocks, drift = look.drift or 0, at = nil, color = part.Color, material = part.Material, transparency = part.Transparency }
+	table.insert(dressed, entry)
+	if look.mesh then
+		task.spawn(useMesh, entry, look.mesh)
+	end
 end
 
 local function update()

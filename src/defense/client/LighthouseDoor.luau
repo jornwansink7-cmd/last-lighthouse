@@ -1,5 +1,6 @@
 --!strict
--- The door of a Defense lighthouse, built from small blocks in the opening of the tower model:
+-- The door of a Defense lighthouse, in the opening of the tower model: the voxel model Door<Map> (set
+-- DefenseK), or while that is not imported one built from small blocks:
 -- two leaves with planks (or steel panels), windows with light behind them, hinges, handles, a
 -- doorstep and a lamp above it. Colours per map in Config/DefenseMapModels.doors. Looks only: the
 -- invisible block Map.Lighthouse.Door stays for collisions.
@@ -7,6 +8,8 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local DefenseMapModels = require(ReplicatedStorage.Shared.Config.DefenseMapModels)
+local DefenseMeshParts = require(ReplicatedStorage.Shared.Config.DefenseMeshParts)
+local MapModelBuilder = require(ReplicatedStorage.Shared.MapModelBuilder)
 
 local LighthouseDoor = {}
 
@@ -16,8 +19,49 @@ local LEAF_HEIGHT = 8.8
 local PLANKS = 4 -- per leaf
 local PANELS = 5 -- per leaf, steel doors
 
--- `feet` = the middle of the tower at the ground; the door looks along +Z.
-function LighthouseDoor.build(feet: Vector3, style: DefenseMapModels.Door, parent: Instance): Model
+-- The voxel model; false when it is not imported or cannot load. Yields.
+local function place(feet: Vector3, style: DefenseMapModels.Door, parent: Instance): boolean
+	if DefenseMapModels.TEXTURE_K == "" or not MapModelBuilder.has(DefenseMeshParts, style.model) then
+		return false
+	end
+	local out = style.porch or 0
+	local origin = CFrame.new(feet + Vector3.new(0, 0, BACK + out))
+	local ok, result = pcall(MapModelBuilder.place, DefenseMeshParts, style.model, origin * CFrame.Angles(0, math.pi, 0), DefenseMapModels.TEXTURE_K)
+	if not ok then
+		warn(`[LighthouseDoor] {style.model}: {result}`)
+		return false
+	end
+	local function hidden(name: string, size: Vector3, at: Vector3, solid: boolean): Part
+		local part = Instance.new("Part")
+		part.Name = name
+		part.Anchored = true
+		part.CanCollide = solid
+		part.CanQuery = false
+		part.CanTouch = false
+		part.Transparency = 1
+		part.Size = size
+		part.CFrame = origin * CFrame.new(at)
+		part.Parent = result
+		return part
+	end
+	if out > 0 then
+		hidden("Stop", Vector3.new(6, 11, out + 0.8), Vector3.new(0, 5.5, 0.4 - out / 2), true)
+	end
+	local light = Instance.new("PointLight")
+	light.Color = style.glow
+	light.Range = 14
+	light.Brightness = style.light or 0.8
+	light.Parent = hidden("Lamp", Vector3.one, Vector3.new(0, 12, 3), false)
+	result.Name = "LighthouseDoor"
+	result.Parent = parent
+	return true
+end
+
+-- `feet` = the middle of the tower at the ground; the door looks along +Z. Yields while the model loads.
+function LighthouseDoor.build(feet: Vector3, style: DefenseMapModels.Door, parent: Instance)
+	if place(feet, style, parent) then
+		return
+	end
 	local model = Instance.new("Model")
 	model.Name = "LighthouseDoor"
 	local out = style.porch or 0
@@ -105,7 +149,6 @@ function LighthouseDoor.build(feet: Vector3, style: DefenseMapModels.Door, paren
 	light.Brightness = style.light or 0.8
 	light.Parent = lamp
 	model.Parent = parent
-	return model
 end
 
 return LighthouseDoor

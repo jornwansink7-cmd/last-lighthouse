@@ -59,6 +59,12 @@ function MapModelBuilder.has(library: Library, modelId: string): boolean
 	return library[modelId] ~= nil
 end
 
+-- True when place() gives this model at once.
+function MapModelBuilder.ready(modelId: string): boolean
+	local template = templates[modelId]
+	return template ~= nil and template.model ~= nil
+end
+
 -- A copy of the model with its feet at `origin`. Yields the first time; errors when a mesh cannot load.
 function MapModelBuilder.place(library: Library, modelId: string, origin: CFrame, texture: string): Model
 	local template = templates[modelId]

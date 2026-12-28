@@ -40,9 +40,20 @@ function BlockFx.ring(center: Vector3, radius: number, time: number, color: Colo
 	make("Ring", { Center = center, Radius = radius, Time = time, Color = color, Height = height }, time)
 end
 
--- Something that falls on `impact` in `fallTime` seconds.
-function BlockFx.rocket(impact: Vector3, size: Vector3?, color: Color3, glowing: boolean, fallTime: number)
-	make("Rocket", { Center = impact, Size = size or Config.rocket.size, Color = color, Glowing = glowing, Time = fallTime }, fallTime)
+-- Something that falls on `impact` in `fallTime` seconds: `model` (Config/BlockFx.falling), which grows
+-- with the radius of the impact, or blocks of `size`.
+function BlockFx.rocket(impact: Vector3, radius: number, model: string?, size: Vector3?, color: Color3, glowing: boolean, fallTime: number)
+	local falling = if model then Config.falling[model] else nil
+	local scale = radius / Config.fallingRadius
+	make("Rocket", {
+		Center = impact,
+		Model = if falling then model else nil,
+		Scale = scale,
+		Size = if falling then falling.size * scale else size or Config.rocket.size,
+		Color = color,
+		Glowing = if falling then falling.glowing == true else glowing,
+		Time = fallTime,
+	}, fallTime)
 end
 
 -- A lump that flies in a straight line.

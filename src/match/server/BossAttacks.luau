@@ -203,7 +203,7 @@ function BossAttacks.RocketRain(enemy: EnemyAI.Enemy, _target: Vector3, attack: 
 				warning:Destroy()
 				return
 			end
-			BlockFx.rocket(impact, config.size, config.color or Bosses.rocketColor, config.glowing == true, config.fallTime)
+			BlockFx.rocket(impact, config.radius, config.model, config.size, config.color or Bosses.rocketColor, config.glowing == true, config.fallTime)
 			task.delay(config.fallTime, function()
 				warning:Destroy()
 				BlockFx.blast(impact, config.radius)

@@ -48,8 +48,8 @@ local function sweep(angle: number, length: number, damage: number, text: string
 	return { kind = "Laser", style = style, windup = 1.3, sweepTime = 1.8, sweepAngle = angle, length = length, width = 3.5, damage = damage, text = text }
 end
 
-local function rain(count: number, radius: number, damage: number, text: string): any
-	return { kind = "RocketRain", windup = 1.9, rocketsPerPlayer = count, spread = 10, radius = radius, fallTime = 0.4, damage = damage, text = text }
+local function rain(model: string, count: number, radius: number, damage: number, text: string): any
+	return { kind = "RocketRain", model = model, windup = 1.9, rocketsPerPlayer = count, spread = 10, radius = radius, fallTime = 0.4, damage = damage, text = text }
 end
 
 local function summon(roleId: string, count: number, text: string): any
@@ -75,7 +75,7 @@ local SpecialBosses = {
 			bodyColor = rgb(50, 55, 85),
 			trick = guard("{boss} krijgt stroom: schiet de drie stroomkristallen kapot!"),
 			attacks = {
-				rain(3, 6, 28, "{boss} laat vonken regenen: weg uit de rode cirkels!"),
+				rain("FallSpark", 3, 6, 28, "{boss} laat vonken regenen: weg uit de rode cirkels!"),
 				sweep(110, 70, 32, "{boss} zwaait met een stroomstraal: ga uit de rode lijn!"),
 				stomp(42, 28, "{boss} zet de vloer onder stroom: spring!"),
 			},
@@ -88,7 +88,7 @@ local SpecialBosses = {
 			trick = split("{boss} breekt doormidden: nu zijn het er twee!"),
 			attacks = {
 				stomp(42, 30, "{boss} bonkt op de rots: spring over de vuurgolf!"),
-				rain(3, 6.5, 30, "{boss} gooit met lava: weg uit de rode cirkels!"),
+				rain("FallLava", 3, 6.5, 30, "{boss} gooit met lava: weg uit de rode cirkels!"),
 				charge(45, 34, "{boss} rolt op je af: ga uit de rode baan!"),
 			},
 		},
@@ -101,7 +101,7 @@ local SpecialBosses = {
 			attacks = {
 				sweep(120, 75, 32, "{boss} zoekt met zijn straal: ga uit de rode lijn!"),
 				summon("Runner", 4, "{boss} straalt aliens naar beneden!"),
-				rain(3, 7, 30, "{boss} bombardeert de krater: weg uit de rode cirkels!"),
+				rain("FallRocket", 3, 7, 30, "{boss} bombardeert de krater: weg uit de rode cirkels!"),
 			},
 		},
 		PolarLighthouse = {
@@ -111,7 +111,7 @@ local SpecialBosses = {
 			bodyColor = rgb(225, 235, 245),
 			trick = split("{boss} valt in twee stukken uit elkaar: pas op!"),
 			attacks = {
-				rain(4, 6.5, 30, "{boss} gooit sneeuwballen zo groot als een huis: weg uit de rode cirkels!"),
+				rain("FallSnowball", 4, 6.5, 30, "{boss} gooit sneeuwballen zo groot als een huis: weg uit de rode cirkels!"),
 				stomp(44, 30, "{boss} laat zich vallen: spring over de sneeuwgolf!"),
 				summon("Walker", 3, "{boss} schudt zich uit: er zitten zombies in de sneeuw!"),
 			},
@@ -127,7 +127,7 @@ local SpecialBosses = {
 				dive("{boss} duikt weg: let op de rode cirkel!"),
 				sweep(130, 45, 34, "{boss} zwiept met zijn staart: ga uit de rode lijn!", "Swing"),
 				charge(50, 36, "{boss} schiet vooruit: ga uit de rode baan!"),
-				rain(3, 6, 30, "{boss} blaast bellen vol gif: weg uit de rode cirkels!"),
+				rain("FallBubble", 3, 6, 30, "{boss} blaast bellen vol gif: weg uit de rode cirkels!"),
 			},
 		},
 		DesertLighthouse = {
@@ -151,7 +151,7 @@ local SpecialBosses = {
 			favourite = 1,
 			attacks = {
 				decoys("{boss} stapt uit de spiegels: welke is de echte?"),
-				rain(4, 6, 30, "{boss} laat scherven vallen: weg uit de rode cirkels!"),
+				rain("FallMirror", 4, 6, 30, "{boss} laat scherven vallen: weg uit de rode cirkels!"),
 				sweep(120, 60, 34, "{boss} kaatst het licht terug: ga uit de rode lijn!"),
 				summon("Walker", 3, "{boss} haalt geesten uit het glas!"),
 			},
@@ -164,7 +164,7 @@ local SpecialBosses = {
 			speedScale = 0.8,
 			trick = guard("{boss} is geworteld: schiet de drie wortelkristallen kapot!"),
 			attacks = {
-				rain(4, 6, 32, "{boss} spuugt zaden: weg uit de rode cirkels!"),
+				rain("FallSeed", 4, 6, 32, "{boss} spuugt zaden: weg uit de rode cirkels!"),
 				sweep(140, 45, 36, "{boss} zwiept met haar ranken: ga uit de rode lijn!", "Swing"),
 				summon("Runner", 4, "{boss} laat haar knoppen openspringen!"),
 			},
@@ -177,7 +177,7 @@ local SpecialBosses = {
 			favourite = 1,
 			attacks = {
 				dive("{boss} duikt in de wolken: let op de rode cirkel!"),
-				rain(4, 6, 32, "{boss} blaast hagel omhoog: weg uit de rode cirkels!"),
+				rain("FallHail", 4, 6, 32, "{boss} blaast hagel omhoog: weg uit de rode cirkels!"),
 				stomp(48, 32, "{boss} slaat met zijn staart: spring over de windgolf!"),
 				summon("Flyer", 3, "{boss} zingt: zijn vrienden komen aanvliegen!"),
 			},
@@ -193,7 +193,7 @@ local SpecialBosses = {
 			attacks = {
 				sweep(120, 65, 36, "{boss} trekt een lijn van schaduw: ga uit de rode lijn!"),
 				charge(48, 38, "{boss} glijdt over de grond: ga uit de rode baan!"),
-				rain(4, 6, 34, "{boss} laat de duisternis vallen: weg uit de rode cirkels!"),
+				rain("FallVoid", 4, 6, 34, "{boss} laat de duisternis vallen: weg uit de rode cirkels!"),
 			},
 		},
 	} :: { [string]: SpecialConfig },

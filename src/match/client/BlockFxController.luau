@@ -7,7 +7,13 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local BossRage = require(ReplicatedStorage.Shared.Config.BossRage)
+local Bosses = require(ReplicatedStorage.Shared.Config.Bosses)
 local Config = require(ReplicatedStorage.Shared.Config.BlockFx)
+local DefenseMapModels = require(ReplicatedStorage.Shared.Config.DefenseMapModels)
+local DefenseMeshParts = require(ReplicatedStorage.Shared.Config.DefenseMeshParts)
+local GameState = require(ReplicatedStorage.Shared.GameState)
+local MapModelBuilder = require(ReplicatedStorage.Shared.MapModelBuilder)
 
 local HIDDEN = CFrame.new(0, -500, 0)
 local UP = Vector3.yAxis
@@ -144,6 +150,44 @@ function draw.Ring(data: Data, blocks: { Part })
 	end
 end
 
+-- What a boss lets fall, as a voxel model (set DefenseK). nil when it is not imported; not loaded yet:
+-- nil too, but it will be there the next time.
+local function fallingModel(modelId: string): Model?
+	if DefenseMapModels.TEXTURE_K == "" or not MapModelBuilder.has(DefenseMeshParts, modelId) then
+		return nil
+	elseif MapModelBuilder.ready(modelId) then
+		return MapModelBuilder.place(DefenseMeshParts, modelId, CFrame.identity, DefenseMapModels.TEXTURE_K)
+	end
+	task.spawn(function()
+		local ok, result = pcall(MapModelBuilder.place, DefenseMeshParts, modelId, CFrame.identity, DefenseMapModels.TEXTURE_K)
+		if ok then
+			result:Destroy()
+		else
+			warn(`[BlockFx] {modelId}: {result}`)
+		end
+	end)
+	return nil
+end
+
+-- Loads what the boss of this match lets fall before its first attack.
+local function preload()
+	local config = Bosses.list[tostring(ReplicatedStorage:GetAttribute(GameState.Attributes.BossId))]
+	local attacks: { any } = {}
+	for _, id in (if config then config.attacks else {}) :: { string } do
+		table.insert(attacks, (Bosses.attacks :: any)[id])
+	end
+	local danger = BossRage.byLocation[tostring(ReplicatedStorage:GetAttribute(GameState.Attributes.LocationId))]
+	table.insert(attacks, danger and danger.rain)
+	for _, attack in attacks do
+		if attack.model then
+			local model = fallingModel(attack.model)
+			if model then
+				model:Destroy()
+			end
+		end
+	end
+end
+
 function draw.Rocket(data: Data, blocks: { Part })
 	local look = Config.rocket
 	local size: Vector3 = data.get("Size") or look.size
@@ -154,7 +198,21 @@ function draw.Rocket(data: Data, blocks: { Part })
 		table.insert(pieces, { block = take(blocks, Vector3.new(sx, sy, sz), tint, 0, neon), at = CFrame.new(px, py, pz) })
 	end
 	local lump = h < w * 1.8
-	if lump then -- a boulder, crate or barrel: blocks of different sizes against each other
+	local modelId = data.get("Model")
+	local model = if modelId then fallingModel(modelId) else nil
+	local meshes: { MeshPart } = {}
+	local places: { CFrame } = {}
+	if model then
+		local scale = data.get("Scale") or 1
+		for _, part in model:GetChildren() do
+			if part:IsA("MeshPart") then
+				part.Size *= scale
+				table.insert(meshes, part)
+				table.insert(places, CFrame.new(part.Position * scale - UP * h / 2))
+			end
+		end
+		model.Parent = home
+	elseif lump then -- a boulder, crate or barrel: blocks of different sizes against each other
 		piece(0, 0, 0, w * 0.8, h * 0.8, w * 0.8, color, glowing)
 		for n = 1, 6 do
 			local side = ({ Vector3.xAxis, -Vector3.xAxis, UP, -UP, Vector3.zAxis, -Vector3.zAxis })[n]
@@ -185,12 +243,18 @@ function draw.Rocket(data: Data, blocks: { Part })
 	return function(time: number): boolean
 		local progress = time / duration
 		if progress >= 1 then
+			if model then
+				model:Destroy()
+			end
 			return false
 		end
 		local at = land + UP * look.height * (1 - progress * progress)
 		local turn = if lump then CFrame.Angles(math.rad(time * look.spin), math.rad(time * look.spin * 0.6), 0) else CFrame.Angles(0, math.rad(time * look.spin), 0)
 		for _, item in pieces do
 			item.block.CFrame = CFrame.new(at) * turn * item.at
+		end
+		for n, part in meshes do
+			part.CFrame = CFrame.new(at) * turn * places[n]
 		end
 		for n, block in tail do
 			local wobble = Vector3.new(noise(n + math.floor(time * 20)) - 0.5, 0, noise(n + 3 + math.floor(time * 20)) - 0.5) * w * 0.5
@@ -323,6 +387,10 @@ function BlockFxController:Start()
 			onExplosion(child)
 		end
 	end)
+
+	task.spawn(preload)
+	ReplicatedStorage:GetAttributeChangedSignal(GameState.Attributes.BossId):Connect(preload)
+	ReplicatedStorage:GetAttributeChangedSignal(GameState.Attributes.LocationId):Connect(preload)
 
 	RunService.RenderStepped:Connect(function()
 		local now = workspace:GetServerTimeNow()

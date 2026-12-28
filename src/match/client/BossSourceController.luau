@@ -2,12 +2,16 @@
 -- The crystals that protect a boss (match/server/BossTricks, trick Guard), drawn by this client: a big
 -- crystal of blocks that floats and turns on its base, small ones round its foot, cubes that circle
 -- round it, rise from the ground and travel to the boss. It flashes and dims with every hit and breaks
--- into pieces. The server only has the base and an invisible block "SourceCore" that takes the shots.
+-- into pieces. The voxel model of the map (Config/BossFx.crystal.models) takes the place of the blocks once
+-- it has loaded. The server only has the base and an invisible block "SourceCore" that takes the shots.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local BossFx = require(ReplicatedStorage.Shared.Config.BossFx)
+local DefenseMapModels = require(ReplicatedStorage.Shared.Config.DefenseMapModels)
+local DefenseMeshParts = require(ReplicatedStorage.Shared.Config.DefenseMeshParts)
+local MapModelBuilder = require(ReplicatedStorage.Shared.MapModelBuilder)
 
 local config = BossFx.crystal
 local WHITE = Color3.new(1, 1, 1)
@@ -63,6 +67,23 @@ local function burst(position: Vector3, color: Color3)
 	end)
 end
 
+type MeshPiece = { part: MeshPart, offset: CFrame, glow: boolean, color: Color3 }
+
+-- The voxel model of this map's crystal; nil when it is not imported or cannot load. Yields.
+local function loadCrystal(): Model?
+	local map = workspace:FindFirstChild("Map")
+	local modelId = config.models[tostring(map and map:GetAttribute("MapId"))]
+	if not modelId or DefenseMapModels.TEXTURE_K == "" or not MapModelBuilder.has(DefenseMeshParts, modelId) then
+		return nil
+	end
+	local ok, result = pcall(MapModelBuilder.place, DefenseMeshParts, modelId, CFrame.identity, DefenseMapModels.TEXTURE_K)
+	if not ok then
+		warn(`[BossSource] {modelId}: {result}`)
+		return nil
+	end
+	return result
+end
+
 local function grow(source: Instance)
 	local core = source:WaitForChild("SourceCore", 5)
 	if not core or not core:IsA("BasePart") then
@@ -103,6 +124,41 @@ local function grow(source: Instance)
 	local feeds = loose("Feed", config.feeds)
 	model.Parent = workspace
 
+	local ground = foot
+	local base = source:FindFirstChild("Base")
+	if base and base:IsA("BasePart") then
+		ground = base.Position - UP * base.Size.Y / 2
+	end
+	local meshes: { MeshPiece } = {}
+	task.spawn(function()
+		local crystal = loadCrystal()
+		if not crystal then
+			return
+		elseif not model.Parent then
+			crystal:Destroy()
+			return
+		end
+		for _, part in crystal:GetChildren() do
+			if not part:IsA("MeshPart") then
+				continue
+			elseif string.sub(part.Name, 1, 4) == "Base" then
+				part.CFrame += ground
+			else
+				table.insert(meshes, { part = part, offset = part.CFrame, glow = part.Material == Enum.Material.Neon, color = part.Color })
+			end
+		end
+		crystal.Parent = model
+		table.clear(layers)
+		for _, part in model:GetChildren() do
+			if part.Name == "Layer" or part.Name == "Small" then
+				part:Destroy()
+			end
+		end
+		if base and base:IsA("BasePart") then
+			base.LocalTransparencyModifier = 1
+		end
+	end)
+
 	local bossValue = source:FindFirstChild("Boss") :: ObjectValue?
 	local flashUntil = 0
 	local left = hits
@@ -133,6 +189,13 @@ local function grow(source: Instance)
 		for _, layer in layers do
 			layer.part.CFrame = bottom * layer.offset
 			layer.part.Color = if flash then WHITE else layer.color:Lerp(BLACK, broken * 0.45)
+		end
+		local turning = bottom - bottom.Position + ground + UP * math.sin(t * 2) * config.bob + shake
+		for _, piece in meshes do
+			piece.part.CFrame = turning * piece.offset
+			if piece.glow then
+				piece.part.Color = if flash then WHITE else piece.color:Lerp(BLACK, broken * 0.6)
+			end
 		end
 		for n, part in shards do
 			local around = math.rad(config.shardSpeed) * angle * (if n % 2 == 0 then 1 else -0.7) + n * 2.1

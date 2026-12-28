@@ -32,6 +32,34 @@ return {
 		flame = rgb(216, 130, 40),
 		spin = 200, -- degrees per second of a lump that tumbles
 	},
+	-- Models of set DefenseK that bosses let fall: their size at an impact radius of `fallingRadius`. Until
+	-- the set is imported a lump of blocks of this size falls, made of light when `glowing`.
+	fallingRadius = 6,
+	falling = {
+		FallRocket = { size = Vector3.new(2, 6, 2) },
+		FallCannonball = { size = Vector3.new(3.2, 3.2, 3.2) },
+		FallRubble = { size = Vector3.new(3.2, 3, 2.4) },
+		FallBarrel = { size = Vector3.new(3, 4, 3) },
+		FallGrenade = { size = Vector3.new(2.4, 3.4, 2.4) },
+		FallLava = { size = Vector3.new(3.4, 3.4, 3.4), glowing = true },
+		FallMoonRock = { size = Vector3.new(3.4, 3.4, 3.4) },
+		FallIcicle = { size = Vector3.new(2.2, 7, 2.2) },
+		FallSnowball = { size = Vector3.new(3.6, 3.6, 3.6) },
+		FallCoral = { size = Vector3.new(3.6, 3.8, 3.6) },
+		FallSandBlock = { size = Vector3.new(3.2, 3.2, 3.2) },
+		FallTombstone = { size = Vector3.new(3.2, 4.8, 1.4) },
+		FallTemple = { size = Vector3.new(2.8, 3.2, 2.8) },
+		FallBolt = { size = Vector3.new(1.2, 8.8, 1.2), glowing = true },
+		FallVoid = { size = Vector3.new(2.4, 6.4, 2.4), glowing = true },
+		FallSpark = { size = Vector3.new(2, 5.2, 2), glowing = true },
+		FallMirror = { size = Vector3.new(2.2, 5.6, 0.8) },
+		FallBubble = { size = Vector3.new(3.4, 3.2, 3.4), glowing = true },
+		FallSeed = { size = Vector3.new(2.8, 4, 2.8) },
+		FallHail = { size = Vector3.new(3.6, 3.4, 3.6) },
+		FallBattery = { size = Vector3.new(2.6, 4.4, 2.6) },
+		FallCoffin = { size = Vector3.new(2.8, 5.4, 2.2) },
+		FallTrunk = { size = Vector3.new(2.6, 6.6, 2.6) },
+	} :: { [string]: { size: Vector3, glowing: boolean? } },
 	shot = { spin = 500, tail = 3 }, -- what a Spuger spits
 	smoke = { blocks = 28, time = 0.9, size = 5, spread = 13 },
 	blast = {

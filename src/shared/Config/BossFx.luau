@@ -19,6 +19,8 @@ local BossFx = {
 	spray = { cubes = 46, speed = 1.6, from = 0.8, to = 3.4, wobble = 1.4, arc = 3 }, -- speed: times the whole way per second
 	swing = { blocks = 9, start = 4, height = 2.4, from = 2.2, to = 0.9, tip = 0.45, trails = 6, trailAngle = 9 }, -- tip: times the width of the attack
 	crystal = {
+		-- The model per map (set DefenseK; Base stands still, Crystal* floats and turns); blocks until imported.
+		models = { NeonLighthouse = "CrystalNeon", MoonBase = "CrystalMoon", JungleTemple = "CrystalJungle" } :: { [string]: string },
 		-- Widths of the layers from bottom to top, one stud high each.
 		layers = { 1.2, 2, 2.8, 3.2, 2.8, 2.2, 1.6, 0.8 },
 		float = 1.9, -- studs above the ground

@@ -16,14 +16,16 @@ export type MapModels = {
 	bell: string?, -- over Map.WaveBell (feet at the foot of the Post); its Bell part swings with the Bell block
 }
 
--- The door of the lighthouse, built from blocks by defense/client/LighthouseDoor.
+-- The door of the lighthouse (defense/client/LighthouseDoor): a voxel model of set DefenseK, or built
+-- from blocks in these colours while that is not imported.
 export type Door = {
+	model: string,
 	panel: Color3, -- planks or steel panels, in two shades
 	panelDark: Color3,
 	trim: Color3, -- jambs and rails
 	metal: Color3, -- hinges, handles, window frames
 	glow: Color3, -- windows and the lamp
-	porch: number?, -- studs the door stands in front of the tower (something of the tower is in the way there: a cable, kelp, a stone foot)
+	porch: number?, -- (the model has the same) studs the door stands in front of the tower (something of the tower is in the way there: a cable, kelp, a stone foot)
 	steel: boolean?, -- steel panels instead of planks
 	light: number?, -- brightness of the lamp (nil = 0.8)
 }
@@ -45,6 +47,7 @@ local DefenseMapModels = {
 	TEXTURE_H = "", -- texture of the import of assets/models/defense/DefenseH.fbx (the land in front of the field)
 	TEXTURE_I = "", -- texture of the import of assets/models/defense/DefenseI.fbx (what the enemies arrive in: Config/Arrivals)
 	TEXTURE_J = "", -- the same of assets/models/defense/DefenseJ.fbx
+	TEXTURE_K = "", -- texture of the import of assets/models/defense/DefenseK.fbx (doors, crystals, what bosses let fall)
 }
 
 DefenseMapModels.maps = {
@@ -61,16 +64,16 @@ DefenseMapModels.maps = {
 } :: { [string]: MapModels }
 
 DefenseMapModels.doors = {
-	NeonLighthouse = { panel = rgb(165, 176, 220), panelDark = rgb(120, 130, 175), trim = rgb(84, 90, 130), metal = rgb(215, 222, 245), glow = rgb(255, 190, 120), steel = true, light = 1.6, porch = 2.2 },
-	VolcanoLighthouse = { panel = rgb(137, 81, 56), panelDark = rgb(109, 63, 46), trim = rgb(67, 56, 56), metal = rgb(168, 147, 133), glow = rgb(255, 160, 70), porch = 3.6 },
-	MoonBase = { panel = rgb(235, 235, 235), panelDark = rgb(210, 217, 235), trim = rgb(133, 140, 161), metal = rgb(98, 104, 123), glow = rgb(140, 255, 160), steel = true, light = 0.6 },
-	PolarLighthouse = { panel = rgb(210, 70, 73), panelDark = rgb(171, 56, 62), trim = rgb(235, 235, 235), metal = rgb(98, 104, 123), glow = rgb(255, 214, 140) },
-	UnderwaterDome = { panel = rgb(98, 165, 176), panelDark = rgb(67, 120, 134), trim = rgb(210, 165, 84), metal = rgb(235, 207, 106), glow = rgb(150, 245, 255), steel = true, light = 0.6, porch = 2.8 },
-	DesertLighthouse = { panel = rgb(171, 112, 64), panelDark = rgb(137, 87, 50), trim = rgb(235, 204, 137), metal = rgb(235, 218, 87), glow = rgb(255, 205, 110), porch = 3.6 },
-	GhostLighthouse = { panel = rgb(118, 104, 92), panelDark = rgb(90, 78, 73), trim = rgb(64, 67, 76), metal = rgb(134, 140, 146), glow = rgb(140, 245, 225), light = 0.5 },
-	JungleTemple = { panel = rgb(157, 104, 64), panelDark = rgb(123, 81, 53), trim = rgb(154, 162, 126), metal = rgb(98, 168, 84), glow = rgb(130, 255, 200) },
-	CloudIsland = { panel = rgb(104, 154, 235), panelDark = rgb(78, 120, 218), trim = rgb(235, 235, 235), metal = rgb(235, 218, 87), glow = rgb(255, 236, 170) },
-	TheAbyss = { panel = rgb(109, 73, 146), panelDark = rgb(81, 56, 112), trim = rgb(56, 50, 73), metal = rgb(168, 140, 196), glow = rgb(235, 130, 255), light = 0.6, porch = 2.8 },
+	NeonLighthouse = { model = "DoorNeon", panel = rgb(165, 176, 220), panelDark = rgb(120, 130, 175), trim = rgb(84, 90, 130), metal = rgb(215, 222, 245), glow = rgb(255, 190, 120), steel = true, light = 1.6, porch = 2.2 },
+	VolcanoLighthouse = { model = "DoorVolcano", panel = rgb(137, 81, 56), panelDark = rgb(109, 63, 46), trim = rgb(67, 56, 56), metal = rgb(168, 147, 133), glow = rgb(255, 160, 70), porch = 3.6 },
+	MoonBase = { model = "DoorMoon", panel = rgb(235, 235, 235), panelDark = rgb(210, 217, 235), trim = rgb(133, 140, 161), metal = rgb(98, 104, 123), glow = rgb(140, 255, 160), steel = true, light = 0.6 },
+	PolarLighthouse = { model = "DoorPolar", panel = rgb(210, 70, 73), panelDark = rgb(171, 56, 62), trim = rgb(235, 235, 235), metal = rgb(98, 104, 123), glow = rgb(255, 214, 140) },
+	UnderwaterDome = { model = "DoorSea", panel = rgb(98, 165, 176), panelDark = rgb(67, 120, 134), trim = rgb(210, 165, 84), metal = rgb(235, 207, 106), glow = rgb(150, 245, 255), steel = true, light = 0.6, porch = 2.8 },
+	DesertLighthouse = { model = "DoorDesert", panel = rgb(171, 112, 64), panelDark = rgb(137, 87, 50), trim = rgb(235, 204, 137), metal = rgb(235, 218, 87), glow = rgb(255, 205, 110), porch = 3.6 },
+	GhostLighthouse = { model = "DoorGhost", panel = rgb(118, 104, 92), panelDark = rgb(90, 78, 73), trim = rgb(64, 67, 76), metal = rgb(134, 140, 146), glow = rgb(140, 245, 225), light = 0.5 },
+	JungleTemple = { model = "DoorJungle", panel = rgb(157, 104, 64), panelDark = rgb(123, 81, 53), trim = rgb(154, 162, 126), metal = rgb(98, 168, 84), glow = rgb(130, 255, 200) },
+	CloudIsland = { model = "DoorCloud", panel = rgb(104, 154, 235), panelDark = rgb(78, 120, 218), trim = rgb(235, 235, 235), metal = rgb(235, 218, 87), glow = rgb(255, 236, 170) },
+	TheAbyss = { model = "DoorAbyss", panel = rgb(109, 73, 146), panelDark = rgb(81, 56, 112), trim = rgb(56, 50, 73), metal = rgb(168, 140, 196), glow = rgb(235, 130, 255), light = 0.6, porch = 2.8 },
 } :: { [string]: Door }
 
 -- The models of set DefenseE (extra decoration on every map): they use TEXTURE_E.

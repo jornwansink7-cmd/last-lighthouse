@@ -45,7 +45,8 @@ export type RocketRainConfig = {
 	spread: number, -- studs around the player for the other rockets
 	radius: number, -- studs of each impact
 	fallTime: number, -- seconds a rocket takes to come down
-	size: Vector3?, -- of what falls; nil = a rocket
+	model: string?, -- what falls (set DefenseK, Config/BlockFx.falling); it grows with the radius
+	size: Vector3?, -- of what falls when it has no model; nil = a rocket
 	glowing: boolean?, -- made of light instead of metal
 	damage: number,
 	text: string,
@@ -165,6 +166,7 @@ local Bosses = {
 		} :: LaserConfig,
 		RocketRain = {
 			kind = "RocketRain",
+			model = "FallRocket",
 			windup = 2,
 			rocketsPerPlayer = 3,
 			spread = 9,
@@ -198,6 +200,7 @@ local Bosses = {
 		} :: LaserConfig,
 		CannonVolley = {
 			kind = "RocketRain",
+			model = "FallCannonball",
 			color = rgb(40, 50, 45),
 			windup = 2.2,
 			rocketsPerPlayer = 2,
@@ -241,6 +244,7 @@ local Bosses = {
 		} :: LaserConfig,
 		RubbleRain = {
 			kind = "RocketRain",
+			model = "FallRubble",
 			color = rgb(110, 90, 75),
 			windup = 2,
 			rocketsPerPlayer = 3,
@@ -284,6 +288,7 @@ local Bosses = {
 		} :: LaserConfig,
 		DebrisRain = {
 			kind = "RocketRain",
+			model = "FallRubble",
 			color = rgb(150, 120, 95),
 			windup = 1.8,
 			rocketsPerPlayer = 3,
@@ -327,6 +332,7 @@ local Bosses = {
 		} :: LaserConfig,
 		BarrelDrop = {
 			kind = "RocketRain",
+			model = "FallBarrel",
 			color = rgb(210, 180, 40),
 			windup = 1.7,
 			rocketsPerPlayer = 4,
@@ -370,6 +376,7 @@ local Bosses = {
 		} :: LaserConfig,
 		GrenadeVolley = {
 			kind = "RocketRain",
+			model = "FallGrenade",
 			color = rgb(255, 120, 50),
 			windup = 1.6,
 			rocketsPerPlayer = 5,
@@ -413,6 +420,7 @@ local Bosses = {
 		} :: LaserConfig,
 		RockRain = {
 			kind = "RocketRain",
+			model = "FallMoonRock",
 			color = rgb(70, 75, 80),
 			windup = 2,
 			rocketsPerPlayer = 3,
@@ -456,6 +464,7 @@ local Bosses = {
 		} :: LaserConfig,
 		MeteorRain = {
 			kind = "RocketRain",
+			model = "FallLava",
 			color = rgb(90, 40, 30),
 			windup = 2,
 			rocketsPerPlayer = 3,
@@ -499,6 +508,7 @@ local Bosses = {
 		} :: LaserConfig,
 		CraterRocks = {
 			kind = "RocketRain",
+			model = "FallMoonRock",
 			color = rgb(120, 125, 135),
 			windup = 2.2,
 			rocketsPerPlayer = 4,
@@ -542,6 +552,7 @@ local Bosses = {
 		} :: LaserConfig,
 		HailStorm = {
 			kind = "RocketRain",
+			model = "FallIcicle",
 			color = rgb(230, 240, 250),
 			windup = 2,
 			rocketsPerPlayer = 4,
@@ -585,6 +596,7 @@ local Bosses = {
 		} :: LaserConfig,
 		CoralRain = {
 			kind = "RocketRain",
+			model = "FallCoral",
 			color = rgb(255, 110, 150),
 			windup = 2,
 			rocketsPerPlayer = 4,
@@ -627,6 +639,7 @@ local Bosses = {
 		} :: LaserConfig,
 		PyramidRain = {
 			kind = "RocketRain",
+			model = "FallSandBlock",
 			color = rgb(200, 165, 105),
 			windup = 2,
 			rocketsPerPlayer = 3,
@@ -669,6 +682,7 @@ local Bosses = {
 		} :: LaserConfig,
 		TombstoneRain = {
 			kind = "RocketRain",
+			model = "FallTombstone",
 			color = rgb(110, 115, 120),
 			windup = 2,
 			rocketsPerPlayer = 4,
@@ -711,6 +725,7 @@ local Bosses = {
 		} :: LaserConfig,
 		TempleStones = {
 			kind = "RocketRain",
+			model = "FallTemple",
 			color = rgb(120, 125, 95),
 			windup = 2,
 			rocketsPerPlayer = 4,
@@ -753,6 +768,7 @@ local Bosses = {
 		} :: LaserConfig,
 		LightningStrikes = {
 			kind = "RocketRain",
+			model = "FallBolt",
 			color = rgb(255, 245, 170),
 			windup = 2,
 			rocketsPerPlayer = 5,
@@ -796,6 +812,7 @@ local Bosses = {
 		} :: LaserConfig,
 		VoidRain = {
 			kind = "RocketRain",
+			model = "FallVoid",
 			color = rgb(90, 40, 150),
 			windup = 2,
 			rocketsPerPlayer = 5,
@@ -1005,6 +1022,9 @@ for id, captain in Captains.byId do
 	for index, attack in captain.config.attacks do
 		local copy = table.clone(attack)
 		copy.color = captain.color
+		if copy.kind == "RocketRain" then
+			copy.model = captain.falling
+		end
 		if index == 1 then
 			copy.text = captain.text
 		end

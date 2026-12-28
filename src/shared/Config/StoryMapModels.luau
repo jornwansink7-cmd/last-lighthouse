@@ -16,6 +16,7 @@ local StoryMapModels = {
 		StoryMapD = "rbxassetid://107231245339651", -- assets/models/story/StoryMapD.fbx: shared by every stage
 		StoryMapE = "rbxassetid://136415258507530", -- assets/models/story/StoryMapE.fbx: buildings of stages 1 and 8
 		StoryMapF = "rbxassetid://133940824203882", -- assets/models/story/StoryMapF.fbx: the town of stage 10
+		StoryMapG = "", -- assets/models/story/StoryMapG.fbx: small things (Config/BlockModels)
 	} :: { [string]: string },
 	-- which set each model belongs to
 	sets = {} :: { [string]: string },
@@ -74,6 +75,14 @@ local SET_F = { -- assets/blender/story_map_shapes_f.py: stage 10
 }
 for _, id in SET_F do
 	StoryMapModels.sets[id] = "StoryMapF"
+end
+
+local SET_G = { -- assets/blender/story_map_shapes_g.py: laid over parts by BlockModelsController
+	"ItemAntenna", "ItemBattery", "ItemSpeaker", "ItemKey", "ItemBackpack", "ItemSpyglass", "ItemLever", "ItemSwitch", "ItemPadlock", "ItemBrazier",
+	"ItemRadio", "ItemScroll", "ItemPage", "ItemBucket",
+}
+for _, id in SET_G do
+	StoryMapModels.sets[id] = "StoryMapG"
 end
 
 -- The texture for a model ("" when its set is not imported).

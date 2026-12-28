@@ -495,6 +495,37 @@ STORY_COLORS["DefenseJ"] = [
     ("DJ_CLOUD_DARK", "#5A6280"), ("DJ_BOLT", "#FFFCE0"), ("DJ_BOLT_GLOW", "#FFE874"), ("DJ_EYE", "#E8DCE8"), ("DJ_EYE_DARK", "#8A7296"), ("DJ_VEIN", "#C23A6A"),
     ("DJ_IRIS", "#7A2CC8"), ("DJ_IRIS_GLOW", "#C65AFF"), ("DJ_LID", "#4A2C62"), ("DJ_LID_LIGHT", "#7C5096"), ("DJ_LID_DARK", "#30193F"), ("DJ_THORN", "#D8C8E4"),
 ]
+STORY_COLORS["DefenseK"] = [  # doors, crystals and what bosses let fall
+    ("KNE_P", "#A5B0DC"), ("KNE_PD", "#7882AF"), ("KNE_PL", "#B5BEE2"), ("KNE_T", "#545A82"), ("KNE_TD", "#3C415E"), ("KNE_M", "#D7DEF5"),
+    ("KNE_MD", "#858A98"), ("KNE_GLOW", "#FFBE78"), ("KVO_P", "#895138"), ("KVO_PD", "#6D3F2E"), ("KVO_PL", "#9E705C"), ("KVO_T", "#433838"),
+    ("KVO_TD", "#302828"), ("KVO_M", "#A89385"), ("KVO_MD", "#685B52"), ("KVO_GLOW", "#FF8C32"), ("KMO_P", "#EBEBEB"), ("KMO_PD", "#D2D9EB"),
+    ("KMO_PL", "#EFEFEF"), ("KMO_T", "#858CA1"), ("KMO_TD", "#606574"), ("KMO_M", "#62687B"), ("KMO_MD", "#3D404C"), ("KMO_GLOW", "#78EB8C"),
+    ("KPO_P", "#D24649"), ("KPO_PD", "#AB383E"), ("KPO_PL", "#DA676A"), ("KPO_T", "#EBEBEB"), ("KPO_TD", "#A9A9A9"), ("KPO_M", "#62687B"),
+    ("KPO_MD", "#3D404C"), ("KPO_GLOW", "#FFCD7D"), ("KSE_P", "#62A5B0"), ("KSE_PD", "#437886"), ("KSE_PL", "#7EB5BE"), ("KSE_T", "#D2A554"),
+    ("KSE_TD", "#97773C"), ("KSE_M", "#EBCF6A"), ("KSE_MD", "#928042"), ("KSE_GLOW", "#82E1EB"), ("KDE_P", "#AB7040"), ("KDE_PD", "#895732"),
+    ("KDE_PL", "#BA8A62"), ("KDE_T", "#EBCC89"), ("KDE_TD", "#A99363"), ("KDE_M", "#EBC850"), ("KDE_MD", "#927C32"), ("KDE_GLOW", "#FFBE5A"),
+    ("KGH_P", "#76685C"), ("KGH_PD", "#5A4E49"), ("KGH_PL", "#8F8379"), ("KGH_T", "#40434C"), ("KGH_TD", "#2E3037"), ("KGH_M", "#868C92"),
+    ("KGH_MD", "#53575B"), ("KGH_GLOW", "#78E1CD"), ("KJU_P", "#9D6840"), ("KJU_PD", "#7B5135"), ("KJU_PL", "#AF8362"), ("KJU_T", "#9AA27E"),
+    ("KJU_TD", "#6F755B"), ("KJU_M", "#62A854"), ("KJU_MD", "#3D6834"), ("KJU_GLOW", "#6EEBB4"), ("KCL_P", "#689AEB"), ("KCL_PD", "#4E78DA"),
+    ("KCL_PL", "#83ACEF"), ("KCL_T", "#EBEBEB"), ("KCL_TD", "#A9A9A9"), ("KCL_M", "#EBC850"), ("KCL_MD", "#927C32"), ("KCL_GLOW", "#FFE296"),
+    ("KAB_P", "#6D4992"), ("KAB_PD", "#513870"), ("KAB_PL", "#876AA6"), ("KAB_T", "#383249"), ("KAB_TD", "#282435"), ("KAB_M", "#A88CC4"),
+    ("KAB_MD", "#68577A"), ("KAB_GLOW", "#D76EF5"), ("KA_CYAN_GLOW", "#46D2EB"), ("KA_PINK_GLOW", "#F04BB4"), ("KA_BLACK", "#22222C"), ("KA_IRON", "#4A4C56"),
+    ("KA_IRON_LIGHT", "#7C7F8C"), ("KA_BASALT", "#4A4044"), ("KA_BASALT_DARK", "#302A2E"), ("KA_BASALT_LIGHT", "#685A5C"), ("KA_YELLOW", "#E6B934"), ("KA_YELLOW_DARK", "#A88420"),
+    ("KA_RED", "#C83C37"), ("KA_LEAF", "#4E8C3C"), ("KA_LEAF_LIGHT", "#86BE50"), ("KA_LEAF_DARK", "#32622E"), ("KA_SNOW", "#F2F6FC"), ("KA_SNOW_DARK", "#BCCCE0"),
+    ("KA_ICE", "#8CC8EB"), ("KA_ICE_LIGHT", "#D2F0FC"), ("KA_ICE_DARK", "#5A96C8"), ("KA_CORAL", "#F0788C"), ("KA_CORAL_LIGHT", "#FFB4AA"), ("KA_CORAL_DARK", "#BE4678"),
+    ("KA_BARNACLE", "#BEB6A0"), ("KA_SEA_STONE", "#5E6E78"), ("KA_TURQUOISE", "#2EA8A4"), ("KA_RED_CLAY", "#B8482E"), ("KA_GOLD", "#E6BC46"), ("KA_WOOD_PALE", "#96866E"),
+    ("KA_WOOD_GREY", "#6A5E50"), ("KA_BONE", "#E6DEC6"), ("KA_BONE_DARK", "#B4A88C"), ("KA_WEB", "#C8CED6"), ("KA_FLOWER", "#F06EA0"), ("KA_CLOUD", "#C6D2E8"),
+    ("KA_EYE", "#DCCDE6"), ("KA_STEEL", "#7D879B"), ("KA_STEEL_LIGHT", "#B4BECD"), ("KA_STEEL_DARK", "#4B5264"), ("KA_MOON", "#9A9CAA"), ("KA_MOON_LIGHT", "#C4C6D0"),
+    ("KA_MOON_DARK", "#6A6C7C"), ("KA_MOSS_STONE", "#8E9678"), ("KA_MOSS_STONE_DARK", "#5C6450"), ("KA_ALIEN_GLOW", "#78E682"), ("KA_FLOWER_GLOW", "#F05A96"), ("KA_FIRE_GLOW", "#FF8C32"),
+    ("KA_GHOST_GLOW", "#6EE6B4"), ("KA_LAVA_GLOW", "#FF781E"), ("KA_TOXIC_GLOW", "#A0DC3C"), ("KA_RUNE_GLOW", "#6EE6B4"), ("KA_BOLT_GLOW", "#F5DC64"), ("KA_BOLT", "#FFF8D2"),
+    ("KA_VOID_GLOW", "#C846F0"), ("KA_MORTAR", "#B4AC9E"), ("KA_BRICK", "#94523E"), ("KA_BRICK_LIGHT", "#B87058"), ("KA_CONCRETE", "#96968E"), ("KA_CONCRETE_DARK", "#6C6C68"),
+    ("KA_RUST", "#96562E"), ("KA_ARMY", "#6E7A44"), ("KA_ARMY_DARK", "#485030"), ("KA_SAND", "#DCB878"), ("KA_SAND_LIGHT", "#F2D8A0"), ("KA_SAND_DARK", "#A88450"),
+    ("KA_GRAVE", "#7C8288"), ("KA_GRAVE_LIGHT", "#A2A8AC"), ("KA_GRAVE_DARK", "#54585E"), ("KA_MIRROR", "#B4DCE6"), ("KA_POISON", "#6EAA46"), ("KA_POISON_LIGHT", "#A8D26E"),
+    ("KA_POISON_DARK", "#46783C"), ("KA_SEED", "#965A3C"), ("KA_SEED_LIGHT", "#B9784B"), ("KA_SEED_DARK", "#64382C"), ("KC_NEON", "#2882B4"), ("KC_NEON_DARK", "#174B68"),
+    ("KC_NEON_LIGHT", "#89BAD6"), ("KC_MOON", "#3C9650"), ("KC_MOON_DARK", "#23572E"), ("KC_MOON_LIGHT", "#94C59F"), ("KC_JUNGLE", "#BE3C78"), ("KC_JUNGLE_DARK", "#6E2346"),
+    ("KC_JUNGLE_LIGHT", "#DB94B5"), ("KC_VOID", "#5A2896"), ("KC_VOID_DARK", "#341757"), ("KC_VOID_LIGHT", "#A489C5"),
+    ("KD_PLANK", "#7A5A44"), ("KD_PLANK_DARK", "#50382C"), ("KD_BARK", "#745236"), ("KD_BARK_DARK", "#4C3424"),
+]
 STORY_COLORS["ExpMapA"] = [  # Schrootexpeditie area 1: houses, wrecks, plants and the scrap itself
     ("OU_WOOD", "#7A5A3C"), ("OU_WOOD_DARK", "#4E3826"), ("OU_WOOD_LIGHT", "#9E7A50"), ("OU_CREAM", "#E2D6B8"), ("OU_SIDING", "#CDBF9E"), ("OU_SIDING_DARK", "#A89A7C"), ("OU_WHITE", "#E6E4DC"),
     ("OU_WHITE_DIRTY", "#C2BEB0"), ("OU_BLUE_WALL", "#7E98A8"), ("OU_BLUE_WALL_LIGHT", "#9CB2BE"), ("OU_BLUE_WALL_DARK", "#5E7684"), ("OU_GREEN_WALL", "#93A07C"), ("OU_GREEN_WALL_LIGHT", "#AEB896"), ("OU_GREEN_WALL_DARK", "#707C5C"),
@@ -544,6 +575,13 @@ STORY_COLORS["StoryMapF"] = STORY_COLORS["StoryMapE"] + [  # the town of stage 1
     ("TW_BRICK_DARK", "#5E3930"), ("TW_TILE", "#7E9484"), ("TW_TILE_LIGHT", "#9CB0A0"), ("TW_TILE_DARK", "#566A5C"), ("TW_PLUM", "#7A5C6C"),
     ("TW_PLUM_LIGHT", "#94748A"), ("TW_PLUM_DARK", "#5A4250"), ("TW_IRON", "#48505A"), ("TW_IRON_DARK", "#2E343C"), ("TW_PIPE", "#6C8A5C"),
     ("TW_PIPE_DARK", "#4A6440"), ("TW_VERDIGRIS", "#6FA08E"), ("TW_WINDOW_GLOW", "#E8B060"), ("TW_CROSS_GLOW", "#50D070"), ("TW_OVEN_GLOW", "#F07A30"),
+]
+STORY_COLORS["StoryMapG"] = [  # Story: small things you carry, find, pull or break
+    ("SI_DARK", "#3A3E4A"), ("SI_BLACK", "#20222A"), ("SI_STEEL", "#8C96A2"), ("SI_STEEL_LIGHT", "#BAC4CE"), ("SI_BRASS", "#C49846"), ("SI_BRASS_LIGHT", "#E8C468"), ("SI_BRASS_DARK", "#8E6A2C"),
+    ("SI_COPPER", "#C87444"), ("SI_WOOD", "#926240"), ("SI_WOOD_DARK", "#5E4028"), ("SI_LEATHER", "#7E4E32"), ("SI_LEATHER_DARK", "#523222"), ("SI_RED", "#C43A30"), ("SI_RED_LIGHT", "#E66A54"),
+    ("SI_RED_DARK", "#8A2822"), ("SI_YELLOW", "#DCAE38"), ("SI_YELLOW_DARK", "#9E7820"), ("SI_BLUE", "#4C82B4"), ("SI_GREEN", "#5E7E62"), ("SI_GREEN_DARK", "#40584A"), ("SI_CREAM", "#E6DCC0"),
+    ("SI_CANVAS", "#967042"), ("SI_CANVAS_LIGHT", "#B48E5A"), ("SI_CANVAS_DARK", "#6C4E30"), ("SI_PAPER", "#EEE2C0"), ("SI_PAPER_DARK", "#CEBA8E"), ("SI_INK", "#463C46"), ("SI_GLASS", "#96D2E6"),
+    ("SI_RUST", "#8E5232"), ("SI_WATER", "#46A0BE"), ("SI_WATER_LIGHT", "#86CCDC"), ("SI_LAMP_GLOW", "#FFCD6E"), ("SI_RED_GLOW", "#F04636"), ("SI_GREEN_GLOW", "#6EE68C"),
 ]
 STORY_COLORS["AttachPreview"] = STORY_COLORS["Weapons"]
 STORY_COLORS["Keeper"] = STORY_COLORS["Smithy"]  # the ghost fisherman: the colours of the smithy, so its texture fits

@@ -18,7 +18,8 @@ export type Rain = {
 	fallTime: number, -- seconds
 	damage: number, -- before the difficulty; once per player per volley
 	color: Color3,
-	size: Vector3, -- of what falls
+	model: string?, -- what falls, see Config/Bosses
+	size: Vector3, -- of what falls when it has no model
 	glowing: boolean,
 }
 
@@ -67,13 +68,13 @@ local BossRage = {
 			kind = "Rain",
 			interval = 5,
 			text = "De vulkaan barst uit: pas op voor lavabrokken!",
-			rain = { windup = 1.8, rocketsPerPlayer = 3, spread = 14, radius = 6, fallTime = 0.6, damage = 18, color = rgb(255, 110, 30), size = Vector3.new(3, 3, 3), glowing = true },
+			rain = { windup = 1.8, rocketsPerPlayer = 3, spread = 14, radius = 6, fallTime = 0.6, damage = 18, model = "FallLava", color = rgb(255, 110, 30), size = Vector3.new(3, 3, 3), glowing = true },
 		},
 		MoonBase = {
 			kind = "Rain",
 			interval = 6.5,
 			text = "Een meteorietenregen: weg uit de rode cirkels!",
-			rain = { windup = 2.2, rocketsPerPlayer = 2, spread = 18, radius = 9, fallTime = 0.8, damage = 24, color = rgb(120, 115, 125), size = Vector3.new(5, 5, 5), glowing = false },
+			rain = { windup = 2.2, rocketsPerPlayer = 2, spread = 18, radius = 9, fallTime = 0.8, damage = 24, model = "FallMoonRock", color = rgb(120, 115, 125), size = Vector3.new(5, 5, 5), glowing = false },
 		},
 		PolarLighthouse = {
 			kind = "Fog",

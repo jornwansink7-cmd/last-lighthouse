@@ -88,10 +88,11 @@ local Captains = {
 		},
 	} :: { [number]: RoleConfig },
 
-	-- `color`: its attacks and its weak point
+	-- `color`: its attacks and its weak point; `falling`: what the captains of levels 3 and 6 throw up
 	byLocation = {
 		NeonLighthouse = {
 			color = rgb(70, 235, 225),
+			falling = { [3] = "FallSpark", [6] = "FallBattery" },
 			captains = {
 				[1] = { name = "Hoofdrobot", text = "{boss} seint: zijn robots melden zich!" },
 				[2] = { name = "Alfahond X9", text = "{boss} zet zijn turbo aan: ga uit de rode baan!" },
@@ -102,6 +103,7 @@ local Captains = {
 		},
 		VolcanoLighthouse = {
 			color = rgb(255, 200, 60),
+			falling = { [3] = "FallLava", [6] = "FallLava" },
 			captains = {
 				[1] = { name = "Lavakapitein", text = "{boss} slaat op de rots: er kruipen lavazombies uit!" },
 				[2] = { name = "Vuurstaart", text = "{boss} trekt een vuurspoor: ga uit de rode baan!" },
@@ -112,6 +114,7 @@ local Captains = {
 		},
 		MoonBase = {
 			color = rgb(120, 255, 120),
+			falling = { [3] = "FallMoonRock", [6] = "FallMoonRock" },
 			captains = {
 				[1] = { name = "Commandant Stof", text = "{boss} plant zijn vlag: maanzombies kruipen uit het stof!" },
 				[2] = { name = "Alfa-alien", text = "{boss} zet zich af: ga uit de rode baan!" },
@@ -122,6 +125,7 @@ local Captains = {
 		},
 		PolarLighthouse = {
 			color = rgb(80, 200, 255),
+			falling = { [3] = "FallSnowball", [6] = "FallHail" },
 			captains = {
 				[1] = { name = "IJskapitein", text = "{boss} breekt het ijs: zijn mannen klimmen eruit!" },
 				[2] = { name = "Witte Alfawolf", text = "{boss} huilt en springt: ga uit de rode baan!" },
@@ -132,6 +136,7 @@ local Captains = {
 		},
 		UnderwaterDome = {
 			color = rgb(255, 240, 120),
+			falling = { [3] = "FallCoral", [6] = "FallCoral" },
 			captains = {
 				[1] = { name = "Kapitein Graat", text = "{boss} blaast op zijn schelp: de viszombies komen!" },
 				[2] = { name = "Hamerkaak", text = "{boss} ruikt bloed: ga uit de rode baan!" },
@@ -142,6 +147,7 @@ local Captains = {
 		},
 		DesertLighthouse = {
 			color = rgb(80, 230, 220),
+			falling = { [3] = "FallBubble", [6] = "FallSandBlock" },
 			captains = {
 				[1] = { name = "De Eerste Mummie", text = "{boss} leest de vloek voor: de mummies staan op!" },
 				[2] = { name = "Zwarte Jakhals", text = "{boss} schiet door het zand: ga uit de rode baan!" },
@@ -152,6 +158,7 @@ local Captains = {
 		},
 		GhostLighthouse = {
 			color = rgb(120, 255, 190),
+			falling = { [3] = "FallBubble", [6] = "FallCoffin" },
 			captains = {
 				[1] = { name = "Kapitein Knekel", text = "{boss} rammelt met zijn botten: de graven gaan open!" },
 				[2] = { name = "De Hellehond", text = "{boss} gromt in het donker: ga uit de rode baan!" },
@@ -162,6 +169,7 @@ local Captains = {
 		},
 		JungleTemple = {
 			color = rgb(255, 230, 80),
+			falling = { [3] = "FallBubble", [6] = "FallTrunk" },
 			captains = {
 				[1] = { name = "De Apenkoning", text = "{boss} roffelt op zijn borst: zijn apen komen!" },
 				[2] = { name = "Zwarte Klauw", text = "{boss} sluipt laag en springt: ga uit de rode baan!" },
@@ -172,6 +180,7 @@ local Captains = {
 		},
 		CloudIsland = {
 			color = rgb(255, 235, 110),
+			falling = { [3] = "FallHail", [6] = "FallBolt" },
 			captains = {
 				[1] = { name = "Piloot Donder", text = "{boss} roept in zijn radio: zijn bemanning springt eruit!" },
 				[2] = { name = "De Stormvos", text = "{boss} wordt een windvlaag: ga uit de rode baan!" },
@@ -182,6 +191,7 @@ local Captains = {
 		},
 		TheAbyss = {
 			color = rgb(255, 60, 110),
+			falling = { [3] = "FallVoid", [6] = "FallVoid" },
 			captains = {
 				[1] = { name = "De Eerste Schaduw", text = "{boss} deelt zich op: er komen meer schaduwen!" },
 				[2] = { name = "De Scheurhond", text = "{boss} springt door een scheur: ga uit de rode baan!" },
@@ -190,7 +200,7 @@ local Captains = {
 				[6] = { name = "De Nachtreus", text = "{boss} scheurt stukken uit de grond: weg uit de rode cirkels!" },
 			},
 		},
-	} :: { [string]: { color: Color3, captains: { [number]: NameConfig } } },
+	} :: { [string]: { color: Color3, falling: { [number]: string }, captains: { [number]: NameConfig } } },
 }
 
 export type Captain = {
@@ -201,6 +211,7 @@ export type Captain = {
 	bossId: string, -- the location's real boss: its health counts
 	modelId: string, -- the enemy model it is made of
 	config: RoleConfig,
+	falling: string?, -- model of its RocketRain
 }
 
 -- Every captain by id ("<location><level>").
@@ -212,7 +223,7 @@ for _, location in DefenseLocations.list do
 		local modelId = location.models and location.models[config.role]
 		if name and modelId and location.bossId then
 			local id = `{location.id}{level}`
-			byId[id] = { id = id, name = name.name, text = name.text, color = own.color, bossId = location.bossId, modelId = modelId, config = config }
+			byId[id] = { id = id, name = name.name, text = name.text, color = own.color, bossId = location.bossId, modelId = modelId, config = config, falling = own.falling[level] }
 		end
 	end
 end
