@@ -327,16 +327,16 @@
      "Properties": {
       "Anchored": true,
       "Size": [
-       4,
-       1.4,
-       9
+       6,
+       1.8,
+       14
       ],
       "CFrame": {
        "CFrame": {
         "position": [
-         -10,
-         -2.4,
-         -120
+         -8.8,
+         -2.9,
+         -122
         ],
         "orientation": [
          [
@@ -379,16 +379,16 @@
      "Properties": {
       "Anchored": true,
       "Size": [
-       4,
-       0.4,
+       5,
+       1,
        1
       ],
       "CFrame": {
        "CFrame": {
         "position": [
-         -10,
-         -1.2,
-         -120
+         -8.8,
+         -1.5,
+         -122
         ],
         "orientation": [
          [
@@ -426,21 +426,74 @@
      }
     },
     {
-     "Name": "RowboatLamp",
+     "Name": "RowboatMast",
      "ClassName": "Part",
      "Properties": {
       "Anchored": true,
       "Size": [
-       0.2,
-       0.2,
-       0.2
+       1,
+       8,
+       1
       ],
       "CFrame": {
        "CFrame": {
         "position": [
-         -10,
-         1.4,
-         -124.6
+         -8.8,
+         2,
+         -126
+        ],
+        "orientation": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       }
+      },
+      "Color": [
+       0.43137254901960786,
+       0.3137254901960784,
+       0.20392156862745098
+      ],
+      "Material": {
+       "Enum": 512
+      },
+      "TopSurface": {
+       "Enum": 0
+      },
+      "BottomSurface": {
+       "Enum": 0
+      },
+      "Transparency": 1
+     }
+    },
+    {
+     "Name": "RowboatLantern",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       1,
+       1
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         -8.8,
+         6.2,
+         -126
         ],
         "orientation": [
          [
@@ -475,7 +528,6 @@
       "BottomSurface": {
        "Enum": 0
       },
-      "Transparency": 1,
       "CanCollide": false,
       "CanQuery": false
      },

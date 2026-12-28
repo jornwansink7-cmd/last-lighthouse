@@ -15,6 +15,7 @@ local WeaponModels = require(ReplicatedStorage.Shared.WeaponModels)
 local DataService = require(script.Parent.Parent.Common.DataService)
 
 local HELD_NAME = "HeldWeapon"
+local HOLD_SUFFIX = "HoldsWeapon"
 local TIER_ATTRIBUTE = "Tier" -- on the held model
 
 local PlayerService = {}
@@ -59,6 +60,56 @@ local function heldAttachments(player: Player): ({ [string]: AttachmentUtil.Atta
 	return worn, heldTier(player) .. "|" .. table.concat(ids, ",")
 end
 
+-- One hand that keeps to a point in front of the chest (the engine bends the arm).
+local function holdWith(humanoid: Humanoid, side: string, torso: BasePart, hand: BasePart, target: CFrame)
+	local name = side .. HOLD_SUFFIX
+	local point = torso:FindFirstChild(name)
+	if not point or not point:IsA("Attachment") then
+		local new = Instance.new("Attachment")
+		new.Name = name
+		new.Parent = torso
+		point = new
+	end
+	(point :: Attachment).CFrame = target
+	local upperArm = if hand.Parent then hand.Parent:FindFirstChild(side .. "UpperArm") else nil
+	if humanoid:FindFirstChild(name) or not upperArm then
+		return
+	end
+	local control = Instance.new("IKControl")
+	control.Name = name
+	control.Type = Enum.IKControlType.Transform
+	control.ChainRoot = upperArm
+	control.EndEffector = hand
+	control.Target = point :: Attachment
+	control.SmoothTime = Viewmodel.heldPose.smoothTime
+	control.Parent = humanoid
+end
+
+-- Both hands on the weapon, pointing forward (R15 only; an R6 arm keeps hanging).
+local function holdPose(character: Model, weaponId: string)
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	local torso = character:FindFirstChild("UpperTorso")
+	local right, left = character:FindFirstChild("RightHand"), character:FindFirstChild("LeftHand")
+	if not (humanoid and torso and torso:IsA("BasePart") and right and right:IsA("BasePart") and left and left:IsA("BasePart")) then
+		return
+	end
+	local pose = Viewmodel.heldPose
+	local forward = CFrame.Angles(math.rad(90), 0, 0) -- the arm along the weapon
+	holdWith(humanoid, "Right", torso, right, CFrame.new(pose.grip) * forward * CFrame.new(-pose.palm))
+	-- The left hand as far along the weapon as the arm reaches.
+	local support = pose.grip + Viewmodel.shapes[weaponId].leftHand
+	local away = support - pose.leftShoulder
+	if away.Magnitude > pose.reach then
+		local back = support.Z
+		while back < pose.grip.Z and (Vector3.new(support.X, support.Y, back) - pose.leftShoulder).Magnitude > pose.reach do
+			back += 0.05
+		end
+		support = Vector3.new(support.X, support.Y, back)
+	end
+	local toHand = support - pose.leftShoulder
+	holdWith(humanoid, "Left", torso, left, CFrame.lookAt(support, support + toHand) * forward)
+end
+
 local attachHeldWeapon: (player: Player) -> ()
 function attachHeldWeapon(player: Player)
 	local character = player.Character
@@ -87,7 +138,8 @@ function attachHeldWeapon(player: Player)
 	local model = Instance.new("Model")
 	model.Name = HELD_NAME
 	-- Grip point: in the palm, pointing forward along the hand.
-	local gripCFrame = hand.CFrame * CFrame.new(0, -hand.Size.Y / 2, -0.2) * CFrame.Angles(math.rad(-90), 0, 0)
+	local gripCFrame = hand.CFrame * CFrame.new(Viewmodel.heldPose.palm) * CFrame.Angles(math.rad(-90), 0, 0)
+	holdPose(character, weaponId)
 	local tierId = heldTier(player)
 	local worn, look = heldAttachments(player)
 	model:SetAttribute(TIER_ATTRIBUTE, look)

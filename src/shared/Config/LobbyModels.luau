@@ -45,8 +45,11 @@ export type NatureItem = {
 	stage: number?, -- default: always `before`
 	turn: number?, -- degrees
 	scale: number?,
+	texture: string?, -- default: islandTexture
 	blocks: { string }?, -- blocks in Lobby.Island it replaces: these stay for collisions and prompts
 }
+
+local StoryMapModels = require(script.Parent.StoryMapModels)
 
 local v = Vector3.new
 
@@ -385,8 +388,8 @@ local LobbyModels = {
 			{ before = "Driftwood", x = 40, z = -104, stage = 11, turn = 340 },
 			{ before = "Driftwood", x = 10, z = 103, stage = 12, turn = 10 },
 			{ before = "FenceOld", after = "FenceNew", x = -20, z = -70, y = 0, stage = 4, blocks = { "FallenFenceA" } },
-			-- Your own boat
-			{ before = "Rowboat", x = -10, z = -120, y = -3.6, blocks = { "OldRowboat", "RowboatSeat" } },
+			-- Your own boat: the same fishing boat that lies at the jetty of every Story stage
+			{ before = "StoryBoat", x = -8.8, z = -122, y = -4, texture = StoryMapModels.textures.StoryMapD, blocks = { "OldRowboat", "RowboatSeat" } },
 		} :: { NatureItem },
 	},
 	-- Grass and flowers everywhere else; every upgrade brings some of them to life

@@ -56,18 +56,15 @@ end
 function AttachmentUtil.chances(location: number, difficultyId: string, luck: number?): { [string]: number }
 	local base = groupChances(location, difficultyId)
 	local better = table.find(Attachments.rarityOrder, Attachments.luckFrom) or 1
-	local low, high = 0, 0
-	for index, rarityId in Attachments.rarityOrder do
-		if index < better then
-			low += base[rarityId]
-		else
-			high += base[rarityId]
-		end
-	end
-	local factor = if low > 0 then luck or 1 else 1
 	local result: { [string]: number } = {}
+	local total = 0
 	for index, rarityId in Attachments.rarityOrder do
-		result[rarityId] = base[rarityId] * (if index >= better then factor elseif low > 0 then (low + high * (1 - factor)) / low else 1)
+		local up = math.max(index - better + 1, 0)
+		result[rarityId] = base[rarityId] * (luck or 1) ^ (Attachments.luckStep * up)
+		total += result[rarityId]
+	end
+	for rarityId, chance in result do
+		result[rarityId] = chance / total * 100
 	end
 	return result
 end

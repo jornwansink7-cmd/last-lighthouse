@@ -20,6 +20,7 @@ local Lobby = {
 
 	-- Story menu at the old rowboat (from the start)
 	rowboatPartName = "OldRowboat", -- part in Lobby.Island with the "Uitvaren" prompt
+	rowboatPromptDistance = 14, -- studs: from the whole width of the pier
 
 	-- Workbench (opens after upgrade Workbench): attachments on weapons
 	workbenchUpgradeId = "Workbench",
@@ -89,10 +90,15 @@ local Lobby = {
 		holdTime = 1.2, -- seconds it looks at the finished building
 		backTime = 1, -- seconds back to the player
 		elevation = 24, -- degrees the camera looks down
-		sizeFactor = 1.15, -- distance = the biggest side of the building times this, plus padding
-		padding = 10, -- studs
+		sizeFactor = 0.8, -- distance = the biggest side of the building times this, plus padding
+		padding = 8, -- studs
 		minDistance = 24, -- studs
 		middleRadius = 8, -- studs: a spot this close to the middle of the island is watched from the south
+		towerRadius = 14, -- studs round the middle of the island: the camera never goes in there (the lighthouse)
+		turns = { 0, 20, -20, 40, -40, 60, -60, 80, -80, 105, -105 }, -- degrees it tries to look past what stands in the way
+		clearance = 2, -- studs free round the camera
+		arcHeight = 14, -- studs a long flight goes up, over the roofs
+		arcFrom = 40, -- studs: a flight at least this far
 		focusRadius = 30, -- studs around the spot: further pieces (a slice of the square) do not count
 	},
 	dustColor = Color3.fromRGB(190, 175, 150),

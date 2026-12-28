@@ -56,8 +56,8 @@ local Difficulty = {
 		},
 		Hard = {
 			displayName = "Hard",
-			-- Every enemy a little weaker than in the same level of the next location
-			power = 0.4,
+			-- Small, so level 7 on Hard stays easier than level 1 of the next location (DefenseLocations.powerPerLocation)
+			power = 0.15,
 			enemyHealth = 1,
 			enemyDamage = 1.07,
 			coins = 1.5,

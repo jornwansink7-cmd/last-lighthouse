@@ -32,7 +32,7 @@ function CoinUtil.factor(levels: DefenseProgress.Levels, storyCleared: number): 
 	return best
 end
 
--- What winning a level in Defense gives on Normal: every enemy and the boss.
+-- What winning a level in Defense gives on Normal: every enemy, the boss and the bonus for winning.
 function CoinUtil.levelCoins(locationId: string, level: number): number
 	local coins = 0
 	for _, wave in Waves.forLevel(locationId, level) do
@@ -43,7 +43,7 @@ function CoinUtil.levelCoins(locationId: string, level: number): number
 			coins += Enemies.roles.Boss.coins * DefenseLevels.list[level].bossScale
 		end
 	end
-	return coins * DefenseLocations.scaling(locationId, level).coins
+	return coins * DefenseLocations.scaling(locationId, level).coins * (1 + DefenseLevels.list[level].winBonus)
 end
 
 -- What a win gives at the furthest place the player has won. A story stage counts as the first level

@@ -13,7 +13,8 @@ OUT = os.path.join(os.path.dirname(os.path.dirname(HERE)), "src", "shared", "Con
 SLOTS = [("Sight", a.sight), ("Barrel", a.barrel), ("Magazine", a.magazine), ("Foregrip", a.foregrip),
          ("RearGrip", a.rear_grip), ("Stock", a.stock), ("Laser", a.laser)]
 # Small corrections per weapon (slot -> (i, f, u) in voxels) after looking at the pictures.
-NUDGE = {}
+# The BattleRifle has a fore grip of its own: the attachment goes over it (a bit bigger, Viewmodel.mountScale).
+NUDGE = {"BattleRifle": {"Foregrip": (0, -4, 10)}}
 
 muzzles = {}
 _done = w.done

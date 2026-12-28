@@ -251,7 +251,7 @@ local function refresh()
 			won = won,
 			title = if won then `Level {level} gehaald!` else "Verloren",
 			nextText = if won and DefenseLevels.list[level + 1] then `Level {level + 1} spelen` else nil,
-			text = if won then "De vuurtoren houdt stand." else "De vuurtoren is gevallen.",
+			text = if won then `De vuurtoren houdt stand. Winstbonus: +{UiKit.formatNumber(attr(Attr.WinBonus, 0))} coins` else "De vuurtoren is gevallen.",
 			stats = {
 				{ value = `{wave} / {waveCount}`, caption = "wave" },
 				{ value = tostring(attr(Attr.MatchKills, 0)), caption = "verslagen" },

@@ -26,7 +26,7 @@ Teleporteren werkt niet in Studio. Speel via de Roblox-website (de experience ma
 
 Alleen:
 
-- [ ] Story: praat met de roeiboot → stage 1 → je ziet "Op weg naar Krabbeneiland" en komt daar aan.
+- [ ] Story: stap in de vissersboot → stage 1 → je ziet "Op weg naar Krabbeneiland" en komt daar aan.
 - [ ] Na winst of verlies: "Terug naar eiland" → je staat weer op je eiland, met de verdiende coins.
 - [ ] Na winst van stage 1: stage 2 is open.
 - [ ] Koop de upgrades Vuurtoren en Haven → motorboot → Neon-vuurtoren → je komt in Verdedigen aan op de gekozen locatie en moeilijkheid.
@@ -121,7 +121,7 @@ Eerst: `IslandH.fbx` importeren in de lobby en de ids aan Claude geven (zonder d
 - [ ] Stage 6: de lift brengt je naar beneden, en onderaan gaat na het kamp de uitgang open.
 - [ ] Stage 10: is het gevecht in de rioolhal te doen?
 - [ ] Stage 15: alle vijf de mensen komen bij de boot en staan daarna op je eigen eiland.
-- [ ] Stage-menu bij de roeiboot: je ziet hoe je zoekt, wat je krijgt en de aanwijzing die je al gevonden hebt.
+- [ ] Stage-menu bij de vissersboot: je ziet hoe je zoekt, wat je krijgt en de aanwijzing die je al gevonden hebt.
 
 ### Samen (2 tot 4 spelers)
 

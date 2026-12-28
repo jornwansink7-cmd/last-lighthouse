@@ -110,8 +110,8 @@ local function add(item: Item)
 	show(item, bought or 0, false)
 end
 
-local function place(modelId: string?, origin: CFrame, scale: number): Model?
-	return if modelId then LobbyModelBuilder.place(modelId, origin, LobbyModels.islandTexture, scale) else nil
+local function place(modelId: string?, origin: CFrame, scale: number, texture: string?): Model?
+	return if modelId then LobbyModelBuilder.place(modelId, origin, texture or LobbyModels.islandTexture, scale) else nil
 end
 
 -- An invisible block, so you cannot walk through a tree or a rock.
@@ -143,8 +143,8 @@ local function buildItem(config: LobbyModels.NatureItem, island: Instance?)
 	-- Plants stand a little in the ground; what has a height of its own stays there.
 	local y = config.y or groundAt(config.x, config.z) - LobbyModels.nature.sink * scale
 	local origin = CFrame.new(config.x, y, config.z) * CFrame.Angles(0, math.rad(config.turn or 0), 0)
-	local before = place(config.before, origin, scale)
-	local after = place(config.after, origin, scale)
+	local before = place(config.before, origin, scale, config.texture)
+	local after = place(config.after, origin, scale, config.texture)
 	if config.blocks and island then
 		for _, name in config.blocks do
 			hide(island:FindFirstChild(name)) -- the block stays for collisions

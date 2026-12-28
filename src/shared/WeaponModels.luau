@@ -152,6 +152,10 @@ local function attachmentPieces(weaponId: string, attachments: { [string]: WornA
 						part.Material = Enum.Material.Neon
 					end
 				end
+				local scale = Viewmodel.mountScale[weaponId] and Viewmodel.mountScale[weaponId][slotId]
+				if scale then
+					part.Size *= scale
+				end
 				table.insert(pieces, { part = part :: BasePart, offset = mount + config[name].center - config[name].joint, spin = false })
 			end
 		end

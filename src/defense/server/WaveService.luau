@@ -203,7 +203,12 @@ end
 local function saveWin()
 	local locationId, difficultyId = DefenseMatchService.getLocationId(), DefenseMatchService.getDifficultyId()
 	local level = DefenseMatchService.getLevel()
+	-- Everyone gets the same coins for the enemies, so also the same bonus.
+	local bonus = math.floor(coinsEarned * DefenseLevels.list[level].winBonus + 0.5)
+	coinsEarned += bonus
+	ReplicatedStorage:SetAttribute(Attr.WinBonus, bonus)
 	for _, player in Players:GetPlayers() do
+		DataService.addCoins(player, bonus)
 		local unlocked = DataService.markDefenseLevel(player, locationId, difficultyId, level)
 		player:SetAttribute(GameState.PlayerAttributes.MatchUnlocks, table.concat(unlocked, "\n"))
 		giveAttachment(player, locationId, difficultyId, DefenseLevels.list[level].attachmentLuck)

@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local LobbyMeshParts = require(ReplicatedStorage.Shared.Config.LobbyMeshParts)
 local LobbyModels = require(ReplicatedStorage.Shared.Config.LobbyModels)
+local StoryMeshParts = require(ReplicatedStorage.Shared.Config.StoryMeshParts)
 local MeshLoader = require(ReplicatedStorage.Shared.MeshLoader)
 local Viewmodel = require(ReplicatedStorage.Shared.Config.Viewmodel)
 local WeaponModels = require(ReplicatedStorage.Shared.WeaponModels)
@@ -14,7 +15,7 @@ local LobbyModelBuilder = {}
 
 -- The parts of one model, not parented yet. Yields; errors when a mesh cannot load.
 function LobbyModelBuilder.build(modelId: string, origin: CFrame, texture: string?): { [string]: MeshPart }
-	local config = LobbyMeshParts[modelId]
+	local config: { [string]: any }? = LobbyMeshParts[modelId] or StoryMeshParts[modelId] -- (the fishing boat comes from Story)
 	assert(config, `No model "{modelId}" in Config/LobbyMeshParts`)
 	local meshes: { [string]: string } = {}
 	for name, part in config do

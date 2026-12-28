@@ -173,7 +173,7 @@ local function refresh()
 		chart.setList(endlessRows())
 	else
 		chart.listTitle.Text = "Beloning als je wint"
-		chart.listNote.Text = `1 attachment per speler, kans op {difficulty.displayName}:`
+		chart.listNote.Text = `+{math.floor(levelConfig.winBonus * 100 + 0.5)}% coins en 1 attachment, kans op {difficulty.displayName}:`
 		chart.setList(chanceRows(DefenseProgress.locationIndex(selectedLocation) or 1, selectedDifficulty, levelConfig.attachmentLuck))
 	end
 

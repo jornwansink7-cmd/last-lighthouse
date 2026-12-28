@@ -21,8 +21,8 @@ local Guide = {
 	stepCount = 5,
 	steps = {
 		Talk = { number = 1, text = "Volg de lichtjes en praat met de spookvisser", target = "Fisher" },
-		Story = { number = 2, text = "Stap in de roeiboot en haal stage 1 van Story", target = "Rowboat" },
-		EarnHarbor = { number = 3, text = "Verdien nog {coins} coins: vaar weer uit met de roeiboot", target = "Rowboat" },
+		Story = { number = 2, text = "Stap in de vissersboot en haal stage 1 van Story", target = "Rowboat" },
+		EarnHarbor = { number = 3, text = "Verdien nog {coins} coins: vaar weer uit met de vissersboot", target = "Rowboat" },
 		BuyHarbor = { number = 3, text = "Genoeg coins! Herstel de haven bij de spookvisser", target = "Fisher" },
 		EarnSmithy = { number = 4, text = "Verdien nog {coins} coins: verdedig een vuurtoren met de motorboot", target = "Motorboat" },
 		BuySmithy = { number = 4, text = "Genoeg coins! Herstel de smederij bij de spookvisser", target = "Fisher" },

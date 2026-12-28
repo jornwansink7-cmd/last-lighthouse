@@ -39,6 +39,20 @@ local function block(name: string, size: Vector3, offset: Vector3, color: Color3
 end
 
 local Viewmodel = {
+	-- An attachment that goes over a part the weapon already has (weapon id -> slot -> scale).
+	mountScale = {
+		BattleRifle = { Foregrip = v3(1.18, 1.02, 1.18) },
+	} :: { [string]: { [string]: Vector3 } },
+
+	-- How your character holds the weapon (what other players see), in studs from the middle of the upper torso.
+	heldPose = {
+		grip = v3(0.5, 0.25, -1.25), -- the grip of the weapon, against the right shoulder
+		palm = v3(0, -0.1, -0.05), -- the grip in the right hand
+		reach = 1.75, -- studs from the left shoulder to the left hand at most
+		leftShoulder = v3(-0.9, 0.4, 0),
+		smoothTime = 0.05,
+	},
+
 	hipOffset = CFrame.new(0.9, -0.85, -1.7), -- weapon grip point while not aiming
 	aimOffset = CFrame.new(0, -0.42, -1.25), -- weapon grip point while aiming (centred under the crosshair)
 	aimSpeed = 12, -- how fast the weapon moves between hip and aim (higher = faster)

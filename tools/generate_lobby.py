@@ -343,9 +343,11 @@ island=[
  part("SeaGlow",(1400,1,1400),(0,-7,0),c(10,80,85),NEON),
  part("Path",(6,0.2,26),(0,0.1,-51),DIRT,GROUND), # the lane to the harbour, from the edge of the square
  part("FisherCrate",(2.6,2.25,2.1),(FISHER[0],FISHER[1]+1.12,FISHER[2]),WOOD_D,WOOD,props={"Transparency":1}), # the ghost fisherman sits on it (lobby/client/GhostFisher)
- part("OldRowboat",(4,1.4,9),(-10,-2.4,-120),WOOD_D,WOODPLANKS),
- part("RowboatSeat",(4,0.4,1),(-10,-1.2,-120),WOODC,WOOD),
- glow("RowboatLamp",(-10,1.4,-124.6),16,0.6),
+ # your fishing boat (StoryBoat of tools/generate_story_maps.py; its feet on y -4, bow to the sea)
+ part("OldRowboat",(6,1.8,14),(-8.8,-2.9,-122),WOOD_D,WOODPLANKS),
+ part("RowboatSeat",(5,1,1),(-8.8,-1.5,-122),WOODC,WOOD),
+ part("RowboatMast",(1,8,1),(-8.8,2,-126),WOODC,WOOD,props={"Transparency":1}),
+ part("RowboatLantern",(1,1,1),(-8.8,6.2,-126),WARM,NEON,props={"CanCollide":False,"CanQuery":False},children=[light(16,0.6,WARM)]),
  part("FallenFenceA",(8,1,1),(-20,0.5,-70),WOOD_D,WOOD),
  part("MossRockA",(5,3,4),(30,1.5,-80),GREY,SLATE),
  part("MossRockB",(6,4,5),(-80,2,0),GREY,SLATE),

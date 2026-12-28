@@ -42,6 +42,7 @@ local GameState = {
 		PauseEndsAt = "PauseEndsAt", -- workspace:GetServerTimeNow() when the next wave starts by itself (0 = no pause)
 		BellReady = "BellReady", -- true when shooting the bell starts a wave
 		MatchKills = "MatchKills", -- enemies defeated this match
+		WinBonus = "WinBonus", -- Defense: coins of MatchCoins that were the bonus for winning (DefenseLevels.winBonus)
 		MatchCoins = "MatchCoins", -- coins each player earned this match
 		-- Written by the Boss role while a boss is alive (BossName = "" when none)
 		BossName = "BossName",

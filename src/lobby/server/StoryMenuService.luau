@@ -66,9 +66,9 @@ local function addPrompt()
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "StoryPrompt"
 	prompt.ActionText = "Uitvaren"
-	prompt.ObjectText = "Roeiboot"
+	prompt.ObjectText = "Vissersboot"
 	prompt.HoldDuration = 0
-	prompt.MaxActivationDistance = Lobby.promptDistance
+	prompt.MaxActivationDistance = Lobby.rowboatPromptDistance
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = rowboat
 	prompt.Triggered:Connect(function(player: Player)
