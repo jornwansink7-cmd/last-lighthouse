@@ -69,19 +69,10 @@ UiImages.sprites = {
 	tower = sprite(72120343605667), -- the lighthouse of the loading screen
 }
 
--- The sea chart in the theme of a Defense location (assets/ui/maps.js), with the colour of the route.
+-- The sea charts with the colour of the route: one sea for all locations of Defense and one for all stages
+-- of Story (assets/ui/voyage.js; UiImages.places lie on them).
 UiImages.maps = {
-	NeonLighthouse = map(119161658054871, 41, 243, 255),
-	VolcanoLighthouse = map(94096915757035, 255, 224, 138),
-	MoonBase = map(70743243840117, 255, 224, 138),
-	PolarLighthouse = map(76229064195281, 216, 64, 47),
-	UnderwaterDome = map(119127983864755, 255, 224, 138),
-	DesertLighthouse = map(96883030198753, 168, 40, 28),
-	GhostLighthouse = map(80883471006870, 184, 255, 216),
-	JungleTemple = map(104270894300407, 255, 224, 138),
-	CloudIsland = map(98940379882480, 216, 64, 47),
-	TheAbyss = map(111333842108384, 255, 122, 224),
-	-- Story: one sea for all stages (assets/ui/voyage.js); storyPlaces lie on it
+	Defense = map(117848180220580, 255, 224, 138),
 	Story = map(129825714937498, 255, 224, 138),
 	-- Areas of the Schrootexpeditie (assets/ui/expedition_maps.js)
 	Outskirts = map(104900809307439, 255, 224, 138),
@@ -89,15 +80,16 @@ UiImages.maps = {
 	Military = map(88129441651263, 255, 224, 138),
 } :: { [string]: Map }
 
--- The fifteen places of Story on one sheet: `cell` pixels of the picture each, `columns` next to each
--- other. `size` and `chosenSize` in menu pixels; `middle` = where the place itself is in its cell.
-UiImages.storyPlaces = {
-	image = "rbxassetid://110574455546769",
-	cell = 240,
-	columns = 4,
-	size = 125,
-	chosenSize = 154,
-	middle = Vector2.new(0.5, 0.523),
-} :: Places
+-- The places on those charts, each with a picture of its own, on one sheet: `cell` pixels of the picture
+-- each, `columns` next to each other. `size` and `chosenSize` in menu pixels; `middle` = where the place
+-- itself is in its cell.
+local function places(id: number): Places
+	return { image = `rbxassetid://{id}`, cell = 240, columns = 4, size = 125, chosenSize = 154, middle = Vector2.new(0.5, 0.523) }
+end
+
+UiImages.places = {
+	Defense = places(135807600688418),
+	Story = places(110574455546769),
+}
 
 return UiImages

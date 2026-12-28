@@ -14,6 +14,7 @@ local DefenseLocations = require(ReplicatedStorage.Shared.Config.DefenseLocation
 local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
 local Endless = require(ReplicatedStorage.Shared.Config.Endless)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
+local UiImages = require(ReplicatedStorage.Shared.Config.UiImages)
 local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
 local DefenseProgress = require(ReplicatedStorage.Shared.DefenseProgress)
 local EndlessUtil = require(ReplicatedStorage.Shared.EndlessUtil)
@@ -176,7 +177,7 @@ local function refresh()
 		chart.setList(chanceRows(DefenseProgress.locationIndex(selectedLocation) or 1, selectedDifficulty, levelConfig.attachmentLuck))
 	end
 
-	chart.setTheme(selectedLocation, not unlocked)
+	chart.setTheme("Defense", not unlocked)
 	for position, other in DefenseLocations.list do
 		chart.setPoint(position, {
 			open = DefenseProgress.isLocationUnlocked(progress, other.id),
@@ -200,7 +201,7 @@ local function build()
 		selectedLocation = DefenseLocations.list[index].id
 		selectedLevel = DefenseProgress.newestLevel(levels(), selectedLocation, selectedDifficulty)
 		refresh()
-	end)
+	end, UiImages.places.Defense)
 	local ids = table.clone(Difficulty.order)
 	table.insert(ids, Difficulty.endless)
 	refreshPicker = DifficultyPicker.create(chart.paper, PICKER_LEFT, PICKER_WIDTH, ids, function(difficultyId: string)

@@ -47,8 +47,8 @@ local TAG_HEIGHT = 26
 local TAG_EDGE = 16 -- the middle of the tag stays this far from the edge of the chart
 local TAG_DOWN, TAG_ASIDE = { 39, -42 }, { 0, -40, 40, -80, 80 } -- places to try for the name tag, from the chosen place
 local DASH, DASH_GAP = 10, 7
--- Where the lock hangs: between the points, so it depends on how many there are.
-local LOCK_SHORT, LOCK_MIDDLE = UDim2.fromScale(0.72, 0.76), UDim2.fromScale(0.45, 0.67)
+-- Where the lock hangs: between the points of a short route.
+local LOCK_AT = UDim2.fromScale(0.72, 0.76)
 -- With pictures of the places the lock is small and hangs beside the chosen one.
 local LOCK_ASIDE, LOCK_SIZE = Vector2.new(27, -24), UDim2.fromOffset(34, 38)
 local MAP_LOCKED = Color3.fromRGB(84, 88, 104) -- over the chart (or the picture) of a closed place
@@ -189,7 +189,7 @@ local function addCompass(map: Frame, count: number)
 end
 
 -- Two pictures of a chart over each other, so the next one can fade in, and the lock.
-local function addTheme(map: Frame, count: number, places: UiImages.Places?): ((id: string, locked: boolean) -> Color3?, ImageLabel)
+local function addTheme(map: Frame, places: UiImages.Places?): ((id: string, locked: boolean) -> Color3?, ImageLabel)
 	local function layer(name: string): ImageLabel
 		local image = Instance.new("ImageLabel")
 		image.Name = name
@@ -200,8 +200,7 @@ local function addTheme(map: Frame, count: number, places: UiImages.Places?): ((
 		return image
 	end
 	local below, above = layer("ChartBelow"), layer("ChartAbove")
-	local lockAt = if count > #SHORT_ROUTE then LOCK_MIDDLE else LOCK_SHORT
-	local lock = Relief.icon(map, "Lock", sprites.lock, lockAt, if places then LOCK_SIZE else UDim2.fromOffset(84, 95))
+	local lock = Relief.icon(map, "Lock", sprites.lock, LOCK_AT, if places then LOCK_SIZE else UDim2.fromOffset(84, 95))
 	lock.AnchorPoint = Vector2.new(0.5, 0.5)
 	lock.ZIndex = if places then 5 else 3
 	lock.Visible = false
@@ -338,7 +337,7 @@ function ChartMenu.create(menuName: string, count: number, onSelect: (number) ->
 
 	-- The route on the chart, and a tag with the name of the chosen place.
 	local map = newMap(paper)
-	local setPicture, lock = addTheme(map, count, places)
+	local setPicture, lock = addTheme(map, places)
 	local routeColor: Color3? = nil -- on a painted chart
 	addCompass(map, count)
 	local segments: { { Frame } } = {}

@@ -176,7 +176,7 @@ local function build()
 	chart = ChartMenu.create(MENU_NAME, #StoryStages.list, function(stage: number)
 		selectedStage = stage
 		refresh()
-	end, UiImages.storyPlaces)
+	end, UiImages.places.Story)
 	chart.listTitle.Text = "Wat het oplevert"
 	chart.listNote.Text = "Als je levend wegvaart:"
 	refreshPicker = DifficultyPicker.create(chart.paper, PICKER_LEFT, PICKER_WIDTH, Difficulty.order, function(difficultyId: string)
