@@ -316,6 +316,10 @@ class Rects:
 def ground_grid(moat_floor,colors,bottom=-12):
     """Columns of CELL studs merged along X per row: (name, x0, x1, z, top). `colors(top, x, z)` -> (rgb, material)."""
     rects=Rects()
+    ring_walls=Rects()  # a wall round the hill: its own parts on flat ground, so a voxel model can take their place
+    def ring_wall(x,z):
+        r=hill_r(x,z)
+        return RING["kind"]=="rim" and r>INNER and RING["from"]<=r<=RING["to"] and not in_gap(x,z)
     z=FIELD_Z[0]
     while z<FIELD_Z[1]:
         zc=z+CELL/2; x=FIELD_X[0]; run=None
@@ -324,6 +328,9 @@ def ground_grid(moat_floor,colors,bottom=-12):
                 xc=x+CELL/2; top=top_at(xc,zc,moat_floor); col=colors(top,xc,zc)
                 if BUMPS.get("path_color") and hill_r(xc,zc)>OUTER and on_path(xc,zc): col=BUMPS["path_color"]
                 elif top>GROUND_Y+0.01 and hill_r(xc,zc)>OUTER and BUMPS.get("bump_color"): col=BUMPS["bump_color"](top,xc,zc)
+                if ring_wall(xc,zc):
+                    ring_walls.add((top,tuple(col[0]),col[1]),x,x+CELL,z,z+CELL)
+                    top=GROUND_Y; col=colors(top,xc,zc)
                 key=(top,tuple(col[0]),col[1])
             else: key=None
             if run and key==run[0]: run[2]=x+CELL
@@ -339,6 +346,8 @@ def ground_grid(moat_floor,colors,bottom=-12):
         near=max(hill_r(xx,zz) for xx in (x0,x1) for zz in (z0,z1))
         kind="Field" if top>GROUND_Y+0.01 and far>OUTER else "Hill" if (top>GROUND_Y+0.01 or near<INNER) else ("MoatFloor" if top<GROUND_Y-0.01 else "Field")
         parts.append(part(kind,(x1-x0,top-bottom,z1-z0),(xm,(top+bottom)/2,zm),list(rgb),mat))
+    for (top,rgb,mat),x0,x1,z0,z1 in ring_walls.all():
+        parts.append(part("RingWall",(x1-x0,top-GROUND_Y+0.5,z1-z0),((x0+x1)/2,(top+GROUND_Y-0.5)/2,(z0+z1)/2),list(rgb),mat))
     return parts
 
 def moat_fill(surface,name,color,material,props,cell=CELL,bottom=None):

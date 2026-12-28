@@ -11,6 +11,7 @@ local DefenseMeshParts = require(ReplicatedStorage.Shared.Config.DefenseMeshPart
 local MapModelBuilder = require(ReplicatedStorage.Shared.MapModelBuilder)
 
 local LighthouseDoor = require(script.Parent.LighthouseDoor)
+local MoatRing = require(script.Parent.MoatRing)
 
 local DefenseMapModelsController = {}
 
@@ -118,6 +119,8 @@ local function onMap(map: Instance)
 			end
 		end)
 	end
+
+	MoatRing.build(map, mapId :: string, folder)
 
 	local moat = map:FindFirstChild("Moat")
 	local bridges = moat and moat:FindFirstChild("Bridges")

@@ -49,6 +49,7 @@ local DefenseMapModels = {
 	TEXTURE_H = "rbxassetid://134129875494481", -- texture of the import of assets/models/defense/DefenseH.fbx (the land in front of the field)
 	TEXTURE_I = "rbxassetid://96585615126376", -- texture of the import of assets/models/defense/DefenseI.fbx (what the enemies arrive in: Config/Arrivals)
 	TEXTURE_J = "rbxassetid://126500245883826", -- the same of assets/models/defense/DefenseJ.fbx
+	TEXTURE_L = "", -- texture of the import of assets/models/defense/DefenseL.fbx (the ring round the lighthouse)
 	TEXTURE_K = "rbxassetid://90743480249123", -- texture of the import of assets/models/defense/DefenseK.fbx (doors, crystals, what bosses let fall)
 }
 
@@ -77,6 +78,44 @@ DefenseMapModels.doors = {
 	CloudIsland = { model = "DoorCloud", panel = rgb(104, 154, 235), panelDark = rgb(78, 120, 218), trim = rgb(235, 235, 235), metal = rgb(235, 218, 87), glow = rgb(255, 236, 170), light = 0.25 },
 	TheAbyss = { model = "DoorAbyss", panel = rgb(109, 73, 146), panelDark = rgb(81, 56, 112), trim = rgb(56, 50, 73), metal = rgb(168, 140, 196), glow = rgb(235, 130, 255), light = 0.6, porch = 2.8 },
 } :: { [string]: Door }
+
+-- What goes round the lighthouse (set DefenseL, laid out by defense/client/MoatRing).
+--   flow    a moat: <flow>Shore and <flow>Bank (under a bridge) stand still, <flow>Flow and <flow>Drift go round
+--   pieces  a wall, trench or fence between the openings: pieces of about `width` degrees, one after the
+--           other; `finish` stands at both sides of an opening, `sides` along the parts called TrenchPlank
+export type Ring = {
+	flow: string?,
+	pieces: { string }?,
+	width: number?,
+	radius: number?, -- studs from the middle of the lighthouse
+	feet: number?, -- height of the feet above the field
+	finish: string?,
+	sides: string?,
+	hide: { string }?, -- names of the parts that a model takes the place of
+}
+
+DefenseMapModels.rings = {
+	NeonLighthouse = { flow = "Neon" },
+	VolcanoLighthouse = { flow = "Volcano" },
+	MoonBase = { pieces = { "MoonRim", "MoonRimB" }, width = 17.5, finish = "MoonRimEnd", hide = { "RingWall" } },
+	PolarLighthouse = { pieces = { "IceWall", "IceWallB" }, width = 17.5, finish = "IceWallEnd", hide = { "RingWall" } },
+	UnderwaterDome = { flow = "Sea" },
+	DesertLighthouse = { pieces = { "TrenchWall" }, width = 17.5, feet = -3.2, sides = "TrenchSide", hide = { "Sandbags" } },
+	GhostLighthouse = { pieces = { "GraveFence", "GraveFenceB", "GraveFenceB", "GraveFenceB" }, width = 9, radius = 47, hide = { "FenceBar", "FenceRail" } },
+	JungleTemple = { flow = "Jungle" },
+	CloudIsland = { flow = "Cloud" },
+	TheAbyss = { flow = "Abyss" },
+} :: { [string]: Ring }
+
+-- How a moat moves: degrees per second round the lighthouse, and how far up and down (studs, seconds).
+DefenseMapModels.moat = {
+	radius = 46, -- middle of the pieces
+	pieces = 12,
+	bankFeet = -2.3, -- above the field; the edge itself ends 0.2 above it, under the bridges
+	bridgeRoom = 24, -- degrees round a bridge without tall things
+	flow = { turn = 1.1, sink = 0.32, rise = 0.08, time = 5 },
+	drift = { turn = 2.4, sink = 0.15, rise = 0.14, time = 3.4 },
+}
 
 -- The models of set DefenseE (extra decoration on every map): they use TEXTURE_E.
 local decor: { [string]: boolean } = {}
