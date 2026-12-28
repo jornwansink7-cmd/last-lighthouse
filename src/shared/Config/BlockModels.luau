@@ -2,7 +2,8 @@
 -- Small things built from blocks in the game itself: what you carry, find, pull or break in
 -- Story. A part of the map with a StringValue "Blocks" in it gets the model of that name on every client
 -- (story/client/BlockModelsController); the part itself stays for prompts, shots and collisions. With `mesh` the
--- voxel model of set StoryMapG takes the place of the blocks once it is imported and loaded.
+-- voxel model of set StoryMapG or StoryMapH takes the place of the blocks (none: of the part itself) once it is
+-- imported and loaded.
 
 export type Block = {
 	at: Vector3, -- from the middle of the part, in studs (relative: in shares of the part's size)
@@ -12,9 +13,10 @@ export type Block = {
 	glow: boolean?,
 }
 export type Mesh = {
-	id: string, -- in Config/StoryMeshParts; a part of it named Tint* takes the colour of the part
+	id: string, -- in Config/StoryMeshParts; a part of it named Tint* takes the colour of the part (`tints`)
 	bottom: number, -- studs from the middle of the part down to the foot of the model
 	fit: Vector3?, -- the size of the part it was drawn for: it grows along with other sizes
+	shade: number?, -- times the colour of the part, for all its Tint parts
 }
 export type BlockModel = {
 	mesh: Mesh?,
@@ -134,7 +136,7 @@ local BlockModels: { [string]: BlockModel } = {
 		block(0, -0.3, 0.28, 0.08, 0.2, 0.08, INK),
 	} },
 	-- Earth beside a hole you dug, with a spade in it. (part 3 x 0.6 x 3)
-	Mound = { blocks = {
+	Mound = { mesh = { id = "BlockMound", bottom = 0.3, fit = Vector3.new(3, 0.6, 3) }, blocks = {
 		block(0, -0.25, 0, 2, 0.2, 2, rgb(50, 38, 30)),
 		block(-1.2, 0, 0, 0.8, 0.6, 2.4, EARTH),
 		block(1.2, -0.05, 0.2, 0.8, 0.5, 2, rgb(116, 88, 60)),
@@ -147,7 +149,7 @@ local BlockModels: { [string]: BlockModel } = {
 		block(1.2, 0.4, 0, 0.6, 0.6, 0.15, STEEL),
 	} },
 	-- A nailed plank with broken ends (any size, long side X).
-	Plank = { relative = true, blocks = {
+	Plank = { relative = true, mesh = { id = "BlockPlank", bottom = 0.45, fit = Vector3.new(5.6, 0.9, 0.5) }, blocks = {
 		tint(0, 0, 0, 0.9, 1, 0.7, 1),
 		tint(-0.47, 0.18, 0, 0.1, 0.6, 0.6, 0.85),
 		tint(0.48, -0.15, 0, 0.12, 0.6, 0.6, 1.12),
@@ -157,7 +159,7 @@ local BlockModels: { [string]: BlockModel } = {
 		{ at = Vector3.new(0.38, 0, 0), size = Vector3.new(0.04, 0.22, 1), color = STEEL },
 	} },
 	-- The same, long side Z.
-	PlankZ = { relative = true, blocks = {
+	PlankZ = { relative = true, mesh = { id = "BlockPlankZ", bottom = 1.5, fit = Vector3.new(0.8, 3, 13) }, blocks = {
 		tint(0, 0, 0, 0.7, 1, 0.94, 1),
 		tint(0, 0.18, -0.48, 0.6, 0.6, 0.08, 0.85),
 		tint(0, -0.15, 0.49, 0.6, 0.6, 0.1, 1.12),
@@ -167,7 +169,7 @@ local BlockModels: { [string]: BlockModel } = {
 		{ at = Vector3.new(0, 0, 0.42), size = Vector3.new(1, 0.14, 0.03), color = STEEL },
 	} },
 	-- A boulder of a cave-in (any size).
-	Stone = { relative = true, blocks = {
+	Stone = { relative = true, mesh = { id = "BlockStone", bottom = 1.5, fit = Vector3.new(3, 3, 3) }, blocks = {
 		tint(0, 0, 0, 0.84, 0.84, 0.84, 1),
 		tint(-0.12, 0.1, 0, 0.72, 0.6, 1.02, 0.9),
 		tint(0.1, -0.12, 0, 1.04, 0.6, 0.66, 1.1),
@@ -176,7 +178,7 @@ local BlockModels: { [string]: BlockModel } = {
 		tint(0.32, 0.3, -0.32, 0.36, 0.34, 0.36, 0.86),
 	} },
 	-- A loose block of a cracked wall (any size, front and back on Z).
-	WallStone = { relative = true, blocks = {
+	WallStone = { relative = true, mesh = { id = "BlockWallStone", bottom = 1.2, fit = Vector3.new(3.9, 2.4, 1.6) }, blocks = {
 		tint(0, 0, 0, 0.98, 0.98, 0.8, 0.72),
 		tint(-0.26, 0.22, 0, 0.44, 0.48, 1.02, 1),
 		tint(0.24, 0.26, 0, 0.46, 0.4, 1.1, 1.1),
@@ -184,7 +186,7 @@ local BlockModels: { [string]: BlockModel } = {
 		tint(0.36, -0.22, 0, 0.24, 0.46, 0.96, 0.92),
 	} },
 	-- A wooden door: boards with iron bands (any size, front on Z).
-	Door = { relative = true, blocks = {
+	Door = { relative = true, mesh = { id = "BlockDoor", bottom = 3.7, fit = Vector3.new(5, 7.4, 0.6), shade = 1.6 }, blocks = {
 		tint(-0.375, 0, 0, 0.23, 1, 0.8, 1.5),
 		tint(-0.125, 0, 0, 0.23, 0.98, 0.95, 1.8),
 		tint(0.125, 0, 0, 0.23, 1, 0.8, 1.6),
@@ -194,7 +196,7 @@ local BlockModels: { [string]: BlockModel } = {
 		{ at = Vector3.new(0, -0.32, 0), size = Vector3.new(1, 0.07, 1.4), color = DARK },
 	} },
 	-- The door of the ghost ship: the same with a light behind it (any size, front on Z).
-	ShipDoor = { relative = true, blocks = {
+	ShipDoor = { relative = true, mesh = { id = "BlockShipDoor", bottom = 3.7, fit = Vector3.new(5, 7.4, 0.6) }, blocks = {
 		tint(-0.375, 0, 0, 0.23, 1, 0.8, 1.5),
 		tint(-0.125, 0, 0, 0.23, 0.98, 0.95, 1.8),
 		tint(0.125, 0, 0, 0.23, 1, 0.8, 1.6),
@@ -205,20 +207,20 @@ local BlockModels: { [string]: BlockModel } = {
 		{ at = Vector3.new(0, 0.2, 0), size = Vector3.new(0.3, 0.05, 1.3), color = GREEN, glow = true },
 	} },
 	-- A wooden frame round a board with text (the text is on -Z).
-	Frame = { relative = true, keep = true, blocks = {
+	Frame = { relative = true, keep = true, mesh = { id = "BlockFrame", bottom = 2.3, fit = Vector3.new(7, 3.6, 0.4) }, blocks = {
 		{ at = Vector3.new(0, 0.54, 0), size = Vector3.new(1.12, 0.1, 1.6), color = WOOD_DARK },
 		{ at = Vector3.new(0, -0.54, 0), size = Vector3.new(1.12, 0.1, 1.6), color = WOOD_DARK },
 		{ at = Vector3.new(-0.53, 0, 0), size = Vector3.new(0.06, 1, 1.5), color = WOOD },
 		{ at = Vector3.new(0.53, 0, 0), size = Vector3.new(0.06, 1, 1.5), color = WOOD },
 	} },
 	-- A note nailed to the wall: only a nail and a torn corner.
-	Note = { relative = true, keep = true, blocks = {
+	Note = { relative = true, keep = true, mesh = { id = "BlockNote", bottom = 1, fit = Vector3.new(2.4, 1.8, 0.2) }, blocks = {
 		{ at = Vector3.new(0, 0.44, -0.5), size = Vector3.new(0.07, 0.09, 0.8), color = RED },
 		{ at = Vector3.new(0.52, -0.3, 0), size = Vector3.new(0.05, 0.3, 0.9), color = PAPER_DARK },
 		{ at = Vector3.new(-0.3, -0.54, 0), size = Vector3.new(0.35, 0.08, 0.9), color = PAPER_DARK },
 	} },
 	-- A cloud of spores: open blocks that float (any size, the part is as see-through as the cloud).
-	Cloud = { relative = true, drift = 0.5, blocks = {
+	Cloud = { relative = true, drift = 0.5, mesh = { id = "BlockCloud", bottom = 1.75, fit = Vector3.new(7, 3.5, 7) }, blocks = {
 		tint(0, 0, 0, 0.5, 0.45, 0.5, 1),
 		tint(-0.36, -0.12, 0.1, 0.2, 0.34, 0.4, 0.9),
 		tint(0.36, 0.08, -0.08, 0.2, 0.3, 0.42, 1.08),
@@ -229,7 +231,7 @@ local BlockModels: { [string]: BlockModel } = {
 		tint(-0.42, 0.36, -0.34, 0.12, 0.12, 0.12, 1.25),
 	} },
 	-- A sign that only your flashlight shows (front on Z, 2 x 2).
-	Mark = { relative = true, blocks = {
+	Mark = { relative = true, mesh = { id = "BlockMark", bottom = 1, fit = Vector3.new(2, 2, 0.2) }, blocks = {
 		tint(0, 0, 0, 0.14, 0.94, 1, 1),
 		tint(-0.22, 0.28, 0, 0.3, 0.14, 1, 1),
 		tint(-0.36, 0.12, 0, 0.14, 0.2, 1, 1),
@@ -276,7 +278,7 @@ local BlockModels: { [string]: BlockModel } = {
 		block(0, 0.95, 0, 0.3, 0.5, 0.3, INK),
 	} },
 	-- The big lamp of a lantern house: panes in the colour of the part, dark ribs (any size).
-	Lamp = { relative = true, blocks = {
+	Lamp = { relative = true, mesh = { id = "BlockLamp", bottom = 1.9, fit = Vector3.new(3.4, 3.8, 3.4) }, blocks = {
 		tint(0, 0, 0, 0.8, 0.8, 0.8, 1),
 		{ at = Vector3.new(0, 0.45, 0), size = Vector3.new(1, 0.1, 1), color = DARK },
 		{ at = Vector3.new(0, -0.45, 0), size = Vector3.new(1, 0.1, 1), color = DARK },
@@ -310,6 +312,12 @@ local BlockModels: { [string]: BlockModel } = {
 		block(0.6, 0.85, 0, 0.12, 0.5, 0.12, DARK),
 		block(-0.6, 0.85, 0, 0.12, 0.5, 0.12, DARK),
 	} },
+	-- Iron gates and the cage of the lift: a bar (long side Y) and a beam (long side X). Until the model is
+	-- there you see the part.
+	GateBar = { mesh = { id = "BlockGateBar", bottom = 7, fit = Vector3.new(0.8, 14, 0.8) }, blocks = {} },
+	GateBeam = { mesh = { id = "BlockGateBeam", bottom = 0.5, fit = Vector3.new(15, 1, 1) }, blocks = {} },
+	-- The floor of the mine lift. (part 12 x 1 x 12)
+	LiftFloor = { mesh = { id = "BlockLiftFloor", bottom = 0.5, fit = Vector3.new(12, 1, 12) }, blocks = {} },
 }
 
 return BlockModels

@@ -575,6 +575,21 @@ STORY_COLORS["DefenseN"] = [  # lanterns, and what stands far away or in the sky
     ("RF_CORE_GLOW", "#F060C8"), ("RF_GLOW", "#9448E0"), ("RF_ROCK", "#3A3052"), ("RF_ROCK_LIGHT", "#5C4E7C"), ("CR_FLOOR", "#565662"), ("CR_FLOOR_DARK", "#42424E"),
     ("CR_RIM", "#A2A2AE"), ("CR_RIM_LIGHT", "#C0C0CA"), ("CR_RIM_DARK", "#7C7C88"), ("DM_METAL", "#5A6E7C"), ("DM_DARK", "#3C4C58"), ("DM_BOLT", "#9CB0B8"),
 ]
+STORY_COLORS["StoryMapH"] = [  # Story: what was still built from blocks
+    ("SH_STONE", "#8A8E98"), ("SH_STONE_LIGHT", "#A8ACB4"), ("SH_STONE_DARK", "#646874"), ("SH_MOSS", "#6A8848"), ("SH_MOSS_DARK", "#4C6838"), ("SH_EARTH", "#6E5238"),
+    ("SH_EARTH_LIGHT", "#8C6C48"), ("SH_EARTH_DARK", "#4C3828"), ("SH_HOLE", "#2A2224"), ("SH_WOOD", "#8A6442"), ("SH_WOOD_LIGHT", "#AC8458"), ("SH_WOOD_DARK", "#5E422C"),
+    ("SH_WOOD_MOSS", "#76804C"), ("SH_WEED", "#4A7050"), ("SH_IRON", "#6A7080"), ("SH_IRON_LIGHT", "#98A0B0"), ("SH_IRON_DARK", "#3C404E"), ("SH_RUST", "#925A38"),
+    ("SH_BRASS", "#C89C4C"), ("SH_BRASS_DARK", "#8E6A30"), ("SH_ROPE", "#C0A474"), ("SH_ROPE_DARK", "#94784E"), ("SH_RED", "#B8443C"), ("SH_YELLOW", "#D8AC3C"),
+    ("SH_PAPER", "#EADFBE"), ("SH_PAPER_DARK", "#C8B48A"), ("SH_SEA", "#5E9A9C"), ("SH_CLOTH", "#74587E"), ("SH_CLOTH_LIGHT", "#A08AA8"), ("SH_CLOTH_B", "#4E7066"),
+    ("SH_CLOTH_B_LIGHT", "#8AA898"), ("SH_CANVAS", "#9A8660"), ("SH_CANVAS_DARK", "#5E4C38"), ("SH_LEATHER", "#7A4C32"), ("SH_SOUP", "#B4723C"), ("SH_ASH", "#7C7874"),
+    ("SH_BURNT", "#342C2A"), ("SH_EMBER_GLOW", "#E8702C"), ("SH_LAMP_GLOW", "#FFCD78"), ("SH_GHOST_GLOW", "#6CE8A0"), ("SH_SHIP", "#4C5C60"), ("SH_SHIP_DARK", "#343F46"),
+    ("SH_SHIP_MOSS", "#4E7458"), ("SH_BRICK", "#A09488"), ("SH_BRICK_DARK", "#867A72"), ("SH_MORTAR", "#6E6662"),
+]
+STORY_COLORS["ExpMapD"] = [  # Schrootexpeditie: jetty, lamps, scum
+    ("XD_WOOD", "#7E6A54"), ("XD_WOOD_LIGHT", "#9C866A"), ("XD_WOOD_DARK", "#544638"), ("XD_MOSS", "#6E7E48"), ("XD_WEED", "#48684A"), ("XD_IRON", "#4C5058"),
+    ("XD_IRON_LIGHT", "#8A9098"), ("XD_YELLOW", "#CCA23A"), ("XD_RUBBER", "#26262C"), ("XD_RUST", "#8E5636"), ("XD_GREEN", "#4E6E62"), ("XD_GREEN_DARK", "#385048"),
+    ("XD_SLUDGE", "#36462A"), ("XD_SLUDGE_LIGHT", "#526A38"), ("XD_FOAM", "#9CB860"), ("XD_FOAM_GLOW", "#A8D050"),
+]
 STORY_COLORS["ExpMapA"] = [  # Schrootexpeditie area 1: houses, wrecks, plants and the scrap itself
     ("OU_WOOD", "#7A5A3C"), ("OU_WOOD_DARK", "#4E3826"), ("OU_WOOD_LIGHT", "#9E7A50"), ("OU_CREAM", "#E2D6B8"), ("OU_SIDING", "#CDBF9E"), ("OU_SIDING_DARK", "#A89A7C"), ("OU_WHITE", "#E6E4DC"),
     ("OU_WHITE_DIRTY", "#C2BEB0"), ("OU_BLUE_WALL", "#7E98A8"), ("OU_BLUE_WALL_LIGHT", "#9CB2BE"), ("OU_BLUE_WALL_DARK", "#5E7684"), ("OU_GREEN_WALL", "#93A07C"), ("OU_GREEN_WALL_LIGHT", "#AEB896"), ("OU_GREEN_WALL_DARK", "#707C5C"),

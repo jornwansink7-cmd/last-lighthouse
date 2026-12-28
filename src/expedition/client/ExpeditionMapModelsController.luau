@@ -48,7 +48,8 @@ end
 
 -- Scrap and the flare post: the part itself is the block, a StringValue names the model.
 local function dressPart(part: BasePart, modelId: string)
-	local origin = part.CFrame * CFrame.new(0, -part.Size.Y / 2, 0)
+	local fit, sink = part:FindFirstChild("Fit"), part:FindFirstChild("Sink")
+	local origin = part.CFrame * CFrame.new(0, -part.Size.Y / 2 - (if sink and sink:IsA("NumberValue") then sink.Value else 0), 0)
 	local shown: Model? = nil
 	local shownId = ""
 	local function update()
@@ -72,6 +73,15 @@ local function dressPart(part: BasePart, modelId: string)
 				shown:Destroy()
 			end
 			shown = model
+			if fit and fit:IsA("Vector3Value") then
+				local scale = part.Size / fit.Value
+				for _, piece in model:GetChildren() do
+					if piece:IsA("BasePart") then
+						piece.CFrame = origin * CFrame.new(origin:PointToObjectSpace(piece.Position) * scale)
+						piece.Size *= scale
+					end
+				end
+			end
 			model.Parent = part -- goes away together with the map
 			part.Transparency = 1
 		end
@@ -118,7 +128,7 @@ local function onMap(map: Instance)
 		elseif instance:IsA("BasePart") and parent.Name == "Boat" and canShow(instance.Name) then
 			task.spawn(dressMarker, instance, parent) -- comes and goes with the boat
 		elseif instance:IsA("StringValue") and instance.Name == "Model" and parent:IsA("BasePart") then
-			task.spawn(dressPart, parent, instance.Value)
+			task.defer(dressPart, parent, instance.Value) -- its other values may still be arriving
 		elseif instance:IsA("BoolValue") and instance.Name == "Flicker" and parent:IsA("BasePart") then
 			task.spawn(flicker, parent)
 		end

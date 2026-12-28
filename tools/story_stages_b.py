@@ -118,23 +118,21 @@ def stage6():
                 if path_low(x,z,x+dx,z+dz):
                     y=outside(x,z); size=(0.6,16,4.6) if dx else (4.6,16,0.6); at=(x+dx/2,y+7,z+dz/2)
                     walls.append(wall("Wall",size,at))
-                    rail.append(part("Post",(0.5,3,0.5),(at[0],y+1.4,at[2]),WOOD_DARK,WOOD,props={"CastShadow":False}))
-                    rail.append(part("Rope",(0.25,0.25,4) if dx else (4,0.25,0.25),(at[0],y+2.5,at[2]),c(150,132,96),FABRIC,GHOST))
+                    rail.append(model("Rail",[dress("RopePost",at[0],y-0.1,at[2]),dress("RopeSag",at[0],y+2,at[2],90 if dx else 0),part("Post",(0.5,3,0.5),(at[0],y+1.4,at[2]),WOOD_DARK,WOOD,props={"CastShadow":False}),part("Rope",(0.25,0.25,4) if dx else (4,0.25,0.25),(at[0],y+2.5,at[2]),c(150,132,96),FABRIC,GHOST)]))
     # above the zigzag path nobody falls off by accident at the ends
     harbour=[pier(30,0.9,-158)]
 
     # the lift: platform, cage, call buttons; a frame over the shaft
     sx,sz,_=SHAFT; drop=UP-LOW; metal=c(110,112,118)
-    cage=[part("Rail",(0.5,3.4,0.5),(sx+a*4.6,UP+2.0,sz+b*4.6),metal,METAL) for a in (-1,1) for b in (-1,1)]
-    cage+=[part("Bar",(9.6,0.4,0.4),(sx,UP+3.6,sz+4.6),metal,METAL),part("Bar",(0.4,0.4,9.6),(sx+4.6,UP+3.6,sz),metal,METAL),   # open to the west: the way on below
+    cage=[part("Rail",(0.5,3.4,0.5),(sx+a*4.6,UP+2.0,sz+b*4.6),metal,METAL,children=[looks("GateBar")]) for a in (-1,1) for b in (-1,1)]
+    cage+=[part("Bar",(9.6,0.4,0.4),(sx,UP+3.6,sz+4.6),metal,METAL,children=[looks("GateBeam")]),part("Bar",(9.6,0.4,0.4),(sx+4.6,UP+3.6,sz),metal,METAL,turn=90,children=[looks("GateBeam")]),   # open to the west: the way on below
           
-           part("Button",(1,1.4,0.5),(sx+3.2,UP+3.0,sz+4.2),RED,NEON),
+           part("Button",(1,1.4,0.5),(sx+3.2,UP+3.0,sz+4.2),RED,NEON,turn=180,children=[looks("Switch")]),
            part("CageLamp",(0.8,0.8,0.8),(sx-4.6,UP+4.2,sz+4.6),WARM,NEON,GHOST,[light(16,0.9,WARM)])]
-    lift=model("Lift",[part("Platform",(12,1,12),(sx,UP-0.5,sz),c(120,96,66),PLANKS),model("Cage",cage),
+    lift=model("Lift",[part("Platform",(12,1,12),(sx,UP-0.5,sz),c(120,96,66),PLANKS,children=[looks("LiftFloor")]),model("Cage",cage),
         part("CallTop",(0.5,1.4,1),(sx-7.4,UP+3,sz-9),RED,NEON),part("CallBottom",(0.5,1.4,1),(sx-7.4,LOW+3,sz-9),RED,NEON),
         {"Name":"Drop","ClassName":"NumberValue","Properties":{"Value":drop}},{"Name":"Needs","ClassName":"StringValue","Properties":{"Value":"Levers"}}])
-    deco=[part("ButtonPost",(0.8,3,0.8),(sx-7.4,f+1.5,sz-9),metal,METAL) for f in (UP,LOW)]
-    deco+=[part(n,s,(sx-7.4,f+y,sz-9),col,METAL,GHOST) for f in (UP,LOW) for n,s,y,col in (("ButtonFoot",(1.6,0.4,1.6),0.2,DARK_ROCK),("ButtonBox",(0.9,1.9,1.4),3,c(196,152,70)),("ButtonCap",(1.2,0.3,1.7),4.1,c(84,86,94)))]
+    deco=[model("CallPost",[dress("CallPost",sx-7.4,f,sz-9),part("ButtonPost",(0.8,3,0.8),(sx-7.4,f+1.5,sz-9),metal,METAL)]+[part(n,s,(sx-7.4,f+y,sz-9),col,METAL,GHOST) for n,s,y,col in (("ButtonFoot",(1.6,0.4,1.6),0.2,DARK_ROCK),("ButtonBox",(0.9,1.9,1.4),3,c(196,152,70)),("ButtonCap",(1.2,0.3,1.7),4.1,c(84,86,94)))]) for f in (UP,LOW)]
 
     props=[]
     def entrance_blocks(f):
@@ -158,7 +156,7 @@ def stage6():
         props.append(prop("CaveCrystal",x,y,z,rng.uniform(0,360),crystal_blocks))
     # rails (flat, you walk over them)
     for line in (TUN_UP[0],TUN_UP[2],TUN_UP[3]):
-        for (x,z,dx,dz) in along(line,3): deco.append(part("Sleeper",(4.2,0.15,0.7),(x,UP+0.08,z),WOOD_DARK,WOOD,props={"CanCollide":False,"CanQuery":False},turn=math.degrees(math.atan2(dx,dz))))
+        for (x,z,dx,dz) in along(line,3): deco.append(model("Track",[dress("MineTrack",x,UP,z,math.degrees(math.atan2(dx,dz))),part("Sleeper",(4.2,0.15,0.7),(x,UP+0.08,z),WOOD_DARK,WOOD,props={"CanCollide":False,"CanQuery":False},turn=math.degrees(math.atan2(dx,dz)))]))
     for (x,z,s) in [(40,-118,6),(-86,-120,6),(-104,-40,5),(-108,20,6),(60,-124,5)]: deco+=rock("Rock",x,top_at(x,z),z,s,rng)
 
     # step Levers: the board hangs in the west room, the levers stand beside the lift
@@ -166,7 +164,7 @@ def stage6():
     for i,n in enumerate(["Hamer","Lamp","Kanarie"]):
         x=10+i*4; z=70+i*1.5
         levers.append(part(n,(0.5,3.4,0.5),(x,UP+2.2,z),c(190,60,50),METAL,children=[looks("Lever")]))
-        deco+=[part("LeverBase",(1.6,1,1.6),(x,UP+0.5,z),metal,METAL),part("LeverFoot",(2,0.3,2),(x,UP+0.15,z),shade(metal,0.7),METAL,GHOST),part("LeverSlot",(0.9,0.2,1.3),(x,UP+1.05,z),c(50,50,56),METAL,GHOST),
+        deco+=[model("LeverStand",[dress("LeverStand",x,UP,z),part("LeverBase",(1.6,1,1.6),(x,UP+0.5,z),metal,METAL),part("LeverFoot",(2,0.3,2),(x,UP+0.15,z),shade(metal,0.7),METAL,GHOST),part("LeverSlot",(0.9,0.2,1.3),(x,UP+1.05,z),c(50,50,56),METAL,GHOST)]),
                part("LeverSign",(2.4,1,0.2),(x,UP+0.6,z-0.95),WOOD_C,WOOD,children=[sign_text(n)])]
     hint=part("Hint",(7,3.6,0.4),(-52,UP+5,50.2),c(220,205,170),WOOD,children=[looks("Frame")])   # front (-Z) looks into the room
     deco+=[part("HintPost",(0.6,7,0.6),(-52+s*3,UP+3.5,50.6),WOOD_DARK,WOOD) for s in (-1,1)]
@@ -299,8 +297,8 @@ def stage7():
     for i,(kind,dx,dz,t) in enumerate([("crate",-8,-6,30),("barrel",9,-5,0),("crate",12,-12,60)]):
         boxes.append(container(kind,f"{kind.capitalize()}{i+4}",Frame(CX+dx,TOP,CZ+dz,t)))
     iron=c(66,68,76)
-    deco+=campfire(CX,TOP,CZ+2,2)+[part("Pot",(1.6,1.2,1.6),(CX,TOP+1.5,CZ+2),iron,METAL),part("PotRim",(1.9,0.25,1.9),(CX,TOP+2.1,CZ+2),shade(iron,1.3),METAL,GHOST),
-        part("Soup",(1.4,0.1,1.4),(CX,TOP+2.25,CZ+2),c(190,120,60),SMOOTH,GHOST),part("Spoon",(0.2,1.4,0.2),(CX+0.4,TOP+2.7,CZ+2.2),WOOD_C,WOOD,GHOST,roll=-20),
+    deco+=campfire(CX,TOP,CZ+2,2)+[model("Pot",[dress("CookPot",CX,TOP,CZ+2),part("Pot",(1.6,1.2,1.6),(CX,TOP+1.5,CZ+2),iron,METAL),part("PotRim",(1.9,0.25,1.9),(CX,TOP+2.1,CZ+2),shade(iron,1.3),METAL,GHOST),
+        part("Soup",(1.4,0.1,1.4),(CX,TOP+2.25,CZ+2),c(190,120,60),SMOOTH,GHOST),part("Spoon",(0.2,1.4,0.2),(CX+0.4,TOP+2.7,CZ+2.2),WOOD_C,WOOD,GHOST,roll=-20)]),
         part("LanternGlow",(1.1,0.7,1.1),(CX,TOP+0.7,CZ+2),c(255,150,70),NEON,GHOST,[light(18,0.8,c(255,160,80))])]
 
     lanterns=[]
@@ -483,24 +481,25 @@ def stage9():
     for a,b in JETTIES:
         (ax,az,ar),(bx,bz,br)=ISLES[a],ISLES[b]; l=math.hypot(bx-ax,bz-az); ux,uz=(bx-ax)/l,(bz-az)/l
         s,e=ar-4,l-br+4; mx,mz=ax+ux*(s+e)/2,az+uz*(s+e)/2; t=math.degrees(math.atan2(ux,uz))
-        deck.append(part("Jetty",(5,0.6,e-s),(mx,TOP+0.1,mz),WOOD_C,PLANKS,turn=t))
-        deck+=boards(Frame(mx,0,mz,t),5,e-s,TOP+0.4,WOOD_C,random.Random(int(mx*3+mz)))
+        walk=[part("Jetty",(5,0.6,e-s),(mx,TOP+0.1,mz),WOOD_C,PLANKS,turn=t)]+walkway(Frame(mx,0,mz,t),5,e-s,TOP+0.4)
+        walk+=boards(Frame(mx,0,mz,t),5,e-s,TOP+0.4,WOOD_C,random.Random(int(mx*3+mz)))
         d=s+3
         while d<e:
-            for k in (-2.3,2.3): deck.append(part("Pile",(0.7,5.4,0.7),(ax+ux*d-uz*k,TOP-2,az+uz*d+ux*k),WOOD_DARK,WOOD,props={"CastShadow":False})); deck.append(part("PostHead",(0.9,0.5+0.4*(int(d)%2),0.9),(ax+ux*d-uz*k,TOP+0.8,az+uz*d+ux*k),shade(WOOD_DARK,1.2),WOOD,GHOST,turn=t))
+            for k in (-2.3,2.3): walk.append(part("Pile",(0.7,5.4,0.7),(ax+ux*d-uz*k,TOP-2,az+uz*d+ux*k),WOOD_DARK,WOOD,props={"CastShadow":False})); walk.append(part("PostHead",(0.9,0.5+0.4*(int(d)%2),0.9),(ax+ux*d-uz*k,TOP+0.8,az+uz*d+ux*k),shade(WOOD_DARK,1.2),WOOD,GHOST,turn=t))
             d+=9
+        deck.append(model("Walk",walk))
         # a small lamp on a post on both sides, so you see the jetty from afar
         for q,k in ((s+4,-2.3),(e-4,2.3)):
             px,pz=ax+ux*q-uz*k,az+uz*q+ux*k
-            deck+=[part("Post",(0.5,3,0.5),(px,TOP+1.8,pz),WOOD_DARK,WOOD),part("LanternGlow",(0.8,0.8,0.8),(px,TOP+3.6,pz),c(255,214,130),NEON,GHOST,[light(16,0.8,c(255,214,130))])]
+            deck+=[model("Lamp",[dress("JettyLamp",px,TOP,pz,t),part("Post",(0.5,3,0.5),(px,TOP+1.8,pz),WOOD_DARK,WOOD),part("LanternGlow",(0.8,0.8,0.8),(px,TOP+3.6,pz),c(255,214,130),NEON,GHOST,[light(16,0.8,c(255,214,130))])])]
         # a fishing platform half way, on the lagoon side
         if "Mid" not in (a,b) and (a,b) not in (("SE","S"),("NW","N")):
             side=1 if (C[0]-mx)*(-uz)+(C[1]-mz)*ux>0 else -1; nx,nz=-uz*side,ux*side
-            deck.append(part("Platform",(7,0.6,7),(mx+nx*5.6,TOP+0.1,mz+nz*5.6),WOOD_C,PLANKS,turn=t)); deck+=boards(Frame(mx+nx*5.6,0,mz+nz*5.6,t+90),7,6,TOP+0.4,WOOD_C,random.Random(int(mx))); ends.append((mx,mz,nx,nz,t))
+            deck.append(model("Platform",[part("Platform",(7,0.6,7),(mx+nx*5.6,TOP+0.1,mz+nz*5.6),WOOD_C,PLANKS,turn=t),dress("WalkDeck",mx+nx*5.6,TOP-0.32,mz+nz*5.6,t,(7/9,1,7/9))]+boards(Frame(mx+nx*5.6,0,mz+nz*5.6,t+90),7,6,TOP+0.4,WOOD_C,random.Random(int(mx))))); ends.append((mx,mz,nx,nz,t))
     spots=[]; deco=[]; props=[]
     for i,(mx,mz,nx,nz,t) in enumerate(ends):
         spots.append(part(f"Spot{i+1}",(1,1,1),(mx+nx*10.5,WATER+0.5,mz+nz*10.5),RED,PLASTIC,props=GHOST))
-        deco+=[part("Rod",(0.25,0.25,6),(mx+nx*7.5,TOP+2.6,mz+nz*7.5),c(150,110,70),WOOD,props=GHOST,turn=math.degrees(math.atan2(nx,nz)),tilt=-28),
+        deco+=[model("Rod",[dress("FishingRod",mx+nx*7.5,TOP+0.45,mz+nz*7.5,math.degrees(math.atan2(nx,nz))),part("Rod",(0.25,0.25,6),(mx+nx*7.5,TOP+2.6,mz+nz*7.5),c(150,110,70),WOOD,props=GHOST,turn=math.degrees(math.atan2(nx,nz)),tilt=-28)]),
                part("Bucket",(1.4,1.4,1.4),(mx+nx*5+ny_(nx,nz)[0]*2,TOP+1.1,mz+nz*5+ny_(nx,nz)[1]*2),c(90,110,120),METAL,children=[looks("Bucket")])]
     # antennas with their switches
     def antenna_blocks(f):

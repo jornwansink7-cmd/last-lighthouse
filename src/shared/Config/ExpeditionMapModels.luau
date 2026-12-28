@@ -3,7 +3,9 @@
 -- Schrootexpeditie maps of tools/generate_expedition_maps.py. A map says which model goes where:
 --   Map.Props.<model id>   a marker part at the model's feet (its look direction is the model's front);
 --                          the blocks inside are the placeholder and stay for collisions
---   a part with a StringValue "Model" (Map.Loot, Map.Extraction): the model stands on the part's bottom
+--   a part with a StringValue "Model" (Map.Loot, Map.Extraction): the model stands on the part's bottom;
+--                          Vector3Value "Fit" = the part size it was drawn for (it is stretched to this one),
+--                          NumberValue "Sink" = studs its feet are below that bottom
 -- expedition/client/ExpeditionMapModelsController lays them there. A model that is not imported yet
 -- keeps its blocks.
 
@@ -13,6 +15,7 @@ local ExpeditionMapModels = {
 		ExpMapA = "rbxassetid://115810920173153", -- assets/models/expedition/ExpMapA.fbx: suburb, plus the scrap, plants and street things of every map
 		ExpMapB = "rbxassetid://101416480841561", -- assets/models/expedition/ExpMapB.fbx: factory
 		ExpMapC = "rbxassetid://123848639189666", -- assets/models/expedition/ExpMapC.fbx: army base
+		ExpMapD = "", -- assets/models/expedition/ExpMapD.fbx: jetty, hanging lamps and scum of every map
 	} :: { [string]: string },
 	-- which set a model belongs to (not listed = ExpMapA)
 	sets = {} :: { [string]: string },
@@ -43,6 +46,10 @@ local SET_C = { -- assets/blender/expedition_map_shapes_c.py
 	"MissileLauncher", "Generator", "AmmoStack", "FlagPole", "CamoNet", "MineSign",
 	"ArmyGate", "LabVent",
 }
+local SET_D = { "ExpJetty", "ExpJettyPile", "HangLamp", "ScumDark", "ScumFoam" } -- assets/blender/expedition_map_shapes_d.py
+for _, id in SET_D do
+	ExpeditionMapModels.sets[id] = "ExpMapD"
+end
 for _, id in SET_B do
 	ExpeditionMapModels.sets[id] = "ExpMapB"
 end

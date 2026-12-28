@@ -30,14 +30,26 @@ local dressed: { Dressed } = {}
 local DRIFT_RANGE = 130
 local DRIFT_TIME = 5 -- seconds up and down
 
+-- How light the Tint parts of a voxel model are against the colour of the part.
+local TINTS = { { name = "TintLight", shade = 1.2 }, { name = "TintDark", shade = 0.76 }, { name = "Tint", shade = 1 } }
+
 local seen: { [BasePart]: boolean } = {}
 
 local function tinted(color: Color3, shade: number): Color3
 	return Color3.new(math.min(color.R * shade, 1), math.min(color.G * shade, 1), math.min(color.B * shade, 1))
 end
 
+local function tintOf(name: string): number?
+	for _, tint in TINTS do
+		if string.sub(name, 1, #tint.name) == tint.name then
+			return tint.shade
+		end
+	end
+	return nil
+end
+
 -- Puts the voxel model in the place of the blocks. Yields.
-local function useMesh(entry: Dressed, mesh: BlockModels.Mesh)
+local function useMesh(entry: Dressed, mesh: BlockModels.Mesh, keep: boolean)
 	local texture = StoryMapModels.textureOf(mesh.id)
 	if texture == "" or not MapModelBuilder.has(StoryMeshParts, mesh.id) then
 		return
@@ -56,15 +68,16 @@ local function useMesh(entry: Dressed, mesh: BlockModels.Mesh)
 		if not piece:IsA("MeshPart") then
 			continue
 		end
-		local tint = string.sub(piece.Name, 1, 4) == "Tint"
-		if tint then
+		local tint = tintOf(piece.Name)
+		local shade = if tint then tint * (mesh.shade or 1) else nil
+		if shade then
 			piece.TextureID = ""
-			piece.Color = entry.color
+			piece.Color = tinted(entry.color, shade)
 			piece.Material = if entry.material == Enum.Material.Neon then Enum.Material.Neon else Enum.Material.SmoothPlastic
 		end
 		piece.Transparency = entry.transparency
 		piece.Size *= scale
-		table.insert(blocks, { part = piece :: BasePart, offset = CFrame.new((piece.Position - Vector3.new(0, mesh.bottom, 0)) * scale), shade = if tint then 1 else nil })
+		table.insert(blocks, { part = piece :: BasePart, offset = CFrame.new((piece.Position - Vector3.new(0, mesh.bottom, 0)) * scale), shade = shade })
 	end
 	entry.model:ClearAllChildren()
 	for _, block in blocks do
@@ -73,11 +86,14 @@ local function useMesh(entry: Dressed, mesh: BlockModels.Mesh)
 	result:Destroy()
 	entry.blocks = blocks
 	entry.at = nil
+	if not keep then
+		entry.part.LocalTransparencyModifier = 1
+	end
 end
 
 local function dress(part: BasePart, look: BlockModels.BlockModel)
 	seen[part] = true
-	if not look.keep then
+	if not look.keep and #look.blocks > 0 then
 		part.LocalTransparencyModifier = 1
 	end
 	local model = Instance.new("Model")
@@ -104,7 +120,7 @@ local function dress(part: BasePart, look: BlockModels.BlockModel)
 	local entry: Dressed = { part = part, model = model, blocks = blocks, drift = look.drift or 0, at = nil, color = part.Color, material = part.Material, transparency = part.Transparency }
 	table.insert(dressed, entry)
 	if look.mesh then
-		task.spawn(useMesh, entry, look.mesh)
+		task.spawn(useMesh, entry, look.mesh, look.keep == true)
 	end
 end
 

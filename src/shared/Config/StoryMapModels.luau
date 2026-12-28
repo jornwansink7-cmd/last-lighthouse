@@ -5,7 +5,8 @@
 -- model's front, -Z); the blocks inside the marker are the placeholder. story/client/
 -- StoryMapModelsController lays the model there and hides the blocks once it has loaded; they stay
 -- for collisions. The shared models (StoryMapD) work the other way round: a CFrameValue named after
--- the model lies inside a block model (a chest, a lantern, the boat). A model that is not in StoryMeshParts yet (not imported) keeps its blocks.
+-- the model lies inside a block model (a chest, a lantern, the boat); a Vector3Value "Scale" in it stretches
+-- the model. A model that is not in StoryMeshParts yet (not imported) keeps its blocks.
 
 local StoryMapModels = {
 	-- texture of the Studio import of each set (empty until imported)
@@ -17,6 +18,7 @@ local StoryMapModels = {
 		StoryMapE = "rbxassetid://136415258507530", -- assets/models/story/StoryMapE.fbx: buildings of stages 1 and 8
 		StoryMapF = "rbxassetid://133940824203882", -- assets/models/story/StoryMapF.fbx: the town of stage 10
 		StoryMapG = "rbxassetid://139042059341069", -- assets/models/story/StoryMapG.fbx: small things (Config/BlockModels)
+		StoryMapH = "", -- assets/models/story/StoryMapH.fbx: planks, walks, ropes, stones, tables, lamps and the rest of BlockModels
 	} :: { [string]: string },
 	-- which set each model belongs to
 	sets = {} :: { [string]: string },
@@ -83,6 +85,18 @@ local SET_G = { -- assets/blender/story_map_shapes_g.py: laid over parts by Bloc
 }
 for _, id in SET_G do
 	StoryMapModels.sets[id] = "StoryMapG"
+end
+
+local SET_H = { -- assets/blender/story_map_shapes_h.py: Block* laid over parts by BlockModelsController, the rest by CFrameValues
+	"BlockMound", "BlockPlank", "BlockPlankZ", "BlockStone", "BlockWallStone", "BlockDoor", "BlockShipDoor", "BlockFrame",
+	"BlockNote", "BlockCloud", "BlockMark", "BlockLamp", "BlockGateBar", "BlockGateBeam", "BlockLiftFloor", "WalkPlain",
+	"WalkPiles", "WalkDeck", "HangPlank", "BridgePile", "RopePost", "RopeSpan", "RopeSag", "MapTable",
+	"PlainTable", "WoodBench", "Campfire", "BedrollRed", "BedrollGreen", "StandingStone", "LeverStand", "MineTrack",
+	"CallPost", "CookPot", "FishingRod", "Tripod", "CeilingLamp", "JettyLamp", "BoulderA", "BoulderB",
+	"GateArch",
+}
+for _, id in SET_H do
+	StoryMapModels.sets[id] = "StoryMapH"
 end
 
 -- The texture for a model ("" when its set is not imported).

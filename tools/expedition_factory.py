@@ -7,7 +7,7 @@
 # Buildings come from assets/blender/factory_plan.py; blocks and models work as in expedition_outskirts.py
 # (whose scrap, plants and street things are used here too).
 import math, random
-from expedition_outskirts import (part,light,model,folder,hidden,wall,prop,Frame,path_dist,along,c,Site,merge,simple,building_blocks,doors_of,walk_graph,model_value,plan_of,
+from expedition_outskirts import (part,light,model,folder,hidden,wall,prop,Frame,path_dist,along,c,Site,merge,simple,building_blocks,doors_of,walk_graph,model_value,fitted,plan_of,
     bump,clamp,smooth,noise,BLOCKS,LOOT_MODEL,LOOT_COLOR,LOOT_SIZE,GHOST,NEON,WOOD,PLANKS,CONCRETE,COBBLE,METAL,GRASS,GROUND,GLASS,SMOOTH,ASPHALT,
     ROAD_C,LINE_C,CRACK_C,WALK_C,WALK_D,G1,G2,G3,MUD_C,WOOD_C,WOOD_D,GREY,GREY_D,RUST,RED,WATER,QUAY_Z,EDGE_X,EDGE_S,SEA_Z,FLOOR)
 import factory_plan  # adds the buildings to PLANS
@@ -144,7 +144,7 @@ def factory():
         long=math.hypot(x1-x0,z1-z0); ux,uz=(x1-x0)/long,(z1-z0)/long
         for k in range(int(long/4)):
             a,b=foam.uniform(0,long),foam.uniform(-5,5); w=foam.choice((1,1.5,2,3)); dark=k%3==0
-            scum.append(part("Scum",(w,.5 if dark else .7,foam.choice((1,1.5,2))),(x0+ux*a-uz*b,-.5,z0+uz*a+ux*b),[v*.35 for v in TOXIC] if dark else [min(1,v*.7+.3) for v in TOXIC],SMOOTH if dark else NEON,GHOST))
+            scum.append(part("Scum",(w,.5 if dark else .7,foam.choice((1,1.5,2))),(x0+ux*a-uz*b,-.5,z0+uz*a+ux*b),[v*.35 for v in TOXIC] if dark else [min(1,v*.7+.3) for v in TOXIC],SMOOTH if dark else NEON,GHOST,fitted("ScumDark" if dark else "ScumFoam",(4,.6,1.5))))
 
     # --- placing things ------------------------------------------------------------------------------
     def put(model_id,x,z,face,y=None,radius=2.0):
@@ -164,7 +164,7 @@ def factory():
             px,py,pz=b.f.at(x,FLOOR,z); add_loot(kind,px,py,pz,b.face+turn,"ForkliftWreck" if kind=="Wreck" else None)
             if kind=="Wreck": outside.append((loot[-1],b.face+turn,*WRECK_SIZE["ForkliftWreck"][::2]))
         for kind,x,y,z,turn in getattr(b.plan,"high",()): px,py,pz=b.f.at(x,y,z); add_loot(kind,px,py,pz,b.face+turn)
-        for x,z in getattr(b.plan,"lamps",()): lanterns.append(b.f.part("LanternGlow",(2.6,.3,2.6),(x,b.plan.h-2.7,z),SODIUM,NEON,props=GHOST,children=[light(34,.8,SODIUM)]))
+        for x,z in getattr(b.plan,"lamps",()): lanterns.append(b.f.part("LanternGlow",(2.6,.3,2.6),(x,b.plan.h-2.7,z),SODIUM,NEON,props=GHOST,children=[light(34,.8,SODIUM)])); px,py,pz=b.f.at(x,b.plan.h-2.85,z); props.append(prop("HangLamp",px,py,pz,b.face,lambda f:[]))
     for b in blocks: props.append(prop(b.model,b.x,b.y,b.z,b.face,BLOCKS[b.model]))
     for model_id,x,z,face in stacked: put(model_id,x,z,face,9.5,0)
     put("FactoryGate",0,-126,180,None,0); taken+=[(-11,-126,2),(11,-126,2)]
@@ -236,8 +236,8 @@ def factory():
     boat=prop("RescueBoat",EX+10,-2,163,0,lambda f:[f.part("Hull",(9,3,22),(0,1.5,0),c(80,120,160),SMOOTH),f.part("Cabin",(6,5.5,6),(0,5.75,-5),c(226,224,214),SMOOTH)])
     extraction=[
         part("Beacon",(3,5.5,3),(beacon[0],top_at(*beacon)+2.75,beacon[1]),RED,METAL,turn=180,children=[light(24,1.2,RED),model_value("FlarePost")]),
-        part("Jetty",(10,1,26),(EX,.5,164),WOOD_C,PLANKS),
-        *[part("Post",(1,7,1),(EX+sx*4.8,-1.5,z),WOOD_D,WOOD) for sx in (-1,1) for z in (154,165,176)],
+        part("Jetty",(10,1,26),(EX,.5,164),WOOD_C,PLANKS,children=fitted("ExpJetty",(10,1,26),1)),
+        *[part("Post",(1,7,1),(EX+sx*4.8,-1.5,z),WOOD_D,WOOD,children=fitted("ExpJettyPile",(1,6,1))) for sx in (-1,1) for z in (154,165,176)],
         hidden("Zone",(12,10,26),(EX,5.5,164)),
         model("Boat",[boat]),
     ]

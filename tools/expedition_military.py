@@ -6,7 +6,7 @@
 #
 # Buildings come from assets/blender/military_plan.py; blocks and models work as in expedition_factory.py.
 import math, random
-from expedition_outskirts import (part,light,model,folder,hidden,wall,prop,Frame,path_dist,along,c,Site,merge,simple,building_blocks,walk_graph,model_value,plan_of,
+from expedition_outskirts import (part,light,model,folder,hidden,wall,prop,Frame,path_dist,along,c,Site,merge,simple,building_blocks,walk_graph,model_value,fitted,plan_of,
     bump,clamp,smooth,noise,LOOT_MODEL,LOOT_COLOR,LOOT_SIZE,GHOST,NEON,WOOD,PLANKS,CONCRETE,COBBLE,METAL,GRASS,GROUND,GLASS,SMOOTH,FABRIC,ASPHALT,
     ROAD_C,LINE_C,CRACK_C,WALK_C,WALK_D,G1,G2,G3,MUD_C,WOOD_C,WOOD_D,GREY,GREY_D,RUST,RED,WATER,QUAY_Z,EDGE_X,EDGE_S,SEA_Z,FLOOR)
 from expedition_factory import BLOCKS,SLAB,SLAB_D,TOXIC,YELLOW,box,legs
@@ -152,7 +152,7 @@ def military():
             if kind=="Wreck": outside.append((px,pz,b.face+turn,*WRECK_SIZE["JeepWreck"][::2]))
         for x,z in getattr(b.plan,"lamps",()):
             red=b is lab and z==16
-            lanterns.append(b.f.part("LanternGlow",(2.6,.3,2.6),(x,b.plan.h-2.7,z),RED if red else COLD,NEON,props=GHOST,children=[light(34 if b.plan.w>20 else 20,.9 if red else .7,RED if red else COLD)]))
+            lanterns.append(b.f.part("LanternGlow",(2.6,.3,2.6),(x,b.plan.h-2.7,z),RED if red else COLD,NEON,props=GHOST,children=[light(34 if b.plan.w>20 else 20,.9 if red else .7,RED if red else COLD)])); px,py,pz=b.f.at(x,b.plan.h-2.85,z); props.insert(0,prop("HangLamp",px,py,pz,b.face,lambda f:[]))
         if b is lab: # concrete front and the open blast doors
             children=props[-1]["Children"]
             children.append(b.f.part("Front",(68,6,2.5),(0,15,front-.3),SLAB,CONCRETE))
@@ -162,7 +162,7 @@ def military():
     for b in blocks: props.append(prop(b.model,b.x,b.y,b.z,b.face,BLOCKS[b.model]))
     toxic=[]
     for x,z,w,d in ((-17.5,3,8,8),(18,-2,7,9)): toxic.append(lab.f.part("Toxic",(w,.4,d),(x,FLOOR+.2,z),TOXIC,NEON,{"Transparency":.2,**GHOST}))
-    scum=[lab.f.part("Scum",(.8+k%3*.5,.5,.8+k%2*.6),(x+math.sin(k*2.4)*w*.36,FLOOR+.4,z+math.cos(k*3.7)*d*.36),[v*.35 for v in TOXIC] if k%3==0 else [min(1,v*.7+.3) for v in TOXIC],SMOOTH if k%3==0 else NEON,GHOST)
+    scum=[lab.f.part("Scum",(.8+k%3*.5,.5,.8+k%2*.6),(x+math.sin(k*2.4)*w*.36,FLOOR+.4,z+math.cos(k*3.7)*d*.36),[v*.35 for v in TOXIC] if k%3==0 else [min(1,v*.7+.3) for v in TOXIC],SMOOTH if k%3==0 else NEON,GHOST,fitted("ScumDark" if k%3==0 else "ScumFoam",(4,.6,1.5)))
         for x,z,w,d in ((-17.5,3,8,8),(18,-2,7,9)) for k in range(8)]
     put("ArmyGate",0,-126,180,None,0); taken+=[(-11,-126,3),(11,-126,3)]
     taken+=[(0,0,9),(0,-20,9),(0,-32,6)] # the boss, and the view of the lab
@@ -231,8 +231,8 @@ def military():
     boat=prop("RescueBoat",EX+10,-2,163,0,lambda f:[f.part("Hull",(9,3,22),(0,1.5,0),c(80,120,160),SMOOTH),f.part("Cabin",(6,5.5,6),(0,5.75,-5),c(226,224,214),SMOOTH)])
     extraction=[
         part("Beacon",(3,5.5,3),(beacon[0],top_at(*beacon)+2.75,beacon[1]),RED,METAL,turn=180,children=[light(24,1.2,RED),model_value("FlarePost")]),
-        part("Jetty",(10,1,26),(EX,.5,164),WOOD_C,PLANKS),
-        *[part("Post",(1,7,1),(EX+sx*4.8,-1.5,z),WOOD_D,WOOD) for sx in (-1,1) for z in (154,165,176)],
+        part("Jetty",(10,1,26),(EX,.5,164),WOOD_C,PLANKS,children=fitted("ExpJetty",(10,1,26),1)),
+        *[part("Post",(1,7,1),(EX+sx*4.8,-1.5,z),WOOD_D,WOOD,children=fitted("ExpJettyPile",(1,6,1))) for sx in (-1,1) for z in (154,165,176)],
         hidden("Zone",(12,10,26),(EX,5.5,164)),
         model("Boat",[boat]),
     ]

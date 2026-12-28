@@ -44,14 +44,23 @@ def box(p):
 def put(role,m):
     for d,loc in src[role]:
         o=bpy.data.objects.new(role,d); o.matrix_world=m@loc; scene.collection.objects.link(o)
+import re
+LOOKS={n:(i,float(b),[float(q) for q in f.split(',')]) for n,i,b,f in re.findall(r'\n\t(\w+) = \{[^\n]*?mesh = \{ id = "(\w+)", bottom = ([\d.]+), fit = Vector3.new\(([^)]*)\)',open('src/shared/Config/BlockModels.luau').read())}
+def look_of(x):
+    for k in x.get('Children',[]):
+        if k['Name']=='Blocks' and k['Properties']['Value'] in LOOKS and LOOKS[k['Properties']['Value']][0] in src: return LOOKS[k['Properties']['Value']]
 mp=json.load(open('src/world/StoryMaps/'+MAP+'.model.json'))
 def walk(x,inside=False):
     kids=x.get('Children',[]); mine=[k for k in kids if k['ClassName']=='CFrameValue' and k['Name'] in src]
-    for k in mine: put(k['Name'],cf({'Properties':{'CFrame':k['Properties']['Value']}}))
+    for k in mine:
+        s=next((q['Properties']['Value'] for q in k.get('Children',[]) if q['Name']=='Scale'),(1,1,1))
+        put(k['Name'],cf({'Properties':{'CFrame':k['Properties']['Value']}})@Matrix.Diagonal((s[0],s[2],s[1],1)))
     dressed=inside or bool(mine)
     if x['ClassName']=='Part':
         glow=x['Name'] in ('LanternGlow','Lantern')
         if x['Name'] in src and x['Properties'].get('Transparency')==1: put(x['Name'],cf(x)); dressed=True
+        elif look_of(x):
+            i,b,f=look_of(x); s=[p/q for p,q in zip(x['Properties']['Size'],f)]; put(i,cf(x,-b*s[1])@Matrix.Diagonal((s[0],s[2],s[1],1)))
         elif glow or not dressed: box(x)
         if glow:
             l=bpy.data.lights.new('l','POINT'); l.energy=6000 if x["Properties"]["Size"][0]>1 else 500; l.color=(1,.7,.4); l.use_shadow=False; o=bpy.data.objects.new('l',l); o.matrix_world=cf(x,-1); scene.collection.objects.link(o)

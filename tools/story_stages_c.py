@@ -171,8 +171,7 @@ def stage12():
     for t in ts:                                                # invisible walls on the sea side, a rope rail you see
         x,z=pos(t,W-0.5); y=path_y(t); l=rad(t)*step*70/rad(t)+3; deg=90-math.degrees(t)
         walls.append(wall("Wall",(l,16,1),(x,y+7,z),turn=-math.degrees(t)))
-        rails.append(part("Post",(0.5,3,0.5),(x,y+1.4,z),WOOD_DARK,WOOD,props={"CastShadow":False}))
-        rails.append(part("Rope",(l-2,0.25,0.25),(x,y+2.5,z),c(150,132,96),FABRIC,GHOST,turn=-math.degrees(t)))
+        rails.append(model("Rail",[dress("RopePost",x,y-0.1,z),dress("RopeSag",x,y+2,z,-math.degrees(t),((l-2)/4,1,1)),part("Post",(0.5,3,0.5),(x,y+1.4,z),WOOD_DARK,WOOD,props={"CastShadow":False}),part("Rope",(l-2,0.25,0.25),(x,y+2.5,z),c(150,132,96),FABRIC,GHOST,turn=-math.degrees(t))]))
     for k in range(24):                                         # round the summit, except where the path arrives
         a=k*TWO/24; d=abs((a-(T%TWO)+math.pi)%TWO-math.pi)
         if d>0.42: walls.append(wall("Wall",(9,16,1),((TOPR-0.6)*math.sin(a),TOP+7,-(TOPR-0.6)*math.cos(a)),turn=-math.degrees(a)))
@@ -193,7 +192,7 @@ def stage12():
     for t in (0.75,2.6,4.6,6.5,8.2,9.9): path_prop("LightningRod",t,W-2.4,rod_blocks)
     FENCE=4.35
     fx,fz=pos(FENCE); fy=path_y(FENCE); ff=Frame(fx,fy,fz,-math.degrees(FENCE)+90)
-    fence=[ff.part("Bar",(0.5,9,0.5),(k*1.7-W+1,4.5,0),c(70,74,84),METAL) for k in range(11)]+[ff.part("Beam",(W*2,0.8,0.8),(0,y,0),c(70,74,84),METAL) for y in (2,8)]
+    fence=[ff.part("Bar",(0.5,9,0.5),(k*1.7-W+1,4.5,0),c(70,74,84),METAL,children=[looks("GateBar")]) for k in range(11)]+[ff.part("Beam",(W*2,0.8,0.8),(0,y,0),c(70,74,84),METAL,children=[looks("GateBeam")]) for y in (2,8)]
     fence.append(ff.part("Block",(W*2+4,18,1),(0,8,0),RED,props=WALL_PROPS))
     def stone_blocks(f): return [f.part("Stone",(3.6,6.4,1.4),(0,3,0),c(96,98,108),SLATE,roll=3),f.part("Foot",(4.6,1,2.6),(0,0.4,0),c(82,84,94),ROCK)]
     marks=[]
@@ -209,7 +208,7 @@ def stage12():
     boxes=[container(kind,n,Frame(*sf.at(lx,0.4,lz),sf_turn+t)) for kind,n,lx,lz,t in [("cupboard","Cupboard1",-6.4,-5.6,0),("drawer","Drawer1",-2,-5.6,0),("chest","Chest1",6.2,-4.8,0),("cupboard","Cupboard2",7,1,-90)]]
     deco+=[sf.part("InsideLight",(0.8,0.8,0.8),(0,9,0),WARM,NEON,GHOST,glow(22,0.9,WARM))]+table(Frame(*sf.at(2,0.4,-5.4),sf_turn),5,2.4,2.8)
     kx,kz=pos(9.75,-W+2.6); kf=Frame(kx,top_at(kx,kz),kz,face_to(kx,kz,*pos(9.75,0)))
-    deco.append(kf.part("KeyPost",(1.2,3,1.2),(0,1.5,0),WOOD_DARK,WOOD)); reveal=kf.part("Reveal",(1.2,0.4,0.6),(0,3.3,0),c(240,200,90),NEON,children=[looks("Key")])
+    deco.append(model("KeyPost",[kf.part("KeyPost",(1.2,3,1.2),(0,1.5,0),WOOD_DARK,WOOD),dress("RopePost",kf.x,kf.y,kf.z,kf.turn,(2,1,2))])); reveal=kf.part("Reveal",(1.2,0.4,0.6),(0,3.3,0),c(240,200,90),NEON,children=[looks("Key")])
     def vane_blocks(f):
         m=c(150,152,160); return [f.part("Base",(5,1.4,5),(0,0.7,0),STONE,CONCRETE),f.part("Mast",(0.8,14,0.8),(0,8,0),m,METAL),f.part("Arm",(9,0.4,0.4),(0,14.6,0),m,METAL,props=GHOST),f.part("Vane",(0.3,2.4,4),(0,16.4,0),c(180,70,60),METAL,props=GHOST)]
     props.append(prop("WeatherVane",18,TOP,8,40,vane_blocks))
@@ -319,7 +318,7 @@ def stage13():
             f.part("Scope",(2,2,11),(0,17,5),c(110,112,120),METAL,props=GHOST,tilt=-30)]
     ox,oz=OBS; oy=top_at(ox,oz); of=Frame(ox,oy,oz,180); props.append(prop("Observatory",ox,oy,oz,180,obs_blocks))
     deco+=table(Frame(*of.at(0,0.4,-3.6),of.turn),7,3.4,2.8)+[of.part("InsideLight",(0.8,0.8,0.8),(0,10.4,0),WARM,NEON,GHOST,glow(26,1,WARM))]
-    fence=[part("Bar",(0.6,10,0.6),(x-7.5,G+6,127.5),c(70,66,70),METAL) for x in range(0,16,2)]+[part("Beam",(17,0.8,0.8),(0,y,127.5),c(70,66,70),METAL) for y in (G+3,G+10)]+[part("Block",(17,24,1.4),(0,G+11,127.5),RED,props=WALL_PROPS)]
+    fence=[part("Bar",(0.6,10,0.6),(x-7.5,G+6,127.5),c(70,66,70),METAL,children=[looks("GateBar")]) for x in range(0,16,2)]+[part("Beam",(17,0.8,0.8),(0,y,127.5),c(70,66,70),METAL,children=[looks("GateBeam")]) for y in (G+3,G+10)]+[part("Block",(17,24,1.4),(0,G+11,127.5),RED,props=WALL_PROPS)]
     deco+=[part("GatePost",(2.4,13,2.4),(s*9.4,G+6.5,127.5),c(92,82,80),COBBLE) for s in (-1,1)]
     def basalt(f):
         return [f.part("Column",(2.4,h,2.4),(x,h/2,z),c(66,60,64) if i%2 else c(78,70,72),SLATE) for i,(x,h,z) in enumerate([(0,9,0),(2.3,6.4,0.6),(-2.1,7.4,-0.8),(0.5,4,2.4),(-1.6,3,1.9)])]
@@ -377,13 +376,17 @@ def stage14():
     bridges=[]; lanterns=[]; n=0
     for a,b in BRIDGES:
         ax,az,ar=ISLES[a]; bx,bz,br=ISLES[b]; d=math.hypot(bx-ax,bz-az); ux,uz=(bx-ax)/d,(bz-az)/d; turn=math.degrees(math.atan2(ux,uz))
-        s=ar-5; e=d-br+5; k=s
+        s=ar-5; e=d-br+5; k=s; span=[]; tied=[]
         while k<e:
-            bridges.append(part("Plank",(6,0.5,1.8),(ax+ux*(k+1),TOP+0.15+0.06*math.sin(k*2.1),az+uz*(k+1)),WOOD_C if int(k)%3 else c(120,98,72),PLANKS,turn=turn+1.6*math.sin(k*1.7))); k+=2
+            span.append(dress("HangPlank",ax+ux*(k+1),TOP-0.1+0.06*math.sin(k*2.1),az+uz*(k+1),turn+1.6*math.sin(k*1.7)))
+            span.append(part("Plank",(6,0.5,1.8),(ax+ux*(k+1),TOP+0.15+0.06*math.sin(k*2.1),az+uz*(k+1)),WOOD_C if int(k)%3 else c(120,98,72),PLANKS,turn=turn+1.6*math.sin(k*1.7))); k+=2
         k=s+3
         while k<e:
-            for side in (-1,1): bridges.append(part("Pile",(0.7,4.4,0.7),(ax+ux*k-uz*side*3,TOP-1.1,az+uz*k+ux*side*3),WOOD_DARK,WOOD)); bridges.append(part("PostHead",(0.9,0.6+0.5*(int(k)%2),0.9),(ax+ux*k-uz*side*3,TOP+1.2,az+uz*k+ux*side*3),shade(WOOD_DARK,1.2),WOOD,GHOST,turn=turn))
-            k+=8
+            for side in (-1,1): span.append(dress("BridgePile",ax+ux*k-uz*side*3,TOP-3.2,az+uz*k+ux*side*3,turn)); span.append(part("Pile",(0.7,4.4,0.7),(ax+ux*k-uz*side*3,TOP-1.1,az+uz*k+ux*side*3),WOOD_DARK,WOOD)); span.append(part("PostHead",(0.9,0.6+0.5*(int(k)%2),0.9),(ax+ux*k-uz*side*3,TOP+1.2,az+uz*k+ux*side*3),shade(WOOD_DARK,1.2),WOOD,GHOST,turn=turn))
+            tied.append(k); k+=8
+        for q in tied[:-1]:                                     # ropes from post to post
+            for side in (-1,1): span.append(dress("RopeSpan",ax+ux*(q+4)-uz*side*3,TOP+0.4,az+uz*(q+4)+ux*side*3,turn+90,(2,1,1)))
+        bridges.append(model("Bridge",span))
         m=(s+e)/2; n+=1; lanterns.append(lantern(f"Bridge{n}",ax+ux*m+uz*3.3,TOP-0.6,az+uz*m-ux*3.3,WARM))
     for i,(x,z) in enumerate([(-8,-140),(9,-112),(-12,-60),(13,-46),(-64,-34),(64,-42),(16,26),(-56,66),(60,60),(-6,104),(18,126)]): lanterns.append(lantern(f"Lantern{i+1}",x,top_at(x,z),z,WARM if i%2 else TURQ))
     props=[]; houses=[]; marks=[]; taken=[]
@@ -408,7 +411,7 @@ def stage14():
     def outlook(f): return [f.part("Deck",(12,1,9),(0,0.5,0),WOOD_C,PLANKS),f.part("Step",(6,0.5,2),(0,0.25,5.4),WOOD_C,PLANKS)]+[f.part("Rail",(12,0.4,0.4),(0,4,-4.3),WOOD_DARK,WOOD)]+[f.part("Post",(0.6,3.4,0.6),(lx,2.6,-4.3),WOOD_DARK,WOOD) for lx in (-5.7,0,5.7)]
     props.append(prop("Outlook",vx,vy,vz,180,outlook)); taken.append((vx,vz))
     reveal=vf.part("Reveal",(0.9,0.9,3),(0,4.6,-2),c(220,176,80),METAL,children=[looks("Spyglass")])
-    deco=[vf.part("Tripod",(0.6,3.4,0.6),(0,2.6,-2),WOOD_DARK,WOOD),part("FarLight",(3,3,3),(20,16,330),c(255,250,220),NEON,GHOST,glow(40,3,WARM))]
+    deco=[model("Tripod",[vf.part("Tripod",(0.6,3.4,0.6),(0,2.6,-2),WOOD_DARK,WOOD),dress("Tripod",*vf.at(0,0.9,-2),vf.turn)]),part("FarLight",(3,3,3),(20,16,330),c(255,250,220),NEON,GHOST,glow(40,3,WARM))]
     def willow(f): return [f.part("Trunk",(1.8,9,1.8),(0,4.5,0),c(74,68,62),WOOD),f.part("Crown",(9,3,9),(0,10,0),c(118,132,122),GRASS,props=GHOST),f.part("Hang",(8,4,0.6),(0,7,4),c(104,120,110),GRASS,props=GHOST)]
     def reeds(f): return [f.part("Reed",(0.4,h,0.4),(x,h/2,z),c(140,140,104),GRASS,props=GHOST) for x,h,z in ((0,4,0),(0.9,3,0.5),(-0.8,3.4,0.6),(0.3,2.6,-0.9),(-0.5,3.8,-0.6))]
     def rowboat(f): return [f.part("Hull",(4,1.4,9),(0,0.7,0),c(92,78,66),PLANKS,roll=12),f.part("Seat",(3.6,0.4,1.2),(0,1.5,0),WOOD_C,WOOD,props=GHOST)]
@@ -475,8 +478,8 @@ def stage15():
         return [f.part("Tower",(12,26,12),(0,13,0),WALLD,BRICK),f.part("Head",(14.4,4,14.4),(0,28,0),WALLC,BRICK),f.part("Roof",(10,5,10),(0,32.4,0),c(70,52,96),SLATE),f.part("Window",(2,4,0.4),(0,16,6.1),c(255,205,120),NEON,props=GHOST),f.part("Banner",(4,9,0.3),(0,9,6.2),c(120,60,130),FABRIC,props=GHOST)]
     for x in (-72,-48,48,72,-24,24): props.append(prop("FortWall",x+(0 if abs(x)>24 else (-1.5 if x<0 else 1.5)),G,WALLZ,180,fort_wall))
     for x in (-13.5,13.5): props.append(prop("HavenTower",x,G,WALLZ,180,tower))
-    deco+=[part("GateArch",(16,8,4.6),(0,G+18,WALLZ),WALLC,BRICK),part("GateLamp",(1.4,1.4,1.4),(0,G+13.2,WALLZ-3),WARM,NEON,GHOST,glow(30,1.6,WARM))]
-    gate=[part("Bar",(0.8,14,0.8),(x,G+7,WALLZ),c(66,62,60),METAL) for x in range(-6,7,2)]+[part("Beam",(15,1,1),(0,G+y,WALLZ),c(66,62,60),METAL) for y in (3,8,13)]+[part("Block",(16,14,2),(0,G+7,WALLZ),RED,props=WALL_PROPS)]
+    deco+=[model("GateArch",[part("GateArch",(16,8,4.6),(0,G+18,WALLZ),WALLC,BRICK),dress("GateArch",0,G+14,WALLZ,180)]),part("GateLamp",(1.4,1.4,1.4),(0,G+13.2,WALLZ-3),WARM,NEON,GHOST,glow(30,1.6,WARM))]
+    gate=[part("Bar",(0.8,14,0.8),(x,G+7,WALLZ),c(66,62,60),METAL,children=[looks("GateBar")]) for x in range(-6,7,2)]+[part("Beam",(15,1,1),(0,G+y,WALLZ),c(66,62,60),METAL,children=[looks("GateBeam")]) for y in (3,8,13)]+[part("Block",(16,14,2),(0,G+7,WALLZ),RED,props=WALL_PROPS)]
     # the cells round the courtyard
     def cell_blocks(f):
         out=[f.part("Floor",(14,0.4,12),(0,0.2,0),c(98,94,92),COBBLE),f.part("Back",(14,10,1),(0,5,-5.5),WALLD,BRICK)]

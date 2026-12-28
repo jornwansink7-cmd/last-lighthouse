@@ -133,6 +133,11 @@ LOOT_SIZE={"Pile":(3,1.5,3),"Crate":(2.5,2.5,2.5),"Safe":(3.5,4,3),"Wreck":(5,3.
 LOOT_COLOR={"Pile":RUST,"Crate":WOOD_C,"Safe":GREY_D,"Wreck":c(90,110,140)}
 LOOT_MODEL={"Pile":"ScrapPile","Crate":"ScrapCrate","Safe":"ScrapSafe"}
 def model_value(name): return {"Name":"Model","ClassName":"StringValue","Properties":{"Value":name}}
+def fitted(name,fit,sink=0):
+    """Children of a part: the model was drawn for a part of size `fit` and is stretched to this one; its
+    feet are `sink` studs below the bottom of the part."""
+    out=[model_value(name),{"Name":"Fit","ClassName":"Vector3Value","Properties":{"Value":list(fit)}}]
+    return out+([{"Name":"Sink","ClassName":"NumberValue","Properties":{"Value":sink}}] if sink else [])
 
 def merge(cells,size,bottom):
     """cells {(i, j): key} -> the fewest boxes we can easily get; key = (top, name, rgb, material)."""
@@ -377,8 +382,8 @@ def outskirts():
     boat=prop("RescueBoat",EX+10,-2,163,0,lambda f:[f.part("Hull",(9,3,22),(0,1.5,0),c(80,120,160),SMOOTH),f.part("Cabin",(6,5.5,6),(0,5.75,-5),c(226,224,214),SMOOTH)])
     extraction=[
         part("Beacon",(3,5.5,3),(beacon[0],top_at(*beacon)+2.75,beacon[1]),RED,METAL,turn=180,children=[light(24,1.2,RED),model_value("FlarePost")]),
-        part("Jetty",(10,1,26),(EX,.5,164),WOOD_C,PLANKS),
-        *[part("Post",(1,7,1),(EX+sx*4.8,-1.5,z),WOOD_D,WOOD) for sx in (-1,1) for z in (154,165,176)],
+        part("Jetty",(10,1,26),(EX,.5,164),WOOD_C,PLANKS,children=fitted("ExpJetty",(10,1,26),1)),
+        *[part("Post",(1,7,1),(EX+sx*4.8,-1.5,z),WOOD_D,WOOD,children=fitted("ExpJettyPile",(1,6,1))) for sx in (-1,1) for z in (154,165,176)],
         hidden("Zone",(12,10,26),(EX,5.5,164)),
         model("Boat",[boat]),
     ]

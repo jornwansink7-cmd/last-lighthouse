@@ -76,6 +76,16 @@ local function dressBlocks(value: CFrameValue, parent: Instance)
 	if not model then
 		return
 	end
+	local scale = value:FindFirstChild("Scale")
+	if scale and scale:IsA("Vector3Value") then
+		for _, part in model:GetChildren() do
+			if part:IsA("BasePart") then
+				local at = value.Value:ToObjectSpace(part.CFrame)
+				part.CFrame = value.Value * CFrame.new(at.Position * scale.Value) * at.Rotation
+				part.Size *= scale.Value
+			end
+		end
+	end
 	for name, frame in closed do
 		local part, block = model:FindFirstChild(name), blocks:FindFirstChild(name)
 		if part and part:IsA("BasePart") and block and block:IsA("BasePart") then
