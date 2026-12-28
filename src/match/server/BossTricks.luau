@@ -1,7 +1,7 @@
 --!strict
 -- The special rules of the level 5 bosses (Config/SpecialBosses, Config/Bosses `trick`), and two attacks
 -- that go with them (Config/Bosses.attacks, called like those in BossAttacks):
---   Guard  - the boss cannot be hurt until the glowing sources round the lighthouse are shot to pieces;
+--   Guard  - the boss cannot be hurt until the crystals (sources) round the lighthouse are shot to pieces;
 --            at half its health they come back once
 --   Split  - at half its health it breaks into two smaller bosses that share what is left
 --   Dive   - goes under the ground and comes up at a player; a red circle shows where
@@ -27,7 +27,7 @@ local Attr = GameState.Attributes
 local EnemyAttr = GameState.EnemyAttributes
 
 local SOURCE_BASE = Vector3.new(5, 1.5, 5)
-local SOURCE_CORE = Vector3.new(2.6, 6, 2.6)
+local SOURCE_CORE = Vector3.new(4, 9, 4) -- what takes the shots; clients draw the crystal (BossSourceController)
 local SOURCE_SPREAD = math.rad(55) -- between two sources, seen from the lighthouse
 local SOURCE_TURN = math.rad(8) -- looks this much further when something stands there
 local SOURCE_TRIES = 6
@@ -123,10 +123,6 @@ local function guard(enemy: Enemy, trick: Bosses.TrickConfig)
 	local folder = Instance.new("Folder")
 	folder.Name = "BossSources"
 	folder.Parent = workspace
-	local bossRoot = enemy.model.PrimaryPart :: BasePart
-	local bossPoint = Instance.new("Attachment")
-	bossPoint.Name = "GuardBeam"
-	bossPoint.Parent = bossRoot
 
 	local hitsLeft: { [BasePart]: number } = {}
 	local lastShot: { [BasePart]: number } = {}
@@ -134,26 +130,22 @@ local function guard(enemy: Enemy, trick: Bosses.TrickConfig)
 	for _, place in places do
 		local model = Instance.new("Model")
 		model.Name = "Source"
-		solid("Base", SOURCE_BASE, place + Vector3.new(0, SOURCE_BASE.Y / 2, 0), trick.color:Lerp(Color3.new(), 0.75), Enum.Material.Metal, model)
-		local core = solid("SourceCore", SOURCE_CORE, place + Vector3.new(0, SOURCE_BASE.Y + SOURCE_CORE.Y / 2, 0), trick.color, Enum.Material.Neon, model)
+		solid("Base", SOURCE_BASE, place + Vector3.new(0, SOURCE_BASE.Y / 2, 0), trick.color:Lerp(Color3.new(0.25, 0.25, 0.28), 0.75), Enum.Material.SmoothPlastic, model)
+		local core = solid("SourceCore", SOURCE_CORE, place + Vector3.new(0, SOURCE_BASE.Y + SOURCE_CORE.Y / 2, 0), trick.color, Enum.Material.SmoothPlastic, model)
+		core.Transparency = 1
 		core:SetAttribute(CombatService.SHOOT_TARGET_ATTRIBUTE, true)
+		core:SetAttribute("CrystalColor", trick.color)
+		core:SetAttribute("Hits", trick.hits or 10)
+		core:SetAttribute("HitsLeft", trick.hits or 10)
 		local light = Instance.new("PointLight")
 		light.Color = trick.color
 		light.Range = 22
 		light.Brightness = 0.8
 		light.Parent = core
-		local top = Instance.new("Attachment")
-		top.Position = Vector3.new(0, SOURCE_CORE.Y / 2, 0)
-		top.Parent = core
-		local beam = Instance.new("Beam")
-		beam.Attachment0 = top
-		beam.Attachment1 = bossPoint
-		beam.Color = ColorSequence.new(trick.color)
-		beam.Width0, beam.Width1 = 0.8, 1.6
-		beam.LightEmission = 1
-		beam.FaceCamera = true
-		beam.Transparency = NumberSequence.new(0.35)
-		beam.Parent = core
+		local boss = Instance.new("ObjectValue")
+		boss.Name = "Boss"
+		boss.Value = enemy.model
+		boss.Parent = model
 		model.Parent = folder
 		hitsLeft[core] = trick.hits or 10
 		left += 1
@@ -163,7 +155,6 @@ local function guard(enemy: Enemy, trick: Bosses.TrickConfig)
 	local function finish()
 		connection:Disconnect()
 		folder:Destroy()
-		bossPoint:Destroy()
 	end
 	connection = CombatService.TargetShot.Event:Connect(function(part: BasePart, shooter: Player)
 		local hits = hitsLeft[part]
@@ -175,8 +166,8 @@ local function guard(enemy: Enemy, trick: Bosses.TrickConfig)
 		hits -= 1
 		hitsLeft[part] = hits
 		Remotes.get("DamageNumber"):FireClient(shooter, part.Position + Vector3.new(0, 4, 0), 0, false, hits)
+		part:SetAttribute("HitsLeft", hits)
 		if hits > 0 then
-			part.Color = trick.color:Lerp(Color3.new(0.15, 0.15, 0.15), 1 - hits / (trick.hits or 10))
 			return
 		end
 		hitsLeft[part] = nil

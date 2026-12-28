@@ -32,6 +32,7 @@ export type LaserConfig = {
 	sweepAngle: number, -- degrees, centred on the target
 	length: number, -- studs along the ground
 	width: number, -- studs: players this close to the beam are hit
+	style: ("Beam" | "Spray" | "Swing")?, -- how it looks (match/client/BossLaserController); nil = Beam. Only a Swing passes walls
 	damage: number, -- once per player per sweep
 	text: string,
 }
@@ -185,6 +186,7 @@ local Bosses = {
 		} :: StompConfig,
 		GhostSaber = {
 			kind = "Laser",
+			style = "Swing",
 			color = rgb(140, 255, 200),
 			windup = 1.3,
 			sweepTime = 1.4,
@@ -227,6 +229,7 @@ local Bosses = {
 		} :: StompConfig,
 		ToxicSpray = {
 			kind = "Laser",
+			style = "Spray",
 			color = rgb(150, 255, 60),
 			windup = 1.3,
 			sweepTime = 1.8,
@@ -269,6 +272,7 @@ local Bosses = {
 		} :: StompConfig,
 		BallSwing = {
 			kind = "Laser",
+			style = "Swing",
 			color = rgb(255, 120, 40),
 			windup = 1.4,
 			sweepTime = 1.4,
@@ -311,6 +315,7 @@ local Bosses = {
 		} :: StompConfig,
 		ClawSwing = {
 			kind = "Laser",
+			style = "Swing",
 			color = rgb(255, 150, 60),
 			windup = 1.3,
 			sweepTime = 1.3,
@@ -353,6 +358,7 @@ local Bosses = {
 		} :: StompConfig,
 		ToxicBeam = {
 			kind = "Laser",
+			style = "Spray",
 			color = rgb(150, 255, 90),
 			windup = 1.2,
 			sweepTime = 1.2,
@@ -395,6 +401,7 @@ local Bosses = {
 		} :: StompConfig,
 		WaterJet = {
 			kind = "Laser",
+			style = "Spray",
 			color = rgb(120, 230, 255),
 			windup = 1.3,
 			sweepTime = 2,
@@ -437,6 +444,7 @@ local Bosses = {
 		} :: StompConfig,
 		FireBreath = {
 			kind = "Laser",
+			style = "Spray",
 			color = rgb(255, 160, 40),
 			windup = 1.3,
 			sweepTime = 1.9,
@@ -479,6 +487,7 @@ local Bosses = {
 		} :: StompConfig,
 		AcidSpit = {
 			kind = "Laser",
+			style = "Spray",
 			color = rgb(170, 255, 80),
 			windup = 1.4,
 			sweepTime = 2,
@@ -521,6 +530,7 @@ local Bosses = {
 		} :: StompConfig,
 		FrostBreath = {
 			kind = "Laser",
+			style = "Spray",
 			color = rgb(140, 220, 255),
 			windup = 1.4,
 			sweepTime = 2.1,
@@ -563,6 +573,7 @@ local Bosses = {
 		} :: StompConfig,
 		InkJet = {
 			kind = "Laser",
+			style = "Spray",
 			color = rgb(90, 60, 160),
 			windup = 1.4,
 			sweepTime = 2,
@@ -773,6 +784,7 @@ local Bosses = {
 		} :: StompConfig,
 		DarkScythe = {
 			kind = "Laser",
+			style = "Swing",
 			color = rgb(255, 60, 110),
 			windup = 1.2,
 			sweepTime = 1.8,

@@ -61,7 +61,7 @@ local Captains = {
 			speedScale = 1,
 			attacks = {
 				{ kind = "RocketRain", windup = 1.8, rocketsPerPlayer = 3, spread = 9, radius = 5.5, fallTime = 0.5, damage = 30, text = "" },
-				{ kind = "Laser", windup = 1.4, sweepTime = 1.8, sweepAngle = 100, length = 45, width = 3.5, damage = 32, text = "{boss} spuugt een lange straal: ga uit de rode lijn!" },
+				{ kind = "Laser", style = "Spray", windup = 1.4, sweepTime = 1.8, sweepAngle = 100, length = 45, width = 3.5, damage = 32, text = "{boss} spuugt een lange straal: ga uit de rode lijn!" },
 			},
 		},
 		[4] = {

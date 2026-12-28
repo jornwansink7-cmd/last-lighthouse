@@ -10,6 +10,8 @@ local DefenseMapModels = require(ReplicatedStorage.Shared.Config.DefenseMapModel
 local DefenseMeshParts = require(ReplicatedStorage.Shared.Config.DefenseMeshParts)
 local MapModelBuilder = require(ReplicatedStorage.Shared.MapModelBuilder)
 
+local LighthouseDoor = require(script.Parent.LighthouseDoor)
+
 local DefenseMapModelsController = {}
 
 local function hide(instance: Instance)
@@ -88,7 +90,12 @@ local function onMap(map: Instance)
 				table.insert(blocks, block)
 			end
 		end
-		dress(config.lighthouse, CFrame.new(feet) * CFrame.Angles(0, math.rad(DefenseMapModels.lighthouseTurn), 0), config.texture, folder, blocks)
+		dress(config.lighthouse, CFrame.new(feet) * CFrame.Angles(0, math.rad(DefenseMapModels.lighthouseTurn), 0), config.texture, folder, blocks, function()
+			local door = DefenseMapModels.doors[mapId :: string]
+			if door then
+				LighthouseDoor.build(feet, door, folder)
+			end
+		end)
 	end
 
 	local waveBell = map:FindFirstChild("WaveBell")

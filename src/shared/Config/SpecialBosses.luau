@@ -1,7 +1,7 @@
 --!strict
 -- The special boss of level 5 at every Defense location: its own body, its own attacks and one rule that
 -- makes the fight different (match/server/BossTricks):
---   Guard  - shoot the three glowing sources first
+--   Guard  - shoot the three crystals first
 --   Split  - breaks into two smaller bosses at half its health
 --   Dive   - goes under and comes up at a player
 --   Decoys - three of them, only the real one has glowing weak points
@@ -44,8 +44,8 @@ local function stomp(radius: number, damage: number, text: string): any
 	return { kind = "Stomp", windup = 1.3, radius = radius, travelTime = 1.1, ringWidth = 3, damage = damage, text = text }
 end
 
-local function sweep(angle: number, length: number, damage: number, text: string): any
-	return { kind = "Laser", windup = 1.3, sweepTime = 1.8, sweepAngle = angle, length = length, width = 3.5, damage = damage, text = text }
+local function sweep(angle: number, length: number, damage: number, text: string, style: string?): any
+	return { kind = "Laser", style = style, windup = 1.3, sweepTime = 1.8, sweepAngle = angle, length = length, width = 3.5, damage = damage, text = text }
 end
 
 local function rain(count: number, radius: number, damage: number, text: string): any
@@ -73,7 +73,7 @@ local SpecialBosses = {
 			model = "PowerKing",
 			color = rgb(90, 220, 255),
 			bodyColor = rgb(50, 55, 85),
-			trick = guard("{boss} krijgt stroom: schiet de drie generatoren kapot!"),
+			trick = guard("{boss} krijgt stroom: schiet de drie stroomkristallen kapot!"),
 			attacks = {
 				rain(3, 6, 28, "{boss} laat vonken regenen: weg uit de rode cirkels!"),
 				sweep(110, 70, 32, "{boss} zwaait met een stroomstraal: ga uit de rode lijn!"),
@@ -97,7 +97,7 @@ local SpecialBosses = {
 			model = "MotherShip",
 			color = rgb(130, 255, 140),
 			bodyColor = rgb(135, 140, 155),
-			trick = guard("{boss} heeft een schild: schiet de drie zendmasten kapot!"),
+			trick = guard("{boss} heeft een schild: schiet de drie schildkristallen kapot!"),
 			attacks = {
 				sweep(120, 75, 32, "{boss} zoekt met zijn straal: ga uit de rode lijn!"),
 				summon("Runner", 4, "{boss} straalt aliens naar beneden!"),
@@ -125,7 +125,7 @@ local SpecialBosses = {
 			favourite = 1,
 			attacks = {
 				dive("{boss} duikt weg: let op de rode cirkel!"),
-				sweep(130, 45, 34, "{boss} zwiept met zijn staart: ga uit de rode lijn!"),
+				sweep(130, 45, 34, "{boss} zwiept met zijn staart: ga uit de rode lijn!", "Swing"),
 				charge(50, 36, "{boss} schiet vooruit: ga uit de rode baan!"),
 				rain(3, 6, 30, "{boss} blaast bellen vol gif: weg uit de rode cirkels!"),
 			},
@@ -162,10 +162,10 @@ local SpecialBosses = {
 			color = rgb(255, 110, 170),
 			bodyColor = rgb(65, 120, 55),
 			speedScale = 0.8,
-			trick = guard("{boss} is geworteld: schiet de drie wortelknollen kapot!"),
+			trick = guard("{boss} is geworteld: schiet de drie wortelkristallen kapot!"),
 			attacks = {
 				rain(4, 6, 32, "{boss} spuugt zaden: weg uit de rode cirkels!"),
-				sweep(140, 45, 36, "{boss} zwiept met haar ranken: ga uit de rode lijn!"),
+				sweep(140, 45, 36, "{boss} zwiept met haar ranken: ga uit de rode lijn!", "Swing"),
 				summon("Runner", 4, "{boss} laat haar knoppen openspringen!"),
 			},
 		},

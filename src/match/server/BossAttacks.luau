@@ -3,7 +3,8 @@
 -- the ground (the caller announces it on screen), then hits. Each function starts the attack in the
 -- background and returns how many seconds the boss is busy (it stands still meanwhile).
 --   Stomp      - a shockwave ring travels outwards over the ground; jump over it.
---   Laser      - a beam from the eyes sweeps across the ground; walk out of the red line.
+--   Laser      - a beam, spray or swing sweeps across the ground; walk out of the red line, or hide
+--                behind something (not from a swing).
 --   RocketRain - red circles under every player, then rockets land in them.
 --   Charge     - a red lane, then the boss runs along it; step aside.
 --   Summon     - red circles around the boss, then enemies of a role appear in them.
@@ -16,6 +17,7 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
 local Bosses = require(ReplicatedStorage.Shared.Config.Bosses)
+local LaserPath = require(ReplicatedStorage.Shared.LaserPath)
 local EnemyAI = require(script.Parent.EnemyAI)
 local EnemyRoute = require(script.Parent.EnemyRoute)
 local WorldSound = require(script.Parent.WorldSound)
@@ -24,7 +26,6 @@ local MARKER_HEIGHT = 0.2
 local ROCKET_START_HEIGHT = 45 -- studs above the impact
 local ROCKET_SIZE = Vector3.new(1.2, 3, 1.2)
 local GROUND_HIT_HEIGHT = 6 -- studs above the boss's feet: higher players are not hit by ground attacks
-local LASER_BEAM_THICKNESS = 0.8
 local DASH_STEP = 2 -- studs between two looks at the ground along a charge
 local DASH_MAX_STEP = 3 -- studs the ground may rise or fall in between
 
@@ -64,14 +65,6 @@ function BossAttacks.marker(center: Vector3, radius: number): Part
 end
 
 local marker = BossAttacks.marker
-
-local function fadeAndDestroy(part: BasePart, time: number)
-	local tween = TweenService:Create(part, TweenInfo.new(time), { Transparency = 1 })
-	tween.Completed:Connect(function()
-		part:Destroy()
-	end)
-	tween:Play()
-end
 
 local function scaled(enemy: EnemyAI.Enemy, damage: number): number
 	return damage * enemy.damageMultiplier
@@ -140,63 +133,60 @@ function BossAttacks.Stomp(enemy: EnemyAI.Enemy, _target: Vector3, attack: any):
 	return config.windup + config.travelTime
 end
 
+-- The players' clients draw it (match/client/BossLaserController) from the attributes of a folder;
+-- the server only hurts who stands in the line. Both find its end with LaserPath.
 function BossAttacks.Laser(enemy: EnemyAI.Enemy, target: Vector3, attack: any): number
 	local config = attack :: Bosses.LaserConfig
 	local feet = enemy.feet
 	local toTarget = Vector3.new(target.X - feet.X, 0, target.Z - feet.Z)
 	local aim = if toTarget.Magnitude > 0.1 then toTarget.Unit else enemy.facing
-	local startAngle = -math.rad(config.sweepAngle) / 2
-	local function groundEnd(angle: number): Vector3
-		local direction = CFrame.Angles(0, angle, 0):VectorToWorldSpace(aim)
-		local point = feet + direction * config.length
-		return EnemyAI.groundAt(point) or point
-	end
-	local function lineCFrame(from: Vector3, to: Vector3): CFrame
-		return CFrame.lookAt((from + to) / 2, to)
-	end
+	local sweep = math.rad(config.sweepAngle)
+	local style = config.style or "Beam"
+	local eyesPart = enemy.model:FindFirstChild("Eyes")
+	local eyes = if eyesPart and eyesPart:IsA("BasePart") then eyesPart.Position else feet + Vector3.new(0, enemy.config.size.Y * 0.9, 0)
 
-	-- Warning: a red line where the sweep starts.
-	local startEnd = groundEnd(startAngle)
-	local warning = effectPart(
-		"BossLaserWarning",
-		Vector3.new(config.width * 2, MARKER_HEIGHT, (startEnd - feet).Magnitude),
-		lineCFrame(feet + Vector3.new(0, MARKER_HEIGHT, 0), startEnd + Vector3.new(0, MARKER_HEIGHT, 0)),
-		Bosses.markerColor,
-		Bosses.markerTransparency
-	)
+	local folder = Instance.new("Folder")
+	folder.Name = "BossLaser"
+	folder:SetAttribute("Feet", feet)
+	folder:SetAttribute("Eyes", eyes)
+	folder:SetAttribute("Aim", aim)
+	folder:SetAttribute("StartAt", workspace:GetServerTimeNow() + config.windup)
+	folder:SetAttribute("Windup", config.windup)
+	folder:SetAttribute("SweepTime", config.sweepTime)
+	folder:SetAttribute("Sweep", sweep)
+	folder:SetAttribute("Length", config.length)
+	folder:SetAttribute("Width", config.width)
+	folder:SetAttribute("Color", config.color or Bosses.laserColor)
+	folder:SetAttribute("Style", style)
+	local boss = Instance.new("ObjectValue")
+	boss.Name = "Boss"
+	boss.Value = enemy.model
+	boss.Parent = folder
+	folder.Parent = workspace
 
 	task.delay(config.windup, function()
-		warning:Destroy()
 		if not alive(enemy) then
+			folder:Destroy()
 			return
 		end
 		WorldSound.play("BossLaser", feet)
-		local eyes = enemy.model:FindFirstChild("Eyes")
-		local beam = effectPart("BossLaser", Vector3.one, CFrame.identity, config.color or Bosses.laserColor, 0.1)
-		local streak = effectPart("BossLaserGround", Vector3.one, CFrame.identity, config.color or Bosses.laserColor, 0.3)
+		local params = LaserPath.params()
 		local hit: { [Player]: boolean } = {}
 		local started = os.clock()
 		local connection: RBXScriptConnection
 		connection = RunService.Heartbeat:Connect(function()
 			local progress = math.min((os.clock() - started) / config.sweepTime, 1)
-			local finished = progress >= 1 or not alive(enemy)
-			local angle = startAngle + math.rad(config.sweepAngle) * progress
-			local endPoint = groundEnd(angle)
-			local origin = if eyes and eyes:IsA("BasePart") then eyes.Position else feet + Vector3.new(0, enemy.config.size.Y * 0.9, 0)
-			beam.Size = Vector3.new(LASER_BEAM_THICKNESS, LASER_BEAM_THICKNESS, (endPoint - origin).Magnitude)
-			beam.CFrame = lineCFrame(origin, endPoint)
-			streak.Size = Vector3.new(config.width, MARKER_HEIGHT, (endPoint - feet).Magnitude)
-			streak.CFrame = lineCFrame(feet + Vector3.new(0, MARKER_HEIGHT, 0), endPoint + Vector3.new(0, MARKER_HEIGHT, 0))
+			local direction = LaserPath.direction(aim, sweep * (progress - 0.5))
+			local endPoint = LaserPath.finish(feet, eyes, direction, config.length, style == "Swing", params)
 			for player, root in groundPlayers(feet.Y) do
 				if not hit[player] and distanceToSegment(root.Position, feet, endPoint) <= config.width then
 					hit[player] = true
 					EnemyAI.damagePlayer(player, scaled(enemy, config.damage))
 				end
 			end
-			if finished then
+			if progress >= 1 or not alive(enemy) then
 				connection:Disconnect()
-				beam:Destroy()
-				fadeAndDestroy(streak, 0.3)
+				folder:Destroy()
 			end
 		end)
 	end)
