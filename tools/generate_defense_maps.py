@@ -103,15 +103,17 @@ def wave_bell():
     bell=load("WaveBell.model.json"); bell["Name"]="WaveBell"
     return raise_all(bell,RISE)
 
+SHORE=94  # (design z) just off the shore: enemies climb out there, nobody walks over the sea
+
 def enemy_spawns(front=None,sides=None,drop=None,rise=0,boat=0,splash=None):
     # sides=[]: no spawn points at the sides (the holes of HOLES take their place)
     """Spawn points: in the sea (or `front`) and diagonally in front (or `sides`), so the enemies
-    come from where you look. With `drop` they appear that many studs higher and fall down
+    come from where you look. The sea points lie at the water's edge. With `drop` they appear that many studs higher and fall down
     (EnemyService, NumberValue DropHeight). From the sea points a share `rise` climbs out of the
     water/lava/sand with a splash of colour `splash` and a share `boat` comes in on a boat
     (match/server/EnemyArrival, NumberValues RiseChance and BoatChance, Color3Value RiseColor)."""
     hidden={"Transparency":1,"CanCollide":False,"CanQuery":False,"CanTouch":False}
-    front=[(-50,130),(0,130),(50,130)] if front is None else front
+    front=[(-50,SHORE),(0,SHORE),(50,SHORE)] if front is None else front
     sides=[(-100,80),(100,80)] if sides is None else sides
     sea=[part(f"Spawn{i+1}",(4,1,4),(x,3.2,z),c(255,80,80),props=hidden) for i,(x,z) in enumerate(front)]
     cliffs=[part(f"Cliff{i+1}",(4,1,4),(x,3.2,z),c(255,80,80),props=hidden) for i,(x,z) in enumerate(sides)]

@@ -65,6 +65,7 @@ local GameState = {
 		BaseWalkSpeed = "BaseWalkSpeed", -- walk speed before the light or a weapon slows it
 		Slowed = "Slowed", -- true while a weapon slows the enemy
 		Burning = "Burning", -- true while the enemy burns
+		Climbing = "Climbing", -- true while it climbs up a ledge or out of the water (the client moves the arms)
 		Attacks = "Attacks", -- goes up by one for every attack (the client plays the motion)
 		Special = "Special", -- bosses: "<id in Bosses.attacks>:<number>", changes with every special attack (the client plays the motion)
 		Guarded = "Guarded", -- true while nothing hurts the enemy (match/server/BossTricks)

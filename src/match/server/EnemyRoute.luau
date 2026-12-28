@@ -183,6 +183,32 @@ local function aroundTo(from: Vector3, goal: Vector3): Vector3
 	return onCircle(middle, radius / math.cos(ORBIT_STEP), fromAngle + ORBIT_STEP * direction, from.Y)
 end
 
+-- Whether `position` is on one of the crossings (seen from above).
+local function onCrossing(position: Vector3): boolean
+	local across = flat(position - (center :: Vector3))
+	for _, crossing in crossings do
+		local along = across:Dot(crossing.direction)
+		if along > 0 and (across - crossing.direction * along).Magnitude <= crossing.halfWidth + 1 then
+			return true
+		end
+	end
+	return false
+end
+
+-- On a bridge or stepping onto it: here an enemy only goes straight on.
+function EnemyRoute.isCrossing(position: Vector3): boolean
+	if not center or #crossings == 0 then
+		return false
+	end
+	local r = flat(position - center).Magnitude
+	return r > innerRadius - END_MARGIN - ARRIVE and r < outerRadius + EDGE_MARGIN - 0.5
+end
+
+-- Down in the moat (not on a bridge): enemies never go in there.
+function EnemyRoute.inDitch(position: Vector3): boolean
+	return center ~= nil and #crossings > 0 and side(position) == "ring" and not onCrossing(position)
+end
+
 local function forget(state: { [string]: any })
 	state[ROUTE_KEY] = nil
 	state[ON_KEY] = nil
@@ -195,10 +221,20 @@ function EnemyRoute.waypoint(from: Vector3, to: Vector3, state: { [string]: any 
 		return nil
 	end
 	local fromSide = side(from)
+	if fromSide ~= "ring" and EnemyRoute.inDitch(to) then
+		-- Someone in the moat: to the bank next to them, never in after them.
+		forget(state)
+		local middle = center :: Vector3
+		local angle = angleOf(flat(to - middle))
+		if fromSide == "in" then
+			return onCircle(middle, innerRadius - END_MARGIN, angle, from.Y)
+		end
+		return aroundTo(from, onCircle(middle, outerRadius + EDGE_MARGIN, angle, from.Y))
+	end
 	if fromSide == "ring" then
 		-- On a bridge (or fell in): walk off it at the target's end.
 		forget(state)
-		if side(to) == "ring" then
+		if side(to) == "ring" and onCrossing(to) then
 			return nil
 		end
 		local crossing = nearestCrossing(from)
@@ -208,8 +244,7 @@ function EnemyRoute.waypoint(from: Vector3, to: Vector3, state: { [string]: any 
 		return if targetSide(to) == "in" then crossing.inside else crossing.outside
 	end
 	if side(to) == "ring" then
-		-- The target stands on a bridge: go to that bridge's end on this side first. (A player down
-		-- in the moat is simply followed.)
+		-- The target stands on a bridge: go to that bridge's end on this side first.
 		forget(state)
 		local crossing = nearestCrossing(to)
 		if not crossing then

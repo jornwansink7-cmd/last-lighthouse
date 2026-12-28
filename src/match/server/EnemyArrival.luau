@@ -1,8 +1,8 @@
 --!strict
--- How enemies from a spawn point in the sea in front arrive (Defense): some climb out of the water
--- (or lava, sand, dust: they rise up from below with a splash), some come rowing in on a boat that
--- drops them off at the spawn point. Per map in Map.EnemySpawns: NumberValues RiseChance and
--- BoatChance, Color3Value RiseColor (the splash). Only points in Map.EnemySpawns.Sea count. The
+-- How enemies from a spawn point at the edge of the sea arrive (Defense): they climb out of the water
+-- (or lava, sand, dust) with a splash, or come rowing in on a boat that drops them off at the shore;
+-- nobody walks over the water. Per map in Map.EnemySpawns: NumberValues RiseChance and BoatChance
+-- (how the two are divided), Color3Value RiseColor (the splash). Only points in Map.EnemySpawns.Sea count. The
 -- other values are in Config/Enemies.arrival. Maps without these values: everyone just walks.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -24,9 +24,19 @@ type Boat = {
 	arrivedAt: number?,
 }
 
+type Rise = {
+	from: Vector3, -- the surface it comes up through
+	to: Vector3, -- where it stands in the end
+	depth: number,
+	color: Color3,
+	time: number,
+	over: boolean, -- pulls itself over the edge
+}
+
 local EnemyArrival = {}
 
 local SETTINGS = Enemies.arrival
+local SHORE_DIRECTION = Vector3.new(0, 0, -1) -- the sea lies on the +Z side of every Defense map
 local riseChance = 0
 local boatChance = 0
 local riseColor = Color3.fromRGB(200, 220, 255)
@@ -82,11 +92,14 @@ local function splash(position: Vector3, color: Color3?)
 	emitter.SpreadAngle = Vector2.new(35, 35)
 	emitter.Acceleration = Vector3.new(0, -30, 0)
 	emitter.EmissionDirection = Enum.NormalId.Top
-	emitter.Rate = 0
+	emitter.Rate = SETTINGS.bubbleRate
 	emitter.Parent = part
 	part.Parent = mapFolder or workspace
 	emitter:Emit(SETTINGS.splashParticles)
-	task.delay(2, function()
+	task.delay(SETTINGS.bubbleTime, function()
+		emitter.Enabled = false
+	end)
+	task.delay(SETTINGS.bubbleTime + 1.2, function()
 		part:Destroy()
 	end)
 end
@@ -136,30 +149,85 @@ local function seatPosition(boat: Boat, seat: Vector3): Vector3
 	return CFrame.lookAt(boat.position, boat.position + boat.direction):PointToWorldSpace(seat)
 end
 
--- Called once for a new enemy that spawned at `point` (an unspread spawn point) in the sea. May set
--- enemy.state.boat or enemy.state.riseTo and move enemy.feet.
-function EnemyArrival.begin(enemy: EnemyAI.Enemy, point: Vector3)
-	local roll = random:NextNumber()
-	if roll < boatChance then
+-- Lets a new enemy climb up out of the water, the sand or a hole at its feet (Map.EnemySpawns.Holes:
+-- manholes, lava cracks, ice holes, graves) with a splash of `color`. It ends a bit further on, in the direction it looks.
+function EnemyArrival.rise(enemy: EnemyAI.Enemy, color: Color3)
+	local surface = enemy.feet
+	local out = surface + enemy.facing * SETTINGS.climbOut
+	local ground = EnemyAI.groundAt(out)
+	if not ground or math.abs(ground.Y - surface.Y) > Enemies.climbStep then
+		ground = surface -- a wall or a drop in front: straight up
+	end
+	local depth = math.max(SETTINGS.riseDepth, enemy.config.size.Y)
+	enemy.state.rise = { from = surface, to = ground, depth = depth, color = color, time = 0, over = false } :: Rise
+	enemy.feet = surface - Vector3.new(0, depth, 0)
+	EnemyAI.setClimbing(enemy, true)
+	splash(surface, color)
+end
+
+-- Story: a group that appears in water or on soft ground comes up out of it; on a floor it just stands there.
+function EnemyArrival.riseFromGround(enemy: EnemyAI.Enemy)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { workspace:FindFirstChild("Map") or workspace.Terrain }
+	local result = workspace:Raycast(enemy.feet + Vector3.new(0, 1, 0), Vector3.new(0, -3, 0), params)
+	if result and table.find(SETTINGS.softGround, result.Material) then
+		EnemyArrival.rise(enemy, (result.Instance :: BasePart).Color)
+	end
+end
+
+-- Called once for a new enemy that spawned at `point` (an unspread spawn point) at the edge of the sea:
+-- it comes in on a boat or climbs out of the water.
+function EnemyArrival.begin(enemy: EnemyAI.Enemy, point: Vector3, noBoat: boolean)
+	enemy.facing = SHORE_DIRECTION
+	if riseChance <= 0 and boatChance <= 0 then
+		return
+	end
+	if not noBoat and random:NextNumber() < boatChance / (boatChance + riseChance) then
 		local boat = boatTo((EnemyAI.groundAt(point) or point) - Vector3.new(0, SETTINGS.boatDraft, 0))
 		boat.riders += 1
 		enemy.state.boat = boat
 		enemy.state.seat = SETTINGS.boatSeats[boat.riders]
 		enemy.facing = boat.direction
 		enemy.feet = seatPosition(boat, enemy.state.seat)
-	elseif roll < boatChance + riseChance then
-		enemy.state.riseTo = enemy.feet
-		enemy.feet -= Vector3.new(0, SETTINGS.riseDepth, 0)
-		splash(enemy.state.riseTo :: Vector3)
+	else
+		EnemyArrival.rise(enemy, riseColor)
 	end
 end
 
--- Lets a new enemy climb up out of a hole in the ground (Map.EnemySpawns.Holes: manholes, lava cracks,
--- ice holes, graves) with a splash of `color`.
-function EnemyArrival.rise(enemy: EnemyAI.Enemy, color: Color3)
-	enemy.state.riseTo = enemy.feet
-	enemy.feet -= Vector3.new(0, SETTINGS.riseDepth, 0)
-	splash(enemy.state.riseTo :: Vector3, color)
+local function smooth(t: number): number
+	return t * t * (3 - 2 * t)
+end
+
+-- Moves an enemy that climbs out; false when it stands.
+local function stepRise(enemy: EnemyAI.Enemy, rise: Rise, dt: number)
+	rise.time += dt
+	local hang = rise.from - Vector3.new(0, SETTINGS.hangDepth * rise.depth / SETTINGS.riseDepth, 0)
+	if rise.time < SETTINGS.riseTime then
+		-- Head and arms come up, rocking from side to side.
+		local t = rise.time / SETTINGS.riseTime
+		local bottom = rise.from - Vector3.new(0, rise.depth, 0)
+		enemy.feet = bottom:Lerp(hang, 1 - (1 - t) ^ 2)
+		EnemyAI.place(enemy, CFrame.Angles(0, 0, math.rad(math.sin(rise.time * 9) * SETTINGS.riseSway)))
+		return
+	end
+	if not rise.over then
+		rise.over = true
+		splash(rise.from, rise.color)
+	end
+	local t = math.min((rise.time - SETTINGS.riseTime) / SETTINGS.pullTime, 1)
+	-- First up, then forwards; bent over the edge halfway.
+	local up, forward = smooth(math.min(t / 0.7, 1)), smooth(math.clamp((t - 0.25) / 0.75, 0, 1))
+	enemy.feet = Vector3.new(
+		hang.X + (rise.to.X - hang.X) * forward,
+		hang.Y + (rise.to.Y - hang.Y) * up,
+		hang.Z + (rise.to.Z - hang.Z) * forward
+	)
+	EnemyAI.place(enemy, CFrame.Angles(-math.rad(SETTINGS.pullLean) * math.sin(t * math.pi), 0, 0))
+	if t >= 1 then
+		enemy.state.rise = nil
+		EnemyAI.setClimbing(enemy, false)
+	end
 end
 
 -- Moves an enemy that is still arriving. Returns false when it walks on its own (again).
@@ -167,8 +235,17 @@ function EnemyArrival.step(enemy: EnemyAI.Enemy, dt: number): boolean
 	local boat = enemy.state.boat :: Boat?
 	if boat then
 		if boat.arrivedAt then
+			-- Over the bow onto the shore.
 			local off = seatPosition(boat, enemy.state.seat :: Vector3)
-			enemy.feet = EnemyAI.groundAt(off) or off
+			local shore = off + boat.direction * SETTINGS.stepAshore
+			enemy.state.rise = {
+				from = off,
+				to = EnemyAI.groundAt(shore) or shore,
+				depth = 0,
+				color = riseColor,
+				time = SETTINGS.riseTime,
+				over = true,
+			} :: Rise
 			enemy.state.boat = nil
 			enemy.state.seat = nil
 		else
@@ -178,16 +255,9 @@ function EnemyArrival.step(enemy: EnemyAI.Enemy, dt: number): boolean
 		EnemyAI.place(enemy)
 		return true
 	end
-	local riseTo = enemy.state.riseTo :: Vector3?
-	if riseTo then
-		local y = enemy.feet.Y + SETTINGS.riseSpeed * dt
-		if y >= riseTo.Y then
-			enemy.feet = riseTo
-			enemy.state.riseTo = nil
-		else
-			enemy.feet = Vector3.new(riseTo.X, y, riseTo.Z)
-		end
-		EnemyAI.place(enemy)
+	local rise = enemy.state.rise :: Rise?
+	if rise then
+		stepRise(enemy, rise, dt)
 		return true
 	end
 	return false

@@ -26,6 +26,7 @@ local EnemyArrival = require(script.Parent.EnemyArrival)
 local DataService = require(script.Parent.Parent.Common.DataService)
 local CombatService = require(script.Parent.CombatService)
 local EnemyAI = require(script.Parent.EnemyAI)
+local EnemyPath = require(script.Parent.EnemyPath)
 local EnemyRoute = require(script.Parent.EnemyRoute)
 local WalkGraph = require(script.Parent.WalkGraph)
 local BossAttacks = require(script.Parent.BossAttacks)
@@ -284,10 +285,12 @@ function EnemyService.spawn(roleId: string, position: Vector3?): Model?
 	if landing then
 		enemy.state.dropTo = landing
 		enemy.state.dropSpeed = 0
-	elseif seaPoint and not role.spawnHeight and roleId ~= "Boss" then
-		EnemyArrival.begin(enemy, seaPoint) -- climbs out of the water or comes in by boat
+	elseif seaPoint and not role.spawnHeight then
+		EnemyArrival.begin(enemy, seaPoint, roleId == "Boss") -- climbs out of the water or comes in by boat
 	elseif holeSplash and not role.spawnHeight and roleId ~= "Boss" then
 		EnemyArrival.rise(enemy, holeSplash) -- climbs out of a manhole, crack, ice hole or grave
+	elseif position and not role.spawnHeight and not isBoss then
+		EnemyArrival.riseFromGround(enemy) -- Story: out of the sand, mud or water it appears on
 	end
 
 	model:SetAttribute(GameState.EnemyAttributes.Role, if isBoss then "Boss" else roleId)
@@ -419,6 +422,7 @@ function EnemyService:Start()
 		EnemyAI.setGround({ map, workspace.Terrain })
 		EnemyRoute.setMoat(map:FindFirstChild("Moat"))
 		WalkGraph.setMap(map)
+		EnemyPath.setMap(map, WalkGraph.active())
 		local spawns = map:FindFirstChild("EnemySpawns")
 		if spawns and #spawnPoints == 0 then
 			local drop = spawns:FindFirstChild("DropHeight")

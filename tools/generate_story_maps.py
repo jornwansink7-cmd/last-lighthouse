@@ -657,7 +657,16 @@ def stage2():
 
     cliff=ground((-84,84,-170,136),height,look,cell=2)
     cliff+=sea()
-    walls=[wall("Wall",(2,70,240),(s*80.5,35,-15)) for s in (-1,1)]+[wall("Wall",(170,70,2),(0,35,135))]
+    # invisible walls right along the edge of the rock, so nobody gets down beside it
+    walls=[]
+    edge=[(xmax(z)-1.5,z) for z in range(-117,134,8)]+[(xmax(133)-1.5,133)]
+    for s in (-1,1):
+        for (ax,az),(bx,bz) in zip(edge,edge[1:]):
+            l=math.hypot(bx-ax,bz-az)+1; turn=math.degrees(math.atan2(s*(bx-ax),bz-az))
+            walls.append(wall("Wall",(1,70,l),(s*(ax+bx)/2,35,(az+bz)/2),turn))
+        walls.append(wall("Wall",(20,70,1),(s*(edge[0][0]+9.5),35,-117)))   # from the rock out over the sea
+        walls.append(wall("Wall",(2,70,60),(s*80.5,35,-145)))
+    walls.append(wall("Wall",(170,70,2),(0,35,133)))
 
     # harbour: a short pier and the boat
     harbour=[pier(30,0.9,-152)]

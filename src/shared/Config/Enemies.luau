@@ -47,8 +47,27 @@ local Enemies = {
 	-- Maps with NumberValues RiseChance / BoatChance in Map.EnemySpawns (match/server/EnemyArrival):
 	-- enemies from the sea in front climb out of the water (or lava, sand) or come in on a boat.
 	arrival = {
-		riseDepth = 6, -- studs below the surface where a climber starts
-		riseSpeed = 3.5, -- studs per second up (about 1.7 s)
+		-- Climbing out of the water, sand or a hole: first head and arms come up, then it pulls itself
+		-- over the edge and stands up.
+		riseDepth = 6, -- studs below the surface where it starts (a boss: its own height)
+		hangDepth = 2.6, -- studs below the edge where it hangs before it pulls itself up
+		riseTime = 1.1, -- seconds until it hangs there
+		pullTime = 1, -- seconds over the edge
+		climbOut = 4.5, -- studs it ends in front of where it came up
+		stepAshore = 8, -- studs from a seat in a boat onto the shore
+		riseSway = 7, -- degrees it rocks from side to side
+		pullLean = 40, -- degrees it bends forwards over the edge
+		bubbleTime = 1.2, -- seconds bubbles (or dust) show where someone comes up
+		bubbleRate = 26, -- per second
+		-- Story: a group that appears on one of these comes up out of it, on a floor it simply appears.
+		softGround = {
+			Enum.Material.Sand,
+			Enum.Material.Mud,
+			Enum.Material.Ground,
+			Enum.Material.Grass,
+			Enum.Material.LeafyGrass,
+			Enum.Material.Snow,
+		},
 		splashParticles = 22,
 		boatModel = "ZombieBoat", -- in Config/DefenseMeshParts (set DefenseE); a plain hull until it loads
 		boatSeats = { Vector3.new(0, 0.5, -2.6), Vector3.new(0, 0.5, 0.2), Vector3.new(0, 0.5, 2.8), Vector3.new(0, 0.5, -1.2) }, -- feet, from the keel
@@ -62,6 +81,25 @@ local Enemies = {
 		boatBob = 0.25, -- studs up and down on the waves
 	},
 	corpseTime = 1.2, -- seconds a defeated enemy takes to fade away
+	-- Walking round buildings (match/server/EnemyPath)
+	path = {
+		rethink = 0.4, -- seconds between two looks ahead per enemy
+		lookAhead = 34, -- studs it looks ahead for walls
+		sampleStep = 2, -- studs between two checks along the way
+		endMargin = 2.5, -- studs before its target that do not count (the lighthouse itself)
+		bodyBottom = 1.6, bodyTop = 4.8, -- studs above the feet: what must be free
+		maxDrop = 3.5, -- studs: a deeper drop is a cliff, so it looks for the way down
+		radii = { 2, 3 }, -- of the body: ordinary and big enemies
+		minAge = 0.8, maxAge = 3, -- seconds before a way is worked out again (target moved, or not)
+		goalMoved = 6, -- studs
+		arrive = 1.3, -- studs: close enough to a point of the way
+		waitOutside = 13, -- studs: this close to someone in a house a giant stays outside
+		avoidCost = 6, -- a stud through water counts as this many
+		avoidDepth = 4, -- studs below the water that count as water
+	},
+	climbStep = 2.3, -- studs: a higher step up is climbed with hands and feet
+	climbSpeed = 5, -- studs per second
+	fallSpeed = 28, -- studs per second off a ledge
 	groundProbeHeight = 4, -- studs above the feet where the ground ray starts (highest step they walk up)
 
 	-- Flyer: flies at flyHeight, straight to its target, and dives when it gets close.

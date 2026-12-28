@@ -12,12 +12,14 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local StorySearch = require(ReplicatedStorage.Shared.Config.StorySearch)
+local EnemyPath = require(script.Parent.EnemyPath)
 local EnemyRoute = require(script.Parent.EnemyRoute)
 local WalkGraph = require(script.Parent.WalkGraph)
 local WorldSound = require(script.Parent.WorldSound)
 
 local ENEMY_TAG = "Enemy"
 local ROLE_ATTRIBUTE = GameState.EnemyAttributes.Role
+local CLIMBING_ATTRIBUTE = GameState.EnemyAttributes.Climbing
 local ATTACKS_ATTRIBUTE = GameState.EnemyAttributes.Attacks
 
 -- Someone on the players' side who is not a player (Story: the survivors). The owner keeps the
@@ -73,6 +75,7 @@ export type Goal = {
 
 local EnemyAI = {}
 
+local BODY_REACH = 1.2 -- studs in front of the middle of the body where it feels for a ledge
 local PLAYER_ROOT_HEIGHT = 3 -- studs from a player's feet to their HumanoidRootPart
 
 local goal: Goal? = nil
@@ -174,6 +177,9 @@ local function nearestPlayer(from: Vector3, range: number, maxHeight: number?): 
 	local bestDistance = range
 	for _, player in EnemyAI.playersWithin(from, range, maxHeight) do
 		local root = EnemyAI.playerBody(player)
+		if root and maxHeight and EnemyRoute.inDitch(root.Position) then
+			continue -- nobody who has to come close goes into the moat after a player
+		end
 		if root then
 			local distance = EnemyAI.horizontalDistance(root.Position, from)
 			local carrying = player:GetAttribute(GameState.PlayerAttributes.Carrying) -- Story: they go for whoever carries
@@ -242,9 +248,17 @@ function EnemyAI.updateTarget(enemy: Enemy, aggroRange: number, maxHeight: numbe
 	return enemy.target
 end
 
--- Moves the model to the enemy's feet, looking along `facing`.
-function EnemyAI.place(enemy: Enemy)
-	enemy.model:PivotTo(CFrame.lookAt(enemy.feet, enemy.feet + enemy.facing) * enemy.offset)
+-- Moves the model to the enemy's feet, looking along `facing`. `pose` turns the body around its feet.
+function EnemyAI.place(enemy: Enemy, pose: CFrame?)
+	enemy.model:PivotTo(CFrame.lookAt(enemy.feet, enemy.feet + enemy.facing) * (pose or CFrame.identity) * enemy.offset)
+end
+
+-- Shows (on every client) that it climbs with its arms.
+function EnemyAI.setClimbing(enemy: Enemy, climbing: boolean)
+	if (enemy.state.climbing == true) ~= climbing then
+		enemy.state.climbing = climbing
+		enemy.model:SetAttribute(CLIMBING_ATTRIBUTE, climbing or nil)
+	end
 end
 
 -- Turns to look at `point` (horizontally).
@@ -253,6 +267,36 @@ function EnemyAI.face(enemy: Enemy, point: Vector3)
 	if direction.Magnitude > 0.01 then
 		enemy.facing = direction.Unit
 	end
+end
+
+-- One step of `length` studs along `direction` over the ground: climbs up a ledge (Enemies.climbStep)
+-- instead of sticking through it, and falls off one.
+local function stepAlong(enemy: Enemy, direction: Vector3, length: number, dt: number)
+	local ledge = enemy.state.ledge :: Vector3?
+	if ledge then
+		if enemy.feet.Y < ledge.Y - 0.01 then
+			enemy.feet = Vector3.new(enemy.feet.X, math.min(ledge.Y, enemy.feet.Y + Enemies.climbSpeed * dt), enemy.feet.Z)
+			return
+		end
+		local over = flat(ledge - enemy.feet)
+		if over.Magnitude > length then
+			enemy.feet += over.Unit * length
+			return
+		end
+		enemy.feet = ledge
+		enemy.state.ledge = nil
+		EnemyAI.setClimbing(enemy, false)
+		return
+	end
+	local ahead = EnemyAI.groundAt(enemy.feet + direction * (BODY_REACH + length))
+	if ahead and ahead.Y - enemy.feet.Y > Enemies.climbStep then
+		enemy.state.ledge = ahead
+		EnemyAI.setClimbing(enemy, true)
+		return
+	end
+	local nextFeet = enemy.feet + direction * length
+	local ground = EnemyAI.groundAt(nextFeet) or nextFeet
+	enemy.feet = Vector3.new(ground.X, math.max(ground.Y, enemy.feet.Y - Enemies.fallSpeed * dt), ground.Z)
 end
 
 -- Walks over the ground towards `point` at the humanoid's WalkSpeed and stops `stopDistance`
@@ -271,14 +315,17 @@ function EnemyAI.walkTowards(enemy: Enemy, point: Vector3, dt: number, stopDista
 	local waypoint = nil
 	if distance > stopDistance then
 		waypoint = EnemyRoute.waypoint(enemy.feet, point, enemy.state) or WalkGraph.waypoint(enemy.feet, point, enemy.state, Enemies.otherLevelHeight)
+		if not EnemyRoute.isCrossing(enemy.feet) then
+			local big = enemy.roleId == "Giant" or enemy.roleId == "Boss"
+			waypoint = EnemyPath.waypoint(enemy.feet, waypoint or point, enemy.state, EnemyAI.groundAt, big) or waypoint
+		end
 	end
 	if waypoint then
 		local toWaypoint = flat(waypoint - enemy.feet)
 		local left = toWaypoint.Magnitude
 		if left > 0.01 then
 			enemy.facing = toWaypoint.Unit
-			local nextFeet = enemy.feet + toWaypoint.Unit * math.min(enemy.humanoid.WalkSpeed * dt, left)
-			enemy.feet = EnemyAI.groundAt(nextFeet) or nextFeet
+			stepAlong(enemy, enemy.facing, math.min(enemy.humanoid.WalkSpeed * dt, left), dt)
 		end
 		EnemyAI.place(enemy)
 		return distance
@@ -288,8 +335,7 @@ function EnemyAI.walkTowards(enemy: Enemy, point: Vector3, dt: number, stopDista
 	end
 	if distance > stopDistance and toPoint.Magnitude > 0.01 then
 		local step = math.min(enemy.humanoid.WalkSpeed * dt, distance - stopDistance)
-		local nextFeet = enemy.feet + toPoint.Unit * step
-		enemy.feet = EnemyAI.groundAt(nextFeet) or nextFeet
+		stepAlong(enemy, enemy.facing, step, dt)
 		distance -= step
 	end
 	EnemyAI.place(enemy)

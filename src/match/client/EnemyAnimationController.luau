@@ -22,6 +22,10 @@ local STRIKE_TIME = 0.15 -- from charged to the blow
 local STRIKE_HOLD = 0.2
 local RECOVER_TIME = 0.6
 local SHAKE_SPEED = 22 -- radians per second
+local CLIMB_BLEND = 7 -- per second: how fast the arms go up and down again
+local CLIMB_ARMS = 135 -- degrees the arms reach up while it climbs
+local CLIMB_REACH = 35 -- degrees they go up and down in turns
+local CLIMB_SPEED = 9 -- radians per second
 local RESCAN_INTERVAL = 1 -- seconds between looking for parts that are not streamed in (or broken off)
 
 type Joint = { motor: Motor6D, rest: CFrame, scale: number, motion: EnemyMeshes.Motion }
@@ -37,6 +41,7 @@ type Rig = {
 	scale: number, -- of the body (attribute BodyScale)
 	phase: number, -- radians of the walk cycle
 	walk: number, -- 0 = standing, 1 = walking
+	climb: number, -- 0..1: climbs with its arms (attribute Climbing)
 	attackStart: number,
 	special: any, -- values of the special attack (Config/Bosses.attacks), nil = none yet
 	specialStart: number,
@@ -86,6 +91,7 @@ local function buildRig(model: Model, now: number): Rig?
 		scale = (model:GetAttribute(Attr.BodyScale) :: number?) or 1,
 		phase = random:NextNumber(0, 2 * math.pi),
 		walk = 0,
+		climb = 0,
 		attackStart = -math.huge,
 		special = nil,
 		specialStart = -math.huge,
@@ -175,7 +181,8 @@ local function animate(rig: Rig, dt: number, now: number, cameraPosition: Vector
 			rig.special = nil
 		end
 	end
-	for _, joint in rig.joints do
+	rig.climb += ((if rig.model:GetAttribute(Attr.Climbing) then 1 else 0) - rig.climb) * math.min(1, dt * CLIMB_BLEND)
+	for name, joint in rig.joints do
 		local motion = joint.motion
 		local angles, move = Vector3.zero, Vector3.zero
 		local phase = rig.phase + (motion.walkPhase or 0) * 2 * math.pi
@@ -192,6 +199,10 @@ local function animate(rig: Rig, dt: number, now: number, cameraPosition: Vector
 			local idle = math.sin(time * (motion.idleSpeed or EnemyMeshes.idleSpeed))
 			angles += (motion.idle or Vector3.zero) * idle
 			move += (motion.idleMove or Vector3.zero) * idle
+		end
+		if rig.climb > 0.01 and (name == "LeftArm" or name == "RightArm") then
+			local reach = math.sin(now * CLIMB_SPEED + (if name == "LeftArm" then 0 else math.pi))
+			angles = angles * (1 - rig.climb) + Vector3.new(CLIMB_ARMS + reach * CLIMB_REACH, 0, 0) * rig.climb
 		end
 		if motion.spin then
 			angles += motion.spin * time
