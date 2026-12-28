@@ -996,14 +996,14 @@ def rows(kinds,xs,fs,turn=0,jitter=3):
             out.append((kinds[(i*3+k)%len(kinds)],x+n%jitter-1,f+n%2,turn+n-5))
     return out
 LAND_PROPS={
-    "NeonLighthouse":[("MetroTrack",x,13,0) for x in range(-204,205,24)]+[("MetroStation",0,27,0)],
+    "NeonLighthouse":[("MetroTrack",x,13,0) for x in range(-204,205,24)]+[("MetroStation",0,27,0),("MetroTunnel",-202,13,0),("MetroTunnel",202,13,0)],
     "VolcanoLighthouse":[("LavaCone",-78,34,0),("LavaCone",64,46,70),("LavaCone",150,30,140),("LavaCone",-160,48,200),
         ("BasaltColumns",-30,20,0),("BasaltColumns",28,24,90),("BasaltColumns",110,18,40),("BasaltColumns",-120,20,160),("BasaltColumns",0,62,30),
         ("CharredTree",-52,14,0),("CharredTree",46,12,80),("CharredTree",88,32,150),("CharredTree",-100,40,220),("CharredTree",-8,38,300)],
     "MoonBase":[("SatelliteWreck",-84,26,30),("SatelliteWreck",150,58,200),("MoonArch",0,70,0),("MoonArch",-120,74,30),
         ("MoonRock",-10,16,20),("MoonRock",76,20,130),("MoonRock",-64,56,250),("MoonRock",92,62,40),("MoonAntenna",-150,20,0)],
-    "PolarLighthouse":[("FrozenShip",44,30,20),("GlacierTooth",-40,34,0),("GlacierTooth",100,30,60),("GlacierTooth",-104,32,120),("GlacierTooth",-6,40,200),
-        ("GlacierTooth",146,40,250),("IceSpike",-70,18,0),("IceSpike",14,16,40),("IceSpike",84,16,100),("IceSpike",-130,18,170),("Igloo",-150,14,160)],
+    "PolarLighthouse":[("FrozenShip",44,30,20),("GlacierTooth",-40,48,0),("GlacierTooth",100,46,60),("GlacierTooth",-104,48,120),("GlacierTooth",-6,54,200),
+        ("GlacierTooth",146,42,250),("IceSpike",-70,44,0),("IceSpike",14,46,40),("IceSpike",78,48,100),("IceSpike",-136,18,170),("Igloo",-150,14,160)],
     "UnderwaterDome":[("SubmarineWreck",-46,22,25),("GiantCoral",20,20,0),("GiantCoral",96,24,80),("GiantCoral",-110,20,150),("GiantCoral",50,84,30),("GiantCoral",-70,86,90),
         ("TubeSponge",-6,14,0),("TubeSponge",64,14,60),("TubeSponge",-82,26,120),("TubeSponge",130,16,200),("TubeSponge",0,80,30),
         ("Kelp",40,26,0),("Kelp",-20,28,50),("Kelp",112,30,100),("Kelp",-134,26,10),("Coral",80,12,0),("CoralB",-64,12,0),("Coral",-30,10,0)],

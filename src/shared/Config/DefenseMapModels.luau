@@ -43,6 +43,7 @@ local DefenseMapModels = {
 	TEXTURE_F = "rbxassetid://82444407982652", -- texture of the import of assets/models/defense/DefenseF.fbx (spawn holes, gate, jungle bridges, void path)
 	TEXTURE_G = "rbxassetid://92512631072824", -- texture of the import of assets/models/defense/DefenseG.fbx (one landmark behind every map)
 	TEXTURE_H = "", -- texture of the import of assets/models/defense/DefenseH.fbx (the land in front of the field)
+	TEXTURE_I = "", -- texture of the import of assets/models/defense/DefenseI.fbx (what the enemies arrive in: Config/Arrivals)
 }
 
 DefenseMapModels.maps = {
@@ -106,6 +107,8 @@ function DefenseMapModels.textureOf(config: MapModels, modelId: string): string
 		return DefenseMapModels.TEXTURE_G
 	elseif land[modelId] then
 		return DefenseMapModels.TEXTURE_H
+	elseif modelId == "MetroTunnel" then
+		return DefenseMapModels.TEXTURE_I
 	end
 	return config.texture
 end

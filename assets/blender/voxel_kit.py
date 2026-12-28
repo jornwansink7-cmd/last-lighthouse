@@ -480,6 +480,13 @@ STORY_COLORS["DefenseH"] = [  # Defense maps: the land in front of the field
     ("DH_MOSS_DARK", "#466638"), ("DH_BARK", "#5E5248"), ("DH_BARK_DARK", "#443A34"), ("DH_JUNGLE_BARK", "#7E5C3E"), ("DH_JUNGLE_BARK_DARK", "#5E422C"), ("DH_LEAF", "#4A8C3A"),
     ("DH_LEAF_LIGHT", "#72B04C"), ("DH_LEAF_DARK", "#336A2C"), ("DH_VINE", "#3E7A34"), ("DH_MOSS_BRIGHT", "#7CA848"),
 ]
+STORY_COLORS["DefenseI"] = [  # Defense maps: what the enemies arrive in
+    ("DI_STEEL_DARK", "#5A6070"), ("DI_BLACK", "#20222C"), ("DI_FLOOR", "#6E727E"), ("DI_STRIPE", "#E0B43C"), ("DI_BODY", "#C4CAD8"), ("DI_BODY_DARK", "#8E96AA"),
+    ("DI_ROOF", "#7A8298"), ("DI_DOOR", "#5E6EA0"), ("DI_GLASS", "#2C3C5C"), ("DI_WINDOW_GLOW", "#E8C46A"), ("DI_LAMP_GLOW", "#FFE6B0"), ("DI_RED_GLOW", "#F03A32"),
+    ("DI_WALL", "#5C6480"), ("DI_WALL_DARK", "#454C66"), ("DI_UFO", "#A8AEBE"), ("DI_UFO_DARK", "#767C90"), ("DI_UFO_LIGHT", "#CED4E0"), ("DI_BEAM_GLOW", "#7CF08C"),
+    ("DI_DOME", "#3E9A6A"), ("DI_DOME_LIGHT", "#8CE0AC"), ("DI_ROCK", "#5C4A46"), ("DI_ROCK_DARK", "#40322F"), ("DI_LAVA_GLOW", "#FF7A22"), ("DI_ICE", "#8CC8EC"),
+    ("DI_ICE_LIGHT", "#C8E8F8"), ("DI_SNOW", "#F2F6FA"), ("DI_BUBBLE", "#9CD8F0"), ("DI_WHITE", "#FFFFFF"),
+]
 STORY_COLORS["ExpMapA"] = [  # Schrootexpeditie area 1: houses, wrecks, plants and the scrap itself
     ("OU_WOOD", "#7A5A3C"), ("OU_WOOD_DARK", "#4E3826"), ("OU_WOOD_LIGHT", "#9E7A50"), ("OU_CREAM", "#E2D6B8"), ("OU_SIDING", "#CDBF9E"), ("OU_SIDING_DARK", "#A89A7C"), ("OU_WHITE", "#E6E4DC"),
     ("OU_WHITE_DIRTY", "#C2BEB0"), ("OU_BLUE_WALL", "#7E98A8"), ("OU_BLUE_WALL_LIGHT", "#9CB2BE"), ("OU_BLUE_WALL_DARK", "#5E7684"), ("OU_GREEN_WALL", "#93A07C"), ("OU_GREEN_WALL_LIGHT", "#AEB896"), ("OU_GREEN_WALL_DARK", "#707C5C"),

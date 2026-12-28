@@ -102,6 +102,16 @@ local Sounds = {
 		Lost = { id = 1835142334, volume = 0.3, limit = 1 },
 		StoryText = { id = 15675037413, volume = 1.2, pitch = 0.9, limit = 1 },
 
+		-- What enemies arrive in (defense/client/ArrivalController)
+		MetroArrive = { id = 9119665017, volume = 4, start = 9.7, length = 4, limit = 1, distance = 400 }, -- the train comes in and brakes
+		MetroDoors = { id = 9117093277, volume = 4, start = 1.4, length = 1.4, limit = 1, distance = 250 },
+		MetroLeave = { id = 9119665017, volume = 3, start = 16, length = 4, pitch = 1.1, limit = 1, distance = 400 },
+		BoulderLand = { id = 9118588165, volume = 0.8, pitch = 0.55, pitchSpread = 0.1, limit = 3, gap = 0.1, distance = 220 },
+		UfoHum = { id = 9125970724, volume = 1, start = 1, length = 5, pitch = 1.2, pitchSpread = 0.08, limit = 2, distance = 220 },
+		IceSlide = { id = 9118692384, volume = 0.9, length = 1.8, pitch = 0.9, pitchSpread = 0.1, limit = 2, gap = 0.2, distance = 160 },
+		IceBreak = { id = 9118762653, volume = 2, start = 1.9, length = 1.3, pitch = 1.1, pitchSpread = 0.1, limit = 3, gap = 0.1, distance = 180 },
+		BubblePop = { id = 9125558046, volume = 0.5, length = 1.2, pitch = 1.5, pitchSpread = 0.12, limit = 3, gap = 0.1, distance = 140 },
+
 		-- Menus and rewards (only you hear these)
 		Click = { id = 9119734780, volume = 1.2, length = 0.15, limit = 2 },
 		MenuOpen = { id = 15675037413, volume = 1.2, limit = 1 },

@@ -285,6 +285,8 @@ function EnemyService.spawn(roleId: string, position: Vector3?): Model?
 	if landing then
 		enemy.state.dropTo = landing
 		enemy.state.dropSpeed = 0
+	elseif position == nil and not role.spawnHeight and not isBoss and EnemyArrival.arrive(enemy) then
+		-- in the metro, a boulder, a ufo...: its passenger state moves it
 	elseif frontPoint and not role.spawnHeight then
 		EnemyArrival.begin(enemy) -- climbs out of the ground
 	elseif holeSplash and not role.spawnHeight and roleId ~= "Boss" then
@@ -361,6 +363,7 @@ function EnemyService.clear()
 	end
 	table.clear(alive)
 	aliveCount = 0
+	EnemyArrival.clear()
 end
 
 local function step(dt: number)
