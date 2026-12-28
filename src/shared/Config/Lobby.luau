@@ -33,9 +33,9 @@ local Lobby = {
 	catalogSpin = 0.6, -- radians per second the attachment turns in its window
 	scrapConfirmSeconds = 3, -- seconds the "Zeker?" button stays before it resets
 
-	-- Walking in the lobby (upgrade PathsAndStairs adds Upgrades.effects.lobbyWalkSpeedBonus)
+	-- Walking in the lobby (upgrade Boathouse, with the paths, adds Upgrades.effects.lobbyWalkSpeedBonus)
 	baseWalkSpeed = 16, -- studs per second
-	pathsUpgradeId = "PathsAndStairs",
+	pathsUpgradeId = "Boathouse",
 
 	-- Trofeeënhal (upgrade TrophyHall): statues of defeated bosses and the kills ranking
 	trophyHallUpgradeId = "TrophyHall",

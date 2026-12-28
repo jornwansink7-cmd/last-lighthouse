@@ -21,6 +21,7 @@ local GameState = require(ReplicatedStorage.Shared.GameState)
 local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
+local PotionService = require(script.Parent.PotionService)
 local WorldSound = require(script.Parent.WorldSound)
 local EnemyArrival = require(script.Parent.EnemyArrival)
 local DataService = require(script.Parent.Parent.Common.DataService)
@@ -150,12 +151,11 @@ end
 -- Gives every player in the server the kill coins and counts the kill for the killer. Returns the coins.
 local function rewardGroup(enemy: EnemyAI.Enemy, killer: Player?): number
 	local coins = math.floor(enemy.config.coins * enemy.coinMultiplier + 0.5)
-	local text = if killer
-		then `{killer.DisplayName} versloeg {enemy.displayName}  +{NumberFormat.short(coins)}`
-		else `{enemy.displayName} verslagen  +{NumberFormat.short(coins)}`
+	local text = if killer then `{killer.DisplayName} versloeg {enemy.displayName}` else `{enemy.displayName} verslagen`
 	for _, player in Players:GetPlayers() do
-		DataService.addCoins(player, coins)
-		Remotes.get("Toast"):FireClient(player, text, GameState.AnnouncementKinds.Good)
+		local own = PotionService.coins(player, coins)
+		DataService.addCoins(player, own)
+		Remotes.get("Toast"):FireClient(player, `{text}  +{NumberFormat.short(own)}`, GameState.AnnouncementKinds.Good)
 	end
 	if killer then
 		DataService.addKill(killer)

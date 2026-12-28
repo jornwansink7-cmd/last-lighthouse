@@ -30,6 +30,7 @@ local ExpeditionProgress = require(ReplicatedStorage.Shared.ExpeditionProgress)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local GuideConfig = require(ReplicatedStorage.Shared.Config.Guide)
 local GuideUtil = require(ReplicatedStorage.Shared.GuideUtil)
+local PotionUtil = require(ReplicatedStorage.Shared.PotionUtil)
 local QuestUtil = require(ReplicatedStorage.Shared.QuestUtil)
 local StoryProgress = require(ReplicatedStorage.Shared.StoryProgress)
 local EndlessUtil = require(ReplicatedStorage.Shared.EndlessUtil)
@@ -71,6 +72,7 @@ export type PlayerData = {
 	ExpeditionModes: ExpeditionProgress.Modes, -- area id -> difficulties they got away from there, when more than Normal
 	Quests: QuestUtil.State, -- today's assignments from the notice board (Config/Quests)
 	Wheel: WheelUtil.State, -- lucky wheel: last free spin, days in a row, extra spins (Config/Wheel)
+	Potion: PotionUtil.State, -- from the potion hut (Config/Potions)
 	Guide: { [string]: boolean }, -- what the guide for new players showed (Config/Guide.flags)
 	TotalKills: number, -- enemies this player finished off, in every match (Trofeeënhal ranking)
 	BossesDefeated: { string }, -- boss names (as shown in the boss bar) this player helped defeat
@@ -101,6 +103,7 @@ local function makeTemplate(): PlayerData
 		ExpeditionModes = {},
 		Quests = QuestUtil.empty(),
 		Wheel = WheelUtil.empty(),
+		Potion = PotionUtil.empty(),
 		Guide = {},
 		TotalKills = 0,
 		BossesDefeated = {},
@@ -169,6 +172,7 @@ local function publish(player: Player, data: PlayerData)
 	player:SetAttribute(PlayerAttr.Title, data.Title)
 	player:SetAttribute(PlayerAttr.TitleStats, TitleUtil.encodeStats(TitleUtil.stats(data)))
 	player:SetAttribute(PlayerAttr.Wheel, WheelUtil.encode(data.Wheel))
+	player:SetAttribute(PlayerAttr.Potion, PotionUtil.encode(data.Potion))
 	player:SetAttribute(PlayerAttr.Guide, GuideUtil.encode(data.Guide))
 	for _, group in Sounds.groups do
 		player:SetAttribute(GameState.VolumeAttributes[group], data.Volumes[group])
@@ -280,6 +284,7 @@ local function clean(data: PlayerData)
 	data.ExpeditionModes = ExpeditionProgress.cleanModes(data.ExpeditionModes)
 	data.Quests = QuestUtil.clean(data.Quests)
 	data.Wheel = WheelUtil.clean(data.Wheel)
+	data.Potion = PotionUtil.clean(data.Potion)
 	data.ScrapHome = math.max(0, math.floor(data.ScrapHome))
 	data.Titles = TitleUtil.cleanEarned(data.Titles)
 	if not data.Titles[data.Title] then
@@ -321,6 +326,9 @@ local function applyStudioSettings(data: PlayerData)
 	end
 	if Studio.scrap then
 		data.Scrap = Studio.scrap
+	end
+	if Studio.potion then
+		data.Potion = PotionUtil.decode(Studio.potion)
 	end
 	if Studio.kills then
 		data.TotalKills = Studio.kills
@@ -930,6 +938,46 @@ function DataService.trySpendScrap(player: Player, amount: number): boolean
 	data.Scrap -= amount
 	changed(player, data)
 	return true
+end
+
+-- Buys a bottle at the potion hut (Config/Potions). `replace`: throw away a potion of another kind.
+-- Returns nil, or why it failed.
+function DataService.buyPotion(player: Player, kind: string, size: string, replace: boolean): string?
+	local data = DataService.getData(player)
+	if not data then
+		return "Je gegevens worden nog geladen"
+	end
+	if PotionUtil.replaces(data.Potion, kind) and not replace then
+		return "Je hebt nog een andere drank"
+	end
+	local after = PotionUtil.after(data.Potion, kind, size)
+	if not after then
+		return "Zoveel kun je niet meenemen"
+	end
+	local coins, scrap = PotionUtil.price(kind, size, CoinUtil.win(data.DefenseLevels, data.StoryStageCleared))
+	if data.Coins < coins then
+		return `Te weinig coins (nodig: {NumberFormat.short(coins)})`
+	end
+	if data.Scrap < scrap then
+		return `Te weinig Schroot (nodig: {scrap})`
+	end
+	data.Coins -= coins
+	data.Scrap -= scrap
+	data.Potion = after
+	changed(player, data)
+	return nil
+end
+
+-- A match starts: uses up one match of the potion. Returns its kind ("" = none) and the matches left.
+function DataService.usePotion(player: Player): (string, number)
+	local data = DataService.getData(player)
+	if not data or data.Potion.matches <= 0 then
+		return "", 0
+	end
+	local kind, left = data.Potion.kind, data.Potion.matches - 1
+	data.Potion = if left > 0 then { kind = kind, matches = left } else PotionUtil.empty()
+	changed(player, data)
+	return kind, left
 end
 
 -- The guide for new players (Config/Guide.flags; the caller checks the name)

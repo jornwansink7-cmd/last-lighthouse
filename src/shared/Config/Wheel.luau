@@ -44,7 +44,7 @@ local Wheel = {
 	distance = 16, -- studs from the wheel the server accepts
 	promptDistance = 10,
 	menuDistance = 14, -- studs: walk further away and the menu closes
-	restoredBy = "PathsAndStairs", -- upgrade after which it is no longer worn
+	restoredBy = "Boathouse", -- upgrade after which it is no longer worn
 
 	-- Menu
 	menuSize = Vector2.new(1040, 670), -- pixels

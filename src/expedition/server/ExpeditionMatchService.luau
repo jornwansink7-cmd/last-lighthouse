@@ -30,6 +30,7 @@ local DataService = require(script.Parent.Common.DataService)
 local TeleportUtil = require(script.Parent.Common.TeleportUtil)
 local EnemyAI = require(script.Parent.Match.EnemyAI)
 local EnemyService = require(script.Parent.Match.EnemyService)
+local PotionService = require(script.Parent.Match.PotionService)
 local QuestProgressService = require(script.Parent.Match.QuestProgressService)
 local EnemyModels = require(script.Parent.Match.EnemyModels)
 local BossRole = require(script.Parent.Match.Roles.Boss)
@@ -217,6 +218,7 @@ local function checkEnd()
 	matchToken += 1
 	extractionEndsAt, boatLeavesAt = 0, 0
 	EnemyService.clear()
+	PotionService.finish()
 	publish()
 end
 
@@ -226,7 +228,7 @@ local function finishRun(player: Player, how: string)
 		return
 	end
 	local carried = backpack(player)
-	local saved = if how == EXTRACTED then carried else math.floor(carried * Expeditions.deathKeep)
+	local saved = PotionService.scrap(player, if how == EXTRACTED then carried else math.floor(carried * Expeditions.deathKeep))
 	DownedService.reset(player)
 	player:SetAttribute(PlayerAttr.RunResult, how)
 	player:SetAttribute(PlayerAttr.RunScrap, saved)
@@ -442,6 +444,7 @@ local function startMatch()
 	kills, coinsEarned = 0, 0
 	extractionEndsAt, boatLeavesAt = 0, 0
 	state = States.Playing
+	PotionService.start()
 	loadMap()
 	for _, player in Players:GetPlayers() do
 		resetPlayer(player)

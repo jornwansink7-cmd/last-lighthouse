@@ -10,6 +10,7 @@ local GameState = require(ReplicatedStorage.Shared.GameState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
+local PotionUtil = require(ReplicatedStorage.Shared.PotionUtil)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local MatchEndScreen = require(script.Parent.Match.MatchEndScreen)
 
@@ -82,7 +83,7 @@ local function refresh()
 	storyNote.root.Position = UDim2.new(0.5, 0, 0, if attr(Attr.BossName, "") == "" then STORY_TOP else STORY_BOSS_TOP)
 	stageLabel.Text = `Stage {stage}  ·  {attr(Attr.StoryStageName, "")}  ·  {attr(Attr.DifficultyName, "")}`
 	objectiveLabel.Text = attr(Attr.Objective, "")
-	statsLabel.Text = `{attr(Attr.MatchKills, 0)} verslagen  ·  +{UiKit.formatNumber(attr(Attr.MatchCoins, 0))} coins`
+	statsLabel.Text = `{attr(Attr.MatchKills, 0)} verslagen  ·  +{UiKit.formatNumber(PotionUtil.matchCoins(player))} coins`
 
 	local state = attr(Attr.MatchState, States.Waiting)
 	if state == States.Won or state == States.Lost then
@@ -94,7 +95,7 @@ local function refresh()
 			stats = {
 				{ value = tostring(stage), caption = "stage" },
 				{ value = tostring(attr(Attr.MatchKills, 0)), caption = "verslagen" },
-				{ value = `+{UiKit.formatNumber(attr(Attr.MatchCoins, 0))}`, caption = "coins" },
+				{ value = `+{UiKit.formatNumber(PotionUtil.matchCoins(player))}`, caption = "coins" },
 			},
 		})
 		-- The end screen replaces any story line still showing.

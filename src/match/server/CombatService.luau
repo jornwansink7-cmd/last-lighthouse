@@ -26,6 +26,7 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local EnchantUtil = require(ReplicatedStorage.Shared.EnchantUtil)
 local DataService = require(script.Parent.Parent.Common.DataService)
 local BlockFx = require(script.Parent.BlockFx)
+local PotionService = require(script.Parent.PotionService)
 local EnchantEffects = require(script.Parent.EnchantEffects)
 local EnemySpeed = require(script.Parent.EnemySpeed)
 local WorldSound = require(script.Parent.WorldSound)
@@ -246,6 +247,9 @@ function CombatService.damageEnemy(enemy: Model, baseDamage: number, attacker: P
 	local damage = baseDamage
 	if enemy:GetAttribute(GameState.EnemyAttributes.InLight) == true then
 		damage *= Lighthouse.lightDamageMultiplier
+	end
+	if attacker then
+		damage *= PotionService.damageFactor(attacker)
 	end
 	humanoid:TakeDamage(damage)
 

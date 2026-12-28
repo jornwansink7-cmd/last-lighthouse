@@ -64,11 +64,11 @@ Met een vriend of tweede account:
 
 Gaat er iets mis: druk **F9**, tabblad Log → **Server**, en kopieer de regels met `[TeleportUtil]` of rode tekst.
 
-### Kraaienmarkt (lobby, upgrade 8)
+### Kraaienmarkt (lobby, upgrade 5)
 
 Eerst één keer: importeer `assets/models/lobby/IslandG.fbx` in de lobby-place (dan zet Claude de ids erin). Zonder import zie je grijze blokken en geen kraai; handelen werkt wel.
 
-- [ ] Koop upgrade 8 bij de visser → de vervallen kraam zakt weg en de Kraaienmarkt komt omhoog.
+- [ ] Koop upgrade 5 bij de visser → de vervallen kraam zakt weg en de Kraaienmarkt komt omhoog.
 - [ ] De kraai zit op zijn stok, kijkt naar je als je voor de kraam loopt, hupt af en toe en zegt iets (je hoort hem krassen).
 - [ ] E bij "Handelen" → menu met al je attachments, ook die op een wapen zitten.
 - [ ] Kies er een → drie knoppen met prijzen; met te weinig Schroot zijn ze grijs.
@@ -81,7 +81,7 @@ Eerst één keer: importeer `assets/models/lobby/IslandG.fbx` in de lobby-place 
 
 Eerst: `IslandH.fbx` importeren in de lobby en de ids aan Claude geven (zonder die import zie je grijze blokken en geen tovenaar).
 
-- [ ] Koop upgrade 13 (Tovenaarstoren) bij de visser: de vervallen toren zakt weg en de nieuwe komt omhoog.
+- [ ] Koop upgrade 6 (Tovenaarstoren) bij de visser: de vervallen toren zakt weg en de nieuwe komt omhoog.
 - [ ] De tovenaar staat voor de deur, kijkt je aan en zegt iets als je dichtbij komt.
 - [ ] Druk E bij de tovenaar: het menu opent met al je attachments.
 - [ ] Kies een attachment en klik Betoveren: de uitkomst draait, landt in een kleur, de tovenaar heft zijn staf met vonken, je hoort een klokkenspel. De Schroot gaat eraf (Zeldzaam 130, Mythisch 340).
@@ -92,6 +92,20 @@ Eerst: `IslandH.fbx` importeren in de lobby en de ids aan Claude geven (zonder d
 - [ ] Met twee spelers: Heilig licht (Licht + Bloeddorst) geneest ook je teamgenoot bij een kill.
 - [ ] Werkt het ook in Story en de Schrootexpeditie?
 - [ ] Voelen de prijzen goed? Gemiddeld: één bepaalde soort op een Zeldzaam ~1.000 Schroot, een willekeurige III ~2.000, een bepaalde soort III ~12.000 (drie keer niveau I van dezelfde soort op drie attachments telt samen ook als III).
+
+## Drankenhut
+
+Eerst: `IslandK.fbx` importeren in de lobby (zonder die import zie je gekleurde blokken en geen kikker; kopen werkt wel).
+
+- [ ] Koop upgrade 4 (Botenhuis): het plein en de paden worden tegelijk mooi en je loopt sneller.
+- [ ] Koop upgrade 8 (Drankenhut): de camera vliegt naar het hutje aan het pad naar de klif.
+- [ ] De kikker roert in zijn ketel, kijkt je aan en zegt iets als je dichtbij komt.
+- [ ] E bij "Dranken kopen": vijf dranken, drie maten. Na het kopen borrelt de ketel in de kleur van de drank.
+- [ ] Koop een andere drank terwijl je er nog een hebt: de knop vraagt eerst "Drank weggooien?".
+- [ ] Begin een potje (in Verdedigen: bij de eerste wave): links staat welke drank werkt en hoeveel potjes er nog over zijn.
+- [ ] Muntendrank: het eindscherm telt de extra coins mee. Schrootdrank: je brengt anderhalf keer zoveel mee.
+- [ ] Met twee spelers: alleen wie de drank dronk merkt er iets van.
+- [ ] Voelen de prijzen goed?
 
 ## Opdrachten voor Schroot (prikbord)
 

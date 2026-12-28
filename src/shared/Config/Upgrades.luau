@@ -8,29 +8,30 @@ export type UpgradeConfig = {
 	price: number, -- coins
 	change: string, -- what changes on the island
 	effect: string, -- what it does in the game
+	also: { string }?, -- other spots (Config/LobbyModels.spots) restored together with it
 }
 
 local Upgrades = {
 	-- Effects that other code reads (keep in sync with the list below).
 	effects = {
-		lobbyWalkSpeedBonus = 0.2, -- PathsAndStairs: +20% walk speed in the lobby
-		maxHealthBonus = 0.1, -- KeeperHouse: +10% max HP in every mode
+		lobbyWalkSpeedBonus = 0.2, -- Boathouse (Lobby.pathsUpgradeId): +20% walk speed in the lobby
+		maxHealthBonus = 0.2, -- KeeperHouse: +20% max HP in every mode
 		healBetweenWaves = 0.15, -- Campfire: 15% of max HP back between waves
 	},
 	list = {
 		{ id = "Harbor", displayName = "Haven herstellen", price = 250, change = "Nieuwe steiger en een motorboot", effect = "Ontgrendelt de modus Verdedigen" },
 		{ id = "Smithy", displayName = "Smederij", price = 750, change = "Ingestorte smederij brandt weer, met een spooksmid", effect = "De smid smeedt wapens uit je kisten" },
 		{ id = "Workbench", displayName = "Werkbank", price = 2_000, change = "Werkplaats naast de smederij", effect = "Attachments op wapens zetten en wisselen" },
-		{ id = "PathsAndStairs", displayName = "Paden en trappen", price = 5_000, change = "Overgroeide paden vrij, nieuwe trappen", effect = "+20% loopsnelheid in de lobby, nieuwe delen bereikbaar" },
-		{ id = "KeeperHouse", displayName = "Wachtershuisje", price = 10_000, change = "Huisje van de wachter opgeknapt", effect = "+10% max HP in alle modes" },
-		{ id = "Boathouse", displayName = "Botenhuis", price = 25_000, change = "Grotere boot", effect = "Story stages 6–10 bereikbaar" },
+		{ id = "Boathouse", displayName = "Botenhuis", price = 5_000, change = "Zeilboot, en het plein en de paden opgeknapt", effect = "Schrootexpeditie, opdrachten, Story stage 6–10 en 20% sneller lopen op het eiland", also = { "PathsAndStairs" } },
+		{ id = "Garden", displayName = "Kraaienmarkt", price = 10_000, change = "Marktkraam vol glimmende onderdelen, met een kraai-handelaar", effect = "Attachments opnieuw loten voor Schroot" },
+		{ id = "CliffCannon", displayName = "Tovenaarstoren", price = 25_000, change = "Toren met een tovenaar op de klif", effect = "De tovenaar betovert je attachments voor Schroot" },
 		{ id = "LighthouseLamp", displayName = "Vuurtorenlamp", price = 60_000, change = "Nieuwe lamp op de kapotte toren, sterker licht", effect = "Lichtbundel +25% bereik" },
-		{ id = "Garden", displayName = "Kraaienmarkt", price = 120_000, change = "Marktkraam vol glimmende onderdelen, met een kraai-handelaar", effect = "Attachments opnieuw loten voor Schroot" },
+		{ id = "PotionHut", displayName = "Drankenhut", price = 120_000, change = "Scheef hutje met een borrelende ketel en een kikker", effect = "Dranken voor meer geluk, coins, Schroot, schade of HP" },
 		{ id = "RadioTower", displayName = "Radiotoren", price = 250_000, change = "Radiomast op de heuvel", effect = "Story stages 11–15 bereikbaar" },
 		{ id = "Arsenal", displayName = "Arsenaal", price = 500_000, change = "Wapenkamer naast de vuurtoren", effect = "Tweede wapenslot" },
-		{ id = "Campfire", displayName = "Kampvuurplein", price = 900_000, change = "Plein met kampvuur en bankjes", effect = "Tussen waves 15% HP terug" },
-		{ id = "TrophyHall", displayName = "Trofeeënhal", price = 1_500_000, change = "Hal met beelden van verslagen bosses", effect = "Toont bosses en een ranglijst" },
-		{ id = "CliffCannon", displayName = "Tovenaarstoren", price = 2_500_000, change = "Toren met een tovenaar op de klif", effect = "De tovenaar betovert je attachments voor Schroot" },
+		{ id = "KeeperHouse", displayName = "Wachtershuisje", price = 900_000, change = "Huisje van de wachter opgeknapt", effect = "+20% max HP in alle modes" },
+		{ id = "Campfire", displayName = "Kampvuurplein", price = 1_500_000, change = "Plein met kampvuur en bankjes", effect = "Tussen waves 15% HP terug" },
+		{ id = "TrophyHall", displayName = "Trofeeënhal", price = 2_500_000, change = "Hal met beelden van verslagen bosses", effect = "Toont bosses en een ranglijst" },
 		{ id = "Lighthouse", displayName = "De vuurtoren", price = 5_000_000, change = "Vuurtoren volledig hersteld met gouden dak, eiland bloeit", effect = "Lichtbundel maximaal en titel \"Laatste Wachter\"" },
 	} :: { UpgradeConfig },
 	byId = {} :: { [string]: UpgradeConfig },

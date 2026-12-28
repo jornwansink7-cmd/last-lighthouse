@@ -29,7 +29,7 @@ def seg(px, pz, x0, z0, x1, z1):
 
 # Where the grass stays flat (things stand there): the square and the buildings around it, the hill and
 # the cliff (their own blocks), the lanes, the spawn and the harbour, and a few loose blocks
-FLAT_ROUND = [(0, 0, 66), (60, 60, 34), (30, -80, 6), (-80, 0, 7)]
+FLAT_ROUND = [(0, 0, 66), (60, 60, 34), (30, -80, 6), (-80, 0, 7), (42, -47, 10)]
 FLAT_LANES = [(0, -40, 0, -100, 9), (27, 27, 60, 30, 7), (27, -27, 75, -44, 8)]
 FLAT_RECTS = [(50, -95, 100, -36)]  # cliff (x0, z0, x1, z1)
 HARBOUR = (-52, -116, 22, -86)  # the beach stays at y -1 here (boathouse, pier)

@@ -4,12 +4,13 @@
 
 local Studio = {
 	coins = 100000 :: number?, -- set the player's coins to exactly this when joining
-	upgradesBought = 10 :: number?, -- pretend the first N lobby upgrades are bought (0-14); 10 = Arsenal (2 slots)
+	upgradesBought = 10 :: number?, -- pretend the first N lobby upgrades are bought (0-14); 4 = Boathouse, 8 = PotionHut, 10 = Arsenal (2 slots)
 	storyStageCleared = 15 :: number?, -- pretend story stages 1..N are cleared
 	survivorsRescued = true :: boolean?, -- pretend the survivors of stage 15 are rescued (they stand on the island)
 	scrap = nil :: number?, -- set the player's Schroot to exactly this when joining
 	expeditionCleared = nil :: number?, -- pretend you got away from expedition areas 1..N (0-3)
 	expeditionModes = nil :: { [string]: number }?, -- difficulties you got away from per area (2 Hard, 3 Nightmare), e.g. { Outskirts = 2 }
+	potion = nil :: string?, -- have this potion when joining, with the matches it still works, e.g. "Luck:3" (kinds in Config/Potions)
 	guide = nil :: boolean?, -- true: the guide for new players starts again (set coins, upgradesBought and storyStageCleared to 0 as well)
 	quests = nil :: { string }?, -- have exactly these assignments today, with their progress after the colon (ids in Config/Quests), e.g. { "Kill40:38", "DefenseWin1", "Boss2:2" }
 	-- The lucky wheel: days in a row so far, days missed since then (0 = spun yesterday, -1 = already

@@ -68,6 +68,10 @@ local EVENT_NAMES: { string } = {
 	-- Location menu (lobby)
 	"OpenLocationMenu", -- server -> one client: open the location menu at the harbour
 	"StartDefense", -- client -> server: (locationId: string, difficultyId: string, level: number) sail to a Defense location
+	-- Potion hut (lobby)
+	"OpenPotions", -- server -> one client: open the menu of the frog
+	"BuyPotion", -- client -> server: (kind: string, size: string, replace: boolean) buy a bottle; `replace` = throw away another kind
+	"PotionBought", -- server -> one client: (kind: string) it worked
 	-- Story menu (lobby)
 	"OpenStoryMenu", -- server -> one client: open the story stage menu at the old rowboat
 	"StartStory", -- client -> server: (stage: number, difficultyId: string) sail to a story stage

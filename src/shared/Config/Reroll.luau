@@ -1,5 +1,5 @@
 --!strict
--- The crow trader (Kraai-handelaar) at the Kraaienmarkt (upgrade 8): rolls an attachment again for
+-- The crow trader (Kraai-handelaar) at the Kraaienmarkt (upgrade 5): rolls an attachment again for
 -- Schroot. A real gamble: the new result always stays, better or worse. The slot never changes.
 --   Tier   = a new tier (tierChances), the bonus itself stays.
 --   Rarity = a new rarity, a step up or down from the current one (rarityShift), with a new bonus
@@ -10,7 +10,7 @@
 export type Mode = "Tier" | "Rarity" | "Both"
 
 local Reroll = {
-	upgradeId = "Garden", -- the Kraaienmarkt is upgrade 8 (in place of the old vegetable garden)
+	upgradeId = "Garden", -- the Kraaienmarkt is upgrade 5 (in place of the old vegetable garden)
 	modes = { "Tier", "Rarity", "Both" } :: { Mode },
 	modeNames = { Tier = "Tier", Rarity = "Zeldzaamheid", Both = "Allebei" } :: { [string]: string },
 

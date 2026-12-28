@@ -1,6 +1,6 @@
 --!strict
 -- Lobby walk speed: Lobby.baseWalkSpeed, plus Upgrades.effects.lobbyWalkSpeedBonus once upgrade
--- PathsAndStairs is restored. Set when the character spawns and again when the data changes
+-- Lobby.pathsUpgradeId is restored. Set when the character spawns and again when the data changes
 -- (right after buying the upgrade).
 
 local Players = game:GetService("Players")

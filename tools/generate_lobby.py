@@ -50,7 +50,7 @@ def voxels(origin,size):
         return glow(name,[round(v,3) for v in (origin[0]-(i+.5)*size,origin[1]+(k+.5)*size,origin[2]+(j+.5)*size)],rng,bright,color)
     return block,lamp
 FIRE=c(255,140,50)
-# 5 Keeper's house: you can walk in
+# Keeper's house: you can walk in
 b,l=voxels((0,0,0),.4) # in its own space: moved and turned to its spot at the end (LOCAL)
 upgrades["KeeperHouse"]=(
     [b("Floor",-22,21,-19,18,0,0,GREY_D,COBBLE),b("WallBack",-22,21,16,18,1,15),b("WallEast",-22,-20,-19,18,1,26),b("WallWest",19,21,-19,18,1,11),
@@ -151,7 +151,7 @@ upgrades["PathsAndStairs"]=(
     STAIRS+[yawed(part("ThicketHill",(7,2.8,6),(56,1.4,30),MOSS,GRASS),85),yawed(part("ThicketCliff",(7,2.8,6),(51,1.4,-33),MOSS,GRASS),104)],
     STAIRS+[lane_block(*lane,c(150,140,120),COBBLE) for lane in LANES]+
     [glow("StairLamp",(60+sx,y,z),12,0.3) for y,z in ((4.9,33.6),(8.9,41.6)) for sx in (-3.4,3.4)])
-# 8 Kraaienmarkt (in place of the old garden): a market stall with the crow trader on its counter
+# Kraaienmarkt (in place of the old garden): a market stall with the crow trader on its counter
 b,l=voxels((0,0,0),.3) # in its own space (LOCAL); assets/blender/island_shapes_g.py
 def hidden(p):
     p["Properties"].update(HIDDEN)
@@ -166,6 +166,18 @@ upgrades["Garden"]=(
      b("SignPost",-21,-21,-19,-19,0,22,WOOD_D,WOOD),b("Sign",-27,-15,-20,-20,15,23,WOODC,WOODPLANKS),
      hidden(b("CrowSpot",-1,0,-11,-10,19,27)), # the crow stands here: RerollService puts the prompt on it
      l("LampWest",-18,-16,24,14,0.18),l("LampEast",17,-16,24,14,0.18)])
+# Potion hut beside the lane to the cliff (assets/blender/island_shapes_k.py); closed, the frog stands in front
+b,l=voxels((0,0,0),.4) # in its own space (LOCAL)
+BREW=c(180,124,255)
+upgrades["PotionHut"]=(
+    [b("WallBack",-11,10,10,13,0,9,GREY,BRICK),b("WallLow",-11,3,-4,9,0,6,GREY,BRICK),b("FallenRoof",-22,-8,-9,12,0,9,c(60,38,112),FABRIC),
+     b("OldCauldron",2,9,-22,-13,0,8,c(120,80,60),METAL)],
+    [b("Walls",-11,10,-5,13,0,15,WOODC,WOODPLANKS),b("Roof",-13,14,-7,16,16,24,c(94,62,166),SLATE),b("RoofTop",-6,12,-2,11,25,38,c(94,62,166),SLATE),b("Chimney",-13,-8,6,11,16,38,c(151,80,60),BRICK),
+     b("Cauldron",-5,4,-22,-13,0,8,c(33,31,38),METAL),b("Stand",-4,3,-13,-7,0,3,WOODC,WOODPLANKS),b("Rack",14,17,-6,5,0,16,WOOD_D,WOODPLANKS),
+     b("Crates",-18,-12,-4,7,0,5,WOODC,WOODPLANKS),b("SignPost",-11,-11,-18,-18,0,13,WOOD_D,WOOD),
+     hidden(b("PotionSpot",-2,1,-11,-9,4,12)), # the frog stands here: PotionShopService puts the prompt on it
+     hidden(b("BrewSpot",-1,0,-18,-17,7,7)), # bubbles rise from here (lobby/client/FrogBrewer)
+     l("LampWest",13,-7,12,13,0.25),l("LampEast",-14,-7,12,13,0.25),l("BrewLight",0,-17,11,10,0.35,BREW),l("FireLight",0,-23,2,7,0.25,FIRE)])
 # 9 Radio tower (on the hill, top at y=8): hut and mast
 h,hl=voxels((54.2,8,57),.4)
 m,ml=voxels((62.6,8,63.4),.5)
@@ -196,7 +208,7 @@ upgrades["Arsenal"]=(
      b("RackBack",-13,12,9,11,2,21,WOODC,WOODPLANKS),b("RackEast",-14,-12,-7,8,2,21,WOODC,WOODPLANKS),b("RackWest",11,13,-7,8,2,21,WOODC,WOODPLANKS),
      b("Crates",-13,-9,-12,-8,1,8,WOODC,WOOD),b("Keg",7,12,-12,-7,1,7,WOODC,WOOD),
      l("LampInside",0,-2,19,13,0.1),l("LampBack",0,5,14,11,0.04),l("LampEast",-8,-20,14,12,0.15),l("LampWest",7,-20,14,12,0.15)])
-# 11 Campfire plaza
+# Campfire plaza
 b,l=voxels((0,0,0),.4) # in its own space (LOCAL)
 PLAZA=[b("PlazaMiddle",-16,15,-16,15,0,0,c(150,140,120),COBBLE),b("PlazaNorthSouth",-9,8,-20,19,0,0,c(150,140,120),COBBLE),b("PlazaEastWest",-20,19,-9,8,0,0,c(150,140,120),COBBLE)]
 FIRE_PIT=b("FirePit",-6,5,-6,5,1,4,GREY,SLATE)
@@ -207,7 +219,7 @@ upgrades["Campfire"]=(
     [b(f"LightPost{n}",i,i+1,j,j+1,1,21,WOOD_D,WOOD) for n,(i,j) in enumerate(((13,13),(-15,13),(-15,-15),(13,-15)))]+
     [l("FireSpot",0,0,6,20,0.5,FIRE),l("SmokeSpot",0,0,19,0,0)]+
     [l(f"StringLight{n}",i,j,14,13,0.2) for n,(i,j) in enumerate(((0,14),(0,-14),(14,0),(-14,0)))])
-# 13 Wizard tower (cliff top at y=8, in place of the old cliff cannon), with stairs over the rock step;
+# Wizard tower (cliff top at y=8, in place of the old cliff cannon), with stairs over the rock step;
 # assets/blender/island_shapes_h.py. The tower is closed: one standing cylinder.
 b,l=voxels((75,7.92,-71),.4)
 MAGIC=c(180,124,255)
@@ -255,7 +267,7 @@ upgrades["LighthouseLamp"]=(
     [b("Boards",-11,10,-2,1,0,0,WOOD_D,WOOD),b("OldLamp",-3,2,6,11,1,10,GREY_D,METAL),l("OldLampGlow",-1,5,4,16,0.6)],
     [b("Deck",-12,11,-12,11,0,1,WOODC,WOODPLANKS),b("LampGlass",-5,4,-5,4,2,11,c(200,220,230),GLASS),b("LampRoof",-6,5,-6,5,12,15,RED,SMOOTH),
      l("LampCore",0,0,8,16,0.6)]) # weak: it sits inside the restored tower and lit it far too bright
-# 12 Trophy hall: you can walk in; the statues on the plinths and the ranking: TrophyHallController
+# Trophy hall: you can walk in; the statues on the plinths and the ranking: TrophyHallController
 b,l=voxels((0,0,0),.4) # in its own space (LOCAL)
 PLINTHS=[(i,j) for i in (-22,17) for j in (-19,-11,-3,5,13)]+[(i,19) for i in (-15,-3,9)]
 def hall(top,back,left,right):
@@ -268,10 +280,11 @@ upgrades["TrophyHall"]=(
     [l(f"Lantern{n}",i,j,19,16,0.25) for n,(i,j) in enumerate(((-12,-16),(12,-16),(-12,6),(12,6)))]+
     [l("LampDoorLeft",-6,-30,9,12,0.3),l("LampDoorRight",6,-30,9,12,0.3)])
 
-ORDER=["Harbor","Smithy","Workbench","PathsAndStairs","KeeperHouse","Boathouse","LighthouseLamp","Garden","RadioTower","Arsenal","Campfire","TrophyHall","CliffCannon","Lighthouse"]
+# same order as Config/Upgrades (PathsAndStairs comes back together with Boathouse)
+ORDER=["Harbor","Smithy","Workbench","Boathouse","PathsAndStairs","Garden","CliffCannon","LighthouseLamp","PotionHut","RadioTower","Arsenal","KeeperHouse","Campfire","TrophyHall","Lighthouse"]
 # Spots that are built in their own space get the position and turn of Config/LobbyModels (one source)
 import re
-LOCAL={"Smithy","Workbench","KeeperHouse","Garden","Arsenal","Campfire","TrophyHall"}
+LOCAL={"Smithy","Workbench","KeeperHouse","Garden","PotionHut","Arsenal","Campfire","TrophyHall"}
 import os
 CONFIG=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","src","shared","Config","LobbyModels.luau"),encoding="utf-8").read()
 def spot_of(uid):

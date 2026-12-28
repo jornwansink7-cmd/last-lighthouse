@@ -34,6 +34,7 @@ local DataService = require(script.Parent.Common.DataService)
 local TeleportUtil = require(script.Parent.Common.TeleportUtil)
 local EnemyAI = require(script.Parent.Match.EnemyAI)
 local EnemyService = require(script.Parent.Match.EnemyService)
+local PotionService = require(script.Parent.Match.PotionService)
 local QuestProgressService = require(script.Parent.Match.QuestProgressService)
 local EnemyModels = require(script.Parent.Match.EnemyModels)
 local BossRole = require(script.Parent.Match.Roles.Boss)
@@ -138,9 +139,9 @@ local function endMatch(result: string)
 		for _, player in Players:GetPlayers() do
 			local unlocked = DataService.markStoryStageCleared(player, stage, difficultyId)
 			-- The chest of this stage, every time it is won; it waits at the smithy on the island.
-			local chests = ChestUtil.clearReward(stage)
-			DataService.addChests(player, stage, difficultyId, chests)
-			table.insert(unlocked, `Je krijgt {if chests > 1 then `{chests}× ` else ""}{ChestUtil.displayName(stage, difficultyId)}. Open {if chests > 1 then "ze" else "hem"} bij de smid op je eiland!`)
+			local chestDifficulty, chests = PotionService.chest(player, difficultyId, ChestUtil.clearReward(stage))
+			DataService.addChests(player, stage, chestDifficulty, chests)
+			table.insert(unlocked, `Je krijgt {if chests > 1 then `{chests}× ` else ""}{ChestUtil.displayName(stage, chestDifficulty)}. Open {if chests > 1 then "ze" else "hem"} bij de smid op je eiland!`)
 			player:SetAttribute(PlayerAttr.MatchUnlocks, table.concat(unlocked, "\n"))
 		end
 		QuestProgressService.countAll("StoryWin")
@@ -148,6 +149,7 @@ local function endMatch(result: string)
 			QuestProgressService.countAll("StoryBossWin")
 		end
 	end
+	PotionService.finish()
 	publish()
 end
 
@@ -428,6 +430,7 @@ local function startMatch()
 	clueFound = false
 	kills, coinsEarned = 0, 0
 	state = States.Playing
+	PotionService.start()
 	loadMap()
 	startObjectives()
 	for _, player in Players:GetPlayers() do

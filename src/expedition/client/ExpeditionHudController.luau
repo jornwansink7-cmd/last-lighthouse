@@ -14,6 +14,7 @@ local GameState = require(ReplicatedStorage.Shared.GameState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
+local PotionUtil = require(ReplicatedStorage.Shared.PotionUtil)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local MatchEndScreen = require(script.Parent.Match.MatchEndScreen)
@@ -165,7 +166,7 @@ local function refresh()
 			stats = {
 				{ value = UiKit.formatNumber(saved), caption = "schroot bewaard" },
 				{ value = tostring(attr(Attr.MatchKills, 0)), caption = "verslagen" },
-				{ value = `+{UiKit.formatNumber(attr(Attr.MatchCoins, 0))}`, caption = "coins" },
+				{ value = `+{UiKit.formatNumber(PotionUtil.matchCoins(player))}`, caption = "coins" },
 			},
 		})
 		storyToken += 1

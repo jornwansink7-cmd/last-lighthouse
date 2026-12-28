@@ -109,6 +109,9 @@ local GameState = {
 		Titles = "Titles", -- comma-separated ids of the titles this player earned (see shared/TitleUtil)
 		Title = "Title", -- id of the title above their head ("" = none)
 		TitleStats = "TitleStats", -- JSON: the numbers the titles count
+		Potion = "Potion", -- the potion this player has: "<kind>:<matches left>", "" = none (see shared/PotionUtil)
+		MatchPotion = "MatchPotion", -- match: kind of the potion that works right now ("" = none)
+		PotionCoins = "PotionCoins", -- match: coins the potion added to MatchCoins for this player
 		Guide = "Guide", -- comma-separated: what the guide for new players showed (see shared/GuideUtil)
 		-- Schrootexpeditie match
 		Backpack = "Backpack", -- scrap carried this run, not saved until you get away

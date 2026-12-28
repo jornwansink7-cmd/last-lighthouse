@@ -56,7 +56,7 @@ local v = Vector3.new
 local ISLAND_TEXTURE = "rbxassetid://80049236405908" -- the palette (assets/models/lobby/IslandA_texture.png) as imported with IslandA.fbx
 local ISLAND_B_TEXTURE = "rbxassetid://73824405304057" -- same for IslandB.fbx; starts with the colours of IslandA, so it also fits those models; IslandC.fbx, IslandD.fbx and IslandE.fbx use the same colours
 -- IslandH.fbx (wizard tower) adds purples after the colours of IslandC: its own texture (from the import of 24-12-2026).
--- The stairs of that spot (IslandA) stay on ISLAND_B_TEXTURE.
+-- The stairs of that spot (IslandA) stay on ISLAND_B_TEXTURE. IslandK.fbx (potion hut) uses the same colours as IslandH.
 local ISLAND_H_TEXTURE = "rbxassetid://73123920074503"
 
 -- A lane of `count` strips of 8 studs from (x0, z0) to (x1, z1), on the ground.
@@ -191,6 +191,14 @@ local LobbyModels = {
 				{ model = "Stairs", offset = v(0, -3.92, 19.2), turn = 180, texture = ISLAND_B_TEXTURE },
 			},
 		},
+		-- Beside the lane to the cliff; the frog: LobbyModels.brewer
+		PotionHut = {
+			position = v(42, 0, -47),
+			turn = 176,
+			texture = ISLAND_H_TEXTURE,
+			broken = { { model = "PotionHutRuin" } },
+			restored = { { model = "PotionHut" } },
+		},
 		LighthouseLamp = {
 			position = v(0, 39.65, 0), -- on the rim of the broken tower; later hidden inside the restored one
 			texture = ISLAND_B_TEXTURE,
@@ -291,16 +299,16 @@ local LobbyModels = {
 			{ before = "Seaweed", x = 107.7, z = -45.7, turn = 221, scale = 1.4 },
 			{ before = "Seaweed", x = -101.5, z = -65.9, turn = 129, scale = 1.4 },
 			{ before = "Seaweed", x = -109.5, z = -3.8, turn = 196, scale = 1.4 },
-			-- Rubbish of the abandoned island: gone with the harbour (beach), the radio tower (hill), the cliff cannon (cliff)
+			-- Rubbish of the abandoned island: gone with the harbour (beach), the radio tower (hill), the wizard tower (cliff)
 			{ before = "RustyBarrels", x = 14, z = -100, stage = 1, turn = 40, scale = 1.6 },
 			{ before = "NetPile", x = -16, z = -104, stage = 1, turn = 15, scale = 1.6 },
 			{ before = "NetPile", x = 38, z = -100, stage = 1, turn = 290, scale = 1.4 },
 			{ before = "RubbleHeap", x = 42, z = 62, stage = 9, turn = 70, scale = 1.5 },
 			{ before = "RubbleHeap", x = 70, z = 72, stage = 9, turn = 200, scale = 1.3 },
 			{ before = "RustyBarrels", x = 68, z = 48, stage = 9, turn = 120, scale = 1.6 },
-			{ before = "RubbleHeap", x = 84, z = -62, stage = 13, turn = 330, scale = 1.5 },
-			{ before = "RubbleHeap", x = 64, z = -64, stage = 13, turn = 100, scale = 1.3 },
-			{ before = "RustyBarrels", x = 90, z = -78, stage = 13, turn = 250, scale = 1.6 },
+			{ before = "RubbleHeap", x = 84, z = -62, stage = 6, turn = 330, scale = 1.5 },
+			{ before = "RubbleHeap", x = 64, z = -64, stage = 6, turn = 100, scale = 1.3 },
+			{ before = "RustyBarrels", x = 90, z = -78, stage = 6, turn = 250, scale = 1.6 },
 			-- Around the square, between the buildings and the lanes (radius 41.5)
 			{ before = "BushDead", after = "Bush", x = 15.5, z = 38.5, stage = 4, turn = 30 },
 			{ after = "FlowersWarm", x = 38.5, z = 15.5, stage = 4 },
@@ -309,7 +317,7 @@ local LobbyModels = {
 			{ before = "BushDead", after = "Bush", x = -30.8, z = -27.8, stage = 2, turn = 220 },
 			{ after = "FlowersWarm", x = -41.3, z = -3.6, stage = 10 },
 			{ before = "BushDead", after = "Bush", x = -34, z = 23.8, stage = 10, turn = 300 },
-			{ after = "FlowersCool", x = -10.7, z = 40.1, stage = 12 },
+			{ after = "FlowersCool", x = -10.7, z = 40.1, stage = 13 },
 			-- Trees
 			{ before = "TreeDead", after = "Tree", x = 17, z = -84, stage = 1 },
 			{ before = "TreeDead", after = "Tree", x = 18, z = -36, stage = 2, turn = 200 },
@@ -317,28 +325,28 @@ local LobbyModels = {
 			{ before = "PineDead", after = "Pine", x = -78, z = -40, stage = 3 },
 			{ before = "TreeDead", after = "Tree", x = -82, z = -16, stage = 3, turn = 130 },
 			{ before = "PineDead", after = "Pine", x = 66, z = -28, stage = 4, turn = 90 },
-			{ before = "TreeDead", after = "Tree", x = 27, z = -54, stage = 4, turn = 300, scale = 1.15 },
-			{ before = "PineDead", after = "Pine", x = 78, z = -12, stage = 5, scale = 1.2 },
-			{ before = "PineDead", after = "Pine", x = 46, z = -42, stage = 5 },
-			{ before = "TreeDead", after = "Tree", x = 70, z = 8, stage = 5, turn = 40 },
-			{ before = "TreeDead", after = "Tree", x = -16, z = -84, stage = 6, turn = 160 },
-			{ before = "PineDead", after = "Pine", x = -82, z = -64, stage = 6, scale = 1.2 },
-			{ before = "TreeDead", after = "Tree", x = -62, z = -78, stage = 6, turn = 220 },
+			{ before = "TreeDead", after = "Tree", x = 27, z = -54, stage = 8, turn = 300, scale = 1.15 },
+			{ before = "PineDead", after = "Pine", x = 78, z = -12, stage = 11, scale = 1.2 },
+			{ before = "PineDead", after = "Pine", x = 55, z = -50, stage = 8 },
+			{ before = "TreeDead", after = "Tree", x = 70, z = 8, stage = 11, turn = 40 },
+			{ before = "TreeDead", after = "Tree", x = -16, z = -84, stage = 4, turn = 160 },
+			{ before = "PineDead", after = "Pine", x = -82, z = -64, stage = 4, scale = 1.2 },
+			{ before = "TreeDead", after = "Tree", x = -62, z = -78, stage = 4, turn = 220 },
 			{ before = "TreeDead", after = "Tree", x = -48, z = 52, stage = 7, turn = 20 },
-			{ before = "TreeDead", after = "Tree", x = -62, z = 4, stage = 8, turn = 100, scale = 1.1 },
-			{ before = "TreeDead", after = "Tree", x = -76, z = 16, stage = 8, turn = 250 },
-			{ before = "PineDead", after = "Pine", x = -80, z = 44, stage = 8 },
+			{ before = "TreeDead", after = "Tree", x = -62, z = 4, stage = 5, turn = 100, scale = 1.1 },
+			{ before = "TreeDead", after = "Tree", x = -76, z = 16, stage = 5, turn = 250 },
+			{ before = "PineDead", after = "Pine", x = -80, z = 44, stage = 5 },
 			{ before = "PineDead", after = "Pine", x = 34, z = 54, stage = 9, scale = 1.1 },
 			{ before = "PineDead", after = "Pine", x = 75, z = 75, stage = 9 },
 			{ before = "PineDead", after = "Pine", x = 46, z = 76, stage = 9, scale = 0.9 },
 			{ before = "PineDead", after = "Pine", x = 84, z = 30, stage = 9, scale = 1.15 },
 			{ before = "TreeDead", after = "Tree", x = 22, z = 48, stage = 10, turn = 310 },
-			{ before = "TreeDead", after = "Tree", x = 20, z = 74, stage = 11, turn = 30 },
-			{ before = "PineDead", after = "Pine", x = -72, z = 84, stage = 12, scale = 1.2 },
-			{ before = "PineDead", after = "Pine", x = -84, z = 68, stage = 12 },
-			{ before = "TreeDead", after = "Tree", x = -22, z = 80, stage = 12, turn = 280, scale = 1.1 },
-			{ before = "PineDead", after = "Pine", x = 44, z = -80, stage = 13, scale = 1.1 },
-			{ before = "PineDead", after = "Pine", x = 52, z = -68, stage = 13, scale = 0.9 },
+			{ before = "TreeDead", after = "Tree", x = 20, z = 74, stage = 12, turn = 30 },
+			{ before = "PineDead", after = "Pine", x = -72, z = 84, stage = 13, scale = 1.2 },
+			{ before = "PineDead", after = "Pine", x = -84, z = 68, stage = 13 },
+			{ before = "TreeDead", after = "Tree", x = -22, z = 80, stage = 13, turn = 280, scale = 1.1 },
+			{ before = "PineDead", after = "Pine", x = 44, z = -80, stage = 6, scale = 1.1 },
+			{ before = "PineDead", after = "Pine", x = 52, z = -68, stage = 6, scale = 0.9 },
 			{ before = "TreeDead", after = "Tree", x = -14, z = 70, stage = 14, turn = 80, scale = 1.2 },
 			-- Bushes near the buildings
 			{ before = "BushDead", after = "Bush", x = 9, z = -74, stage = 1 },
@@ -346,19 +354,19 @@ local LobbyModels = {
 			{ before = "BushDead", after = "Bush", x = -52, z = -64, stage = 2 },
 			{ before = "BushDead", after = "Bush", x = -72, z = -26, stage = 3, turn = 90 },
 			{ before = "BushDead", after = "Bush", x = -51, z = -27, stage = 3, turn = 180 },
-			{ before = "BushDead", after = "Bush", x = 20, z = -44, stage = 4 },
+			{ before = "BushDead", after = "Bush", x = 20, z = -44, stage = 8 },
 			{ before = "BushDead", after = "Bush", x = 68, z = 35, stage = 4, turn = 180 },
 			{ before = "BushDead", after = "Bush", x = 52, z = 36, stage = 4 },
-			{ before = "BushDead", after = "Bush", x = 61, z = 14, stage = 5, turn = 90 },
-			{ before = "BushDead", after = "Bush", x = -46, z = -86, stage = 6 },
+			{ before = "BushDead", after = "Bush", x = 61, z = 14, stage = 11, turn = 90 },
+			{ before = "BushDead", after = "Bush", x = -46, z = -86, stage = 4 },
 			{ before = "BushDead", after = "Bush", x = 60, z = -14, stage = 7, turn = 90 },
 			{ before = "BushDead", after = "Bush", x = -60, z = 24, stage = 7, turn = 90 },
-			{ before = "BushDead", after = "Bush", x = -66, z = 32, stage = 8, turn = 90 },
+			{ before = "BushDead", after = "Bush", x = -66, z = 32, stage = 5, turn = 90 },
 			{ before = "BushDead", after = "Bush", x = -56, z = -6, stage = 10 },
-			{ before = "BushDead", after = "Bush", x = 26, z = -65, stage = 11 },
-			{ before = "BushDead", after = "Bush", x = -13, z = -48, stage = 11, turn = 180 },
-			{ before = "BushDead", after = "Bush", x = -34, z = 66, stage = 12, turn = 90 },
-			{ before = "BushDead", after = "Bush", x = 60, z = -50, stage = 13 },
+			{ before = "BushDead", after = "Bush", x = 26, z = -65, stage = 8 },
+			{ before = "BushDead", after = "Bush", x = -13, z = -48, stage = 12, turn = 180 },
+			{ before = "BushDead", after = "Bush", x = -34, z = 66, stage = 13, turn = 90 },
+			{ before = "BushDead", after = "Bush", x = 60, z = -50, stage = 6 },
 			{ before = "BushDead", after = "Bush", x = 34, z = 40, stage = 14 },
 			-- Rocks stay
 			{ before = "RockTall", x = 30, z = -80, y = 0, blocks = { "MossRockA" } },
@@ -379,14 +387,14 @@ local LobbyModels = {
 			{ before = "Wreckage", x = 26, z = -98, stage = 1, turn = 30 },
 			{ before = "Driftwood", x = 21, z = -107, stage = 1, turn = 20 },
 			{ before = "Wreckage", x = -50, z = -30, stage = 3, turn = 120 },
-			{ before = "Wreckage", x = 44, z = -18, stage = 4, turn = 200 },
-			{ before = "Driftwood", x = 104, z = -10, stage = 5, turn = 80 },
-			{ before = "Wreckage", x = -54, z = -98, stage = 6, turn = 250 },
-			{ before = "Driftwood", x = -70, z = -96, stage = 6, turn = 160 },
-			{ before = "Driftwood", x = -103, z = -40, stage = 8, turn = 100 },
+			{ before = "Wreckage", x = 44, z = -18, stage = 8, turn = 200 },
+			{ before = "Driftwood", x = 104, z = -10, stage = 11, turn = 80 },
+			{ before = "Wreckage", x = -54, z = -98, stage = 4, turn = 250 },
+			{ before = "Driftwood", x = -70, z = -96, stage = 4, turn = 160 },
+			{ before = "Driftwood", x = -103, z = -40, stage = 5, turn = 100 },
 			{ before = "Wreckage", x = 30, z = 72, stage = 10, turn = 60 },
-			{ before = "Driftwood", x = 40, z = -104, stage = 11, turn = 340 },
-			{ before = "Driftwood", x = 10, z = 103, stage = 12, turn = 10 },
+			{ before = "Driftwood", x = 40, z = -104, stage = 12, turn = 340 },
+			{ before = "Driftwood", x = 10, z = 103, stage = 13, turn = 10 },
 			{ before = "FenceOld", after = "FenceNew", x = -20, z = -70, y = 0, stage = 4, blocks = { "FallenFenceA" } },
 			-- Your own boat: the same fishing boat that lies at the jetty of every Story stage
 			{ before = "StoryBoat", x = -8.8, z = -122, y = -4, texture = StoryMapModels.textures.StoryMapD, blocks = { "OldRowboat", "RowboatSeat" } },
@@ -425,11 +433,12 @@ local LobbyModels = {
 			{ x = 43, z = -31, radius = 5 },
 			{ x = 51, z = -33, radius = 5 },
 			{ x = 59, z = -35, radius = 5 },
+			{ x = 42, z = -46, radius = 10.5 }, -- potion hut
 		} :: { { x: number, z: number, radius: number } },
 	},
 	lanterns = {
 		-- Lantern1..16: upgrades needed before it stands straight and burns
-		stages = { 1, 1, 7, 7, 1, 1, 3, 4, 5, 8, 12, 9, 13, 7, 10, 3 },
+		stages = { 1, 1, 7, 7, 1, 1, 3, 4, 11, 5, 13, 9, 6, 7, 10, 3 },
 		burning = { 1, 4, 5, 6, 7 }, -- these already burn on the abandoned island
 		lean = 11, -- degrees the old ones lean at most
 		brightness = 1.2,
@@ -514,6 +523,33 @@ local LobbyModels = {
 		castLines = { "Abracadabra... daar gaat ie!", "De sterren hebben gesproken.", "Voel je die tinteling?" },
 		strongLines = { "Ho! Dat is krachtige magie!", "Zelden zo'n sterke betovering gezien." },
 		removeLines = { "Weg is weg. De plek is weer vrij.", "Poef! Leeg." },
+	},
+
+	-- The frog behind the cauldron of the potion hut (lobby/client/FrogBrewer): sells potions
+	-- (PotionMenuController; the server checks it in PotionShopService)
+	brewer = {
+		model = "FrogBrewer",
+		offset = v(0, 1.6, -4), -- from the PotionHut spot: on the crate behind the cauldron
+		distance = 90, -- studs from the camera: further away he stands still
+		lookRange = 22, -- studs: closer than this he looks at you
+		lookAngle = 60, -- degrees he turns his head at most
+		promptDistance = 10, -- studs
+		menuDistance = 16, -- studs: walk further away and the menu closes (the server allows Potions.distance)
+		greetDistance = 14, -- studs: closer than this he says something
+		talkTime = 4, -- seconds a line stays
+		speechForward = 3, -- studs his note hangs towards you
+		hopEvery = 7, -- seconds between his little hops (on average)
+		stirSpeed = 1.7, -- radians per second his spoon goes round
+		brewTime = 1.2, -- seconds he stirs fast after a sale, with a burst of bubbles
+		bubblesPerSecond = 5,
+		bubbleColor = Color3.fromRGB(196, 140, 255), -- the brew, while nothing is sold
+		lines = {
+			"Kwaak! Dorst, wachter? Ik heb iets sterkers dan regenwater.",
+			"Een slok geluk, een slok kracht... maar nooit twee tegelijk!",
+			"Hoe groter de fles, hoe langer het werkt.",
+			"Het recept? Geheim. Er zit geen kikker in, dat beloof ik.",
+		},
+		soldLines = { "Kwaak! Proost, wachter!", "Goed schudden voor gebruik.", "Dat gaat borrelen!" },
 	},
 
 	-- The notice board with assignments on the square, beside the lane to the harbour; readable from both

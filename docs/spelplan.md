@@ -84,26 +84,36 @@ Een eiland met in het midden de laatste vuurtoren. Aan het begin is alles oud, k
 - Upgrades gaan **in volgorde**; het volgende bord licht op.
 - Aan het begin kun je **story stage 1–5** spelen met een oude roeiboot aan de kapotte haven, en heb je een **pistool**.
 
-**Stand:** goedgekeurd op 14-12-2026, gebouwd in stap 3 (zie hoofdstuk 5).
+**Stand:** goedgekeurd op 14-12-2026, gebouwd in stap 3 (zie hoofdstuk 5). Nieuwe volgorde en de Drankenhut op 28-12-2026.
 
 | # | Upgrade | Prijs | Effect in het spel |
 | --- | --- | --- | --- |
 | 1 | Haven herstellen | 250 | Ontgrendelt de modus Verdedigen |
 | 2 | Smederij (met spooksmid) | 750 | Kisten laten smeden en kopen, wapens kiezen |
 | 3 | Werkbank | 2.000 | Attachments op wapens zetten en wisselen |
-| 4 | Paden en trappen | 5.000 | +20% loopsnelheid in de lobby |
-| 5 | Wachtershuisje | 10.000 | +10% max HP in alle modes |
-| 6 | Botenhuis | 25.000 | Story stages 6–10 bereikbaar |
+| 4 | Botenhuis | 5.000 | Schrootexpeditie, opdrachten, Story stages 6–10; het plein en de paden worden mee opgeknapt (+20% loopsnelheid in de lobby) |
+| 5 | Kraaienmarkt | 10.000 | Attachments opnieuw loten voor Schroot |
+| 6 | Tovenaarstoren | 25.000 | De tovenaar betovert je attachments voor Schroot |
 | 7 | Vuurtorenlamp repareren | 60.000 | Lichtbundel +25% bereik |
-| 8 | Kraaienmarkt | 120.000 | Attachments opnieuw loten voor Schroot |
+| 8 | Drankenhut | 120.000 | Dranken voor meer geluk, coins, Schroot, schade of HP |
 | 9 | Radiotoren | 250.000 | Story stages 11–15 bereikbaar |
 | 10 | Arsenaal | 500.000 | Tweede wapenslot (wisselen in een potje) |
-| 11 | Kampvuurplein | 900.000 | Tussen waves 15% HP terug |
-| 12 | Trofeeënhal | 1.500.000 | Toont bosses + ranglijst |
-| 13 | Tovenaarstoren | 2.500.000 | De tovenaar betovert je attachments voor Schroot |
+| 11 | Wachtershuisje | 900.000 | +20% max HP in alle modes |
+| 12 | Kampvuurplein | 1.500.000 | Tussen waves 15% HP terug |
+| 13 | Trofeeënhal | 2.500.000 | Toont bosses + ranglijst |
 | 14 | De vuurtoren | 5.000.000 | Vuurtoren volledig hersteld, eiland bloeit; lichtbundel maximaal + titel "Laatste Wachter" |
 
 De lichtbundel werkt in Verdedigen vanaf het begin, maar zwak. Kisten die je verdient voordat de smederij er is, blijven bewaard.
+
+**Dranken** (Drankenhut, een kikker verkoopt ze). Je hebt er één tegelijk; hij begint vanzelf bij je volgende potje en werkt alleen voor jezelf. Drie maten: Klein (1 potje, alleen coins), Middel (3 potjes) en Groot (6 potjes), die twee kosten ook Schroot; meer van dezelfde telt op tot 12 potjes. De prijs in coins groeit mee met hoe ver je bent.
+
+| Drank | Werking |
+| --- | --- |
+| Geluksdrank | Verdedigen: meer kans op zeldzame attachments. Story: de kist van een moeilijkheid hoger (Nightmare: 50% kans op een extra kist) |
+| Muntendrank | +50% coins (kost alleen Schroot) |
+| Schrootdrank | +50% Schroot van een expeditie |
+| Krachtdrank | +20% schade |
+| Levensdrank | +25% HP |
 
 ---
 
@@ -255,7 +265,7 @@ Maximaal ~30 vijanden tegelijk.
 
 - Bovenin de vuurtoren draait een lichtbundel. Vijanden in het licht lopen **40% trager** en krijgen **25% meer schade**.
 - Een speler kan de bundel overnemen en met de muis richten (rol: **Lichtwachter**).
-- Werkt alleen na lobby-upgrade 1. Upgrade 8 geeft +25% bereik, upgrade 15 maakt hem maximaal.
+- Werkt vanaf het begin. Upgrade 7 geeft +25% bereik, upgrade 14 maakt hem maximaal.
 - Een Kruiper die de lamp bereikt, zet het licht even uit.
 - Er is geen olie meer: de bundel brandt zolang hij werkt.
 

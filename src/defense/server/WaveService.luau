@@ -37,6 +37,7 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local WorldSound = require(script.Parent.Match.WorldSound)
 local CombatService = require(script.Parent.Match.CombatService)
 local EnemyService = require(script.Parent.Match.EnemyService)
+local PotionService = require(script.Parent.Match.PotionService)
 local DataService = require(script.Parent.Common.DataService)
 local TeleportUtil = require(script.Parent.Common.TeleportUtil)
 local Places = require(ReplicatedStorage.Shared.Config.Places)
@@ -193,7 +194,7 @@ local function giveAttachment(player: Player, locationId: string, difficultyId: 
 	if not DataService.isLoaded(player) then
 		return
 	end
-	local rolled = AttachmentUtil.roll(DefenseProgress.locationIndex(locationId) or 1, difficultyId, random, luck)
+	local rolled = AttachmentUtil.roll(DefenseProgress.locationIndex(locationId) or 1, difficultyId, random, (luck or 1) * PotionService.luck(player))
 	local stored, scrapCoins = DataService.grantAttachment(player, rolled)
 	local reward: AttachmentUtil.Reward = { attachment = stored or rolled, scrapCoins = scrapCoins }
 	player:SetAttribute(GameState.PlayerAttributes.MatchAttachment, AttachmentUtil.encodeReward(reward))
@@ -208,7 +209,7 @@ local function saveWin()
 	coinsEarned += bonus
 	ReplicatedStorage:SetAttribute(Attr.WinBonus, bonus)
 	for _, player in Players:GetPlayers() do
-		DataService.addCoins(player, bonus)
+		DataService.addCoins(player, PotionService.coins(player, bonus))
 		local unlocked = DataService.markDefenseLevel(player, locationId, difficultyId, level)
 		player:SetAttribute(GameState.PlayerAttributes.MatchUnlocks, table.concat(unlocked, "\n"))
 		giveAttachment(player, locationId, difficultyId, DefenseLevels.list[level].attachmentLuck)
@@ -253,6 +254,7 @@ local function endMatch(result: string)
 	if result == States.Won and not isEndless() then
 		saveWin()
 	end
+	PotionService.finish()
 	publish()
 end
 
@@ -283,6 +285,7 @@ startWave = function()
 	end
 	cancelPause()
 	state = States.Playing
+	PotionService.start() -- the first wave: from now on the potions work
 	local index = nextWave
 	nextWave += 1
 	local config = playable()[index]

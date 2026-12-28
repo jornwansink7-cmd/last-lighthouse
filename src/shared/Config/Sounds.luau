@@ -157,6 +157,10 @@ local Sounds = {
 		WheelPrize = { id = 9125492333, volume = 0.6, pitch = 1.2, limit = 1 },
 		WheelJackpot = { id = 1847564204, volume = 0.45, limit = 1 }, -- also for a full streak
 
+		-- Drankenhut (potion hut)
+		PotionBrew = { id = 9120591870, volume = 0.5, length = 1.3, pitch = 0.8, limit = 1, distance = 60 }, -- the cauldron fizzes after a sale
+		PotionDrink = { id = 9119447936, volume = 0.35, length = 2, pitch = 1.25, limit = 1 }, -- the bottle is yours
+
 		-- Tovenaarstoren (wizard) and enchantments in fights
 		EnchantCast = { id = 9119447936, volume = 0.5, length = 2.5, limit = 1 }, -- the outcome lands (menu)
 		EnchantStrong = { id = 9119448154, volume = 0.6, length = 3, pitch = 1.15, limit = 1 }, -- level III

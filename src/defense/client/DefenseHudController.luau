@@ -20,9 +20,11 @@ local GameState = require(ReplicatedStorage.Shared.GameState)
 local EndlessUtil = require(ReplicatedStorage.Shared.EndlessUtil)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
+local PotionUtil = require(ReplicatedStorage.Shared.PotionUtil)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local MatchEndScreen = require(script.Parent.Match.MatchEndScreen)
 
+local player = Players.LocalPlayer
 local Attr = GameState.Attributes
 local States = GameState.MatchStates
 local colors = Theme.post.colors
@@ -229,7 +231,6 @@ local function refresh()
 		else `{attr(Attr.LocationName, "")}  ·  {attr(Attr.DifficultyName, "")}`
 
 	if (state == States.Won or state == States.Lost) and waveCount == 0 then
-		local player = Players.LocalPlayer
 		local beaten = attr(Attr.WavesBeaten, 0)
 		local isRecord = player:GetAttribute(GameState.PlayerAttributes.MatchRecord) == true
 		local best = EndlessUtil.decodeBest(player:GetAttribute(GameState.PlayerAttributes.EndlessBest))[attr(Attr.LocationId, "")] or 0
@@ -242,7 +243,7 @@ local function refresh()
 			stats = {
 				{ value = tostring(beaten), caption = "waves" },
 				{ value = tostring(attr(Attr.MatchKills, 0)), caption = "verslagen" },
-				{ value = `+{UiKit.formatNumber(attr(Attr.MatchCoins, 0))}`, caption = "coins" },
+				{ value = `+{UiKit.formatNumber(PotionUtil.matchCoins(player))}`, caption = "coins" },
 			},
 		})
 	elseif state == States.Won or state == States.Lost then
@@ -255,7 +256,7 @@ local function refresh()
 			stats = {
 				{ value = `{wave} / {waveCount}`, caption = "wave" },
 				{ value = tostring(attr(Attr.MatchKills, 0)), caption = "verslagen" },
-				{ value = `+{UiKit.formatNumber(attr(Attr.MatchCoins, 0))}`, caption = "coins" },
+				{ value = `+{UiKit.formatNumber(PotionUtil.matchCoins(player))}`, caption = "coins" },
 			},
 		})
 	else

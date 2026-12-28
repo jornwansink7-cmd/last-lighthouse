@@ -1,6 +1,7 @@
 --!strict
 -- Match places: the player's health and the weapon other players see in their hand.
--- Max health comes from Config/Combat, +10% with lobby upgrade KeeperHouse.
+-- Max health comes from Config/Combat, more with lobby upgrade KeeperHouse and
+-- with a Levensdrank (PotionService).
 -- The held weapon is the same model as in first person (shared/WeaponModels), welded to the right hand.
 
 local Players = game:GetService("Players")
@@ -13,6 +14,7 @@ local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 local Viewmodel = require(ReplicatedStorage.Shared.Config.Viewmodel)
 local WeaponModels = require(ReplicatedStorage.Shared.WeaponModels)
 local DataService = require(script.Parent.Parent.Common.DataService)
+local PotionService = require(script.Parent.PotionService)
 
 local HELD_NAME = "HeldWeapon"
 local HOLD_SUFFIX = "HoldsWeapon"
@@ -22,7 +24,7 @@ local PlayerService = {}
 
 local function getMaxHealth(player: Player): number
 	local bonus = if DataService.hasUpgrade(player, "KeeperHouse") then Upgrades.effects.maxHealthBonus else 0
-	return math.floor(Combat.playerMaxHealth * (1 + bonus) + 0.5)
+	return math.floor(Combat.playerMaxHealth * (1 + bonus) * PotionService.healthFactor(player) + 0.5)
 end
 
 local function applyHealth(player: Player, refill: boolean)
@@ -174,6 +176,9 @@ local function onPlayerAdded(player: Player)
 	end
 	player:GetAttributeChangedSignal(GameState.PlayerAttributes.WeaponId):Connect(function()
 		attachHeldWeapon(player)
+	end)
+	player:GetAttributeChangedSignal(GameState.PlayerAttributes.MatchPotion):Connect(function()
+		applyHealth(player, false)
 	end)
 end
 

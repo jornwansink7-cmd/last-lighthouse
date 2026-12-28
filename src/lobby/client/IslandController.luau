@@ -13,6 +13,8 @@ local Enchantments = require(ReplicatedStorage.Shared.Config.Enchantments)
 local IslandNature = require(script.Parent.IslandNature)
 local LobbyModelBuilder = require(script.Parent.LobbyModelBuilder)
 local LobbyModels = require(ReplicatedStorage.Shared.Config.LobbyModels)
+local FrogBrewer = require(script.Parent.FrogBrewer)
+local Potions = require(ReplicatedStorage.Shared.Config.Potions)
 local FireEffect = require(script.Parent.FireEffect)
 local RestoreAnimation = require(script.Parent.RestoreAnimation)
 local RestoreCamera = require(script.Parent.RestoreCamera)
@@ -29,7 +31,8 @@ local player = Players.LocalPlayer
 
 type Spot = {
 	index: number,
-	upgrade: Upgrades.UpgradeConfig,
+	id: string, -- key in LobbyModels.spots: the upgrade, or one of its `also`
+	main: boolean, -- the upgrade itself: the camera flies there
 	folder: Instance,
 	broken: Model,
 	restored: Model,
@@ -50,10 +53,10 @@ end
 -- Bought at the ghost fisherman (his menu is open): the menu closes, the camera flies to the spot to
 -- watch, and afterwards the menu opens again.
 local function playRestoreEffect(spot: Spot)
-	local watching = UpgradeMenuController.isOpen()
+	local watching = spot.main and UpgradeMenuController.isOpen()
 	if watching then
 		UpgradeMenuController.close()
-		RestoreCamera.start(spot.broken, spot.restored, LobbyModels.spots[spot.upgrade.id].position)
+		RestoreCamera.start(spot.broken, spot.restored, LobbyModels.spots[spot.id].position)
 	end
 	RestoreAnimation.play(spot.broken, spot.restored, function()
 		setShown(spot, spot.broken, false)
@@ -89,28 +92,31 @@ local function refresh()
 	shownBought = bought
 end
 
-local function findSpot(folder: Instance, index: number, upgrade: Upgrades.UpgradeConfig): Spot?
-	local spotFolder = folder:WaitForChild(upgrade.id, 10)
+local function findSpot(folder: Instance, index: number, id: string, main: boolean): Spot?
+	local spotFolder = folder:WaitForChild(id, 10)
 	if not spotFolder then
-		warn(`[IslandController] no models for upgrade "{upgrade.id}"`)
+		warn(`[IslandController] no models for upgrade "{id}"`)
 		return nil
 	end
 	local broken = spotFolder:WaitForChild("Broken") :: Model
 	local restored = spotFolder:WaitForChild("Restored") :: Model
-	LobbyModelBuilder.dress(upgrade.id, broken, restored)
-	if upgrade.id == Chests.upgradeId then
+	LobbyModelBuilder.dress(id, broken, restored)
+	if id == Chests.upgradeId then
 		SmithyScene.start(restored)
-	elseif upgrade.id == Reroll.upgradeId then
+	elseif id == Reroll.upgradeId then
 		task.spawn(CrowTrader.start, restored)
-	elseif upgrade.id == Enchantments.upgradeId then
+	elseif id == Enchantments.upgradeId then
 		task.spawn(Wizard.start, restored)
-	elseif upgrade.id == CAMPFIRE_ID then
+	elseif id == Potions.upgradeId then
+		task.spawn(FrogBrewer.start, restored)
+	elseif id == CAMPFIRE_ID then
 		task.spawn(FireEffect.start, restored)
 	end
 
 	local spot: Spot = {
 		index = index,
-		upgrade = upgrade,
+		id = id,
+		main = main,
 		folder = spotFolder,
 		broken = broken,
 		restored = restored,
@@ -122,11 +128,17 @@ function IslandController:Start()
 	task.spawn(IslandNature.start)
 	local folder = workspace:WaitForChild("Lobby"):WaitForChild("Upgrades")
 	for index, upgrade in Upgrades.list do
-		local spot = findSpot(folder, index, upgrade)
-		if spot then
-			table.insert(spots, spot)
-			-- Until the data has loaded, everything looks broken.
-			setShown(spot, spot.restored, false)
+		local ids = { upgrade.id }
+		for _, id in (upgrade.also or {}) :: { string } do
+			table.insert(ids, id)
+		end
+		for _, id in ids do
+			local spot = findSpot(folder, index, id, id == upgrade.id)
+			if spot then
+				table.insert(spots, spot)
+				-- Until the data has loaded, everything looks broken.
+				setShown(spot, spot.restored, false)
+			end
 		end
 	end
 	player:GetAttributeChangedSignal(PlayerAttr.UpgradesBought):Connect(refresh)
