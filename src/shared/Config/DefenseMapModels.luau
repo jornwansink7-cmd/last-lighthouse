@@ -7,7 +7,7 @@
 --   bridge       over every part in Map.Moat.Bridges (and the rails inside it)
 --   Map.Props    marker parts named after a model: the model stands on the marker, the blocks
 --                inside the marker are its placeholder
--- Models look along -Z; `turn` (degrees round Y) points the lighthouse door at the sea (+Z).
+-- Models look along -Z; `turn` (degrees round Y) points the lighthouse door at the front (+Z).
 
 export type MapModels = {
 	texture: string, -- the texture of the Studio import of that set
@@ -39,9 +39,10 @@ local DefenseMapModels = {
 	TEXTURE_B = "rbxassetid://104320290040093", -- texture of the import of assets/models/defense/DefenseB.fbx
 	TEXTURE_C = "rbxassetid://137340582252619", -- texture of the import of assets/models/defense/DefenseC.fbx
 	TEXTURE_D = "rbxassetid://133563044107864", -- texture of the import of assets/models/defense/DefenseD.fbx
-	TEXTURE_E = "rbxassetid://107761552464908", -- texture of the import of assets/models/defense/DefenseE.fbx (decoration of every map, the zombie boat)
+	TEXTURE_E = "rbxassetid://107761552464908", -- texture of the import of assets/models/defense/DefenseE.fbx (decoration of every map)
 	TEXTURE_F = "rbxassetid://82444407982652", -- texture of the import of assets/models/defense/DefenseF.fbx (spawn holes, gate, jungle bridges, void path)
 	TEXTURE_G = "rbxassetid://92512631072824", -- texture of the import of assets/models/defense/DefenseG.fbx (one landmark behind every map)
+	TEXTURE_H = "", -- texture of the import of assets/models/defense/DefenseH.fbx (the land in front of the field)
 }
 
 DefenseMapModels.maps = {
@@ -70,7 +71,7 @@ DefenseMapModels.doors = {
 	TheAbyss = { panel = rgb(109, 73, 146), panelDark = rgb(81, 56, 112), trim = rgb(56, 50, 73), metal = rgb(168, 140, 196), glow = rgb(235, 130, 255), light = 0.6, porch = 2.8 },
 } :: { [string]: Door }
 
--- The models of set DefenseE (extra decoration on every map, the zombie boat): they use TEXTURE_E.
+-- The models of set DefenseE (extra decoration on every map): they use TEXTURE_E.
 local decor: { [string]: boolean } = {}
 for _, id in { "Anchor", "Balloon", "BambooScaffold", "BrokenScaffold", "CagePost", "Canoe", "ChainPillar", "Coffins", "DesertTent", "DivingBell", "FishingHut", "Fountain", "GhostJetty", "GhostWell", "LavaVent", "MarketStall", "MineCart", "MineScaffold", "MoonAntenna", "MoonContainer", "MoonLander", "NeonBarrier", "NeonJetty", "NeonScaffold", "NeonVending", "PolarJetty", "PotCart", "SeaPipes", "Sled", "StiltHut", "Windmill", "ZombieBoat" } do
 	decor[id] = true
@@ -89,6 +90,12 @@ for _, id in { "NeonHighrise", "VolcanoPeak", "MoonRocket", "IceArch", "Shipwrec
 	landmarks[id] = true
 end
 
+-- The models of set DefenseH (what stands on the land in front of the field): they use TEXTURE_H.
+local land: { [string]: boolean } = {}
+for _, id in { "MetroTrack", "MetroStation", "LavaCone", "BasaltColumns", "CharredTree", "SatelliteWreck", "MoonArch", "FrozenShip", "GlacierTooth", "SubmarineWreck", "GiantCoral", "TubeSponge", "BuriedPharaoh", "RuinWall", "Mausoleum", "AngelStatue", "TwistedTree", "GiantTree" } do
+	land[id] = true
+end
+
 -- The texture of a model on this map.
 function DefenseMapModels.textureOf(config: MapModels, modelId: string): string
 	if decor[modelId] then
@@ -97,6 +104,8 @@ function DefenseMapModels.textureOf(config: MapModels, modelId: string): string
 		return DefenseMapModels.TEXTURE_F
 	elseif landmarks[modelId] then
 		return DefenseMapModels.TEXTURE_G
+	elseif land[modelId] then
+		return DefenseMapModels.TEXTURE_H
 	end
 	return config.texture
 end

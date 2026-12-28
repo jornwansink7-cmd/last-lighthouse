@@ -184,7 +184,7 @@ local DefenseLocations = {
 			map = "TheAbyss",
 			skin = { body = rgb(35, 25, 50), bodyMix = 0.8, eyes = rgb(255, 60, 110), piece = "Horns", pieceColor = rgb(150, 70, 235) },
 			dark = true,
-			flashlightBrightness = 22,
+			flashlightBrightness = 16,
 			enemyGlow = { color = rgb(170, 90, 255), range = 16, brightness = 2.2 },
 			ghosts = true,
 			names = { Walker = "Schaduwwezen", Runner = "Schaduwrenner", Flyer = "Schaduwvlieger", Climber = "Schaduwspin", Spitter = "Oogmonster", Exploder = "Vloekbol", ShieldBearer = "Zwarte ridder", Healer = "Schaduwpriester", Giant = "Schaduwreus" },
