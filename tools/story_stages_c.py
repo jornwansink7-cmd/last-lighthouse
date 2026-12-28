@@ -146,8 +146,8 @@ def stage12():
         ts=[a+k*TWO for k in range(3) if a+k*TWO<=T+0.2]
         higher=[t for t in ts if rad(t)+W<r]                    # windings further in than this point
         if len(higher)==len(ts):                                # outside the lowest winding: down to the sea
-            d=r-(rad(ts[0])+W); base=hgt(ts[0])-1-d*1.6+2*noise(x//4*4,z//4*4,2)
-            return base if d<16 and base>-8 else None
+            d=r-(rad(ts[0])+W); base=hgt(ts[0])-1-d*0.35+noise(x//4*4,z//4*4,2)
+            return base if d<11 and ts[0]>2.5 else None         # sheer: a slope there is a way up round the path
         if higher: return max(hgt(t) for t in higher)-1.5
         return TOP-1                                            # inside the last winding
     def look(top,x,z):

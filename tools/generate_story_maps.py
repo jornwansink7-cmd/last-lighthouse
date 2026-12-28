@@ -689,8 +689,9 @@ def shed_blocks(w,d,h,wall_c,roof_c):
 
 def stage2():
     rng=random.Random(22)
-    LEVELS=[1.5,6,14,22,30]; WALLS=[-102,-67,-32,3]
-    RAMPS=[(-60,-115,-90,1.5,6),(60,-80,-55,6,14),(-60,-45,-20,14,22),(60,-10,15,22,30)]
+    LEVELS=[1.5,13.5,25.5,37.5,49.5]   # 12 studs a ledge: players jump 7.2, so only the ramps lead up
+    WALLS=[-102,-67,-32,3]
+    RAMPS=[(x,z,z+25,LEVELS[i],LEVELS[i+1]) for i,(x,z) in enumerate([(-60,-115),(60,-80),(-60,-45),(60,-10)])]
     PATH=[(0,-138),(-30,-118),(-60,-112),(-60,-92),(60,-86),(60,-78),(60,-57),(-60,-50),(-60,-43),(-60,-22),(60,-15),(60,-8),(60,13),(30,40),(0,74)]
     HUT=(0,88)
     ROCK_C=c(118,108,98); ROCK_D=c(96,88,82); MOSS=c(96,112,72)
@@ -737,10 +738,10 @@ def stage2():
     for s in (-1,1):
         for (ax,az),(bx,bz) in zip(edge,edge[1:]):
             l=math.hypot(bx-ax,bz-az)+1; turn=math.degrees(math.atan2(s*(bx-ax),bz-az))
-            walls.append(wall("Wall",(1,70,l),(s*(ax+bx)/2,35,(az+bz)/2),turn))
-        walls.append(wall("Wall",(20,70,1),(s*(edge[0][0]+9.5),35,-117)))   # from the rock out over the sea
-        walls.append(wall("Wall",(2,70,60),(s*80.5,35,-145)))
-    walls.append(wall("Wall",(170,70,2),(0,35,133)))
+            walls.append(wall("Wall",(1,96,l),(s*(ax+bx)/2,38,(az+bz)/2),turn))
+        walls.append(wall("Wall",(20,96,1),(s*(edge[0][0]+9.5),38,-117)))   # from the rock out over the sea
+        walls.append(wall("Wall",(2,96,60),(s*80.5,38,-145)))
+    walls.append(wall("Wall",(170,96,2),(0,38,133)))
 
     # harbour: a short pier and the boat
     harbour=[pier(30,0.9,-152)]
@@ -795,10 +796,10 @@ def stage2():
 
     def spawns(points): return [(x,top_at(x,z)+1,z) for x,z in points]
     zones=[
-        zone("Zone1",(-10,12,-86),(60,14,22),spawns([(55,-80),(40,-95),(70,-88)])),
-        zone("Zone2",(10,20,-50),(60,14,22),spawns([(-55,-58),(-40,-42),(-70,-48)])),
-        zone("Zone3",(-10,28,-15),(60,14,22),spawns([(55,-22),(40,-6),(70,-14)])),
-        zone("Zone4",(45,36,28),(40,14,24),spawns([(-40,60),(-10,110),(40,95)])),
+        zone("Zone1",(-10,LEVELS[1]+6,-86),(60,14,22),spawns([(55,-80),(40,-95),(70,-88)])),
+        zone("Zone2",(10,LEVELS[2]+6,-50),(60,14,22),spawns([(-55,-58),(-40,-42),(-70,-48)])),
+        zone("Zone3",(-10,LEVELS[3]+6,-15),(60,14,22),spawns([(55,-22),(40,-6),(70,-14)])),
+        zone("Zone4",(45,LEVELS[4]+6,28),(40,14,24),spawns([(-40,60),(-10,110),(40,95)])),
     ]
     search=[folder("Parts",[folder("Items",items),goal,model("Spawns",[hidden(f"Spawn{i+1}",(2,1,2),p) for i,p in enumerate(spawns([(-60,112),(60,40),(0,125)]))])]),
             folder("Radio",[radio])]

@@ -62,11 +62,12 @@ def stage6():
         d,y,pz=best
         if d<5.5: return y
         if z<pz: h=max(2,y-(d-5.5)*1.6) if x>-92 else 2
-        else: h=y+(d-5.5)*2.2
+        elif y<=2 and z<-104: h=2                  # the beach runs on to the foot of the path
+        else: h=y+12+(d-5.5)*1.4                   # a wall above the path, higher than you can jump
         h=min(h,54+5*noise(x,z))
         if x>88: h-= (x-88)*2.2                    # steep sides into the sea
         if z>128: h=min(h,54)-(z-128)*2.2
-        if d>7: h=round(h/3)*3                     # rock in big steps (fewer parts)
+        if d>5.5: h=math.ceil(h/3)*3                     # rock in big steps (fewer parts)
         return h if h>-10 else None
     def rock_look(top,x,z):
         return ("Rock",MOUNTAIN if noise(x//16*16,z//8*8)>-0.4 else ROCK_B,ROCK)
@@ -105,6 +106,20 @@ def stage6():
     def top_at(x,z): return round((outside(x,z) or 0)*2)/2
 
     walls=[wall("Wall",(2,90,340),(s*(127 if s>0 else 124),40,-10)) for s in (-1,1)]+[wall("Wall",(260,90,2),(0,40,z)) for z in (-176,154)]
+    # the low side of the path: a rope rail with an invisible wall, so nobody climbs in or falls off
+    def on_path(x,z): return z>=-114 and not in_box(x,z) and x>-92 and path_dist(x,z,[(p[0],p[1]) for p in PATH])<5.5
+    def path_low(x,z,nx,nz):
+        y=outside(x,z); n=outside(nx,nz)
+        return on_path(x,z) and y>2.4 and not on_path(nx,nz) and not in_box(nx,nz) and (n is None or n<y+9)
+    rail=[]
+    for x in range(-90,96,4):
+        for z in range(-114,-54,4):
+            for dx,dz in ((4,0),(-4,0),(0,4),(0,-4)):
+                if path_low(x,z,x+dx,z+dz):
+                    y=outside(x,z); size=(0.6,16,4.6) if dx else (4.6,16,0.6); at=(x+dx/2,y+7,z+dz/2)
+                    walls.append(wall("Wall",size,at))
+                    rail.append(part("Post",(0.5,3,0.5),(at[0],y+1.4,at[2]),WOOD_DARK,WOOD,props={"CastShadow":False}))
+                    rail.append(part("Rope",(0.25,0.25,4) if dx else (4,0.25,0.25),(at[0],y+2.5,at[2]),c(150,132,96),FABRIC,GHOST))
     # above the zigzag path nobody falls off by accident at the ends
     harbour=[pier(30,0.9,-158)]
 
