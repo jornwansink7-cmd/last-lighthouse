@@ -33,7 +33,7 @@ local VoxelMaterials = {
 	-- The sea and other water: parts with one of these names and one of these materials get moving voxels on top, and around the camera
 	-- blocks go up and down like waves.
 	sea = {
-		names = { "Sea", "WaterTop", "Swamp" },
+		names = { "Sea", "WaterTop", "Swamp", "Electric", "Shallows", "Slime" },
 		materials = { Enum.Material.Glass, Enum.Material.SmoothPlastic }, -- (in some Defense maps the "Sea" is sand or ice)
 		texture = "rbxassetid://130173558782896",
 		layers = { -- two pictures that slide over each other (studs per second); mix: from the colour of the

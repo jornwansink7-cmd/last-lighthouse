@@ -356,6 +356,13 @@ def boards(f,width,length,top,color,rng,every=2.4):
         z+=every
     return out
 
+def table(f,w,d,top,color=None):
+    """A wooden table: a top with a rim, four legs, a map and a mug."""
+    col=color or WOOD_C; out=[f.part("Table",(w,0.4,d),(0,top-0.2,0),col,WOOD),f.part("TableRim",(w-0.6,0.4,d-0.6),(0,top-0.5,0),shade(col,0.8),WOOD,GHOST)]
+    out+=[f.part("TableLeg",(0.4,top-0.4,0.4),(a*(w/2-0.4),(top-0.4)/2,b*(d/2-0.4)),shade(col,0.7),WOOD) for a in (-1,1) for b in (-1,1)]
+    return out+[f.part("Chart",(w*0.4,0.08,d*0.6),(-w*0.15,top+0.04,0),c(206,190,146),SMOOTH,GHOST),f.part("ChartSea",(w*0.2,0.08,d*0.3),(-w*0.15,top+0.08,0.1),c(96,140,140),SMOOTH,GHOST),
+                f.part("Mug",(0.4,0.5,0.4),(w*0.3,top+0.25,0),c(150,70,60),SMOOTH,GHOST)]
+
 PALMS=[("PalmTall",13,3.5),("PalmBent",11,5.5)]  # height and bend, as in story_map_shapes_d.py
 
 def palm(x,y,z,rng):
@@ -1148,7 +1155,7 @@ def stage5():
     deco=[]
     cz1=sz-L/2+14
     df=Frame(sx,DECK,cz1-0.5,0)
-    cabin_door=model("CabinDoor",[df.part("Door",(4.8,6.4,0.4),(0,3.2,0),c(40,46,50),PLANKS,children=[looks("Door")]),
+    cabin_door=model("CabinDoor",[df.part("Door",(4.8,6.4,0.4),(0,3.2,0),c(40,46,50),PLANKS,children=[looks("ShipDoor")]),
         df.part("Lock",(0.8,1,0.6),(-1.6,3.2,0.45),c(150,140,90),METAL,children=[looks("Padlock")]),
         df.part("Hinge",(0.2,6.4,0.2),(2.4,3.2,0),c(255,80,80),props=HIDDEN)])
     ty,tz=DECK+2.6,cz1-7
@@ -1190,7 +1197,7 @@ def stage5():
             deco+=[f.part("Standing",(2.4,4.5,1.2),(0,2.25,0),grey,SLATE),f.part("StandingFoot",(3,0.9,1.8),(0.1,0.4,0),shade(grey,0.85),SLATE,GHOST),
                    f.part("StandingTop",(1.6,0.7,1),(-0.2,4.7,0),shade(grey,1.1),SLATE,GHOST),f.part("StandingSide",(0.5,2,1),(1.35,1.7,0),shade(grey,0.92),SLATE,GHOST),
                    f.part("StandingSide",(0.4,1.4,0.9),(-1.3,3.1,0),shade(grey,1.08),SLATE,GHOST),f.part("Moss",(1.3,0.25,1.3),(0.5,4.45,0),c(88,110,66),GRASS,GHOST)]
-            marks.append(f.part(f"Mark{i+1}",(1.4,1.4,0.1),(0,2.8,0.66),c(255,255,255),props=GHOST))
+            marks.append(f.part(f"Mark{i+1}",(1.4,1.4,0.1),(0,2.8,0.66),c(150,255,210),NEON,props=GHOST,children=[looks("Mark")]))
     reveal=cf.part("Reveal",(1.2,0.4,0.6),(0,2.2,-5),c(200,180,90),METAL,children=[looks("Key")])
 
     lanterns=[]

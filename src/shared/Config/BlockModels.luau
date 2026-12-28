@@ -6,12 +6,13 @@
 export type Block = {
 	at: Vector3, -- from the middle of the part, in studs (relative: in shares of the part's size)
 	size: Vector3,
-	color: Color3?, -- nil: the colour of the part, times `shade`
+	color: Color3?, -- nil: the colour of the part, times `shade`; it glows while the part is Neon
 	shade: number?,
 	glow: boolean?,
 }
 export type BlockModel = {
 	relative: boolean?, -- the model grows with the part (planks and stones of all sizes)
+	drift: number?, -- the blocks float up and down this many studs (a cloud)
 	keep: boolean?, -- the part stays visible (a note with its text): the blocks are only a frame
 	blocks: { Block },
 }
@@ -175,8 +176,18 @@ local BlockModels: { [string]: BlockModel } = {
 		tint(-0.14, -0.26, 0, 0.66, 0.4, 1.08, 1.06),
 		tint(0.36, -0.22, 0, 0.24, 0.46, 0.96, 0.92),
 	} },
-	-- A ship's door: boards with iron bands (any size, front on Z).
+	-- A wooden door: boards with iron bands (any size, front on Z).
 	Door = { relative = true, blocks = {
+		tint(-0.375, 0, 0, 0.23, 1, 0.8, 1.5),
+		tint(-0.125, 0, 0, 0.23, 0.98, 0.95, 1.8),
+		tint(0.125, 0, 0, 0.23, 1, 0.8, 1.6),
+		tint(0.375, 0, 0, 0.23, 0.98, 0.95, 1.9),
+		tint(0, 0, 0, 0.98, 0.96, 0.5, 0.7),
+		{ at = Vector3.new(0, 0.32, 0), size = Vector3.new(1, 0.07, 1.4), color = DARK },
+		{ at = Vector3.new(0, -0.32, 0), size = Vector3.new(1, 0.07, 1.4), color = DARK },
+	} },
+	-- The door of the ghost ship: the same with a light behind it (any size, front on Z).
+	ShipDoor = { relative = true, blocks = {
 		tint(-0.375, 0, 0, 0.23, 1, 0.8, 1.5),
 		tint(-0.125, 0, 0, 0.23, 0.98, 0.95, 1.8),
 		tint(0.125, 0, 0, 0.23, 1, 0.8, 1.6),
@@ -198,6 +209,99 @@ local BlockModels: { [string]: BlockModel } = {
 		{ at = Vector3.new(0, 0.44, -0.5), size = Vector3.new(0.07, 0.09, 0.8), color = RED },
 		{ at = Vector3.new(0.52, -0.3, 0), size = Vector3.new(0.05, 0.3, 0.9), color = PAPER_DARK },
 		{ at = Vector3.new(-0.3, -0.54, 0), size = Vector3.new(0.35, 0.08, 0.9), color = PAPER_DARK },
+	} },
+	-- A cloud of spores: open blocks that float (any size, the part is as see-through as the cloud).
+	Cloud = { relative = true, drift = 0.5, blocks = {
+		tint(0, 0, 0, 0.5, 0.45, 0.5, 1),
+		tint(-0.36, -0.12, 0.1, 0.2, 0.34, 0.4, 0.9),
+		tint(0.36, 0.08, -0.08, 0.2, 0.3, 0.42, 1.08),
+		tint(0.06, -0.08, 0.36, 0.42, 0.34, 0.2, 0.94),
+		tint(-0.08, 0.02, -0.36, 0.36, 0.28, 0.2, 1.05),
+		tint(0.05, 0.34, 0.04, 0.3, 0.2, 0.32, 1.15),
+		tint(0.42, 0.42, 0.36, 0.1, 0.1, 0.1, 1.25),
+		tint(-0.42, 0.36, -0.34, 0.12, 0.12, 0.12, 1.25),
+	} },
+	-- A sign that only your flashlight shows (front on Z, 2 x 2).
+	Mark = { relative = true, blocks = {
+		tint(0, 0, 0, 0.14, 0.94, 1, 1),
+		tint(-0.22, 0.28, 0, 0.3, 0.14, 1, 1),
+		tint(-0.36, 0.12, 0, 0.14, 0.2, 1, 1),
+		tint(0.22, -0.02, 0, 0.3, 0.14, 1, 1),
+		tint(0.36, -0.18, 0, 0.14, 0.2, 1, 1),
+		tint(-0.2, -0.4, 0, 0.26, 0.14, 1, 1),
+	} },
+	-- A switch on a wall or a box; the handle shows its colour (front on Z).
+	Switch = { relative = true, blocks = {
+		{ at = Vector3.new(0, 0, -0.2), size = Vector3.new(1.2, 1.1, 0.6), color = DARK },
+		{ at = Vector3.new(0, 0.5, 0), size = Vector3.new(1, 0.1, 0.9), color = BRASS },
+		{ at = Vector3.new(0, -0.5, 0), size = Vector3.new(1, 0.1, 0.9), color = BRASS },
+		tint(0, 0, 0.2, 0.5, 0.7, 0.6, 1),
+		tint(0, 0.2, 0.7, 0.36, 0.3, 0.6, 1.1),
+	} },
+	-- A roll of paper with a red ribbon. (part 0.9 x 0.9 x 2.4)
+	Scroll = { blocks = {
+		block(0, 0, 0, 0.7, 0.5, 2.2, PAPER),
+		block(0, 0, 0, 0.5, 0.7, 2.2, PAPER_DARK),
+		block(0, 0, 0, 0.8, 0.8, 0.35, RED),
+		block(0, 0, 1.15, 0.4, 0.4, 0.15, WOOD_DARK),
+		block(0, 0, -1.15, 0.4, 0.4, 0.15, WOOD_DARK),
+	} },
+	-- A brass spyglass. (part 0.9 x 0.9 x 3)
+	Spyglass = { blocks = {
+		block(0, 0, -0.9, 0.9, 0.9, 1.2, WOOD),
+		block(0, 0, 0.1, 0.7, 0.7, 1, BRASS),
+		block(0, 0, 1, 0.5, 0.5, 0.9, rgb(226, 186, 96)),
+		block(0, 0, -1.5, 1.05, 1.05, 0.2, BRASS),
+		block(0, 0, -0.35, 0.95, 0.95, 0.15, BRASS),
+		block(0, 0, 0.6, 0.75, 0.75, 0.15, DARK),
+		block(0, 0, 1.5, 0.6, 0.6, 0.15, DARK),
+		block(0, 0, -1.6, 0.7, 0.7, 0.05, rgb(150, 210, 230)),
+	} },
+	-- The stand with the wick in a lantern house. (part 1.4 x 2.6 x 1.4)
+	Brazier = { blocks = {
+		block(0, -1.15, 0, 1.5, 0.3, 1.5, DARK),
+		block(0, -0.3, 0, 0.6, 1.5, 0.6, WOOD),
+		block(0, 0.55, 0, 1.2, 0.3, 1.2, BRASS),
+		block(0, 0.85, 0.5, 1.2, 0.4, 0.2, BRASS),
+		block(0, 0.85, -0.5, 1.2, 0.4, 0.2, BRASS),
+		block(0.5, 0.85, 0, 0.2, 0.4, 0.8, BRASS),
+		block(-0.5, 0.85, 0, 0.2, 0.4, 0.8, BRASS),
+		block(0, 0.95, 0, 0.3, 0.5, 0.3, INK),
+	} },
+	-- The big lamp of a lantern house: panes in the colour of the part, dark ribs (any size).
+	Lamp = { relative = true, blocks = {
+		tint(0, 0, 0, 0.8, 0.8, 0.8, 1),
+		{ at = Vector3.new(0, 0.45, 0), size = Vector3.new(1, 0.1, 1), color = DARK },
+		{ at = Vector3.new(0, -0.45, 0), size = Vector3.new(1, 0.1, 1), color = DARK },
+		{ at = Vector3.new(0.42, 0, 0.42), size = Vector3.new(0.12, 0.9, 0.12), color = DARK },
+		{ at = Vector3.new(-0.42, 0, 0.42), size = Vector3.new(0.12, 0.9, 0.12), color = DARK },
+		{ at = Vector3.new(0.42, 0, -0.42), size = Vector3.new(0.12, 0.9, 0.12), color = DARK },
+		{ at = Vector3.new(-0.42, 0, -0.42), size = Vector3.new(0.12, 0.9, 0.12), color = DARK },
+	} },
+	-- An old radio (front on Z). (part 2.6 x 1.6 x 1.3)
+	Radio = { blocks = {
+		block(0, 0, 0, 2.6, 1.5, 1.2, rgb(126, 82, 50)),
+		block(0, 0.75, 0, 2.8, 0.2, 1.4, WOOD_DARK),
+		block(0, -0.75, 0, 2.8, 0.2, 1.4, WOOD_DARK),
+		block(-0.6, 0, 0.62, 1, 1, 0.1, BRASS),
+		block(-0.6, 0.25, 0.68, 0.8, 0.15, 0.1, INK),
+		block(-0.6, -0.05, 0.68, 0.8, 0.15, 0.1, INK),
+		block(-0.6, -0.35, 0.68, 0.8, 0.15, 0.1, INK),
+		block(0.35, -0.4, 0.65, 0.3, 0.3, 0.2, BRASS),
+		block(0.95, -0.4, 0.65, 0.3, 0.3, 0.2, BRASS),
+		block(0, 1, 0, 1.4, 0.15, 0.2, BRASS),
+	} },
+	-- A bucket with water. (part 1.4 x 1.4 x 1.4)
+	Bucket = { blocks = {
+		block(0, -0.6, 0, 1, 0.2, 1, DARK),
+		block(0.55, 0, 0, 0.2, 1.3, 1.2, STEEL),
+		block(-0.55, 0, 0, 0.2, 1.3, 1.2, STEEL),
+		block(0, 0, 0.55, 1, 1.3, 0.2, STEEL),
+		block(0, 0, -0.55, 1, 1.3, 0.2, STEEL),
+		block(0, 0.3, 0, 0.9, 0.1, 0.9, rgb(70, 160, 190)),
+		block(0, 1.1, 0, 1.3, 0.12, 0.12, DARK),
+		block(0.6, 0.85, 0, 0.12, 0.5, 0.12, DARK),
+		block(-0.6, 0.85, 0, 0.12, 0.5, 0.12, DARK),
 	} },
 }
 

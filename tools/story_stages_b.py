@@ -469,9 +469,10 @@ def stage9():
         (ax,az,ar),(bx,bz,br)=ISLES[a],ISLES[b]; l=math.hypot(bx-ax,bz-az); ux,uz=(bx-ax)/l,(bz-az)/l
         s,e=ar-4,l-br+4; mx,mz=ax+ux*(s+e)/2,az+uz*(s+e)/2; t=math.degrees(math.atan2(ux,uz))
         deck.append(part("Jetty",(5,0.6,e-s),(mx,TOP+0.1,mz),WOOD_C,PLANKS,turn=t))
+        deck+=boards(Frame(mx,0,mz,t),5,e-s,TOP+0.4,WOOD_C,random.Random(int(mx*3+mz)))
         d=s+3
         while d<e:
-            for k in (-2.3,2.3): deck.append(part("Pile",(0.7,5.4,0.7),(ax+ux*d-uz*k,TOP-2,az+uz*d+ux*k),WOOD_DARK,WOOD,props={"CastShadow":False}))
+            for k in (-2.3,2.3): deck.append(part("Pile",(0.7,5.4,0.7),(ax+ux*d-uz*k,TOP-2,az+uz*d+ux*k),WOOD_DARK,WOOD,props={"CastShadow":False})); deck.append(part("PostHead",(0.9,0.5+0.4*(int(d)%2),0.9),(ax+ux*d-uz*k,TOP+0.8,az+uz*d+ux*k),shade(WOOD_DARK,1.2),WOOD,GHOST,turn=t))
             d+=9
         # a small lamp on a post on both sides, so you see the jetty from afar
         for q,k in ((s+4,-2.3),(e-4,2.3)):
@@ -480,12 +481,12 @@ def stage9():
         # a fishing platform half way, on the lagoon side
         if "Mid" not in (a,b) and (a,b) not in (("SE","S"),("NW","N")):
             side=1 if (C[0]-mx)*(-uz)+(C[1]-mz)*ux>0 else -1; nx,nz=-uz*side,ux*side
-            deck.append(part("Platform",(7,0.6,7),(mx+nx*5.6,TOP+0.1,mz+nz*5.6),WOOD_C,PLANKS,turn=t)); ends.append((mx,mz,nx,nz,t))
+            deck.append(part("Platform",(7,0.6,7),(mx+nx*5.6,TOP+0.1,mz+nz*5.6),WOOD_C,PLANKS,turn=t)); deck+=boards(Frame(mx+nx*5.6,0,mz+nz*5.6,t+90),7,6,TOP+0.4,WOOD_C,random.Random(int(mx))); ends.append((mx,mz,nx,nz,t))
     spots=[]; deco=[]; props=[]
     for i,(mx,mz,nx,nz,t) in enumerate(ends):
         spots.append(part(f"Spot{i+1}",(1,1,1),(mx+nx*10.5,WATER+0.5,mz+nz*10.5),RED,PLASTIC,props=GHOST))
         deco+=[part("Rod",(0.25,0.25,6),(mx+nx*7.5,TOP+2.6,mz+nz*7.5),c(150,110,70),WOOD,props=GHOST,turn=math.degrees(math.atan2(nx,nz)),tilt=-28),
-               part("Bucket",(1.4,1.4,1.4),(mx+nx*5+ny_(nx,nz)[0]*2,TOP+1.1,mz+nz*5+ny_(nx,nz)[1]*2),c(90,110,120),METAL)]
+               part("Bucket",(1.4,1.4,1.4),(mx+nx*5+ny_(nx,nz)[0]*2,TOP+1.1,mz+nz*5+ny_(nx,nz)[1]*2),c(90,110,120),METAL,children=[looks("Bucket")])]
     # antennas with their switches
     def antenna_blocks(f):
         m=c(150,154,160); out=[f.part("Mast",(1,20,1),(0,10,0),m,METAL),f.part("Foot",(4,1,4),(0,0.5,0),STONE,CONCRETE)]
@@ -495,7 +496,7 @@ def stage9():
     for i,n in enumerate(("SW","NE","E")):
         x,z,_=ISLES[n]; face=math.degrees(math.atan2(C[0]-x,C[1]-z)); f=Frame(x,top_at(x,z),z,face)
         props.append(prop("AntennaMast",x,top_at(x,z),z,face,antenna_blocks))
-        switches.append(f.part(f"Switch{i+1}",(1,1.4,0.4),(0,3,2.0),c(200,60,50),NEON))
+        switches.append(f.part(f"Switch{i+1}",(1,1.4,0.4),(0,3,2.0),c(200,60,50),NEON,children=[looks("Switch")]))
     # the radio shack in the middle: a table under a roof
     m=Frame(C[0],TOP,C[1]+3,180)
     def shack_blocks(f):
@@ -503,7 +504,7 @@ def stage9():
         return out+[f.part("Roof",(13,0.8,10),(0,8.4,0),c(70,110,112),PLANKS,tilt=6),f.part("Back",(10,5,0.6),(0,2.5,-3.6),WOOD_C,PLANKS),f.part("Table",(6,0.5,2.6),(0,2.7,-2),WOOD_C,WOOD),
                     f.part("LanternGlow",(0.9,0.9,0.9),(3.6,7,0),WARM,NEON,props=GHOST,children=[light(24,1.1,WARM)])]
     props.append(prop("RadioShack",C[0],TOP,C[1]+3,180,shack_blocks))
-    radio=model("Radio",[m.part("Body",(2.6,1.6,1.3),(0,3.75,-2),c(60,74,70),METAL),m.part("Dial",(0.6,0.6,0.15),(0.6,3.8,-1.3),c(230,200,120),NEON,props=GHOST)])
+    radio=model("Radio",[m.part("Body",(2.6,1.6,1.3),(0,3.75,-2),c(60,74,70),METAL,children=[looks("Radio")]),m.part("Dial",(0.6,0.6,0.15),(0.6,3.8,-1.3),c(230,200,120),NEON,props=GHOST)])
     def coral_blocks(f):
         col=c(240,120,190); return [f.part("Stem",(1,4,1),(0,2,0),col,NEON,props=dict(GHOST),children=[light(14,0.7,col)]),f.part("Arm",(0.7,3,0.7),(1.2,2.6,0),col,NEON,props=GHOST,roll=-40),f.part("Arm",(0.7,2.4,0.7),(-1,2.8,0.4),col,NEON,props=GHOST,roll=38)]
     for i in range(26):
