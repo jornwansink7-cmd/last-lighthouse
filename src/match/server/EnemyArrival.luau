@@ -4,8 +4,8 @@
 --     is a folder with attributes in the workspace that the clients draw (defense/client/
 --     ArrivalController); this module picks the landing spots and moves the passengers. Until its turn a
 --     passenger waits out of sight under the ground.
---   * Climbing up out of the ground (or lava, sand, dust) with a splash: the boss, the holes of a map and
---     maps without a ride.
+--   * Climbing up out of the ground (or lava, sand, dust) with a splash: the holes of a map, maps without
+--     a ride and whoever finds no room to land.
 -- Per map in Map.EnemySpawns: NumberValue RiseChance (at the points in Map.EnemySpawns.Front), Color3Value
 -- RiseColor (the splash). The other values are in Config/Enemies.arrival. Maps without these values:
 -- everyone just walks.
@@ -19,6 +19,7 @@ local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
 local VoxelMaterials = require(ReplicatedStorage.Shared.Config.VoxelMaterials)
 local BlockFx = require(script.Parent.BlockFx)
 local EnemyAI = require(script.Parent.EnemyAI)
+local WorldSound = require(script.Parent.WorldSound)
 
 type Rise = {
 	from: Vector3, -- the surface it comes up through
@@ -38,9 +39,10 @@ type Passenger = {
 	land: Vector3,
 }
 
--- A ride that others can still join (metro, ufo).
+-- A ride that others can still join (metro, ufo, whirlwind, coach, eye).
 type Ride = {
 	folder: Folder,
+	capacity: number, -- 1 = of a boss alone
 	startAt: number,
 	arriveAt: number,
 	closeAt: number, -- nobody gets on any more
@@ -168,6 +170,10 @@ local function clearGround(x: number, z: number, radius: number): Vector3?
 	return middle
 end
 
+local function isBoss(enemy: EnemyAI.Enemy): boolean
+	return enemy.roleId == "Boss"
+end
+
 local function pickLanding(zones: { Arrivals.Zone }, radius: number): Vector3?
 	for try = 1, Arrivals.tries do
 		local zone = zones[random:NextInteger(1, #zones)]
@@ -186,7 +192,7 @@ local function pickLanding(zones: { Arrivals.Zone }, radius: number): Vector3?
 			end
 		end
 	end
-	return nil
+	return if radius > Arrivals.clearRadius then pickLanding(zones, Arrivals.clearRadius) else nil
 end
 
 local function newRide(kind: string, attributes: { [string]: any }): Folder
@@ -220,7 +226,43 @@ end
 
 -- How many times bigger than an ordinary enemy.
 local function scaleOf(enemy: EnemyAI.Enemy): number
-	return math.max(1, enemy.config.size.Y / Arrivals.bodyHeight, enemy.config.size.X / Arrivals.bodyWidth)
+	local size = if isBoss(enemy) then enemy.model:GetExtentsSize() else enemy.config.size -- every boss has its own size
+	return math.clamp(math.max(size.Y / Arrivals.bodyHeight, size.X / Arrivals.bodyWidth), 1, Arrivals.maxScale)
+end
+
+-- Where this enemy lands: a boss needs more room and comes in front.
+local function landingFor(enemy: EnemyAI.Enemy, config: Arrivals.Arrival, radius: number?): Vector3?
+	if isBoss(enemy) then
+		return pickLanding({ config.zones[1] }, Arrivals.bossRadius)
+	end
+	return pickLanding(config.zones, radius or Arrivals.clearRadius)
+end
+
+-- Out of the field, seen from a landing spot at its edge.
+local function outwards(spot: Vector3): Vector3
+	return if math.abs(spot.X) > 120 and spot.Z < 95 then Vector3.new(math.sign(spot.X), 0, 0) else -INWARDS
+end
+
+-- Out of a doorway, down onto the street and on to `spot`, from `start` on.
+local function stepOut(start: number, inside: Vector3, door: Vector3, street: Vector3, spot: Vector3, walk: number, jumpTime: number): Passenger
+	local stepTime = (door - inside).Magnitude / walk
+	local walkTime = (spot - street).Magnitude / walk
+	return {
+		start = start,
+		duration = stepTime + jumpTime + walkTime,
+		land = spot,
+		path = function(_, time)
+			local past = time - start
+			if past < stepTime then
+				return inside:Lerp(door, past / stepTime), nil
+			elseif past < stepTime + jumpTime then
+				local jump = (past - stepTime) / jumpTime
+				local flat = door:Lerp(street, jump)
+				return Vector3.new(flat.X, door.Y + (street.Y - door.Y) * jump ^ 2, flat.Z), nil
+			end
+			return street:Lerp(spot, math.min((past - stepTime - jumpTime) / walkTime, 1)), nil
+		end,
+	}
 end
 
 local ride: { [string]: (enemy: EnemyAI.Enemy, config: Arrivals.Arrival, now: number) -> boolean } = {}
@@ -237,6 +279,7 @@ local function currentTrain(now: number): Ride
 	local folder = newRide("Metro", { StartAt = startAt, ArriveAt = arriveAt })
 	local new: Ride = {
 		folder = folder,
+		capacity = metro.capacity,
 		startAt = startAt,
 		arriveAt = arriveAt,
 		closeAt = arriveAt + metro.board,
@@ -327,25 +370,8 @@ function ride.Metro(enemy: EnemyAI.Enemy, config: Arrivals.Arrival, now: number)
 	else
 		local start = math.max(train.arriveAt + metro.doorDelay + metro.doorTime + math.floor(n / 2) * metro.exitGap, now + 0.1)
 		local inside = Vector3.new(x, floorY, metro.trackZ)
-		local door = Vector3.new(x, floorY, metro.trackZ - 4.5)
-		local stepTime = 4.5 / metro.walk
-		passenger = {
-			start = start,
-			duration = stepTime + metro.jump + walkTime,
-			land = spot,
-			path = function(_, time)
-				local past = time - start
-				if past < stepTime then
-					return inside:Lerp(door, past / stepTime), nil
-				elseif past < stepTime + metro.jump then
-					local jump = (past - stepTime) / metro.jump
-					local flat = door:Lerp(street, jump)
-					return Vector3.new(flat.X, floorY + (spot.Y - floorY) * jump ^ 2, flat.Z), nil
-				end
-				return street:Lerp(spot, math.min((past - stepTime - metro.jump) / walkTime, 1)), nil
-			end,
-		}
-		train.last = math.max(train.last, start + stepTime)
+		passenger = stepOut(start, inside, inside - Vector3.new(0, 0, 4.5), street, spot, metro.walk, metro.jump)
+		train.last = math.max(train.last, start + 4.5 / metro.walk)
 	end
 	board(enemy, passenger)
 	return true
@@ -354,7 +380,7 @@ end
 function ride.Boulder(enemy: EnemyAI.Enemy, config: Arrivals.Arrival, now: number): boolean
 	local boulder = Arrivals.Boulder
 	local scale = scaleOf(enemy)
-	local land = pickLanding(config.zones, Arrivals.clearRadius)
+	local land = landingFor(enemy, config)
 	if not land then
 		return false
 	end
@@ -379,30 +405,39 @@ function ride.Boulder(enemy: EnemyAI.Enemy, config: Arrivals.Arrival, now: numbe
 	return true
 end
 
-local function currentUfo(config: Arrivals.Arrival, now: number): Ride?
-	local ufo = Arrivals.Ufo
+type GroupSettings = { approach: number, leave: number, capacity: number, board: number, most: number }
+
+-- A ride of this kind that still has room, or a new one; a boss gets its own. `place` gives where it
+-- stops and where it comes from (nil = no room), `extra` more attributes for the clients.
+local function groupRide(kind: string, settings: GroupSettings, now: number, alone: boolean, place: () -> (Vector3?, Vector3?), extra: { [string]: any }): Ride?
 	for n = #rides, 1, -1 do
 		local one = rides[n]
-		if now > one.leaveAt + ufo.leave then
+		if now > one.leaveAt + settings.leave then
 			table.remove(rides, n)
-		elseif now < one.closeAt and one.count < ufo.capacity then
+		elseif not alone and now < one.closeAt and one.count < one.capacity then
 			return one
 		end
 	end
-	local spot = if #rides < ufo.most then pickLanding(config.zones, ufo.around + 2) else nil
-	if not spot then
+	if not alone and #rides >= settings.most then
 		return nil
 	end
-	local arriveAt = now + ufo.approach
-	local from = spot + ufo.from + Vector3.new(random:NextNumber(-80, 80), 0, 0)
-	local folder = newRide("Ufo", { StartAt = now, ArriveAt = arriveAt, Center = spot, From = from, Color = config.color })
+	local center, from = place()
+	if not center or not from then
+		return nil
+	end
+	local arriveAt = now + settings.approach
+	local folder = newRide(kind, { StartAt = now, ArriveAt = arriveAt, Center = center, From = from })
+	for name, value in extra do
+		folder:SetAttribute(name, value)
+	end
 	local new: Ride = {
 		folder = folder,
+		capacity = if alone then 1 else settings.capacity,
 		startAt = now,
 		arriveAt = arriveAt,
-		closeAt = arriveAt + ufo.board,
+		closeAt = arriveAt + settings.board,
 		leaveAt = math.huge,
-		center = spot,
+		center = center,
 		count = 0,
 		big = 0,
 		last = arriveAt + 1,
@@ -413,12 +448,12 @@ local function currentUfo(config: Arrivals.Arrival, now: number): Ride?
 		repeat
 			task.wait(0.2)
 			now = workspace:GetServerTimeNow()
-		until not folder.Parent or now >= new.closeAt or new.count >= ufo.capacity
+		until not folder.Parent or now >= new.closeAt or new.count >= new.capacity
 		if folder.Parent then
 			new.closeAt = now
 			new.leaveAt = math.max(now, new.last) + 0.3
 			folder:SetAttribute("LeaveAt", new.leaveAt)
-			show(folder, new.leaveAt + ufo.leave + 0.3)
+			show(folder, new.leaveAt + settings.leave + 0.3)
 		end
 	end)
 	return new
@@ -426,19 +461,24 @@ end
 
 function ride.Ufo(enemy: EnemyAI.Enemy, config: Arrivals.Arrival, now: number): boolean
 	local ufo = Arrivals.Ufo
-	local one = currentUfo(config, now)
+	local alone = isBoss(enemy)
+	local scale = if alone then ufo.bossScale else 1
+	local one = groupRide("Ufo", ufo, now, alone, function()
+		local spot = landingFor(enemy, config, ufo.around + 2)
+		return spot, if spot then spot + ufo.from + Vector3.new(random:NextNumber(-80, 80), 0, 0) else nil
+	end, { Color = config.color, Scale = scale })
 	if not one then
 		return false
 	end
 	local angle = one.count * math.pi / 2 + 0.6
-	local spot = one.center + Vector3.new(math.cos(angle), 0, math.sin(angle)) * ufo.around
+	local spot = if alone then one.center else one.center + Vector3.new(math.cos(angle), 0, math.sin(angle)) * ufo.around
 	local start = math.max(one.arriveAt + ufo.beamDelay + one.count * ufo.gap, now + 0.1)
 	one.count += 1
-	one.last = math.max(one.last, start + ufo.drop)
-	local top = one.center + Vector3.new(0, ufo.hover, 0)
+	one.last = math.max(one.last, start + ufo.drop * scale)
+	local top = one.center + Vector3.new(0, ufo.hover * scale - (if alone then enemy.model:GetExtentsSize().Y * 0.6 else 0), 0)
 	board(enemy, {
 		start = start,
-		duration = ufo.drop,
+		duration = ufo.drop * scale,
 		land = spot,
 		path = function(t)
 			local down = smooth(t)
@@ -448,9 +488,237 @@ function ride.Ufo(enemy: EnemyAI.Enemy, config: Arrivals.Arrival, now: number): 
 	return true
 end
 
+function ride.Whirlwind(enemy: EnemyAI.Enemy, config: Arrivals.Arrival, now: number): boolean
+	local wind = Arrivals.Whirlwind
+	local alone = isBoss(enemy)
+	local scale = if alone then wind.bossScale else 1
+	local one = groupRide("Whirlwind", wind, now, alone, function()
+		local spot = landingFor(enemy, config, wind.around + 1)
+		return spot, if spot then spot + outwards(spot) * wind.distance else nil
+	end, { Color = config.color, Scale = scale })
+	if not one then
+		return false
+	end
+	local n = one.count
+	local from = one.folder:GetAttribute("From") :: any
+	local angle = n * math.pi / 2 + 0.6
+	local spot = if alone then one.center else one.center + Vector3.new(math.cos(angle), 0, math.sin(angle)) * wind.around
+	local letGo = math.max(one.arriveAt + 0.2 + n * wind.gap, now + 0.3)
+	local start = math.min(math.max(now, one.startAt + wind.grow), letGo - 0.1)
+	local height = wind.slots[n % #wind.slots + 1]
+	local radius = if alone then 0 else wind.orbit + height * wind.flare
+	one.count += 1
+	one.last = math.max(one.last, letGo + wind.drop)
+	board(enemy, {
+		start = start,
+		duration = letGo + wind.drop - start,
+		land = spot,
+		path = function(_, time)
+			local turn = math.rad(wind.turn) * (time - letGo) + angle
+			local fall = smooth((time - letGo) / wind.drop)
+			local reach = radius + ((if alone then 0 else wind.around) - radius) * fall
+			local middle = ArrivalUtil.wind(time, one.startAt, one.arriveAt, from, one.center)
+			local feet = middle + Vector3.new(math.cos(turn) * reach, height * (1 - fall) ^ 1.2, math.sin(turn) * reach)
+			return feet:Lerp(spot, fall ^ 2), CFrame.Angles(math.rad(25) * (1 - fall), -turn * 1.5 * (1 - fall), 0)
+		end,
+	})
+	return true
+end
+
+local function rideCoach(enemy: EnemyAI.Enemy, config: Arrivals.Arrival, now: number): boolean
+	local coach = Arrivals.Coach
+	local one = groupRide("Coach", coach, now, false, function()
+		local result = workspace:Raycast(Vector3.new(random:NextNumber(-coach.halfWidth, coach.halfWidth), 26, coach.trackZ), Vector3.new(0, -36, 0), clearParams)
+		if not result then
+			return nil, nil
+		end
+		return result.Position, result.Position + Vector3.new(coach.way, 0, 0)
+	end, { Color = config.color })
+	if not one then
+		return false
+	end
+	local x = one.center.X + coach.doorX
+	local spot: Vector3? = nil
+	for try = 1, Arrivals.tries do
+		spot = clearGround(x + random:NextNumber(-try - 4, try + 4), random:NextNumber(106, 119), Arrivals.clearRadius / 2)
+		if spot then
+			break
+		end
+	end
+	if not spot then
+		return false
+	end
+	enemy.facing = INWARDS
+	local start = math.max(one.arriveAt + 0.3 + one.count * coach.gap, now + 0.1)
+	one.count += 1
+	one.last = math.max(one.last, start + 0.8)
+	local inside = Vector3.new(x, one.center.Y + coach.floor, coach.trackZ)
+	board(enemy, stepOut(start, inside, inside - Vector3.new(0, 0, 4.2), Vector3.new(x, spot.Y, coach.trackZ - 8), spot, coach.walk, coach.jump))
+	return true
+end
+
+function ride.Hand(enemy: EnemyAI.Enemy, config: Arrivals.Arrival, now: number): boolean
+	local hand = Arrivals.Hand
+	local alone = isBoss(enemy)
+	if not alone and scaleOf(enemy) < 1.4 then
+		local coach = rides[1]
+		local open = coach ~= nil and now < coach.closeAt and coach.count < coach.capacity
+		local free = coach == nil or now > coach.leaveAt + Arrivals.Coach.leave
+		if (open or free and random:NextNumber() < hand.coachChance) and rideCoach(enemy, config, now) then
+			return true
+		end
+	end
+	local land = landingFor(enemy, config)
+	if not land then
+		return false
+	end
+	local spot = land
+	local scale = math.min(scaleOf(enemy), hand.bossScale)
+	local out = outwards(spot)
+	local base = spot + out * hand.reach * scale -- the hand stands behind the landing spot
+	local openAt = now + hand.rise + hand.hold
+	local hopAt = openAt + hand.open
+	show(newRide("Hand", { StartAt = now, ArriveAt = now + hand.rise, OpenAt = openAt, LeaveAt = hopAt + hand.hop, Center = base, Out = out, Scale = scale, Color = config.color }), hopAt + hand.hop + hand.sink + 0.3)
+	enemy.facing = -out
+	local palm = hand.palm * scale
+	local deep = hand.height * scale
+	local top = palm - hand.palm * scale * hand.stay
+	board(enemy, {
+		start = now,
+		duration = hopAt + hand.hop - now,
+		land = spot,
+		path = function(_, time)
+			local up = 1 - (1 - math.clamp((time - now) / hand.rise, 0, 1)) ^ 2
+			local onPalm = base + Vector3.new(0, top - deep * (1 - up), 0)
+			if time < hopAt then
+				return onPalm, nil
+			end
+			local t = math.min((time - hopAt) / hand.hop, 1)
+			return onPalm:Lerp(spot, t) + Vector3.new(0, math.sin(t * math.pi) * hand.jump, 0), nil
+		end,
+	})
+	return true
+end
+
+function ride.Liana(enemy: EnemyAI.Enemy, config: Arrivals.Arrival, now: number): boolean
+	local liana = Arrivals.Liana
+	local land = landingFor(enemy, config)
+	if not land then
+		return false
+	end
+	local spot = land
+	local scale = math.min(scaleOf(enemy), liana.bossScale)
+	local out = outwards(spot)
+	local length = liana.length * scale
+	local endAngle = ArrivalUtil.swing(liana.letGo) -- past the middle: inside the field
+	local anchor = spot + out * (liana.forward - math.sin(endAngle) * length) + Vector3.new(0, length + liana.clearance, 0)
+	local swingAt = now + liana.drop
+	local letGoAt = swingAt + liana.letGo
+	enemy.facing = -out
+	show(newRide("Liana", { StartAt = now, ArriveAt = swingAt, LeaveAt = letGoAt, Center = anchor, Out = out, Scale = scale, Color = config.color }), letGoAt + liana.away + 0.3)
+	local function knot(time: number): (Vector3, number)
+		local angle = ArrivalUtil.swing(time - swingAt)
+		return anchor + out * math.sin(angle) * length - Vector3.new(0, math.cos(angle) * length, 0), angle
+	end
+	local letGoFrom = knot(letGoAt)
+	board(enemy, {
+		start = swingAt,
+		duration = liana.letGo + liana.fly,
+		land = spot,
+		path = function(_, time)
+			if time < letGoAt then
+				local feet, angle = knot(time)
+				return feet, CFrame.Angles(-angle, 0, 0)
+			end
+			local t = math.min((time - letGoAt) / liana.fly, 1)
+			local flat = letGoFrom:Lerp(spot, t)
+			return Vector3.new(flat.X, letGoFrom.Y + (spot.Y - letGoFrom.Y) * t ^ 2, flat.Z), CFrame.Angles(-endAngle * (1 - t), 0, 0)
+		end,
+	})
+	return true
+end
+
+function ride.Cloud(enemy: EnemyAI.Enemy, config: Arrivals.Arrival, now: number): boolean
+	local cloud = Arrivals.Cloud
+	local land = landingFor(enemy, config)
+	if not land then
+		return false
+	end
+	local spot = land
+	local size = scaleOf(enemy)
+	local scale = math.min(size, cloud.bossScale)
+	local strikeAt = now + cloud.gather
+	show(newRide("Cloud", { StartAt = now, ArriveAt = strikeAt, LeaveAt = strikeAt + cloud.fall, Center = spot, Scale = scale, Color = config.color }), strikeAt + cloud.fall + cloud.fade + 0.3)
+	local warning = BlockFx.disc(spot, 3.5 * size, config.color, 0.5)
+	task.delay(cloud.gather + cloud.fall, function()
+		warning:Destroy()
+		BlockFx.smoke(spot + Vector3.new(0, 1, 0), Color3.fromRGB(226, 232, 246))
+	end)
+	local top = spot + Vector3.new(0, cloud.height * scale, 0)
+	board(enemy, {
+		start = strikeAt,
+		duration = cloud.fall,
+		land = spot,
+		path = function(t)
+			return top:Lerp(spot, t ^ 2), CFrame.Angles(math.sin(t * math.pi) * 0.5, 0, 0)
+		end,
+	})
+	return true
+end
+
+function ride.Eye(enemy: EnemyAI.Enemy, config: Arrivals.Arrival, now: number): boolean
+	local eye = Arrivals.Eye
+	local alone = isBoss(enemy)
+	local size = scaleOf(enemy)
+	local scale = if alone then eye.bossScale else 1
+	local land = landingFor(enemy, config)
+	if not land then
+		return false
+	end
+	local spot = land
+	local one = groupRide("Eye", eye, now, alone, function()
+		for _ = 1, Arrivals.tries do
+			local center = Vector3.new(random:NextNumber(-eye.halfWidth, eye.halfWidth), eye.y, eye.z)
+			local free = true
+			for _, other in rides do
+				free = free and math.abs(other.center.X - center.X) > eye.apart
+			end
+			if free then
+				return center, center + eye.from
+			end
+		end
+		return nil, nil
+	end, { Color = config.color, Scale = scale })
+	if not one then
+		return false
+	end
+	local start = math.max(one.arriveAt + eye.open + one.count * eye.gap, now + 0.1)
+	one.count += 1
+	one.last = math.max(one.last, start + 0.4)
+	local mouth = one.center + Vector3.new(0, eye.middle * scale - 2 * size, -9 * scale)
+	local color = config.color
+	task.delay(start - 0.3 - now, function()
+		if not one.folder.Parent then
+			return
+		end
+		local warning = BlockFx.disc(spot, 3 * size, color, 0.5)
+		WorldSound.play("EyeSpit", mouth)
+		task.delay(0.3 + eye.fly, warning.Destroy, warning)
+	end)
+	board(enemy, {
+		start = start,
+		duration = eye.fly,
+		land = spot,
+		path = function(t)
+			return mouth:Lerp(spot, t) + Vector3.new(0, math.sin(t * math.pi) * eye.arc, 0), CFrame.Angles(-(1 - t) * math.pi * 2, 0, 0)
+		end,
+	})
+	return true
+end
+
 function ride.IceBlock(enemy: EnemyAI.Enemy, config: Arrivals.Arrival, now: number): boolean
 	local ice = Arrivals.IceBlock
-	local land = pickLanding(config.zones, Arrivals.clearRadius)
+	local land = landingFor(enemy, config)
 	if not land then
 		return false
 	end
@@ -479,7 +747,7 @@ end
 function ride.Bubble(enemy: EnemyAI.Enemy, config: Arrivals.Arrival, now: number): boolean
 	local bubble = Arrivals.Bubble
 	local scale = scaleOf(enemy)
-	local land = pickLanding(config.zones, Arrivals.clearRadius)
+	local land = landingFor(enemy, config)
 	if not land then
 		return false
 	end
@@ -518,7 +786,7 @@ end
 -- room, or it is one of the few that come out of a hole.
 function EnemyArrival.arrive(enemy: EnemyAI.Enemy): boolean
 	local config = arrival
-	if not config or random:NextNumber() < Arrivals.holeChance then
+	if not config or not (config.always or isBoss(enemy)) and random:NextNumber() < Arrivals.holeChance then
 		return false
 	end
 	return ride[config.kind](enemy, config, workspace:GetServerTimeNow())

@@ -282,11 +282,11 @@ function EnemyService.spawn(roleId: string, position: Vector3?): Model?
 		noReward = false,
 		state = {},
 	}
-	if landing then
+	if position == nil and not role.spawnHeight and roleId ~= "BossCopy" and EnemyArrival.arrive(enemy) then
+		-- in the metro, a boulder, a ufo...: its passenger state moves it
+	elseif landing then
 		enemy.state.dropTo = landing
 		enemy.state.dropSpeed = 0
-	elseif position == nil and not role.spawnHeight and not isBoss and EnemyArrival.arrive(enemy) then
-		-- in the metro, a boulder, a ufo...: its passenger state moves it
 	elseif frontPoint and not role.spawnHeight then
 		EnemyArrival.begin(enemy) -- climbs out of the ground
 	elseif holeSplash and not role.spawnHeight and roleId ~= "Boss" then

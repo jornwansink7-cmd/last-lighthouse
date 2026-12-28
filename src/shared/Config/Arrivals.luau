@@ -1,17 +1,18 @@
 --!strict
 -- How enemies arrive on the Defense maps: by metro, in a boulder, from a ufo, in an ice block or in an
 -- air bubble. match/server/EnemyArrival decides who lands where and when and moves the enemies;
--- defense/client/ArrivalController draws the vehicles. Flyers fly in by themselves and the boss climbs
--- out of the ground. Maps that are not here use the points in Map.EnemySpawns only.
+-- defense/client/ArrivalController draws the vehicles. Flyers fly in by themselves; a boss arrives like
+-- the others in something bigger, alone. Maps that are not here use the points in Map.EnemySpawns only.
 -- Studs and seconds; the front of a map is +Z.
 
 local rgb = Color3.fromRGB
 
 export type Zone = { x0: number, x1: number, z0: number, z1: number }
 export type Arrival = {
-	kind: string, -- "Metro", "Boulder", "Ufo", "IceBlock" or "Bubble"
+	kind: string, -- a table below: "Metro", "Boulder", "Ufo", "IceBlock", "Bubble", "Whirlwind", "Hand", "Liana", "Cloud" or "Eye"
 	color: Color3, -- of the warning on the ground, sparks and dust
-	zones: { Zone }, -- where they may land: along the edge of the field
+	zones: { Zone }, -- where they may land: along the edge of the field; a boss in the first one
+	always: boolean?, -- nobody out of the holes of the map
 }
 
 local FRONT: Zone = { x0 = -130, x1 = 130, z0 = 100, z1 = 118 }
@@ -28,6 +29,8 @@ local Arrivals = {
 	remember = 6, -- landings that count for `spacing`
 	tries = 14,
 	bodyHeight = 5.5, bodyWidth = 4, -- of an ordinary enemy: bigger ones get a bigger block or bubble
+	maxScale = 3.4, -- the biggest block, boulder or bubble (for a boss)
+	bossRadius = 8, -- studs without props where a boss lands, if there is such a place
 
 	maps = {
 		NeonLighthouse = { kind = "Metro", color = rgb(90, 210, 230), zones = { FRONT } },
@@ -37,6 +40,14 @@ local Arrivals = {
 			{ x0 = -128, x1 = 8, z0 = 100, z1 = 118 }, { x0 = 80, x1 = 128, z0 = 100, z1 = 118 }, -- past the frozen ship
 		} },
 		UnderwaterDome = { kind = "Bubble", color = rgb(170, 230, 250), zones = { FRONT, FRONT, LEFT, RIGHT } },
+		DesertLighthouse = { kind = "Whirlwind", color = rgb(230, 200, 140), zones = { FRONT, FRONT, LEFT, RIGHT } },
+		GhostLighthouse = { kind = "Hand", color = rgb(120, 255, 190), zones = { FRONT, FRONT, LEFT, RIGHT } },
+		JungleTemple = { kind = "Liana", color = rgb(120, 190, 76), zones = { -- between the giant trees in front
+			{ x0 = 14, x1 = 36, z0 = 98, z1 = 112 }, { x0 = -34, x1 = -14, z0 = 98, z1 = 112 }, { x0 = 64, x1 = 84, z0 = 98, z1 = 112 },
+			{ x0 = -82, x1 = -62, z0 = 98, z1 = 112 }, { x0 = 100, x1 = 112, z0 = 98, z1 = 112 }, { x0 = -112, x1 = -100, z0 = 98, z1 = 112 },
+		} },
+		CloudIsland = { kind = "Cloud", color = rgb(255, 232, 116), zones = { FRONT, FRONT, LEFT, RIGHT }, always = true },
+		TheAbyss = { kind = "Eye", color = rgb(198, 90, 255), zones = { FRONT, FRONT, LEFT, RIGHT } },
 	} :: { [string]: Arrival },
 
 	Metro = {
@@ -78,6 +89,7 @@ local Arrivals = {
 		around = 4.2, -- studs from the middle of the beam
 		beamWidth = 11,
 		spin = 90, -- degrees per second of the rim
+		bossScale = 1.9,
 	},
 	IceBlock = {
 		slide = 2.1,
@@ -93,6 +105,70 @@ local Arrivals = {
 		pop = 3, -- studs above the ground
 		drop = 0.35,
 		lift = 1.4, -- the enemy floats this high in it
+	},
+	Whirlwind = {
+		approach = 3, leave = 2.2,
+		distance = 36, -- studs outside the field where it starts
+		grow = 0.9, -- seconds it takes to come up out of the sand
+		height = 24, -- studs of the model
+		capacity = 4, board = 3.5, most = 3,
+		orbit = 5, -- studs from the middle, plus `flare` per stud of height
+		flare = 0.28,
+		slots = { 4, 9, 14, 7 }, -- heights
+		turn = 260, -- degrees per second of the passengers; the rings turn faster
+		gap = 0.45, drop = 1.1, around = 6.5,
+		bossScale = 1.7,
+	},
+	Hand = {
+		coachChance = 0.4, -- a ghost coach comes instead, when there is none
+		rise = 1.3, hold = 0.3,
+		open = 0.45, -- seconds the fingers take
+		hop = 0.6, jump = 3, -- seconds and studs up of the jump off the palm
+		sink = 1.1,
+		palm = 10, -- studs from the wrist to the palm (the model)
+		height = 19.5,
+		reach = 8.5, -- studs between the hand and the landing spot
+		stay = 0.35, -- of the arm this part stays in the ground
+		bossScale = 2,
+	},
+	Coach = {
+		trackZ = 134,
+		way = 75, -- studs it drives before and after the stop
+		halfWidth = 65, -- it stops within this many studs of the middle
+		approach = 3, leave = 2.6,
+		capacity = 4, board = 3, most = 1,
+		doorX = 2.8, floor = 4.5, -- where they get out, from the middle of the coach
+		gap = 0.5, walk = 11, jump = 0.4,
+		fade = 26, -- studs at both ends where it is a mist
+	},
+	Liana = {
+		length = 40, clearance = 4, -- studs; the knot swings this high above the ground
+		drop = 0.5, -- seconds the liana takes to come down
+		angle = 50, -- degrees it starts outside the field
+		speed = 1.32, -- radians per second of the swing
+		letGo = 1.5, -- seconds after the start of the swing
+		fly = 0.4, forward = 4,
+		away = 1.6, -- seconds it swings on and is pulled up
+		bossScale = 1.4,
+	},
+	Cloud = {
+		gather = 1, -- seconds between the cloud and the lightning
+		flash = 0.35,
+		fall = 1.2,
+		height = 36,
+		fade = 0.9,
+		bossScale = 1.7,
+	},
+	Eye = {
+		approach = 1.8, leave = 1.8,
+		from = Vector3.new(0, 55, 0),
+		y = 26, z = 112, halfWidth = 85, apart = 50,
+		middle = 12, -- studs from the bottom of the model to the middle of the ball
+		open = 0.5, -- seconds the lids take
+		lid = 52, -- degrees each lid turns
+		capacity = 5, board = 3.4, most = 2,
+		gap = 0.55, fly = 1.15, arc = 9,
+		bossScale = 1.7,
 	},
 }
 

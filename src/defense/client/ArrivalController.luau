@@ -1,8 +1,9 @@
 --!strict
 -- Draws what the enemies arrive in (match/server/EnemyArrival, Config/Arrivals): the metro, boulders,
--- ufos, ice blocks and air bubbles. The server only puts a folder with attributes in the workspace;
--- everything moves here, by the server time. Models: Config/DefenseMeshParts (set DefenseI, made by
--- assets/blender/defense_shapes_i.py); until they are imported plain blocks take their place.
+-- ufos, ice blocks, air bubbles, whirlwinds, hands out of the ground, a ghost coach, lianas, storm
+-- clouds and the eye of the abyss. The server only puts a folder with attributes in the workspace;
+-- everything moves here, by the server time. Models: Config/DefenseMeshParts (sets DefenseI and DefenseJ,
+-- made by assets/blender/defense_shapes_i.py and _j.py); until they are imported plain blocks take their place.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -56,6 +57,55 @@ local BLOCKS: { [string]: { Box } } = {
 	},
 }
 BLOCKS.MetroHead = BLOCKS.MetroCar
+do
+	local sand, bone, ghost = rgb(221, 184, 120), rgb(226, 220, 196), rgb(120, 255, 190)
+	local wind: { Box } = {}
+	for n = 1, 8 do -- a bar and a slanted one per ring
+		local wide = 4 + n * 1.9
+		table.insert(wind, { name = `Ring{n}`, size = Vector3.new(wide, 1.4, 2), center = Vector3.new(0, n * 3 - 2, wide / 2 - 1), color = sand })
+		table.insert(wind, { name = `Ring{n}`, size = Vector3.new(wide, 1.4, 2), center = Vector3.new(0, n * 3 - 1, 1 - wide / 2), color = sand })
+	end
+	BLOCKS.Whirlwind = wind
+	local hand: { Box } = {
+		{ name = "Arm", size = Vector3.new(4, 8, 2), center = Vector3.new(0, 4, 0), color = bone },
+		{ name = "Arm", size = Vector3.new(8, 2, 8), center = Vector3.new(0, 9, 0), color = bone },
+		{ name = "ArmGlow", size = Vector3.new(5, 0.4, 5), center = Vector3.new(0, 10, 0), color = ghost, neon = true },
+	}
+	for n = 1, 5 do
+		local angle = math.rad((n - 1) * 72 - 90)
+		local out = Vector3.new(-math.cos(angle), 0, math.sin(angle))
+		table.insert(hand, { name = `Finger{n}`, size = Vector3.new(1.6, 8, 1.6), center = out * 4 + UP * 13.5, color = bone })
+		table.insert(hand, { name = `Finger{n}Glow`, size = Vector3.one, center = out * 3.4 + UP * 18, color = ghost, neon = true })
+	end
+	BLOCKS.GhostHand = hand
+	BLOCKS.GhostCoach = {
+		{ name = "Body", size = Vector3.new(11, 9, 7), center = Vector3.new(2.8, 8.5, 0), color = rgb(50, 44, 66) },
+		{ name = "Body", size = Vector3.new(14, 1, 6), center = Vector3.new(-9, 3.8, 0), color = rgb(122, 86, 54) },
+		{ name = "BodyGlow", size = Vector3.new(8, 2.6, 7.4), center = Vector3.new(2.8, 8, 0), color = ghost, neon = true },
+		{ name = "WheelA", size = Vector3.new(4, 4, 8.6), center = Vector3.new(-4, 2.5, 0), color = rgb(72, 70, 86) },
+		{ name = "WheelB", size = Vector3.new(5.6, 5.6, 8.6), center = Vector3.new(6.5, 3.5, 0), color = rgb(72, 70, 86) },
+		{ name = "Horses", size = Vector3.new(7.5, 4, 2), center = Vector3.new(-13, 6, 2.2), color = rgb(160, 216, 200) },
+		{ name = "Horses", size = Vector3.new(7.5, 4, 2), center = Vector3.new(-13, 6, -2.2), color = rgb(160, 216, 200) },
+		{ name = "HorsesGlow", size = Vector3.new(1.5, 3, 6), center = Vector3.new(-18, 9.5, 0), color = ghost, neon = true },
+	}
+	BLOCKS.Liana = {
+		{ name = "Rope", size = Vector3.new(1, 40, 1), center = Vector3.new(0, 20, 0), color = rgb(110, 138, 58) },
+		{ name = "Leaves", size = Vector3.new(15, 4, 13), center = Vector3.new(0, 42, 0), color = rgb(62, 138, 60) },
+	}
+	BLOCKS.StormCloud = {
+		{ name = "Body", size = Vector3.new(19, 5, 10), center = Vector3.new(0, 41, 0), color = rgb(138, 146, 172) },
+		{ name = "Body", size = Vector3.new(11, 4, 7), center = Vector3.new(0, 44, 0), color = rgb(196, 204, 224) },
+		{ name = "BoltGlow", size = Vector3.new(1.2, 20, 1.2), center = Vector3.new(1.5, 29, 0), color = rgb(255, 232, 116), neon = true },
+		{ name = "BoltGlow", size = Vector3.new(1.2, 20, 1.2), center = Vector3.new(0, 10, 0), color = rgb(255, 232, 116), neon = true },
+	}
+	BLOCKS.VoidEye = {
+		{ name = "Ball", size = Vector3.new(14, 14, 14), center = Vector3.new(0, 12, 0), color = rgb(232, 220, 232) },
+		{ name = "Iris", size = Vector3.new(9, 9, 1), center = Vector3.new(0, 12, -7.4), color = rgb(122, 44, 200) },
+		{ name = "IrisGlow", size = Vector3.new(6, 6, 1), center = Vector3.new(0, 12, -7.7), color = rgb(198, 90, 255), neon = true },
+		{ name = "LidTop", size = Vector3.new(17, 8.5, 17), center = Vector3.new(0, 16.3, 0), color = rgb(74, 44, 98) },
+		{ name = "LidBottom", size = Vector3.new(17, 8.5, 17), center = Vector3.new(0, 7.7, 0), color = rgb(74, 44, 98) },
+	}
+end
 local breaking: { [string]: { size: Vector3, color: Color3, other: Color3 } } = {
 	LavaBoulder = { size = Vector3.new(7.6, 7.6, 7.6), color = rgb(92, 74, 70), other = rgb(255, 122, 34) },
 	IceBlock = { size = Vector3.new(6, 7.5, 5), color = rgb(140, 200, 236), other = rgb(200, 232, 248) },
@@ -75,7 +125,8 @@ for id, look in breaking do
 	BLOCKS[id] = boxes
 end
 
-local PRELOAD = { Metro = { "MetroHead", "MetroCar" }, Boulder = { "LavaBoulder" }, Ufo = { "Ufo" }, IceBlock = { "IceBlock" }, Bubble = { "AirBubble" } }
+local PRELOAD = { Metro = { "MetroHead", "MetroCar" }, Boulder = { "LavaBoulder" }, Ufo = { "Ufo" }, IceBlock = { "IceBlock" }, Bubble = { "AirBubble" },
+	Whirlwind = { "Whirlwind" }, Hand = { "GhostHand", "GhostCoach" }, Liana = { "Liana" }, Cloud = { "StormCloud" }, Eye = { "VoidEye" } }
 
 local ArrivalController = {}
 
@@ -105,7 +156,7 @@ end
 local function build(id: string, scale: number?): Prop
 	local model: Model? = nil
 	if MapModelBuilder.has(DefenseMeshParts, id) then
-		local ok, result = pcall(MapModelBuilder.place, DefenseMeshParts :: any, id, CFrame.identity, DefenseMapModels.TEXTURE_I)
+		local ok, result = pcall(MapModelBuilder.place, DefenseMeshParts :: any, id, CFrame.identity, DefenseMapModels.arrivalTexture(id))
 		if ok then
 			model = result
 		else
@@ -275,8 +326,10 @@ function draw.Ufo(folder: Instance): View
 	local startAt, arriveAt = get(folder, "StartAt"), get(folder, "ArriveAt")
 	local from, land = get(folder, "From"), get(folder, "Center")
 	local color = get(folder, "Color")
-	local prop = build("Ufo")
-	local above = land + UP * config.hover
+	local scale = get(folder, "Scale")
+	local prop = build("Ufo", scale)
+	local above = land + UP * config.hover * scale
+	local beamWidth = config.beamWidth * scale
 	local beam: { Part } = {}
 	for turn = 0, 1 do -- two crossed blocks: eight sides
 		local part = Instance.new("Part")
@@ -289,13 +342,13 @@ function draw.Ufo(folder: Instance): View
 		part.Material = Enum.Material.Neon
 		part.Color = color:Lerp(Color3.new(), 0.35)
 		part.Transparency = 1
-		part.Size = Vector3.new(config.beamWidth, config.hover, config.beamWidth * 0.55)
-		part.CFrame = CFrame.new(land + UP * config.hover / 2) * CFrame.Angles(0, turn * math.pi / 2, 0)
+		part.Size = Vector3.new(beamWidth, config.hover * scale, beamWidth * 0.55)
+		part.CFrame = CFrame.new(land + UP * config.hover * scale / 2) * CFrame.Angles(0, turn * math.pi / 2, 0)
 		part.Parent = prop.model
 		table.insert(beam, part)
 	end
 	local sparks, emitter = sprayer(color, 22, 0.7, 5, 2, -6)
-	sparks.Size = Vector3.new(config.beamWidth, 1, config.beamWidth)
+	sparks.Size = Vector3.new(beamWidth, 1, beamWidth)
 	sparks.Position = land + UP
 	emitter.Enabled = false
 	local came = false
@@ -452,6 +505,295 @@ function draw.Bubble(folder: Instance): View
 		destroy = function()
 			prop.model:Destroy()
 			sparks:Destroy()
+		end,
+	}
+end
+
+-- Every piece at its place in a model that stands at `origin`.
+local function place(prop: Prop, origin: CFrame, pose: ((piece: Piece) -> CFrame)?)
+	for _, piece in prop.pieces do
+		piece.part.CFrame = origin * (if pose then pose(piece) else piece.rest)
+	end
+end
+
+local function fade(prop: Prop, transparency: number)
+	for _, piece in prop.pieces do
+		piece.part.Transparency = transparency
+	end
+end
+
+function draw.Whirlwind(folder: Instance): View
+	local config = Arrivals.Whirlwind
+	local startAt, arriveAt = get(folder, "StartAt"), get(folder, "ArriveAt")
+	local from, center, scale = get(folder, "From"), get(folder, "Center"), get(folder, "Scale")
+	local prop = build("Whirlwind", scale)
+	local dust, emitter = sprayer(get(folder, "Color"), 40, 1.4 * scale, 12, 1.1, 6)
+	dust.Size = Vector3.new(6, 1, 6) * scale
+	return {
+		update = function(now)
+			local leaveAt = get(folder, "LeaveAt")
+			local middle = ArrivalUtil.wind(now, startAt, arriveAt, from, center)
+			local up = ArrivalUtil.smooth((now - startAt) / config.grow)
+			if leaveAt and now > leaveAt then
+				local t = math.clamp((now - leaveAt) / config.leave, 0, 1)
+				middle = center:Lerp(from, t ^ 2 * 0.7)
+				up = 1 - t ^ 1.5
+			end
+			local origin = CFrame.new(middle - UP * (1 - up) * config.height * scale)
+			place(prop, origin, function(piece)
+				local ring = tonumber(string.match(piece.name, "%d")) or 1
+				local lean = Vector3.new(math.sin(now * 2.2 - ring * 0.5), 0, math.cos(now * 1.7 - ring * 0.5)) * ring * 0.13 * scale
+				return CFrame.new(lean) * CFrame.Angles(0, -now * (11 - ring * 0.7), 0) * piece.rest
+			end)
+			dust.Position = Vector3.new(middle.X, center.Y + 0.5, middle.Z)
+			emitter.Enabled = up > 0.3
+			if not prop.model.Parent then
+				prop.model.Parent = workspace
+				dust.Parent = workspace
+				SoundPlayer.play("Whirlwind", { position = center })
+			end
+			return not leaveAt or now < leaveAt + config.leave
+		end,
+		destroy = function()
+			prop.model:Destroy()
+			dust:Destroy()
+		end,
+	}
+end
+
+function draw.Hand(folder: Instance): View
+	local config = Arrivals.Hand
+	local startAt, openAt, leaveAt = get(folder, "StartAt"), get(folder, "OpenAt"), get(folder, "LeaveAt")
+	local center, scale = get(folder, "Center"), get(folder, "Scale")
+	local prop = build("GhostHand", scale)
+	local deep = config.height * scale
+	local dust, emitter = sprayer(rgb(96, 88, 84), 36, 1.1 * scale, 10, 0.8, 24)
+	dust.Size = Vector3.new(7, 1, 7) * scale
+	dust.Position = center
+	local turn = CFrame.lookAlong(Vector3.zero, -(get(folder, "Out") :: Vector3))
+	return {
+		update = function(now)
+			local up = 1 - (1 - math.clamp((now - startAt) / config.rise, 0, 1)) ^ 2
+			local down = math.clamp((now - leaveAt) / config.sink, 0, 1) ^ 2
+			local open = ArrivalUtil.smooth((now - openAt) / config.open) * (1 - down)
+			local tremble = if now < startAt + config.rise then math.sin(now * 60) * 0.12 else 0
+			local low = config.palm * scale * config.stay + deep * math.max(1 - up, down)
+			place(prop, CFrame.new(center + Vector3.new(tremble, -low, 0)) * turn, function(piece)
+				local finger = tonumber(string.match(piece.name, "^Finger(%d)"))
+				if not finger then
+					return piece.rest
+				end
+				-- Round the knuckle, away from the palm.
+				local angle = math.rad((finger - 1) * 72 - 90)
+				local out = Vector3.new(-math.cos(angle), 0, math.sin(angle))
+				local knuckle = CFrame.new(out * 4 * scale + UP * config.palm * scale)
+				return knuckle * CFrame.fromAxisAngle(UP:Cross(out), math.rad(72) * open) * knuckle:Inverse() * piece.rest
+			end)
+			emitter.Enabled = now < startAt + config.rise or down > 0
+			if not prop.model.Parent then
+				prop.model.Parent = workspace
+				dust.Parent = workspace
+				SoundPlayer.play("HandRise", { position = center })
+			end
+			return now < leaveAt + config.sink
+		end,
+		destroy = function()
+			prop.model:Destroy()
+			dust:Destroy()
+		end,
+	}
+end
+
+function draw.Coach(folder: Instance): View
+	local config = Arrivals.Coach
+	local startAt, arriveAt, center = get(folder, "StartAt"), get(folder, "ArriveAt"), get(folder, "Center")
+	local prop = build("GhostCoach")
+	local mist, emitter = sprayer(get(folder, "Color"), 24, 1.2, 4, 1.4, -2)
+	mist.Size = Vector3.new(16, 1, 7)
+	local shown = -1
+	return {
+		update = function(now)
+			local leaveAt = get(folder, "LeaveAt")
+			local x = ArrivalUtil.coachX(now, startAt, arriveAt, leaveAt)
+			local speed = math.abs(ArrivalUtil.coachX(now + 0.05, startAt, arriveAt, leaveAt) - x) / 0.05
+			local trot = if speed > 1 then 1 else 0
+			local bump = math.abs(math.sin(now * 11)) * 0.25 * trot
+			place(prop, CFrame.new(center + Vector3.new(x, bump, 0)), function(piece)
+				if piece.name == "WheelA" or piece.name == "WheelB" then
+					local axle = CFrame.new(piece.rest.Position)
+					return axle * CFrame.Angles(0, 0, -x / (piece.part.Size.Y / 2)) * axle:Inverse() * piece.rest
+				elseif piece.name == "Horses" or piece.name == "HorsesGlow" then
+					return CFrame.new(0, math.abs(math.sin(now * 11 + 1)) * 0.9 * trot, 0) * CFrame.Angles(0, 0, math.sin(now * 11) * 0.05 * trot) * piece.rest
+				end
+				return piece.rest
+			end)
+			local see = math.clamp((math.abs(x) - (config.way - config.fade)) / config.fade, 0, 1)
+			if see ~= shown then
+				shown = see
+				fade(prop, see)
+				for _, piece in prop.pieces do
+					if string.find(piece.name, "^Horses") then
+						piece.part.Transparency = 0.25 + 0.75 * see
+					end
+				end
+			end
+			mist.Position = center + Vector3.new(x, 1, 0)
+			emitter.Enabled = see < 0.8
+			if not prop.model.Parent then
+				prop.model.Parent = workspace
+				mist.Parent = workspace
+				SoundPlayer.play("GhostCoach", { position = center })
+			end
+			return not leaveAt or now < leaveAt + config.leave
+		end,
+		destroy = function()
+			prop.model:Destroy()
+			mist:Destroy()
+		end,
+	}
+end
+
+function draw.Liana(folder: Instance): View
+	local config = Arrivals.Liana
+	local startAt, swingAt, leaveAt = get(folder, "StartAt"), get(folder, "ArriveAt"), get(folder, "LeaveAt")
+	local anchor, out, scale = get(folder, "Center"), get(folder, "Out"), get(folder, "Scale")
+	local prop = build("Liana", scale)
+	local length = config.length * scale
+	local leaves, emitter = sprayer(get(folder, "Color"), 9, 0.9, 4, 2, 5)
+	leaves.Size = Vector3.new(12, 1, 12)
+	leaves.Position = anchor
+	local axis = UP:Cross(out)
+	local swung = false
+	return {
+		update = function(now)
+			local angle = ArrivalUtil.swing(now - swingAt)
+			local lift = 0
+			if now < swingAt then
+				lift = (1 - ArrivalUtil.smooth((now - startAt) / config.drop)) * length * 0.8
+			elseif now > leaveAt then
+				lift = math.clamp((now - leaveAt) / config.away, 0, 1) ^ 2 * length * 1.6
+			end
+			-- Hangs from the anchor: the model stands on its knot.
+			local hang = CFrame.new(anchor + UP * lift) * CFrame.fromAxisAngle(axis, -angle) * CFrame.new(0, -length, 0)
+			for _, piece in prop.pieces do
+				piece.part.CFrame = hang * piece.rest
+				piece.part.Transparency = if now < swingAt
+					then math.clamp(1 - (now - startAt) / config.drop * 1.5, 0, 1)
+					else math.clamp((now - leaveAt) / config.away * 1.6 - 0.6, 0, 1)
+			end
+			emitter.Enabled = now < leaveAt
+			if not prop.model.Parent then
+				prop.model.Parent = workspace
+				leaves.Parent = workspace
+			end
+			if not swung and now >= swingAt then
+				swung = true
+				SoundPlayer.play("LianaSwing", { position = anchor - UP * length * 0.7 })
+			end
+			return now < leaveAt + config.away
+		end,
+		destroy = function()
+			prop.model:Destroy()
+			leaves:Destroy()
+		end,
+	}
+end
+
+function draw.Cloud(folder: Instance): View
+	local config = Arrivals.Cloud
+	local startAt, strikeAt, leaveAt = get(folder, "StartAt"), get(folder, "ArriveAt"), get(folder, "LeaveAt")
+	local center, scale, color = get(folder, "Center"), get(folder, "Scale"), get(folder, "Color")
+	local prop = build("StormCloud", scale)
+	local turn = CFrame.Angles(0, startAt % 1 * 6, 0)
+	local sparks, emitter = sprayer(color, 0, 0.9 * scale, 22, 0.6, 40)
+	sparks.Position = center + UP
+	local lamp = Instance.new("PointLight")
+	lamp.Color = color
+	lamp.Range = 32
+	lamp.Brightness = 0
+	lamp.Parent = sparks
+	local struck = false
+	return {
+		update = function(now)
+			local gather = ArrivalUtil.smooth((now - startAt) / (config.gather * 0.8))
+			local gone = math.clamp((now - leaveAt) / config.fade, 0, 1)
+			local since = now - strikeAt
+			-- two flashes shortly after each other
+			local bolt = since >= 0 and since < config.flash and (since < config.flash * 0.4 or since > config.flash * 0.6)
+			place(prop, CFrame.new(center + UP * ((1 - gather) * 9 + gone * 5)) * turn)
+			for _, piece in prop.pieces do
+				if piece.name == "Bolt" or piece.name == "BoltGlow" then
+					piece.part.Transparency = if bolt then 0 else 1
+				else
+					piece.part.Transparency = math.max(1 - gather * 0.95, gone)
+				end
+			end
+			lamp.Brightness = if bolt then 5 else 0
+			if not prop.model.Parent then
+				prop.model.Parent = workspace
+				sparks.Parent = workspace
+			end
+			if not struck and since >= 0 then
+				struck = true
+				emitter:Emit(18)
+				SoundPlayer.play("ArrivalBolt", { position = center })
+			end
+			return now < leaveAt + config.fade
+		end,
+		destroy = function()
+			prop.model:Destroy()
+			sparks:Destroy()
+		end,
+	}
+end
+
+function draw.Eye(folder: Instance): View
+	local config = Arrivals.Eye
+	local startAt, arriveAt = get(folder, "StartAt"), get(folder, "ArriveAt")
+	local center, from, scale = get(folder, "Center"), get(folder, "From"), get(folder, "Scale")
+	local prop = build("VoidEye", scale)
+	local middle = CFrame.new(0, config.middle * scale, 0)
+	local mist, emitter = sprayer(get(folder, "Color"), 14, 1.1 * scale, 7, 1.6, -3)
+	mist.Size = Vector3.one * 16 * scale
+	local lamp = Instance.new("PointLight")
+	lamp.Color = get(folder, "Color")
+	lamp.Range = 40
+	lamp.Brightness = 1.6
+	lamp.Parent = mist
+	return {
+		update = function(now)
+			local leaveAt = get(folder, "LeaveAt")
+			local away = 1 - ArrivalUtil.smooth((now - startAt) / (arriveAt - startAt))
+			local open = ArrivalUtil.smooth((now - arriveAt) / config.open)
+			if leaveAt and now > leaveAt then
+				away = math.clamp((now - leaveAt) / config.leave, 0, 1) ^ 2
+				open = 1 - ArrivalUtil.smooth((now - leaveAt) / config.open)
+			end
+			local float = math.sin(now * 1.8) * 0.8
+			local origin = CFrame.new((center :: Vector3):Lerp(from, away) + UP * float)
+			local look = CFrame.Angles(math.rad(-14), math.sin(now * 1.3) * 0.22, 0) -- down at the field, from side to side
+			local ballPose = middle * look * middle:Inverse()
+			place(prop, origin, function(piece)
+				if piece.name == "LidTop" or piece.name == "LidBottom" then
+					local sign = if piece.name == "LidTop" then 1 else -1
+					return middle * CFrame.Angles(math.rad(config.lid) * open * sign, 0, 0) * middle:Inverse() * piece.rest
+				elseif piece.name == "Tendrils" or piece.name == "TendrilsGlow" then
+					return middle * CFrame.Angles(0, 0, math.sin(now * 1.1) * 0.2) * middle:Inverse() * piece.rest
+				end
+				return ballPose * piece.rest
+			end)
+			mist.Position = origin.Position + UP * config.middle * scale
+			if not prop.model.Parent then
+				prop.model.Parent = workspace
+				mist.Parent = workspace
+				SoundPlayer.play("EyeCome", { position = center })
+			end
+			return not leaveAt or now < leaveAt + config.leave
+		end,
+		destroy = function()
+			emitter.Enabled = false
+			prop.model:Destroy()
+			mist:Destroy()
 		end,
 	}
 end

@@ -112,6 +112,14 @@ local Sounds = {
 		IceBreak = { id = 9118762653, volume = 2, start = 1.9, length = 1.3, pitch = 1.1, pitchSpread = 0.1, limit = 3, gap = 0.1, distance = 180 },
 		BubblePop = { id = 9125558046, volume = 0.5, length = 1.2, pitch = 1.5, pitchSpread = 0.12, limit = 3, gap = 0.1, distance = 140 },
 
+		Whirlwind = { id = 9113079624, volume = 0.9, length = 2.2, pitch = 0.45, pitchSpread = 0.06, limit = 2, distance = 220 },
+		HandRise = { id = 9118633682, volume = 1.4, pitch = 0.8, pitchSpread = 0.12, limit = 3, gap = 0.1, distance = 180 },
+		GhostCoach = { id = 9119568685, volume = 2.6, start = 13.5, length = 6, limit = 1, distance = 280 },
+		LianaSwing = { id = 9113079624, volume = 0.5, start = 0.2, length = 1.4, pitch = 0.8, pitchSpread = 0.1, limit = 3, gap = 0.15, distance = 170 },
+		ArrivalBolt = { id = 9120016037, volume = 0.8, start = 0.35, length = 2, pitch = 1.15, pitchSpread = 0.12, limit = 2, gap = 0.2, distance = 260 },
+		EyeCome = { id = 9125970724, volume = 1.1, start = 1, length = 4, pitch = 0.5, limit = 1, distance = 260 },
+		EyeSpit = { id = 9125558046, volume = 0.7, length = 1.2, pitch = 0.55, pitchSpread = 0.1, limit = 3, gap = 0.1, distance = 220 },
+
 		-- Menus and rewards (only you hear these)
 		Click = { id = 9119734780, volume = 1.2, length = 0.15, limit = 2 },
 		MenuOpen = { id = 15675037413, volume = 1.2, limit = 1 },

@@ -487,6 +487,14 @@ STORY_COLORS["DefenseI"] = [  # Defense maps: what the enemies arrive in
     ("DI_DOME", "#3E9A6A"), ("DI_DOME_LIGHT", "#8CE0AC"), ("DI_ROCK", "#5C4A46"), ("DI_ROCK_DARK", "#40322F"), ("DI_LAVA_GLOW", "#FF7A22"), ("DI_ICE", "#8CC8EC"),
     ("DI_ICE_LIGHT", "#C8E8F8"), ("DI_SNOW", "#F2F6FA"), ("DI_BUBBLE", "#9CD8F0"), ("DI_WHITE", "#FFFFFF"),
 ]
+STORY_COLORS["DefenseJ"] = [
+    ("DJ_SAND_LIGHT", "#F4DCA4"), ("DJ_SAND", "#DDB878"), ("DJ_SAND_DARK", "#B88F54"), ("DJ_WOOD", "#7A5636"), ("DJ_STONE", "#8C8478"), ("DJ_BONE", "#E2DCC4"),
+    ("DJ_BONE_DARK", "#A89E84"), ("DJ_RAG", "#5A4A6A"), ("DJ_RAG_DARK", "#3C3050"), ("DJ_GHOST_GLOW", "#78FFBE"), ("DJ_GOLD", "#C8A04A"), ("DJ_BLACK", "#24222E"),
+    ("DJ_BLACK_LIGHT", "#484656"), ("DJ_PURPLE", "#56366E"), ("DJ_GHOST", "#A0D8C8"), ("DJ_GHOST_DARK", "#6CA89C"), ("DJ_VINE", "#6E8A3A"), ("DJ_VINE_DARK", "#4C6428"),
+    ("DJ_LEAF", "#3E8A3C"), ("DJ_LEAF_LIGHT", "#78BE4C"), ("DJ_LEAF_DARK", "#28602E"), ("DJ_FLOWER", "#F06A9A"), ("DJ_CLOUD", "#8A92AC"), ("DJ_CLOUD_LIGHT", "#C4CCE0"),
+    ("DJ_CLOUD_DARK", "#5A6280"), ("DJ_BOLT", "#FFFCE0"), ("DJ_BOLT_GLOW", "#FFE874"), ("DJ_EYE", "#E8DCE8"), ("DJ_EYE_DARK", "#8A7296"), ("DJ_VEIN", "#C23A6A"),
+    ("DJ_IRIS", "#7A2CC8"), ("DJ_IRIS_GLOW", "#C65AFF"), ("DJ_LID", "#4A2C62"), ("DJ_LID_LIGHT", "#7C5096"), ("DJ_LID_DARK", "#30193F"), ("DJ_THORN", "#D8C8E4"),
+]
 STORY_COLORS["ExpMapA"] = [  # Schrootexpeditie area 1: houses, wrecks, plants and the scrap itself
     ("OU_WOOD", "#7A5A3C"), ("OU_WOOD_DARK", "#4E3826"), ("OU_WOOD_LIGHT", "#9E7A50"), ("OU_CREAM", "#E2D6B8"), ("OU_SIDING", "#CDBF9E"), ("OU_SIDING_DARK", "#A89A7C"), ("OU_WHITE", "#E6E4DC"),
     ("OU_WHITE_DIRTY", "#C2BEB0"), ("OU_BLUE_WALL", "#7E98A8"), ("OU_BLUE_WALL_LIGHT", "#9CB2BE"), ("OU_BLUE_WALL_DARK", "#5E7684"), ("OU_GREEN_WALL", "#93A07C"), ("OU_GREEN_WALL_LIGHT", "#AEB896"), ("OU_GREEN_WALL_DARK", "#707C5C"),

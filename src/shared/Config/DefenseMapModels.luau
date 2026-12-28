@@ -44,6 +44,7 @@ local DefenseMapModels = {
 	TEXTURE_G = "rbxassetid://92512631072824", -- texture of the import of assets/models/defense/DefenseG.fbx (one landmark behind every map)
 	TEXTURE_H = "", -- texture of the import of assets/models/defense/DefenseH.fbx (the land in front of the field)
 	TEXTURE_I = "", -- texture of the import of assets/models/defense/DefenseI.fbx (what the enemies arrive in: Config/Arrivals)
+	TEXTURE_J = "", -- the same of assets/models/defense/DefenseJ.fbx
 }
 
 DefenseMapModels.maps = {
@@ -111,6 +112,13 @@ function DefenseMapModels.textureOf(config: MapModels, modelId: string): string
 		return DefenseMapModels.TEXTURE_I
 	end
 	return config.texture
+end
+
+-- Texture of a model that enemies arrive in (defense/client/ArrivalController).
+function DefenseMapModels.arrivalTexture(modelId: string): string
+	return if table.find({ "MetroHead", "MetroCar", "Ufo", "LavaBoulder", "IceBlock", "AirBubble" }, modelId)
+		then DefenseMapModels.TEXTURE_I
+		else DefenseMapModels.TEXTURE_J
 end
 
 return DefenseMapModels
