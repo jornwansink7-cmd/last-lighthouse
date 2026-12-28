@@ -51,6 +51,11 @@
         "FilteringEnabled": true
       }
     },
+    "MaterialService": {
+      "Voxel": {
+        "$path": "src/world/VoxelMaterials.model.json"
+      }
+    },
     "SoundService": {
       "$properties": {
         "RespectFilteringEnabled": true

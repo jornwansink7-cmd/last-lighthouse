@@ -1,0 +1,425 @@
+{
+ "ClassName": "Folder",
+ "Children": [
+  {
+   "Name": "VoxelGrass",
+   "ClassName": "MaterialVariant",
+   "Properties": {
+    "BaseMaterial": {
+     "Enum": 1280
+    },
+    "ColorMap": "rbxassetid://133106614028956",
+    "StudsPerTile": 8.0,
+    "MaterialPattern": {
+     "Enum": 0
+    }
+   }
+  },
+  {
+   "Name": "VoxelLeafyGrass",
+   "ClassName": "MaterialVariant",
+   "Properties": {
+    "BaseMaterial": {
+     "Enum": 1284
+    },
+    "ColorMap": "rbxassetid://133106614028956",
+    "StudsPerTile": 8.0,
+    "MaterialPattern": {
+     "Enum": 0
+    }
+   }
+  },
+  {
+   "Name": "VoxelSand",
+   "ClassName": "MaterialVariant",
+   "Properties": {
+    "BaseMaterial": {
+     "Enum": 1296
+    },
+    "ColorMap": "rbxassetid://133106614028956",
+    "StudsPerTile": 8.0,
+    "MaterialPattern": {
+     "Enum": 0
+    }
+   }
+  },
+  {
+   "Name": "VoxelGround",
+   "ClassName": "MaterialVariant",
+   "Properties": {
+    "BaseMaterial": {
+     "Enum": 1360
+    },
+    "ColorMap": "rbxassetid://133106614028956",
+    "StudsPerTile": 8.0,
+    "MaterialPattern": {
+     "Enum": 0
+    }
+   }
+  },
+  {
+   "Name": "VoxelMud",
+   "ClassName": "MaterialVariant",
+   "Properties": {
+    "BaseMaterial": {
+     "Enum": 1344
+    },
+    "ColorMap": "rbxassetid://133106614028956",
+    "StudsPerTile": 8.0,
+    "MaterialPattern": {
+     "Enum": 0
+    }
+   }
+  },
+  {
+   "Name": "VoxelSnow",
+   "ClassName": "MaterialVariant",
+   "Properties": {
+    "BaseMaterial": {
+     "Enum": 1328
+    },
+    "ColorMap": "rbxassetid://133106614028956",
+    "StudsPerTile": 8.0,
+    "MaterialPattern": {
+     "Enum": 0
+    }
+   }
+  },
+  {
+   "Name": "VoxelAsphalt",
+   "ClassName": "MaterialVariant",
+   "Properties": {
+    "BaseMaterial": {
+     "Enum": 1376
+    },
+    "ColorMap": "rbxassetid://133106614028956",
+    "StudsPerTile": 8.0,
+    "MaterialPattern": {
+     "Enum": 0
+    }
+   }
+  },
+  {
+   "Name": "VoxelSalt",
+   "ClassName": "MaterialVariant",
+   "Properties": {
+    "BaseMaterial": {
+     "Enum": 1392
+    },
+    "ColorMap": "rbxassetid://133106614028956",
+    "StudsPerTile": 8.0,
+    "MaterialPattern": {
+     "Enum": 0
+    }
+   }
+  },
+  {
+   "Name": "VoxelRock",
+   "ClassName": "MaterialVariant",
+   "Properties": {
+    "BaseMaterial": {
+     "Enum": 896
+    },
+    "ColorMap": "rbxassetid://103506129045707",
+    "StudsPerTile": 8.0,
+    "MaterialPattern": {
+     "Enum": 0
+    }
+   }
+  },
+  {
+   "Name": "VoxelSlate",
+   "ClassName": "MaterialVariant",
+   "Properties": {
+    "BaseMaterial": {
+     "Enum": 800
+    },
+    "ColorMap": "rbxassetid://103506129045707",
+    "StudsPerTile": 8.0,
+    "MaterialPattern": {
+     "Enum": 0
+    }
+   }
+  },
+  {
+   "Name": "VoxelBasalt",
+   "ClassName": "MaterialVariant",
+   "Properties": {
+    "BaseMaterial": {
+     "Enum": 788
+    },
+    "ColorMap": "rbxassetid://103506129045707",
+    "StudsPerTile": 8.0,
+    "MaterialPattern": {
+     "Enum": 0
+    }
+   }
+  },
+  {
+   "Name": "VoxelGranite",
+   "ClassName": "MaterialVariant",
+   "Properties": {
+    "BaseMaterial": {
+     "Enum": 832
+    },
+    "ColorMap": "rbxassetid://103506129045707",
+    "StudsPerTile": 8.0,
+    "MaterialPattern": {
+     "Enum": 0
+    }
+   }
+  },
+  {
+   "Name": "VoxelLimestone",
+   "ClassName": "MaterialVariant",
+   "Properties": {
+    "BaseMaterial": {
+     "Enum": 820
+    },
+    "ColorMap": "rbxassetid://103506129045707",
+    "StudsPerTile": 8.0,
+    "MaterialPattern": {
+     "Enum": 0
+    }
+   }
+  },
+  {
+   "Name": "VoxelSandstone",
+   "ClassName": "MaterialVariant",
+   "Properties": {
+    "BaseMaterial": {
+     "Enum": 912
+    },
+    "ColorMap": "rbxassetid://103506129045707",
+    "StudsPerTile": 8.0,
+    "MaterialPattern": {
+     "Enum": 0
+    }
+   }
+  },
+  {
+   "Name": "VoxelIce",
+   "ClassName": "MaterialVariant",
+   "Properties": {
+    "BaseMaterial": {
+     "Enum": 1536
+    },
+    "ColorMap": "rbxassetid://103506129045707",
+    "StudsPerTile": 8.0,
+    "MaterialPattern": {
+     "Enum": 0
+    }
+   }
+  },
+  {
+   "Name": "VoxelGlacier",
+   "ClassName": "MaterialVariant",
+   "Properties": {
+    "BaseMaterial": {
+     "Enum": 1552
+    },
+    "ColorMap": "rbxassetid://103506129045707",
+    "StudsPerTile": 8.0,
+    "MaterialPattern": {
+     "Enum": 0
+    }
+   }
+  },
+  {
+   "Name": "VoxelBrick",
+   "ClassName": "MaterialVariant",
+   "Properties": {
+    "BaseMaterial": {
+     "Enum": 848
+    },
+    "ColorMap": "rbxassetid://82302929413558",
+    "StudsPerTile": 8.0,
+    "MaterialPattern": {
+     "Enum": 0
+    }
+   }
+  },
+  {
+   "Name": "VoxelCobblestone",
+   "ClassName": "MaterialVariant",
+   "Properties": {
+    "BaseMaterial": {
+     "Enum": 880
+    },
+    "ColorMap": "rbxassetid://71747965380364",
+    "StudsPerTile": 8.0,
+    "MaterialPattern": {
+     "Enum": 0
+    }
+   }
+  },
+  {
+   "Name": "VoxelPebble",
+   "ClassName": "MaterialVariant",
+   "Properties": {
+    "BaseMaterial": {
+     "Enum": 864
+    },
+    "ColorMap": "rbxassetid://71747965380364",
+    "StudsPerTile": 8.0,
+    "MaterialPattern": {
+     "Enum": 0
+    }
+   }
+  },
+  {
+   "Name": "VoxelWood",
+   "ClassName": "MaterialVariant",
+   "Properties": {
+    "BaseMaterial": {
+     "Enum": 512
+    },
+    "ColorMap": "rbxassetid://123239350303015",
+    "StudsPerTile": 8.0,
+    "MaterialPattern": {
+     "Enum": 0
+    }
+   }
+  },
+  {
+   "Name": "VoxelWoodPlanks",
+   "ClassName": "MaterialVariant",
+   "Properties": {
+    "BaseMaterial": {
+     "Enum": 528
+    },
+    "ColorMap": "rbxassetid://123239350303015",
+    "StudsPerTile": 8.0,
+    "MaterialPattern": {
+     "Enum": 0
+    }
+   }
+  },
+  {
+   "Name": "VoxelMetal",
+   "ClassName": "MaterialVariant",
+   "Properties": {
+    "BaseMaterial": {
+     "Enum": 1088
+    },
+    "ColorMap": "rbxassetid://114741583700087",
+    "StudsPerTile": 8.0,
+    "MaterialPattern": {
+     "Enum": 0
+    }
+   }
+  },
+  {
+   "Name": "VoxelDiamondPlate",
+   "ClassName": "MaterialVariant",
+   "Properties": {
+    "BaseMaterial": {
+     "Enum": 1056
+    },
+    "ColorMap": "rbxassetid://114741583700087",
+    "StudsPerTile": 8.0,
+    "MaterialPattern": {
+     "Enum": 0
+    }
+   }
+  },
+  {
+   "Name": "VoxelCorrodedMetal",
+   "ClassName": "MaterialVariant",
+   "Properties": {
+    "BaseMaterial": {
+     "Enum": 1040
+    },
+    "ColorMap": "rbxassetid://114741583700087",
+    "StudsPerTile": 8.0,
+    "MaterialPattern": {
+     "Enum": 0
+    }
+   }
+  },
+  {
+   "Name": "VoxelFoil",
+   "ClassName": "MaterialVariant",
+   "Properties": {
+    "BaseMaterial": {
+     "Enum": 1072
+    },
+    "ColorMap": "rbxassetid://114741583700087",
+    "StudsPerTile": 8.0,
+    "MaterialPattern": {
+     "Enum": 0
+    }
+   }
+  },
+  {
+   "Name": "VoxelConcrete",
+   "ClassName": "MaterialVariant",
+   "Properties": {
+    "BaseMaterial": {
+     "Enum": 816
+    },
+    "ColorMap": "rbxassetid://71195744962239",
+    "StudsPerTile": 8.0,
+    "MaterialPattern": {
+     "Enum": 0
+    }
+   }
+  },
+  {
+   "Name": "VoxelPavement",
+   "ClassName": "MaterialVariant",
+   "Properties": {
+    "BaseMaterial": {
+     "Enum": 836
+    },
+    "ColorMap": "rbxassetid://71195744962239",
+    "StudsPerTile": 8.0,
+    "MaterialPattern": {
+     "Enum": 0
+    }
+   }
+  },
+  {
+   "Name": "VoxelMarble",
+   "ClassName": "MaterialVariant",
+   "Properties": {
+    "BaseMaterial": {
+     "Enum": 784
+    },
+    "ColorMap": "rbxassetid://71195744962239",
+    "StudsPerTile": 8.0,
+    "MaterialPattern": {
+     "Enum": 0
+    }
+   }
+  },
+  {
+   "Name": "VoxelCrackedLava",
+   "ClassName": "MaterialVariant",
+   "Properties": {
+    "BaseMaterial": {
+     "Enum": 804
+    },
+    "ColorMap": "rbxassetid://129413674864560",
+    "StudsPerTile": 8.0,
+    "MaterialPattern": {
+     "Enum": 0
+    }
+   }
+  },
+  {
+   "Name": "VoxelFabric",
+   "ClassName": "MaterialVariant",
+   "Properties": {
+    "BaseMaterial": {
+     "Enum": 1312
+    },
+    "ColorMap": "rbxassetid://133106614028956",
+    "StudsPerTile": 4.0,
+    "MaterialPattern": {
+     "Enum": 0
+    }
+   }
+  }
+ ]
+}

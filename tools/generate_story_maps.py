@@ -284,12 +284,50 @@ def zone(name,center,size,spawns,turn=0):
     return model(name,[hidden("Trigger",size,center,turn),
                        model("Spawns",[hidden(f"Spawn{i+1}",(2,1,2),p) for i,p in enumerate(spawns)])])
 
-def rock(name,x,y,z,s,rng):
-    parts=[]
-    for i in range(3):
-        w=s*rng.uniform(0.6,1.0); h=s*rng.uniform(0.4,0.8)
-        parts.append(part(name,(w,h,s*rng.uniform(0.6,1.0)),(x+rng.uniform(-s/3,s/3),y+h/2-0.3,z+rng.uniform(-s/3,s/3)),STONE,ROCK,turn=rng.uniform(0,90)))
-    return parts
+def shade(rgb,k): return [min(1,max(0,v*k)) for v in rgb]
+
+def rock(name,x,y,z,s,rng,color=None):
+    """A boulder of straight blocks: three layers that get smaller, with lumps on the sides."""
+    r=[rng.random() for _ in range(18)]   # (always 18: what comes after it on the map keeps its place)
+    snap=lambda v: max(1,round(v*2)/2); color=color or STONE; out=[]; bottom=y-0.5
+    w,d=snap(s*(0.85+0.3*r[0])),snap(s*(0.75+0.3*r[1])); h=snap(s*0.38)
+    def block(k,bw,bh,bd,bx,by,bz): out.append(part(name,(bw,bh,bd),(x+bx,bottom+by+bh/2,z+bz),shade(color,k),ROCK))
+    block(0.92,w,h,d,0,0,0)
+    block(1.0,snap(w*0.75),snap(h*0.8),snap(d*0.8),(r[2]-0.5)*w*0.2,h,(r[3]-0.5)*d*0.2)
+    block(1.1,snap(w*0.4),snap(h*0.5),snap(d*0.45),(r[4]-0.5)*w*0.3,h+snap(h*0.8),(r[5]-0.5)*d*0.3)
+    for k in range(2):
+        side=-1 if r[6+k]<0.5 else 1
+        if k: block(0.84,snap(w*0.4),snap(h*0.7),snap(d*0.35),(r[8]-0.5)*w*0.5,0,side*d*0.55)
+        else: block(1.04,snap(w*0.35),snap(h*0.55),snap(d*0.45),side*w*0.55,0,(r[9]-0.5)*d*0.5)
+    return out
+
+def crags(bounds,height,look,skip=None,seed=1,cell=2,least=3,every=6.0,deepest=1.5,far=None):
+    """Blocks that stick out of the steep sides of `ground`, so a cliff is not a flat wall. Looks only:
+    you cannot stand on them. `skip(x, z)`: no blocks there (a stair); `every`: studs of wall per block;
+    `far(x, z)` True: the outside of an island, seen from far away: fewer and bigger blocks."""
+    rng=random.Random(seed); x0,x1,z0,z1=bounds; out=[]
+    def top(x,z):
+        h=height(x,z); return None if h is None else round(h*2)/2
+    z=z0+cell/2
+    while z<z1:
+        x=x0+cell/2
+        while x<x1:
+            here=top(x,z)
+            if here is not None and not (skip and skip(x,z)):
+                for dx,dz in ((1,0),(-1,0),(0,1),(0,-1)):
+                    nx,nz=x+dx*cell,z+dz*cell; low=top(nx,nz); out_there=low is None or (far and far(nx,nz))
+                    low=-3 if low is None else low; drop=here-low
+                    if drop<least or (skip and skip(nx,nz)): continue
+                    size=2.0 if out_there else 1.0
+                    for _ in range(int(drop*cell/(every*size*size)+rng.random())):
+                        w=rng.choice((2,2,3,4))*size; h=min(rng.choice((1.5,2,2.5,3.5))*size,drop-0.5); d=rng.choice((0.5,1,deepest))*size
+                        y=low+h/2+round(rng.uniform(0,drop-h-0.5)*2)/2; slide=rng.choice((-0.5,0,0.5))
+                        name,rgb,mat=look(here,x,z)
+                        pos=(x+dx*(cell/2+d/2-0.2)+abs(dz)*slide,y,z+dz*(cell/2+d/2-0.2)+abs(dx)*slide)
+                        out.append(part("Crag",(d+0.4,h,w) if dx else (w,h,d+0.4),pos,shade(rgb,rng.choice((0.84,0.92,1.06,1.14))),mat,dict(GHOST)))
+            x+=cell
+        z+=cell
+    return out
 
 PALMS=[("PalmTall",13,3.5),("PalmBent",11,5.5)]  # height and bend, as in story_map_shapes_d.py
 
@@ -656,6 +694,8 @@ def stage2():
     def top_at(x,z): return round((height(x,z) or 0)*2)/2
 
     cliff=ground((-84,84,-170,136),height,look,cell=2)
+    cliff+=crags((-84,84,-170,136),height,look,seed=5,every=14,far=lambda x,z: height(x,z) is None,
+                 skip=lambda x,z: ramp(x,z) is not None)
     cliff+=sea()
     # invisible walls right along the edge of the rock, so nobody gets down beside it
     walls=[]
@@ -693,8 +733,16 @@ def stage2():
     deco+=[hut.part("Table",(5,0.4,2.4),(0,2.6,-3.2),WOOD_C,WOOD),hut.part("Bench",(4,1.2,1.6),(-3.5,0.6,1.5),WOOD_DARK,WOOD)]
     for dx in (-2.2,2.2):
         for dz in (-4.1,-2.3): deco.append(hut.part("Leg",(0.3,2.6,0.3),(dx,1.3,dz),WOOD_DARK,WOOD))
-    radio=model("Radio",[hut.part("Body",(2.2,1.3,1.1),(0,3.45,-3.4),c(60,70,60),METAL),
-                         hut.part("Dial",(0.5,0.5,0.15),(0.5,3.5,-2.8),c(230,200,120),NEON,props=GHOST)])
+    radio=model("Radio",[hut.part("Body",(2.2,1.3,1.1),(0,3.45,-3.4),c(126,82,50),SMOOTH),
+                         hut.part("Trim",(2.4,0.2,1.2),(0,4.15,-3.4),c(92,60,40),SMOOTH,props=GHOST),
+                         hut.part("Trim",(2.4,0.2,1.2),(0,2.9,-3.4),c(92,60,40),SMOOTH,props=GHOST),
+                         hut.part("Speaker",(0.9,0.9,0.1),(-0.55,3.5,-2.82),c(196,152,70),SMOOTH,props=GHOST),
+                         hut.part("Speaker",(0.7,0.2,0.1),(-0.55,3.7,-2.76),c(58,46,38),SMOOTH,props=GHOST),
+                         hut.part("Speaker",(0.7,0.2,0.1),(-0.55,3.3,-2.76),c(58,46,38),SMOOTH,props=GHOST),
+                         hut.part("Knob",(0.25,0.25,0.2),(0.3,3.15,-2.8),c(196,152,70),SMOOTH,props=GHOST),
+                         hut.part("Knob",(0.25,0.25,0.2),(0.8,3.15,-2.8),c(196,152,70),SMOOTH,props=GHOST),
+                         hut.part("Handle",(1.2,0.15,0.2),(0,4.45,-3.4),c(196,152,70),SMOOTH,props=GHOST),
+                         hut.part("Dial",(0.9,0.4,0.15),(0.55,3.65,-2.8),c(230,200,120),NEON,props=GHOST)])
 
     # the radio parts: each name has several spots, one is picked per match
     ITEMS=[("Antenne",(0.5,2.4,0.5),c(150,155,160),[(-58,30),(52,58),(-30,106)]),

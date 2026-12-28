@@ -43,6 +43,11 @@
         "$path": "src/world/Lobby.model.json"
       }
     },
+    "MaterialService": {
+      "Voxel": {
+        "$path": "src/world/VoxelMaterials.model.json"
+      }
+    },
     "SoundService": {
       "$properties": {
         "RespectFilteringEnabled": true
