@@ -556,6 +556,25 @@ STORY_COLORS["DefenseM"] = [  # what enemies and bosses shoot, spray, swing and 
     ("FX_ROCK_DARK", "#58524C"), ("FX_SAND", "#D8B474"), ("FX_SAND_LIGHT", "#F0D49A"), ("FX_SAND_DARK", "#A88650"), ("FX_HEAL", "#4C9654"), ("FX_HEAL_GLOW", "#64DC78"),
     ("TINT_COLOR", "#DCDCDC"),
 ]
+STORY_COLORS["DefenseN"] = [  # lanterns, and what stands far away or in the sky
+    ("LN_STEEL", "#7480A0"), ("LN_STEEL_LIGHT", "#B0BAD0"), ("LN_STEEL_DARK", "#444C66"), ("LN_CYAN_GLOW", "#2CB4D0"), ("LN_PINK_GLOW", "#D83CA0"), ("LN_YELLOW", "#E0B43C"),
+    ("LN_LAVA_GLOW", "#E85C1C"), ("LN_BASALT", "#5E5050"), ("LN_BASALT_DARK", "#3A3032"), ("LN_IRON", "#3E424E"), ("LN_IRON_DARK", "#282A34"), ("LN_IRON_LIGHT", "#6A7080"),
+    ("LN_WHITE", "#E6E8EE"), ("LN_ORANGE", "#DC7C34"), ("LN_GREEN_GLOW", "#64DC82"), ("LN_BLUE", "#3A64A8"), ("LN_RED", "#C04044"), ("LN_SNOW", "#F0F5FC"),
+    ("LN_SNOW_DARK", "#C4D2E6"), ("LN_ICE", "#9CD2F0"), ("LN_BRASS", "#D0A450"), ("LN_BRASS_DARK", "#8E6C32"), ("LN_TEAL", "#3E7C88"), ("LN_WEED", "#4E9650"),
+    ("LN_SAND", "#D8B880"), ("LN_SAND_DARK", "#A4844E"), ("LN_TURQUOISE", "#2EA8A4"), ("LN_GOLD", "#E0B848"), ("LN_GRAVE", "#747A80"), ("LN_GRAVE_LIGHT", "#9CA2A6"),
+    ("LN_GRAVE_DARK", "#50545A"), ("LN_BLACK", "#1E1E26"), ("LN_STONE", "#8A9074"), ("LN_STONE_DARK", "#5C624C"), ("LN_MOSS", "#5E8040"), ("LN_JADE_GLOW", "#5CE0A8"),
+    ("LN_WOOD", "#8A6240"), ("LN_WOOD_DARK", "#5A3E2A"), ("LN_LEAF", "#3E8038"), ("LN_LEAF_LIGHT", "#78B44E"), ("LN_MARBLE", "#E4E0D8"), ("LN_MARBLE_DARK", "#B8B2A8"),
+    ("LN_VOID", "#584A76"), ("LN_VOID_DARK", "#342A4A"), ("LN_VOID_LIGHT", "#8470A8"), ("LN_VOID_GLOW", "#B850EC"), ("CT_A", "#5E6688"), ("CT_A_DARK", "#40465F"),
+    ("CT_B", "#767E9E"), ("CT_B_DARK", "#535A76"), ("CT_C", "#4C4A6C"), ("CT_C_DARK", "#32304A"), ("CT_D", "#6C5E80"), ("CT_D_DARK", "#493F58"),
+    ("CT_GLASS", "#222838"), ("CT_METAL", "#8A92A8"), ("CT_CYAN_GLOW", "#206E84"), ("CT_PINK_GLOW", "#862C6C"), ("CT_AMBER_GLOW", "#9A6A2C"), ("VC_ROCK", "#64545A"),
+    ("VC_ROCK_LIGHT", "#847076"), ("VC_ROCK_DARK", "#443A3E"), ("VC_ASH", "#968880"), ("VC_LAVA_GLOW", "#DC5418"), ("VC_HOT_GLOW", "#F08C2C"), ("VC_SMOKE", "#5C5860"),
+    ("VC_SMOKE_LIGHT", "#7E7A82"), ("VC_SMOKE_DARK", "#6E4A44"), ("CL_LIGHT", "#F4F6FC"), ("CL_MID", "#E0E6F2"), ("CL_SHADE", "#C2CCE0"), ("CL_STORM", "#8C98B4"),
+    ("CL_BOLT_GLOW", "#F0D860"), ("WH_BODY", "#34526E"), ("WH_LIGHT", "#4C6E8C"), ("WH_DARK", "#223A52"), ("WH_BELLY", "#A0B4C0"), ("WH_BELLY_DARK", "#7E94A4"),
+    ("WH_EYE", "#F0F0E0"), ("SK_BACK", "#303440"), ("SK_ICE_GLOW", "#A8B4C4"), ("SK_CLOUD_GLOW", "#969EAC"), ("SK_SEA_GLOW", "#1E488E"), ("SK_DEEP_GLOW", "#183C7C"),
+    ("SK_LAND_GLOW", "#2C6836"), ("SK_DRY_GLOW", "#8A7440"), ("SK_MOON_GLOW", "#D0DBC7"), ("SK_MOON_DARK_GLOW", "#BCC8B4"), ("SK_CRATER_GLOW", "#98A494"), ("SK_RIM_GLOW", "#E0E8D8"),
+    ("RF_CORE_GLOW", "#F060C8"), ("RF_GLOW", "#9448E0"), ("RF_ROCK", "#3A3052"), ("RF_ROCK_LIGHT", "#5C4E7C"), ("CR_FLOOR", "#565662"), ("CR_FLOOR_DARK", "#42424E"),
+    ("CR_RIM", "#A2A2AE"), ("CR_RIM_LIGHT", "#C0C0CA"), ("CR_RIM_DARK", "#7C7C88"), ("DM_METAL", "#5A6E7C"), ("DM_DARK", "#3C4C58"), ("DM_BOLT", "#9CB0B8"),
+]
 STORY_COLORS["ExpMapA"] = [  # Schrootexpeditie area 1: houses, wrecks, plants and the scrap itself
     ("OU_WOOD", "#7A5A3C"), ("OU_WOOD_DARK", "#4E3826"), ("OU_WOOD_LIGHT", "#9E7A50"), ("OU_CREAM", "#E2D6B8"), ("OU_SIDING", "#CDBF9E"), ("OU_SIDING_DARK", "#A89A7C"), ("OU_WHITE", "#E6E4DC"),
     ("OU_WHITE_DIRTY", "#C2BEB0"), ("OU_BLUE_WALL", "#7E98A8"), ("OU_BLUE_WALL_LIGHT", "#9CB2BE"), ("OU_BLUE_WALL_DARK", "#5E7684"), ("OU_GREEN_WALL", "#93A07C"), ("OU_GREEN_WALL_LIGHT", "#AEB896"), ("OU_GREEN_WALL_DARK", "#707C5C"),

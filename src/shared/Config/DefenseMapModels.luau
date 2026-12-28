@@ -5,6 +5,8 @@
 -- here or in DefenseMeshParts (not imported yet) keeps its blocks.
 --   lighthouse   over Map.Lighthouse (its feet at the bottom of the Tower); the Lamp stays visible
 --   bridge       over every part in Map.Moat.Bridges (and the rails inside it)
+--   Map.Lanterns every lantern gets the model of `lanterns`; its glowing cube stays visible inside
+--   Map.Scenery  like Map.Props, for what is far away or in the sky (set DefenseN; no shadows)
 --   Map.Props    marker parts named after a model: the model stands on the marker, the blocks
 --                inside the marker are its placeholder
 -- Models look along -Z; `turn` (degrees round Y) points the lighthouse door at the front (+Z).
@@ -49,6 +51,7 @@ local DefenseMapModels = {
 	TEXTURE_H = "rbxassetid://134129875494481", -- texture of the import of assets/models/defense/DefenseH.fbx (the land in front of the field)
 	TEXTURE_I = "rbxassetid://96585615126376", -- texture of the import of assets/models/defense/DefenseI.fbx (what the enemies arrive in: Config/Arrivals)
 	TEXTURE_J = "rbxassetid://126500245883826", -- the same of assets/models/defense/DefenseJ.fbx
+	TEXTURE_N = "", -- texture of the import of assets/models/defense/DefenseN.fbx (lanterns, Map.Scenery)
 	TEXTURE_M = "", -- texture of the import of assets/models/defense/DefenseM.fbx (what enemies and bosses shoot: Config/BlockFx)
 	TEXTURE_L = "", -- texture of the import of assets/models/defense/DefenseL.fbx (the ring round the lighthouse)
 	TEXTURE_K = "rbxassetid://90743480249123", -- texture of the import of assets/models/defense/DefenseK.fbx (doors, crystals, what bosses let fall)
@@ -79,6 +82,21 @@ DefenseMapModels.doors = {
 	CloudIsland = { model = "DoorCloud", panel = rgb(104, 154, 235), panelDark = rgb(78, 120, 218), trim = rgb(235, 235, 235), metal = rgb(235, 218, 87), glow = rgb(255, 236, 170), light = 0.25 },
 	TheAbyss = { model = "DoorAbyss", panel = rgb(109, 73, 146), panelDark = rgb(81, 56, 112), trim = rgb(56, 50, 73), metal = rgb(168, 140, 196), glow = rgb(235, 130, 255), light = 0.6, porch = 2.8 },
 } :: { [string]: Door }
+
+-- The lantern of every map (set DefenseN).
+DefenseMapModels.lanterns = {
+	NeonLighthouse = "LanternNeon",
+	VolcanoLighthouse = "LanternVolcano",
+	MoonBase = "LanternMoon",
+	PolarLighthouse = "LanternPolar",
+	UnderwaterDome = "LanternSea",
+	DesertLighthouse = "LanternDesert",
+	GhostLighthouse = "LanternGhost",
+	JungleTemple = "LanternJungle",
+	CloudIsland = "LanternCloud",
+	TheAbyss = "LanternAbyss",
+} :: { [string]: string }
+DefenseMapModels.lightConsole = "LightConsole" -- over Lighthouse.LightPost, on every map
 
 -- What goes round the lighthouse (set DefenseL, laid out by defense/client/MoatRing).
 --   flow    a moat: <flow>Shore and <flow>Bank (under a bridge) stand still, <flow>Flow and <flow>Drift go round

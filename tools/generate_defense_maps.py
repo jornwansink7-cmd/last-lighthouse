@@ -1426,6 +1426,82 @@ def place_decor(name,children):
         taken.append((x,z,r))
     return out
 
+# ---------------------------------------------------------------------------------------------
+# Far away and in the sky (voxel set DefenseN, assets/blender/defense_shapes_n.py): the last step moves
+# the blocks of these things into markers in Map.Scenery, like Map.Props but without shadows. A marker may
+# have a NumberValue Scale.
+CITY=48       # studs of a CityBlock model
+CLOUD_BANK=85 # width of a CloudBank model
+CRATER=10     # radius of a Crater model
+
+def center(p): return p["Properties"]["CFrame"]["CFrame"]["position"]
+
+def scenery(name,children):
+    named={ch["Name"]:ch for ch in children}; out=[]
+    def pull(group,test):
+        got=[ch for ch in named[group]["Children"] if test(ch["Name"])] if group in named else []
+        if got: named[group]["Children"]=[ch for ch in named[group]["Children"] if not test(ch["Name"])]
+        return got
+    def put(kind,x,y,z,turn,blocks,scale=None):
+        marker=prop(kind,x,z,turn,blocks,y=y)
+        if scale: marker["Children"]=blocks+[{"Name":"Scale","ClassName":"NumberValue","Properties":{"Value":round(scale,3)}}]
+        out.append(marker)
+    def to_field(x,z): return math.degrees(math.atan2(x,z-HILL_CENTER[1]))  # its front (-Z) towards the lighthouse
+
+    mountain=pull("Decor",lambda n: n.startswith(("Volcano","LavaFall")) or n=="Crater")
+    if mountain:
+        x,_,z=center(mountain[0]); put("VolcanoFront",x,0,z,0,mountain)
+    for i,bank in enumerate(pull("Decor",lambda n: n.startswith("CloudBank"))):
+        first,wide=bank["Children"][0],bank["Children"][1]; x,y,z=center(first); w=wide["Properties"]["Size"][0]
+        put("CloudBank"+"ABC"[i%3],x,y-w*0.2,z,i*77%360,[bank],w/CLOUD_BANK)
+    for i,puff in enumerate(pull("Decor",lambda n: n.startswith("SpawnCloud"))):
+        x,y,z=center(puff["Children"][0]); put("DropCloud",x,y-4,z,i*90,[puff])
+    for animal in pull("Decor",lambda n: n=="Whale"):
+        x,y,z=center(animal["Children"][0]); put("Whale",x,y-14,z,180,[animal])
+    for i,hole in enumerate(pull("Decor",lambda n: n.startswith("Crater"))):
+        rims=[center(p) for p in hole["Children"] if p["Name"]=="CraterRim"]
+        x,z=sum(p[0] for p in rims)/len(rims),sum(p[2] for p in rims)/len(rims)
+        r=sum(math.hypot(p[0]-x,p[2]-z) for p in rims)/len(rims)+0.5
+        put("Crater"+"AB"[i%2],x,GROUND_Y,z,i*50,[hole],r/CRATER)
+    for kind,wide in (("Earth",60),("PaleMoon",90)):
+        for globe_ in pull("Sky",lambda n: n==kind):
+            ps=[center(p) for p in globe_["Children"]]
+            x,y,z=(sum(p[k] for p in ps)/len(ps) for k in range(3)); put(kind,x,y-wide/2,z,to_field(x,z),[globe_])
+    crack=pull("Sky",lambda n: n.startswith("Rift"))
+    if crack:
+        x,y,z=center(crack[0]); put("SkyRift",x,y-crack[0]["Properties"]["Size"][1]/2-6,z,0,crack)
+    arches={}
+    for p in pull("Dome",lambda n: n.startswith("Rib")): arches.setdefault(center(p)[2],[]).append(p)
+    for z,ribs in arches.items(): put("DomeRib",0,0,z,0,ribs)
+    if name=="NeonLighthouse":
+        blocks=pull("Border",lambda n: n in ("Block","Window"))
+        xs=sorted({center(p)[0] for p in blocks}); zs=sorted({center(p)[2] for p in blocks})
+        x0,x1=xs[0]-6+CITY/2,xs[-1]+6-CITY/2; back=zs[0]-6+CITY/2; front=FIELD_Z[1]+36+CITY/2
+        spots=[(x0+(x1-x0)*n/8,back,180) for n in range(9)]+[(x0+(x1-x0)*n/8,front,0) for n in range(9)]
+        near,far=back+CITY,FIELD_Z[1]-CITY/2+4
+        spots+=[(x,near+(far-near)*n/4,t) for n in range(5) for x,t in ((x0,-90),(x1,90))]
+        groups=[[] for _ in spots]
+        for p in blocks:
+            x,_,z=center(p)
+            groups[min(range(len(spots)),key=lambda k: max(abs(spots[k][0]-x),abs(spots[k][1]-z)))].append(p)
+        tower=next((center(p) for p in named["Props"]["Children"] if p["Name"]=="NeonHighrise"),None)
+        under=min(range(9),key=lambda k: abs(spots[k][0]-tower[0])) if tower else None
+        if tower: spots[under]=(tower[0],back,180)  # the tower stands on a low block
+        for k,((x,z,t),got) in enumerate(zip(spots,groups)): put("CityBlock"+("Low" if k==under else "ABCD"[(k*7+k//4)%4]),x,GROUND_Y-0.1,z,t,got)
+    if "Fence" in named:
+        bars=pull("Fence",lambda n: True)
+        fx0,fx1=FIELD_X[0]+1,FIELD_X[1]-1; fz0,fz1=FIELD_Z[0]+1,FIELD_Z[1]
+        for a,b,fixed,along in ((fx0,fx1,fz0,"x"),(fx0,fx1,fz1-0.5,"x"),(fz0,fz1,fx0,"z"),(fz0,fz1,fx1,"z")):
+            here=[p for p in bars if abs(center(p)[2 if along=="x" else 0]-fixed)<0.1]
+            bars=[p for p in bars if p not in here]
+            n=round((b-a)/12)
+            for k in range(n):
+                m=a+(b-a)*(k+0.5)/n; half=(b-a)/n/2; at=0 if along=="x" else 2
+                own=[p for p in here if (p["Name"]=="FencePost" and m-half<=center(p)[at]<m+half) or (p["Name"]=="FenceRail" and k==0)]
+                put("GraveRail",*((m,GROUND_Y,fixed,0) if along=="x" else (fixed,GROUND_Y,m,90)),own)
+    children[:]=[ch for ch in children if ch["Name"] not in ("Sky","Fence") or ch["Children"]]
+    if out: children.append(folder("Scenery",out))
+
 if __name__=="__main__":
     import sys
     only=sys.argv[1:]
@@ -1455,8 +1531,8 @@ if __name__=="__main__":
             props=next(ch for ch in children if ch["Name"]=="Props")
             props["Children"]+=border_props(look)+decor+place_holes(name,children,decor)+landmark(name,look)+land_props(name,look)
             children+=extra
+        scenery(name,children)
         n=sum(1 for _ in json.dumps(children).split('"ClassName": "Part"'))-1
         with open(os.path.join(OUT,name+".model.json"),"w",encoding="utf-8",newline="\n") as f:
-            json.dump({"ClassName":"Model","Children":children},f,separators=(",",":"))
-            f.write("\n")
+            f.write(json.dumps({"ClassName":"Model","Children":children},separators=(",",":"))+"\n")  # in one go: Rojo reads along
         print(name,"parts",json.dumps(children).count('"ClassName": "Part"'))

@@ -120,6 +120,18 @@ local function onMap(map: Instance)
 		end)
 	end
 
+	-- Lanterns and the post of the light keeper: only the post is hidden, the glowing cube stays.
+	local function dressPost(post: Instance?, modelId: string?)
+		if post and post:IsA("BasePart") and DefenseMapModels.TEXTURE_N ~= "" then
+			dress(modelId, post.CFrame * CFrame.new(0, -post.Size.Y / 2, 0) * CFrame.Angles(0, math.pi, 0), DefenseMapModels.TEXTURE_N, folder, { post })
+		end
+	end
+	dressPost(lighthouse and lighthouse:FindFirstChild("LightPost"), DefenseMapModels.lightConsole)
+	local lanterns = map:FindFirstChild("Lanterns")
+	for _, lantern in (if lanterns then lanterns:GetChildren() else {}) :: { Instance } do
+		dressPost(lantern:FindFirstChild("Post"), DefenseMapModels.lanterns[mapId :: string])
+	end
+
 	MoatRing.build(map, mapId :: string, folder)
 
 	local moat = map:FindFirstChild("Moat")
@@ -153,6 +165,19 @@ local function onMap(map: Instance)
 	end)
 	each(map:FindFirstChild("Props"), function(marker)
 		dress(marker.Name, marker.CFrame, DefenseMapModels.textureOf(config, marker.Name), folder, { marker })
+	end)
+	each(map:FindFirstChild("Scenery"), function(marker)
+		dress(marker.Name, marker.CFrame, DefenseMapModels.TEXTURE_N, folder, { marker }, function(model)
+			local scale = marker:FindFirstChild("Scale")
+			if scale and scale:IsA("NumberValue") then
+				model:ScaleTo(scale.Value)
+			end
+			for _, part in model:GetChildren() do
+				if part:IsA("BasePart") then
+					part.CastShadow = false
+				end
+			end
+		end)
 	end)
 end
 
