@@ -15,7 +15,7 @@
 #   Map.Lanterns          LanternGlow parts, coloured by the theme
 # The ground is a grid of 2-stud columns merged per row (voxel look). Later the Blender models of
 # assets/blender/defense_shapes_*.py are laid over it; these parts stay for collisions.
-import copy, json, math, os
+import random, copy, json, math, os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORLD = os.path.join(ROOT, "src", "world")
@@ -75,6 +75,61 @@ def cylinder(name,height,radius,pos,color,material=PLASTIC,props=None,children=N
 def ball(name,d,pos,color,material=PLASTIC,props=None):
     return part(name,(d,d,d),pos,color,material,dict({"Shape":{"Enum":BALL}},**(props or {})))
 
+def cloud(name,x,y,z,w,h,d,color,seed=0,props=None):
+    """A voxel cloud: a flat body with lumps of blocks on top and at the sides."""
+    r=random.Random(seed*7919+13); look=dict(GHOST,**(props or {})); u=min(w,d)/8
+    shade=lambda k: [max(0,min(1,v+k)) for v in color]
+    boxes=[((w*0.8,h*0.42,d*0.8),(0,-h*0.12,0),0),((w,h*0.26,d*0.55),(0,-h*0.2,0),-0.03),((w*0.58,h*0.3,d),(w*0.05,-h*0.24,0),-0.05),
+           ((w*0.42,h*0.42,d*0.5),(w*r.uniform(-0.18,-0.05),h*0.26,d*r.uniform(-0.1,0.1)),0.02),((w*0.3,h*0.3,d*0.38),(w*r.uniform(0.12,0.24),h*0.2,d*r.uniform(-0.15,0.15)),0.01)]
+    snap=lambda v: round(v/u)*u or u
+    return model(name,[part("Cloud",(snap(a),max(u,b),snap(e)),(x+ox,y+oy,z+oz),shade(k),SMOOTH,look) for (a,b,e),(ox,oy,oz),k in boxes])
+
+def globe(name,x,y,z,d,cell,color_at):
+    """A ball of voxels far away, seen along z: one bar per cell, as deep as the ball is there."""
+    n=int(d/2/cell); out=[]
+    for i in range(-n,n+1):
+        for j in range(-n,n+1):
+            a=(d/2)**2-(i*cell)**2-(j*cell)**2
+            if a<=0: continue
+            deep=max(cell,round(math.sqrt(a)*2/cell)*cell)
+            out.append(part(name,(cell,cell,deep),(x+i*cell,y+j*cell,z),*color_at(i,j,n),GHOST))
+    return [model(name,out)]
+
+def crater(i,x,z,r,rim,floor):
+    """A crater of blocks: a flat dark floor in rows and an uneven ring of stones round it."""
+    rng=random.Random(100+i); out=[]
+    k=-r+1
+    while k<r:
+        w=round(math.sqrt(max(0,(r-1)**2-k*k)))*2
+        if w>0: out.append(part("CraterFloor",(w,0.3,2),(x,GROUND_Y,z+k),floor,SLATE))
+        k+=2
+    n=round(math.pi*2*r/2.4)
+    for k in range(n):
+        a=k/n*360+rng.uniform(-3,3); w=rng.choice((2.5,3,3)); h=rng.choice((0.8,1.2,1.6))
+        out.append(part("CraterRim",(w,h,rng.choice((1.5,2,2.5))),(x+math.sin(math.radians(a))*(r-0.5),GROUND_Y,z+math.cos(math.radians(a))*(r-0.5)),
+            rim if rng.random()<0.7 else [v*0.88 for v in rim],SLATE,turn=a+rng.uniform(-12,12)))
+    return model(f"Crater{i}",out)
+
+def moat_top(children):
+    """Voxels on what is in the moat. Water gets one thin plate that the players see moving
+    (common/client/SeaController); lava, poison and the void get crusts and hot blocks. Looks only."""
+    liquid=next((ch for ch in children if ch["Name"] in ("Water","Lava","PoisonClouds")),None)
+    first=next((p for p in liquid["Children"] if p["Name"] in ("Water","Lava","Poison")),None) if liquid else None
+    if not first: return
+    props=first["Properties"]; y=props["CFrame"]["CFrame"]["position"][1]+props["Size"][1]/2; color=props["Color"]
+    x0,z0=HILL_CENTER
+    if first["Name"]=="Water":
+        children.append(model("MoatTop",[part("WaterTop",(OUTER*2+2,0.1,OUTER*2+2),(x0,y+0.02,z0),[v*0.7 for v in color],SMOOTH,dict(GHOST,Transparency=0.4))]))
+        return
+    rng=random.Random(77); out=[]
+    dark=[v*0.25 for v in color]; deep=[v*0.6 for v in color]; hot=[min(1,v*0.6+0.4) for v in color]
+    for k in range(84):
+        a=k/84*360+rng.uniform(-2,2); r=rng.uniform(INNER+2,OUTER-2); w,d=rng.choice(((3,2),(4,2),(2,2),(5,3),(3,3),(1.5,1.5)))
+        kind=k%3
+        out.append(part(("Crust","Deep","Hot")[kind],(w,(0.5,0.3,0.6)[kind],d),(x0+math.sin(math.radians(a))*r,y+(0.1,0.05,0)[kind],z0+math.cos(math.radians(a))*r),
+            (dark,deep,hot)[kind],BASALT if kind==0 else NEON,GHOST,turn=round(a/45)*45))
+    children.append(model("MoatTop",out))
+
 def light(rng,bright,color): return {"Name":"Light","ClassName":"PointLight","Properties":{"Range":rng,"Brightness":bright,"Color":color,"Shadows":False}}
 def model(name,children): return {"Name":name,"ClassName":"Model","Children":children}
 def folder(name,children,attributes=None):
@@ -97,6 +152,8 @@ def lighthouse(tower,stripe):
     for ch in light_house["Children"]:
         if ch["Name"]=="Tower": ch["Properties"]["Color"]=tower
         if ch["Name"] in ("StripeLow","StripeHigh"): ch["Properties"]["Color"]=stripe
+        if ch["Name"]=="Lamp":  # the only part that stays visible under the model: a block
+            ch["Properties"]["Shape"]={"Enum":1}; h,w,d=ch["Properties"]["Size"]; ch["Properties"]["Size"]=[h,round(w*0.8,2),round(d*0.8,2)]
     return raise_all(light_house,RISE)
 
 def wave_bell():
@@ -485,8 +542,7 @@ def moon():
     br,br_decor=passes,[]
     decor=[]
     for i,(x,z,r) in enumerate([(-80,60,12),(70,75,9),(-60,-70,8),(85,-55,10),(30,120,7),(-100,10,6)]):
-        decor.append(cylinder(f"CraterRim{i}",1.4,r,(x,GROUND_Y,z),RIM,SLATE))
-        decor.append(cylinder(f"CraterFloor{i}",1.5,r-2.5,(x,GROUND_Y-0.05,z),FLOOR,SLATE))
+        decor.append(crater(i,x,z,r,RIM,FLOOR))
     props=[]
     for i,(x,z,t) in enumerate([(-95,-60,60),(95,-75,300)]):  # habitats (9 studs round, like the model)
         props.append(prop("MoonDome",x,z,t,[ball("Dome",18,(x,GROUND_Y,z),GLASSC,GLASS,{"Transparency":0.35}),
@@ -496,7 +552,11 @@ def moon():
     for i,(x,z,t) in enumerate([(-30,95,20),(105,40,130),(-110,-20,250)]):
         props.append(prop("MoonRock",x,z,t,[part("Rock",(7,3.4,5.5),(x,GROUND_Y+1.7,z),DUST_D,SLATE,turn=t)]))
     props.append(prop("Rover",60,100,35,[part("Rover",(8,7,9),(60,GROUND_Y+3.5,100),PANEL,METAL,turn=35)]))
-    sky=[ball("Earth",60,(-120,220,420),EARTH,SMOOTH,GHOST),ball("EarthCloud",61,(-118,222,418),c(240,245,255),SMOOTH,dict(GHOST,Transparency=0.6))]
+    def earth(i,j,n):
+        if noise(i+40,j*2.4,3.4,9)>0.66: return (c(150,158,172),NEON)
+        if abs(j)>=n-1: return (c(140,152,164),NEON)
+        return (c(44,104,54) if noise(i+20,j+20,3.6,4)>0.5 else (c(30,72,142) if (i+j)%3 else c(24,60,124)),NEON)
+    sky=globe("Earth",-120,220,420,62,4.5,earth)
     lh=lighthouse(c(225,225,230),c(120,125,135))
     return [lh,wave_bell(),enemy_spawns(sides=[],rise=0.3,splash=c(190,190,205)),player_spawn(),moat_info(br),folder("Props",props),
         model("Ground",ground+[sea(DUST,SLATE)]),
@@ -509,14 +569,28 @@ def box_prop(kind,x,z,turn,size,color,material,solid=True,y=None):
     return prop(kind,x,z,turn,[part(kind+"Block",size,(x,y+size[1]/2,z),color,material,props,turn=turn)],y=y)
 
 def roll_dome(radius,from_z,to_z,glass,rib):
-    """Half a tube over the field from flat panels (a ball is invisible from inside)."""
-    out=[]; count=10; step=180/count
-    width=round(2*radius*math.tan(math.radians(step/2))+0.5,2); mid=(from_z+to_z)/2
-    for i in range(count):
-        a=step*(i+0.5); x=radius*math.cos(math.radians(a)); y=radius*math.sin(math.radians(a))
-        out.append(part(f"Glass{i+1}",(width,0.6,to_z-from_z),(x,y,mid),glass,SMOOTH,dict(GHOST,Transparency=0.7),roll=a+90))
-        for z in (from_z,mid,to_z):
-            out.append(part(f"Rib{i+1}",(width,2.5,3),(x,y,z),rib,METAL,dict(GHOST),roll=a+90))
+    """Half a tube over the field from flat panes that climb in steps, with a frame of metal beams."""
+    out=[]; cell=14; mid=(from_z+to_z)/2; length=to_z-from_z
+    top=lambda x: math.floor(math.sqrt(max(0,radius**2-x*x))/cell)*cell
+    n=int(radius//cell); rings=[from_z+length*k/4 for k in range(5)]
+    pane=dict(GHOST,Transparency=0.72)
+    def add(size,pos,k):
+        w,h,_=size
+        out.append(part(f"Glass{k}",(w,h,length),(pos[0],pos[1],mid),glass if k%2 else [v*0.86 for v in glass],SMOOTH,pane))
+        for z in rings: out.append(part(f"Rib{k}",(max(w,2),max(h,2),3),(pos[0],pos[1],z),rib,METAL,GHOST))
+    k=0
+    for i in range(-n,n):
+        x=(i+0.5)*cell; y=top(max(abs(i*cell),abs((i+1)*cell))); k+=1
+        add((cell,0.6,0),(x,y),k)
+        inner=(i+1)*cell if i<0 else i*cell  # where this pane meets the next one towards the middle
+        nxt=top(max(abs((i+1)*cell),abs((i+2)*cell))) if i<0 and i+1<0 else (top(max(abs((i-1)*cell),abs(i*cell))) if i>0 else y)
+        if nxt>y:
+            k+=1; add((0.6,nxt-y,0),(inner,(y+nxt)/2),k)
+            out.append(part("Beam",(1.6,1.6,length),(inner,nxt,mid),rib,METAL,GHOST))
+    side=top(n*cell)
+    for sx in (-1,1):
+        k+=1
+        if side>0: add((0.6,side,0),(sx*n*cell,side/2),k)
     return out
 
 def in_rect(x,z,rects):
@@ -567,7 +641,7 @@ def underwater():
     ground=ground_grid(floor,colors)
     water=moat_fill(-1.0,"Water",c(40,120,170),SMOOTH,dict(GHOST,Transparency=0.35),bottom=floor)
     for i,(w,d,x,z) in enumerate([(30,30,-90,60),(30,30,90,60)]):
-        water.append(part(f"Pool{i+1}",(w,0.6,d),(x,GROUND_Y+0.1,z),c(60,150,200),SMOOTH,dict(GHOST,Transparency=0.35,Attributes={"SlowWater":True})))
+        water.append(part("Shallows",(w,0.6,d),(x,GROUND_Y+0.1,z),c(60,150,200),SMOOTH,dict(GHOST,Transparency=0.35,Attributes={"SlowWater":True})))
     br,br_decor=bridges([-60,0,60],c(62,90,102),METAL,c(176,138,58),METAL,floor)
     props=[]
     for i,(x,z) in enumerate([(-70,20),(72,15),(-45,-70),(60,-72),(-100,110),(105,115),(-30,88),(34,90)]):
@@ -576,8 +650,12 @@ def underwater():
         props.append(box_prop("Kelp",x,z,i*53,(3,14,2),c(62,138,74),SMOOTH,solid=False))
     for i,(x,z,t) in enumerate([(-112,80,60),(112,82,300)]):
         props.append(box_prop("Clam",x,z,t,(8,3,7),c(200,168,200),SMOOTH))
-    whale=[part("WhaleBody",(30,26,80),(-210,110,120),c(40,60,80),SMOOTH,GHOST),
-           part("WhaleTail",(46,5,18),(-210,114,70),c(40,60,80),SMOOTH,GHOST)]
+    WHALE=c(40,60,80); BELLY=c(96,118,134); wx,wy,wz=-210,110,120
+    whale=[model("Whale",[part("Whale",size,(wx+x,wy+y,wz+z),color,SMOOTH,GHOST,turn=turn) for size,(x,y,z),color,turn in [
+        ((26,22,46),(0,0,4),WHALE,0),((30,15,34),(0,1,8),WHALE,0),((22,24,26),(0,1,6),WHALE,0),((20,16,20),(0,-1,34),WHALE,0),((22,6,38),(0,-10,18),BELLY,0),
+        ((16,5,14),(0,-8,42),BELLY,0),((18,14,18),(0,1,-26),WHALE,0),((11,9,16),(0,2,-42),WHALE,0),((6,5,12),(0,3,-54),WHALE,0),
+        ((18,3,8),(-10,4,-62),WHALE,25),((18,3,8),(10,4,-62),WHALE,-25),((20,3,9),(-20,-7,18),WHALE,30),((20,3,9),(20,-7,18),WHALE,-30),((3,7,8),(0,14,-8),WHALE,0),
+        ((1,2,2),(-13.4,1,30),c(230,240,245),0),((1,2,2),(13.4,1,30),c(230,240,245),0)]])]
     lh=lighthouse(c(200,215,215),c(40,130,140))
     return [lh,wave_bell(),enemy_spawns(sides=[],rise=0.35,splash=c(215,195,150)),player_spawn(),moat_info(br),folder("Props",props),
         model("Ground",ground+[sea(c(30,50,70),SAND)]),folder("Water",water),
@@ -615,7 +693,7 @@ def desert():
         props.append(box_prop("Obelisk",x,z,0,(4,20,4),STONE,SANDSTONE))
     for i,(x,z) in enumerate([(-45,55),(45,58),(-100,40),(98,48)]):
         props.append(box_prop("Column",x,z,i*67,(6,9,6),STONE,SANDSTONE))
-    oasis=[part("OasisWater",(28,0.2,20),(88,GROUND_Y+0.05,-62),c(60,170,180),NEON,GHOST)]
+    oasis=[part("Shallows",(28,0.2,20),(88,GROUND_Y+0.05,-62),c(50,140,155),SMOOTH,GHOST)]
     for i,(x,z) in enumerate([(72,-70),(104,-55),(92,-80),(100,-38),(-96,-70)]):
         props.append(box_prop("Palm",x,z,i*71,(1.6,13,1.6),c(138,106,64),WOOD))
     for i,(x,z,t) in enumerate([(0,320,0),(-170,270,30),(165,280,-20)]):
@@ -665,7 +743,7 @@ def ghost():
         props.append(box_prop("DeadTree",x,z,i*61,(2,14,2),c(94,80,70),WOOD))
     for i,(x,z) in enumerate([(-20,96),(18,92),(-104,-30),(100,-40),(70,30)]):
         props.append(box_prop("Pumpkin",x,z,i*47+180,(4,4,4),c(210,112,30),SMOOTH))
-    moon=[ball("PaleMoon",90,(180,320,800),c(220,230,210),NEON,GHOST)]
+    moon=globe("PaleMoon",180,320,800,90,7,lambda i,j,n: (c(178,190,172) if noise(i+30,j+30,2.6,3)>0.62 else (c(220,230,210) if (i*3+j)%4 else c(208,219,199)),NEON))
     lh=lighthouse(c(95,100,105),c(45,70,65))
     return [lh,wave_bell(),enemy_spawns(sides=[],rise=0.3,boat=0.3,splash=c(120,255,190)),player_spawn(),moat_info(br),folder("Props",props),
         model("Ground",ground+[sea(c(20,26,30),SMOOTH)]),folder("Water",water),
@@ -731,14 +809,13 @@ def clouds():
     front=[(-60,80),(0,84),(60,80)]; sides=[(-108,30),(108,30),(-95,70),(95,70)]
     puffs=[]
     for i,(x,z) in enumerate(front+sides):
-        for j,(ox,oy,oz,d) in enumerate([(0,0,0,11),(-6,-1,2,8),(6,-1,-2,8),(2,2,3,7)]):
-            puffs.append(ball(f"SpawnCloud{i+1}_{j+1}",d,(x+ox,GROUND_Y+46+oy,z+oz),c(244,246,252),SMOOTH,dict(GHOST,Transparency=0.08)))
+        puffs.append(cloud(f"SpawnCloud{i+1}",x,GROUND_Y+46,z,20,9,13,c(238,241,250),seed=i,props={"Transparency":0.08}))
     cloud_floor=[]
-    for i in range(46):  # a sea of round clouds far below the island
+    for i in range(46):  # a sea of clouds far below the island
         a=i*137.5; r=60+(i*53)%230
         x,z=math.sin(math.radians(a))*r,math.cos(math.radians(a))*r-10
         d=40+(i*29)%45
-        cloud_floor.append(ball(f"CloudBank{i+1}",d,(x,-95-(i*17)%30,z),c(238,242,250) if i%3 else c(220,228,240),SMOOTH,dict(GHOST,Transparency=0.05)))
+        cloud_floor.append(cloud(f"CloudBank{i+1}",x,-95-(i*17)%30,z,d*1.3,d*0.75,d*(0.8+(i%4)*0.12),c(232,237,247) if i%3 else c(214,223,237),seed=50+i))
     lh=lighthouse(c(235,235,245),c(90,130,215))
     return [lh,wave_bell(),enemy_spawns(front,sides,drop=44),player_spawn(),moat_info(br),folder("Props",props),
         model("Ground",ground+island_rim(GRASSC,c(122,92,62),c(150,145,135),c(118,112,104))),folder("Water",water),
@@ -941,7 +1018,7 @@ def keep_clear(children):
     """Places on the field where no bump may grow: props, lanterns and flat decoration."""
     out=[]
     def walk(node,skip):
-        if node.get("Name") in ("Ground","Moat","Water","Lava","PoisonClouds","Lighthouse","WaveBell","EnemySpawns","Walls","Sky"): return
+        if node.get("Name") in ("Ground","Moat","Water","Lava","PoisonClouds","Lighthouse","WaveBell","EnemySpawns","Walls","Sky","MoatTop") or node.get("Name","").startswith("CloudBank"): return
         p=node.get("Properties",{})
         if node.get("ClassName")=="Part" and "Size" in p:
             x,y,z=p["CFrame"]["CFrame"]["position"]; sz=p["Size"]
@@ -1255,7 +1332,7 @@ if __name__=="__main__":
         ring("moat")
         children=spread_map(build())
         HILL_GAPS[:]=list(RING["gaps"])
-        if not look: show_water(children)
+        if not look: show_water(children); moat_top(children)
         decor=place_decor(name,children)
         if look:
             # second pass: now that props and bridges are known, grow bumps and paths round them
@@ -1265,7 +1342,7 @@ if __name__=="__main__":
                          bump_color=(lambda lay,idx: (lambda top,x,z: lay[idx[0] if top<GROUND_Y+STEP*1.5 else idx[1]]))(look["layers"],look.get("bump_layers",(0,1))) if look.get("bumps") else None)
             ring("moat")
             children=spread_map(build())
-            show_water(children)
+            show_water(children); moat_top(children)
             rim,glow=border(look)
             extra=[model("Border",rim+glow)]
             if look.get("fence"):

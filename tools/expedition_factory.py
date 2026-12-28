@@ -139,6 +139,12 @@ def factory():
     toxic=[]
     for n,((x0,z0),(x1,z1)) in enumerate(zip(CANAL,CANAL[1:])): # the banks hide what sticks out
         toxic.append(part("Toxic",(15,3.2,math.hypot(x1-x0,z1-z0)+6),((x0+x1)/2,-2.1-n%2*.03,(z0+z1)/2),TOXIC,NEON,{"Transparency":.2,**GHOST},[light(30,.7,TOXIC)],turn=math.degrees(math.atan2(x1-x0,z1-z0))))
+    scum=[]; foam=random.Random(5) # lumps that drift on the waste (looks only, so not in PoisonClouds)
+    for (x0,z0),(x1,z1) in zip(CANAL,CANAL[1:]):
+        long=math.hypot(x1-x0,z1-z0); ux,uz=(x1-x0)/long,(z1-z0)/long
+        for k in range(int(long/4)):
+            a,b=foam.uniform(0,long),foam.uniform(-5,5); w=foam.choice((1,1.5,2,3)); dark=k%3==0
+            scum.append(part("Scum",(w,.5 if dark else .7,foam.choice((1,1.5,2))),(x0+ux*a-uz*b,-.5,z0+uz*a+ux*b),[v*.35 for v in TOXIC] if dark else [min(1,v*.7+.3) for v in TOXIC],SMOOTH if dark else NEON,GHOST))
 
     # --- placing things ------------------------------------------------------------------------------
     def put(model_id,x,z,face,y=None,radius=2.0):
@@ -263,5 +269,5 @@ def factory():
     way=walk_graph(buildings,nodes,top_at,solids+wrecks+[buffer],True,apart={"Up0","Up1","Up2","Up3"},extra=[(f"H{hi}_room7","Up0"),("Up0","Up1"),("Up1","Up2"),("Up2","Up3")])
     print("  props",len(props),"land",len(land),"lamps",len(lanterns))
     return "Factory",model("Factory",[model("Island",land+water),model("Walls",walls),folder("Props",props),folder("Loot",loot),folder("Spawns",spawns),
-        folder("Lanterns",lanterns),folder("PoisonClouds",toxic),folder("Boss",[hidden("Spawn",(4,1,4),(-92,yard.y+.5,44),180)]),model("Extraction",extraction),way,
+        folder("Lanterns",lanterns),folder("PoisonClouds",toxic),model("Scum",scum),folder("Boss",[hidden("Spawn",(4,1,4),(-92,yard.y+.5,44),180)]),model("Extraction",extraction),way,
         hidden("StartSpawn",(8,1,8),(0,top_at(0,-140)+.5,-140),180)])

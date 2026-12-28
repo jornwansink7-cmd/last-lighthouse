@@ -14,6 +14,7 @@ local DefenseLocations = require(ReplicatedStorage.Shared.Config.DefenseLocation
 local Themes = require(ReplicatedStorage.Shared.Config.Themes)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local BlockFx = require(script.Parent.BlockFx)
 local BossAttacks = require(script.Parent.BossAttacks)
 local EnemyAI = require(script.Parent.EnemyAI)
 local EnemySpeed = require(script.Parent.EnemySpeed)
@@ -23,7 +24,6 @@ local WorldSound = require(script.Parent.WorldSound)
 
 local Attr = GameState.Attributes
 
-local POOL_HEIGHT = 0.3 -- studs
 local POOL_TICK = 1 -- seconds
 local POOL_REACH = 3 -- studs above a pool that still count as standing in it
 local FEET_OFFSET = 3 -- studs from a player's HumanoidRootPart down to the feet
@@ -68,23 +68,6 @@ local function setMood(light: number, danger: Config.Danger?)
 	end
 end
 
-local function disc(center: Vector3, radius: number, color: Color3, transparency: number): Part
-	local part = Instance.new("Part")
-	part.Name = "RagePool"
-	part.Shape = Enum.PartType.Cylinder
-	part.Anchored = true
-	part.CanCollide = false
-	part.CanQuery = false
-	part.CanTouch = false
-	part.CastShadow = false
-	part.Material = Enum.Material.Neon
-	part.Color = color
-	part.Transparency = transparency
-	part.Size = Vector3.new(POOL_HEIGHT, radius * 2, radius * 2)
-	part.CFrame = CFrame.new(center + Vector3.new(0, POOL_HEIGHT / 2, 0)) * CFrame.Angles(0, 0, math.rad(90))
-	return part
-end
-
 -- One volley of puddles round every player. `active` = the boss is still furious.
 local function pools(enemy: EnemyAI.Enemy, danger: Config.Danger, folder: Folder, active: () -> boolean)
 	local radius = danger.poolRadius or 6
@@ -102,16 +85,13 @@ local function pools(enemy: EnemyAI.Enemy, danger: Config.Danger, folder: Folder
 				continue
 			end
 			task.spawn(function()
-				local warning = disc(center, radius, Bosses.markerColor, Bosses.markerTransparency)
-				warning.Parent = folder
+				local warning = BlockFx.disc(center, radius, Bosses.markerColor, Bosses.markerTransparency, false, folder)
 				task.wait(danger.poolWarning or 1.5)
 				warning:Destroy()
 				if not active() then
 					return
 				end
-				local pool = disc(center, radius, color, 0.35)
-				pool.Material = Enum.Material.Glass
-				pool.Parent = folder
+				local pool = BlockFx.disc(center, radius, color, 0.35, true, folder)
 				local water = if danger.poolSlows then WaterService.addPool(center, radius) else nil
 				local endsAt = os.clock() + (danger.poolLife or 10)
 				while active() and os.clock() < endsAt do

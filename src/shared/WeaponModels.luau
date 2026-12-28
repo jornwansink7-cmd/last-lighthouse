@@ -17,6 +17,7 @@ local MeshLoader = require(script.Parent.MeshLoader)
 local Viewmodel = require(script.Parent.Config.Viewmodel)
 local WeaponMeshParts = require(script.Parent.Config.WeaponMeshParts)
 local WeaponTiers = require(script.Parent.Config.WeaponTiers)
+local VoxelMaterials = require(script.Parent.Config.VoxelMaterials)
 
 export type Piece = {
 	part: BasePart, -- not parented yet
@@ -166,6 +167,7 @@ local function addSparks(part: BasePart, tier: WeaponTiers.TierConfig)
 	local look = Viewmodel.sparks
 	local sparks = Instance.new("ParticleEmitter")
 	sparks.Name = WeaponModels.SPARKS
+	sparks.Texture = VoxelMaterials.particle
 	sparks.Color = ColorSequence.new(tier.color:Lerp(Color3.new(1, 1, 1), 0.5), tier.color)
 	sparks.LightEmission = 1
 	sparks.LightInfluence = 0
@@ -226,6 +228,7 @@ local function addEnchantGlow(part: BasePart, attachments: { [string]: WornAttac
 	end
 	local motes = Instance.new("ParticleEmitter")
 	motes.Name = WeaponModels.ENCHANT_GLOW
+	motes.Texture = VoxelMaterials.particle
 	motes.Color = ColorSequence.new(keys)
 	motes.LightEmission = 1
 	motes.LightInfluence = 0

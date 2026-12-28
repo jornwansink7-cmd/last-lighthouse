@@ -6,11 +6,13 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local LobbyModels = require(ReplicatedStorage.Shared.Config.LobbyModels)
+local VoxelMaterials = require(ReplicatedStorage.Shared.Config.VoxelMaterials)
 
 local FireEffect = {}
 
 local function emitter(parent: Instance, rate: number, color: ColorSequence): ParticleEmitter
 	local particles = Instance.new("ParticleEmitter")
+	particles.Texture = VoxelMaterials.particle
 	particles.Rate = rate
 	particles.Color = color
 	particles.EmissionDirection = Enum.NormalId.Top
@@ -27,7 +29,7 @@ local function lightFire(fire: BasePart, chimney: BasePart)
 	sparks.Speed = NumberRange.new(2, 4)
 	sparks.SpreadAngle = Vector2.new(25, 25)
 	local smoke = emitter(chimney, LobbyModels.fire.smokePerSecond, ColorSequence.new(Color3.fromRGB(95, 98, 115)))
-	smoke.Size = NumberSequence.new(1.2, 4)
+	smoke.Size = NumberSequence.new(0.8, 2.4)
 	smoke.Transparency = NumberSequence.new(0.55, 1)
 	smoke.Lifetime = NumberRange.new(3, 5)
 	smoke.Speed = NumberRange.new(2, 3.5)

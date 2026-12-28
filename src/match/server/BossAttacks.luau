@@ -14,17 +14,16 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local TweenService = game:GetService("TweenService")
 
 local Bosses = require(ReplicatedStorage.Shared.Config.Bosses)
 local LaserPath = require(ReplicatedStorage.Shared.LaserPath)
+local BlockFx = require(script.Parent.BlockFx)
 local EnemyAI = require(script.Parent.EnemyAI)
 local EnemyRoute = require(script.Parent.EnemyRoute)
 local WorldSound = require(script.Parent.WorldSound)
 
 local MARKER_HEIGHT = 0.2
-local ROCKET_START_HEIGHT = 45 -- studs above the impact
-local ROCKET_SIZE = Vector3.new(1.2, 3, 1.2)
+local SHOCKWAVE_HEIGHT = 1.4
 local GROUND_HIT_HEIGHT = 6 -- studs above the boss's feet: higher players are not hit by ground attacks
 local DASH_STEP = 2 -- studs between two looks at the ground along a charge
 local DASH_MAX_STEP = 3 -- studs the ground may rise or fall in between
@@ -53,15 +52,9 @@ end
 
 local effectPart = BossAttacks.effectPart
 
--- A flat red disc on the ground.
-function BossAttacks.marker(center: Vector3, radius: number): Part
-	return effectPart(
-		"BossMarker",
-		Vector3.new(MARKER_HEIGHT, radius * 2, radius * 2),
-		CFrame.new(center + Vector3.new(0, MARKER_HEIGHT / 2, 0)) * CFrame.Angles(0, 0, math.rad(90)),
-		Bosses.markerColor,
-		Bosses.markerTransparency
-	)
+-- A flat red disc on the ground; destroy it when the attack lands.
+function BossAttacks.marker(center: Vector3, radius: number): Folder
+	return BlockFx.disc(center, radius, Bosses.markerColor, Bosses.markerTransparency)
 end
 
 local marker = BossAttacks.marker
@@ -101,21 +94,13 @@ function BossAttacks.Stomp(enemy: EnemyAI.Enemy, _target: Vector3, attack: any):
 			return
 		end
 		WorldSound.play("BossStomp", center)
-		local ring = effectPart(
-			"BossShockwave",
-			Vector3.new(MARKER_HEIGHT * 2, 1, 1),
-			CFrame.new(center + Vector3.new(0, MARKER_HEIGHT, 0)) * CFrame.Angles(0, 0, math.rad(90)),
-			config.color or Bosses.shockwaveColor,
-			0.3
-		)
+		BlockFx.ring(center, config.radius, config.travelTime, config.color or Bosses.shockwaveColor, SHOCKWAVE_HEIGHT)
 		local hit: { [Player]: boolean } = {}
 		local started = os.clock()
 		local connection: RBXScriptConnection
 		connection = RunService.Heartbeat:Connect(function()
 			local progress = math.min((os.clock() - started) / config.travelTime, 1)
 			local radius = config.radius * progress
-			ring.Size = Vector3.new(MARKER_HEIGHT * 2, radius * 2, radius * 2)
-			ring.Transparency = 0.3 + 0.6 * progress
 			for player, root in groundPlayers(center.Y) do
 				local _, humanoid = EnemyAI.playerBody(player)
 				local onGround = humanoid ~= nil and humanoid.FloorMaterial ~= Enum.Material.Air
@@ -126,7 +111,6 @@ function BossAttacks.Stomp(enemy: EnemyAI.Enemy, _target: Vector3, attack: any):
 			end
 			if progress >= 1 then
 				connection:Disconnect()
-				ring:Destroy()
 			end
 		end)
 	end)
@@ -219,21 +203,10 @@ function BossAttacks.RocketRain(enemy: EnemyAI.Enemy, _target: Vector3, attack: 
 				warning:Destroy()
 				return
 			end
-			local size = config.size or ROCKET_SIZE
-			local rocket = effectPart("BossRocket", size, CFrame.new(impact + Vector3.new(0, ROCKET_START_HEIGHT, 0)), config.color or Bosses.rocketColor, 0)
-			rocket.Material = if config.glowing then Enum.Material.Neon else Enum.Material.Metal
-			local fall = TweenService:Create(rocket, TweenInfo.new(config.fallTime, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
-				CFrame = CFrame.new(impact + Vector3.new(0, size.Y / 2, 0)),
-			})
-			fall.Completed:Connect(function()
-				rocket:Destroy()
+			BlockFx.rocket(impact, config.size, config.color or Bosses.rocketColor, config.glowing == true, config.fallTime)
+			task.delay(config.fallTime, function()
 				warning:Destroy()
-				local blast = Instance.new("Explosion")
-				blast.Position = impact
-				blast.BlastRadius = config.radius
-				blast.BlastPressure = 0 -- visual only
-				blast.DestroyJointRadiusPercent = 0
-				blast.Parent = workspace
+				BlockFx.blast(impact, config.radius)
 				for player in groundPlayers(impact.Y) do
 					local root = EnemyAI.playerBody(player)
 					if root and not hit[player] and EnemyAI.horizontalDistance(root.Position, impact) <= config.radius then
@@ -242,7 +215,6 @@ function BossAttacks.RocketRain(enemy: EnemyAI.Enemy, _target: Vector3, attack: 
 					end
 				end
 			end)
-			fall:Play()
 		end)
 	end
 	return config.windup

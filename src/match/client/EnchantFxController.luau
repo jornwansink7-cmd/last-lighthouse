@@ -14,6 +14,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Enchantments = require(ReplicatedStorage.Shared.Config.Enchantments)
+local VoxelMaterials = require(ReplicatedStorage.Shared.Config.VoxelMaterials)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 
 local EnemyAttr = GameState.EnemyAttributes
@@ -21,9 +22,6 @@ local kinds = Enchantments.kinds
 local fx = Enchantments.fx
 
 local ENEMY_TAG = "Enemy"
-local SPARKLE = "rbxasset://textures/particles/sparkles_main.dds"
-local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
-local FIRE = "rbxasset://textures/particles/fire_main.dds"
 
 local EnchantFxController = {}
 
@@ -41,10 +39,10 @@ type Fx = {
 
 local tracked: { [Model]: Fx } = {}
 
-local function emitter(parent: Instance, name: string, texture: string, color: Color3, size: number): ParticleEmitter
+local function emitter(parent: Instance, name: string, color: Color3, size: number): ParticleEmitter
 	local e = Instance.new("ParticleEmitter")
 	e.Name = name
-	e.Texture = texture
+	e.Texture = VoxelMaterials.particle
 	e.Color = ColorSequence.new(color)
 	e.LightEmission = 0.8
 	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, size), NumberSequenceKeypoint.new(1, 0) })
@@ -73,7 +71,7 @@ local function setup(enemy: Model): Fx?
 	top.Position = Vector3.new(0, height * 0.5 + 1.2, 0)
 	top.Parent = root
 
-	local burn = emitter(center, "Burn", FIRE, kinds.Fire.color, 1.2)
+	local burn = emitter(center, "Burn", kinds.Fire.color, 0.8)
 	burn.Rate = fx.burnRate
 	burn.Lifetime = NumberRange.new(0.4, 0.8)
 	burn.Speed = NumberRange.new(1, 3)
@@ -82,36 +80,36 @@ local function setup(enemy: Model): Fx?
 	burn.Shape = Enum.ParticleEmitterShape.Box
 	burn.LightEmission = 1
 
-	local frost = emitter(center, "Frost", SPARKLE, kinds.Ice.color, 0.35)
+	local frost = emitter(center, "Frost", kinds.Ice.color, 0.24)
 	frost.Rate = fx.frostRate
 	frost.Lifetime = NumberRange.new(0.8, 1.4)
 	frost.Speed = NumberRange.new(0.5, 1.5)
 	frost.Acceleration = Vector3.new(0, -2, 0)
 	frost.SpreadAngle = Vector2.new(180, 180)
 
-	local poison = emitter(center, "Poison", SPARKLE, kinds.Poison.color, 0.4)
+	local poison = emitter(center, "Poison", kinds.Poison.color, 0.3)
 	poison.Rate = fx.poisonRate
 	poison.Lifetime = NumberRange.new(0.8, 1.2)
 	poison.Speed = NumberRange.new(0.5, 1)
 	poison.Acceleration = Vector3.new(0, 2.5, 0)
 	poison.SpreadAngle = Vector2.new(60, 60)
 
-	local sparks = emitter(center, "Sparks", SPARKLE, kinds.Lightning.color, 0.5)
+	local sparks = emitter(center, "Sparks", kinds.Lightning.color, 0.3)
 	sparks.Lifetime = NumberRange.new(0.15, 0.35)
 	sparks.Speed = NumberRange.new(6, 12)
 	sparks.SpreadAngle = Vector2.new(180, 180)
 	sparks.LightEmission = 1
 
-	local steam = emitter(center, "Steam", SMOKE, Color3.fromRGB(235, 240, 245), 2.5)
+	local steam = emitter(center, "Steam", Color3.fromRGB(235, 240, 245), 2.5)
 	steam.Lifetime = NumberRange.new(0.6, 1.2)
 	steam.Speed = NumberRange.new(4, 8)
 	steam.Drag = 4
 	steam.SpreadAngle = Vector2.new(180, 180)
-	steam.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 4) })
+	steam.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(1, 2.2) })
 	steam.Transparency = NumberSequence.new(0.4, 1)
 	steam.LightEmission = 0
 
-	local stars = emitter(top, "Stars", SPARKLE, Color3.fromRGB(255, 230, 90), 0.45)
+	local stars = emitter(top, "Stars", Color3.fromRGB(255, 230, 90), 0.45)
 	stars.Rate = 12
 	stars.Lifetime = NumberRange.new(0.4, 0.6)
 	stars.Speed = NumberRange.new(0.5, 1)

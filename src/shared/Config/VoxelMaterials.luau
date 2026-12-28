@@ -19,6 +19,8 @@ local VoxelMaterials = {
 		Weave = { texture = "rbxassetid://133106614028956", studs = 4 },
 	} :: { [string]: Pattern },
 
+	particle = "rbxassetid://110980657003337", -- one block (assets/textures/cube.png): the picture of every spark, flame and puff of smoke
+
 	-- Material -> pattern. SmoothPlastic, Plastic, Neon and Glass stay as they are.
 	materials = {
 		Grass = "Soil", LeafyGrass = "Soil", Sand = "Soil", Ground = "Soil", Mud = "Soil", Snow = "Soil", Asphalt = "Soil", Salt = "Soil",

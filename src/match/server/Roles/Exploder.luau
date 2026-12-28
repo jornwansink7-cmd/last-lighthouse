@@ -6,6 +6,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
+local BlockFx = require(script.Parent.Parent.BlockFx)
 local CombatService = require(script.Parent.Parent.CombatService)
 local EnemyAI = require(script.Parent.Parent.EnemyAI)
 local WorldSound = require(script.Parent.Parent.WorldSound)
@@ -56,12 +57,7 @@ function Exploder.onDeath(enemy: EnemyAI.Enemy, killer: Player?)
 	local center = enemy.feet + Vector3.new(0, enemy.config.size.Y / 2, 0)
 	local radius = Enemies.exploderRadius
 
-	local blast = Instance.new("Explosion")
-	blast.Position = center
-	blast.BlastRadius = radius
-	blast.BlastPressure = 0 -- visual only; damage is dealt below
-	blast.DestroyJointRadiusPercent = 0
-	blast.Parent = workspace
+	BlockFx.blast(center, radius)
 
 	local playerDamage = Enemies.exploderDamage * enemy.damageMultiplier
 	for _, player in EnemyAI.playersWithin(center, radius, radius) do

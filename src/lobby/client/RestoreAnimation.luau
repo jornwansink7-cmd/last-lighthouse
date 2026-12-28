@@ -9,6 +9,7 @@ local TweenService = game:GetService("TweenService")
 
 local Lobby = require(ReplicatedStorage.Shared.Config.Lobby)
 local LobbyModels = require(ReplicatedStorage.Shared.Config.LobbyModels)
+local VoxelMaterials = require(ReplicatedStorage.Shared.Config.VoxelMaterials)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 
 type Piece = { parts: { BasePart }, bottom: number }
@@ -64,9 +65,9 @@ local function makeAnchor(model: Model): (BasePart, ParticleEmitter, ParticleEmi
 	anchor.Parent = workspace
 
 	local dust = Instance.new("ParticleEmitter")
-	dust.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	dust.Texture = VoxelMaterials.particle
 	dust.Color = ColorSequence.new(Lobby.dustColor)
-	dust.Size = NumberSequence.new(2, 5)
+	dust.Size = NumberSequence.new(1.2, 3)
 	dust.Transparency = NumberSequence.new(0.3, 1)
 	dust.Lifetime = NumberRange.new(1, 1.8)
 	dust.Speed = NumberRange.new(3, 8)
@@ -75,6 +76,7 @@ local function makeAnchor(model: Model): (BasePart, ParticleEmitter, ParticleEmi
 	dust.Parent = anchor
 
 	local sparks = Instance.new("ParticleEmitter")
+	sparks.Texture = VoxelMaterials.particle
 	sparks.Color = ColorSequence.new(Lobby.sparkColor)
 	sparks.LightEmission = 1
 	sparks.Size = NumberSequence.new(0.35, 0)

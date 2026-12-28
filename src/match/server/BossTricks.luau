@@ -10,11 +10,11 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local TweenService = game:GetService("TweenService")
 
 local Bosses = require(ReplicatedStorage.Shared.Config.Bosses)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local BlockFx = require(script.Parent.BlockFx)
 local BossAttacks = require(script.Parent.BossAttacks)
 local CombatService = require(script.Parent.CombatService)
 local EnemyAI = require(script.Parent.EnemyAI)
@@ -57,16 +57,7 @@ local function announce(enemy: Enemy, text: string)
 end
 
 -- A puff of smoke that hides something appearing or going away.
-local function smoke(position: Vector3, color: Color3)
-	local ball = BossAttacks.effectPart("BossSmoke", Vector3.one * 6, CFrame.new(position + Vector3.new(0, 6, 0)), color, 0.2)
-	ball.Shape = Enum.PartType.Ball
-	ball.Material = Enum.Material.SmoothPlastic
-	local tween = TweenService:Create(ball, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.one * 30, Transparency = 1 })
-	tween.Completed:Connect(function()
-		ball:Destroy()
-	end)
-	tween:Play()
-end
+local smoke = BlockFx.smoke
 
 local function setGuarded(enemy: Enemy, guarded: boolean)
 	enemy.model:SetAttribute(EnemyAttr.Guarded, guarded)
@@ -379,7 +370,7 @@ function BossTricks.Dive(enemy: Enemy, target: Vector3, attack: any): number
 	setGuarded(enemy, true) -- nothing reaches it under the ground
 	WorldSound.play("BossStomp", from)
 	smoke(from - Vector3.new(0, 6, 0), config.color)
-	local warning: Part? = nil
+	local warning: Folder? = nil
 	local started = os.clock()
 	local up = false
 	local connection: RBXScriptConnection

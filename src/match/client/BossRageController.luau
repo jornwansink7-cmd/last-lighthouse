@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage.Shared.Config.BossRage)
+local VoxelMaterials = require(ReplicatedStorage.Shared.Config.VoxelMaterials)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 
 local Attr = GameState.Attributes
@@ -42,9 +43,9 @@ local function blow(settings: Config.Flakes)
 	box.CanQuery = false
 	box.CanTouch = false
 	local emitter = Instance.new("ParticleEmitter")
-	emitter.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	emitter.Texture = VoxelMaterials.particle
 	emitter.Color = ColorSequence.new(settings.color)
-	emitter.Size = NumberSequence.new(settings.size)
+	emitter.Size = NumberSequence.new(settings.size * 0.6)
 	emitter.Rate = settings.rate
 	emitter.Lifetime = NumberRange.new(FLAKE_LIFE)
 	emitter.Speed = NumberRange.new(0)

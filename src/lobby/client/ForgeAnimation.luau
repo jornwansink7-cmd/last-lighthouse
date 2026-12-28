@@ -24,6 +24,7 @@ local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local WeaponTiers = require(ReplicatedStorage.Shared.Config.WeaponTiers)
 local WeaponModels = require(ReplicatedStorage.Shared.WeaponModels)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
+local VoxelMaterials = require(ReplicatedStorage.Shared.Config.VoxelMaterials)
 
 export type Reward = {
 	stage: number,
@@ -151,6 +152,7 @@ local function burst(parent: Instance, position: Vector3, color: Color3, count: 
 	anchor.Transparency = 1
 	anchor.Position = position
 	local sparks = Instance.new("ParticleEmitter")
+	sparks.Texture = VoxelMaterials.particle
 	sparks.Color = ColorSequence.new(color:Lerp(Color3.new(1, 1, 1), 0.35), color)
 	sparks.LightEmission = 1
 	sparks.LightInfluence = 0
@@ -289,9 +291,10 @@ local function steam(parent: Instance, position: Vector3)
 	anchor.Transparency = 1
 	anchor.Position = position
 	local cloud = Instance.new("ParticleEmitter")
+	cloud.Texture = VoxelMaterials.particle
 	cloud.Color = ColorSequence.new(Color3.fromRGB(225, 240, 250))
 	cloud.LightInfluence = 0.3
-	cloud.Size = NumberSequence.new(0.7, 2.6)
+	cloud.Size = NumberSequence.new(0.4, 1.5)
 	cloud.Transparency = NumberSequence.new(0.45, 1)
 	cloud.Lifetime = NumberRange.new(0.8, 1.5)
 	cloud.Speed = NumberRange.new(2.5, 5)
@@ -456,7 +459,6 @@ function ForgeAnimation.play(spot: BasePart, reward: Reward)
 		end
 		if blow.tier >= tierIndex(settings.pillarFrom) then
 			local column = newPart(folder, Vector3.new(90, 0.4, 0.4), color:Lerp(Color3.new(1, 1, 1), 0.35), Enum.Material.Neon) :: Part
-			column.Shape = Enum.PartType.Cylinder
 			column.CFrame = CFrame.new(base.Position + Vector3.new(0, 45, 0)) * CFrame.Angles(0, 0, math.pi / 2)
 			column.Transparency = 0.25
 			TweenService:Create(column, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = Vector3.new(90, 2.4, 2.4) }):Play()

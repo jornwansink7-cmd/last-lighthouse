@@ -111,6 +111,14 @@ def water(rng):
             block(alpha, i * T, j * T, T, T, rng.choice([0, 0, 0, .1, .2, .34, .5]), 2, 1.1, .8)
     return np.dstack([np.ones((N, N, 3)), alpha])
 
+def cube(rng):
+    """One white block with a light and a dark edge: the picture of every particle (VoxelMaterials.particle)."""
+    image = np.zeros((N, N, 4)); a, b, e = N // 16, N - N // 16, N // 9
+    image[a:b, a:b] = (.9, .9, .9, 1)
+    image[a:a + e, a:b, :3] = 1; image[a:b, a:a + e, :3] = 1
+    image[b - e:b, a:b, :3] = .7; image[a:b, b - e:b, :3] = .7
+    return image
+
 ENUM = {"Grass": 1280, "LeafyGrass": 1284, "Sand": 1296, "Ground": 1360, "Mud": 1344, "Snow": 1328, "Asphalt": 1376, "Salt": 1392,
         "Rock": 896, "Slate": 800, "Basalt": 788, "Granite": 832, "Limestone": 820, "Sandstone": 912, "Ice": 1536, "Glacier": 1552,
         "Brick": 848, "Cobblestone": 880, "Pebble": 864, "Wood": 512, "WoodPlanks": 528, "Metal": 1088, "DiamondPlate": 1056,
@@ -129,6 +137,6 @@ def write_variants():
 if __name__ == "__main__":
     write_variants()
     os.makedirs(OUT, exist_ok=True)
-    for n, draw in enumerate((soil, rock, brick, cobble, planks, plates, tiles, lava, water)):
+    for n, draw in enumerate((soil, rock, brick, cobble, planks, plates, tiles, lava, water, cube)):
         save(draw.__name__, draw(np.random.default_rng(40 + n)))
     print("done")

@@ -162,6 +162,8 @@ def military():
     for b in blocks: props.append(prop(b.model,b.x,b.y,b.z,b.face,BLOCKS[b.model]))
     toxic=[]
     for x,z,w,d in ((-17.5,3,8,8),(18,-2,7,9)): toxic.append(lab.f.part("Toxic",(w,.4,d),(x,FLOOR+.2,z),TOXIC,NEON,{"Transparency":.2,**GHOST}))
+    scum=[lab.f.part("Scum",(.8+k%3*.5,.5,.8+k%2*.6),(x+math.sin(k*2.4)*w*.36,FLOOR+.4,z+math.cos(k*3.7)*d*.36),[v*.35 for v in TOXIC] if k%3==0 else [min(1,v*.7+.3) for v in TOXIC],SMOOTH if k%3==0 else NEON,GHOST)
+        for x,z,w,d in ((-17.5,3,8,8),(18,-2,7,9)) for k in range(8)]
     put("ArmyGate",0,-126,180,None,0); taken+=[(-11,-126,3),(11,-126,3)]
     taken+=[(0,0,9),(0,-20,9),(0,-32,6)] # the boss, and the view of the lab
     def barrier(model_id,x,z,face,w,d,r=None):
@@ -259,5 +261,5 @@ def military():
     way=walk_graph(buildings,nodes,top_at,blocks+wrecks,True,fly=5.5)
     print("  props",len(props),"land",len(land),"lamps",len(lanterns))
     return "Military",model("Military",[model("Island",land+water),model("Walls",walls),folder("Props",props),folder("Loot",loot),folder("Spawns",spawns),
-        folder("Lanterns",lanterns),folder("PoisonClouds",toxic),folder("Boss",[hidden("Spawn",(4,1,4),(0,1.5,0),180)]),model("Extraction",extraction),way,
+        folder("Lanterns",lanterns),folder("PoisonClouds",toxic),model("Scum",scum),folder("Boss",[hidden("Spawn",(4,1,4),(0,1.5,0),180)]),model("Extraction",extraction),way,
         hidden("StartSpawn",(8,1,8),(0,top_at(0,-140)+.5,-140),180)])

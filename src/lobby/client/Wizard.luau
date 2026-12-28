@@ -13,6 +13,7 @@ local Enchantments = require(ReplicatedStorage.Shared.Config.Enchantments)
 local LobbyMeshParts = require(ReplicatedStorage.Shared.Config.LobbyMeshParts)
 local LobbyModelBuilder = require(script.Parent.LobbyModelBuilder)
 local LobbyModels = require(ReplicatedStorage.Shared.Config.LobbyModels)
+local VoxelMaterials = require(ReplicatedStorage.Shared.Config.VoxelMaterials)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
 
 local config = LobbyModels.wizard
@@ -64,9 +65,9 @@ local function makeSparks(anchor: BasePart)
 	emitter.SpreadAngle = Vector2.new(180, 180)
 	emitter.Acceleration = Vector3.new(0, 3, 0)
 	emitter.Drag = 3
-	emitter.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(1, 0) })
+	emitter.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.24), NumberSequenceKeypoint.new(1, 0) })
 	emitter.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 1) })
-	emitter.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	emitter.Texture = VoxelMaterials.particle
 	emitter.Parent = attachment
 	sparks, sparkAnchor = emitter, attachment
 end

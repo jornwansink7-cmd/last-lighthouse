@@ -11,6 +11,7 @@ local RunService = game:GetService("RunService")
 local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
 local DefenseMapModels = require(ReplicatedStorage.Shared.Config.DefenseMapModels)
 local DefenseMeshParts = require(ReplicatedStorage.Shared.Config.DefenseMeshParts)
+local VoxelMaterials = require(ReplicatedStorage.Shared.Config.VoxelMaterials)
 local MapModelBuilder = require(ReplicatedStorage.Shared.MapModelBuilder)
 local EnemyAI = require(script.Parent.EnemyAI)
 
@@ -83,9 +84,10 @@ local function splash(position: Vector3, color: Color3?)
 	part.Size = Vector3.new(1, 1, 1)
 	part.Position = position
 	local emitter = Instance.new("ParticleEmitter")
+	emitter.Texture = VoxelMaterials.particle
 	emitter.Color = ColorSequence.new(color or riseColor)
 	emitter.LightEmission = 0.3
-	emitter.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.9), NumberSequenceKeypoint.new(1, 0.2) })
+	emitter.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(1, 0.15) })
 	emitter.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(1, 1) })
 	emitter.Lifetime = NumberRange.new(0.5, 1)
 	emitter.Speed = NumberRange.new(6, 12)

@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
+local BlockFx = require(script.Parent.Parent.BlockFx)
 local EnemyAI = require(script.Parent.Parent.EnemyAI)
 local WorldSound = require(script.Parent.Parent.WorldSound)
 
@@ -26,18 +27,7 @@ local function spit(enemy: EnemyAI.Enemy, target: EnemyAI.Target)
 	local velocity = toTarget.Unit * Enemies.spitterProjectileSpeed
 	local aimedAtGoal = target.kind == "Goal"
 
-	local ball = Instance.new("Part")
-	ball.Name = "SpitterProjectile"
-	ball.Shape = Enum.PartType.Ball
-	ball.Size = Vector3.one * Enemies.spitterProjectileSize
-	ball.Anchored = true
-	ball.CanCollide = false
-	ball.CanQuery = false
-	ball.CanTouch = false
-	ball.Material = Enum.Material.Neon
-	ball.Color = Enemies.spitterProjectileColor
-	ball.Position = from
-	ball.Parent = workspace
+	local ball = BlockFx.shot(from, velocity, Enemies.spitterProjectileSize, Enemies.spitterProjectileColor)
 	WorldSound.play("Spit", from)
 
 	local position = from
@@ -50,7 +40,6 @@ local function spit(enemy: EnemyAI.Enemy, target: EnemyAI.Target)
 	connection = RunService.Heartbeat:Connect(function(dt: number)
 		age += dt
 		position += velocity * dt
-		ball.Position = position
 		local radius = Enemies.spitterProjectileHitRadius
 		for _, player in Players:GetPlayers() do
 			local root = EnemyAI.playerBody(player)

@@ -25,12 +25,12 @@ local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local EnchantUtil = require(ReplicatedStorage.Shared.EnchantUtil)
 local DataService = require(script.Parent.Parent.Common.DataService)
+local BlockFx = require(script.Parent.BlockFx)
 local EnchantEffects = require(script.Parent.EnchantEffects)
 local EnemySpeed = require(script.Parent.EnemySpeed)
 local WorldSound = require(script.Parent.WorldSound)
 
 local ENEMY_TAG = "Enemy"
-local BURN_FIRE_NAME = "BurnFire"
 
 type WeaponState = {
 	weaponId: string,
@@ -287,11 +287,6 @@ local function stopBurning(enemy: Model)
 	if enemy.Parent then
 		enemy:SetAttribute(GameState.EnemyAttributes.Burning, false)
 	end
-	local root = enemyRoot(enemy)
-	local fire = root and root:FindFirstChild(BURN_FIRE_NAME)
-	if fire then
-		fire:Destroy()
-	end
 end
 
 -- Sets an enemy on fire; a new hit restarts the burn (the strongest damage is kept).
@@ -300,13 +295,6 @@ local function startBurning(enemy: Model, damagePerSecond: number, duration: num
 	local strongest = if current then math.max(current.damagePerSecond, damagePerSecond) else damagePerSecond
 	burns[enemy] = { damagePerSecond = strongest, endsAt = os.clock() + duration, attacker = attacker }
 	enemy:SetAttribute(GameState.EnemyAttributes.Burning, true)
-	local root = enemyRoot(enemy)
-	if root and not root:FindFirstChild(BURN_FIRE_NAME) then
-		local fire = Instance.new("Fire")
-		fire.Name = BURN_FIRE_NAME
-		fire.Size = math.clamp(root.Size.Magnitude, 2, 8)
-		fire.Parent = root
-	end
 end
 
 -- Deals burn damage in ticks until the burn runs out or the enemy dies.
@@ -368,12 +356,7 @@ end
 -- always the one that was hit directly: a boss is much wider than its root.
 local function explode(player: Player, weapon: Weapons.WeaponConfig, center: Vector3, direct: Model?): (boolean, boolean)
 	local radius = weapon.explosionRadius
-	local blast = Instance.new("Explosion")
-	blast.Position = center
-	blast.BlastRadius = radius
-	blast.BlastPressure = 0 -- visual only; damage is dealt below
-	blast.DestroyJointRadiusPercent = 0
-	blast.Parent = workspace
+	BlockFx.blast(center, radius)
 
 	local hit, killed = false, false
 	for _, enemy in CollectionService:GetTagged(ENEMY_TAG) do
