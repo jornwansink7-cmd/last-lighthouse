@@ -150,6 +150,54 @@ return {
 	IceSpikes = {
 		Body = { mesh = "rbxassetid://87001763432696", size = Vector3.new(6.5, 6.5, 5), center = Vector3.new(-0.25, 3.25, -0.5), joint = Vector3.new(0, 0, 0) },
 	},
+	ItemAntenna = {
+		Body = { mesh = "rbxassetid://79255419929686", size = Vector3.new(2.6, 3.3, 1.8), center = Vector3.new(-0.1, 1.65, 0), joint = Vector3.new(0, 0, 0) },
+		BodyGlow = { mesh = "rbxassetid://139416433034483", size = Vector3.new(0.4, 0.4, 0.4), center = Vector3.new(0, 3, 0), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#F04636") },
+		BodyGlow2 = { mesh = "rbxassetid://110090364954732", size = Vector3.new(0.1, 0.2, 0.1), center = Vector3.new(-0.35, 0.9, -0.45), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#FFCD6E") },
+	},
+	ItemBackpack = {
+		Body = { mesh = "rbxassetid://96523506842633", size = Vector3.new(2.1, 1.9, 1.5), center = Vector3.new(0.05, 0.95, -0.15), joint = Vector3.new(0, 0, 0) },
+	},
+	ItemBattery = {
+		Body = { mesh = "rbxassetid://112693955921259", size = Vector3.new(1.8, 1.6, 1.5), center = Vector3.new(0, 0.8, -0.05), joint = Vector3.new(0, 0, 0) },
+		BodyGlow = { mesh = "rbxassetid://95074393168417", size = Vector3.new(0.5, 0.2, 0.1), center = Vector3.new(0.35, 0.8, -0.65), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#6EE68C") },
+	},
+	ItemBrazier = {
+		Body = { mesh = "rbxassetid://130281379603097", size = Vector3.new(1.6, 2.9, 1.6), center = Vector3.new(0, 1.45, 0), joint = Vector3.new(0, 0, 0) },
+	},
+	ItemBucket = {
+		Body = { mesh = "rbxassetid://84254634601927", size = Vector3.new(1.6, 2, 1.6), center = Vector3.new(0, 1, 0), joint = Vector3.new(0, 0, 0) },
+	},
+	ItemKey = {
+		Body = { mesh = "rbxassetid://104589086214394", size = Vector3.new(2, 0.3, 1), center = Vector3.new(0, 0.15, 0), joint = Vector3.new(0, 0, 0) },
+	},
+	ItemLever = {
+		Body = { mesh = "rbxassetid://139082727455864", size = Vector3.new(1, 3.6, 1), center = Vector3.new(0, 1.8, 0), joint = Vector3.new(0, 0, 0) },
+	},
+	ItemPadlock = {
+		Body = { mesh = "rbxassetid://133442128370512", size = Vector3.new(1, 1.5, 0.8), center = Vector3.new(0, 0.75, 0.1), joint = Vector3.new(0, 0, 0) },
+	},
+	ItemPage = {
+		Body = { mesh = "rbxassetid://73222181268759", size = Vector3.new(1.6, 0.3, 1), center = Vector3.new(0, 0.15, 0), joint = Vector3.new(0, 0, 0) },
+	},
+	ItemRadio = {
+		Body = { mesh = "rbxassetid://78337312919811", size = Vector3.new(2.8, 2.2, 1.7), center = Vector3.new(0, 1.1, 0.15), joint = Vector3.new(0, 0, 0) },
+		BodyGlow = { mesh = "rbxassetid://122108025400521", size = Vector3.new(0.1, 0.1, 0.1), center = Vector3.new(-1.15, 0.85, 0.75), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#FFCD6E") },
+	},
+	ItemScroll = {
+		Body = { mesh = "rbxassetid://109666356587372", size = Vector3.new(0.8, 1.1, 2.6), center = Vector3.new(0, 0.55, 0), joint = Vector3.new(0, 0, 0) },
+	},
+	ItemSpeaker = {
+		Body = { mesh = "rbxassetid://119983245974005", size = Vector3.new(1.6, 1.8, 1.4), center = Vector3.new(0, 0.9, 0.1), joint = Vector3.new(0, 0, 0) },
+		BodyGlow = { mesh = "rbxassetid://135383256754813", size = Vector3.new(0.2, 0.2, 0.1), center = Vector3.new(-0.5, 1.3, -0.45), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#FFCD6E") },
+	},
+	ItemSpyglass = {
+		Body = { mesh = "rbxassetid://96183725584539", size = Vector3.new(1.1, 1, 3.3), center = Vector3.new(-0.05, 0.5, -0.05), joint = Vector3.new(0, 0, 0) },
+	},
+	ItemSwitch = {
+		Body = { mesh = "rbxassetid://104227190849256", size = Vector3.new(1.2, 1.9, 0.9), center = Vector3.new(0, 0.95, -0.05), joint = Vector3.new(0, 0, 0) },
+		Tint = { mesh = "rbxassetid://81170672239442", size = Vector3.new(0.6, 0.9, 0.9), center = Vector3.new(0, 0.95, 0.55), joint = Vector3.new(0, 0, 0) },
+	},
 	LagoonHut = {
 		Body = { mesh = "rbxassetid://137290230859845", size = Vector3.new(14, 12, 11), center = Vector3.new(0, 6, 0), joint = Vector3.new(0, 0, 0) },
 		BodyGlow = { mesh = "rbxassetid://98317101601040", size = Vector3.new(11, 2.5, 2), center = Vector3.new(0, 4.25, 1.5), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#FFC878") },

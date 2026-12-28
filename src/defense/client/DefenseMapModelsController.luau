@@ -112,6 +112,10 @@ local function onMap(map: Instance)
 		local feet = CFrame.new(post.Position - Vector3.new(0, post.Size.Y / 2, 0))
 		dress(config.bell, feet, config.texture, folder, blocks, function(model)
 			followBell(model, bellBlock)
+			local lamp = bellBlock:FindFirstChildWhichIsA("PointLight")
+			if lamp and config.bellLight then
+				lamp.Brightness = config.bellLight
+			end
 		end)
 	end
 

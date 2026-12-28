@@ -16,7 +16,7 @@ local StoryMapModels = {
 		StoryMapD = "rbxassetid://107231245339651", -- assets/models/story/StoryMapD.fbx: shared by every stage
 		StoryMapE = "rbxassetid://136415258507530", -- assets/models/story/StoryMapE.fbx: buildings of stages 1 and 8
 		StoryMapF = "rbxassetid://133940824203882", -- assets/models/story/StoryMapF.fbx: the town of stage 10
-		StoryMapG = "", -- assets/models/story/StoryMapG.fbx: small things (Config/BlockModels)
+		StoryMapG = "rbxassetid://139042059341069", -- assets/models/story/StoryMapG.fbx: small things (Config/BlockModels)
 	} :: { [string]: string },
 	-- which set each model belongs to
 	sets = {} :: { [string]: string },

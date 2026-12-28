@@ -50,7 +50,7 @@ local function place(feet: Vector3, style: DefenseMapModels.Door, parent: Instan
 	local light = Instance.new("PointLight")
 	light.Color = style.glow
 	light.Range = 14
-	light.Brightness = style.light or 0.8
+	light.Brightness = style.light or DefenseMapModels.doorLight
 	light.Parent = hidden("Lamp", Vector3.one, Vector3.new(0, 12, 3), false)
 	result.Name = "LighthouseDoor"
 	result.Parent = parent
@@ -146,7 +146,7 @@ function LighthouseDoor.build(feet: Vector3, style: DefenseMapModels.Door, paren
 	local light = Instance.new("PointLight")
 	light.Color = style.glow
 	light.Range = 14
-	light.Brightness = style.light or 0.8
+	light.Brightness = style.light or DefenseMapModels.doorLight
 	light.Parent = lamp
 	model.Parent = parent
 end

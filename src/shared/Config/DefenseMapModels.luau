@@ -14,6 +14,7 @@ export type MapModels = {
 	lighthouse: string?,
 	bridge: string?,
 	bell: string?, -- over Map.WaveBell (feet at the foot of the Post); its Bell part swings with the Bell block
+	bellLight: number?, -- brightness of the lamp in the bell (softer for pale models)
 }
 
 -- The door of the lighthouse (defense/client/LighthouseDoor): a voxel model of set DefenseK, or built
@@ -36,6 +37,7 @@ local DefenseMapModels = {
 	lighthouseTurn = 180,
 	lighthouseHide = { "Tower", "StripeLow", "StripeHigh", "Gallery", "Roof", "Door" },
 	bellHide = { "Post", "Arm", "Bell", "Trim" },
+	doorLight = 0.5, -- brightness of the lamp over a door without its own `light`
 	bridgeDepth = 2, -- studs from a bridge model's feet to the top of its deck (BRIDGE_DEPTH)
 	TEXTURE_A = "rbxassetid://140469955211025", -- texture of the import of assets/models/defense/DefenseA.fbx
 	TEXTURE_B = "rbxassetid://104320290040093", -- texture of the import of assets/models/defense/DefenseB.fbx
@@ -44,10 +46,10 @@ local DefenseMapModels = {
 	TEXTURE_E = "rbxassetid://107761552464908", -- texture of the import of assets/models/defense/DefenseE.fbx (decoration of every map)
 	TEXTURE_F = "rbxassetid://82444407982652", -- texture of the import of assets/models/defense/DefenseF.fbx (spawn holes, gate, jungle bridges, void path)
 	TEXTURE_G = "rbxassetid://92512631072824", -- texture of the import of assets/models/defense/DefenseG.fbx (one landmark behind every map)
-	TEXTURE_H = "", -- texture of the import of assets/models/defense/DefenseH.fbx (the land in front of the field)
-	TEXTURE_I = "", -- texture of the import of assets/models/defense/DefenseI.fbx (what the enemies arrive in: Config/Arrivals)
-	TEXTURE_J = "", -- the same of assets/models/defense/DefenseJ.fbx
-	TEXTURE_K = "", -- texture of the import of assets/models/defense/DefenseK.fbx (doors, crystals, what bosses let fall)
+	TEXTURE_H = "rbxassetid://134129875494481", -- texture of the import of assets/models/defense/DefenseH.fbx (the land in front of the field)
+	TEXTURE_I = "rbxassetid://96585615126376", -- texture of the import of assets/models/defense/DefenseI.fbx (what the enemies arrive in: Config/Arrivals)
+	TEXTURE_J = "rbxassetid://126500245883826", -- the same of assets/models/defense/DefenseJ.fbx
+	TEXTURE_K = "rbxassetid://90743480249123", -- texture of the import of assets/models/defense/DefenseK.fbx (doors, crystals, what bosses let fall)
 }
 
 DefenseMapModels.maps = {
@@ -55,11 +57,11 @@ DefenseMapModels.maps = {
 	VolcanoLighthouse = { texture = DefenseMapModels.TEXTURE_A, lighthouse = "VolcanoTower", bridge = "VolcanoBridge", bell = "VolcanoBell" },
 	MoonBase = { texture = DefenseMapModels.TEXTURE_A, lighthouse = "MoonTower", bridge = "MoonBridge", bell = "MoonBell" },
 	PolarLighthouse = { texture = DefenseMapModels.TEXTURE_B, lighthouse = "PolarTower", bridge = "PolarBridge", bell = "PolarBell" },
-	UnderwaterDome = { texture = DefenseMapModels.TEXTURE_B, lighthouse = "DomeTower", bridge = "DomeBridge", bell = "DomeBell" },
-	DesertLighthouse = { texture = DefenseMapModels.TEXTURE_B, lighthouse = "DesertTower", bridge = "DesertBridge", bell = "DesertBell" },
+	UnderwaterDome = { texture = DefenseMapModels.TEXTURE_B, lighthouse = "DomeTower", bridge = "DomeBridge", bell = "DomeBell", bellLight = 0.4 },
+	DesertLighthouse = { texture = DefenseMapModels.TEXTURE_B, lighthouse = "DesertTower", bridge = "DesertBridge", bell = "DesertBell", bellLight = 0.3 },
 	GhostLighthouse = { texture = DefenseMapModels.TEXTURE_C, lighthouse = "GhostTower", bridge = "GhostBridge", bell = "GhostBell" },
 	JungleTemple = { texture = DefenseMapModels.TEXTURE_C, lighthouse = "JungleTower", bridge = "JungleBridge", bell = "JungleBell" },
-	CloudIsland = { texture = DefenseMapModels.TEXTURE_D, lighthouse = "CloudTower", bridge = "CloudBridge", bell = "CloudBell" },
+	CloudIsland = { texture = DefenseMapModels.TEXTURE_D, lighthouse = "CloudTower", bridge = "CloudBridge", bell = "CloudBell", bellLight = 0.3 },
 	TheAbyss = { texture = DefenseMapModels.TEXTURE_D, lighthouse = "AbyssTower", bridge = "AbyssBridge", bell = "AbyssBell" },
 } :: { [string]: MapModels }
 
@@ -69,10 +71,10 @@ DefenseMapModels.doors = {
 	MoonBase = { model = "DoorMoon", panel = rgb(235, 235, 235), panelDark = rgb(210, 217, 235), trim = rgb(133, 140, 161), metal = rgb(98, 104, 123), glow = rgb(140, 255, 160), steel = true, light = 0.6 },
 	PolarLighthouse = { model = "DoorPolar", panel = rgb(210, 70, 73), panelDark = rgb(171, 56, 62), trim = rgb(235, 235, 235), metal = rgb(98, 104, 123), glow = rgb(255, 214, 140) },
 	UnderwaterDome = { model = "DoorSea", panel = rgb(98, 165, 176), panelDark = rgb(67, 120, 134), trim = rgb(210, 165, 84), metal = rgb(235, 207, 106), glow = rgb(150, 245, 255), steel = true, light = 0.6, porch = 2.8 },
-	DesertLighthouse = { model = "DoorDesert", panel = rgb(171, 112, 64), panelDark = rgb(137, 87, 50), trim = rgb(235, 204, 137), metal = rgb(235, 218, 87), glow = rgb(255, 205, 110), porch = 3.6 },
+	DesertLighthouse = { model = "DoorDesert", panel = rgb(171, 112, 64), panelDark = rgb(137, 87, 50), trim = rgb(235, 204, 137), metal = rgb(235, 218, 87), glow = rgb(255, 205, 110), light = 0.25, porch = 3.6 },
 	GhostLighthouse = { model = "DoorGhost", panel = rgb(118, 104, 92), panelDark = rgb(90, 78, 73), trim = rgb(64, 67, 76), metal = rgb(134, 140, 146), glow = rgb(140, 245, 225), light = 0.5 },
 	JungleTemple = { model = "DoorJungle", panel = rgb(157, 104, 64), panelDark = rgb(123, 81, 53), trim = rgb(154, 162, 126), metal = rgb(98, 168, 84), glow = rgb(130, 255, 200) },
-	CloudIsland = { model = "DoorCloud", panel = rgb(104, 154, 235), panelDark = rgb(78, 120, 218), trim = rgb(235, 235, 235), metal = rgb(235, 218, 87), glow = rgb(255, 236, 170) },
+	CloudIsland = { model = "DoorCloud", panel = rgb(104, 154, 235), panelDark = rgb(78, 120, 218), trim = rgb(235, 235, 235), metal = rgb(235, 218, 87), glow = rgb(255, 236, 170), light = 0.25 },
 	TheAbyss = { model = "DoorAbyss", panel = rgb(109, 73, 146), panelDark = rgb(81, 56, 112), trim = rgb(56, 50, 73), metal = rgb(168, 140, 196), glow = rgb(235, 130, 255), light = 0.6, porch = 2.8 },
 } :: { [string]: Door }
 
