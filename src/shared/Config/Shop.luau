@@ -70,7 +70,7 @@ local Shop = {
 		{
 			id = "StandUp",
 			kind = "Product",
-			robloxId = 0,
+			robloxId = 3756180382,
 			price = 25,
 			displayName = "Opstaan",
 			text = "Story: sta een keer weer op waar je viel, met al je HP. Een keer per potje.",
@@ -79,7 +79,7 @@ local Shop = {
 		{
 			id = "RepairLighthouse",
 			kind = "Product",
-			robloxId = 0,
+			robloxId = 3756182173,
 			price = 35,
 			displayName = "Vuurtoren herstellen",
 			text = "Verdedigen: de vuurtoren krijgt de helft van zijn HP terug. Een keer per potje, niet in Eindeloos.",
@@ -88,7 +88,7 @@ local Shop = {
 		{
 			id = "PackBeach",
 			kind = "Product",
-			robloxId = 0,
+			robloxId = 3756182671,
 			price = 79,
 			displayName = "Pakket Strandjutter",
 			text = "Een vast wapenpakket (Config/ShopPacks).",
@@ -99,7 +99,7 @@ local Shop = {
 		{
 			id = "PackFisher",
 			kind = "Product",
-			robloxId = 0,
+			robloxId = 3756182945,
 			price = 99,
 			displayName = "Pakket Visser",
 			text = "Een vast wapenpakket (Config/ShopPacks).",
@@ -110,7 +110,7 @@ local Shop = {
 		{
 			id = "PackSailor",
 			kind = "Product",
-			robloxId = 0,
+			robloxId = 3756184179,
 			price = 149,
 			displayName = "Pakket Matroos",
 			text = "Een vast wapenpakket (Config/ShopPacks).",
@@ -121,7 +121,7 @@ local Shop = {
 		{
 			id = "PackSkipper",
 			kind = "Product",
-			robloxId = 0,
+			robloxId = 3756186445,
 			price = 199,
 			displayName = "Pakket Schipper",
 			text = "Een vast wapenpakket (Config/ShopPacks).",
@@ -132,7 +132,7 @@ local Shop = {
 		{
 			id = "PackHelmsman",
 			kind = "Product",
-			robloxId = 0,
+			robloxId = 3756189526,
 			price = 249,
 			displayName = "Pakket Stuurman",
 			text = "Een vast wapenpakket (Config/ShopPacks).",
@@ -143,7 +143,7 @@ local Shop = {
 		{
 			id = "PackCaptain",
 			kind = "Product",
-			robloxId = 0,
+			robloxId = 3756189821,
 			price = 299,
 			displayName = "Pakket Kapitein",
 			text = "Een vast wapenpakket (Config/ShopPacks).",
@@ -154,7 +154,7 @@ local Shop = {
 		{
 			id = "PackKeeper",
 			kind = "Product",
-			robloxId = 0,
+			robloxId = 3756190031,
 			price = 399,
 			displayName = "Pakket Wachter",
 			text = "Een vast wapenpakket (Config/ShopPacks).",
@@ -165,7 +165,7 @@ local Shop = {
 		{
 			id = "PackLegend",
 			kind = "Product",
-			robloxId = 0,
+			robloxId = 3756190220,
 			price = 499,
 			displayName = "Pakket Legende",
 			text = "Een vast wapenpakket (Config/ShopPacks).",
@@ -176,7 +176,7 @@ local Shop = {
 		{
 			id = "SkinNavy",
 			kind = "Product",
-			robloxId = 0,
+			robloxId = 3756190434,
 			price = 99,
 			displayName = "Skin Zeeman",
 			text = "Voor al je wapens.",
@@ -187,7 +187,7 @@ local Shop = {
 		{
 			id = "SkinForest",
 			kind = "Product",
-			robloxId = 0,
+			robloxId = 3756190595,
 			price = 99,
 			displayName = "Skin Bos",
 			text = "Voor al je wapens.",
@@ -198,7 +198,7 @@ local Shop = {
 		{
 			id = "SkinIce",
 			kind = "Product",
-			robloxId = 0,
+			robloxId = 3756190786,
 			price = 149,
 			displayName = "Skin IJs",
 			text = "Voor al je wapens.",
@@ -209,7 +209,7 @@ local Shop = {
 		{
 			id = "SkinGhost",
 			kind = "Product",
-			robloxId = 0,
+			robloxId = 3756190943,
 			price = 149,
 			displayName = "Skin Spook",
 			text = "Voor al je wapens.",
@@ -220,7 +220,7 @@ local Shop = {
 		{
 			id = "SkinLava",
 			kind = "Product",
-			robloxId = 0,
+			robloxId = 3756191132,
 			price = 199,
 			displayName = "Skin Lava",
 			text = "Voor al je wapens.",
@@ -231,7 +231,7 @@ local Shop = {
 		{
 			id = "SkinGold",
 			kind = "Product",
-			robloxId = 0,
+			robloxId = 3756191294,
 			price = 199,
 			displayName = "Skin Goud",
 			text = "Voor al je wapens.",
@@ -242,7 +242,7 @@ local Shop = {
 		{
 			id = "Beam",
 			kind = "Product",
-			robloxId = 0,
+			robloxId = 3756191474,
 			price = 79,
 			displayName = "Eigen lichtbundel",
 			text = "Kies een kleur voor de lichtbundel in Verdedigen. Alle kleuren horen erbij.",
@@ -253,7 +253,7 @@ local Shop = {
 		{
 			id = "PetCrab",
 			kind = "Product",
-			robloxId = 0,
+			robloxId = 3756191630,
 			price = 149,
 			displayName = "Huisdier Krab Karel",
 			text = "Gaat overal met je mee. Alleen voor de sier.",
@@ -264,7 +264,7 @@ local Shop = {
 		{
 			id = "PetSeagull",
 			kind = "Product",
-			robloxId = 0,
+			robloxId = 3756191718,
 			price = 199,
 			displayName = "Huisdier Meeuw Mies",
 			text = "Gaat overal met je mee. Alleen voor de sier.",
@@ -275,7 +275,7 @@ local Shop = {
 		{
 			id = "PetKraken",
 			kind = "Product",
-			robloxId = 0,
+			robloxId = 3756191519,
 			price = 249,
 			displayName = "Huisdier Kleine kraken",
 			text = "Gaat overal met je mee. Alleen voor de sier.",
@@ -286,7 +286,7 @@ local Shop = {
 		{
 			id = "Thanks50",
 			kind = "Product",
-			robloxId = 0,
+			robloxId = 3756191341,
 			price = 50,
 			displayName = "Bedankje",
 			text = "De titel Beschermer en je naam op het bedankbord bij de haven.",
@@ -297,7 +297,7 @@ local Shop = {
 		{
 			id = "Thanks200",
 			kind = "Product",
-			robloxId = 0,
+			robloxId = 3756191103,
 			price = 200,
 			displayName = "Groot bedankje",
 			text = "De titel Beschermer en je naam hoger op het bedankbord.",
@@ -308,7 +308,7 @@ local Shop = {
 		{
 			id = "Thanks500",
 			kind = "Product",
-			robloxId = 0,
+			robloxId = 3756190727,
 			price = 500,
 			displayName = "Reuzenbedankje",
 			text = "De titel Beschermer en je naam bovenaan bij de grootste steun op het bedankbord.",

@@ -154,18 +154,13 @@ Eerst: `IslandK.fbx` importeren in de lobby (zonder die import zie je gekleurde 
 
 ## Robuxwinkel
 
-De winkel is veilig te publiceren zonder nummers: er staat dan "Binnenkort" en niemand kan iets kopen. In Studio is alles een gratis test.
+Alle 25 producten staan sinds 30-12-2026 op Roblox en hun nummers staan in `Config/Shop`. In Studio opent het koopvenster van Roblox als testaankoop: dat kost niets.
 
 ### Aanmaken op create.roblox.com
 
 De plaatjes staan in de map `assets/products` (512 × 512, een voorbeeld van alle 25 in `assets/previews/products.png`). Alles wat belangrijk is staat binnen de koperen ring, want Roblox kan een plaatje rond afsnijden.
 
-1. Ga naar create.roblox.com, kies "last lighthouse" en open **Monetization**.
-2. Maak nummer 1 en 2 bij **Passes**, de rest bij **Developer Products**. Neem naam en tekst over en kies het plaatje uit de tabel.
-3. Zet het product te koop en vul de prijs precies zo in.
-4. Kopieer het nummer (Asset ID of Product ID) achter de juiste regel van de lijst eronder.
-5. Stuur de ingevulde lijst in de chat. Claude zet de nummers in `robloxId` in `Config/Shop`. Je hoeft niet alles tegelijk te doen: zonder nummer blijft er "Binnenkort" staan.
-6. Publiceer daarna alle vier de places tegelijk.
+Een prijs of tekst veranderen doe je op create.roblox.com bij Monetisatie; pas de prijs daarna ook aan in `Config/Shop`. Een nieuw product zonder nummer (`robloxId = 0`) toont "Binnenkort".
 
 | Nr | Soort | Naam | Prijs | Tekst | Plaatje |
 | --- | --- | --- | --- | --- | --- |
@@ -179,7 +174,7 @@ De plaatjes staan in de map `assets/products` (512 × 512, een voorbeeld van all
 | 8 | Developer Product | Pakket Schipper | 199 | Gevechtsgeweer B met een Zeldzame achtergreep B en de skin Schipper. | `PackSkipper.png` |
 | 9 | Developer Product | Pakket Stuurman | 249 | Legergeweer A met een Epische loop A en de skin Stuurman. | `PackHelmsman.png` |
 | 10 | Developer Product | Pakket Kapitein | 299 | Sluipschuttergeweer S met een Epische achtergreep S en de skin Kapitein. | `PackCaptain.png` |
-| 11 | Developer Product | Pakket Wachter | 399 | Lichte mitrailleur SS met een Legendarisch magazijn SS, de skin Wachter en huisdier Nachtuil. | `PackKeeper.png` |
+| 11 | Developer Product | Pakket Wachter | 399 | Lichte mitrailleur met een Legendarisch magazijn, de skin Wachter en huisdier Nachtuil. | `PackKeeper.png` |
 | 12 | Developer Product | Pakket Legende | 499 | Minigun SSS met een Mythische loop SSS, de skin Legende en huisdier Gouden draakje. | `PackLegend.png` |
 | 13 | Developer Product | Skin Zeeman | 99 | Voor al je wapens. | `SkinNavy.png` |
 | 14 | Developer Product | Skin Bos | 99 | Voor al je wapens. | `SkinForest.png` |
@@ -194,36 +189,6 @@ De plaatjes staan in de map `assets/products` (512 × 512, een voorbeeld van all
 | 23 | Developer Product | Bedankje | 50 | De titel Beschermer en je naam op het bedankbord. | `Thanks50.png` |
 | 24 | Developer Product | Groot bedankje | 200 | De titel Beschermer en je naam hoger op het bedankbord. | `Thanks200.png` |
 | 25 | Developer Product | Reuzenbedankje | 500 | De titel Beschermer en je naam bovenaan bij de grootste steun. | `Thanks500.png` |
-
-Lijst om in te vullen:
-
-```
-MoreSpace = 
-Vip = 
-StandUp = 
-RepairLighthouse = 
-PackBeach = 
-PackFisher = 
-PackSailor = 
-PackSkipper = 
-PackHelmsman = 
-PackCaptain = 
-PackKeeper = 
-PackLegend = 
-SkinNavy = 
-SkinForest = 
-SkinIce = 
-SkinGhost = 
-SkinLava = 
-SkinGold = 
-Beam = 
-PetCrab = 
-PetSeagull = 
-PetKraken = 
-Thanks50 = 
-Thanks200 = 
-Thanks500 = 
-```
 
 ### Testen na het invullen en publiceren (alle vier de places tegelijk)
 
