@@ -11,7 +11,7 @@ export type SlotConfig = {
 	displayName: string,
 	neuter: boolean, -- "het"-word: "Episch vizier"; otherwise "Epische loop"
 	stat: StatId, -- the bonus of this slot
-	mythicStat: StatId, -- Mythic only: a second, smaller bonus that fits the slot (mythicFactor)
+	mythicStat: StatId, -- Mythic and Divine: a second, smaller bonus that fits the slot (mythicFactor)
 	summary: string, -- what it does, for the list of all attachments
 }
 
@@ -63,6 +63,7 @@ local Attachments = {
 	} :: { [StatId]: { displayName: string, less: boolean } },
 	criticalMultiplier = 2,
 	maxCritChance = 0.75,
+	maxReloadBonus = 0.9, -- a reload always keeps at least a tenth of its time
 
 	-- Attachments saved with the old four slots ("slot/stat" -> new slot and stat); same rarity, tier and bonus.
 	legacy = {
@@ -76,7 +77,7 @@ local Attachments = {
 		["Grip/Recoil"] = { slot = "Foregrip", stat = "Stability" },
 	} :: { [string]: { slot: string, stat: StatId } },
 
-	rarityOrder = { "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic" },
+	rarityOrder = { "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic", "Divine" },
 	rarities = {
 		Common = { displayName = "Gewoon", deName = "Gewone", color = Color3.fromRGB(190, 190, 190), minBonus = 0.02, maxBonus = 0.05, secondBonus = false, scrapCoins = 25 },
 		Uncommon = { displayName = "Ongewoon", deName = "Ongewone", color = Color3.fromRGB(110, 200, 90), minBonus = 0.05, maxBonus = 0.08, secondBonus = false, scrapCoins = 60 },
@@ -84,6 +85,8 @@ local Attachments = {
 		Epic = { displayName = "Episch", deName = "Epische", color = Color3.fromRGB(170, 90, 230), minBonus = 0.12, maxBonus = 0.17, secondBonus = false, scrapCoins = 400 },
 		Legendary = { displayName = "Legendarisch", deName = "Legendarische", color = Color3.fromRGB(245, 170, 40), minBonus = 0.17, maxBonus = 0.23, secondBonus = false, scrapCoins = 900 },
 		Mythic = { displayName = "Mythisch", deName = "Mythische", color = Color3.fromRGB(235, 60, 90), minBonus = 0.23, maxBonus = 0.30, secondBonus = true, scrapCoins = 2000 },
+		-- Only from winning on Nightmare (see chanceGroups, Reroll.topRarity and Endless.topRarity).
+		Divine = { displayName = "Goddelijk", deName = "Goddelijke", color = Color3.fromRGB(255, 224, 70), minBonus = 0.30, maxBonus = 0.40, secondBonus = true, scrapCoins = 5000 },
 	} :: { [string]: RarityConfig },
 
 	-- The tier multiplies the rarity's bonus: Common F +4% becomes Common S +6%.
@@ -103,25 +106,25 @@ local Attachments = {
 		{
 			lastLocation = 3,
 			chances = {
-				Normal = { Common = 50, Uncommon = 30, Rare = 15, Epic = 4.5, Legendary = 0.5, Mythic = 0 },
-				Hard = { Common = 25, Uncommon = 35, Rare = 25, Epic = 12, Legendary = 2.8, Mythic = 0.2 },
-				Nightmare = { Common = 0, Uncommon = 20, Rare = 35, Epic = 30, Legendary = 13, Mythic = 2 },
+				Normal = { Common = 50, Uncommon = 30, Rare = 15, Epic = 4.5, Legendary = 0.5, Mythic = 0, Divine = 0 },
+				Hard = { Common = 25, Uncommon = 35, Rare = 25, Epic = 12, Legendary = 2.8, Mythic = 0.2, Divine = 0 },
+				Nightmare = { Common = 0, Uncommon = 19.7, Rare = 35, Epic = 30, Legendary = 13, Mythic = 2, Divine = 0.3 },
 			},
 		},
 		{
 			lastLocation = 6,
 			chances = {
-				Normal = { Common = 40, Uncommon = 32, Rare = 20, Epic = 7, Legendary = 1, Mythic = 0 },
-				Hard = { Common = 18, Uncommon = 32, Rare = 29, Epic = 16, Legendary = 4.5, Mythic = 0.5 },
-				Nightmare = { Common = 0, Uncommon = 12, Rare = 33, Epic = 34, Legendary = 18, Mythic = 3 },
+				Normal = { Common = 40, Uncommon = 32, Rare = 20, Epic = 7, Legendary = 1, Mythic = 0, Divine = 0 },
+				Hard = { Common = 18, Uncommon = 32, Rare = 29, Epic = 16, Legendary = 4.5, Mythic = 0.5, Divine = 0 },
+				Nightmare = { Common = 0, Uncommon = 11.4, Rare = 33, Epic = 34, Legendary = 18, Mythic = 3, Divine = 0.6 },
 			},
 		},
 		{
 			lastLocation = 10,
 			chances = {
-				Normal = { Common = 30, Uncommon = 33, Rare = 25, Epic = 10, Legendary = 1.9, Mythic = 0.1 },
-				Hard = { Common = 10, Uncommon = 30, Rare = 32, Epic = 20, Legendary = 7, Mythic = 1 },
-				Nightmare = { Common = 0, Uncommon = 5, Rare = 30, Epic = 37, Legendary = 23, Mythic = 5 },
+				Normal = { Common = 30, Uncommon = 33, Rare = 25, Epic = 10, Legendary = 1.9, Mythic = 0.1, Divine = 0 },
+				Hard = { Common = 10, Uncommon = 30, Rare = 32, Epic = 20, Legendary = 7, Mythic = 1, Divine = 0 },
+				Nightmare = { Common = 0, Uncommon = 4, Rare = 30, Epic = 37, Legendary = 23, Mythic = 5, Divine = 1 },
 			},
 		},
 	} :: { ChanceGroup },

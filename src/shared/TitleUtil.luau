@@ -28,7 +28,7 @@ export type Progress = {
 	UpgradesBought: number,
 }
 
-local MYTHIC = "Mythic"
+local MYTHIC = { Mythic = true, Divine = true } -- count for the title Verzamelaar
 
 local TitleUtil = {}
 
@@ -56,7 +56,7 @@ function TitleUtil.stats(data: Progress): Stats
 	local mythic = 0
 	for _, attachment in data.Attachments do
 		-- Not one from a weapon pack of the shop: a title gives Schroot, and that is never for sale.
-		if attachment.rarity == MYTHIC and not attachment.bound then
+		if MYTHIC[attachment.rarity] and not attachment.bound then
 			mythic = 1
 			break
 		end

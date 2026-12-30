@@ -190,11 +190,11 @@ local function startPause()
 end
 
 -- An attachment with the chances of a difficulty (`luck`: see AttachmentUtil.chances). With a full inventory it is dismantled for coins at once.
-local function giveAttachment(player: Player, locationId: string, difficultyId: string, luck: number?)
+local function giveAttachment(player: Player, locationId: string, difficultyId: string, luck: number?, top: string?)
 	if not DataService.isLoaded(player) then
 		return
 	end
-	local rolled = AttachmentUtil.roll(DefenseProgress.locationIndex(locationId) or 1, difficultyId, random, (luck or 1) * PotionService.luck(player))
+	local rolled = AttachmentUtil.roll(DefenseProgress.locationIndex(locationId) or 1, difficultyId, random, (luck or 1) * PotionService.luck(player), top)
 	local stored, scrapCoins = DataService.grantAttachment(player, rolled)
 	local reward: AttachmentUtil.Reward = { attachment = stored or rolled, scrapCoins = scrapCoins }
 	player:SetAttribute(GameState.PlayerAttributes.MatchAttachment, AttachmentUtil.encodeReward(reward))
@@ -232,7 +232,7 @@ local function saveEndlessWave()
 			player:SetAttribute(GameState.PlayerAttributes.MatchRecord, true)
 		end
 		if chances then
-			giveAttachment(player, locationId, chances)
+			giveAttachment(player, locationId, chances, nil, Endless.topRarity)
 			local reward = AttachmentUtil.decodeReward(player:GetAttribute(GameState.PlayerAttributes.MatchAttachment))
 			if reward then
 				Remotes.get("Toast"):FireClient(player, `Wave {wavesBeaten} gehaald: {AttachmentUtil.title(reward.attachment)}`, GameState.AnnouncementKinds.Good)

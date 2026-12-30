@@ -25,7 +25,7 @@ export type Attachment = {
 	tier: string, -- F..SSS (Config/WeaponTiers.order): multiplies the bonuses (Attachments.tierFactors)
 	stat: string, -- one of the slot's stats
 	bonus: number, -- fraction, 0.05 = 5%, before the tier (see AttachmentUtil.bonusOf)
-	stat2: string, -- Mythic only: the slot's other stat; "" otherwise
+	stat2: string, -- Mythic and Divine: the slot's other stat; "" otherwise
 	bonus2: number,
 	enchants: { Enchant }?, -- nil or empty = none; at most Enchantments.places (see AttachmentUtil.places)
 	bound: boolean?, -- from a weapon pack of the shop: no dismantling, no reroll, takes no inventory room
@@ -73,8 +73,11 @@ function AttachmentUtil.chances(location: number, difficultyId: string, luck: nu
 	return result
 end
 
-local function pickRarity(location: number, difficultyId: string, random: Random, luck: number?): string
+local function pickRarity(location: number, difficultyId: string, random: Random, luck: number?, top: string?): string
 	local chances = AttachmentUtil.chances(location, difficultyId, luck)
+	for index = AttachmentUtil.rarityRank(top or "") + 1, if top then #Attachments.rarityOrder else 0 do
+		chances[Attachments.rarityOrder[index]] = 0
+	end
 	local total = 0
 	for _, rarityId in Attachments.rarityOrder do
 		total += chances[rarityId] or 0
@@ -153,7 +156,7 @@ function AttachmentUtil.rollWithRarity(rarityId: string, tierId: string, random:
 	return attachment
 end
 
--- How many enchantments fit on it (one, a Mythic two).
+-- How many enchantments fit on it (one, a Mythic two, a Divine three).
 function AttachmentUtil.places(attachment: Attachment): number
 	return Enchantments.places[attachment.rarity] or Enchantments.places.default
 end
@@ -204,7 +207,7 @@ local function pickWeighted(keys: { any }, chances: { [any]: number }, random: R
 	return keys[#keys]
 end
 
--- The rarity after a reroll: a step up or down (Config/Reroll.rarityShift), stopping at the ends.
+-- The rarity after a reroll: a step up or down (Config/Reroll.rarityShift), stopping at Common and topRarity.
 function AttachmentUtil.rerollRarity(rarityId: string, random: Random): string
 	local shifts: { number } = {}
 	for shift in Reroll.rarityShift do
@@ -213,7 +216,9 @@ function AttachmentUtil.rerollRarity(rarityId: string, random: Random): string
 	table.sort(shifts)
 	local shift = pickWeighted(shifts, Reroll.rarityShift, random) :: number
 	local order = Attachments.rarityOrder
-	local index = math.clamp((table.find(order, rarityId) or 1) + shift, 1, #order)
+	local current = table.find(order, rarityId) or 1
+	local top = math.max(AttachmentUtil.rarityRank(Reroll.topRarity), current)
+	local index = math.clamp(current + shift, 1, top)
 	return order[index]
 end
 
@@ -238,7 +243,7 @@ function AttachmentUtil.reroll(attachment: Attachment, mode: string, random: Ran
 		result.tier = tierId
 	end
 	result.id = attachment.id
-	-- Enchantments stay (a Mythic that drops keeps only the first).
+	-- Enchantments stay (one that drops keeps only the first ones that fit).
 	local enchants = AttachmentUtil.enchantsOf(attachment)
 	while #enchants > AttachmentUtil.places(result) do
 		table.remove(enchants)
@@ -248,9 +253,9 @@ function AttachmentUtil.reroll(attachment: Attachment, mode: string, random: Ran
 end
 
 -- A new random attachment; its rarity follows the chances of the location and the difficulty, its tier
--- (rolled apart) those of the difficulty. `luck`: see AttachmentUtil.chances.
-function AttachmentUtil.roll(location: number, difficultyId: string, random: Random, luck: number?): Attachment
-	local rarityId = pickRarity(location, difficultyId, random, luck)
+-- (rolled apart) those of the difficulty. `luck`: see AttachmentUtil.chances. `top`: nothing better than this rarity.
+function AttachmentUtil.roll(location: number, difficultyId: string, random: Random, luck: number?, top: string?): Attachment
+	local rarityId = pickRarity(location, difficultyId, random, luck, top)
 	return AttachmentUtil.rollWithRarity(rarityId, AttachmentUtil.rollTier(difficultyId, random), random)
 end
 
@@ -482,7 +487,7 @@ function AttachmentUtil.stats(collection: Collection, weaponId: string): Weapons
 	stats.aimSpread = base.aimSpread * less("Accuracy")
 	stats.spread = base.spread * less("Accuracy")
 	stats.fireRate = base.fireRate * more("FireRate")
-	stats.reloadTime = base.reloadTime * less("ReloadTime")
+	stats.reloadTime = base.reloadTime * math.max(less("ReloadTime"), 1 - Attachments.maxReloadBonus)
 	stats.recoil = base.recoil * less("Stability")
 	stats.critChance = math.min(Attachments.maxCritChance, base.critChance + (totals.CritChance or 0))
 	local extra = totals.MagazineSize or 0

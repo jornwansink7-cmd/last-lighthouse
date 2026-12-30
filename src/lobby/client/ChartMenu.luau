@@ -38,7 +38,8 @@ local PHOTO_SIZE = Vector2.new(280, 330)
 local INFO_X, INFO_WIDTH = 752, 368
 local TOP = 146 -- of the photo and the status
 local LIST_TOP = 244
-local LIST_ROWS, ROW_STEP, ROW_HEIGHT = 6, 50, 43
+local LIST_ROWS, ROW_STEP, ROW_HEIGHT = 7, 50, 43
+local ROOMY_ROWS, TIGHT_STEP, TIGHT_HEIGHT = 6, 42, 35 -- a longer list has lower rows
 local BOTTOM_Y, BOTTOM_HEIGHT = 562, 92
 local START_WIDTH = 264
 local SHORT_ROUTE = { Vector2.new(0.12, 0.92), Vector2.new(0.85, 0.5), Vector2.new(0.25, 0.06) } -- at most three places
@@ -478,7 +479,11 @@ function ChartMenu.create(menuName: string, count: number, onSelect: (number) ->
 			end
 		end,
 		setList = function(list: { ListRow })
+			local tight = #list > ROOMY_ROWS
+			local step, height = if tight then TIGHT_STEP else ROW_STEP, if tight then TIGHT_HEIGHT else ROW_HEIGHT
 			for index, row in rows do
+				row.row.Position = UDim2.fromOffset(INFO_X, LIST_TOP + (index - 1) * step)
+				row.row.Size = UDim2.fromOffset(INFO_WIDTH, height)
 				local item = list[index]
 				row.row.Visible = item ~= nil
 				if item then

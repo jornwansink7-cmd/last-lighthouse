@@ -188,7 +188,7 @@ Kansen in procenten:
 ## 6. Attachments: door te winnen in Verdedigen
 
 - Win je een level in Verdedigen, dan krijgt elke speler in de groep **1 willekeurig attachment**, elke keer opnieuw. Verlies je, dan niets. Story-bosses geven er geen meer.
-- Hoe verder de locatie en hoe hoger de moeilijkheid, hoe beter de kans. Kans op Episch of hoger (Normaal / Hard / Nightmare): locatie 1–3: 5 / 15 / 45%, 4–6: 8 / 21 / 55%, 7–10: 12 / 28 / 65%. Mythisch: hooguit 0,1 / 1 / 5%.
+- Hoe verder de locatie en hoe hoger de moeilijkheid, hoe beter de kans. Kans op Episch of hoger (Normaal / Hard / Nightmare): locatie 1–3: 5 / 15 / 45%, 4–6: 8 / 21 / 55%, 7–10: 12 / 28 / 65%. Mythisch: hooguit 0,1 / 1 / 5%. **Goddelijk** (boven Mythisch) krijg je alleen door te winnen op Nightmare: 0,3 / 0,6 / 1% per groep locaties, hoger bij hogere levels. De kraai en Eindeloos geven hem niet.
 - op de **werkbank** zet je ze op je wapens; daarvoor blijven ze in je inventaris.
 - Een attachment past op elk wapen, zolang het slot klopt.
 - Inventaris: maximaal 30. Ontmantelen op de werkbank levert coins op (Gewoon 25 … Mythisch 2.000 voor een nieuwe speler, en meer naarmate je verder bent).
@@ -212,6 +212,7 @@ Kansen in procenten:
 | Episch | 12–17% | 400 |
 | Legendarisch | 17–23% | 900 |
 | Mythisch | 23–30% + tweede bonus | 2.000 |
+| Goddelijk (alleen op Nightmare) | 30–40% + tweede bonus, drie betoveringen | 5.000 |
 
 (De ontmantelwaarden tussen Gewoon en Mythisch zijn een voorstel.)
 

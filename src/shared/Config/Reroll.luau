@@ -15,15 +15,16 @@ local Reroll = {
 	modeNames = { Tier = "Tier", Rarity = "Zeldzaamheid", Both = "Allebei" } :: { [string]: string },
 
 	-- Schroot per reroll, by the attachment's current rarity.
-	tierCost = { Common = 25, Uncommon = 40, Rare = 60, Epic = 85, Legendary = 120, Mythic = 165 } :: { [string]: number },
-	rarityCost = { Common = 80, Uncommon = 120, Rare = 180, Epic = 275, Legendary = 400, Mythic = 585 } :: { [string]: number },
+	tierCost = { Common = 25, Uncommon = 40, Rare = 60, Epic = 85, Legendary = 120, Mythic = 165, Divine = 230 } :: { [string]: number },
+	rarityCost = { Common = 80, Uncommon = 120, Rare = 180, Epic = 275, Legendary = 400, Mythic = 585, Divine = 850 } :: { [string]: number },
 	bothFactor = 0.85, -- Both costs (tier + rarity) times this
 
 	-- A new tier, in percent (F..SSS, together 100). A bit better than a Normal drop.
 	tierChances = { F = 22, E = 20, D = 17, C = 14, B = 10, A = 7.5, S = 5, SS = 3, SSS = 1.5 } :: { [string]: number },
 
 	-- A new rarity: steps up (+) or down (-) from the current one, in percent (together 100).
-	-- Past Common or Mythic it stops at the end (Mythic can only go down or stay).
+	-- It stops at Common and at topRarity; a Divine can only stay or go down.
+	topRarity = "Mythic", -- Divine only comes from winning on Nightmare
 	rarityShift = { [-2] = 8, [-1] = 30, [0] = 26, [1] = 28, [2] = 7, [3] = 1 } :: { [number]: number },
 
 	promptDistance = 10, -- studs: "Handelen" at the crow

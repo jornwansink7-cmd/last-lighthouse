@@ -15,6 +15,7 @@ local Endless = {
 	-- An attachment for everyone after every `attachmentEvery` waves, with the chances of these
 	-- difficulties: the first time, the second time, and from then on the last one.
 	attachmentEvery = 10,
+	topRarity = "Mythic", -- the best rarity endless gives (Divine only from winning on Nightmare)
 	attachmentChances = { "Normal", "Hard", "Nightmare" },
 
 	stopKey = Enum.KeyCode.X, -- during a pause; press twice

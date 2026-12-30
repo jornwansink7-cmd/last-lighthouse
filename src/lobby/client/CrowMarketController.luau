@@ -123,13 +123,14 @@ local function showResult(old: Attachment, new: Attachment, mode: string)
 	rolling = true
 	local start = os.clock()
 	local step = 0.05
+	local best = math.max(AttachmentUtil.rarityRank(Reroll.topRarity), AttachmentUtil.rarityRank(old.rarity))
 	while os.clock() - start < Reroll.rollTime do
 		local fake = table.clone(new)
 		if mode ~= "Rarity" then
 			fake.tier = WeaponTiers.order[math.random(1, #WeaponTiers.order)]
 		end
 		if mode ~= "Tier" then
-			fake.rarity = Attachments.rarityOrder[math.random(1, #Attachments.rarityOrder)]
+			fake.rarity = Attachments.rarityOrder[math.random(1, best)]
 		end
 		outcome.show(`{AttachmentUtil.tierOf(fake)}  {AttachmentUtil.title(fake)}`, "De kraai schudt...", AttachmentUtil.color(fake))
 		photo.show(fake)

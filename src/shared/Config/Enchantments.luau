@@ -1,6 +1,6 @@
 --!strict
 -- Enchantments from the wizard in the tower on the cliff (in place of the Klifkanon, upgrade
--- `upgradeId`). Every attachment has room for one enchantment, a Mythic for two. Enchanting fills an
+-- `upgradeId`). Every attachment has room for one enchantment, a Mythic for two, a Divine for three. Enchanting fills an
 -- empty place with a random kind and level (I, II or III); the result stays. A full place must be
 -- emptied first, which costs Schroot too.
 -- Effects work in every mode (Defense, Story, Schrootexpeditie). All enchantments on the attachments of
@@ -31,15 +31,15 @@ local Enchantments = {
 	maxLevel = 3,
 	levelNames = { "I", "II", "III" },
 	levelChances = { 62, 29, 9 }, -- percent for I, II, III when enchanting
-	places = { default = 1, Mythic = 2 } :: { [string]: number }, -- enchantments per attachment, by rarity
+	places = { default = 1, Mythic = 2, Divine = 3 } :: { [string]: number }, -- enchantments per attachment, by rarity
 
 	-- Schroot, by the attachment's rarity. Emptying a place costs `removeFactor` times that.
-	cost = { Common = 60, Uncommon = 90, Rare = 130, Epic = 180, Legendary = 250, Mythic = 340 } :: { [string]: number },
+	cost = { Common = 60, Uncommon = 90, Rare = 130, Epic = 180, Legendary = 250, Mythic = 340, Divine = 460 } :: { [string]: number },
 	removeFactor = 0.4,
 	cooldown = 0.6,
 	distance = 14,
 	promptDistance = 10, -- studs: the prompt "Betoveren" at the wizard
-	menuSize = Vector2.new(1120, 680),
+	menuSize = Vector2.new(1120, 740),
 	rollTime = 1.8, -- seconds the result spins in the menu before it lands
 
 	-- An enchanted weapon gives off motes in the colours of its kinds (shared/WeaponModels): `rate`

@@ -16,7 +16,7 @@ export type Stat =
 	| "HallBosses" -- the ones with a plinth in the Trofeeënhal
 	| "Areas" -- scrap areas you got away from
 	| "ScrapHome" -- Schroot brought home from expeditions, all together
-	| "Mythic" -- 1 while you have a Mythical attachment
+	| "Mythic" -- 1 while you have a Mythical or Divine attachment
 	| "Streak" -- days in a row at the lucky wheel
 	| "Upgrades"
 	| "Never" -- comes from the Robux shop
@@ -70,7 +70,7 @@ local Titles = {
 		{ id = "Smokkelaar", displayName = "Smokkelaar", how = "Ontsnap uit alle drie de schrootgebieden", level = "Silver", stat = "Areas", goal = 3 },
 		{ id = "Redder", displayName = "Redder", how = "Red de overlevenden in stage 15 van Story", level = "Silver", stat = "Survivors", goal = 1 },
 		{ id = "Schatbewaarder", displayName = "Schatbewaarder", how = "Vul de vondstenkast: alle 15 vondsten van Story", level = "Silver", stat = "Story", goal = 15 },
-		{ id = "Verzamelaar", displayName = "Verzamelaar", how = "Krijg een Mythisch attachment", level = "Silver", stat = "Mythic", goal = 1 },
+		{ id = "Verzamelaar", displayName = "Verzamelaar", how = "Krijg een Mythisch of Goddelijk attachment", level = "Silver", stat = "Mythic", goal = 1 },
 		{ id = "Vuurtorenheld", displayName = "Vuurtorenheld", how = "Win alle levels van alle tien de vuurtorens", level = "Silver", stat = "Defense", goal = 10 },
 		{ id = "Schrootkoning", displayName = "Schrootkoning", how = "Breng 5.000 Schroot thuis van expedities", level = "Gold", stat = "ScrapHome", goal = 5000 },
 		{ id = "Bazenjager", displayName = "Bazenjager", how = "Versla alle 13 bazen van de Trofeeënhal", level = "Gold", stat = "HallBosses", goal = 13 },

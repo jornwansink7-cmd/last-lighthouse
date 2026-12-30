@@ -2,7 +2,7 @@
 -- The wizard's menu in the tower on the cliff. Opens when the server sends "OpenWizard" (prompt
 -- "Betoveren" at the wizard).
 --   Left: all your attachments (also those on a weapon), best first, with their enchantments.
---   Right: the chosen one, its places (1, a Mythic 2) with what is in them and a button to empty a
+--   Right: the chosen one, its places (1, a Mythic 2, a Divine 3) with what is in them and a button to empty a
 --   full one, the button "Betoveren" with its price in Schroot, and what the weapon it sits on gets
 --   in total (levels added up, combinations). The outcome spins through the kinds (Enchantments.
 --   rollTime) and lands with the colour of the enchantment and a stamp; the wizard raises his staff.
@@ -37,7 +37,10 @@ local colors = Theme.post.colors
 
 local MENU_NAME = "Wizard"
 local PLACE_TOP = AttachmentPicker.TOP + AttachmentPicker.PHOTO.Y + 14
-local PLACE_ROW = 70
+local PLACE_ROW = 66
+local PLACE_GAP = 6
+local PLACES = 3 -- as many as the best rarity has
+local LOCKED_PLACE = { "", "alleen bij Mythisch en Goddelijk", "alleen bij Goddelijk" }
 local REMOVE_BUTTON = Vector2.new(170, 42)
 local ENCHANT_HEIGHT = 48
 local WEAPON_HEIGHT = 52
@@ -106,7 +109,7 @@ local function renderPlaces(attachment: Attachment?)
 	local enchants = if attachment then AttachmentUtil.enchantsOf(attachment) else {}
 	local places = if attachment then AttachmentUtil.places(attachment) else 0
 	for index, row in placeRows do
-		row.Visible = index <= places
+		row.Visible = attachment ~= nil
 		local name = row:FindFirstChild("Name") :: TextLabel
 		local text = row:FindFirstChild("Text") :: TextLabel
 		local remove = row:FindFirstChild("Remove") :: TextButton
@@ -127,6 +130,10 @@ local function renderPlaces(attachment: Attachment?)
 			stripe.BackgroundColor3 = colors.paperDark
 			text.Text = "Nog geen betovering"
 			remove.Visible = false
+			if index > places then
+				name.Text = `Plek {index}`
+				text.Text = LOCKED_PLACE[index]
+			end
 		end
 	end
 end
@@ -170,7 +177,7 @@ local function renderChosen(collection: AttachmentUtil.Collection)
 		place, weaponId = AttachmentPicker.where(collection, attachment)
 		fillName(attachment, AttachmentUtil.title(attachment), `{AttachmentUtil.describe(attachment)}\n{place}`)
 	else
-		fillName(nil, "Kies links een attachment", "De tovenaar legt er een willekeurige betovering op (niveau I tot III). Mythisch heeft twee plekken.")
+		fillName(nil, "Kies links een attachment", "De tovenaar legt er een willekeurige betovering op (niveau I tot III). Mythisch heeft twee plekken, Goddelijk drie.")
 	end
 	renderPlaces(attachment)
 	local cost = if attachment then EnchantUtil.cost(attachment) else 0
@@ -259,7 +266,7 @@ local function build()
 	local x = AttachmentPicker.RIGHT
 	local width = UDim.new(1, -x - AttachmentPicker.EDGE)
 	local y = PLACE_TOP
-	for index = 1, 2 do
+	for index = 1, PLACES do
 		local row = PostKit.paper(surface, `Place{index}`, UDim2.fromOffset(x, y), UDim2.new(width, UDim.new(0, PLACE_ROW)))
 		UiKit.frame(row, "Stripe", colors.paperDark, UDim2.new(), UDim2.new(0, 12, 1, 0))
 		AttachmentPicker.line(row, "Name", "", 20, colors.ink, UDim2.fromOffset(26, 4), UDim2.new(1, -REMOVE_BUTTON.X - 44, 0, 25))
@@ -271,7 +278,7 @@ local function build()
 			requestRemove(index)
 		end)
 		placeRows[index] = row
-		y += PLACE_ROW + 7
+		y += PLACE_ROW + PLACE_GAP
 	end
 	enchantButton = PostKit.button(surface, "Enchant", "Betoveren", UDim2.fromOffset(x, y + 2), UDim2.new(width, UDim.new(0, ENCHANT_HEIGHT)), colors.red)
 	enchantButton.TextSize = 22
