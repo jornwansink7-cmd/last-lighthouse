@@ -241,7 +241,7 @@ Maak deze elf aan als **Developer Product** en geef daarna de nummers door; tot 
 Volgorde, want coins, Schroot en de Geluksdrank zijn voor Roblox "betaalde kans" (paid random items):
 
 1. Publiceer eerst alle vier de places met de knoppen Details erin.
-2. Vul op create.roblox.com de vragenlijst van het spel (Maturity & Compliance) opnieuw in en antwoord dat er betaalde kansitems in zitten.
+2. Vul op create.roblox.com de vragenlijst van het spel (Publish settings, Content ratings; heette eerst Maturity & Compliance) opnieuw in en antwoord dat er betaalde kansitems in zitten.
 3. Maak de producten aan, geef de nummers door en publiceer nog een keer.
 
 Het spel vraagt per speler aan Roblox of betaalde kans mag. Mag het niet (zoals bij jouw account), dan ziet die speler alleen de vier andere dranken.
