@@ -83,7 +83,7 @@ local Intro = {
 		mist = rgb(70, 150, 125), -- the mist turns this colour when it comes
 		mistFrom = 9.2,
 		mistTime = 3,
-		light = { color = rgb(90, 255, 180), range = 60, brightness = 3 },
+		light = { color = rgb(90, 255, 180), range = 60, brightness = 1.3 },
 		captain = { model = "GhostCaptain", at = v(0, 7.5, -25), scale = 0.55, parts = { "Torso", "Head", "Eyes", "LeftArm", "RightArm", "Core" } },
 	},
 
@@ -110,7 +110,7 @@ local Intro = {
 		{ at = v(10, 0, 8), from = 18.1 },
 		{ at = v(17, 0, -1), from = 18.6 },
 	},
-	hand = { rise = 1.5, height = 12, palm = 18.1, depth = 30, gather = 0.35, away = 22.4 }, -- seconds, studs
+	hand = { rise = 1.5, height = 12, palm = 18.1, depth = 30, gather = 0.35, away = 22.4, light = 0.15 }, -- seconds, studs
 
 	shots = {
 		{ start = 0, eye = { v(15, 11, 25), v(11, 8.5, 21) }, look = { v(-5, 7, -20), v(-6, 8, -30) }, fov = 60 }, -- the crew on their way to the light

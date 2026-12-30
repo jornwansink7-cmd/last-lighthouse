@@ -21,7 +21,7 @@ local StoryMapModels = {
 		StoryMapH = "rbxassetid://100226853805395", -- assets/models/story/StoryMapH.fbx: planks, walks, ropes, stones, tables, lamps and the rest of BlockModels
 		StoryMapI = "rbxassetid://98751296441723", -- assets/models/story/StoryMapI.fbx: the survivors, footprints, float
 		StoryMapJ = "rbxassetid://133940824203882", -- assets/models/story/StoryMapJ.fbx: same colours as StoryMapF, so its texture fits
-		StoryMapK = "", -- assets/models/story/StoryMapK.fbx: the sewer of stage 10 (own colours for the slime)
+		StoryMapK = "rbxassetid://103594234963263", -- assets/models/story/StoryMapK.fbx: the sewer of stage 10 (own colours for the slime)
 	} :: { [string]: string },
 	-- which set each model belongs to
 	sets = {} :: { [string]: string },

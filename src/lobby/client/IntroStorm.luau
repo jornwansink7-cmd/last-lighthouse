@@ -324,7 +324,7 @@ function IntroStorm.build(): Storm
 	local shipLight = Intro.ghostShip.light
 	light(ship.BodyGlow.part, shipLight.color, shipLight.range, shipLight.brightness)
 	for _, hand in hands do
-		light(hand.HandGlow.part, shipLight.color, 14, 0.6)
+		light(hand.HandGlow.part, shipLight.color, 14, Intro.hand.light)
 	end
 	bolt.Core.part.Color = Color3.fromRGB(205, 225, 255)
 
