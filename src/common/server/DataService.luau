@@ -32,6 +32,8 @@ local GuideConfig = require(ReplicatedStorage.Shared.Config.Guide)
 local GuideUtil = require(ReplicatedStorage.Shared.GuideUtil)
 local PotionUtil = require(ReplicatedStorage.Shared.PotionUtil)
 local QuestUtil = require(ReplicatedStorage.Shared.QuestUtil)
+local Shop = require(ReplicatedStorage.Shared.Config.Shop)
+local ShopUtil = require(ReplicatedStorage.Shared.ShopUtil)
 local StoryProgress = require(ReplicatedStorage.Shared.StoryProgress)
 local EndlessUtil = require(ReplicatedStorage.Shared.EndlessUtil)
 local TitleUtil = require(ReplicatedStorage.Shared.TitleUtil)
@@ -46,6 +48,7 @@ local PlayerAttr = GameState.PlayerAttributes
 -- A new name starts everyone with fresh data (v1: the old game design, v2: weapons without tiers,
 -- v3: small numbers).
 local STORE_NAME = "PlayerData_v4"
+local RECEIPT_RETRY = 10 -- seconds between tries to save a purchase
 
 export type Attachment = AttachmentUtil.Attachment
 
@@ -78,6 +81,8 @@ export type PlayerData = {
 	TotalKills: number, -- enemies this player finished off, in every match (Trofeeënhal ranking)
 	BossesDefeated: { string }, -- boss names (as shown in the boss bar) this player helped defeat
 	Volumes: { [string]: number }, -- Config/Sounds group -> 0..1
+	Credits: ShopUtil.Credits, -- Robux shop: products bought and not used yet
+	Receipts: { string }, -- Robux shop: the last purchases that were given, so none is given twice
 }
 
 local function makeTemplate(): PlayerData
@@ -110,6 +115,8 @@ local function makeTemplate(): PlayerData
 		TotalKills = 0,
 		BossesDefeated = {},
 		Volumes = table.clone(Sounds.defaultVolumes),
+		Credits = {},
+		Receipts = {},
 	}
 end
 
@@ -120,6 +127,7 @@ DataService.Changed = Instance.new("BindableEvent")
 
 local store: any = ProfileStore.New(STORE_NAME, makeTemplate())
 local profiles: { [Player]: any } = {}
+local passes: { [Player]: ShopUtil.Passes } = {} -- shop passes, as Roblox last told ShopService; never saved
 
 local function ownedWeaponIds(data: PlayerData): { string }
 	local ids: { string } = {}
@@ -151,7 +159,17 @@ local function loadoutSlots(data: PlayerData): number
 	return if index and data.UpgradesBought >= index then Combat.arsenalLoadoutSlots else Combat.loadoutSlots
 end
 
+-- Until Roblox has told which passes they have, a player gets the benefit of the doubt: a full chest
+-- dismantles what comes in.
+local function inventoryLimit(player: Player): number
+	local owned = passes[player]
+	return if owned == nil or owned.MoreSpace then Attachments.inventoryLimitPass else Attachments.inventoryLimit
+end
+
 local function publish(player: Player, data: PlayerData)
+	player:SetAttribute(PlayerAttr.Passes, ShopUtil.encodePasses(passes[player] or {}))
+	player:SetAttribute(PlayerAttr.ShopCredits, ShopUtil.encodeCredits(data.Credits))
+	player:SetAttribute(PlayerAttr.InventoryLimit, inventoryLimit(player))
 	player:SetAttribute(PlayerAttr.Coins, data.Coins)
 	player:SetAttribute(PlayerAttr.UpgradesBought, data.UpgradesBought)
 	player:SetAttribute(PlayerAttr.OwnedWeapons, table.concat(ownedWeaponIds(data), ","))
@@ -291,9 +309,11 @@ local function clean(data: PlayerData)
 	data.Potion = PotionUtil.clean(data.Potion)
 	data.ScrapHome = math.max(0, math.floor(data.ScrapHome))
 	data.Titles = TitleUtil.cleanEarned(data.Titles)
-	if not data.Titles[data.Title] then
+	local worn = Titles.byId[data.Title]
+	if not data.Titles[data.Title] and not (worn and worn.pass) then -- TitleService checks the pass
 		data.Title = ""
 	end
+	data.Credits = ShopUtil.cleanCredits(data.Credits)
 	cleanDefense(data)
 	data.EndlessBest = EndlessUtil.cleanBest(data.EndlessBest)
 	data.Volumes = cleanVolumes(data.Volumes)
@@ -339,6 +359,9 @@ local function applyStudioSettings(data: PlayerData)
 	end
 	if Studio.kills then
 		data.TotalKills = Studio.kills
+	end
+	if Studio.shopCredits then
+		data.Credits = ShopUtil.cleanCredits(Studio.shopCredits)
 	end
 	if Studio.scrapHome then
 		data.ScrapHome = Studio.scrapHome
@@ -699,7 +722,7 @@ function DataService.grantAttachment(player: Player, attachment: Attachment): (A
 	if not data then
 		return nil, 0
 	end
-	if inventoryCount(data) >= Attachments.inventoryLimit then
+	if inventoryCount(data) >= inventoryLimit(player) then
 		local coins = scrapValue(data, attachment)
 		data.Coins += coins
 		changed(player, data)
@@ -746,8 +769,8 @@ function DataService.unequipAttachment(player: Player, weaponId: string, slotId:
 	if not slots or not slots[slotId] then
 		return "Dat slot is leeg"
 	end
-	if inventoryCount(data) >= Attachments.inventoryLimit then
-		return `Inventaris vol ({Attachments.inventoryLimit}): ontmantel eerst iets`
+	if inventoryCount(data) >= inventoryLimit(player) then
+		return `Inventaris vol ({inventoryLimit(player)}): ontmantel eerst iets`
 	end
 	slots[slotId] = nil
 	if next(slots) == nil then
@@ -1133,10 +1156,77 @@ end
 -- Wears an earned title, or none ("").
 function DataService.setTitle(player: Player, id: string)
 	local data = DataService.getData(player)
-	if data and data.Title ~= id and (id == "" or data.Titles[id]) then
+	local pass = Titles.byId[id] and Titles.byId[id].pass
+	if data and data.Title ~= id and (id == "" or data.Titles[id] or (pass and DataService.hasPass(player, pass))) then
 		data.Title = id
 		changed(player, data)
 	end
+end
+
+-- Robux shop (common/server/ShopService)
+
+function DataService.setPasses(player: Player, owned: ShopUtil.Passes)
+	local before = passes[player]
+	passes[player] = owned
+	local data = DataService.getData(player)
+	if data and (before == nil or ShopUtil.encodePasses(before) ~= ShopUtil.encodePasses(owned)) then
+		changed(player, data)
+	end
+end
+
+function DataService.hasPass(player: Player, itemId: string): boolean
+	local owned = passes[player]
+	return owned ~= nil and owned[itemId] == true
+end
+
+-- Uses up one bought product. Returns whether there was one.
+function DataService.trySpendCredit(player: Player, itemId: string): boolean
+	local data = DataService.getData(player)
+	local count = if data then data.Credits[itemId] or 0 else 0
+	if not data or count < 1 then
+		return false
+	end
+	data.Credits[itemId] = (if count > 1 then count - 1 else nil) :: any
+	changed(player, data)
+	return true
+end
+
+-- Adds a paid product to the player's credits, once per purchase, and waits until that is saved.
+-- `onGiven` runs right after adding it. Returns true when it is saved: only then may Roblox hear
+-- that the purchase was granted (this is ProfileStore's own recipe for receipts).
+function DataService.recordPurchaseAsync(player: Player, purchaseId: string, itemId: string, onGiven: () -> ()): boolean
+	local profile = profiles[player]
+	if not profile or not profile:IsActive() then
+		return false
+	end
+	local data: PlayerData = profile.Data
+	if not table.find(data.Receipts, purchaseId) then
+		while #data.Receipts >= Shop.receiptsKept do
+			table.remove(data.Receipts, 1)
+		end
+		table.insert(data.Receipts, purchaseId)
+		data.Credits[itemId] = (data.Credits[itemId] or 0) + 1
+		changed(player, data)
+		task.spawn(onGiven)
+	end
+	local function isSaved(): boolean
+		local saved = profile.LastSavedData.Receipts
+		return saved ~= nil and table.find(saved, purchaseId) ~= nil
+	end
+	while not isSaved() do
+		if not profile:IsActive() then
+			return false -- saved with the session's end; the next server finds the receipt
+		end
+		local last = profile.LastSavedData
+		profile:Save()
+		if profile.LastSavedData == last then
+			profile.OnAfterSave:Wait()
+		end
+		if not isSaved() and profile:IsActive() then
+			task.wait(RECEIPT_RETRY)
+		end
+	end
+	return true
 end
 
 -- Lucky wheel
@@ -1212,6 +1302,7 @@ function DataService:Init()
 		if profile then
 			profile:EndSession()
 		end
+		passes[player] = nil
 	end)
 	for _, player in Players:GetPlayers() do
 		task.spawn(onPlayerAdded, player)

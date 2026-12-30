@@ -132,6 +132,28 @@ Bouwvolgorde: (1) wapens met tiers, (2) kisten, kraampje en animatie, (3) nieuwe
 
 Echte wapennamen gebruiken we niet (vaak beschermde merken).
 
+### Robuxwinkel
+
+Goedgekeurd 30-12-2026. Alles heeft een vaste uitkomst: niets met kans, en geen coins of Schroot te koop (anders worden kisten, rad, kraai en tovenaar betaalde kansitems). Waarden in `Config/Shop`.
+
+- **Voor altijd:** Grote kist (60 attachments, 99 Robux) en VIP (gouden naam, titel Erewachter, eigen skin, 199).
+- **In een potje, een keer per potje:** opstaan in Story (25), vuurtoren 50% herstellen in Verdedigen (35, niet in Eindeloos).
+- **Uiterlijk:** wapenskins (99-199), eigen kleur lichtbundel (79), huisdier dat meeloopt (149-249).
+- **Bedankje:** titel Beschermer en je naam op een bord (50, 200 of 500).
+- **Plek:** een winkelboot bij de haven en een knop op het eiland.
+- **Acht wapenpakketten**, elke twee upgrades een nieuw; alleen het pakket van je eigen upgrades is te koop, elk een keer. Heb je dat wapen al in die tier of beter, dan krijg je een extra skin (staat er vooraf bij). Het attachment kun je niet ontmantelen.
+
+| Pakket | Upgrades | Wapen | Attachment | Extra | Robux |
+| --- | --- | --- | --- | --- | --- |
+| Strandjutter | 0-1 | Kleine SMG E | Ongewoon E | - | 79 |
+| Visser | 2-3 | Pompgeweer D | Ongewoon D | - | 99 |
+| Matroos | 4-5 | Stormgeweer C | Zeldzaam C | skin | 149 |
+| Schipper | 6-7 | Gevechtsgeweer B | Zeldzaam B | skin | 199 |
+| Stuurman | 8-9 | Legergeweer A | Episch A | skin | 249 |
+| Kapitein | 10-11 | Sluipschuttergeweer S | Episch S | skin | 299 |
+| Wachter | 12-13 | Lichte mitrailleur SS | Legendarisch SS | skin en huisdier | 399 |
+| Legende | 14 | Minigun SSS | Mythisch SSS | gouden skin en huisdier | 499 |
+
 ### Kisten
 
 - Elke keer dat je een story stage haalt, krijgt iedereen in de groep de kist van die stage; stages met een boss (5, 10, 15) geven er twee. Ongeopende kisten blijven bewaard.

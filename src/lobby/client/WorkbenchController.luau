@@ -226,7 +226,7 @@ end
 local function renderInventory(collection: AttachmentUtil.Collection)
 	PostKit.clear(inventoryList)
 	local items = AttachmentUtil.inventory(collection)
-	inventoryTitle.Text = `In je kist  {#items}/{Attachments.inventoryLimit}`
+	inventoryTitle.Text = `In je kist  {#items}/{player:GetAttribute(PlayerAttr.InventoryLimit) or Attachments.inventoryLimit}`
 	if #items == 0 then
 		local empty = PostKit.paper(inventoryList, "Empty", UDim2.new(), UDim2.new(1, 0, 0, 84))
 		local label = PostKit.paragraph(empty, "Text", 16, colors.ink, UDim2.fromOffset(14, 12), UDim2.new(1, -28, 1, -20))
@@ -380,6 +380,7 @@ function WorkbenchController:Start()
 	end)
 	player:GetAttributeChangedSignal(PlayerAttr.AttachmentData):Connect(WorkbenchController.refresh)
 	player:GetAttributeChangedSignal(PlayerAttr.OwnedWeapons):Connect(WorkbenchController.refresh)
+	player:GetAttributeChangedSignal(PlayerAttr.InventoryLimit):Connect(WorkbenchController.refresh)
 	-- Walking away closes the menu.
 	RunService.Heartbeat:Connect(function()
 		local from = openedAt

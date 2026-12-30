@@ -33,6 +33,8 @@ export type ChanceGroup = {
 
 local Attachments = {
 	inventoryLimit = 30,
+	inventoryLimitPass = 60, -- with the shop pass MoreSpace
+	-- (the limit in use: player attribute InventoryLimit)
 
 	-- Seven slots on every weapon, each with its own bonus.
 	slotOrder = { "Sight", "Barrel", "Magazine", "Foregrip", "RearGrip", "Stock", "Laser" },

@@ -20,6 +20,7 @@ return function(step: StorySearch.Step, folder: Instance, ctx: Context)
 	local items = Util.onePerName(Util.parts(folder, "Items"), ctx.random)
 	local taken = 0
 	local breath: { [Player]: number } = {}
+	local lastBody: { [Player]: Humanoid } = {}
 	ctx.progress(0, #items)
 	for _, item in items do
 		local prompt = ctx.prompt(item, "Pakken", item.Name, settings.takeTime, settings.takeDistance)
@@ -55,6 +56,10 @@ return function(step: StorySearch.Step, folder: Instance, ctx: Context)
 						under = true
 						break
 					end
+				end
+				if lastBody[entry.player] ~= entry.humanoid then -- somebody who stood up again gets new air
+					lastBody[entry.player] = entry.humanoid
+					breath[entry.player] = nil
 				end
 				local air = breath[entry.player] or 1
 				if under then

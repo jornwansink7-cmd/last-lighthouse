@@ -154,6 +154,30 @@ Eerst: `IslandK.fbx` importeren in de lobby (zonder die import zie je gekleurde 
 - [ ] De zoekspelletjes passen op het scherm en reageren op tikken.
 - [ ] Loopt het soepel op de grote kaarten (6, 10, 15)?
 
+## Robuxwinkel
+
+De winkel is veilig te publiceren zonder nummers: er staat dan "Binnenkort" en niemand kan iets kopen. In Studio is alles een gratis test.
+
+### Aanmaken op create.roblox.com (mag wachten tot blok 4, dan komen er meer producten en plaatjes bij)
+
+Kies het spel "last lighthouse", dan Monetization. Maak de eerste twee bij Passes en de laatste twee bij Developer Products. Neem naam en prijs precies over en geef daarna de nummers door; die komen in `robloxId` in `Config/Shop`.
+
+| Soort | Naam | Prijs | Tekst |
+| --- | --- | --- | --- |
+| Pass | Grote kist | 99 | Bewaar 60 attachments in plaats van 30. |
+| Pass | VIP | 199 | Een gouden naam boven je hoofd en de titel Erewachter. |
+| Developer Product | Opstaan | 25 | Story: sta een keer weer op waar je viel, met al je HP. |
+| Developer Product | Vuurtoren herstellen | 35 | Verdedigen: de vuurtoren krijgt de helft van zijn HP terug. |
+
+### Testen na het invullen en publiceren (alle vier de places tegelijk)
+
+- [ ] Winkel [B] toont de echte prijzen; kopen opent het venster van Roblox. In het echte spel betaal je echt.
+- [ ] Koop Opstaan op het eiland, ga weg en kom terug: "Je hebt er nog 1" staat er nog.
+- [ ] Val in Story: het scherm vraagt of je wilt opstaan, en de bewaarde wordt eerst gebruikt.
+- [ ] Zakt de vuurtoren onder 50%, dan verschijnt "Toren herstellen [H]".
+- [ ] Is de muis vrij in het venster van Roblox als je in een potje koopt?
+- [ ] Samen: de een valt, de ander leeft nog: er loopt geen klok. Allebei gevallen: 15 seconden.
+
 ## Veilig houden
 
 Laat in de experience-instellingen **Enable Studio Access to API Services** uit. Staat die aan, dan schrijft Studio de testinstellingen (75.000 coins) in je echte opgeslagen gegevens.

@@ -81,7 +81,7 @@ end
 function TitleUtil.newlyEarned(stats: Stats, earned: Earned): { string }
 	local ids: { string } = {}
 	for _, title in Titles.list do
-		if not earned[title.id] and (stats[title.stat] or 0) >= title.goal then
+		if not title.pass and not earned[title.id] and (stats[title.stat] or 0) >= title.goal then
 			table.insert(ids, title.id)
 		end
 	end

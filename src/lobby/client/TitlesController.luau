@@ -11,6 +11,7 @@ local GameState = require(ReplicatedStorage.Shared.GameState)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local ShopUtil = require(ReplicatedStorage.Shared.ShopUtil)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local Titles = require(ReplicatedStorage.Shared.Config.Titles)
@@ -38,6 +39,14 @@ local gui: ScreenGui
 local menu: Frame
 local summary: TextLabel
 local rows: { [string]: Row } = {}
+
+-- Earned, or with a shop pass.
+local function hasTitle(title: Titles.Title): boolean
+	if title.pass then
+		return ShopUtil.hasPass(player, title.pass)
+	end
+	return TitleUtil.decodeEarned(player:GetAttribute(PlayerAttr.Titles))[title.id] == true
+end
 
 local function wear(id: string)
 	Remotes.get("SetTitle"):FireServer(id)
@@ -72,8 +81,7 @@ local function buildRow(list: ScrollingFrame, index: number, title: Titles.Title
 	button.AnchorPoint = Vector2.new(1, 0.5)
 	button.TextSize = 18
 	button.Activated:Connect(function()
-		local earned = TitleUtil.decodeEarned(player:GetAttribute(PlayerAttr.Titles))
-		if earned[title.id] then
+		if hasTitle(title) then
 			wear(if player:GetAttribute(PlayerAttr.Title) == title.id then "" else title.id)
 		end
 	end)
@@ -84,14 +92,17 @@ local function refresh()
 	if not gui or not gui.Enabled then
 		return
 	end
-	local earned = TitleUtil.decodeEarned(player:GetAttribute(PlayerAttr.Titles))
 	local stats = TitleUtil.decodeStats(player:GetAttribute(PlayerAttr.TitleStats))
 	local worn = player:GetAttribute(PlayerAttr.Title)
-	local total = 0
+	local total, count = 0, 0
 	for _, title in Titles.list do
 		local row = rows[title.id]
-		local has, isWorn = earned[title.id] == true, worn == title.id
-		total += if has then 1 else 0
+		local has = hasTitle(title)
+		local isWorn = has and worn == title.id
+		if not title.pass then
+			count += 1
+			total += if has then 1 else 0
+		end
 		local value = if has then title.goal else math.min(stats[title.stat] or 0, title.goal)
 		row.name.TextColor3 = if has then colors.ink else colors.inkMuted
 		row.gem.ImageTransparency = if has then 0 else 0.6
@@ -102,7 +113,7 @@ local function refresh()
 		PostKit.setEnabled(row.wear, has, if isWorn then colors.green else colors.enamel)
 		row.card.BackgroundColor3 = if isWorn then colors.note else colors.card
 	end
-	summary.Text = `{total} van {#Titles.list} verdiend. Elke nieuwe titel geeft {Titles.rewardScrap} Schroot. Anderen zien hem boven je hoofd.`
+	summary.Text = `{total} van {count} verdiend. Elke nieuwe titel geeft {Titles.rewardScrap} Schroot. Anderen zien hem boven je hoofd.`
 end
 
 local function build()
@@ -159,7 +170,7 @@ function TitlesController:Start()
 			toggle()
 		end
 	end)
-	for _, attribute in { PlayerAttr.Titles, PlayerAttr.Title, PlayerAttr.TitleStats } do
+	for _, attribute in { PlayerAttr.Passes, PlayerAttr.Titles, PlayerAttr.Title, PlayerAttr.TitleStats } do
 		player:GetAttributeChangedSignal(attribute):Connect(refresh)
 	end
 end

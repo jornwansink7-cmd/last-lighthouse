@@ -11,7 +11,8 @@
 --   * Stage 15: the last step frees the survivors (Search/Rescue, SurvivorService); on the way back
 --     `escort` groups come from Map.Escort, and the boat waits until every survivor is beside it.
 --   * With the clue, the boat's "Wegvaren" prompt wins the stage (saved for everyone).
---   * Everyone dead at the same time = lost. Players do not respawn during a match.
+--   * Everyone dead at the same time = lost. Players do not respawn during a match, except once each
+--     with the shop product StandUp (StandUpService).
 -- The HUD reads MatchState, Objective, StoryStage(Name), MatchKills and MatchCoins.
 
 local Players = game:GetService("Players")
@@ -39,6 +40,7 @@ local QuestProgressService = require(script.Parent.Match.QuestProgressService)
 local EnemyModels = require(script.Parent.Match.EnemyModels)
 local BossRole = require(script.Parent.Match.Roles.Boss)
 local CombatService = require(script.Parent.Match.CombatService)
+local StandUpService = require(script.Parent.StandUpService)
 local SurvivorService = require(script.Parent.SurvivorService)
 local StoryObjectives = require(script.Parent.StoryObjectives)
 local MapLift = require(script.Parent.MapLift)
@@ -127,6 +129,7 @@ local function endMatch(result: string)
 	end
 	state = result
 	matchToken += 1
+	StandUpService.reset()
 	if objectives then
 		objectives.stop()
 		objectives = nil
@@ -159,11 +162,14 @@ local function checkAllDead()
 		return
 	end
 	for _, player in Players:GetPlayers() do
-		if isAlive(player) then
+		if isAlive(player) or StandUpService.isStandingUp(player) then
+			StandUpService.stopClock()
 			return
 		end
 	end
-	endMatch(States.Lost)
+	if not StandUpService.holdMatch() then
+		endMatch(States.Lost)
+	end
 end
 
 -- Sends a group from the points, a little apart, waiting when the enemy limit is full.
@@ -416,7 +422,7 @@ local function loadMap()
 end
 
 -- What a player reads on arrival. Sent when their character comes (a match may start before anyone
--- has joined; nobody respawns, so everyone gets it once per match).
+-- has joined; not for somebody who stands up again, so everyone gets it once per match).
 local function greet(player: Player)
 	local intro = if objectives then objectives.intro() else nil
 	for _, line in { config.arrival or "", intro or "" } do
@@ -447,6 +453,7 @@ end
 -- Starts the stage from the beginning: new map, no enemies, everyone back at the boat.
 local function startMatch()
 	matchToken += 1
+	StandUpService.reset()
 	if objectives then
 		objectives.stop()
 		objectives = nil
@@ -465,6 +472,7 @@ local function startMatch()
 	startObjectives()
 	for _, player in Players:GetPlayers() do
 		player:SetAttribute(PlayerAttr.MatchUnlocks, "")
+		player:SetAttribute(PlayerAttr.Untargetable, false)
 		task.spawn(function()
 			player:LoadCharacterAsync()
 		end)
@@ -519,21 +527,29 @@ local function applyTeleportChoice(player: Player)
 	end
 end
 
-local function onCharacterAdded(character: Model)
-	local spawnAt = startCFrame()
+local function onCharacterAdded(player: Player, character: Model, standUpAt: CFrame?)
+	local spawnAt = standUpAt or startCFrame()
 	if spawnAt then
 		task.defer(function()
 			character:PivotTo(spawnAt)
 		end)
 	end
 	local humanoid = character:WaitForChild("Humanoid") :: Humanoid
-	humanoid.Died:Connect(checkAllDead)
+	humanoid.Died:Connect(function()
+		if state == States.Playing and player.Character == character then
+			StandUpService.fell(player, character:GetPivot())
+		end
+		checkAllDead()
+	end)
 end
 
 local function onPlayerAdded(player: Player)
 	player.CharacterAdded:Connect(function(character: Model)
-		greet(player)
-		onCharacterAdded(character)
+		local standUpAt = StandUpService.takeSpawn(player)
+		if not standUpAt then
+			greet(player)
+		end
+		onCharacterAdded(player, character, standUpAt)
 	end)
 	if not chosen then
 		chosen = true
@@ -588,6 +604,7 @@ end
 
 function StoryMatchService:Start()
 	EnemyService.Killed.Event:Connect(onEnemyKilled)
+	StandUpService.onChanged(checkAllDead)
 	CombatService.TargetShot.Event:Connect(onTargetShot)
 	SurvivorService.Changed.Event:Connect(function(name: string, down: boolean)
 		if state == States.Playing then

@@ -10,11 +10,13 @@ local RunService = game:GetService("RunService")
 
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
+local Shop = require(ReplicatedStorage.Shared.Config.Shop)
 local Titles = require(ReplicatedStorage.Shared.Config.Titles)
 local TitleUtil = require(ReplicatedStorage.Shared.TitleUtil)
 local DataService = require(script.Parent.DataService)
 
 local TAG_NAME = "TitleTag"
+local VIP_PASS = "Vip" -- Config/Shop: a golden name
 
 local TitleService = {}
 
@@ -63,13 +65,18 @@ local function apply(player: Player)
 	if not character or not head or not head:IsA("BasePart") then
 		return
 	end
-	local title = Titles.byId[DataService.getTitle(player)]
+	local title: Titles.Title? = Titles.byId[DataService.getTitle(player)]
+	if title and title.pass and not DataService.hasPass(player, title.pass) then
+		title = nil -- the pass is gone, or Roblox has not told yet
+	end
+	local isVip = DataService.hasPass(player, VIP_PASS)
+	local showTag = title ~= nil or isVip
 	local existing = head:FindFirstChild(TAG_NAME)
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	if humanoid then -- the tag shows the name as well
-		humanoid.DisplayDistanceType = if title then Enum.HumanoidDisplayDistanceType.None else Enum.HumanoidDisplayDistanceType.Viewer
+		humanoid.DisplayDistanceType = if showTag then Enum.HumanoidDisplayDistanceType.None else Enum.HumanoidDisplayDistanceType.Viewer
 	end
-	if not title then
+	if not showTag then
 		if existing then
 			existing:Destroy()
 		end
@@ -77,8 +84,10 @@ local function apply(player: Player)
 	end
 	local tag = existing or newTag(player, head)
 	local label = tag:FindFirstChild("Title") :: TextLabel
-	label.Text = title.displayName
-	label.TextColor3 = Titles.levels[title.level].tag
+	label.Text = if title then title.displayName else ""
+	label.TextColor3 = Titles.levels[if title then title.level else "Gold"].tag
+	local name = tag:FindFirstChild("PlayerName") :: TextLabel
+	name.TextColor3 = if isVip then Shop.nameColor else Theme.post.colors.cream
 end
 
 -- Badges ---------------------------------------------------------------------------------------------

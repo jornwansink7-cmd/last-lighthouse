@@ -20,6 +20,10 @@ local Studio = {
 	wheel = nil :: { streak: number, missed: number, extra: number, prize: string? }?,
 	kills = nil :: number?, -- set the number of enemies you defeated (titles, ranking)
 	scrapHome = nil :: number?, -- set the Schroot you brought home so far (title Schrootkoning)
+	-- Robux shop: passes you have, e.g. { "MoreSpace", "Vip" }, and products waiting to be used, e.g.
+	-- { StandUp = 2, RepairLighthouse = 1 } (ids in Config/Shop). nil = none / your saved ones.
+	shopPasses = nil :: { string }?,
+	shopCredits = nil :: { [string]: number }?,
 	-- Pretend these Defense locations are cleared (location id -> 1 Normal, 2 Hard, 3 Nightmare), e.g.
 	-- { NeonLighthouse = 1 } opens Hard there and the Vulkaanvuurtoren. nil = your saved progress.
 	defenseCleared = nil :: { [string]: number }?,

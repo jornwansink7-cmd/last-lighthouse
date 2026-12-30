@@ -52,6 +52,9 @@ local EVENT_NAMES: { string } = {
 	-- Titles
 	"SetTitle", -- client -> server: (titleId: string) wear this title ("" = none)
 	"TitleEarned", -- server -> one client: (text: string) a new title, with a sound
+	-- Robux shop
+	"BuyShopItem", -- client -> server: (itemId: string) buy it (Config/Shop), or use the one that was saved
+	"DeclineStandUp", -- client -> server: Story, this player stays down
 	-- Lucky wheel (lobby)
 	"OpenWheel", -- server -> one client: open the menu at the wheel
 	"SpinWheel", -- client -> server: use today's free spin or an extra one

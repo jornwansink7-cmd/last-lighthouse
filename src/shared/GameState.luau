@@ -51,6 +51,8 @@ local GameState = {
 		BossId = "BossId", -- key in Config/Bosses of the boss this match uses (set by the Boss role)
 		BossGuarded = "BossGuarded", -- true while the boss of level 5 cannot be hurt (match/server/BossTricks)
 		BossRaging = "BossRaging", -- true while the boss of level 7 is furious (match/server/BossRage)
+		StandUpEndsAt = "StandUpEndsAt", -- story: workspace:GetServerTimeNow() when the match is lost unless somebody stands up (0 = no clock)
+		RepairUsed = "RepairUsed", -- Defense: true once the lighthouse was repaired with the shop this match
 		SearchStep = "SearchStep", -- story: "<step id>:<kind>" of the step being played ("" = none; Config/StorySearch)
 		SearchLight = "SearchLight", -- story: true while a step needs the flashlight (marks)
 		StormOutage = "StormOutage", -- true while the storm has knocked out the lights (story stage 12, Wolkeneiland)
@@ -109,6 +111,10 @@ local GameState = {
 		HoldMoney = "HoldMoney", -- set by the client itself: true while the wheel turns, so the counters do not give the prize away
 		Titles = "Titles", -- comma-separated ids of the titles this player earned (see shared/TitleUtil)
 		Title = "Title", -- id of the title above their head ("" = none)
+		Passes = "Passes", -- comma-separated ids of the shop passes this player has (see shared/ShopUtil)
+		ShopCredits = "ShopCredits", -- JSON: shop products bought and not used yet ("" = none)
+		InventoryLimit = "InventoryLimit", -- how many attachments fit in the player's chest
+		StandUpOffer = "StandUpOffer", -- story: true while this fallen player may stand up again
 		TitleStats = "TitleStats", -- JSON: the numbers the titles count
 		Potion = "Potion", -- the potion this player has: "<kind>:<matches left>", "" = none (see shared/PotionUtil)
 		MatchPotion = "MatchPotion", -- match: kind of the potion that works right now ("" = none)

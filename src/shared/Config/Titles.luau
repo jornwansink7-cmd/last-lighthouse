@@ -19,6 +19,7 @@ export type Stat =
 	| "Mythic" -- 1 while you have a Mythical attachment
 	| "Streak" -- days in a row at the lucky wheel
 	| "Upgrades"
+	| "Never" -- comes with a pass
 
 export type Title = {
 	id: string, -- saved: never reuse an id for something else
@@ -27,6 +28,7 @@ export type Title = {
 	level: "Bronze" | "Silver" | "Gold",
 	stat: Stat,
 	goal: number,
+	pass: string?, -- comes with this shop pass (Config/Shop) while you have it: not earned, no Schroot
 }
 
 export type Badge = {
@@ -73,6 +75,7 @@ local Titles = {
 		{ id = "Bazenjager", displayName = "Bazenjager", how = "Versla alle 13 bazen van de Trofeeënhal", level = "Gold", stat = "HallBosses", goal = 13 },
 		{ id = "Nachtmerriewachter", displayName = "Nachtmerriewachter", how = "Win alle levels van alle vuurtorens op Nightmare", level = "Gold", stat = "DefenseNightmare", goal = 10 },
 		{ id = "LaatsteWachter", displayName = "Laatste Wachter", how = "Herstel het hele eiland (14 upgrades)", level = "Gold", stat = "Upgrades", goal = 14 },
+		{ id = "Erewachter", displayName = "Erewachter", how = "Hoort bij VIP uit de winkel", level = "Gold", stat = "Never", goal = 1, pass = "Vip" },
 	} :: { Title },
 
 	badges = {
