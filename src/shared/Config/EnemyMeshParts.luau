@@ -493,7 +493,6 @@ return {
 		Core = { mesh = "rbxassetid://121150947430732", size = Vector3.new(4.8, 4.8, 2.4), center = Vector3.new(0, 22.2, -7.2), joint = Vector3.new(0, 15.6, 0), glow = Color3.fromHex("#FF5A2A") },
 		Eyes = { mesh = "rbxassetid://75705036513095", size = Vector3.new(6, 1.2, 0.6), center = Vector3.new(0, 33.6, -5.7), joint = Vector3.new(0, 29.4, -1.2), glow = Color3.fromHex("#FF3A2A") },
 		Head = { mesh = "rbxassetid://119581949552777", size = Vector3.new(10.8, 9.6, 9.6), center = Vector3.new(0, 34.2, -1.8), joint = Vector3.new(0, 29.4, -1.2) },
-		HeadGlow = { mesh = "rbxassetid://126250603846742", size = Vector3.new(0.6, 0.6, 0.6), center = Vector3.new(-2.1, 30.3, -6.9), joint = Vector3.new(0, 29.4, -1.2), glow = Color3.fromHex("#FF3A2A") },
 		LeftArm = { mesh = "rbxassetid://90989957538073", size = Vector3.new(15, 22.2, 23.4), center = Vector3.new(-15.3, 24.9, -8.1), joint = Vector3.new(-11.4, 25.8, 0) },
 		LeftLeg = { mesh = "rbxassetid://129448702641078", size = Vector3.new(6.6, 17.4, 15.6), center = Vector3.new(-5.7, 8.7, 0), joint = Vector3.new(-5.4, 15, 0) },
 		LeftVent = { mesh = "rbxassetid://138702353857214", size = Vector3.new(3.6, 3.6, 1.8), center = Vector3.new(-7.8, 28.2, -6.3), joint = Vector3.new(0, 15.6, 0), glow = Color3.fromHex("#FFC040") },

@@ -87,8 +87,7 @@ def foreman():
         box(head, i, i, -10, -10, 52 - h + 1, 52, PB_TOOTH)
     for i in range(-6, 6):  # a big grey moustache
         box(head, i, i, -10, -10, 53, 53 + (1 if abs(i + .5) > 3 else 0), PB_MOUSTACHE)
-    box(head, 2, 3, -11, -9, 50, 50, PB_CIGAR)  # cigar stub with a glowing tip
-    head[(3, -12, 50)] = PB_EYE_GLOW
+    box(head, 2, 3, -11, -9, 50, 50, PB_TUSK)  # a tusk sticks out of his mouth
     for k in range(59, 64):  # the foreman's white hard hat
         r = 8.6 if k == 59 else 7.4 - (k - 60) * .7
         loft(head, [(k, 0, -3, r, r * .95), (k, 0, -3, r, r * .95)], lambda i, j, kk: PB_WHITE_DARK if kk == 59 or (i + j) % 9 == 0 else PB_WHITE, 2)

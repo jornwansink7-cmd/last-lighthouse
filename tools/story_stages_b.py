@@ -395,7 +395,7 @@ def stage8():
     # the village: huts round a square, notes with the code on four of them
     buildings=[]; notes=[]; boxes=[]
     for i,(x,z,turn) in enumerate([(-27,-4,90),(-28,26,90),(27,-2,-90),(28,26,-90),(-17,41,150),(20,42,-150)]):
-        f=Frame(x,top_at(x,z),z,turn); plan_id="PirateHutRum" if i%2 else "PirateHut"; w,d=PLANS[plan_id].w,PLANS[plan_id].d
+        f=Frame(x,top_at(x,z),z,turn); plan_id="PirateHut"; w,d=PLANS[plan_id].w,PLANS[plan_id].d
         m,_=building(f"Hut{i+1}",plan_id,f,c(128,98,66) if i%2 else c(146,112,76),c(150,126,70),glow=0.4)
         buildings.append(m)
         notes.append(f.part(f"Note{i+1}",(2.4,1.8,0.2),(-w/2+2.8,4.4,-d/2+1.15),c(230,220,190),SMOOTH,turn=180,children=[looks("Note")]))   # on the back wall, inside

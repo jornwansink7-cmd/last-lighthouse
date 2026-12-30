@@ -68,7 +68,7 @@ end
 
 local SET_E = { -- assets/blender/story_map_shapes_e.py: buildings you walk into (floor plans in story_buildings_plan.py)
 	"FisherHouse", "FisherHouseBlue", "FisherHouseRuin", "NetShed", "HarbourMaster", "VillageWell", "DryingRack", "BeachRowboat", "HavenFlag", -- stage 1
-	"PirateHut", "PirateHutRum", "PirateFlag", "PirateFire", "GoldPile", "PirateFort", "FortGate", -- stage 8
+	"PirateHut", "PirateFlag", "PirateFire", "GoldPile", "PirateFort", "FortGate", -- stage 8
 }
 for _, id in SET_E do
 	StoryMapModels.sets[id] = "StoryMapE"

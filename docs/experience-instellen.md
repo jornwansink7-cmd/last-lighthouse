@@ -402,3 +402,14 @@ Een badge maak je op create.roblox.com: kies het spel "last lighthouse", dan Eng
 | `10_laatste_wachter.png` | Laatste Wachter | Je hebt het hele eiland hersteld. |
 
 - [ ] Na het invullen en publiceren: kom op het eiland, je krijgt "Welkom op het eiland" (badges werken niet in Studio).
+
+## Antwoorden voor de Contentclassificatie (IARC-vragen)
+
+Gelden voor de versie zonder sigaar en rum, dus publiceer die eerst. Verandert het spel, vul de lijst dan opnieuw in.
+
+- Geweld: ja. Tegen mensen en niet-mensen, fantasiewereld, geanimeerd, onrealistische reacties, vaak en van dichtbij. Geen bloed.
+- Angst: ja.
+- Seksualiteit, gokthema's, taal, verslavende middelen, grove humor: nee.
+- Digitale aankopen: ja, ook willekeurige items. Geld, crypto of NFT's: nee.
+- Berichten tussen spelers: ja (de chat van Roblox). Blokkeren, rapporteren en chatmoderatie: ja.
+- Locatie delen, nazisymbolen, Korea, terrorisme, realistische misdrijven: nee.

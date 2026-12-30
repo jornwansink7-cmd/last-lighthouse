@@ -494,8 +494,8 @@ local LobbyModels = {
 		lines = {
 			"Kraa! Glimmende spullen, eerlijke prijzen... nou ja, bijna eerlijk.",
 			"Schroot? Geef maar hier. Ik maak er iets moois van. Of niet.",
-			"Elke worp een gok, wachter. Zo gaat dat op de markt.",
-			"Mijn nest ligt vol schatten. Wil je ook gokken?",
+			"Soms beter, soms slechter, wachter. Zo gaat dat op de markt.",
+			"Mijn nest ligt vol schatten. Wil je ook iets laten veranderen?",
 		},
 		winLines = { "Kraa! Wat een vangst!", "Die glimt! Goed gedaan." },
 		loseLines = { "Kraa... pech. Nog eens?", "Hm, niet je dag. Mijn Schroot wel." },

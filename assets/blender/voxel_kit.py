@@ -300,7 +300,7 @@ STORY_COLORS["ExpeditionB"] = [  # Schrootexpeditie area 2: the industrial facto
 STORY_COLORS["BossExpB"] = [  # De Ploegbaas, boss of Schrootexpeditie area 2
     ("PB_ORANGE", "#E2742A"), ("PB_ORANGE_DARK", "#A04E1A"), ("PB_WHITE", "#E8E6E0"), ("PB_WHITE_DARK", "#B0AEA6"), ("PB_BLACK", "#222226"), ("PB_STEEL", "#6C7480"), ("PB_STEEL_DARK", "#3E444E"),
     ("PB_STEEL_LIGHT", "#A4AEB8"), ("PB_RUST", "#9A522A"), ("PB_TIRE", "#1A1A1C"), ("PB_TIRE_DARK", "#0E0E10"), ("PB_GRILLE", "#5A626C"), ("PB_HOSE", "#2A2C30"), ("PB_CABLE", "#4A4E54"),
-    ("PB_SKIN", "#7E9468"), ("PB_SKIN_DARK", "#4E6040"), ("PB_SKIN_LIGHT", "#A6B88C"), ("PB_MOUTH", "#2A161A"), ("PB_TOOTH", "#E2D6AE"), ("PB_MOUSTACHE", "#8C8A84"), ("PB_CIGAR", "#5A3A22"),
+    ("PB_SKIN", "#7E9468"), ("PB_SKIN_DARK", "#4E6040"), ("PB_SKIN_LIGHT", "#A6B88C"), ("PB_MOUTH", "#2A161A"), ("PB_TOOTH", "#E2D6AE"), ("PB_MOUSTACHE", "#8C8A84"), ("PB_TUSK", "#E2D6AE"),
     ("PB_HIVIS", "#E8E040"), ("PB_REFLECT", "#D8D8CC"), ("PB_MEGAPHONE_RIM", "#C83A2A"),
     ("PB_CORE_GLOW", "#FF5A2A"), ("PB_VENT_GLOW", "#FFC040"), ("PB_EYE_GLOW", "#FF3A2A"), ("PB_LIGHT_GLOW", "#FFF0B0"), ("PB_BEACON_GLOW", "#FF9A20"),
 ]

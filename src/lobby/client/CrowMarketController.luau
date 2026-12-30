@@ -92,7 +92,7 @@ local function renderChosen(collection: AttachmentUtil.Collection)
 		local place = AttachmentPicker.where(collection, attachment)
 		fillName(attachment, AttachmentUtil.title(attachment), `{AttachmentUtil.describe(attachment)}\n{Attachments.rarities[attachment.rarity].displayName}, tier {AttachmentUtil.tierOf(attachment)}, {place}`)
 	else
-		fillName(nil, "Kies links een attachment", "De kraai lot het opnieuw voor Schroot. Het is een gok: de uitkomst blijft, ook als hij slechter is.")
+		fillName(nil, "Kies links een attachment", "De kraai lot het opnieuw voor Schroot. De uitkomst blijft, ook als hij slechter is.")
 	end
 	local busy = rolling or auto ~= nil or os.clock() < busyUntil
 	for _, mode in Reroll.modes do

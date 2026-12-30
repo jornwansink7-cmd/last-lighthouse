@@ -13,7 +13,7 @@ local TEXTURE_BOSS_A = "rbxassetid://126275481945973"
 local TEXTURE_BOSS_B = "rbxassetid://93704852830496"
 local TEXTURE_BOSS_C = "rbxassetid://118516029806288"
 local TEXTURE_BOSS_EXP_A = "rbxassetid://73473153709827" -- Schrootexpeditie bosses, one import per area
-local TEXTURE_BOSS_EXP_B = "rbxassetid://116856418817082"
+local TEXTURE_BOSS_EXP_B = "rbxassetid://108094168805859"
 local TEXTURE_BOSS_EXP_C = "rbxassetid://110766754883235"
 
 local function bossA(id: string, changes: EnemyMotions.Changes): EnemyMotions.ModelConfig

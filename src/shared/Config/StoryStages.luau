@@ -138,7 +138,7 @@ local StoryStages = {
 					text = "Doorzoek het huis van de havenmeester",
 					find = 1,
 					itemTexts = { "Onder in zijn kist ligt een opgerolde zeekaart." },
-					emptyTexts = { "Papieren over getijden. Niets bruikbaars.", "Een lege fles rum.", "Een logboek. De laatste bladzijde is eruit gescheurd." },
+					emptyTexts = { "Papieren over getijden. Niets bruikbaars.", "Een verroest kompas. De naald zit vast.", "Een logboek. De laatste bladzijde is eruit gescheurd." },
 				}),
 			},
 			map = "Stage1",
@@ -503,7 +503,7 @@ local StoryStages = {
 					},
 					emptyTexts = {
 						"Een skelet. Het lacht je uit.",
-						"Lege rumflessen.",
+						"Alleen een natte hoed en een ooglapje.",
 					},
 				}),
 			},
