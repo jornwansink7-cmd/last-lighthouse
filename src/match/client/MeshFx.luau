@@ -56,6 +56,9 @@ local function build(id: string): Piece
 			high = math.max(high, part.Position.Y + part.Size.Y / 2)
 			table.insert(parts, { part = part, size = part.Size, at = part.Position, bubble = part.Name:sub(1, 6) == "Bubble" })
 			part.CastShadow = false
+			if part.Material == Enum.Material.Neon then
+				part.Color = BLACK:Lerp(part.Color, Config.glow[id] or 1)
+			end
 			if part.Name:sub(1, 4) == "Tint" then
 				part.TextureID = ""
 				part.Material = if part.Name == "TintDark" then Enum.Material.SmoothPlastic else Enum.Material.Neon

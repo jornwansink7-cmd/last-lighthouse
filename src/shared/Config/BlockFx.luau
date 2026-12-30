@@ -6,6 +6,7 @@ local rgb = Color3.fromRGB
 
 return {
 	tag = "BlockFx",
+	glow = { GroundFire = 0.6, GroundFireB = 0.6 } :: { [string]: number }, -- models whose glowing parts are made darker, or many of them side by side become one bright patch
 	dim = 0.35, -- towards black for blocks that glow: brighter ones blur into round spots of light
 	disc = { -- a warning on the ground, or a puddle
 		rows = 6, -- the width of one row is the radius divided by this ...
