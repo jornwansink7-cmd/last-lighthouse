@@ -87,6 +87,7 @@ local preview: ViewportFrame
 local shownWeapon = "" -- what the photo shows
 local inventoryTitle: TextLabel
 local inventoryList: ScrollingFrame
+local chosenKind: string? = nil -- slot id: only these attachments in the list on the right; nil = all
 local selectedWeapon = Combat.starterWeaponId
 local openedAt: Vector3? = nil
 local confirmingScrap: string? = nil -- attachment id waiting for the second click
@@ -173,6 +174,13 @@ local function renderPhoto(collection: AttachmentUtil.Collection)
 	end
 end
 
+-- Shows only this kind in the list on the right, or everything again.
+local function chooseKind(slotId: string?)
+	chosenKind = if chosenKind == slotId then nil else slotId
+	inventoryList.CanvasPosition = Vector2.zero
+	WorkbenchController.refresh()
+end
+
 local function renderSlots(collection: AttachmentUtil.Collection)
 	PostKit.clear(slotsFrame)
 	local onWeapon = AttachmentUtil.onWeapon(collection, selectedWeapon)
@@ -185,6 +193,21 @@ local function renderSlots(collection: AttachmentUtil.Collection)
 		local card = if attachment then PostKit.tile(slotsFrame, slotId, place, area) else PostKit.hollow(slotsFrame, slotId, place, area)
 		line(card, "Slot", Attachments.slots[slotId].displayName, 14, if attachment then colors.inkMuted else colors.cream, UDim2.fromOffset(15, 3), UDim2.new(1, -110, 0, 18))
 
+		-- A click on a slot shows what fits in it.
+		local press = Instance.new("TextButton")
+		press.Name = "Choose"
+		press.Text = ""
+		press.BackgroundTransparency = 1
+		press.Size = UDim2.fromScale(1, 1)
+		press.ZIndex = 4
+		press.Parent = card
+		press.Activated:Connect(function()
+			chooseKind(slotId)
+		end)
+		if chosenKind == slotId then
+			UiKit.border(press, colors.red, 3)
+		end
+
 		local key = `{selectedWeapon}/{slotId}`
 		local id = if attachment then attachment.id else ""
 		if attachment then
@@ -192,6 +215,7 @@ local function renderSlots(collection: AttachmentUtil.Collection)
 			line(card, "Bonus", AttachmentUtil.describe(attachment), 14, colors.ink, UDim2.fromOffset(15, 47), UDim2.new(1, -20, 0, 16))
 			local off = PostKit.button(card, "Unequip", "Afhalen", UDim2.new(1, -82, 0, 3), UDim2.fromOffset(76, 18))
 			off.TextSize = 13
+			off.ZIndex = 5
 			off.Activated:Connect(function()
 				Remotes.get("UnequipAttachment"):FireServer(selectedWeapon, slotId)
 			end)
@@ -226,12 +250,25 @@ end
 
 local function renderInventory(collection: AttachmentUtil.Collection)
 	PostKit.clear(inventoryList)
-	local items = AttachmentSort.apply(AttachmentUtil.inventory(collection))
+	local items: { AttachmentUtil.Attachment } = {}
+	for _, attachment in AttachmentUtil.inventory(collection) do
+		if chosenKind == nil or attachment.slot == chosenKind then
+			table.insert(items, attachment)
+		end
+	end
+	AttachmentSort.apply(items)
+	if chosenKind then
+		local all = PostKit.button(inventoryList, "ShowAll", `{Attachments.slots[chosenKind].displayName}  {#items}  ·  Alles tonen`, UDim2.new(), UDim2.new(1, 0, 0, 36))
+		all.TextSize = 16
+		all.Activated:Connect(function()
+			chooseKind(nil)
+		end)
+	end
 	inventoryTitle.Text = `In je kist  {AttachmentUtil.inventoryCount(collection)}/{player:GetAttribute(PlayerAttr.InventoryLimit) or Attachments.inventoryLimit}`
 	if #items == 0 then
 		local empty = PostKit.paper(inventoryList, "Empty", UDim2.new(), UDim2.new(1, 0, 0, 84))
 		local label = PostKit.paragraph(empty, "Text", 16, colors.ink, UDim2.fromOffset(14, 12), UDim2.new(1, -28, 1, -20))
-		label.Text = "Nog geen attachments. Win een potje Verdedigen om er een te krijgen."
+		label.Text = `Nog geen {if chosenKind then string.lower(Attachments.slots[chosenKind].displayName) else "attachments"} in je kist. Win een potje Verdedigen om er een te krijgen.`
 		return
 	end
 	local onWeapon = AttachmentUtil.onWeapon(collection, selectedWeapon)
@@ -339,7 +376,7 @@ local function build()
 	slotsFrame.BackgroundTransparency = 1
 	-- The free place after the last slot.
 	local hint = PostKit.paragraph(surface, "Hint", 15, colors.cream, UDim2.fromOffset(middleX + SLOT_SIZE.X + SLOT_GAP + 10, slotsTop + (slotRows - 1) * (SLOT_SIZE.Y + SLOT_GAP) + 14), UDim2.fromOffset(SLOT_SIZE.X - 20, 40))
-	hint.Text = "In elk slot past één attachment van dat soort."
+	hint.Text = "Klik op een vak om alleen dat soort in je kist te zien."
 
 	-- Stats in two columns on a sheet under the seven slots.
 	local stats = PostKit.paper(surface, "Stats", UDim2.fromOffset(middleX, slotsTop + slotsHeight), UDim2.new(0, MIDDLE_COLUMN, 1, -(slotsTop + slotsHeight + 12)))

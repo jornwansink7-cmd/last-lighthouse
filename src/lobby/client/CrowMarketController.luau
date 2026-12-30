@@ -56,7 +56,7 @@ local player = Players.LocalPlayer
 local CrowMarketController = {}
 
 local gui: ScreenGui
-local list: ScrollingFrame
+local list: AttachmentPicker.List
 local scrapLabel: TextLabel
 local photo: AttachmentPicker.Photo
 local fillName: (attachment: Attachment?, title: string, text: string) -> ()

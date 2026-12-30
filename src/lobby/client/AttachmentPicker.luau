@@ -1,5 +1,6 @@
 --!strict
--- What the crow's and the wizard's menu share: the list of all your attachments (also those on a
+-- What the crow's and the wizard's menu share: the weapon on which you choose a kind of attachment
+-- (AttachmentKinds), the list of your attachments (also those on a
 -- weapon, in the chosen order), the photo of the chosen one, its name on a sheet and the sheet the outcome
 -- lands on.
 
@@ -7,7 +8,9 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
+local Attachments = require(ReplicatedStorage.Shared.Config.Attachments)
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local Lobby = require(ReplicatedStorage.Shared.Config.Lobby)
 local ModelWindow = require(ReplicatedStorage.Shared.ModelWindow)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
@@ -16,12 +19,18 @@ local Viewmodel = require(ReplicatedStorage.Shared.Config.Viewmodel)
 local WeaponModels = require(ReplicatedStorage.Shared.WeaponModels)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 
+local AttachmentKinds = require(script.Parent.AttachmentKinds)
 local AttachmentSort = require(script.Parent.AttachmentSort)
 
 type Attachment = AttachmentUtil.Attachment
 type Collection = AttachmentUtil.Collection
 
 export type Photo = { show: (attachment: Attachment?) -> () }
+export type List = {
+	frame: ScrollingFrame,
+	kind: string?, -- slot id: only these are in the list; nil = all
+	update: (counts: { [string]: number }, total: number) -> (),
+}
 export type Outcome = {
 	sheet: Frame,
 	-- A line with a stripe in `color`; `stamp` (nil: none yet) slaps on the right in `ink` (red).
@@ -67,24 +76,63 @@ function AttachmentPicker.where(collection: Collection, attachment: Attachment):
 	return "in je kist", nil
 end
 
--- The list with its title on the left half; `refresh` fills it again in another order.
-function AttachmentPicker.newList(surface: Frame, refresh: () -> ()): ScrollingFrame
+-- The left half: the weapon with the kinds, and under it the list with its title. `refresh` fills it
+-- again in another order or with another kind.
+function AttachmentPicker.newList(surface: Frame, refresh: () -> ()): List
 	local edge, top = AttachmentPicker.EDGE, AttachmentPicker.TOP
-	local title = PostKit.text(surface, "ListTitle", "Je attachments", 20, colors.cream, true)
+	local self: List
+	local function pick(slotId: string?)
+		self.kind = if self.kind == slotId then nil else slotId
+		self.frame.CanvasPosition = Vector2.zero
+		refresh()
+	end
+	local title = PostKit.text(surface, "ListTitle", "Kies een onderdeel", 20, colors.cream, true)
 	title.Position = UDim2.fromOffset(edge, top - 34)
 	title.Size = UDim2.fromOffset(260, 30)
 	AttachmentSort.button(surface, UDim2.fromOffset(AttachmentPicker.RIGHT - 158, top - 38), UDim2.fromOffset(140, 30), refresh)
-	return PostKit.list(surface, "Attachments", UDim2.fromOffset(edge - 4, top - 4), UDim2.new(0, AttachmentPicker.RIGHT - edge - 6, 1, -top - 10))
+	local width, photoHeight = AttachmentPicker.RIGHT - edge - 18, Lobby.attachmentKinds.photoHeight
+	local kinds = AttachmentKinds.new(surface, UDim2.fromOffset(edge, top), Vector2.new(width, photoHeight), pick)
+	local under = top + photoHeight + 10
+	local shown = PostKit.text(surface, "Shown", "", 20, colors.cream, true)
+	shown.Position = UDim2.fromOffset(edge, under + 2)
+	shown.Size = UDim2.fromOffset(280, 30)
+	local all = PostKit.button(surface, "ShowAll", "Alles tonen", UDim2.fromOffset(edge + width - 140, under), UDim2.fromOffset(140, 30))
+	all.TextSize = 15
+	all.Activated:Connect(function()
+		pick(nil)
+	end)
+	local listTop = under + 42
+	self = {
+		frame = PostKit.list(surface, "Attachments", UDim2.fromOffset(edge - 4, listTop - 4), UDim2.new(0, width + 12, 1, -listTop - 10)),
+		kind = nil :: string?,
+		update = function(counts: { [string]: number }, total: number)
+			local kind = self.kind
+			shown.Text = if kind then `{Attachments.slots[kind].displayName}  {counts[kind] or 0}` else `Alles  {total}`
+			all.Visible = kind ~= nil
+			kinds.update(counts, kind)
+		end,
+	}
+	return self
 end
 
 -- `info` gives the second line of a card, `pick` is called with the id of a clicked one.
-function AttachmentPicker.fillList(list: ScrollingFrame, collection: Collection, selectedId: string?, info: (Attachment) -> string, pick: (string) -> ())
+function AttachmentPicker.fillList(view: List, collection: Collection, selectedId: string?, info: (Attachment) -> string, pick: (string) -> ())
+	local list = view.frame
 	PostKit.clear(list)
-	local items = AttachmentSort.apply(table.clone(collection.items))
+	local counts: { [string]: number } = {}
+	local items: { Attachment } = {}
+	for _, attachment in collection.items do
+		counts[attachment.slot] = (counts[attachment.slot] or 0) + 1
+		if view.kind == nil or attachment.slot == view.kind then
+			table.insert(items, attachment)
+		end
+	end
+	view.update(counts, #collection.items)
+	AttachmentSort.apply(items)
 	if #items == 0 then
 		local empty = PostKit.paper(list, "Empty", UDim2.new(), UDim2.new(1, 0, 0, 74))
 		local label = PostKit.paragraph(empty, "Text", 18, colors.ink, UDim2.fromOffset(14, 12), UDim2.new(1, -28, 1, -20))
-		label.Text = "Je hebt nog geen attachments. Win een potje Verdedigen om er een te krijgen."
+		label.Text = `Je hebt nog geen {if view.kind then string.lower(Attachments.slots[view.kind].displayName) else "attachments"}. Win een potje Verdedigen om er een te krijgen.`
 		return
 	end
 	for index, attachment in items do
