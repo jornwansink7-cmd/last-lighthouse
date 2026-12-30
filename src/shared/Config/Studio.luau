@@ -7,6 +7,7 @@ local Studio = {
 	upgradesBought = 10 :: number?, -- pretend the first N lobby upgrades are bought (0-14); 4 = Boathouse, 8 = PotionHut, 10 = Arsenal (2 slots)
 	storyStageCleared = 15 :: number?, -- pretend story stages 1..N are cleared
 	survivorsRescued = true :: boolean?, -- pretend the survivors of stage 15 are rescued (they stand on the island)
+	findsSeen = nil :: number?, -- finds already looked at in the finds corner (0-15): the later ones are new
 	scrap = nil :: number?, -- set the player's Schroot to exactly this when joining
 	expeditionCleared = nil :: number?, -- pretend you got away from expedition areas 1..N (0-3)
 	expeditionModes = nil :: { [string]: number }?, -- difficulties you got away from per area (2 Hard, 3 Nightmare), e.g. { Outskirts = 2 }

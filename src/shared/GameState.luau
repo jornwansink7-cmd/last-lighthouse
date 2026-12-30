@@ -99,6 +99,7 @@ local GameState = {
 		PartyLeader = "PartyLeader", -- lobby, on a party member: user id of the leader who chooses (0 = not in a party)
 		TotalKills = "TotalKills", -- enemies this player finished off, all matches together
 		BossesDefeated = "BossesDefeated", -- JSON list of boss names this player helped defeat (Trofeeënhal statues)
+		FindsSeen = "FindsSeen", -- finds of the Story already looked at in the finds corner (0-15)
 		SurvivorsRescued = "SurvivorsRescued", -- true once story stage 15 is won: the survivors live on the island
 		Scrap = "Scrap", -- Schroot: the second currency, from the Schrootexpeditie
 		ExpeditionModes = "ExpeditionModes", -- JSON: area id -> difficulties they got away from there, when more than Normal (see shared/ExpeditionProgress)

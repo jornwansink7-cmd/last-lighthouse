@@ -6,6 +6,377 @@
    "ClassName": "Model",
    "Children": [
     {
+     "Name": "FindsFloor",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       13.4,
+       0.4,
+       5
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         39.1,
+         0.2,
+         16.6
+        ],
+        "orientation": [
+         [
+          0.390731,
+          0,
+          0.920505
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -0.920505,
+          0,
+          0.390731
+         ]
+        ]
+       }
+      },
+      "Color": [
+       0.2823529411764706,
+       0.21176470588235294,
+       0.14901960784313725
+      ],
+      "Material": {
+       "Enum": 512
+      },
+      "TopSurface": {
+       "Enum": 0
+      },
+      "BottomSurface": {
+       "Enum": 0
+      },
+      "Transparency": 1
+     }
+    },
+    {
+     "Name": "FindsCabinet",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       12.6,
+       6.8,
+       2
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         40.29665630948817,
+         3.8,
+         17.10795046703606
+        ],
+        "orientation": [
+         [
+          0.390731,
+          0,
+          0.920505
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -0.920505,
+          0,
+          0.390731
+         ]
+        ]
+       }
+      },
+      "Color": [
+       0.2823529411764706,
+       0.21176470588235294,
+       0.14901960784313725
+      ],
+      "Material": {
+       "Enum": 512
+      },
+      "TopSurface": {
+       "Enum": 0
+      },
+      "BottomSurface": {
+       "Enum": 0
+      },
+      "Transparency": 1
+     }
+    },
+    {
+     "Name": "FindsRoof",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       14.8,
+       1.6,
+       6
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         39.1,
+         8.2,
+         16.6
+        ],
+        "orientation": [
+         [
+          0.390731,
+          0,
+          0.920505
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -0.920505,
+          0,
+          0.390731
+         ]
+        ]
+       }
+      },
+      "Color": [
+       0.2823529411764706,
+       0.21176470588235294,
+       0.14901960784313725
+      ],
+      "Material": {
+       "Enum": 512
+      },
+      "TopSurface": {
+       "Enum": 0
+      },
+      "BottomSurface": {
+       "Enum": 0
+      },
+      "Transparency": 1
+     }
+    },
+    {
+     "Name": "FindsPost",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.5,
+       7,
+       0.5
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         34.876850242357165,
+         3.5,
+         21.814403717063087
+        ],
+        "orientation": [
+         [
+          0.390731,
+          0,
+          0.920505
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -0.920505,
+          0,
+          0.390731
+         ]
+        ]
+       }
+      },
+      "Color": [
+       0.2823529411764706,
+       0.21176470588235294,
+       0.14901960784313725
+      ],
+      "Material": {
+       "Enum": 512
+      },
+      "TopSurface": {
+       "Enum": 0
+      },
+      "BottomSurface": {
+       "Enum": 0
+      },
+      "Transparency": 1
+     }
+    },
+    {
+     "Name": "FindsPost",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.5,
+       7,
+       0.5
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         39.9172817998688,
+         3.5,
+         9.939891107526604
+        ],
+        "orientation": [
+         [
+          0.390731,
+          0,
+          0.920505
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -0.920505,
+          0,
+          0.390731
+         ]
+        ]
+       }
+      },
+      "Color": [
+       0.2823529411764706,
+       0.21176470588235294,
+       0.14901960784313725
+      ],
+      "Material": {
+       "Enum": 512
+      },
+      "TopSurface": {
+       "Enum": 0
+      },
+      "BottomSurface": {
+       "Enum": 0
+      },
+      "Transparency": 1
+     }
+    },
+    {
+     "Name": "FindsRail",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.3,
+       2.4,
+       3.4
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         36.57978422124418,
+         1.2,
+         22.537256304768242
+        ],
+        "orientation": [
+         [
+          0.390731,
+          0,
+          0.920505
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -0.920505,
+          0,
+          0.390731
+         ]
+        ]
+       }
+      },
+      "Color": [
+       0.2823529411764706,
+       0.21176470588235294,
+       0.14901960784313725
+      ],
+      "Material": {
+       "Enum": 512
+      },
+      "TopSurface": {
+       "Enum": 0
+      },
+      "BottomSurface": {
+       "Enum": 0
+      },
+      "Transparency": 1
+     }
+    },
+    {
+     "Name": "FindsRail",
+     "ClassName": "Part",
+     "Properties": {
+      "Anchored": true,
+      "Size": [
+       0.3,
+       2.4,
+       3.4
+      ],
+      "CFrame": {
+       "CFrame": {
+        "position": [
+         41.62021577875582,
+         1.2,
+         10.662743695231761
+        ],
+        "orientation": [
+         [
+          0.390731,
+          0,
+          0.920505
+         ],
+         [
+          0,
+          1,
+          0
+         ],
+         [
+          -0.920505,
+          0,
+          0.390731
+         ]
+        ]
+       }
+      },
+      "Color": [
+       0.2823529411764706,
+       0.21176470588235294,
+       0.14901960784313725
+      ],
+      "Material": {
+       "Enum": 512
+      },
+      "TopSurface": {
+       "Enum": 0
+      },
+      "BottomSurface": {
+       "Enum": 0
+      },
+      "Transparency": 1
+     }
+    },
+    {
      "Name": "LuckyWheel",
      "ClassName": "Part",
      "Properties": {

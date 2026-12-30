@@ -311,7 +311,7 @@ local LobbyModels = {
 			{ before = "RustyBarrels", x = 90, z = -78, stage = 6, turn = 250, scale = 1.6 },
 			-- Around the square, between the buildings and the lanes (radius 41.5)
 			{ before = "BushDead", after = "Bush", x = 15.5, z = 38.5, stage = 4, turn = 30 },
-			{ after = "FlowersWarm", x = 38.5, z = 15.5, stage = 4 },
+			{ after = "FlowersWarm", x = 37.5, z = -15.5, stage = 4 },
 			{ before = "BushDead", after = "Bush", x = 38.5, z = -15.5, stage = 4, turn = 120 },
 			{ after = "FlowersCool", x = 15.5, z = -38.5, stage = 4 },
 			{ before = "BushDead", after = "Bush", x = -30.8, z = -27.8, stage = 2, turn = 220 },
@@ -425,6 +425,7 @@ local LobbyModels = {
 			{ x = 15, z = -56, radius = 9.5 }, -- campfire
 			{ x = -5.6, z = -54, radius = 5 }, -- lucky wheel
 			{ x = 45.5, z = 0, radius = 12.5 }, -- keeper's house
+			{ x = 39.1, z = 16.6, radius = 8.5 }, -- finds corner
 			{ x = 60, z = 60, radius = 14 }, -- radio tower
 			{ x = 36, z = 28, radius = 5 }, -- lane to the hill
 			{ x = 44, z = 29, radius = 5 },
@@ -562,6 +563,18 @@ local LobbyModels = {
 		turn = 168, -- degrees: its front looks at the lighthouse
 		light = { color = Color3.fromRGB(255, 190, 105), range = 10, brightness = 0.3, at = v(0, 4.6, -1.2) },
 		markHeight = 8.6, -- studs: the "!" above it when a reward is waiting
+	},
+
+	-- The finds corner (vondstenhoek) on the east side of the square: a shelter with a cabinet for the 15
+	-- finds of the Story and a chart of its islands (lobby/client/FindsCornerController, Config/Finds).
+	-- Worn until the upgrade Finds.restoredBy; works from the start.
+	findsCorner = {
+		model = "FindsCorner",
+		old = "FindsCornerOld",
+		position = v(39.1, 0, 16.6), -- its floor (tools/generate_lobby.py reads this line and the next)
+		turn = 67, -- degrees: its front looks at the lighthouse
+		light = { color = Color3.fromRGB(255, 205, 140), range = 11, brightness = 0.22, oldBrightness = 0.15, at = v(0, 6.2, -2.4) },
+		markHeight = 11.6, -- studs: the "!" above it when there is a new find
 	},
 
 	-- The lucky wheel right against the lane to the square (between two lanterns), across from the campfire (lobby/client/WheelController):

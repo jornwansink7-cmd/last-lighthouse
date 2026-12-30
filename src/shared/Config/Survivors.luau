@@ -64,7 +64,7 @@ local Survivors = {
 			name = "Mara",
 			model = "SurvivorMara",
 			shirt = rgb(200, 60, 60),
-			islandPosition = Vector3.new(38, 0, 8), -- by the keeper's house
+			islandPosition = Vector3.new(37.5, 0, -8.5), -- by the keeper's house (the finds corner is on the other side)
 			islandLine = "Ik ben dokter. Dankzij jou kan ik hier weer mensen helpen.",
 			freeLine = "Je hebt mijn oproep gehoord! Is er iemand gewond?",
 		},

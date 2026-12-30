@@ -147,6 +147,7 @@ local Sounds = {
 		RerollWorse = { id = 1836245036, volume = 0.4, limit = 1 }, -- comic falling sting (APM)
 
 		-- Notice board with assignments
+		FindAppear = { id = 9119447936, volume = 0.45, length = 1.2, pitch = 1.3, limit = 3 }, -- finds corner: a new find appears in the cabinet
 		QuestDone = { id = 9125492333, volume = 0.5, pitch = 1.35, limit = 1 }, -- during a match: finished
 		QuestClaim = { id = 127645268874265, volume = 0.7, length = 0.9, pitch = 0.85, limit = 1 }, -- Schroot fetched
 

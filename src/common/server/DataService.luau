@@ -64,6 +64,7 @@ export type PlayerData = {
 	DefenseLevels: DefenseProgress.Levels, -- location id -> levels won, all difficulties together (1..21)
 	EndlessBest: EndlessUtil.Best, -- location id -> most waves beaten in endless mode
 	SurvivorsRescued: boolean,
+	FindsSeen: number, -- finds looked at in the finds corner: the later ones are new
 	Scrap: number, -- Schroot, from the Schrootexpeditie
 	ScrapHome: number, -- Schroot brought home from expeditions, all together (titles)
 	Titles: TitleUtil.Earned, -- titles earned (Config/Titles)
@@ -95,6 +96,7 @@ local function makeTemplate(): PlayerData
 		DefenseLevels = {},
 		EndlessBest = {},
 		SurvivorsRescued = false,
+		FindsSeen = 0,
 		Scrap = 0,
 		ScrapHome = 0,
 		Titles = {},
@@ -164,6 +166,7 @@ local function publish(player: Player, data: PlayerData)
 	player:SetAttribute(PlayerAttr.TotalKills, data.TotalKills)
 	player:SetAttribute(PlayerAttr.BossesDefeated, HttpService:JSONEncode(data.BossesDefeated))
 	player:SetAttribute(PlayerAttr.SurvivorsRescued, data.SurvivorsRescued)
+	player:SetAttribute(PlayerAttr.FindsSeen, data.FindsSeen)
 	player:SetAttribute(PlayerAttr.Scrap, data.Scrap)
 	player:SetAttribute(PlayerAttr.ExpeditionCleared, data.ExpeditionCleared)
 	player:SetAttribute(PlayerAttr.ExpeditionModes, ExpeditionProgress.encodeModes(data.ExpeditionModes))
@@ -282,6 +285,7 @@ local function clean(data: PlayerData)
 	data.Scrap = math.max(0, math.floor(data.Scrap))
 	data.ExpeditionCleared = math.clamp(math.floor(data.ExpeditionCleared), 0, #Expeditions.list)
 	data.ExpeditionModes = ExpeditionProgress.cleanModes(data.ExpeditionModes)
+	data.FindsSeen = math.clamp(math.floor(data.FindsSeen), 0, data.StoryStageCleared)
 	data.Quests = QuestUtil.clean(data.Quests)
 	data.Wheel = WheelUtil.clean(data.Wheel)
 	data.Potion = PotionUtil.clean(data.Potion)
@@ -317,6 +321,9 @@ local function applyStudioSettings(data: PlayerData)
 	end
 	if Studio.storyStageCleared then
 		data.StoryStageCleared = math.clamp(Studio.storyStageCleared, 0, #StoryStages.list)
+	end
+	if Studio.findsSeen then
+		data.FindsSeen = math.clamp(Studio.findsSeen, 0, data.StoryStageCleared)
 	end
 	if Studio.storyModes then
 		data.StoryModes = StoryProgress.cleanModes(Studio.storyModes)
@@ -918,6 +925,15 @@ function DataService.addScrap(player: Player, amount: number)
 	end
 	data.Scrap += math.floor(amount)
 	changed(player, data)
+end
+
+-- The player looks at the cabinet of the finds corner: nothing in it is new any more.
+function DataService.seeFinds(player: Player)
+	local data = DataService.getData(player)
+	if data and data.FindsSeen ~= data.StoryStageCleared then
+		data.FindsSeen = data.StoryStageCleared
+		player:SetAttribute(PlayerAttr.FindsSeen, data.FindsSeen)
+	end
 end
 
 -- Schroot from an expedition: also counts for the titles.

@@ -349,7 +349,19 @@ BOARD_AT=[float(n) for n in BOARD.group(1).split(",")]
 # The lucky wheel (LobbyModels.luckyWheel): solid; the server puts the prompt on it
 WHEEL=re.search(r"old = \"LuckyWheelOld\",\n\t\tposition = v\(([^)]*)\)[^\n]*\n\t\tturn = (-?[\d.]+)",CONFIG)
 WHEEL_AT=[float(n) for n in WHEEL.group(1).split(",")]
+# The finds corner (LobbyModels.findsCorner): a floor, posts, a roof and the cabinet with the table; the server puts the prompt on the cabinet
+FINDS=re.search(r"old = \"FindsCornerOld\",\n\t\tposition = v\(([^)]*)\)[^\n]*\n\t\tturn = (-?[\d.]+)",CONFIG)
+FINDS_AT,FINDS_TURN=[float(n) for n in FINDS.group(1).split(",")],float(FINDS.group(2))
+def finds(name,size,at): # `at`: from the middle of its floor
+    a=math.radians(FINDS_TURN); cs,sn=math.cos(a),math.sin(a)
+    pos=(FINDS_AT[0]+at[0]*cs+at[2]*sn,FINDS_AT[1]+at[1],FINDS_AT[2]-at[0]*sn+at[2]*cs)
+    return yawed(part(name,size,pos,WOOD_D,WOOD,props={"Transparency":1}),FINDS_TURN)
 island=[
+ finds("FindsFloor",(13.4,0.4,5),(0,0.2,0)),
+ finds("FindsCabinet",(12.6,6.8,2),(0,3.8,1.3)),
+ finds("FindsRoof",(14.8,1.6,6),(0,8.2,0)),
+ *[finds("FindsPost",(0.5,7,0.5),(sx*6.45,3.5,-1.85)) for sx in (-1,1)],
+ *[finds("FindsRail",(0.3,2.4,3.4),(sx*6.45,1.2,0)) for sx in (-1,1)],
  yawed(part("LuckyWheel",(7.6,9.6,2),(WHEEL_AT[0],WHEEL_AT[1]+4.8,WHEEL_AT[2]),WOOD_D,WOOD,props={"Transparency":1}),float(WHEEL.group(2))),
  yawed(part("QuestBoard",(6.8,6.4,1),(BOARD_AT[0],BOARD_AT[1]+3.2,BOARD_AT[2]),WOOD_D,WOOD,props={"Transparency":1}),float(BOARD.group(2))),
  part("Sea",(1400,1,1400),(0,-3.5,0),c(30,150,150),GLASS,props={"Transparency":0.25}),

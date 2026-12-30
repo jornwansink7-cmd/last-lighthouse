@@ -45,6 +45,7 @@ local EVENT_NAMES: { string } = {
 	"RemoveEnchant", -- client -> server: (attachmentId: string, index: number) empty that place, for Schroot
 	"EnchantResult", -- server -> one client: (attachment: Attachment, enchant: Enchant?, removed: boolean) show the outcome
 	-- Notice board with assignments (lobby)
+	"OpenFinds", -- server -> one client: open the menu of the finds corner
 	"OpenQuests", -- server -> one client: open the assignments menu at the board
 	"ClaimQuest", -- client -> server: (index: number) fetch the Schroot of a finished assignment
 	"SwapQuest", -- client -> server: (index: number) another assignment in this place (once a day)
