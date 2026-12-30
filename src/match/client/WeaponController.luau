@@ -56,6 +56,10 @@ local slotsLabel: TextLabel
 local crosshair: Frame
 local hitmarkerToken = 0
 local crosshairBars: { Frame } = {}
+local reticle: Frame
+local reticleRing: UIStroke
+local reticleBars: { Frame } = {}
+local hitColor: Color3? = nil -- of the crosshair and the reticle, just after a hit
 local ammoLabel: TextLabel
 local cartridgeRow: Frame
 local cartridges: { ImageLabel } = {}
@@ -93,6 +97,65 @@ local function buildCrosshair(parent: Instance)
 		frame.BorderSizePixel = 0
 		frame.Parent = center
 		table.insert(crosshairBars, frame)
+	end
+end
+
+-- The point of a scope or a Vizier: a dot in a ring with four ticks.
+local function buildReticle(parent: Instance)
+	local settings = Combat.reticle
+	local center = Instance.new("Frame")
+	center.Name = "Reticle"
+	center.AnchorPoint = Vector2.new(0.5, 0.5)
+	center.Position = UDim2.fromScale(0.5, 0.5)
+	center.BackgroundTransparency = 1
+	center.Visible = false
+	center.Parent = parent
+	local function round(target: Instance)
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0.5, 0)
+		corner.Parent = target
+	end
+	round(center)
+	local ring = Instance.new("UIStroke")
+	ring.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	ring.Thickness = settings.ringThickness
+	ring.Parent = center
+	local function bar(name: string, position: UDim2, size: Vector2): Frame
+		local frame = Instance.new("Frame")
+		frame.Name = name
+		frame.AnchorPoint = Vector2.new(0.5, 0.5)
+		frame.Position = position
+		frame.Size = UDim2.fromOffset(size.X, size.Y)
+		frame.BorderSizePixel = 0
+		frame.Parent = center
+		table.insert(reticleBars, frame)
+		return frame
+	end
+	round(bar("Dot", UDim2.fromScale(0.5, 0.5), Vector2.new(settings.dot, settings.dot)))
+	local along, across = settings.tick, settings.ringThickness
+	bar("Top", UDim2.fromScale(0.5, 0), Vector2.new(across, along))
+	bar("Bottom", UDim2.fromScale(0.5, 1), Vector2.new(across, along))
+	bar("Left", UDim2.fromScale(0, 0.5), Vector2.new(along, across))
+	bar("Right", UDim2.fromScale(1, 0.5), Vector2.new(along, across))
+	reticle, reticleRing = center, ring
+end
+
+-- The scope and the Vizier have their own point instead of the crosshair.
+local function updateReticle()
+	local scoped = ViewmodelController.isScoped()
+	local sight = ViewmodelController.getSight()
+	local own = scoped or sight ~= nil
+	crosshair.Visible = not own
+	reticle.Visible = own
+	if not own then
+		return
+	end
+	local size = if scoped then Combat.reticle.scopeRing else Combat.reticle.ring
+	reticle.Size = UDim2.fromOffset(size, size)
+	local color = hitColor or (if sight then AttachmentUtil.color(sight) else Combat.reticle.color)
+	reticleRing.Color = color
+	for _, bar in reticleBars do
+		bar.BackgroundColor3 = color
 	end
 end
 
@@ -167,6 +230,7 @@ local function buildGui()
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
 	buildCrosshair(gui)
+	buildReticle(gui)
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	-- Own ScreenGui, so it shrinks on small screens with its margins (the crosshair keeps its size).
@@ -190,9 +254,12 @@ local function showHitmarker(killed: boolean)
 	SoundPlayer.play(if killed then "Kill" else "Hit")
 	hitmarkerToken += 1
 	local token = hitmarkerToken
-	setCrosshairColor(if killed then Theme.colors.kill else Theme.colors.hit)
+	local color = if killed then Theme.colors.kill else Theme.colors.hit
+	hitColor = color
+	setCrosshairColor(color)
 	task.delay(Combat.hitmarkerTime, function()
 		if hitmarkerToken == token then
+			hitColor = nil
 			setCrosshairColor(Theme.colors.crosshair)
 		end
 	end)
@@ -523,8 +590,7 @@ function WeaponController:Start()
 		if triggerHeld then
 			tryFire()
 		end
-		-- The scope has its own reticle.
-		crosshair.Visible = not ViewmodelController.isScoped()
+		updateReticle()
 		ViewmodelController.setSpin(WeaponController.getSpin())
 	end)
 

@@ -1,6 +1,6 @@
 --!strict
 -- What the crow's and the wizard's menu share: the list of all your attachments (also those on a
--- weapon, best first), the photo of the chosen one, its name on a sheet and the sheet the outcome
+-- weapon, in the chosen order), the photo of the chosen one, its name on a sheet and the sheet the outcome
 -- lands on.
 
 local Players = game:GetService("Players")
@@ -15,6 +15,8 @@ local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local Viewmodel = require(ReplicatedStorage.Shared.Config.Viewmodel)
 local WeaponModels = require(ReplicatedStorage.Shared.WeaponModels)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
+
+local AttachmentSort = require(script.Parent.AttachmentSort)
 
 type Attachment = AttachmentUtil.Attachment
 type Collection = AttachmentUtil.Collection
@@ -65,35 +67,20 @@ function AttachmentPicker.where(collection: Collection, attachment: Attachment):
 	return "in je kist", nil
 end
 
-local function bestFirst(collection: Collection): { Attachment }
-	local items = table.clone(collection.items)
-	table.sort(items, function(a, b)
-		local ra, rb = AttachmentUtil.rarityRank(a.rarity), AttachmentUtil.rarityRank(b.rarity)
-		if ra ~= rb then
-			return ra > rb
-		end
-		local ta, tb = AttachmentUtil.tierRank(a), AttachmentUtil.tierRank(b)
-		if ta ~= tb then
-			return ta > tb
-		end
-		return a.id < b.id
-	end)
-	return items
-end
-
--- The list with its title on the left half.
-function AttachmentPicker.newList(surface: Frame): ScrollingFrame
+-- The list with its title on the left half; `refresh` fills it again in another order.
+function AttachmentPicker.newList(surface: Frame, refresh: () -> ()): ScrollingFrame
 	local edge, top = AttachmentPicker.EDGE, AttachmentPicker.TOP
 	local title = PostKit.text(surface, "ListTitle", "Je attachments", 20, colors.cream, true)
 	title.Position = UDim2.fromOffset(edge, top - 34)
-	title.Size = UDim2.fromOffset(300, 30)
+	title.Size = UDim2.fromOffset(260, 30)
+	AttachmentSort.button(surface, UDim2.fromOffset(AttachmentPicker.RIGHT - 158, top - 38), UDim2.fromOffset(140, 30), refresh)
 	return PostKit.list(surface, "Attachments", UDim2.fromOffset(edge - 4, top - 4), UDim2.new(0, AttachmentPicker.RIGHT - edge - 6, 1, -top - 10))
 end
 
 -- `info` gives the second line of a card, `pick` is called with the id of a clicked one.
 function AttachmentPicker.fillList(list: ScrollingFrame, collection: Collection, selectedId: string?, info: (Attachment) -> string, pick: (string) -> ())
 	PostKit.clear(list)
-	local items = bestFirst(collection)
+	local items = AttachmentSort.apply(table.clone(collection.items))
 	if #items == 0 then
 		local empty = PostKit.paper(list, "Empty", UDim2.new(), UDim2.new(1, 0, 0, 74))
 		local label = PostKit.paragraph(empty, "Text", 18, colors.ink, UDim2.fromOffset(14, 12), UDim2.new(1, -28, 1, -20))

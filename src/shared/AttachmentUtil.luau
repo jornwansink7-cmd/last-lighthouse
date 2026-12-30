@@ -41,6 +41,8 @@ export type Collection = {
 	skins: { [string]: string }, -- weapon id -> skin it wears (Config/Skins); only skins the player may wear
 }
 
+export type SortMode = "Best" | "Slot" | "Tier"
+
 local AttachmentUtil = {}
 
 local function groupChances(location: number, difficultyId: string): { [string]: number }
@@ -382,19 +384,37 @@ function AttachmentUtil.inventory(collection: Collection): { Attachment }
 			table.insert(list, attachment)
 		end
 	end
+	return AttachmentUtil.sort(list, "Best")
+end
+
+-- What counts first, second and third; the bonus decides after that.
+local SORT_KEYS: { [string]: { string } } = {
+	Best = { "rarity", "tier", "slot" },
+	Slot = { "slot", "rarity", "tier" },
+	Tier = { "tier", "rarity", "slot" },
+}
+
+-- Puts the list itself in order (best first) and returns it.
+function AttachmentUtil.sort(list: { Attachment }, mode: SortMode): { Attachment }
+	local ranks: { [Attachment]: { [string]: number } } = {}
+	for _, attachment in list do
+		ranks[attachment] = {
+			rarity = -AttachmentUtil.rarityRank(attachment.rarity),
+			tier = -AttachmentUtil.tierRank(attachment),
+			slot = table.find(Attachments.slotOrder, attachment.slot) or 0,
+		}
+	end
 	table.sort(list, function(a: Attachment, b: Attachment)
-		local rankA, rankB = AttachmentUtil.rarityRank(a.rarity), AttachmentUtil.rarityRank(b.rarity)
-		if rankA ~= rankB then
-			return rankA > rankB
+		for _, key in SORT_KEYS[mode] do
+			local rankA, rankB = ranks[a][key], ranks[b][key]
+			if rankA ~= rankB then
+				return rankA < rankB
+			end
 		end
-		local tierA, tierB = AttachmentUtil.tierRank(a), AttachmentUtil.tierRank(b)
-		if tierA ~= tierB then
-			return tierA > tierB
+		if a.bonus ~= b.bonus then
+			return a.bonus > b.bonus
 		end
-		if a.slot ~= b.slot then
-			return (table.find(Attachments.slotOrder, a.slot) or 0) < (table.find(Attachments.slotOrder, b.slot) or 0)
-		end
-		return a.bonus > b.bonus
+		return a.id < b.id
 	end)
 	return list
 end

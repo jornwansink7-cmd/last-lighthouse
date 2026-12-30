@@ -43,11 +43,11 @@ local DefenseLocations = {
 	-- starts at 0 (F) and location 10 at 7 (SS), and within a location it goes up a little every level.
 	-- Keep powerPerLocation above powerInLocation + the power of Hard: then the last level on
 	-- Hard has weaker enemies than the first level of the next location.
-	powerPerLocation = 7 / 9,
-	powerInLocation = 0.62, -- from level 1 to level 7: +12% health every level
+	powerPerLocation = 7 / 9, -- health x4 (Power.tierStep)
+	powerInLocation = Power.level(1.58), -- from level 1 to level 7: +8% health every level
 	-- Every next location multiplies these once more (location 1 = 1, location 10 = the 9th power).
 	damagePerLocation = 1.08, -- location 10: x2 (a Giant still leaves you alive on Normal)
-	coinsPerLocation = 2, -- goes up evenly over the levels: location 10 level 1 x512, level 7 x927
+	coinsPerLocation = 3, -- goes up evenly over the levels: location 10 level 1 x19.683 (Power.coinStep goes along)
 
 	-- Sandstorm (locations with sandstorm = true): first a calm of `interval` seconds, then the air
 	-- fills with dust for `duration` seconds, so you only see enemies when they are close.

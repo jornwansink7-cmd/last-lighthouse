@@ -38,6 +38,9 @@ export type Scaling = {
 
 local Power = require(script.Parent.Power)
 
+-- The same in every mode: enemies have 2.5 and 5 times the health of Normal.
+local HARD, NIGHTMARE = Power.level(2.5), Power.level(5)
+
 local Difficulty = {
 	order = { "Normal", "Hard", "Nightmare" },
 	endless = "Endless", -- not in `order`: it cannot be cleared (Config/Endless)
@@ -57,19 +60,19 @@ local Difficulty = {
 		Hard = {
 			displayName = "Hard",
 			-- Small, so level 7 on Hard stays easier than level 1 of the next location (DefenseLocations.powerPerLocation)
-			power = 0.15,
+			power = HARD,
 			enemyHealth = 1,
 			enemyDamage = 1.07,
-			coins = 1.5,
+			coins = 3,
 			requires = "Normal",
 		},
 		Nightmare = {
 			displayName = "Nightmare",
-			-- About as strong as two locations further
-			power = 1.5,
+			-- A little stronger than the next location, but it pays twice as much
+			power = NIGHTMARE,
 			enemyHealth = 1,
 			enemyDamage = 1.5, -- far less than the health: a player has about 100 HP
-			coins = 3,
+			coins = 7,
 			requires = "Hard",
 		},
 		-- Starts as strong as Normal and grows (Config/Endless)
@@ -85,14 +88,14 @@ local Difficulty = {
 	-- The same modes in Story (`order` and `requires` count per stage)
 	story = {
 		Normal = { power = 0, damage = 1, coins = 1, tierUp = 0, color = Color3.fromRGB(58, 112, 84) },
-		Hard = { power = 1, damage = 1.3, coins = 1.5, tierUp = 0.25, color = Color3.fromRGB(190, 100, 30) },
-		Nightmare = { power = 2, damage = 1.5, coins = 3, tierUp = 0.5, color = Color3.fromRGB(120, 50, 140) },
+		Hard = { power = HARD, damage = 1.3, coins = 3, tierUp = 0.25, color = Color3.fromRGB(190, 100, 30) },
+		Nightmare = { power = NIGHTMARE, damage = 1.5, coins = 7, tierUp = 0.5, color = Color3.fromRGB(120, 50, 140) },
 	} :: { [string]: StoryDifficulty },
 	-- And in the Schrootexpeditie (counted per area)
 	expedition = {
 		Normal = { power = 0, damage = 1, coins = 1, scrap = 1 },
-		Hard = { power = 1, damage = 1.3, coins = 1.5, scrap = 1.5 },
-		Nightmare = { power = 2, damage = 1.5, coins = 3, scrap = 2.5 },
+		Hard = { power = HARD, damage = 1.3, coins = 3, scrap = 1.5 },
+		Nightmare = { power = NIGHTMARE, damage = 1.5, coins = 7, scrap = 2.5 },
 	} :: { [string]: ExpeditionDifficulty },
 }
 

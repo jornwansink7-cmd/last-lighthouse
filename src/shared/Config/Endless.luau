@@ -5,7 +5,7 @@
 
 local Endless = {
 	-- From the second round on, for every wave (compound: 0.25 = 25% more than the wave before)
-	healthPerWave = 0.25, -- five waves: about one weapon tier (Config/Power)
+	healthPerWave = 0.25, -- five waves: x3
 	damagePerWave = 0.04,
 	coinsPerWave = 0.18,
 	extraEnemies = 0.25, -- every round has this part more enemies than the first one

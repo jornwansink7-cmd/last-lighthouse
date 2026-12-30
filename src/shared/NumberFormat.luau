@@ -3,6 +3,7 @@
 
 local SHORT_FROM = 100_000
 local SHORT_UNITS = {
+	{ size = 1e12, letter = "T" },
 	{ size = 1e9, letter = "B" },
 	{ size = 1e6, letter = "M" },
 	{ size = 1e3, letter = "K" },

@@ -208,6 +208,15 @@ function ViewmodelController.isScoped(): boolean
 	return scoped
 end
 
+-- The Vizier on the weapon in your hands, while you look through it.
+function ViewmodelController.getSight(): AttachmentUtil.Attachment?
+	local weaponId = currentWeaponId
+	if not weaponId or not (scoped or ViewmodelController.isAiming() and aimAlpha >= Combat.reticle.showAt) then
+		return nil
+	end
+	return AttachmentUtil.onWeapon(AttachmentUtil.forPlayer(player), weaponId).Sight
+end
+
 -- How far the Minigun has spun up, 0..1 (WeaponController sets it every frame).
 function ViewmodelController.setSpin(value: number)
 	spin = value
@@ -243,12 +252,13 @@ local function buildScope()
 	mask.Thickness = 4000
 	mask.Parent = window
 
-	-- Reticle: four thin lines from the edge towards the centre, leaving a small gap in the middle.
+	-- Four thin lines from the edge towards the centre; the point itself is WeaponController's Reticle.
+	local gap = Combat.reticle.scopeRing / 2 + Combat.reticle.tick
 	local bars = {
-		{ size = UDim2.new(0, 2, 0.5, -16), position = UDim2.new(0.5, 0, 0.25, -8) }, -- top
-		{ size = UDim2.new(0, 2, 0.5, -16), position = UDim2.new(0.5, 0, 0.75, 8) }, -- bottom
-		{ size = UDim2.new(0.5, -16, 0, 2), position = UDim2.new(0.25, -8, 0.5, 0) }, -- left
-		{ size = UDim2.new(0.5, -16, 0, 2), position = UDim2.new(0.75, 8, 0.5, 0) }, -- right
+		{ size = UDim2.new(0, 2, 0.5, -gap), position = UDim2.new(0.5, 0, 0.25, -gap / 2) }, -- top
+		{ size = UDim2.new(0, 2, 0.5, -gap), position = UDim2.new(0.5, 0, 0.75, gap / 2) }, -- bottom
+		{ size = UDim2.new(0.5, -gap, 0, 2), position = UDim2.new(0.25, -gap / 2, 0.5, 0) }, -- left
+		{ size = UDim2.new(0.5, -gap, 0, 2), position = UDim2.new(0.75, gap / 2, 0.5, 0) }, -- right
 	}
 	for _, info in bars do
 		local bar = Instance.new("Frame")
@@ -259,14 +269,6 @@ local function buildScope()
 		bar.BorderSizePixel = 0
 		bar.Parent = window
 	end
-	local dot = Instance.new("Frame")
-	dot.AnchorPoint = Vector2.new(0.5, 0.5)
-	dot.Position = UDim2.fromScale(0.5, 0.5)
-	dot.Size = UDim2.fromOffset(4, 4)
-	dot.BackgroundColor3 = Combat.scopeReticleColor
-	dot.BorderSizePixel = 0
-	dot.Parent = window
-
 	scopeGui.Parent = player:WaitForChild("PlayerGui")
 end
 

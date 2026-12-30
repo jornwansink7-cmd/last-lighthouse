@@ -68,8 +68,8 @@ local function times(value: Vector3?, factor: number): Vector3?
 end
 
 local function captainModel(captain: Captains.Captain, base: EnemyMotions.ModelConfig): EnemyMotions.ModelConfig
-	local scale = captain.config.scale
-	local shift = v(0, 0, captain.config.back)
+	local scale = captain.config.scale * EnemyMotions.bossSize
+	local shift = v(0, 0, captain.config.back * EnemyMotions.bossSize)
 	local parts: { [string]: EnemyMeshParts.Part } = {}
 	for name, part in base.parts do
 		local copy = table.clone(part)

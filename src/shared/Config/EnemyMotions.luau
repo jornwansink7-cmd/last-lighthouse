@@ -262,6 +262,9 @@ export type Changes = {
 	motions: { [string]: Motion }?,
 }
 
+-- All bosses, captains too: this much bigger than their own `scale` says.
+EnemyMotions.bossSize = 1.15
+
 local function adjusted(parts: { [string]: EnemyMeshParts.Part }, scale: number, back: number): { [string]: EnemyMeshParts.Part }
 	local shift = Vector3.new(0, 0, back)
 	local result: { [string]: EnemyMeshParts.Part } = {}
@@ -282,8 +285,9 @@ function EnemyMotions.model(id: string, kindName: string, texture: string, chang
 	assert(kind, `Unknown enemy kind "{kindName}": see Config/EnemyMotions`)
 	assert(parts, `No meshes for enemy model "{id}": see Config/EnemyMeshParts`)
 	local extra: Changes = changes or {}
-	if extra.scale or extra.back then
-		parts = adjusted(parts, extra.scale or 1, extra.back or 0)
+	local grow = if kindName == "boss" then EnemyMotions.bossSize else 1
+	if extra.scale or extra.back or grow ~= 1 then
+		parts = adjusted(parts, (extra.scale or 1) * grow, (extra.back or 0) * grow)
 	end
 	local parents: { [string]: string } = {}
 	local motions: { [string]: Motion } = {}
@@ -303,11 +307,11 @@ function EnemyMotions.model(id: string, kindName: string, texture: string, chang
 	end
 	return {
 		texture = texture,
-		rootSize = extra.rootSize or kind.rootSize,
-		rootHeight = extra.rootHeight or kind.rootHeight,
+		rootSize = (extra.rootSize or kind.rootSize) * grow,
+		rootHeight = (extra.rootHeight or kind.rootHeight) * grow,
 		parts = parts,
 		parents = parents,
-		strideLength = extra.strideLength or kind.strideLength,
+		strideLength = (extra.strideLength or kind.strideLength) * grow,
 		attackTime = extra.attackTime or kind.attackTime,
 		motions = motions,
 		precise = kind.precise,

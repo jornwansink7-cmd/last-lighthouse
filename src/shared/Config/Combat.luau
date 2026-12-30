@@ -31,6 +31,17 @@ local Combat = {
 	scopeShowAt = 0.9, -- the scope overlay appears once aiming is this far along (0-1)
 	scopeColor = Color3.fromRGB(8, 8, 10),
 	scopeReticleColor = Color3.fromRGB(20, 20, 20),
+	-- The point you aim with through a scope or the Vizier attachment: a glowing dot in a ring. With a
+	-- Vizier it has the colour of its rarity.
+	reticle = {
+		color = Color3.fromRGB(255, 60, 50),
+		dot = 6, -- pixels
+		ring = 34,
+		ringThickness = 2,
+		scopeRing = 54, -- in the scope of the Sluipschuttergeweer
+		tick = 9, -- length of the four ticks on the ring
+		showAt = 0.7, -- a Vizier shows it once aiming is this far along (0-1)
+	},
 	scopeSize = 0.8, -- diameter of the scope circle as a fraction of the screen height
 
 	-- How shots look per Config/Weapons.shotVisual (visual only)

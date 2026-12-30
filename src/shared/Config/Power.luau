@@ -6,8 +6,10 @@
 -- Which level a place has: DefenseLocations.power, StoryStages.power and Expeditions.power.
 
 local Power = {
-	tierStep = 3, -- F to SSS: x6561
-	coinStep = 2.44, -- coins per kill for every level: the same growth as DefenseLocations.coinsPerLocation
+	-- Every Defense location has 4x the health and 3x the coins of the one before. Ten locations take
+	-- nine steps for the tiers F to SS (seven), so a tier is a little more than one location.
+	tierStep = 4 ^ (9 / 7), -- 5.9; F to SSS: x1.6 million
+	coinStep = 3 ^ (9 / 7), -- 4.1; coins per kill for every level (DefenseLocations.coinsPerLocation)
 }
 
 -- The multiplier on damage or health at a power level (may lie between two tiers).
@@ -18,6 +20,11 @@ end
 -- The multiplier on the coins of a kill at a power level (Story and the Schrootexpeditie).
 function Power.coins(level: number): number
 	return Power.coinStep ^ level
+end
+
+-- The other way round: how many levels a multiplier on health is (2.5 -> about half a tier).
+function Power.level(multiplier: number): number
+	return math.log(multiplier) / math.log(Power.tierStep)
 end
 
 return Power

@@ -154,7 +154,7 @@ local Enemies = {
 		ShieldBearer = { displayName = "Schildrager", description = "Schild aan de voorkant: schiet het kapot of raak hem van opzij", maxHealth = 500, coins = 15, walkSpeed = 6, damage = 14, attackInterval = 1.4, attackRange = 5, size = Vector3.new(2.6, 5.5, 1.4), color = rgb(115, 115, 125) },
 		Healer = { displayName = "Genezer", description = "Geneest vijanden in de buurt", maxHealth = 300, coins = 15, walkSpeed = 7, damage = 6, attackInterval = 1.5, attackRange = 5, size = Vector3.new(2, 5.5, 1.2), color = rgb(140, 150, 145) },
 		Giant = { displayName = "Reus", description = "Traag, veel HP, grote schade", maxHealth = 1600, coins = 40, walkSpeed = 4.5, damage = 45, attackInterval = 2, attackRange = 9, size = Vector3.new(7, 17, 4), color = rgb(105, 100, 100) },
-		Boss = { displayName = "Boss", description = "Eigen aanvallen per thema, levensbalk bovenin", maxHealth = 30000, coins = 500, walkSpeed = 4, damage = 60, attackInterval = 3, attackRange = 14, size = Vector3.new(14, 35, 8), color = rgb(90, 85, 90) },
+		Boss = { displayName = "Boss", description = "Eigen aanvallen per thema, levensbalk bovenin", maxHealth = 30000, coins = 500, walkSpeed = 4, damage = 60, attackInterval = 3, attackRange = 16, size = Vector3.new(14, 35, 8), color = rgb(90, 85, 90) },
 	} :: { [string]: RoleConfig },
 }
 

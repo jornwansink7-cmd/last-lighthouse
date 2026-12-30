@@ -26,6 +26,7 @@ local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local Viewmodel = require(ReplicatedStorage.Shared.Config.Viewmodel)
 local WeaponModels = require(ReplicatedStorage.Shared.WeaponModels)
 local WeaponTiers = require(ReplicatedStorage.Shared.Config.WeaponTiers)
+local AttachmentSort = require(script.Parent.AttachmentSort)
 local AttachmentCatalog = require(script.Parent.AttachmentCatalog)
 local WeaponUtil = require(ReplicatedStorage.Shared.WeaponUtil)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
@@ -225,7 +226,7 @@ end
 
 local function renderInventory(collection: AttachmentUtil.Collection)
 	PostKit.clear(inventoryList)
-	local items = AttachmentUtil.inventory(collection)
+	local items = AttachmentSort.apply(AttachmentUtil.inventory(collection))
 	inventoryTitle.Text = `In je kist  {AttachmentUtil.inventoryCount(collection)}/{player:GetAttribute(PlayerAttr.InventoryLimit) or Attachments.inventoryLimit}`
 	if #items == 0 then
 		local empty = PostKit.paper(inventoryList, "Empty", UDim2.new(), UDim2.new(1, 0, 0, 84))
@@ -352,6 +353,9 @@ local function build()
 
 	local rightX = middleX + MIDDLE_COLUMN + GAP
 	inventoryTitle = heading("InventoryTitle", "", rightX, UDim.new(1, -(rightX + EDGE)))
+	AttachmentSort.button(surface, UDim2.new(1, -EDGE - 112, 0, TOP - 38), UDim2.fromOffset(112, 30), function()
+		WorkbenchController.refresh()
+	end)
 	inventoryList = PostKit.list(surface, "Inventory", UDim2.fromOffset(rightX - 4, TOP - 4), UDim2.new(1, -(rightX + 8), 1, -TOP - 10))
 
 	gui.Parent = player:WaitForChild("PlayerGui")
