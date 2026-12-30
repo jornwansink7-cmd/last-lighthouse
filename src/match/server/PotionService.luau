@@ -6,7 +6,6 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Potions = require(ReplicatedStorage.Shared.Config.Potions)
 local PotionUtil = require(ReplicatedStorage.Shared.PotionUtil)
@@ -14,8 +13,6 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local DataService = require(script.Parent.Parent.Common.DataService)
 
 local PlayerAttr = GameState.PlayerAttributes
-
-local TOP_DIFFICULTY = Difficulty.order[#Difficulty.order]
 
 local PotionService = {}
 
@@ -92,10 +89,8 @@ function PotionService.chest(player: Player, difficultyId: string, count: number
 	if not has(player, "Luck") then
 		return difficultyId, count
 	end
-	if difficultyId == TOP_DIFFICULTY then
-		return difficultyId, count + (if random:NextNumber() < Potions.extraChest then 1 else 0)
-	end
-	return Difficulty.order[(table.find(Difficulty.order, difficultyId) or 1) + 1], count
+	local better, extra = PotionUtil.luckyChest(difficultyId)
+	return better, count + (if random:NextNumber() < extra then 1 else 0)
 end
 
 function PotionService:Init()

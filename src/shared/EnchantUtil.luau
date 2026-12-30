@@ -34,21 +34,36 @@ local function pick(keys: { any }, weights: { [any]: number }, random: Random): 
 	return keys[#keys]
 end
 
--- A random enchantment: kind by Enchantments.kinds[..].chance, level by levelChances.
-function EnchantUtil.roll(random: Random): Enchant
-	local kindWeights: { [string]: number } = {}
+-- The chance of every kind and of every level in percent; the two are rolled apart.
+function EnchantUtil.chances(): ({ [string]: number }, { number })
+	local kinds: { [string]: number } = {}
+	local kindTotal, levelTotal = 0, 0
+	for _, config in Enchantments.kinds do
+		kindTotal += config.chance
+	end
 	for kind, config in Enchantments.kinds do
-		kindWeights[kind] = config.chance
+		kinds[kind] = config.chance / kindTotal * 100
 	end
 	local levels: { number } = {}
-	local levelWeights: { [number]: number } = {}
+	for _, chance in Enchantments.levelChances do
+		levelTotal += chance
+	end
 	for level, chance in Enchantments.levelChances do
+		levels[level] = chance / levelTotal * 100
+	end
+	return kinds, levels
+end
+
+-- A random enchantment (see EnchantUtil.chances).
+function EnchantUtil.roll(random: Random): Enchant
+	local kinds, chances = EnchantUtil.chances()
+	local levels: { number } = {}
+	for level in chances do
 		table.insert(levels, level)
-		levelWeights[level] = chance
 	end
 	return {
-		kind = pick(Enchantments.kindOrder, kindWeights, random),
-		level = pick(levels, levelWeights, random),
+		kind = pick(Enchantments.kindOrder, kinds, random),
+		level = pick(levels, chances, random),
 	}
 end
 
@@ -83,7 +98,8 @@ local function valueText(kind: string, level: number): string
 	if kind == "Poison" then
 		return tostring(value)
 	end
-	return `{math.floor(value * 100 + 0.5)}%`
+	local percent = string.gsub(tostring(math.floor(value * 1000 + 0.5) / 10), "%.", ",")
+	return `{percent}%`
 end
 
 -- What it does, e.g. "Steekt vijanden in brand: 20% van je schade per seconde, 3 s lang".
@@ -94,6 +110,17 @@ function EnchantUtil.describe(kind: string, level: number): string
 	end
 	local value = string.gsub(valueText(kind, math.clamp(level, 1, Enchantments.maxLevel)), "%%", "%%%%") -- "%" is special in a replacement
 	local text = string.gsub(config.summary, "{v}", value)
+	return text
+end
+
+-- The same with the values of all levels: "... 12% / 20% / 30% van je schade ...".
+function EnchantUtil.describeAll(kind: string): string
+	local values = {}
+	for level = 1, Enchantments.maxLevel do
+		table.insert(values, valueText(kind, level))
+	end
+	local joined = string.gsub(table.concat(values, " / "), "%%", "%%%%")
+	local text = string.gsub(Enchantments.kinds[kind].summary, "{v}", joined)
 	return text
 end
 

@@ -23,10 +23,12 @@ local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
+local OddsUtil = require(ReplicatedStorage.Shared.OddsUtil)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 local AttachmentPicker = require(script.Parent.AttachmentPicker)
+local OddsPanel = require(script.Parent.OddsPanel)
 local Wizard = require(script.Parent.Wizard)
 
 type Attachment = AttachmentUtil.Attachment
@@ -290,6 +292,19 @@ local function build()
 	weaponText = PostKit.paragraph(weaponSheet, "Text", 17, colors.ink, UDim2.fromOffset(14, 6), UDim2.new(1, -28, 1, -10))
 	weaponText.TextYAlignment = Enum.TextYAlignment.Center
 	outcome = AttachmentPicker.newOutcome(surface, y + WEAPON_HEIGHT + 10)
+	local panel = OddsPanel.new(menu)
+	OddsPanel.button(surface, UDim2.fromOffset(x, 22), function()
+		if not rolling then
+			panel.open({
+				title = "Betoveren: alle kansen",
+				tabs = { "Betoveren" },
+				tab = 1,
+				sheet = function(): OddsUtil.Sheet
+					return OddsUtil.enchant()
+				end,
+			})
+		end
+	end)
 
 	gui.Parent = player:WaitForChild("PlayerGui")
 	MenuStack.register(MENU_NAME, function(visible: boolean)

@@ -20,6 +20,9 @@ local DefenseProgress = require(ReplicatedStorage.Shared.DefenseProgress)
 local EndlessUtil = require(ReplicatedStorage.Shared.EndlessUtil)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local LevelBoss = require(ReplicatedStorage.Shared.LevelBoss)
+local OddsUtil = require(ReplicatedStorage.Shared.OddsUtil)
+local Potions = require(ReplicatedStorage.Shared.Config.Potions)
+local PotionUtil = require(ReplicatedStorage.Shared.PotionUtil)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local ChartMenu = require(script.Parent.ChartMenu)
 local EnemyPreview = require(script.Parent.EnemyPreview)
@@ -57,19 +60,13 @@ local function previousLocation(locationId: string): DefenseLocations.LocationCo
 	return if index and index > 1 then DefenseLocations.list[index - 1] else nil
 end
 
--- 4.5 -> "4,5%"
-local function percent(value: number): string
-	local text = string.gsub(tostring(math.floor(value * 100 + 0.5) / 100), "%.", ",")
-	return `{text}%`
-end
-
 -- One row per rarity: its chance for this level, or on which difficulties you can get it.
 local function chanceRows(location: number, difficultyId: string, luck: number): { ChartMenu.ListRow }
 	local rows: { ChartMenu.ListRow } = {}
 	for _, rarityId in Attachments.rarityOrder do
 		local rarity = Attachments.rarities[rarityId]
 		local chance = AttachmentUtil.chances(location, difficultyId, luck)[rarityId]
-		local value = percent(chance)
+		local value = OddsUtil.percent(chance)
 		if chance <= 0 then
 			local names = {}
 			for _, otherId in Difficulty.order do
@@ -172,9 +169,11 @@ local function refresh()
 		chart.listNote.Text = "Na de baas wordt elke wave sterker:"
 		chart.setList(endlessRows())
 	else
+		-- The potion you have works in this match, so the chances you see are with it.
+		local lucky = PotionUtil.decode(player:GetAttribute(PlayerAttr.Potion)).kind == "Luck"
 		chart.listTitle.Text = "Beloning als je wint"
-		chart.listNote.Text = `+{math.floor(levelConfig.winBonus * 100 + 0.5)}% coins en 1 attachment, kans op {difficulty.displayName}:`
-		chart.setList(chanceRows(DefenseProgress.locationIndex(selectedLocation) or 1, selectedDifficulty, levelConfig.attachmentLuck))
+		chart.listNote.Text = `+{math.floor(levelConfig.winBonus * 100 + 0.5)}% coins en 1 attachment, {if lucky then "met Geluksdrank" else `kans op {difficulty.displayName}`}:`
+		chart.setList(chanceRows(DefenseProgress.locationIndex(selectedLocation) or 1, selectedDifficulty, levelConfig.attachmentLuck * (if lucky then Potions.luck else 1)))
 	end
 
 	chart.setTheme("Defense", not unlocked)
@@ -244,6 +243,7 @@ function LocationMenuController:Start()
 	Remotes.get("OpenLocationMenu").OnClientEvent:Connect(open)
 	player:GetAttributeChangedSignal(PlayerAttr.DefenseLevels):Connect(refresh)
 	player:GetAttributeChangedSignal(PlayerAttr.EndlessBest):Connect(refresh)
+	player:GetAttributeChangedSignal(PlayerAttr.Potion):Connect(refresh)
 	ReplicatedStorage:GetAttributeChangedSignal(GameState.Attributes.EndlessRanking):Connect(refresh)
 	player:GetAttributeChangedSignal(PlayerAttr.PartyMembers):Connect(refresh)
 end

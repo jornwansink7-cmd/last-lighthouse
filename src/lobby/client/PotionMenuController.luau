@@ -21,6 +21,7 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
+local OddsPanel = require(script.Parent.OddsPanel)
 local FrogBrewer = require(script.Parent.FrogBrewer)
 
 local PlayerAttr = GameState.PlayerAttributes
@@ -51,6 +52,8 @@ local rows: { [string]: Row } = {}
 local title: TextLabel
 local summary: TextLabel
 local flask: Frame
+local details: TextButton -- all chances of the luck potion
+local oddsPanel: OddsPanel.Panel
 local current: TextLabel
 local currentSheet: Frame
 local coinPurse: TextLabel
@@ -91,6 +94,7 @@ function PotionMenuController.refresh()
 	local potion, have = Potions.kinds[chosen], state()
 	title.Text, summary.Text = potion.displayName, potion.summary
 	flask.BackgroundColor3 = potion.color
+	details.Visible = chosen == "Luck"
 	local win = CoinUtil.winOf(player)
 	for size, row in rows do
 		local bottle = Potions.sizes[size]
@@ -158,6 +162,9 @@ local function buildRight(surface: Frame)
 	title.Position, title.Size = UDim2.fromOffset(132, 14), UDim2.new(1, -150, 0, 42)
 	title.TextXAlignment = Enum.TextXAlignment.Left
 	summary = PostKit.paragraph(info, "Summary", 20, colors.ink, UDim2.fromOffset(132, 60), UDim2.new(1, -152, 1, -70))
+	details = OddsPanel.button(info, UDim2.new(1, -130, 0, 18), function()
+		OddsPanel.openLuck(oddsPanel)
+	end)
 	local y = TOP + INFO + GAP + 4
 	for _, size in Potions.sizeOrder do
 		local sheet = PostKit.tile(surface, size, UDim2.fromOffset(RIGHT, y), UDim2.new(1, -RIGHT - EDGE, 0, BOTTLE))
@@ -195,6 +202,7 @@ local function build()
 	end)
 	buildList(surface)
 	buildRight(surface)
+	oddsPanel = OddsPanel.new(menu)
 	gui.Parent = player:WaitForChild("PlayerGui")
 	MenuStack.register(MENU_NAME, function(visible: boolean)
 		gui.Enabled = visible

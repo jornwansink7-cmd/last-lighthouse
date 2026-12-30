@@ -184,11 +184,11 @@ Eerst: `IslandK.fbx` importeren in de lobby (zonder die import zie je gekleurde 
 
 ## Robuxwinkel
 
-Alle 25 producten staan sinds 30-12-2026 op Roblox en hun nummers staan in `Config/Shop`. In Studio opent het koopvenster van Roblox als testaankoop: dat kost niets.
+De eerste 25 producten staan sinds 30-12-2026 op Roblox en hun nummers staan in `Config/Shop`. In Studio opent het koopvenster van Roblox als testaankoop: dat kost niets.
 
 ### Aanmaken op create.roblox.com
 
-De plaatjes staan in de map `assets/products` (512 × 512, een voorbeeld van alle 25 in `assets/previews/products.png`). Alles wat belangrijk is staat binnen de koperen ring, want Roblox kan een plaatje rond afsnijden.
+De plaatjes staan in de map `assets/products` (512 × 512, een voorbeeld van alle 36 in `assets/previews/products.png`). Alles wat belangrijk is staat binnen de koperen ring, want Roblox kan een plaatje rond afsnijden.
 
 Een prijs of tekst veranderen doe je op create.roblox.com bij Monetisatie; pas de prijs daarna ook aan in `Config/Shop`. Een nieuw product zonder nummer (`robloxId = 0`) toont "Binnenkort".
 
@@ -220,8 +220,37 @@ Een prijs of tekst veranderen doe je op create.roblox.com bij Monetisatie; pas d
 | 24 | Developer Product | Groot bedankje | 200 | De titel Beschermer en je naam hoger op het bedankbord. | `Thanks200.png` |
 | 25 | Developer Product | Reuzenbedankje | 500 | De titel Beschermer en je naam bovenaan bij de grootste steun. | `Thanks500.png` |
 
+### Nieuwe producten: coins, Schroot en grote dranken
+
+Maak deze elf aan als **Developer Product** en geef daarna de nummers door; tot dan staat er "Binnenkort".
+
+| Nr | Naam | Prijs | Tekst | Plaatje | Nummer |
+| --- | --- | --- | --- | --- | --- |
+| 26 | Handvol coins | 49 | Coins van 3 gewonnen potjes. Het aantal zie je in de winkel en groeit met je mee. | `CoinsHandful.png` | |
+| 27 | Zak coins | 99 | Coins van 8 gewonnen potjes. Het aantal zie je in de winkel en groeit met je mee. | `CoinsBag.png` | |
+| 28 | Kist coins | 199 | Coins van 20 gewonnen potjes. Het aantal zie je in de winkel en groeit met je mee. | `CoinsChest.png` | |
+| 29 | Bakje Schroot | 49 | 150 Schroot. | `ScrapTray.png` | |
+| 30 | Krat Schroot | 99 | 400 Schroot. | `ScrapCrate.png` | |
+| 31 | Lading Schroot | 199 | 1.000 Schroot. | `ScrapLoad.png` | |
+| 32 | Grote Krachtdrank | 59 | 20% meer schade, 6 potjes lang. | `PotionStrength.png` | |
+| 33 | Grote Levensdrank | 59 | 25% meer HP, 6 potjes lang. | `PotionHealth.png` | |
+| 34 | Grote Muntendrank | 59 | 50% meer coins, 6 potjes lang. | `PotionCoins.png` | |
+| 35 | Grote Schrootdrank | 59 | 50% meer Schroot, 6 potjes lang. | `PotionScrap.png` | |
+| 36 | Grote Geluksdrank | 59 | Betere kansen op attachments en kisten, 6 potjes lang. Alle kansen staan in de winkel onder Details. | `PotionLuck.png` | |
+
+Volgorde, want coins, Schroot en de Geluksdrank zijn voor Roblox "betaalde kans" (paid random items):
+
+1. Publiceer eerst alle vier de places met de knoppen Details erin.
+2. Vul op create.roblox.com de vragenlijst van het spel (Maturity & Compliance) opnieuw in en antwoord dat er betaalde kansitems in zitten.
+3. Maak de producten aan, geef de nummers door en publiceer nog een keer.
+
+Het spel vraagt per speler aan Roblox of betaalde kans mag. Mag het niet (zoals bij jouw account), dan ziet die speler alleen de vier andere dranken.
+
 ### Testen na het invullen en publiceren (alle vier de places tegelijk)
 
+- [ ] Voorraad: op jouw account staan alleen vier dranken. Vraag iemand bij wie het wel mag of hij coins, Schroot en de Geluksdrank ziet.
+- [ ] Smederij, Kraaienmarkt, Tovenaarstoren en Drankenhut (Geluksdrank): de knop Details toont alle kansen.
+- [ ] Met een Geluksdrank zijn de kansen in het locatiemenu hoger en toont het stage-menu een betere kist.
 - [ ] Winkel [B] toont de echte prijzen; kopen opent het venster van Roblox. In het echte spel betaal je echt.
 - [ ] Koop Opstaan op het eiland, ga weg en kom terug: "Je hebt er nog 1" staat er nog.
 - [ ] Koop een pakket of skin, ga weg en kom terug: hij is nog van jou en niet opnieuw te koop.

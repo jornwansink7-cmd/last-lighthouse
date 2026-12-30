@@ -134,7 +134,7 @@ local function build()
 		tabs[page.id] = tab
 	end
 	pages.Pack = ShopPackPage.new(paper, PAGE_TOP, EDGE)
-	pages.Stock = ShopStockPage.new(paper, PAGE_TOP, EDGE)
+	pages.Stock = ShopStockPage.new(board, paper, PAGE_TOP, EDGE)
 	pages.Skins = ShopSkinPage.new(paper, PAGE_TOP, EDGE)
 	pages.Pets = ShopPetPage.new(paper, PAGE_TOP, EDGE)
 	pages.Beam = ShopBeamPage.new(paper, PAGE_TOP, EDGE)

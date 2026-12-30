@@ -62,8 +62,8 @@ def load(path):
     return sets[path]
 
 
-def material(texture=None, glow=None):
-    key = texture or glow
+def material(texture=None, glow=None, paint=None):
+    key = texture or glow or paint + "paint"
     if key not in materials:
         mat = bpy.data.materials.new("Icon")
         mat.use_nodes = True
@@ -75,6 +75,8 @@ def material(texture=None, glow=None):
             image.image = bpy.data.images.load(texture)
             image.interpolation = "Closest"
             tree.links.new(image.outputs[0], shader.inputs["Base Color"])
+        elif paint:
+            shader.inputs["Base Color"].default_value = linear(paint)
         else:
             shader.inputs["Base Color"].default_value = linear(glow)
             shader.inputs["Emission Color"].default_value = linear(glow)
@@ -155,7 +157,140 @@ def stand_up():
     model("lobby/IslandM", "SupportBoard", (0, 0, 6.8 - 10.2 * .8), .8, only=("Heart",))
 
 
+# Things that are no model in the game: blocks of one colour, {(x, y, z): colour}; y is depth, front = -y.
+def blocks(vox, at=(0, 0, 0), size=.2, turn=0, tilt=0):
+    for color in sorted(set(vox.values())):
+        verts, faces = [], []
+        for (i, j, k), c in vox.items():
+            if c != color:
+                continue
+            for axis in range(3):
+                for side in (0, 1):
+                    near = [i, j, k]
+                    near[axis] += side * 2 - 1
+                    if tuple(near) in vox:
+                        continue
+                    a, b = (axis + 1) % 3, (axis + 2) % 3
+                    corners = []
+                    for da, db in ((0, 0), (1, 0), (1, 1), (0, 1)) if side else ((0, 0), (0, 1), (1, 1), (1, 0)):
+                        p = [i, j, k]
+                        p[axis] += side
+                        p[a] += da
+                        p[b] += db
+                        corners.append(tuple(v * size for v in p))
+                    faces.append(tuple(range(len(verts), len(verts) + 4)))
+                    verts += corners
+        mesh = bpy.data.meshes.new("Blocks")
+        mesh.from_pydata(verts, [], faces)
+        mesh.materials.append(material(paint=color))
+        ob = bpy.data.objects.new("Blocks", mesh)
+        ob.matrix_world = Matrix.Translation(at) @ Matrix.Rotation(math.radians(turn), 4, "Z") @ Matrix.Rotation(math.radians(tilt), 4, "X")
+        bpy.context.scene.collection.objects.link(ob)
+
+
+GOLD, GOLD_RIM, GOLD_MARK = "#F0B53C", "#C27F1E", "#FFE28A"
+
+
+def coin():
+    """A round coin standing up, with a little lighthouse on it."""
+    vox = {}
+    for i in range(-7, 7):
+        for k in range(-7, 7):
+            r = math.hypot(i + .5, k + .5)
+            if r < 7.1:
+                for j in (-1, 0):
+                    vox[(i, j, k)] = GOLD_RIM if r > 5.6 else GOLD
+                if r > 5.6:
+                    vox[(i, -2, k)] = GOLD_RIM
+    for i, k in [(i, k) for k in range(-4, 2) for i in (-1, 0)] + [(i, -4) for i in (-2, 1)] + [(i, 2) for i in (-2, -1, 0, 1)] + [(-1, 3), (0, 3)]:
+        vox[(i, -2, k)] = GOLD_MARK
+    return vox
+
+
+def coins(*spots):
+    def draw():
+        for x, y, z, turn, tilt in spots:
+            blocks(coin(), (x, y, z), .2, turn, tilt)
+    return draw
+
+
+def sack():
+    vox = {}
+    for k in range(0, 17):
+        wide = 7.4 - .055 * (k - 5) ** 2 if k < 13 else 3.2 if k == 13 else 4.4 + (k - 14) * .7
+        for i in range(-9, 9):
+            for j in range(-9, 9):
+                if math.hypot(i + .5, j + .5) < wide:
+                    vox[(i, j, k)] = "#8E3B34" if k == 13 else "#C39A63" if (i * 3 + j + k * 5) % 7 else "#B08850"
+    blocks(vox, size=.22)
+    blocks({(i, -1 if j else 0, k): c for (i, j, k), c in coin().items() if j > -2 or c != GOLD_RIM}, (0, -1.75, 1.35), .13)
+    for x, y, turn in ((-.55, -.1, 25), (.5, .2, -30), (0, -.5, 5)):
+        blocks(coin(), (x, y, 4.1), .11, turn, -20)
+    coins((-1.7, -1.2, .16, 20, 90), (1.6, -1.6, .16, 0, 90), (1.8, -1.4, .5, 40, 90))()
+
+
+def coin_chest():
+    model("lobby/Chests", "ChestPirate", scale=1.25)
+    coins((-2.3, -2.6, 1.4, 18, -14), (2.2, -2.9, 1.4, -20, -14), (0, -3.6, .2, 0, 90), (.3, -3.4, .6, 30, 90))()
+
+
+def scrap(*spots):
+    def draw():
+        for role, x, y, z, scale, turn in spots:
+            model("expedition/ExpMapA", role, (x, y, z), scale, turn)
+    return draw
+
+
+# What a potion does, on the front of its bottle.
+SIGNS = {
+    "Strength": ("...#...", "..###..", ".##.##.", "##.#.##", "..###..", ".##.##."),
+    "Health": (".##.##.", "#######", "#######", ".#####.", "..###..", "...#..."),
+    "Coins": ("..###..", ".#...#.", "#..#..#", "#..#..#", ".#...#.", "..###.."),
+    "Scrap": ("..###..", ".#####.", "##...##", "##...##", ".#####.", "..###.."),
+    "Luck": (".##.##.", ".##.##.", "...#...", ".##.##.", ".##.##.", "...#..."),
+}
+
+
+def potion(kind, color, light):
+    def draw():
+        vox = {}
+        for k in range(0, 12):
+            edge = min(k, 11 - k)
+            wide = 5 + min(edge, 2)
+            for i in range(-wide, wide + 1):
+                for j in range(-3, 4):
+                    if abs(j) == 3 and abs(i) > wide - 2:
+                        continue
+                    vox[(i, j, k)] = light if k == 10 or (i <= -5 and k in (7, 8)) else color
+        for k in range(12, 16):
+            for i in range(-2, 3):
+                for j in range(-2, 3):
+                    if abs(i) + abs(j) < 4:
+                        vox[(i, j, k)] = "#BFE0E6" if k < 15 else "#DEB062"
+        for k in range(16, 19):
+            for i in range(-1, 2):
+                for j in range(-1, 2):
+                    vox[(i, j, k)] = "#A5723E"
+        for row, line in enumerate(SIGNS[kind]):
+            for n, mark in enumerate(line):
+                if mark == "#":
+                    vox[(n - 3, -4, 8 - row)] = "#FFF3D2"
+        blocks(vox)
+    return draw
+
+
 ICONS = [
+    ("CoinsHandful", NAVY, FRONT, coins((-1.3, 0, 0, -8, 0), (1.35, .5, -.2, 14, 0), (0, -.9, -1.3, 0, -8))),
+    ("CoinsBag", GREEN, FRONT, sack),
+    ("CoinsChest", PURPLE, FRONT, coin_chest),
+    ("ScrapTray", SEA, FRONT, scrap(("ScrapPile", 0, 0, 0, 1, 0))),
+    ("ScrapCrate", RED, FRONT, scrap(("ScrapCrate", 0, 0, 0, 1, 0))),
+    ("ScrapLoad", NAVY, FRONT, scrap(("ScrapCrate", -1.6, .4, 0, 1, 12), ("ScrapCrate", 1.9, .8, 0, 1, -8), ("ScrapPile", .2, -2.4, 0, .8, 0))),
+    ("PotionStrength", NAVY, FRONT, potion("Strength", "#C43E34", "#EE7A66")),
+    ("PotionHealth", GREEN, FRONT, potion("Health", "#D6689C", "#F3A3C6")),
+    ("PotionCoins", PURPLE, FRONT, potion("Coins", "#E2AC3A", "#FFD97A")),
+    ("PotionScrap", SAND, FRONT, potion("Scrap", "#4884BE", "#86B8E6")),
+    ("PotionLuck", RED, FRONT, potion("Luck", "#4FA24D", "#8FD986")),
     ("MoreSpace", SAND, FRONT, more_space),
     ("Vip", NIGHT, SIDE, skin("Vip")),
     ("StandUp", GREEN, FRONT, stand_up),

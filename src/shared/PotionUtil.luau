@@ -5,6 +5,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local CoinUtil = require(ReplicatedStorage.Shared.CoinUtil)
+local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Potions = require(ReplicatedStorage.Shared.Config.Potions)
 
@@ -57,6 +58,16 @@ end
 -- Whether a large potion from the Robux shop can be drunk now.
 function PotionUtil.canDrink(state: State, kind: string): boolean
 	return not PotionUtil.replaces(state, kind) and PotionUtil.after(state, kind, "Large") ~= nil
+end
+
+-- The luck potion in Story: the difficulty of the chest you win, and the chance (0-1) of one more.
+function PotionUtil.luckyChest(difficultyId: string): (string, number)
+	local index = table.find(Difficulty.order, difficultyId) or 1
+	local better = Difficulty.order[index + 1]
+	if better then
+		return better, 0
+	end
+	return difficultyId, Potions.extraChest
 end
 
 function PotionUtil.matchesText(matches: number): string

@@ -17,6 +17,7 @@ local ShopUtil = require(ReplicatedStorage.Shared.ShopUtil)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local UiImages = require(ReplicatedStorage.Shared.Config.UiImages)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
+local OddsPanel = require(script.Parent.OddsPanel)
 local ShopParts = require(script.Parent.ShopParts)
 
 local colors = Theme.post.colors
@@ -31,9 +32,10 @@ local ShopStockPage = {}
 
 type Card = { item: Shop.Item, frame: Frame, amount: TextLabel?, status: TextLabel?, buy: TextButton }
 
-function ShopStockPage.new(parent: Frame, top: number, edge: number): ShopParts.Page
+function ShopStockPage.new(board: Frame, parent: Frame, top: number, edge: number): ShopParts.Page
 	local root = ShopParts.page(parent, "StockPage", top, edge)
 	local cards: { Card } = {}
+	local panel = OddsPanel.new(board)
 	local columns: { [string]: Frame } = {}
 
 	for index, column in COLUMNS do
@@ -67,9 +69,17 @@ function ShopStockPage.new(parent: Frame, top: number, edge: number): ShopParts.
 				buy.Position = UDim2.new(1, -12, 0.5, 0)
 				buy.AnchorPoint = Vector2.new(1, 0.5)
 				local name = PostKit.text(card, "Name", item.displayName:gsub("^Grote ", ""), 20, colors.ink, true)
-				name.Position = UDim2.fromOffset(18, 6)
+				name.Position = UDim2.fromOffset(18, if item.chance then 2 else 6)
 				name.Size = UDim2.new(1, -(BUTTON.X + 36), 0, 24)
-				entry.status = PostKit.paragraph(card, "Info", 15, colors.inkMuted, UDim2.fromOffset(18, 30), UDim2.new(1, -(BUTTON.X + 36), 1, -36))
+				local status = PostKit.paragraph(card, "Info", 15, colors.inkMuted, UDim2.fromOffset(18, 30), UDim2.new(1, -(BUTTON.X + 36), 1, -36))
+				entry.status = status
+				if item.chance then -- all odds before you pay; the text goes on one line above it
+					status.Size = UDim2.new(1, -(BUTTON.X + 36), 0, 18)
+					status.Position = UDim2.fromOffset(18, 26)
+					OddsPanel.button(card, UDim2.new(0, 18, 1, -32), function()
+						OddsPanel.openLuck(panel)
+					end)
+				end
 			else
 				local mark = Relief.icon(card, "Icon", if item.coins then UiImages.sprites.coin else UiImages.sprites.scrap, UDim2.fromOffset(38, 38), UDim2.fromOffset(44, 46))
 				mark.AnchorPoint = Vector2.new(0.5, 0.5)

@@ -18,6 +18,8 @@ local GameState = require(ReplicatedStorage.Shared.GameState)
 local Lobby = require(ReplicatedStorage.Shared.Config.Lobby)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local ModelWindow = require(ReplicatedStorage.Shared.ModelWindow)
+local OddsPanel = require(script.Parent.OddsPanel)
+local OddsUtil = require(ReplicatedStorage.Shared.OddsUtil)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local Relief = require(ReplicatedStorage.Shared.Relief)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
@@ -63,6 +65,7 @@ local noteLabel: TextLabel
 local openButton: TextButton
 local buyButton: TextButton
 local rows: { Row } = {}
+local oddsPanel: OddsPanel.Panel
 local preview: ViewportFrame
 local turnPreview: ((angle: number) -> ())? = nil
 local previewStage = 0 -- the chest in the big window
@@ -82,11 +85,6 @@ end
 
 local function cleared(): number
 	return getNumber(PlayerAttr.StoryStageCleared)
-end
-
--- "4,5%"; rounded to one decimal, but never "0%"
-local function percentText(percent: number): string
-	return `{(string.gsub(tostring(math.max(math.round(percent * 10) / 10, 0.1)), "%.", ","))}%`
 end
 
 -- The big chest next to the note, as soon as it has loaded.
@@ -138,7 +136,7 @@ local function refreshDetail(counts: ChestUtil.Counts)
 	placeLabel.Text = `Haal stage {selected}, {StoryStages.list[selected].displayName}{if normal then "" else `, op {modeName}`}, en je krijgt er {if ChestUtil.clearReward(selected) > 1 then "twee" else "één"}. Elke keer opnieuw.`
 	for tierId, cell in oddsCells do
 		local percent = odds[tierId]
-		cell.percent.Text = if percent then percentText(percent) else "–"
+		cell.percent.Text = if percent then OddsUtil.percent(percent) else "–"
 		cell.percent.TextColor3 = if percent then colors.ink else colors.inkMuted
 		cell.frame.BackgroundColor3 = if percent then colors.card else colors.paperDark
 		Relief.setSunken(cell.frame, percent == nil)
@@ -287,10 +285,25 @@ local function buildDetail(surface: Frame)
 	countLabel.AnchorPoint = Vector2.new(1, 0)
 	countLabel.Position = UDim2.new(1, -EDGE, 0, y)
 	countLabel.Size = UDim2.fromOffset(200, 36)
-	placeLabel = PostKit.paragraph(sheet, "Place", 17, colors.ink, UDim2.fromOffset(EDGE, y + 40), UDim2.new(1, -EDGE * 2, 0, 38))
+	placeLabel = PostKit.paragraph(sheet, "Place", 17, colors.ink, UDim2.fromOffset(EDGE, y + 36), UDim2.new(1, -EDGE * 2, 0, 38))
 	local title = PostKit.text(sheet, "OddsTitle", "Kans op een wapen van tier", 16, colors.inkMuted)
 	title.Position = UDim2.fromOffset(EDGE, y + 84)
-	title.Size = UDim2.new(1, -EDGE * 2, 0, 20)
+	title.Size = UDim2.new(1, -EDGE * 2 - 130, 0, 20)
+	OddsPanel.button(sheet, UDim2.new(1, -EDGE - 112, 0, y + 74), function()
+		local names = {}
+		for _, difficultyId in Difficulty.order do
+			table.insert(names, Difficulty.list[difficultyId].displayName)
+		end
+		local stage = selected
+		oddsPanel.open({
+			title = `{ChestUtil.displayName(stage)}: alle kansen`,
+			tabs = names,
+			tab = table.find(Difficulty.order, selectedMode) or 1,
+			sheet = function(tab: number): OddsUtil.Sheet
+				return OddsUtil.chest(stage, Difficulty.order[tab], UiKit.formatNumber(ChestUtil.refund(stage)))
+			end,
+		})
+	end)
 
 	local odds = UiKit.frame(sheet, "Odds", colors.paper, UDim2.fromOffset(EDGE, y + 108), UDim2.new(1, -EDGE * 2, 0, 74))
 	for index, tierId in WeaponTiers.order do
@@ -351,6 +364,7 @@ local function build()
 	end)
 	buildList(surface)
 	buildDetail(surface)
+	oddsPanel = OddsPanel.new(board)
 	gui.Parent = player:WaitForChild("PlayerGui")
 	MenuStack.register(MENU_NAME, function(visible: boolean)
 		gui.Enabled = visible

@@ -20,10 +20,12 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Reroll = require(ReplicatedStorage.Shared.Config.Reroll)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
+local OddsUtil = require(ReplicatedStorage.Shared.OddsUtil)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local WeaponTiers = require(ReplicatedStorage.Shared.Config.WeaponTiers)
 local AttachmentPicker = require(script.Parent.AttachmentPicker)
+local OddsPanel = require(script.Parent.OddsPanel)
 local CrowTrader = require(script.Parent.CrowTrader)
 
 type Attachment = AttachmentUtil.Attachment
@@ -157,6 +159,28 @@ local function showResult(old: Attachment, new: Attachment, mode: string)
 	CrowMarketController.refresh()
 end
 
+-- Every outcome of the three ways, for the rarity of the chosen attachment (or another one).
+local function openOdds(panel: OddsPanel.Panel)
+	local attachment = if selectedId then AttachmentUtil.find(AttachmentUtil.forPlayer(player), selectedId) else nil
+	local tabs, choices = {}, {}
+	for _, mode in Reroll.modes do
+		table.insert(tabs, Reroll.modeNames[mode])
+	end
+	for _, rarityId in Attachments.rarityOrder do
+		table.insert(choices, Attachments.rarities[rarityId].displayName)
+	end
+	panel.open({
+		title = "Kraaienmarkt: alle kansen",
+		tabs = tabs,
+		tab = 1,
+		choices = choices,
+		choice = if attachment then AttachmentUtil.rarityRank(attachment.rarity) else 1,
+		sheet = function(tab: number, choice: number): OddsUtil.Sheet
+			return OddsUtil.reroll(Attachments.rarityOrder[choice], Reroll.modes[tab])
+		end,
+	})
+end
+
 local function build()
 	gui = Instance.new("ScreenGui")
 	gui.Name = "CrowMarket"
@@ -190,6 +214,12 @@ local function build()
 		y += MODE_ROW + 8
 	end
 	outcome = AttachmentPicker.newOutcome(surface, y + 6)
+	local panel = OddsPanel.new(menu)
+	OddsPanel.button(surface, UDim2.fromOffset(AttachmentPicker.RIGHT, 22), function()
+		if not rolling then
+			openOdds(panel)
+		end
+	end)
 
 	gui.Parent = player:WaitForChild("PlayerGui")
 	MenuStack.register(MENU_NAME, function(visible: boolean)

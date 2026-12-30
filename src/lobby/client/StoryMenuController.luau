@@ -18,6 +18,7 @@ local UiImages = require(ReplicatedStorage.Shared.Config.UiImages)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local CoinUtil = require(ReplicatedStorage.Shared.CoinUtil)
 local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
+local PotionUtil = require(ReplicatedStorage.Shared.PotionUtil)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local ChestUtil = require(ReplicatedStorage.Shared.ChestUtil)
 local StoryProgress = require(ReplicatedStorage.Shared.StoryProgress)
@@ -75,12 +76,21 @@ end
 -- What finishing the stage gives: its weapon chest, coins hidden there, a clue.
 local function rewardRows(stage: number, config: StoryStages.StageConfig): { ChartMenu.ListRow }
 	local rows: { ChartMenu.ListRow } = {}
-	local difficulty = Difficulty.story[selectedDifficulty]
+	-- With a luck potion you win a better chest (or maybe one more).
+	local lucky = PotionUtil.decode(player:GetAttribute(PlayerAttr.Potion)).kind == "Luck"
+	local chestId, extra = selectedDifficulty, 0
+	if lucky then
+		chestId, extra = PotionUtil.luckyChest(selectedDifficulty)
+	end
+	local difficulty = Difficulty.story[chestId]
 	table.insert(rows, {
-		text = ChestUtil.displayName(stage, selectedDifficulty),
+		text = ChestUtil.displayName(stage, chestId),
 		value = `{ChestUtil.clearReward(stage)}× per keer`,
 		color = difficulty.color,
 	})
+	if extra > 0 then
+		table.insert(rows, { text = "Extra kist (Geluksdrank)", value = `{math.round(extra * 100)}% kans`, color = difficulty.color })
+	end
 	if difficulty.tierUp > 0 then
 		table.insert(rows, { text = "Wapen één tier hoger", value = `{math.round(difficulty.tierUp * 100)}% kans`, color = difficulty.color })
 	end
@@ -209,7 +219,7 @@ function StoryMenuController:Start()
 	build()
 	refresh()
 	Remotes.get("OpenStoryMenu").OnClientEvent:Connect(open)
-	for _, attribute in { PlayerAttr.StoryStageCleared, PlayerAttr.StoryModes, PlayerAttr.UpgradesBought, PlayerAttr.PartyMembers } do
+	for _, attribute in { PlayerAttr.StoryStageCleared, PlayerAttr.StoryModes, PlayerAttr.UpgradesBought, PlayerAttr.PartyMembers, PlayerAttr.Potion } do
 		player:GetAttributeChangedSignal(attribute):Connect(refresh)
 	end
 end

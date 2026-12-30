@@ -57,14 +57,16 @@ end
 
 -- The chance of every rarity (percent) for winning this location (its number) on this difficulty.
 -- `luck` (default 1) multiplies the chances of the better ones (Attachments.luckFrom).
-function AttachmentUtil.chances(location: number, difficultyId: string, luck: number?): { [string]: number }
+-- `top`: nothing better than this rarity.
+function AttachmentUtil.chances(location: number, difficultyId: string, luck: number?, top: string?): { [string]: number }
 	local base = groupChances(location, difficultyId)
 	local better = table.find(Attachments.rarityOrder, Attachments.luckFrom) or 1
+	local last = if top then AttachmentUtil.rarityRank(top) else #Attachments.rarityOrder
 	local result: { [string]: number } = {}
 	local total = 0
 	for index, rarityId in Attachments.rarityOrder do
 		local up = math.max(index - better + 1, 0)
-		result[rarityId] = base[rarityId] * (luck or 1) ^ (Attachments.luckStep * up)
+		result[rarityId] = if index > last then 0 else base[rarityId] * (luck or 1) ^ (Attachments.luckStep * up)
 		total += result[rarityId]
 	end
 	for rarityId, chance in result do
@@ -74,10 +76,7 @@ function AttachmentUtil.chances(location: number, difficultyId: string, luck: nu
 end
 
 local function pickRarity(location: number, difficultyId: string, random: Random, luck: number?, top: string?): string
-	local chances = AttachmentUtil.chances(location, difficultyId, luck)
-	for index = AttachmentUtil.rarityRank(top or "") + 1, if top then #Attachments.rarityOrder else 0 do
-		chances[Attachments.rarityOrder[index]] = 0
-	end
+	local chances = AttachmentUtil.chances(location, difficultyId, luck, top)
 	local total = 0
 	for _, rarityId in Attachments.rarityOrder do
 		total += chances[rarityId] or 0
@@ -207,19 +206,26 @@ local function pickWeighted(keys: { any }, chances: { [any]: number }, random: R
 	return keys[#keys]
 end
 
--- The rarity after a reroll: a step up or down (Config/Reroll.rarityShift), stopping at Common and topRarity.
-function AttachmentUtil.rerollRarity(rarityId: string, random: Random): string
-	local shifts: { number } = {}
-	for shift in Reroll.rarityShift do
-		table.insert(shifts, shift)
-	end
-	table.sort(shifts)
-	local shift = pickWeighted(shifts, Reroll.rarityShift, random) :: number
+-- The chance of every rarity after a reroll, in percent: steps up or down (Config/Reroll.rarityShift),
+-- stopping at Common and topRarity.
+function AttachmentUtil.rerollChances(rarityId: string): { [string]: number }
 	local order = Attachments.rarityOrder
 	local current = table.find(order, rarityId) or 1
 	local top = math.max(AttachmentUtil.rarityRank(Reroll.topRarity), current)
-	local index = math.clamp(current + shift, 1, top)
-	return order[index]
+	local total = 0
+	for _, chance in Reroll.rarityShift do
+		total += chance
+	end
+	local result: { [string]: number } = {}
+	for shift, chance in Reroll.rarityShift do
+		local id = order[math.clamp(current + shift, 1, top)]
+		result[id] = (result[id] or 0) + chance / total * 100
+	end
+	return result
+end
+
+function AttachmentUtil.rerollRarity(rarityId: string, random: Random): string
+	return pickWeighted(Attachments.rarityOrder, AttachmentUtil.rerollChances(rarityId), random) :: string
 end
 
 -- The attachment after a reroll at the crow trader (same id and slot). Tier: a new tier, the bonus
