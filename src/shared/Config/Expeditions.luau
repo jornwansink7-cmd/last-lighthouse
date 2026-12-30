@@ -57,7 +57,7 @@ local Expeditions = {
 		Wreck = { min = 9, max = 14, displayName = "Wrak" },
 		Safe = { min = 45, max = 65, displayName = "Kluis" }, -- the boss guards these
 	} :: { [string]: LootKind },
-	searchTime = 4, -- seconds holding the prompt
+	searchTime = 1.5, -- seconds holding the prompt
 	promptDistance = 9, -- studs
 	noiseChance = 0.25, -- chance a search brings a group to that spot
 	noiseGroupSize = 3,
