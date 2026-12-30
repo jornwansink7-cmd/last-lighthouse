@@ -119,7 +119,7 @@ local Themes: { [string]: ThemeConfig } = {
 	StoryCoast = night({ sky = rgb(35, 40, 85), mist = rgb(70, 90, 140), tint = rgb(220, 235, 255), water = TURQUOISE }),
 	StorySwamp = night({ sky = rgb(25, 40, 30), mist = rgb(80, 110, 70), tint = rgb(230, 255, 210), water = rgb(120, 220, 90), density = 0.55 }),
 	StoryMine = night({ sky = rgb(20, 18, 25), mist = rgb(60, 50, 45), tint = rgb(255, 235, 210), water = rgb(70, 160, 170), lanterns = { WARM }, density = 0.5 }),
-	StoryTown = night({ sky = rgb(35, 35, 55), mist = rgb(90, 90, 110), tint = rgb(225, 230, 245), water = TURQUOISE, lanterns = { WARM, rgb(255, 120, 80) } }),
+	StoryTown = night({ sky = rgb(80, 94, 136), mist = rgb(84, 98, 130), tint = rgb(240, 244, 255), water = rgb(60, 130, 160), lanterns = { rgb(255, 200, 130) }, ambient = rgb(62, 72, 104), brightness = 2.6, density = 0.32, bloom = 0.5, saturation = 0.05, contrast = 0.06, exposure = 0.03 }),
 	StoryMist = night({ sky = rgb(55, 60, 75), mist = rgb(170, 175, 190), tint = rgb(230, 235, 245), water = rgb(130, 200, 210), density = 0.75, saturation = -0.15 }),
 }
 

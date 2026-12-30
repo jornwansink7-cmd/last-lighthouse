@@ -557,6 +557,45 @@ def ny_(nx,nz): return (-nz,nx)
 #   step Grate  pick the lock of the sewer gate on the square
 #   step Boss   defeat De Rioolreus in the hall (Zone4)
 
+# What stands in the streets of stage 10 (assets/blender/story_map_shapes_j.py): model, x, z, facing, and the
+# half width and depth and the height of its collision block (0 = you walk through or over it).
+TOWN_THINGS=[
+    # the market on the square, and the captain who fell
+    ("StallRed",-14.5,-21.5,0,(4,2.3,7)),("StallBlue",9.5,-21.5,0,(4,2.3,7)),("StallBroken",33.4,20.5,270,(4,2.4,2)),("HandCart",-12.5,-30,25,(2.6,1,3)),("FallenStatue",27,-17.5,180,(2.4,2.4,5.5)),
+    # the tram beside its rails
+    ("TownTram",61,-66,3,(13,3.2,10)),
+    # wrecks and rubble
+    ("TownVan",-86,-36,8,(2.6,5,6)),("TownVan",30.6,50,184,(2.6,5,6)),("TownVan",30,-104,70,(2.6,5,6)),("BurntCar",85.6,-20,172,(2.6,4.5,4)),("BurntCar",-85.8,-9,170,(2.6,4.5,4)),("BurntCar",-76,-108,40,(2.6,4.5,4)),
+    ("TownRubble",-69,-49.4,20,(3,2.4,1.5)),("TownRubble",86,-52,60,(3,2.4,1.5)),("TownRubble",33,58,110,(3,2.4,1.5)),("TownRubble",-86.4,4,200,(3,2.4,1.5)),("TownRubble",72,-112,0,(3,2.4,1.5)),
+    ("TownBarrier",-24,68,180,(3.4,0.8,3.6)),("TownBarrier",24,68,180,(3.4,0.8,3.6)),("TownBarrier",15.5,-51.4,10,(3.4,0.8,3.6)),("TownBarrier",-86,-50,60,(3.4,0.8,3.6)),
+    # trees between the houses
+    ("TownTree",-53,-50.4,0,(0.6,0.6,8)),("TownTree",33.6,-50.4,70,(0.6,0.6,8)),("TownTreeDry",53,-50.4,30,(0.6,0.6,8)),("TownTreeDry",-40,-66.8,120,(0.6,0.6,8)),("TownTree",38,-66.6,200,(0.6,0.6,8)),
+    ("TownTreeDry",-86.4,-20,0,(0.6,0.6,8)),("TownTree",86.2,-37,50,(0.6,0.6,8)),("TownTree",-54,-7.6,0,(0.6,0.6,8)),("TownTreeDry",54,7.8,90,(0.6,0.6,8)),("TownTree",-33.6,26,40,(0.6,0.6,8)),
+    ("TownTree",-26,-108,10,(0.6,0.6,8)),("TownTreeDry",48,-108,80,(0.6,0.6,8)),
+    # the quay
+    ("QuayCrane",-46,-114,180,(3.4,3.4,9)),("FishCrates",-30,-118.4,10,(3,1.5,2.5)),("FishCrates",20,-118.6,-15,(3,1.5,2.5)),("FishCrates",-62,-119,100,(3,1.5,2.5)),("FishCrates",50,-119,170,(3,1.5,2.5)),
+]
+
+def street_things(props,deco,top,road):
+    for name,x,z,face,(w,d,h) in TOWN_THINGS:
+        y=top if road(x,z)<0 or (abs(x)<32 and -24<z<12) else top+0.5
+        def blocks(f,size=(w*2,h,d*2)): return [f.part("Block",size,(0,size[1]/2,0),c(110,100,92),WOOD)]
+        props.append(prop(name,x,y,z,face%360,blocks))
+    for n in range(15):                                          # the rails of the tram, up to where it left them
+        x=-72+n*8
+        if not -8<x<8: deco.append(model("Rails",[part("Rail",(8,0.1,0.4),(x,top+0.05,-58+s*2.1),c(90,92,98),METAL,props=GHOST) for s in (-1,1)]+[dress("TramRails",x,top,-58)]))
+    # over the streets: washing lines and cables with lamps, from wall to wall (x, z, turn, height, length)
+    for name,x,z,turn,y,length in [("LampLine",0,-109,0,13,19),("WashLine",0,-90,0,13,19),("LampLine",0,-70,0,13,19),("WashLine",-46,-60,90,13,21),("LampLine",24,-60,90,14,21),("WashLine",61,-6,90,12,19),
+                                   ("LampLine",-62,-1,90,12,19),("WashLine",0,30,0,11,0)]:
+        if length: deco.append(model("Line",[part("Cable",(length if turn==0 else 0.15,0.15,0.15 if turn==0 else length),(x,top+y+1.8,z),c(60,56,50),WOOD,props=GHOST),dress(name,x,top+y,z,turn,scale=(length/16,1,1))]))
+    puddles=random.Random(12); n=0
+    while n<16:                                                   # puddles in the hollows of the road
+        x,z=puddles.uniform(-82,82),puddles.uniform(-116,56)
+        if road(x,z)>-3 or (abs(x)<34 and -26<z<44): continue
+        n+=1; deco.append(model("Puddle",[part("Water",(4,0.06,3),(x,top+0.04,z),c(70,90,110),GLASS,props=dict(GHOST,Transparency=0.4)),dress("TownPuddle",x,top,z,puddles.uniform(0,360))]))
+    deco.append(model("SunkBoat",[part("Hull",(12,3,4),(34,-1,-140),c(70,110,150),WOOD,tilt=0),dress("SunkBoat",34,-3.2,-140,190)]))
+    deco.append(model("SunkBoat",[part("Hull",(12,3,4),(-24,-1.4,-146),c(70,110,150),WOOD),dress("SunkBoat",-24,-3.8,-146,25)]))
+
 def stage10():
     rng=random.Random(1010)
     TOP=2; LOW=-26; CEIL=-4; ROOF=20
@@ -652,30 +691,45 @@ def stage10():
         return blocks
     # one model per height, so the voxel models fit (TownHouseA = 16 high, TownHouseB = 23)
     fronts=[(-96,-44,270),(-96,-28,270),(-96,-12,270),(96,-44,90),(96,-28,90),(96,-12,90),(-62,-76,0),(-46,-76,0),(-30,-76,0),(30,-76,0),(46,-76,0),(62,-76,0),
-            (-24,-44,180),(-62,-44,180),(24,-44,180),(62,-44,180),(-62,-16,0),(-46,-16,0),(46,-16,0),(62,-16,0),(-64,14,180),(64,14,180),(-40,34,90),(-40,50,90),(40,34,270),(40,50,270)]
+            (-24,-44,180),(-62,-44,180),(24,-44,180),(62,-44,180),(-62,-16,0),(-46,-16,0),(46,-16,0),(62,-16,0),(-64,14,180),(64,14,180),(-40,34,90),(-40,50,90),(40,34,270),(40,50,270),
+            (-36,-89,180),(-52,-89,180),(-68,-89,180),(36,-89,180),(52,-89,180),(68,-89,180)]
+    # what each of them looks like (story_map_shapes_b.py and _j.py): never two of a kind side by side
+    kinds="Hoist Steps Burnt Steps Ruin Hotel Steps B Hoist Fish A Steps Hotel Ruin Steps Hoist B Steps Fish Burnt Hotel Hoist Steps Ruin Burnt Steps Hoist Fish Steps Steps Hotel Hoist".split()
+    HEIGHTS={"A":16,"B":23,"Steps":17,"Hotel":26,"Fish":13,"Hoist":21,"Ruin":8,"Burnt":13}
+    WALLS={"A":c(112,116,126),"B":c(126,96,86),"Steps":c(110,120,136),"Hotel":c(180,170,146),"Fish":c(200,196,182),"Hoist":c(128,80,64),"Ruin":c(170,148,112),"Burnt":c(64,56,52)}
+    signs=[]
     for i,(x,z,face) in enumerate(fronts):
-        big=i%3==1; props.append(prop("TownHouseB" if big else "TownHouseA",x,TOP+0.5,z,face%360,front_blocks(23 if big else 16,c(126,96,86) if big else c(112,116,126))))
+        kind=kinds[i]; props.append(prop(("TownHouse" if len(kind)==1 else "Front")+kind,x,TOP+0.5,z,face%360,front_blocks(HEIGHTS[kind],WALLS[kind])))
+        if kind in ("Steps","Hoist") and i%2==0:
+            f=Frame(x,TOP+0.5,z,face); sx,sy,sz=f.at(-0.2 if kind=="Steps" else 3.4,8,5.6); signs.append(model("Sign",[f.part("Board",(0.3,3,2.6),(-0.2 if kind=="Steps" else 3.4,9.5,7.4),WOOD_DARK,WOOD,props=GHOST),dress("SignMug" if i%4 else "SignAnchor",sx,sy,sz,face)]))
     def block_blocks(f):
         return [f.part("Car",(4.4,2.4,9),(0,1.9,0),c(120,60,54),METAL),f.part("Top",(4,1.8,4.6),(0,3.9,-0.4),c(60,70,80),GLASS)]+[f.part("Wheel",(0.8,1.6,1.6),(a*2,0.8,b*2.8),c(36,36,40),PLASTIC) for a in (-1,1) for b in (-1,1)]
-    for (x,z,face) in [(5,-50,5),(-34,-62,86),(52,-62.2,94),(-60,4.6,70),(66,-4.6,110),(-4,-40,160),(-28.2,46,10)]: props.append(prop("TownWreck",x,TOP,z,face,block_blocks))
+    for (x,z,face) in [(5.4,-47,5),(-34,-63.4,86),(66,-5.4,96),(-5.4,-38,170),(-29.6,46,10)]: props.append(prop("TownWreck",x,TOP,z,face,block_blocks))
     deco.append(model("Fountain",[cylinder("Fountain",1.6,6,(-20,TOP+0.8,-8),STONE,COBBLE),cylinder("FountainTop",4,1.2,(-20,TOP+2.6,-8),STONE,COBBLE),dress("Fountain",-20,TOP,-8)]))
-    for (x,z,t) in [(18,-14,20),(24,4,-10),(-12,4,40)]: deco.append(model("Crate",[part("Crate",(2.6,2.4,2.6),(x,TOP+1.2,z),c(150,118,74),WOOD,turn=t),dress("Crate",x,TOP,z,t)]))
+    for (x,z,t) in [(29,3,-10),(-9,-17,40),(-20,-17.4,15)]: deco.append(model("Crate",[part("Crate",(2.6,2.4,2.6),(x,TOP+1.2,z),c(150,118,74),WOOD,turn=t),dress("Crate",x,TOP,z,t)]))
     # what is left on the pavements
     def bench_blocks(f): return [f.part("Seat",(5.5,1.5,1.5),(0,0.75,0),WOOD_C,WOOD)]
     def planter_blocks(f): return [f.part("Tub",(4.5,2,4.5),(0,1,0),STONE,COBBLE),f.part("Trunk",(1,6,1),(0,5,0),WOOD_DARK,WOOD)]
     def weed_blocks(f): return [f.part("Weeds",(1.6,1.4,1.6),(0,0.7,0),c(110,140,70),GRASS,props=GHOST)]
-    for (x,z,face) in [(-28,-20,45),(28,-20,-45),(-11,-22,0),(29,9,-90)]: props.append(prop("TownBench",x,TOP,z,face,bench_blocks))
-    for (x,z) in [(14,-21),(-29,-6),(15,9)]: props.append(prop("TownPlanter",x,TOP,z,0,planter_blocks))
+    for (x,z,face) in [(-28,-20,45),(30,-9,-90),(29,9,-90)]: props.append(prop("TownBench",x,TOP,z,face,bench_blocks))
+    for (x,z) in [(-29.5,-9),(15.5,9.6)]: props.append(prop("TownPlanter",x,TOP,z,0,planter_blocks))
+    street_things(props,deco,TOP,road)
+    deco+=signs
     weeds=random.Random(10); n=0
     spots=[(x,z) for _,_,(x,z),_,_ in homes]+[(x,z) for x,z,_ in fronts]
     while n<44:
         x,z=weeds.uniform(-100,100),weeds.uniform(-118,60)
         if city_h(x,z) is None or abs(road(x,z))>1.6 or in_rect(x,z,SQUARE,1) or any(abs(x-a)<11 and abs(z-b)<11 for a,b in spots): continue
         n+=1; props.append(prop("StreetWeeds",x,city_h(x,z),z,weeds.uniform(0,360),weed_blocks))
+    green=random.Random(21); n=0
+    while n<20:                                                   # bushes along the walls, clear of the street
+        x,z=green.uniform(-98,98),green.uniform(-116,60); off=road(x,z)
+        if city_h(x,z) is None or not 2.6<off<9 or in_rect(x,z,SQUARE,3) or in_rect(x,z,(-18,18,10,75),2) or any(abs(x-a)<9.5 and abs(z-b)<9.5 for a,b in spots) or any(math.hypot(x-t[1],z-t[2])<max(t[4][:2])+3 for t in TOWN_THINGS): continue
+        n+=1; props.append(prop("TownBush",x,city_h(x,z),z,green.uniform(0,360),lambda f: [f.part("Leaves",(3,2,2.6),(0,1,0),c(90,130,70),GRASS,props=GHOST)]))
     for i,(x,z) in enumerate([(-8.6,-112),(8.6,-92),(-8.6,-72),(8.6,-50),(-8.6,-34),(-30,-50),(34,-65),(-56,-65),(60,-50),(-30,-20),(30,-20),(-30,10),(30,10),(-50,7),(54,-7),(-84,-30),(84,-30),(-18,34),(18,34)]):
         
         close=any(math.hypot(x-a,z-b)<14 for _,_,(a,b),_,_ in homes)     # right in front of a house: softer, or the shop signs burn out
-        lanterns.append(lantern(f"Lantern{i+1}",x,TOP+0.5,z,WARM if i%3 else c(255,120,80),0.45 if close else 1.6))
+        lanterns.append(lantern(f"Lantern{i+1}",x,TOP+0.5,z,WARM,0.45 if close else 1))
     quay=[model("Bollard",[part("Bollard",(1.4,1.8,1.4),(x,TOP+1.4,-122),c(50,50,56),METAL),dress("Bollard",x,TOP+0.5,-122)]) for x in range(-100,101,20) if abs(x)>12]
     quay+=[pier(26,1.5,-136)]
     walls=[wall("Wall",(2,60,290),(s*111,25,10)) for s in (-1,1)]+[wall("Wall",(100,40,1),(s*57,20,-124)) for s in (-1,1)]+[wall("Wall",(224,60,2),(0,25,150))]

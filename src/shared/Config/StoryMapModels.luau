@@ -20,6 +20,7 @@ local StoryMapModels = {
 		StoryMapG = "rbxassetid://139042059341069", -- assets/models/story/StoryMapG.fbx: small things (Config/BlockModels)
 		StoryMapH = "rbxassetid://100226853805395", -- assets/models/story/StoryMapH.fbx: planks, walks, ropes, stones, tables, lamps and the rest of BlockModels
 		StoryMapI = "rbxassetid://98751296441723", -- assets/models/story/StoryMapI.fbx: the survivors, footprints, float
+		StoryMapJ = "rbxassetid://133940824203882", -- assets/models/story/StoryMapJ.fbx: same colours as StoryMapF, so its texture fits
 	} :: { [string]: string },
 	-- which set each model belongs to
 	sets = {} :: { [string]: string },
@@ -105,6 +106,15 @@ local SET_I = { -- assets/blender/story_map_shapes_i.py: Config/Survivors and Bl
 }
 for _, id in SET_I do
 	StoryMapModels.sets[id] = "StoryMapI"
+end
+
+local SET_J = { -- assets/blender/story_map_shapes_j.py: more of the town of stage 10
+	"FrontSteps", "FrontHotel", "FrontFish", "FrontHoist", "FrontRuin", "FrontBurnt", "StallRed", "StallBlue", "StallBroken",
+	"HandCart", "TownTram", "TramRails", "FallenStatue", "WashLine", "LampLine", "TownRubble", "TownBarrier", "TownVan", "BurntCar",
+	"TownTree", "TownTreeDry", "TownBush", "TownPuddle", "SignMug", "SignAnchor", "QuayCrane", "SunkBoat", "FishCrates",
+}
+for _, id in SET_J do
+	StoryMapModels.sets[id] = "StoryMapJ"
 end
 
 -- The texture for a model ("" when its set is not imported).
