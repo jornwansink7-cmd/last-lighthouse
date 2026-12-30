@@ -114,7 +114,7 @@ Eerst: `IslandH.fbx` importeren in de lobby en de ids aan Claude geven (zonder d
 - [ ] Druk E bij de tovenaar: het menu opent met al je attachments.
 - [ ] Kies een attachment en klik Betoveren: de uitkomst draait, landt in een kleur, de tovenaar heft zijn staf met vonken, je hoort een klokkenspel. De Schroot gaat eraf (Zeldzaam 130, Mythisch 340).
 - [ ] Een Zeldzaam attachment met een betovering: Betoveren zegt "Geen plek vrij". Leegmaken (52) maakt de plek weer vrij.
-- [ ] Een Mythisch attachment heeft twee plekken.
+- [ ] Een Mythisch attachment heeft twee plekken, een Goddelijk drie (Goddelijk krijg je alleen door te winnen op Nightmare).
 - [ ] Zet het betoverde attachment op een wapen in de werkbank: het wapen geeft gekleurde vonkjes, ook in Verdedigen en bij een andere speler.
 - [ ] In een potje: vijanden branden (Vuur), krijgen sneeuwvlokjes (IJs), groene belletjes (Gif), een flits met zap-geluid (Bliksem), sterren boven hun hoofd (Verdoven) of een stoomwolk met gesis (Stoom).
 - [ ] Met twee spelers: Heilig licht (Licht + Bloeddorst) geneest ook je teamgenoot bij een kill.
