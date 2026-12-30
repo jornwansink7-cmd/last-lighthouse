@@ -3,6 +3,8 @@
 -- goes through rock in a mine or a sewer. A map with a folder Map.Nav gets a graph instead:
 --   Map.Nav.<name>        a part at walking height (about 3.5 studs above the floor)
 --   Map.Nav.<name>.Links  StringValue: names of the nodes you can walk to from here, "2,5"
+--   Map.Nav.<name>.Narrow BoolValue: a stair or walkway too small for giants and bosses
+--   Map.Nav.Reach         NumberValue: enemies also go for someone this far above or below them (walkways)
 --   Map.Nav.FlyHeight     NumberValue: flyers stay this low (they would stick into the ceiling)
 -- An enemy that sees its target close by walks straight at it; otherwise it follows the nodes.
 
@@ -16,6 +18,7 @@ local HEADING_TIME = 12 -- seconds an enemy keeps going to a node it lost from s
 -- Studs: from further away an enemy follows the nodes even when it sees its target. From a hill it would
 -- walk straight down, lose sight and be sent back up again.
 local DIRECT_RANGE = 40
+local LEVEL_WEIGHT = 3
 local STATE_KEY = "walkGraph" -- field in the enemy's own state table
 
 -- `heading`: the node it is on its way to, since `since`.
@@ -24,7 +27,9 @@ type Memory = { at: number, point: Vector3?, heading: number?, since: number }
 local nodes: { Vector3 } = {}
 local costs: { { number } } = {}
 local nextHop: { { number } } = {} -- nextHop[a][b]: the node after a on the way to b
+local narrow: { [Vector3]: boolean } = {}
 local flyHeight: number? = nil
+local reach: number? = nil
 local params = RaycastParams.new()
 params.FilterType = Enum.RaycastFilterType.Include
 
@@ -33,7 +38,7 @@ local function flat(v: Vector3): Vector3
 end
 
 function WalkGraph.setMap(map: Instance?)
-	nodes, costs, nextHop, flyHeight = {}, {}, {}, nil
+	nodes, costs, nextHop, narrow, flyHeight, reach = {}, {}, {}, {}, nil, nil
 	local nav = map and map:FindFirstChild("Nav")
 	if not map or not nav then
 		return
@@ -43,6 +48,10 @@ function WalkGraph.setMap(map: Instance?)
 	if height and height:IsA("NumberValue") then
 		flyHeight = height.Value
 	end
+	local far = nav:FindFirstChild("Reach")
+	if far and far:IsA("NumberValue") then
+		reach = far.Value
+	end
 	local index: { [string]: number } = {}
 	local parts: { BasePart } = {}
 	for _, part in nav:GetChildren() do
@@ -50,6 +59,9 @@ function WalkGraph.setMap(map: Instance?)
 			table.insert(parts, part)
 			table.insert(nodes, part.Position)
 			index[part.Name] = #nodes
+			if part:FindFirstChild("Narrow") then
+				narrow[part.Position] = true
+			end
 		end
 	end
 	local count = #nodes
@@ -85,6 +97,28 @@ end
 
 function WalkGraph.active(): boolean
 	return #nodes > 0
+end
+
+-- The nearest node on the same level: height counts more, or under a walkway you would seem to be on it.
+local function closest(point: Vector3): number
+	local best, nearest = math.huge, 1
+	for i, node in nodes do
+		local distance = flat(node - point).Magnitude + math.abs(node.Y - point.Y) * LEVEL_WEIGHT
+		if distance < best then
+			best, nearest = distance, i
+		end
+	end
+	return nearest
+end
+
+-- True for someone on a stair or walkway where giants and bosses do not fit.
+function WalkGraph.isNarrow(point: Vector3): boolean
+	return next(narrow) ~= nil and narrow[nodes[closest(point)]] == true
+end
+
+-- How far above or below an enemy its target may be on this map, or nil.
+function WalkGraph.reach(): number?
+	return reach
 end
 
 -- The height flyers keep above the ground on this map, or nil.
@@ -160,14 +194,21 @@ function WalkGraph.waypoint(from: Vector3, to: Vector3, state: { [string]: any }
 	local nextHeading: number? = nil
 	local eyes = from + Vector3.new(0, EYE_HEIGHT, 0)
 	local otherLevel = levelHeight ~= nil and math.abs(to.Y - eyes.Y) > levelHeight
+	-- On and to a walkway from node to node: a straight line would go over the edge.
+	local above = if WalkGraph.isNarrow(to) then closest(to) else nil
+	if above and closest(eyes) ~= above then
+		otherLevel = true
+	end
 	if otherLevel or (to - eyes).Magnitude > DIRECT_RANGE or not clear(eyes, to) then
-		local goal = nearestNode(to)
-		local start = firstNode(eyes, goal, heading)
+		local goal = above or nearestNode(to)
+		-- On a walkway no short cuts through the air: on to the next node, or back to the nearest one.
+		local up = WalkGraph.isNarrow(eyes)
+		local start = if up then heading or closest(eyes) else firstNode(eyes, goal, heading)
 		if start ~= goal and costs[start][goal] < math.huge then
 			local hop = nextHop[start][goal]
 			local after = nodes[hop]
 			local atStart = flat(nodes[start] - from).Magnitude <= ARRIVE
-			nextHeading = if atStart or clear(eyes, after) then hop else start
+			nextHeading = if atStart or (not up and clear(eyes, after)) then hop else start
 			point = nodes[nextHeading :: number]
 		elseif start == goal and flat(nodes[start] - from).Magnitude > ARRIVE then
 			nextHeading = start

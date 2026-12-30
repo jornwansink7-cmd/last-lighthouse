@@ -404,8 +404,9 @@ def palm(x,y,z,rng):
         parts.append(f.part("Leaf",(1.6,0.3,6),(math.sin(a)*2.6,h-0.3,-lean+math.cos(a)*2.6),c(70,120,60),GRASS,GHOST,turn=k*60,tilt=18))
     return [model("Palm",parts+[dressed(name,f)])]
 
-def nav(nodes,links,floor,fly=None):
-    """Map.Nav for match/server/WalkGraph: nodes {name: (x, z)} or (x, z, floor), links "a-b-c, d-e"."""
+def nav(nodes,links,floor,fly=None,narrow=(),reach=None):
+    """Map.Nav for match/server/WalkGraph: nodes {name: (x, z)} or (x, z, floor), links "a-b-c, d-e".
+    `narrow`: nodes on stairs and walkways that are too small for giants and bosses."""
     joined={n:[] for n in nodes}
     for chain in links.split(","):
         names=chain.strip().split("-")
@@ -414,7 +415,9 @@ def nav(nodes,links,floor,fly=None):
     for n,p in nodes.items():
         y=p[2] if len(p)>2 else floor(p[0],p[1])
         h=hidden(n,(1,1,1),(p[0],y+3.5,p[1])); h["Children"]=[{"Name":"Links","ClassName":"StringValue","Properties":{"Value":",".join(joined[n])}}]
+        if n in narrow: h["Children"].append({"Name":"Narrow","ClassName":"BoolValue","Properties":{"Value":True}})
         parts.append(h)
+    if reach: parts.append({"Name":"Reach","ClassName":"NumberValue","Properties":{"Value":reach}})
     if fly: parts.append({"Name":"FlyHeight","ClassName":"NumberValue","Properties":{"Value":fly}})
     return folder("Nav",parts)
 

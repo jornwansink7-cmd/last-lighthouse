@@ -92,6 +92,7 @@ local Enemies = {
 	groundProbeHeight = 4, -- studs above the feet where the ground ray starts (highest step they walk up)
 
 	-- Flyer: flies at flyHeight, straight to its target, and dives when it gets close.
+	belowWalkway = 13, -- studs: a giant or boss stays this far from someone on a walkway above it (Map.Nav, Narrow)
 	otherLevelHeight = 10, -- maps with tunnels (Map.Nav): a height difference above this is another level
 	flyHeight = 12, -- studs above the ground
 	flyerDiveDistance = 16, -- horizontal studs from the target where the dive starts

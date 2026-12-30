@@ -10,6 +10,8 @@ local DefenseMapModels = require(ReplicatedStorage.Shared.Config.DefenseMapModel
 local DefenseMeshParts = require(ReplicatedStorage.Shared.Config.DefenseMeshParts)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local MapModelBuilder = require(ReplicatedStorage.Shared.MapModelBuilder)
+local StoryMapModels = require(ReplicatedStorage.Shared.Config.StoryMapModels)
+local StoryMeshParts = require(ReplicatedStorage.Shared.Config.StoryMeshParts)
 
 local HIDDEN = CFrame.new(0, -500, 0)
 local ONE = Vector3.one
@@ -26,6 +28,17 @@ home.Name = "MeshFx"
 home.Parent = workspace
 local free: { [string]: { Piece } } = {}
 
+-- Where a model comes from: a few belong to a Story map. nil when it is not imported.
+local function source(id: string): (MapModelBuilder.Library?, string)
+	local story = StoryMapModels.sets[id] ~= nil
+	local library: MapModelBuilder.Library = if story then StoryMeshParts else DefenseMeshParts
+	local texture = if story then StoryMapModels.textureOf(id) else DefenseMapModels.TEXTURE_M
+	if texture == "" or not MapModelBuilder.has(library, id) then
+		return nil, ""
+	end
+	return library, texture
+end
+
 -- The model of an attack: its own, or what fits the location. `kind`: "wave", "spray", "beam" or "pool".
 function MeshFx.look(kind: string, own: string?): string?
 	local location = Config.locations[tostring(ReplicatedStorage:GetAttribute(GameState.Attributes.LocationId))]
@@ -33,11 +46,15 @@ function MeshFx.look(kind: string, own: string?): string?
 end
 
 function MeshFx.preload(id: string?)
-	if not id or DefenseMapModels.TEXTURE_M == "" or not MapModelBuilder.has(DefenseMeshParts, id) or MapModelBuilder.ready(id) then
+	if not id then
+		return
+	end
+	local library, texture = source(id)
+	if not library or MapModelBuilder.ready(id) then
 		return
 	end
 	task.spawn(function()
-		local ok, result = pcall(MapModelBuilder.place, DefenseMeshParts, id, CFrame.identity, DefenseMapModels.TEXTURE_M)
+		local ok, result = pcall(MapModelBuilder.place, library, id, CFrame.identity, texture)
 		if ok then
 			result:Destroy()
 		else
@@ -47,7 +64,9 @@ function MeshFx.preload(id: string?)
 end
 
 local function build(id: string): Piece
-	local model = MapModelBuilder.place(DefenseMeshParts, id, CFrame.identity, DefenseMapModels.TEXTURE_M)
+	local library, texture = source(id)
+	assert(library, id)
+	local model = MapModelBuilder.place(library, id, CFrame.identity, texture)
 	local parts: { PiecePart } = {}
 	local low, high = math.huge, -math.huge
 	for _, part in model:GetChildren() do
@@ -73,12 +92,12 @@ end
 
 -- True when take() gives this model at once.
 function MeshFx.ready(id: string): boolean
-	return DefenseMapModels.TEXTURE_M ~= "" and MapModelBuilder.has(DefenseMeshParts, id) and MapModelBuilder.ready(id)
+	return source(id) ~= nil and MapModelBuilder.ready(id)
 end
 
 -- `tint` colours the parts called Tint*.
 function MeshFx.take(id: string?, tint: Color3?): Piece?
-	if not id or DefenseMapModels.TEXTURE_M == "" or not MapModelBuilder.has(DefenseMeshParts, id) then
+	if not id or not source(id) then
 		return nil
 	elseif not MapModelBuilder.ready(id) then
 		MeshFx.preload(id)

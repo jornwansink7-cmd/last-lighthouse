@@ -610,16 +610,17 @@ function BossSpecialFx.register(draw: { [string]: any }, take: Take, takePiece: 
 	-- A sea of slime round Center that rises to `radius` studs and sinks away at the end.
 	function kinds.SlimeFlood(data, blocks, pieces)
 		local windup: number = data.get("Windup") or 1
-		local modelled = MeshFx.ready("SlimeTile")
+		local model = if MeshFx.ready("SewerSlimeTile") then "SewerSlimeTile" else "SlimeTile" -- the darker one of the sewer
+		local modelled = MeshFx.ready(model)
 		if not modelled then
-			MeshFx.preload("SlimeTile")
+			MeshFx.preload(model)
 		end
 		local tiles = {}
 		for x = -SLIME_TILES, SLIME_TILES do
 			for z = -SLIME_TILES, SLIME_TILES do
 				local at = Vector3.new(x, 0, z) * SLIME_TILE
 				if modelled then
-					table.insert(tiles, { piece = takePiece(pieces, "SlimeTile"), block = nil :: Part?, at = at })
+					table.insert(tiles, { piece = takePiece(pieces, model), block = nil :: Part?, at = at })
 				else
 					local shade = data.color:Lerp(BLACK, 0.25 + ((x + z) % 2) * 0.1)
 					table.insert(tiles, { piece = nil :: MeshFx.Piece?, block = take(blocks, Vector3.new(SLIME_TILE, 0.5, SLIME_TILE), shade, 0.1, false), at = at })

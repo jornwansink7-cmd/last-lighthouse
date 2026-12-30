@@ -792,6 +792,9 @@ function BossSpecials.SlimeFlood(enemy: Enemy, _target: Vector3, config: any): n
 	local rafts: { Instance } = {}
 	local without: { [Player]: boolean } = {} -- no room for a raft near them: the slime does not hurt
 	for player, root in fighters() do
+		if root.Position.Y - floor >= STANDING + config.raftHeight then
+			continue -- already high up, on a walkway
+		end
 		without[player] = true
 		for _ = 1, config.rafts do
 			local spot = spotNear(root.Position, config.near, config.far, taken, config.raft * 1.5, random)

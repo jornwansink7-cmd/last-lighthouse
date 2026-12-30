@@ -21,6 +21,7 @@ local StoryMapModels = {
 		StoryMapH = "rbxassetid://100226853805395", -- assets/models/story/StoryMapH.fbx: planks, walks, ropes, stones, tables, lamps and the rest of BlockModels
 		StoryMapI = "rbxassetid://98751296441723", -- assets/models/story/StoryMapI.fbx: the survivors, footprints, float
 		StoryMapJ = "rbxassetid://133940824203882", -- assets/models/story/StoryMapJ.fbx: same colours as StoryMapF, so its texture fits
+		StoryMapK = "", -- assets/models/story/StoryMapK.fbx: the sewer of stage 10 (own colours for the slime)
 	} :: { [string]: string },
 	-- which set each model belongs to
 	sets = {} :: { [string]: string },
@@ -115,6 +116,16 @@ local SET_J = { -- assets/blender/story_map_shapes_j.py: more of the town of sta
 }
 for _, id in SET_J do
 	StoryMapModels.sets[id] = "StoryMapJ"
+end
+
+local SET_K = { -- assets/blender/story_map_shapes_k.py: the sewer of stage 10
+	"ArcadeBay", "ArcadeBayLeft", "ArcadeBayRight", "SewerStair", "SewerStairLeft", "SlimeOutlet", "SlimeGutter", "BarTunnel", "BarTunnelLow",
+	"SewerPump", "RiserValve", "RiserPipe", "WheelFrame", "HallGate", "TunnelRib", "SlopePipe", "WallLamp", "SignDanger", "SignSlime", "SewerJunk",
+	-- moved by story/client/SewerFlowController, SewerSlimeTile by BossSpecialFx
+	"WaterWheel", "SlimeWaves", "SlimeBubble", "SlimeBlob", "SlimeDrop", "SlimeBarrel", "SewerRatling", "SewerSlimeTile",
+}
+for _, id in SET_K do
+	StoryMapModels.sets[id] = "StoryMapK"
 end
 
 -- The texture for a model ("" when its set is not imported).

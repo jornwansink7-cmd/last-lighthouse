@@ -214,6 +214,9 @@ end
 -- `maxHeight`: how far above or below the enemy a player may be (nil = any height, for flyers).
 function EnemyAI.updateTarget(enemy: Enemy, aggroRange: number, maxHeight: number?): Target?
 	local now = os.clock()
+	if maxHeight then
+		maxHeight = math.max(maxHeight, WalkGraph.reach() or 0)
+	end
 	local current = enemy.target
 	if current and now < enemy.nextThink then
 		if current.kind == "Ally" then
@@ -313,6 +316,16 @@ function EnemyAI.walkTowards(enemy: Enemy, point: Vector3, dt: number, stopDista
 		end
 	end
 	local waypoint = nil
+	if distance > stopDistance and (enemy.roleId == "Giant" or enemy.roleId == "Boss") and distance > toPoint.Magnitude and WalkGraph.isNarrow(point) then
+		-- Too big for the stair to its target: comes to the edge of the walkway and stays below.
+		EnemyAI.face(enemy, point)
+		local left = toPoint.Magnitude - Enemies.belowWalkway
+		if left > 0 then
+			stepAlong(enemy, enemy.facing, math.min(enemy.humanoid.WalkSpeed * dt, left), dt)
+		end
+		EnemyAI.place(enemy)
+		return distance
+	end
 	if distance > stopDistance then
 		waypoint = EnemyRoute.waypoint(enemy.feet, point, enemy.state) or WalkGraph.waypoint(enemy.feet, point, enemy.state, Enemies.otherLevelHeight)
 		if not EnemyRoute.isCrossing(enemy.feet) then

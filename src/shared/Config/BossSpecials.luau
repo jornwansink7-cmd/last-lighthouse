@@ -148,7 +148,7 @@ local attacks = {
 	},
 	-- Slime rises everywhere; rafts come up near the players.
 	SlimeFlood = {
-		models = { "SlimeTile", "SlimeRaft" },
+		models = { "SlimeTile", "SewerSlimeTile", "SlimeRaft" },
 		kind = "SlimeFlood", pose = "Summon", color = rgb(150, 230, 70),
 		windup = 3.2, hold = 4.5,
 		rafts = 2, -- per player
@@ -159,7 +159,7 @@ local attacks = {
 		slimeHeight = 2.4,
 		damage = 8, -- every tick in it
 		tick = 0.5,
-		text = "Het riool loopt vol slijm: spring op een vlot!",
+		text = "Het riool loopt vol slijm: spring op een vlot of ren de trap op!",
 	},
 	-- The tail sweeps low over the ground, there and back.
 	TailSweep = {

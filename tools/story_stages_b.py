@@ -596,6 +596,63 @@ def street_things(props,deco,top,road):
     deco.append(model("SunkBoat",[part("Hull",(12,3,4),(34,-1,-140),c(70,110,150),WOOD,tilt=0),dress("SunkBoat",34,-3.2,-140,190)]))
     deco.append(model("SunkBoat",[part("Hull",(12,3,4),(-24,-1.4,-146),c(70,110,150),WOOD),dress("SunkBoat",-24,-3.8,-146,25)]))
 
+def sewer_things(LOW,ramp_y):
+    """Stage 10: brick arcades with walkways (12 high) round the hall, two stairs, pipes, pumps, the water
+    wheel and Map.Flow: hidden parts that tell story/client/SewerFlowController what moves where. The hall
+    is x -34..34, z 78..136; the slime channels are at x 15..21 on both sides. Set StoryMapK."""
+    out=[]; flow=[]; IRON=c(72,78,88); BR=c(120,74,58); FENCE={"CanQuery":False}
+    def thing(kind,f,blocks,scale=None): out.append(model(kind,blocks+[dress(kind,f.x,f.y,f.z,f.turn,scale)]))
+    def bay(kind,x,z,face,width):
+        f=Frame(x,LOW,z,face); h=width/2; b=[]
+        for s in (-1,1): b.append(f.part("Pillar",(1.6,11,5.5),(s*(h-0.8),5.5,-0.25),BR,BRICK))
+        b+=[f.part("Lintel",(width-3.2,1.5,5.5),(0,10.25,-0.25),BR,BRICK),f.part("Deck",(width,1,6),(0,11.5,0),IRON,METAL)]
+        left=-h if kind!="ArcadeBayLeft" else -h+6; right=h if kind!="ArcadeBayRight" else h-6
+        b.append(f.part("Railing",(right-left,3,0.5),((left+right)/2,13.5,2.75),IRON,METAL,props=FENCE))
+        thing(kind,f,b,(width/15,1,1))
+    for s in (-1,1):
+        face=90 if s<0 else 270
+        bay("ArcadeBay",s*31,114.25,face,14.5); bay("ArcadeBayLeft" if s<0 else "ArcadeBayRight",s*31,128.75,face,14.5)
+        f=Frame(s*31,LOW,97,face); slope=math.degrees(math.atan2(12,20)); run=math.hypot(12,20)
+        thing("SewerStair" if s>0 else "SewerStairLeft",f,[f.part("Steps",(run,0.6,5),(s*0.15,5.75,0),IRON,METAL,roll=s*slope),f.part("Railing",(run-3,3,0.5),(s*0.4,8.1,2.25),IRON,METAL,props=FENCE,roll=s*slope)])
+    for x in (-21,-7,7,21): bay("ArcadeBay",x,133,180,14)
+    def mouth(x,z,face):
+        f=Frame(x,LOW,z,face); thing("SlimeOutlet",f,[f.part("Pipe",(7,7,1.6),(0,4.5,0),c(92,104,84),METAL),f.part("Slime",(4,2.2,0.6),(0,1.2,1.6),c(84,118,44),PLASTIC,props=GHOST,children=[light(13,0.5,c(170,210,110))])])
+        flow.append(hidden("Fall",(3,3,0.6),f.at(0,1.2,2.9),face))
+    for s in (-1,1):
+        face=90 if s<0 else 270
+        mouth(s*19.5,135,180); mouth(s*33,128.75,face)
+        f=Frame(s*25,LOW,128.75,face); thing("SlimeGutter",f,[f.part("Gutter",(4.5,0.5,8),(0,0.25,0),c(120,116,106),COBBLE,props=GHOST)],(1,1,0.8))
+        flow.append(hidden("Stream",(3,0.2,8.5),f.at(0,0.55,0),face))
+        def dark(w,h): return lambda f: [f.part("Bars",(w-1,h-1,0.4),(0,(h-1)/2,0),c(26,30,30),METAL)]
+        f=Frame(s*7,LOW,135.5,180); thing("BarTunnel",f,dark(10,9)(f))
+        f=Frame(s*18,LOW,78.5,0); thing("BarTunnelLow",f,dark(9,8)(f))
+        f=Frame(s*33.5,LOW,114.25,face)
+        if s<0: thing("BarTunnel",f,dark(10,9)(f))
+        else: f=Frame(31.5,LOW,114.25,face); thing("SewerPump",f,[f.part("Pump",(8,7,4),(0,3.5,0),c(74,104,76),METAL)])
+        f=Frame(s*25.2,LOW,80.2,0); thing("SewerPump",f,[f.part("Pump",(8,7,4),(0,3.5,0),c(74,104,76),METAL)])
+        for n,(x,z,t) in enumerate([(s*33,110.5,face),(s*33,118,face),(s*33,125.5,face),(s*14,135,180),(s*4.5,135,180)]):
+            f=Frame(x,LOW+12,z,t); thing("RiserValve" if (n+(s>0))%2 else "RiserPipe",f,[f.part("Pipe",(2,10,1.6),(0,5,-0.2),c(92,104,84),METAL)])
+        flow.append(hidden("Stream",(6,0.2,58),(s*18,LOW-0.1,107),180)); flow.append(hidden("Barrels",(4,0.2,58),(s*18,LOW-0.1,107),180))
+        for z in (111,117,126): flow.append(hidden("Drip",(0.5,11,0.5),(s*27.5,LOW+5.5,z)))
+        for x in (11,24): flow.append(hidden("Drip",(0.5,11,0.5),(s*x,LOW+5.5,129.5)))
+        flow.append(hidden("Rats",(1,0.2,20),(s*26.8,LOW,107),0 if s>0 else 180)); flow.append(hidden("Rats",(1,0.2,24),(s*12,LOW,118),180 if s>0 else 0))
+        f=Frame(s*12,LOW,80.2,0); thing("SewerJunk",f,[f.part("Drums",(4.6,3,3),(0,1.5,0),c(170,140,50),METAL)])
+        f=Frame(s*28,LOW+6.6,107.9,90 if s<0 else 270); thing("SignDanger",f,[f.part("Board",(2.6,2.6,0.3),(0,1.4,0.15),c(196,156,60),METAL,props=GHOST)])
+    # the wheel stands in the left channel and turns with the slime
+    f=Frame(-18,LOW,88,180); thing("WheelFrame",f,[f.part("Leg",(1,7.5,4),(a*3,3.75,0),WOOD_DARK,WOOD) for a in (-1,1)]+[f.part("Guard",(4,13,13),(0,7,0),c(255,80,80),props={"Transparency":1})])
+    flow.append(hidden("Wheel",(4,15,15),(-18,LOW+7,88),180))
+    # the way in: ribs, a pipe along the wall, signs, rats
+    f=Frame(0,LOW,78,0); thing("HallGate",f,[f.part("Lintel",(16,7,1.5),(0,18.5,0),BR,BRICK)])
+    for z in (54,66):
+        f=Frame(0,ramp_y(z)-0.4,z,0); thing("TunnelRib",f,[f.part("Rib",(0.8,9,1.5),(a*4.6,4.5,0),BR,BRICK) for a in (-1,1)]+[f.part("Rib",(10,1.5,1.5),(0,11.2,0),BR,BRICK)])
+    for z in (22,30,38,46,54,62):
+        f=Frame(4.4,ramp_y(z)+3,z,0); thing("SlopePipe",f,[f.part("Pipe",(1,1,8.6),(0,2,0),c(92,104,84),METAL,props=GHOST,tilt=26.57)])
+    f=Frame(-5,ramp_y(35)+5,35,90); thing("SignSlime",f,[f.part("Board",(8,4,0.4),(0,2,0.2),c(214,204,176),METAL,props=GHOST)])
+    f=Frame(-5,ramp_y(54)+5.6,56.8,90); thing("SignDanger",f,[f.part("Board",(2.6,2.6,0.3),(0,1.4,0.15),c(196,156,60),METAL,props=GHOST)])
+    flow.append(part("Rats",(1,0.2,44),(-3.9,ramp_y(44)+0.1,44),c(255,80,80),props=HIDDEN,tilt=26.57))
+    for z in (47,58): flow.append(hidden("Drip",(0.5,8,0.5),(1.5,ramp_y(z)+4,z)))
+    return out,flow
+
 def stage10():
     rng=random.Random(1010)
     TOP=2; LOW=-26; CEIL=-4; ROOF=20
@@ -655,15 +712,16 @@ def stage10():
     f=Frame(0,TOP,hz0,180)
     grate=model("Grate",[f.part("Door",(10,9.6,0.5),(0,4.8,0),c(62,66,72),METAL,props={"Transparency":0.25}),f.part("Lock",(1.2,1.4,0.8),(-3.4,4,0.6),RUST,METAL),f.part("Hinge",(0.2,9.6,0.2),(5,4.8,0),c(255,80,80),props=HIDDEN),dressed("SewerGrate",f)])
     # things in the sewer
-    props=[]
-    def pipe_blocks(f):
-        return [f.part("Pipe",(7,7,3),(0,5,0),c(92,96,92),METAL),f.part("Mouth",(5,5,0.4),(0,5,1.6),c(28,34,26),PLASTIC),f.part("Slime",(3.4,5,0.6),(0,1.4,1.8),c(130,220,70),NEON,props=GHOST,children=[light(18,0.8,c(140,230,80))])]
-    for (x,z,face) in [(x0+2,92,90),(x0+2,122,90),(x1-2,92,270),(x1-2,122,270),(-12,z1-2,180),(12,z1-2,180)]: props.append(prop("SewerPipe",x,LOW,z,face,pipe_blocks))
-    slime=[part("Slime",(6,1.3,z1-z0),(s*18,LOW-0.75,(z0+z1)/2),c(110,190,70),GLASS,dict(GHOST,Transparency=0.35)) for s in (-1,1)]
-    lanterns=[]
-    for i,(x,z) in enumerate([(-10,82),(10,82),(-31,107),(31,107),(-24,133),(24,133)]): lanterns.append(lantern(f"Sewer{i+1}",x,LOW,z,c(190,255,130)))
-    lanterns+=[model(f"Stair{i+1}",[part("LanternGlow",(0.8,1.2,0.8),(-4.4,ramp_y(z)+7,z),WARM,NEON,GHOST,[light(20,0.9,WARM)])]) for i,z in enumerate((26,46,62))]
-    deco.append(part("Beacon",(1,1,1),(0,LOW+6,z1-0.6),RED,NEON,GHOST,[light(16,1,RED)]))
+    props=[]; lanterns=[]
+    def wall_lamp(name,x,y,z,face,bright,rng):
+        f=Frame(x,y,z,face)
+        return model(name,[part("LanternGlow",(0.8,0.8,0.8),f.at(0,0.75,1),WARM,NEON,GHOST,[light(rng,bright,WARM)]),dressed("WallLamp",f)])
+    sewer_deco,flow=sewer_things(LOW,ramp_y); deco+=sewer_deco
+    for i,(x,y,z,face) in enumerate([(-10.5,10,78,0),(10.5,10,78,0),(-28,8,121.5,90),(28,8,121.5,270),(-14,8.5,130,180),(14,8.5,130,180),(-34,17,97,90),(34,17,97,270)]):
+        lanterns.append(wall_lamp(f"Sewer{i+1}",x,LOW+y,z,face,1.1,26))
+    lanterns+=[wall_lamp(f"Stair{i+1}",-5,ramp_y(z)+6.2,z,90,0.9,20) for i,z in enumerate((26,46,62))]
+    deco.append(part("Beacon",(1,1,1),(0,LOW+9,129.6),RED,NEON,GHOST,[light(16,0.7,RED)]))
+    slime=[part("SlimeWater",(6,1.3,z1-z0),(s*18,LOW-0.75,(z0+z1)/2),c(84,118,44),GLASS,dict(GHOST,Transparency=0.15)) for s in (-1,1)]
 
     # houses you can walk into, along the streets; the rest of the blocks are tall fronts
     buildings=[]; boxes=[]
@@ -744,8 +802,10 @@ def stage10():
     floor=lambda x,z: TOP
     nodes={"Q":(0,-118),"M1":(0,-90),"M2":(0,-58),"M3":(0,-30),"Sq":(0,-8),"SqW":(-24,0),"SqE":(24,0),"W1":(-40,-58),"W2":(-78,-58),"W3":(-78,-28),"W4":(-78,0),"W5":(-50,0),
            "E1":(40,-58),"E2":(78,-58),"E3":(78,-28),"E4":(78,0),"E5":(50,0),"NW":(-24,34),"NW2":(-24,60),"NE":(24,34),"NE2":(24,60),
-           "G":(0,10),"R1":(0,24,-3),"R2":(0,42,-12),"R3":(0,60,-21),"S1":(0,74,LOW),"S2":(0,90,LOW),"S3":(0,120,LOW),"SW":(-27,106,LOW),"SE":(27,106,LOW)}
-    links="Q-M1-M2-M3-Sq-SqW-W5-W4-W3-W2-W1-M2-E1-E2-E3-E4-E5-SqE-Sq-G-R1-R2-R3-S1-S2-S3, SqW-NW-NW2, SqE-NE-NE2, S2-SW-S3-SE-S2, SqW-G-SqE"
+           "G":(0,10),"R1":(0,24,-3),"R2":(0,42,-12),"R3":(0,60,-21),"S1":(0,74,LOW),"S2":(0,90,LOW),"S3":(0,120,LOW),"SW":(-24.5,106,LOW),"SE":(24.5,106,LOW),
+           "UL1":(-25,87,LOW),"UL2":(-31,85,LOW),"UL3":(-31,97,LOW+6),"UL4":(-30.5,109,LOW+12),"UL6":(-30.5,126,LOW+12),"UL5":(-30.5,132.5,LOW+12),"UL7":(-24,132.5,LOW+12),"UM":(0,132.5,LOW+12),
+           "UR1":(25,87,LOW),"UR2":(31,85,LOW),"UR3":(31,97,LOW+6),"UR4":(30.5,109,LOW+12),"UR6":(30.5,126,LOW+12),"UR5":(30.5,132.5,LOW+12),"UR7":(24,132.5,LOW+12)}
+    links="Q-M1-M2-M3-Sq-SqW-W5-W4-W3-W2-W1-M2-E1-E2-E3-E4-E5-SqE-Sq-G-R1-R2-R3-S1-S2-S3, SqW-NW-NW2, SqE-NE-NE2, S2-SW-S3-SE-S2, SqW-G-SqE, SW-UL1-UL2-UL3-UL4-UL6-UL5-UL7-UM-UR7-UR5-UR6-UR4-UR3-UR2-UR1-SE"
     # into the houses: a point in front of the door, one inside it and one in the room. The first is linked to
     # the street on both sides: with one link enemies passing by turn back to it and keep walking to and fro
     for name,street,other in [("Winkel","M1","Q"),("Apotheek","M1","Q"),("Huis1","M1","M2"),("Huis2","M1","M2"),("Postkantoor","W1","W2"),("Huis3","E1","E2"),("Bakker","W5","SqW"),("Huis4","E5","SqE")]:
@@ -755,7 +815,7 @@ def stage10():
             folder("Grate",[folder("Locks",[grate]),spawn_model(at([(-24,30),(24,30)]))]),folder("Boss",[])]
     write("Stage10",[
         model("City",city),model("Sewer",sewer),model("Station",station),folder("Water",slime),model("Walls",walls),model("Harbor",quay),boat(9,-1.6,-138),
-        model("Buildings",buildings),folder("Props",props),model("Decor",deco),model("Lanterns",lanterns),model("Zones",zones),nav(nodes,links,floor),
+        model("Buildings",buildings),folder("Props",props),model("Decor",deco),model("Lanterns",lanterns),model("Zones",zones),nav(nodes,links,floor,narrow=("UL3","UL4","UL6","UL5","UL7","UM","UR7","UR5","UR6","UR4","UR3"),reach=16),folder("Flow",flow),
         folder("Search",search),hidden("StartSpawn",(6,1,6),(0,3,-130),turn=180),
     ])
 

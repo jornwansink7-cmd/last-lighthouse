@@ -654,6 +654,9 @@ STORY_COLORS["StoryMapF"] = STORY_COLORS["StoryMapE"] + [  # the town of stage 1
     ("TW_PIPE_DARK", "#4A6440"), ("TW_VERDIGRIS", "#6FA08E"), ("TW_WINDOW_GLOW", "#E8B060"), ("TW_CROSS_GLOW", "#50D070"), ("TW_OVEN_GLOW", "#F07A30"),
 ]
 STORY_COLORS["StoryMapJ"] = list(STORY_COLORS["StoryMapF"])  # more of the town of stage 10: the same colours, so the texture of StoryMapF fits
+STORY_COLORS["StoryMapK"] = STORY_COLORS["StoryMapF"] + [  # the sewer of stage 10: dark slime
+    ("SL_DEEP", "#33491F"), ("SL_DARK", "#40591F"), ("SL_MID", "#557528"), ("SL_LIGHT", "#739238"), ("SL_FOAM", "#A3B566"),
+]
 STORY_COLORS["StoryMapG"] = [  # Story: small things you carry, find, pull or break
     ("SI_DARK", "#3A3E4A"), ("SI_BLACK", "#20222A"), ("SI_STEEL", "#8C96A2"), ("SI_STEEL_LIGHT", "#BAC4CE"), ("SI_BRASS", "#C49846"), ("SI_BRASS_LIGHT", "#E8C468"), ("SI_BRASS_DARK", "#8E6A2C"),
     ("SI_COPPER", "#C87444"), ("SI_WOOD", "#926240"), ("SI_WOOD_DARK", "#5E4028"), ("SI_LEATHER", "#7E4E32"), ("SI_LEATHER_DARK", "#523222"), ("SI_RED", "#C43A30"), ("SI_RED_LIGHT", "#E66A54"),
