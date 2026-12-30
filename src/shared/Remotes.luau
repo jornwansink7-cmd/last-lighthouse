@@ -94,6 +94,7 @@ local EVENT_NAMES: { string } = {
 	-- Sound
 	"WorldSound", -- server -> all clients: (name: string, position: Vector3, pitch: number?) a sound in the world (Config/Sounds.effects)
 	"SetAutoFire", -- client -> server: (on: boolean) whether the weapon fires by itself on a touch screen
+	"SetGraphics", -- client -> server: (device: string, mode: string) how much the game draws on this kind of device (Config/Graphics)
 	"SetVolume", -- client -> server: (group: string, volume: number) save a volume slider (0..1)
 	-- Studio only
 	"DevSpawnEnemy", -- client -> server: (roleId: string) spawn a test enemy; "Mix" spawns a group, "Clear" removes all

@@ -99,6 +99,7 @@ local GameState = {
 		BossCold = "BossCold", -- 0..1 while a boss brings frost (Config/BossSpecials Freeze); 1 = frozen
 		BossSick = "BossSick", -- true while a boss has infected this player (Config/BossSpecials Infection)
 		AutoFire = "AutoFire", -- false: on a touch screen the weapon does not fire by itself
+		Graphics = "Graphics", -- JSON: kind of device -> how much the game draws there (Config/Graphics)
 		WeaponId = "WeaponId", -- the weapon in the player's hands
 		FireRate = "FireRate", -- the weapon's fire rate including attachments (for the client cooldown)
 		AttachmentData = "AttachmentData", -- JSON: the player's attachments and what sits on each weapon (see shared/AttachmentUtil)

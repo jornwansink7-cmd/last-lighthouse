@@ -28,6 +28,7 @@ local EnchantUtil = require(ReplicatedStorage.Shared.EnchantUtil)
 local DefenseProgress = require(ReplicatedStorage.Shared.DefenseProgress)
 local ExpeditionProgress = require(ReplicatedStorage.Shared.ExpeditionProgress)
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local GraphicsConfig = require(ReplicatedStorage.Shared.Config.Graphics)
 local GuideConfig = require(ReplicatedStorage.Shared.Config.Guide)
 local GuideUtil = require(ReplicatedStorage.Shared.GuideUtil)
 local PotionUtil = require(ReplicatedStorage.Shared.PotionUtil)
@@ -84,6 +85,7 @@ export type PlayerData = {
 	TotalKills: number, -- enemies this player finished off, in every match (Trofeeënhal ranking)
 	BossesDefeated: { string }, -- boss names (as shown in the boss bar) this player helped defeat
 	AutoFire: boolean, -- on a touch screen the weapon fires by itself
+	Graphics: { [string]: string }, -- kind of device -> mode of Config/Graphics
 	Volumes: { [string]: number }, -- Config/Sounds group -> 0..1
 	Credits: ShopUtil.Credits, -- Robux shop: products bought and not used yet
 	Goods: ShopUtil.Goods, -- Robux shop: what was bought for good
@@ -124,6 +126,7 @@ local function makeTemplate(): PlayerData
 		TotalKills = 0,
 		BossesDefeated = {},
 		AutoFire = true,
+		Graphics = {},
 		Volumes = table.clone(Sounds.defaultVolumes),
 		Credits = {},
 		Goods = ShopUtil.cleanGoods(nil),
@@ -136,6 +139,8 @@ local function makeTemplate(): PlayerData
 end
 
 local DataService = {}
+
+DataService.DEVICES = { "Desktop", "Touch", "Console" } -- see common/client/GraphicsController.device
 
 -- Fires (player) whenever a player's data is loaded, changed or unloaded.
 DataService.Changed = Instance.new("BindableEvent")
@@ -228,6 +233,7 @@ local function publish(player: Player, data: PlayerData)
 	player:SetAttribute(PlayerAttr.Potion, PotionUtil.encode(data.Potion))
 	player:SetAttribute(PlayerAttr.Guide, GuideUtil.encode(data.Guide))
 	player:SetAttribute(PlayerAttr.AutoFire, data.AutoFire)
+	player:SetAttribute(PlayerAttr.Graphics, HttpService:JSONEncode(data.Graphics))
 	for _, group in Sounds.groups do
 		player:SetAttribute(GameState.VolumeAttributes[group], data.Volumes[group])
 	end
@@ -329,6 +335,17 @@ local function cleanVolumes(volumes: { [string]: number }): { [string]: number }
 	return result
 end
 
+local function cleanGraphics(modes: any): { [string]: string }
+	local result: { [string]: string } = {}
+	for _, device in DataService.DEVICES do
+		local mode = if typeof(modes) == "table" then modes[device] else nil
+		if table.find(GraphicsConfig.modes, mode) then
+			result[device] = mode
+		end
+	end
+	return result
+end
+
 -- Removes anything that no longer exists in the config (renamed weapons and so on).
 local function clean(data: PlayerData)
 	local weapons: { [string]: string } = {}
@@ -381,6 +398,7 @@ local function clean(data: PlayerData)
 	cleanDefense(data)
 	data.EndlessBest = EndlessUtil.cleanBest(data.EndlessBest)
 	data.AutoFire = data.AutoFire ~= false
+	data.Graphics = cleanGraphics(data.Graphics)
 	data.Volumes = cleanVolumes(data.Volumes)
 	cleanAttachments(data)
 end
@@ -726,6 +744,14 @@ function DataService.setVolume(player: Player, group: string, volume: number)
 	if data then
 		data.Volumes[group] = math.clamp(volume, 0, 1)
 		player:SetAttribute(GameState.VolumeAttributes[group], data.Volumes[group])
+	end
+end
+
+function DataService.setGraphics(player: Player, device: string, mode: string)
+	local data = DataService.getData(player)
+	if data then
+		data.Graphics[device] = mode
+		player:SetAttribute(PlayerAttr.Graphics, HttpService:JSONEncode(data.Graphics))
 	end
 end
 

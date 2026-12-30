@@ -6,6 +6,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local Graphics = require(ReplicatedStorage.Shared.Graphics)
 local VoxelMaterials = require(ReplicatedStorage.Shared.Config.VoxelMaterials)
 
 local config = VoxelMaterials.sea
@@ -70,7 +71,6 @@ function SeaController:Start()
 
 	local folder = Instance.new("Folder")
 	folder.Name = "SeaWaves"
-	folder.Parent = workspace
 	local blocks: { BasePart } = {}
 	local frames: { CFrame } = {}
 	for _ = 1, (waves.around * 2 + 1) ^ 2 do
@@ -89,6 +89,10 @@ function SeaController:Start()
 		table.insert(frames, HIDDEN)
 	end
 
+	Graphics.follow(function() -- without the blocks the pictures still slide
+		folder.Parent = if Graphics.isLight() then nil else workspace
+	end)
+
 	local cellX, cellZ, seaCount = math.huge, math.huge, 0
 	-- What every block is doing now: its middle on the sea, or nil where there is no sea.
 	local places: { Vector3? } = {}
@@ -97,6 +101,9 @@ function SeaController:Start()
 		for _, layer in layers do
 			layer.texture.OffsetStudsU = now * layer.speed.X % layer.studs
 			layer.texture.OffsetStudsV = now * layer.speed.Y % layer.studs
+		end
+		if Graphics.isLight() then
+			return
 		end
 		local eye = workspace.CurrentCamera.CFrame.Position
 		local x, z = math.floor(eye.X / waves.cell), math.floor(eye.Z / waves.cell)

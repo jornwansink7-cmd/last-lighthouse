@@ -13,6 +13,8 @@ local Bosses = require(ReplicatedStorage.Shared.Config.Bosses)
 local Config = require(ReplicatedStorage.Shared.Config.BlockFx)
 local DefenseMapModels = require(ReplicatedStorage.Shared.Config.DefenseMapModels)
 local DefenseMeshParts = require(ReplicatedStorage.Shared.Config.DefenseMeshParts)
+local Graphics = require(ReplicatedStorage.Shared.Graphics)
+local GraphicsConfig = require(ReplicatedStorage.Shared.Config.Graphics)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local MapModelBuilder = require(ReplicatedStorage.Shared.MapModelBuilder)
 local Studio = require(ReplicatedStorage.Shared.Config.Studio)
@@ -405,6 +407,9 @@ local function burst(blocks: { Part }, models: { MeshFx.Piece }, center: Vector3
 	local pieces: { { block: Part?, model: MeshFx.Piece?, out: Vector3, size: number, spin: CFrame } } = {}
 	if MeshFx.ready("BlastFlame") and MeshFx.ready("BlastRock") and MeshFx.ready("BlastSmoke") then
 		count = math.ceil(count * Config.pieces)
+	end
+	if Graphics.isLight() then
+		count = math.ceil(count * GraphicsConfig.blasts)
 	end
 	for n = 1, count do
 		local angle, lift = noise(n) * TAU, noise(n + 17) * 1.6 - 0.5

@@ -1,6 +1,6 @@
 --!strict
--- The sound button (bottom-left, or key Sounds.menuKey) and its menu with three sliders: effects,
--- ambience and music. You hear a change at once; the server saves it when you let go.
+-- The options button (bottom-left, or key Sounds.menuKey) and its menu: how much the game draws
+-- (Config/Graphics) and three sliders for effects, ambience and music. You hear a change at once; the server saves it when you let go.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -8,6 +8,9 @@ local UserInputService = game:GetService("UserInputService")
 
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
+local Graphics = require(ReplicatedStorage.Shared.Graphics)
+local GraphicsConfig = require(ReplicatedStorage.Shared.Config.Graphics)
+local GraphicsController = require(script.Parent.GraphicsController)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local Relief = require(ReplicatedStorage.Shared.Relief)
@@ -20,9 +23,10 @@ local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 
 local MENU_NAME = "Sound"
-local MENU_SIZE = Vector2.new(540, 390)
+local MENU_SIZE = Vector2.new(540, 530)
+local GRAPHICS_TOP = 72 -- first: on a phone the rest is below the edge of the screen
 local ROW_HEIGHT = 80
-local ROWS_TOP = 80
+local ROWS_TOP = 226
 local KNOB_SIZE = Vector2.new(18, 34)
 local MARGIN = 24
 local NUDGE = 0.1 -- one press of - or +
@@ -144,6 +148,41 @@ local function buildSlider(index: number, group: string)
 	end
 end
 
+-- Three cards: automatic, full or light, and a line on what that means.
+local function buildGraphics()
+	local title = PostKit.text(paper, "Graphics", "Beeld", 22, colors.ink)
+	title.Position = UDim2.fromOffset(32, GRAPHICS_TOP)
+	title.Size = UDim2.fromOffset(200, 30)
+	local note = PostKit.text(paper, "GraphicsNote", "", 16, colors.inkMuted)
+	note.TextWrapped = true
+	note.TextYAlignment = Enum.TextYAlignment.Top
+	note.Position = UDim2.fromOffset(32, GRAPHICS_TOP + 90)
+	note.Size = UDim2.new(1, -64, 0, 40)
+	local cards: { [string]: TextButton } = {}
+	local count = #GraphicsConfig.modes
+	for index, mode in GraphicsConfig.modes do
+		local card = PostKit.card(paper, mode, UDim2.new((index - 1) / count, 32 - (index - 1) * 64 / count, 0, GRAPHICS_TOP + 36), UDim2.new(1 / count, -64 / count - 8, 0, 44))
+		local label = PostKit.text(card, "Label", GraphicsConfig.names[mode], 18, colors.ink)
+		label.TextXAlignment = Enum.TextXAlignment.Center
+		label.Size = UDim2.fromScale(1, 1)
+		card.Activated:Connect(function()
+			Remotes.get("SetGraphics"):FireServer(GraphicsController.device(), mode)
+		end)
+		cards[mode] = card
+	end
+	local function showMode()
+		local chosen = GraphicsController.mode()
+		for mode, card in cards do
+			PostKit.choose(card, mode == chosen)
+		end
+		note.Text = string.format(GraphicsConfig.notes[chosen], string.lower(GraphicsConfig.names[if Graphics.isLight() then "Light" else "Full"]))
+	end
+	Graphics.follow(showMode)
+	player:GetAttributeChangedSignal(GameState.PlayerAttributes.Graphics):Connect(function()
+		task.defer(showMode)
+	end)
+end
+
 local function buildMenu()
 	gui = Instance.new("ScreenGui")
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
@@ -151,10 +190,11 @@ local function buildMenu()
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = 20
 	gui.Enabled = false
-	menu, paper = PostKit.clipboard(gui, MENU_SIZE, "Geluid")
+	menu, paper = PostKit.clipboard(gui, MENU_SIZE, "Opties")
 	for index, group in Sounds.groups do
 		buildSlider(index, group)
 	end
+	buildGraphics()
 	PostKit.closeButton(menu, function()
 		MenuStack.close(MENU_NAME)
 	end)
@@ -176,7 +216,7 @@ local function buildButton()
 	local button = PostKit.button(buttonGui, "Open", "", UDim2.new(0, MARGIN, 1, -MARGIN), UDim2.fromOffset(124, 42))
 	button.AnchorPoint = Vector2.new(0, 1)
 	button.TextSize = 18
-	Controls.caption(button, "Geluid", "sound", Sounds.menuKey)
+	Controls.caption(button, "Opties", "sound", Sounds.menuKey)
 	task.spawn(function()
 		while ReplicatedStorage:GetAttribute(GameState.Attributes.PlaceKind) == nil do
 			ReplicatedStorage.AttributeChanged:Wait()

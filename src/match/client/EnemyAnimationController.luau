@@ -10,6 +10,8 @@ local RunService = game:GetService("RunService")
 
 local Bosses = require(ReplicatedStorage.Shared.Config.Bosses)
 local EnemyMeshes = require(ReplicatedStorage.Shared.Config.EnemyMeshes)
+local Graphics = require(ReplicatedStorage.Shared.Graphics)
+local GraphicsConfig = require(ReplicatedStorage.Shared.Config.Graphics)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 
 local Attr = GameState.EnemyAttributes
@@ -38,6 +40,8 @@ type Rig = {
 	nextScan: number,
 	lastPosition: Vector3,
 	speed: number,
+	waited: number, -- seconds since it last moved, when it may skip frames (light graphics)
+	waitedFrames: number,
 	scale: number, -- of the body (attribute BodyScale)
 	phase: number, -- radians of the walk cycle
 	walk: number, -- 0 = standing, 1 = walking
@@ -90,6 +94,8 @@ local function buildRig(model: Model, now: number): Rig?
 		speed = 0,
 		scale = (model:GetAttribute(Attr.BodyScale) :: number?) or 1,
 		phase = random:NextNumber(0, 2 * math.pi),
+		waited = 0,
+		waitedFrames = 0,
 		walk = 0,
 		climb = 0,
 		attackStart = -math.huge,
@@ -246,6 +252,7 @@ function EnemyAnimationController:Start()
 	RunService.PreRender:Connect(function(dt: number)
 		local now = os.clock()
 		local cameraPosition = workspace.CurrentCamera.CFrame.Position
+		local light = Graphics.isLight()
 		for _, model in CollectionService:GetTagged(ENEMY_TAG) do
 			if not model:IsA("Model") then
 				continue
@@ -258,7 +265,13 @@ function EnemyAnimationController:Start()
 			local current = rig or buildRig(model, now)
 			if current then
 				rigs[model] = current
-				animate(current, math.max(dt, 1e-3), now, cameraPosition)
+				current.waited += dt
+				current.waitedFrames += 1
+				local far = light and (current.root.Position - cameraPosition).Magnitude > GraphicsConfig.farEnemies
+				if not far or current.waitedFrames >= GraphicsConfig.farFrames then
+					animate(current, math.max(current.waited, 1e-3), now, cameraPosition)
+					current.waited, current.waitedFrames = 0, 0
+				end
 			end
 		end
 	end)

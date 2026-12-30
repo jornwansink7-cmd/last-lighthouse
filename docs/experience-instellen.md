@@ -267,7 +267,7 @@ Het spel vraagt per speler aan Roblox of betaalde kans mag. Mag het niet (zoals 
 
 Knoppen (PlayStation, tussen haakjes Xbox): linkerstick lopen, rechterstick kijken, kruisje (A) springen,
 R2 schieten, L2 richten, vierkant (X) gebruiken en herladen, driehoek (Y) ander wapen, rondje (B) menu
-sluiten, neerleggen of het licht loslaten. Pijltjes: links geluid; op het eiland omhoog titels en rechts
+sluiten, neerleggen of het licht loslaten. Pijltjes: links opties; op het eiland omhoog titels en rechts
 de winkel; in Verdedigen omhoog licht aan/uit, rechts toren herstellen en omlaag stoppen (Eindeloos).
 
 - [ ] De naam van de knop op het scherm klopt (vierkant, R2 en zo) en er staat nergens nog een toets.
@@ -276,6 +276,43 @@ de winkel; in Verdedigen omhoog licht aan/uit, rechts toren herstellen en omlaag
 - [ ] Verdedigen: een level spelen, wapen wisselen, lichtwachter worden en weer loslaten.
 - [ ] Story: kast openen, slot, radio, kluis, iets dragen en neerleggen.
 - [ ] Zijn de teksten op de tv groot genoeg en valt er niets buiten beeld?
+
+## Testlijst per platform
+
+Eerst alle vier de places publiceren. Een apparaat werkt pas als het in de instellingen van de experience bij de apparaten aan staat. In het Roblox-menu kun je bij de instellingen de prestatiecijfers aanzetten; dan zie je de beelden per seconde (fps).
+
+### Elk apparaat (ongeveer 10 minuten)
+
+- [ ] Het spel laadt en je komt op het eiland zonder zwarte of grijze gebouwen.
+- [ ] Een level van Verdedigen, een stage van Story en een expeditie van een paar minuten spelen: valt het spel ergens uit?
+- [ ] Loopt het soepel op het drukste moment (veel vijanden, een baas)?
+- [ ] Opties (M, of de knop): kies Licht en daarna Mooi. Je ziet de schaduwen verdwijnen en terugkomen.
+- [ ] Verlaat het spel en kom terug: je keuze staat er nog. Op een ander soort apparaat kies je apart.
+
+### Telefoon
+
+- [ ] Lopen, draaien en schieten tegelijk, met twee duimen.
+- [ ] Richten, herladen, wapen wisselen en de knop Auto (schiet vanzelf).
+- [ ] Alle knoppen zijn te raken en zitten niet onder je duim of achter de camera van je telefoon.
+- [ ] Menu's: met je vinger op en neer schuiven, een attachment kiezen bij de kraai, een upgrade kopen.
+- [ ] Op een oude telefoon: laat Opties op Automatisch staan. Hapert het, dan staat er na ongeveer een halve minuut "Nu: licht".
+- [ ] Wordt de telefoon erg heet, of sluit het spel vanzelf na een kwartier?
+
+### Tablet
+
+- [ ] Hetzelfde als op de telefoon; menu's zijn in hun geheel te zien.
+- [ ] Bij de knoppen kun je met je duimen als je de tablet vasthoudt.
+
+### Pc en laptop
+
+- [ ] Alles met muis en toetsenbord; Opties met M.
+- [ ] Een oude laptop: wordt het vanzelf licht, en loopt het dan beter?
+- [ ] Laat het spel een minuut op de achtergrond staan: het mag daarna niet op licht staan.
+
+### PlayStation en Xbox
+
+- [ ] De lijst onder "Controller en PlayStation" hierboven.
+- [ ] Opties met pijltje links: Beeld kiezen met de cursor.
 
 ## Veilig houden
 
