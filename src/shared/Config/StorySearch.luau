@@ -265,6 +265,8 @@ StorySearch.carry = {
 	speed = 0.85, -- walk speed while carrying (share of normal)
 	dropKey = Enum.KeyCode.G,
 	dropText = "Je laat het vallen",
+	missingText = "Je mist nog: %s.", -- after bringing one: what is still out there
+	glow = { color = Color3.fromRGB(255, 214, 140), range = 14, brightness = 1.2 }, -- light on every item, so it can be found in the dark
 }
 
 -- Defend: stay in the zone.

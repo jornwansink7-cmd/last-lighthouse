@@ -780,7 +780,8 @@ def stage2():
     def blocky_wreck(f):
         return [f.part("Hull",(6,3,14),(0,1.2,0),WOOD_DARK,PLANKS,roll=14),f.part("Mast",(0.6,7,0.6),(0.6,4,2),WOOD_C,WOOD,roll=30)]
     props.append(prop("BeachWreck",-46,1.5,-124,70,blocky_wreck))
-    for (x,z,face) in [(70,-94,200),(-66,-60,160),(68,-24,200),(-58,30,150),(52,62,240),(-36,110,180),(30,118,200)]:
+    NESTS=[(70,-94,200),(-66,-60,160),(68,-24,200),(-58,30,150),(52,62,240),(-36,110,180),(30,118,200)]
+    for (x,z,face) in NESTS:
         props.append(prop("SeagullNest",x,top_at(x,z),z,face,nest_blocks))
     props.append(prop("RadioHut",HUT[0],LEVELS[4],HUT[1],180,shed_blocks(12,10,8,c(150,140,124),c(70,80,92))))
     def mast_blocks(f):
@@ -813,12 +814,13 @@ def stage2():
                          hut.part("Dial",(0.9,0.4,0.15),(0.55,3.65,-2.8),c(230,200,120),NEON,props=GHOST)])
 
     # the radio parts: each name has several spots, one is picked per match
-    ITEMS=[("Antenne",(0.5,2.4,0.5),c(150,155,160),[(-58,30),(52,58),(-30,106)]),
-           ("Accu",(1.6,1.2,1.2),c(60,60,66),[(66,-26),(-38,118),(40,112)]),
+    ITEMS=[("Antenne",(0.5,2.4,0.5),c(150,155,160),[(-50,36),(52,56),(-30,106)]),
+           ("Accu",(1.6,1.2,1.2),c(60,60,66),[(50,-24),(-38,118),(40,112)]),
            ("Luidspreker",(1.4,1.4,1.0),c(110,80,60),[(-66,-56),(58,30),(-62,72)])]
     items=[]
     for name,size,color,spots in ITEMS:
         for (x,z) in spots:
+            if any(math.hypot(x+2.5-nx,z-nz)<4 for nx,nz,_ in NESTS): raise SystemExit(f"Stage2: {name} at {x},{z} lies in a nest")
             items.append(part(name,size,(x+2.5,top_at(x+2.5,z)+size[1]/2,z),color,METAL,children=[looks(name)]))
     goal=hidden("Goal",(10,8,8),hut.at(0,4,0))
 

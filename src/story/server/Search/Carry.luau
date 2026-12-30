@@ -48,14 +48,20 @@ return function(step: StorySearch.Step, folder: Instance, ctx: Context)
 	local function dropAt(item: Item, root: BasePart?)
 		local position = if root then root.Position - Vector3.new(0, 2, 0) else item.home.Position
 		local hit = Util.ground(ctx.map, position + Vector3.new(0, 4, 0), 30)
-		local y = if hit then hit.Position.Y + item.part.Size.Y / 2 else position.Y
-		release(item, CFrame.new(position.X, y, position.Z))
+		-- Nothing below (it would be out of reach): back to where it lay.
+		release(item, if hit then CFrame.new(position.X, hit.Position.Y + item.part.Size.Y / 2, position.Z) else item.home)
 		item.prompt.Enabled = true
 	end
 
 	for _, part in Util.onePerName(Util.parts(folder, "Items"), ctx.random) do
 		local item: Item = { part = part, home = part.CFrame, carrier = nil, weld = nil, prompt = nil :: any, delivered = false }
 		item.prompt = ctx.prompt(part, "Oppakken", part.Name, settings.pickTime)
+		local glow = Instance.new("PointLight")
+		glow.Name = "Glow"
+		glow.Color = settings.glow.color
+		glow.Range = settings.glow.range
+		glow.Brightness = settings.glow.brightness
+		glow.Parent = part
 		item.prompt.Triggered:Connect(function(player: Player)
 			if not ctx.alive() or item.carrier or item.delivered then
 				return
@@ -106,13 +112,26 @@ return function(step: StorySearch.Step, folder: Instance, ctx: Context)
 				local carrier = item.carrier
 				local character = carrier and carrier.Character
 				local root = character and character:FindFirstChild("HumanoidRootPart")
-				if carrier and root and root:IsA("BasePart") and Util.inside(goal, root.Position) then
+				if carrier and not carrier.Parent then
+					dropAt(item, nil) -- the carrier left the game
+				elseif carrier and root and root:IsA("BasePart") and Util.inside(goal, root.Position) then
 					item.delivered = true
 					delivered += 1
 					local spot = goal.CFrame * CFrame.new((delivered - 1) * 2 - goal.Size.X / 4, -goal.Size.Y / 2 + item.part.Size.Y / 2, 0)
 					release(item, spot)
 					ctx.sound("Lever", spot.Position)
-					ctx.say(ctx.itemText(delivered) or "Afgeleverd!")
+					local glow = item.part:FindFirstChild("Glow")
+					if glow then
+						glow:Destroy()
+					end
+					local missing: { string } = {}
+					for _, other in items do
+						if not other.delivered then
+							table.insert(missing, other.part.Name)
+						end
+					end
+					local text = ctx.itemText(delivered) or "Afgeleverd!"
+					ctx.say(if #missing > 0 then `{text} {string.format(settings.missingText, table.concat(missing, ", "))}` else text)
 					ctx.progress(delivered, #items)
 					if delivered >= #items then
 						ctx.done()
