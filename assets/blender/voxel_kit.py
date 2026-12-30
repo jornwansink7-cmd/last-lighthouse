@@ -269,6 +269,16 @@ STORY_COLORS["IslandH"] = STORY_COLORS["IslandC"] + [  # the wizard tower and th
     ("IH_ROBE_LIGHT", "#8B63D0"), ("IH_ROBE", "#5E3EA6"), ("IH_ROBE_DARK", "#3B2670"), ("IH_SKIN", "#E8B896"), ("IH_SKIN_DARK", "#C48E6E"),
     ("IH_BEARD", "#EEEDE8"), ("IH_BEARD_DARK", "#C8C6BE"), ("IH_MAGIC_GLOW", "#B47CFF"), ("IH_ORB_GLOW", "#6FE6FF"), ("IH_RUNE_GLOW", "#E0A8FF"),
 ]
+STORY_COLORS["IslandL"] = STORY_COLORS["IslandC"] + [  # the finds corner: cabinet, chart, finds and little islands
+    ("FI_PAPER", "#F0E4C2"), ("FI_PAPER_DARK", "#CDB887"), ("FI_INK", "#3E3640"), ("FI_WATER", "#3E8FB4"), ("FI_WATER_LIGHT", "#79BFD4"), ("FI_WATER_DARK", "#2A6488"), ("FI_FOAM", "#DDF1F4"),
+    ("FI_SAND", "#E2C88C"), ("FI_SAND_DARK", "#B8985C"), ("FI_ROCK_LIGHT", "#A3A09E"), ("FI_ROCK", "#77757A"), ("FI_ROCK_DARK", "#4A4850"), ("FI_BASALT", "#38323A"), ("FI_BASALT_DARK", "#221E26"),
+    ("FI_ICE_LIGHT", "#DDF3FC"), ("FI_ICE", "#9BD3EC"), ("FI_ICE_DARK", "#5E9FCB"), ("FI_SNOW", "#F7FAFD"), ("FI_GOLD_LIGHT", "#FFE58C"), ("FI_GOLD", "#EDB936"), ("FI_GOLD_DARK", "#AA7A20"), ("FI_SILVER", "#C3CCD6"), ("FI_SILVER_DARK", "#8590A0"),
+    ("FI_BRONZE", "#C07A44"), ("FI_BRONZE_DARK", "#814C28"), ("FI_LEATHER", "#80482E"), ("FI_LEATHER_DARK", "#54301F"), ("FI_BLUE_BOOK", "#35598E"), ("FI_BLUE_BOOK_DARK", "#243E66"),
+    ("FI_GLASS", "#86C9B4"), ("FI_GLASS_LIGHT", "#CDEFE2"), ("FI_GLASS_DARK", "#4C8F7E"), ("FI_CORK", "#B5834F"), ("FI_COAT", "#8A6440"), ("FI_COAT_DARK", "#614428"), ("FI_COAT_LIGHT", "#AC8458"),
+    ("FI_ORANGE", "#EF7C2A"), ("FI_ORANGE_DARK", "#B4521A"), ("FI_JELLY", "#E58CC8"), ("FI_JELLY_DARK", "#AE569A"), ("FI_CAP", "#9A5ACA"), ("FI_CAP_DARK", "#66389A"), ("FI_CAP_SPOT", "#EBC8F4"),
+    ("FI_GHOST", "#A8D8C4"), ("FI_GHOST_DARK", "#5F8F86"), ("FI_CLOUD", "#EEF2F6"), ("FI_CLOUD_SHADE", "#C2CCD8"), ("FI_STORM", "#6A7488"), ("FI_SKIN", "#EDC19C"), ("FI_SKIN_DEEP", "#8E5E40"), ("FI_BLACK", "#1E1C24"),
+    ("FI_LAMP_GLOW", "#FFC860"), ("FI_LAVA_GLOW", "#FF6A24"), ("FI_RED_GLOW", "#F2402E"), ("FI_BOLT_GLOW", "#FFE24A"), ("FI_SOUL_GLOW", "#58E0A0"),
+]
 STORY_COLORS["IslandK"] = STORY_COLORS["IslandH"]  # the potion hut and the frog: the same colours as the wizard tower
 STORY_COLORS["Attachments"] = STORY_COLORS["Weapons"]  # the seven attachments: the weapon texture fits
 STORY_COLORS["ExpeditionB"] = [  # Schrootexpeditie area 2: the industrial factory
