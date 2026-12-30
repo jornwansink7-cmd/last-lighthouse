@@ -48,8 +48,9 @@ local ProfileStore = require(script.Parent.Packages.ProfileStore)
 local PlayerAttr = GameState.PlayerAttributes
 
 -- A new name starts everyone with fresh data (v1: the old game design, v2: weapons without tiers,
--- v3: small numbers).
-local STORE_NAME = "PlayerData_v4"
+-- v3: small numbers, v4: testing before the game opened).
+local STORE_NAME = "PlayerData_v5"
+local PAID_STORE_NAME = "PlayerData_v4" -- only read: what was bought with Robux there comes along
 local RECEIPT_RETRY = 10 -- seconds between tries to save a purchase
 
 export type Attachment = AttachmentUtil.Attachment
@@ -87,6 +88,7 @@ export type PlayerData = {
 	Goods: ShopUtil.Goods, -- Robux shop: what was bought for good
 	WeaponSkins: { [string]: string }, -- weapon id -> chosen skin (a pass skin only shows with the pass)
 	Receipts: { string }, -- Robux shop: the last purchases that were given, so none is given twice
+	PaidMoved: boolean, -- purchases from the previous store (PAID_STORE_NAME) were brought along
 }
 
 local function makeTemplate(): PlayerData
@@ -123,6 +125,7 @@ local function makeTemplate(): PlayerData
 		Goods = ShopUtil.cleanGoods(nil),
 		WeaponSkins = {},
 		Receipts = {},
+		PaidMoved = false,
 	}
 end
 
@@ -132,6 +135,7 @@ local DataService = {}
 DataService.Changed = Instance.new("BindableEvent")
 
 local store: any = ProfileStore.New(STORE_NAME, makeTemplate())
+local paidStore: any = ProfileStore.New(PAID_STORE_NAME, {})
 local profiles: { [Player]: any } = {}
 local passes: { [Player]: ShopUtil.Passes } = {} -- shop passes, as Roblox last told ShopService; never saved
 
@@ -401,6 +405,32 @@ local function giveGoods(data: PlayerData, item: Shop.Item)
 	goods.owned[item.id] = true
 end
 
+-- Everyone started over in this store, but what was bought with Robux stays theirs: things for good are
+-- given again (a pack with its weapon and attachment), unused products and receipts come along. Once per
+-- player. Returns false when the old data could not be read.
+local function movePurchasesAsync(data: PlayerData, key: string): boolean
+	if data.PaidMoved then
+		return true
+	end
+	local old = paidStore:GetAsync(key) -- keeps trying; nil = never played before, or the server is closing
+	if old == nil and ProfileStore.IsClosing then
+		return false
+	end
+	if old then
+		local goods = ShopUtil.cleanGoods(old.Data.Goods)
+		for _, item in Shop.list do
+			if item.once and goods.owned[item.id] then
+				giveGoods(data, item)
+			end
+		end
+		data.Goods = goods -- exactly what they had, with the chosen pet and beam
+		data.Credits = ShopUtil.cleanCredits(old.Data.Credits)
+		data.Receipts = if typeof(old.Data.Receipts) == "table" then table.clone(old.Data.Receipts) else {}
+	end
+	data.PaidMoved = true
+	return true
+end
+
 -- Testing in Studio: Config/Studio can set coins and progress.
 local function applyStudioSettings(data: PlayerData)
 	if not RunService:IsStudio() then
@@ -549,7 +579,8 @@ local function applyStudioSettings(data: PlayerData)
 end
 
 local function onPlayerAdded(player: Player)
-	local profile = store:StartSessionAsync(`Player_{player.UserId}`, {
+	local key = `Player_{player.UserId}`
+	local profile = store:StartSessionAsync(key, {
 		Cancel = function()
 			return player.Parent ~= Players
 		end,
@@ -572,12 +603,13 @@ local function onPlayerAdded(player: Player)
 		end
 	end)
 
-	if player.Parent ~= Players then
+	local data: PlayerData = profile.Data
+	local moved = movePurchasesAsync(data, key)
+	if not moved or not profile:IsActive() or player.Parent ~= Players then
 		profile:EndSession() -- left while loading
 		return
 	end
 
-	local data: PlayerData = profile.Data
 	clean(data)
 	applyStudioSettings(data)
 	trimLoadout(data)

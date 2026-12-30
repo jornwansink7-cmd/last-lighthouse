@@ -21,7 +21,7 @@ local Endless = {
 	stopConfirmTime = 4, -- seconds in which the second press counts
 
 	-- Ranking: the highest wave of every player, one OrderedDataStore per location
-	storeName = "EndlessBest_v2_", -- + location id (v2: big numbers, everyone started over)
+	storeName = "EndlessBest_v3_", -- + location id (a new name = an empty board)
 	rankingSize = 10,
 	rankingStep = 20, -- seconds between reading two locations (DataStore limits)
 	boardTime = 8, -- seconds a location stays on the board in the Trofeeënhal
