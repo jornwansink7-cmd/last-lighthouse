@@ -12,9 +12,11 @@ local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 
+local MenuSheet = require(script.Parent.MenuSheet)
+
 local colors = Theme.post.colors
 
-local EDGE = 24
+local EDGE = MenuSheet.EDGE
 local TABS_Y, TAB_HEIGHT = 64, 38
 local CHOICE_HEIGHT = 34
 local INTRO = 44
@@ -85,29 +87,10 @@ end
 
 -- `board`: the menu's board (from PostKit.clipboard or workSurface), already in its ScreenGui.
 function OddsPanel.new(board: Frame): Panel
-	local cover = Instance.new("TextButton") -- catches clicks, so nothing under it can be pressed
-	cover.Name = "OddsPanel"
-	cover.Text = ""
-	cover.AutoButtonColor = false
-	cover.BackgroundColor3 = colors.ink
-	cover.BackgroundTransparency = 0.4
-	cover.BorderSizePixel = 0
-	cover.Size = UDim2.fromScale(1, 1)
-	cover.ZIndex = 20
-	cover.Visible = false
-	cover.Parent = board
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 14)
-	corner.Parent = cover
-	local paper = PostKit.paper(cover, "Paper", UDim2.fromOffset(28, 24), UDim2.new(1, -56, 1, -48))
-	local title = PostKit.text(paper, "Title", "", 30, colors.red, true)
-	title.Position = UDim2.fromOffset(EDGE, 14)
-	title.Size = UDim2.new(1, -EDGE * 2 - 150, 0, 40)
-	local back = PostKit.button(paper, "Back", "Terug", UDim2.new(1, -EDGE - 130, 0, 14), UDim2.fromOffset(130, 40), colors.red)
-	local tabRow = UiKit.frame(paper, "Tabs", colors.paper, UDim2.fromOffset(EDGE, TABS_Y), UDim2.new(1, -EDGE * 2, 0, TAB_HEIGHT))
-	tabRow.BackgroundTransparency = 1
-	local choiceRow = UiKit.frame(paper, "Choices", colors.paper, UDim2.fromOffset(EDGE, TABS_Y + TAB_HEIGHT + 10), UDim2.new(1, -EDGE * 2, 0, CHOICE_HEIGHT))
-	choiceRow.BackgroundTransparency = 1
+	local over = MenuSheet.new(board, "OddsPanel")
+	local paper = over.paper
+	local tabRow = MenuSheet.row(paper, "Tabs", TABS_Y, TAB_HEIGHT)
+	local choiceRow = MenuSheet.row(paper, "Choices", TABS_Y + TAB_HEIGHT + 10, CHOICE_HEIGHT)
 	local intro = PostKit.paragraph(paper, "Intro", 17, colors.ink, UDim2.new(), UDim2.new(1, -EDGE * 2, 0, INTRO))
 	intro.TextYAlignment = Enum.TextYAlignment.Center
 	local area = UiKit.frame(paper, "Table", colors.paper, UDim2.new(), UDim2.new())
@@ -123,30 +106,20 @@ function OddsPanel.new(board: Frame): Panel
 		if not current then
 			return
 		end
-		title.Text = current.title
-		local function buttons(row: Frame, names: { string }, chosen: number, pick: (number) -> ())
-			PostKit.clear(row)
-			local share = 1 / #names
-			for index, name in names do
-				local button = PostKit.button(row, `Pick{index}`, name, UDim2.new(share * (index - 1), 3, 0, 0), UDim2.new(share, -6, 1, 0), if index == chosen then colors.red else nil)
-				button.TextSize = 17
-				button.Activated:Connect(function()
-					pick(index)
-					show()
-				end)
-			end
-		end
+		over.setTitle(current.title)
 		tabRow.Visible = #current.tabs > 1
 		if tabRow.Visible then
-			buttons(tabRow, current.tabs, tab, function(index: number)
+			MenuSheet.fillChoices(tabRow, current.tabs, tab, function(index: number)
 				tab = index
+				show()
 			end)
 		end
 		local y = if tabRow.Visible then TABS_Y + TAB_HEIGHT + 8 else TABS_Y
 		choiceRow.Visible = current.choices ~= nil and tab <= (current.choiceTabs or #current.tabs)
 		if choiceRow.Visible and current.choices then
-			buttons(choiceRow, current.choices, choice, function(index: number)
+			MenuSheet.fillChoices(choiceRow, current.choices, choice, function(index: number)
 				choice = index
+				show()
 			end)
 			choiceRow.Position = UDim2.fromOffset(EDGE, y + 2)
 			y += CHOICE_HEIGHT + 10
@@ -158,26 +131,17 @@ function OddsPanel.new(board: Frame): Panel
 		y += INTRO + 4
 		area.Position = UDim2.fromOffset(EDGE, y)
 		area.Size = UDim2.new(1, -EDGE * 2, 1, -y - NOTE - 14)
-		drawTable(area, sheet, board.Size.Y.Offset - 48 - y - NOTE - 14)
+		drawTable(area, sheet, board.Size.Y.Offset - MenuSheet.MARGIN * 2 - y - NOTE - 14)
 	end
 
-	local function close()
-		cover.Visible = false
-		spec = nil
-	end
-	back.Activated:Connect(close)
-	local gui = board:FindFirstAncestorOfClass("ScreenGui")
-	if gui then
-		gui:GetPropertyChangedSignal("Enabled"):Connect(close)
-	end
 	return {
 		open = function(new: Spec)
 			spec = new
 			tab, choice = new.tab, new.choice or 1
 			show()
-			cover.Visible = true
+			over.open()
 		end,
-		close = close,
+		close = over.close,
 	}
 end
 

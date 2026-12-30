@@ -31,6 +31,14 @@ local Reroll = {
 	menuSize = Vector2.new(1120, 680),
 	rollTime = 1.6, -- seconds the result spins in the menu before it lands
 	cooldown = 0.6, -- seconds between two rerolls of one player (no spam)
+	-- "Automatisch": the menu asks for one roll after the other until your goal (shared/RerollUtil).
+	auto = {
+		budgets = { 500, 1000, 2500 }, -- Schroot it may spend at most; the menu adds "Alles"
+		pause = 0.65, -- seconds between an outcome and the next request (more than `cooldown`)
+		goalTier = "S", -- what the sheet starts with
+		goalRarity = "Legendary",
+		forecastCap = 10000, -- the chance to make it is worked out up to this much Schroot
+	},
 	distance = 14, -- studs: how close to the crow you must stand
 }
 
