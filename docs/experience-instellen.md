@@ -1,26 +1,24 @@
-# De drie places in één experience zetten
+# De vier places publiceren en testen
 
-Teleporteren werkt alleen tussen places van **dezelfde experience**. Nu zijn "last lighthouse" (lobby), "last-lighthouse gimma" (Verdedigen) en "last-lighthouse story" (Story) drie losse experiences. De lobby-experience blijft; de andere twee places komen daarbij.
+Het spel is één experience, "last lighthouse", met vier places. De ids staan al in `src/shared/Config/Places.luau`.
 
-## Deel 1: places toevoegen (één keer)
+| Studio-venster | Poort | Publiceren over place | Place-id |
+| --- | --- | --- | --- |
+| last lighthouse | 34872 | last lighthouse (het eiland) | 138910589005143 |
+| last-lighthouse gimma | 34873 | Verdedigen | 121335218863833 |
+| last-lighthouse story | 34874 | Story | 126080234990352 |
+| last lighthouse schroot | 34875 of 34785 | Schrootexpeditie | 121803059000903 |
 
-1. Open in Studio **last-lighthouse gimma** en kies **File → Publish to Roblox As...**
-2. Kies de experience **last lighthouse** en daarin **Add as a new place** (een nieuwe place toevoegen). Noem hem "Verdedigen".
-   - Let op: kies **niet** de bestaande place "last lighthouse", want dan overschrijf je de lobby.
-   - Zie je die knop niet? Maak dan eerst in de Creator Hub (**Creations → last lighthouse → Places**) een nieuwe place en kies die in Studio.
-3. Doe hetzelfde met **last-lighthouse story**: nieuwe place "Story" in de experience **last lighthouse**.
-4. Kopieer de place-ids van "Verdedigen" en "Story": Creator Hub → **Creations → last lighthouse → Places**, het getal in de link van de place.
-5. Zet de ids in `src/shared/Config/Places.luau` bij `defensePlaceId` en `storyPlaceId` (of geef ze aan Claude). `lobbyPlaceId` is al ingevuld.
+## Publiceren
 
-## Deel 2: publiceren (na elke wijziging die je echt wilt testen)
+Doe altijd alle vier na elkaar. Vergeet je er een, dan draait daar de oude code en kunnen spelers daar andere opgeslagen gegevens hebben.
 
-1. Start de drie Rojo-servers en klik in elke Studio-place op **Connect**: 34872 lobby, 34873 Verdedigen, 34874 Story.
-2. Controleer dat elk venster bij de goede poort hoort. Publiceer dan alle drie de places met **File → Publish to Roblox** (Alt+P).
-3. Heb je het spel nog open staan? Sluit het en start het opnieuw: oude servers gebruiken nog de oude versie.
+1. Controleer dat elk venster met de goede poort verbonden is (Rojo-plugin, **Connect**) en dat er geen potje loopt.
+2. **last lighthouse**: kies **File → Publish to Roblox** (Alt+P).
+3. **De andere drie** horen bij oude losse experiences. Kies daar **File → Publish to Roblox As...** → experience "last lighthouse" → de place uit de tabel → overschrijven. Kies nooit de place "last lighthouse" zelf, want dan overschrijf je het eiland.
+4. Heb je het spel nog open staan? Sluit het en start het opnieuw: oude servers gebruiken nog de oude versie.
 
-Vergeet je een place, dan draait daar nog de oude code.
-
-## Deel 3: testen
+## Testen
 
 Teleporteren werkt niet in Studio. Speel via de Roblox-website (de experience mag op privé blijven staan; als maker kun je hem dan toch spelen). In het echte spel begin je met 0 coins: `Config/Studio` werkt alleen in Studio.
 
@@ -29,7 +27,7 @@ Alleen:
 - [ ] Story: stap in de vissersboot → stage 1 → je ziet "Op weg naar Krabbeneiland" en komt daar aan.
 - [ ] Na winst of verlies: "Terug naar eiland" → je staat weer op je eiland, met de verdiende coins.
 - [ ] Na winst van stage 1: stage 2 is open.
-- [ ] Koop de upgrades Vuurtoren en Haven → motorboot → Neon-vuurtoren → je komt in Verdedigen aan op de gekozen locatie en moeilijkheid.
+- [ ] Koop de upgrade Haven → motorboot → Neon-vuurtoren → je komt in Verdedigen aan op de gekozen locatie en moeilijkheid.
 - [ ] Zet in de lobby de muziek zachter → in een potje staat de schuif nog zo.
 - [ ] Verlaat het spel en kom terug: coins, upgrades en wapens zijn er nog.
 
@@ -40,7 +38,7 @@ Met een vriend of tweede account (die moet de experience kunnen openen):
 
 ### Schrootexpeditie (vierde place)
 
-Eerst publiceren: open in Studio "last lighthouse schroot" (staat nu nog in een eigen experience) en kies **File → Publish to Roblox As...** → de experience "last lighthouse" → de place met id 121803059000903 (Schrootexpeditie) → overschrijven. Publiceer daarna ook de lobby opnieuw.
+Eerst alle vier de places publiceren (zie boven).
 
 Alleen:
 
