@@ -103,6 +103,7 @@ export type BossConfig = {
 	bodyColor: Color3?, -- placeholder model; nil = the Boss role's colour (Config/Enemies)
 	guardRadius: number?, -- studs: guards the place where it appeared; only comes for players this close to it and walks back otherwise (Schrootexpeditie). nil = hunts like the other enemies
 	damageScale: number?, -- on all its damage; nil = 1
+	blowScale: number?, -- on its ordinary blow only, which comes without a warning (Story: nobody respawns); nil = 1
 	attackRange: number?, -- studs of its blow; nil = the Boss role's (Config/Enemies)
 	speedScale: number?, -- on the Boss role's walk speed; nil = 1
 	weakPointMargin: number?, -- studs; nil = Bosses.weakPointMargin
@@ -885,7 +886,8 @@ local Bosses = {
 			specialInterval = 4.5,
 			weakPointColor = rgb(120, 255, 190),
 			accentColor = rgb(60, 90, 80),
-			healthScale = 0.22, -- about 43 thousand HP at stage 5
+			healthScale = 0.17, -- about 34 thousand HP at stage 5: the first boss of the Story
+			blowScale = 0.5, -- 36 damage at stage 5
 		},
 		Sloper = {
 			model = "Demolisher",
@@ -935,6 +937,7 @@ local Bosses = {
 			weakPointColor = rgb(150, 255, 60),
 			accentColor = rgb(90, 75, 55),
 			healthScale = 0.19, -- about 395 thousand HP at stage 10
+			blowScale = 0.5, -- 47 damage at stage 10
 		},
 		Leviathan = {
 			model = "Leviathan",
@@ -945,6 +948,7 @@ local Bosses = {
 			weakPointColor = rgb(60, 220, 255),
 			accentColor = rgb(25, 60, 75),
 			healthScale = 0.2, -- about 4,4 million HP at stage 15
+			blowScale = 0.45, -- 53 damage at stage 15 (Nightmare 80)
 		},
 		Vulkaandraak = {
 			model = "VolcanoDragon",

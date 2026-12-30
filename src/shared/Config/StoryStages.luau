@@ -59,6 +59,9 @@ local StoryStages = {
 	promptDistance = 10, -- studs
 	tutorialInterval = 6, -- seconds between the tutorial texts
 	spawnInterval = 0.4, -- seconds between two enemies of a group
+	-- The enemies of the first search step wait until someone is on their way: this many studs from
+	-- the boat, or this many seconds after the first player stands there.
+	startCalm = { distance = 25, time = 20 },
 	-- Water parts with the attribute SlowWater (stage 3): players and enemies standing in them walk
 	-- this much of their speed.
 	waterSlowMultiplier = 0.6,

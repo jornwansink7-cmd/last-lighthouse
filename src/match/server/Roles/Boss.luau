@@ -57,6 +57,7 @@ local function start(enemy: EnemyAI.Enemy, config: Bosses.BossConfig)
 	enemy.state.started = true
 	enemy.state.nextSpecial = os.clock() + config.firstSpecialAfter
 	enemy.state.busyUntil = 0
+	enemy.state.blowScale = config.blowScale
 	WorldSound.play("BossRoar", enemy.feet)
 end
 

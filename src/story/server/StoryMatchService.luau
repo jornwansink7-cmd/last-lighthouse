@@ -67,6 +67,7 @@ local matchToken = 0
 local map: Model? = nil
 local kills, coinsEarned = 0, 0
 local triggered: { [string]: boolean } = {}
+local calmOver = false -- the first enemies may come (waitForCalm)
 local zoneLeft: { [string]: number } = {} -- encounter zone -> its enemies still alive (missing = not come yet)
 local objectives: StoryObjectives.Runner? = nil -- the steps of the stage
 local enemyEncounter: { [Model]: StoryStages.Encounter } = {}
@@ -194,6 +195,31 @@ local function runGroup(enemies: { [string]: number }, points: { Vector3 }, enco
 	return total
 end
 
+-- Waits until the calm at the start is over (StoryStages.startCalm): nobody gets attacked while their
+-- game is still loading or while they read what to do.
+local function waitForCalm()
+	local match = matchToken
+	local arrivedAt: number? = nil
+	while matchToken == match and not calmOver do
+		local start = startCFrame()
+		for _, player in Players:GetPlayers() do
+			local root = isAlive(player) and player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+			if root and root:IsA("BasePart") and start then
+				local distance = (root.Position - start.Position).Magnitude
+				if arrivedAt == nil and distance < StoryStages.startCalm.distance then
+					arrivedAt = os.clock()
+				elseif arrivedAt and distance > StoryStages.startCalm.distance then
+					calmOver = true
+				end
+			end
+		end
+		if arrivedAt and os.clock() - arrivedAt > StoryStages.startCalm.time then
+			calmOver = true
+		end
+		task.wait(0.25)
+	end
+end
+
 -- Sends one zone's group from its spawn points.
 local function runEncounter(encounter: StoryStages.Encounter, zone: Instance)
 	local points: { Vector3 } = {}
@@ -264,9 +290,12 @@ local function startObjectives()
 			WorldSound.play(name, position)
 		end,
 		spawn = function(enemies: { [string]: number }, points: { Vector3 })
-			if matchToken == match then
-				runGroup(enemies, points, nil)
-			end
+			task.spawn(function()
+				waitForCalm()
+				if matchToken == match then
+					runGroup(enemies, points, nil)
+				end
+			end)
 		end,
 		zoneLeft = function(zone: string): number
 			return zoneLeft[zone] or -1
@@ -428,6 +457,7 @@ local function startMatch()
 	table.clear(triggered)
 	table.clear(zoneLeft)
 	clueFound = false
+	calmOver = false
 	kills, coinsEarned = 0, 0
 	state = States.Playing
 	PotionService.start()

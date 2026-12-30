@@ -59,7 +59,7 @@ local Expeditions = {
 	} :: { [string]: LootKind },
 	searchTime = 4, -- seconds holding the prompt
 	promptDistance = 9, -- studs
-	noiseChance = 0.35, -- chance a search brings a group to that spot
+	noiseChance = 0.25, -- chance a search brings a group to that spot
 	noiseGroupSize = 3,
 
 	bossModelWait = 15, -- seconds the boss waits at the start of a run for its voxel model to load
@@ -68,7 +68,7 @@ local Expeditions = {
 
 	-- Extraction: call the boat at Map.Extraction.Beacon, hold out, then step into Map.Extraction.Zone.
 	extractionTime = 60, -- seconds until the boat arrives
-	extractionGroupInterval = 8, -- seconds between groups while you wait
+	extractionGroupInterval = 12, -- seconds between groups while you wait
 	extractionGroupSize = 3,
 	boatWait = 20, -- seconds the boat waits; whoever is not in the zone stays behind (and can call again)
 
@@ -98,8 +98,8 @@ local Expeditions = {
 			damage = 1.1,
 			scrap = 1,
 			groupSize = 3,
-			groupInterval = 26,
-			maxAlive = 12,
+			groupInterval = 32,
+			maxAlive = 10,
 		},
 		{
 			id = "Factory",
@@ -116,8 +116,8 @@ local Expeditions = {
 			damage = 1.35,
 			scrap = 1.6,
 			groupSize = 3,
-			groupInterval = 26,
-			maxAlive = 13,
+			groupInterval = 38,
+			maxAlive = 9,
 		},
 		{
 			id = "Military",
@@ -134,8 +134,8 @@ local Expeditions = {
 			damage = 1.5,
 			scrap = 2.4,
 			groupSize = 3,
-			groupInterval = 28,
-			maxAlive = 12,
+			groupInterval = 38,
+			maxAlive = 9,
 		},
 	} :: { AreaConfig },
 }

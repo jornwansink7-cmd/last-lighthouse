@@ -17,7 +17,7 @@ local Giant = {}
 local function slam(enemy: EnemyAI.Enemy)
 	EnemyAI.markAttack(enemy)
 	local range = enemy.config.attackRange
-	local damage = EnemyAI.damage(enemy)
+	local damage = EnemyAI.damage(enemy) * (enemy.state.blowScale or 1) -- blowScale: some bosses (Roles/Boss)
 	local center = enemy.feet + enemy.facing * (range * 0.3)
 	for _, player in EnemyAI.playersWithin(center + Vector3.new(0, 3, 0), range, Enemies.aggroMaxHeight) do
 		EnemyAI.damagePlayer(player, damage)
