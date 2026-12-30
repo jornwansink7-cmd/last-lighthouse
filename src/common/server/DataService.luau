@@ -87,6 +87,8 @@ export type PlayerData = {
 	Credits: ShopUtil.Credits, -- Robux shop: products bought and not used yet
 	Goods: ShopUtil.Goods, -- Robux shop: what was bought for good
 	WeaponSkins: { [string]: string }, -- weapon id -> chosen skin (a pass skin only shows with the pass)
+	PaidCoins: number, -- the part of Coins that was bought with Robux and not spent yet (see `spend`)
+	PaidScrap: number, -- the same for Scrap
 	Receipts: { string }, -- Robux shop: the last purchases that were given, so none is given twice
 	PaidMoved: boolean, -- purchases from the previous store (PAID_STORE_NAME) were brought along
 }
@@ -124,6 +126,8 @@ local function makeTemplate(): PlayerData
 		Credits = {},
 		Goods = ShopUtil.cleanGoods(nil),
 		WeaponSkins = {},
+		PaidCoins = 0,
+		PaidScrap = 0,
 		Receipts = {},
 		PaidMoved = false,
 	}
@@ -137,6 +141,7 @@ DataService.Changed = Instance.new("BindableEvent")
 local store: any = ProfileStore.New(STORE_NAME, makeTemplate())
 local paidStore: any = ProfileStore.New(PAID_STORE_NAME, {})
 local profiles: { [Player]: any } = {}
+local paidChance: { [Player]: boolean } = {} -- Roblox allows this player paid random items (ShopService); never saved
 local passes: { [Player]: ShopUtil.Passes } = {} -- shop passes, as Roblox last told ShopService; never saved
 
 local function ownedWeaponIds(data: PlayerData): { string }
@@ -191,6 +196,7 @@ end
 
 local function publish(player: Player, data: PlayerData)
 	player:SetAttribute(PlayerAttr.Passes, ShopUtil.encodePasses(passes[player] or {}))
+	player:SetAttribute(PlayerAttr.PaidChance, paidChance[player] == true)
 	player:SetAttribute(PlayerAttr.ShopCredits, ShopUtil.encodeCredits(data.Credits))
 	player:SetAttribute(PlayerAttr.ShopGoods, ShopUtil.encodeGoods(data.Goods))
 	player:SetAttribute(PlayerAttr.InventoryLimit, inventoryLimit(player))
@@ -227,6 +233,27 @@ end
 local function changed(player: Player, data: PlayerData)
 	publish(player, data)
 	DataService.Changed:Fire(player)
+end
+
+-- Pays with coins and Schroot. Returns nil, or why it cannot. What was bought with Robux goes first, but
+-- for a player who may not have paid random items it never pays for something with a chance (`chance`).
+local function spend(player: Player, data: PlayerData, coins: number, scrap: number, chance: boolean): string?
+	local paidCoins, paidScrap = math.min(data.PaidCoins, data.Coins), math.min(data.PaidScrap, data.Scrap)
+	local locked = chance and not paidChance[player]
+	if data.Coins < coins then
+		return `Te weinig coins (nodig: {NumberFormat.short(coins)})`
+	elseif data.Scrap < scrap then
+		return `Te weinig Schroot (nodig: {scrap})`
+	elseif locked and data.Coins - paidCoins < coins then
+		return "Gekochte coins kun je hier niet uitgeven: dit gaat om een kans"
+	elseif locked and data.Scrap - paidScrap < scrap then
+		return "Gekocht Schroot kun je hier niet uitgeven: dit gaat om een kans"
+	end
+	data.Coins -= coins
+	data.Scrap -= scrap
+	data.PaidCoins = if locked then paidCoins else math.max(0, paidCoins - coins)
+	data.PaidScrap = if locked then paidScrap else math.max(0, paidScrap - scrap)
+	return nil
 end
 
 -- Data from before there were levels only has DefenseCleared: those locations keep all their levels.
@@ -325,6 +352,8 @@ local function clean(data: PlayerData)
 	data.StoryStageCleared = math.clamp(data.StoryStageCleared, 0, #StoryStages.list)
 	data.StoryModes = StoryProgress.cleanModes(data.StoryModes)
 	data.Scrap = math.max(0, math.floor(data.Scrap))
+	data.PaidCoins = math.clamp(data.PaidCoins, 0, data.Coins)
+	data.PaidScrap = math.clamp(data.PaidScrap, 0, data.Scrap)
 	data.ExpeditionCleared = math.clamp(math.floor(data.ExpeditionCleared), 0, #Expeditions.list)
 	data.ExpeditionModes = ExpeditionProgress.cleanModes(data.ExpeditionModes)
 	data.FindsSeen = math.clamp(math.floor(data.FindsSeen), 0, data.StoryStageCleared)
@@ -646,15 +675,19 @@ function DataService.addCoins(player: Player, amount: number)
 	changed(player, data)
 end
 
--- Removes coins if the player has enough. Returns whether it succeeded.
-function DataService.trySpendCoins(player: Player, amount: number): boolean
+-- Removes coins if the player has enough. `chance`: for something random (see `spend`). Returns whether
+-- it succeeded, and why not.
+function DataService.trySpendCoins(player: Player, amount: number, chance: boolean?): (boolean, string?)
 	local data = DataService.getData(player)
-	if not data or amount < 0 or data.Coins < amount then
-		return false
+	if not data or amount < 0 then
+		return false, "Je gegevens worden nog geladen"
 	end
-	data.Coins -= amount
+	local problem = spend(player, data, amount, 0, chance == true)
+	if problem then
+		return false, problem
+	end
 	changed(player, data)
-	return true
+	return true, nil
 end
 
 -- Kills and bosses (Trofeeënhal)
@@ -931,11 +964,10 @@ function DataService.rerollAttachment(player: Player, attachmentId: string, mode
 	if attachment.bound then
 		return nil, "Dit attachment hoort bij je pakket en blijft zoals het is"
 	end
-	local cost = AttachmentUtil.rerollCost(attachment, mode)
-	if data.Scrap < cost then
-		return nil, `Te weinig Schroot (nodig: {cost})`
+	local problem = spend(player, data, 0, AttachmentUtil.rerollCost(attachment, mode), true)
+	if problem then
+		return nil, problem
 	end
-	data.Scrap -= cost
 	local old = table.clone(attachment)
 	local new = AttachmentUtil.reroll(attachment, mode, random)
 	data.Attachments[table.find(data.Attachments, attachment) :: number] = new
@@ -957,11 +989,10 @@ function DataService.enchantAttachment(player: Player, attachmentId: string, ran
 	if not EnchantUtil.hasRoom(attachment) then
 		return nil, "Geen plek vrij: maak er eerst een leeg"
 	end
-	local cost = EnchantUtil.cost(attachment)
-	if data.Scrap < cost then
-		return nil, `Te weinig Schroot (nodig: {cost})`
+	local problem = spend(player, data, 0, EnchantUtil.cost(attachment), true)
+	if problem then
+		return nil, problem
 	end
-	data.Scrap -= cost
 	local enchant = EnchantUtil.roll(random)
 	local enchants = AttachmentUtil.enchantsOf(attachment)
 	table.insert(enchants, enchant)
@@ -985,11 +1016,11 @@ function DataService.removeEnchant(player: Player, attachmentId: string, index: 
 	if not removed then
 		return nil, "Die plek is al leeg"
 	end
-	local cost = EnchantUtil.removeCost(attachment)
-	if data.Scrap < cost then
-		return nil, `Te weinig Schroot (nodig: {cost})`
+	-- Counts as a chance too: it is only done to roll again.
+	local problem = spend(player, data, 0, EnchantUtil.removeCost(attachment), true)
+	if problem then
+		return nil, problem
 	end
-	data.Scrap -= cost
 	table.remove(enchants, index)
 	attachment.enchants = if #enchants > 0 then enchants else nil
 	changed(player, data)
@@ -1090,17 +1121,6 @@ function DataService.bringScrapHome(player: Player, amount: number)
 	end
 end
 
--- Removes scrap if the player has enough. Returns whether it succeeded.
-function DataService.trySpendScrap(player: Player, amount: number): boolean
-	local data = DataService.getData(player)
-	if not data or amount < 0 or data.Scrap < amount then
-		return false
-	end
-	data.Scrap -= amount
-	changed(player, data)
-	return true
-end
-
 -- Buys a bottle at the potion hut (Config/Potions). `replace`: throw away a potion of another kind.
 -- Returns nil, or why it failed.
 function DataService.buyPotion(player: Player, kind: string, size: string, replace: boolean): string?
@@ -1116,17 +1136,28 @@ function DataService.buyPotion(player: Player, kind: string, size: string, repla
 		return "Zoveel kun je niet meenemen"
 	end
 	local coins, scrap = PotionUtil.price(kind, size, CoinUtil.win(data.DefenseLevels, data.StoryStageCleared))
-	if data.Coins < coins then
-		return `Te weinig coins (nodig: {NumberFormat.short(coins)})`
+	local problem = spend(player, data, coins, scrap, kind == "Luck")
+	if problem then
+		return problem
 	end
-	if data.Scrap < scrap then
-		return `Te weinig Schroot (nodig: {scrap})`
-	end
-	data.Coins -= coins
-	data.Scrap -= scrap
 	data.Potion = after
 	changed(player, data)
 	return nil
+end
+
+-- A large potion from the Robux shop: only when there is room, and never instead of another kind.
+function DataService.canDrink(player: Player, kind: string): boolean
+	local data = DataService.getData(player)
+	return data ~= nil and PotionUtil.canDrink(data.Potion, kind)
+end
+
+function DataService.drinkPotion(player: Player, kind: string)
+	local data = DataService.getData(player)
+	local after = if data then PotionUtil.after(data.Potion, kind, "Large") else nil
+	if data and after then
+		data.Potion = after
+		changed(player, data)
+	end
 end
 
 -- A match starts: uses up one match of the potion. Returns its kind ("" = none) and the matches left.
@@ -1295,6 +1326,16 @@ function DataService.setPasses(player: Player, owned: ShopUtil.Passes)
 	end
 end
 
+-- What Roblox says about this player and paid random items (ShopService asks).
+function DataService.setPaidChance(player: Player, allowed: boolean)
+	local data = DataService.getData(player)
+	local before = paidChance[player]
+	paidChance[player] = allowed
+	if data and before ~= allowed then
+		changed(player, data)
+	end
+end
+
 function DataService.hasPass(player: Player, itemId: string): boolean
 	local owned = passes[player]
 	return owned ~= nil and owned[itemId] == true
@@ -1396,6 +1437,13 @@ function DataService.recordPurchaseAsync(player: Player, purchaseId: string, ite
 		table.insert(data.Receipts, purchaseId)
 		if item and item.once then
 			giveGoods(data, item)
+		elseif item and item.coins then
+			local amount = ShopUtil.coinAmount(item, CoinUtil.win(data.DefenseLevels, data.StoryStageCleared))
+			data.Coins += amount
+			data.PaidCoins += amount
+		elseif item and item.scrap then
+			data.Scrap += item.scrap
+			data.PaidScrap += item.scrap
 		else
 			data.Credits[itemId] = (data.Credits[itemId] or 0) + 1
 		end
@@ -1496,6 +1544,7 @@ function DataService:Init()
 			profile:EndSession()
 		end
 		passes[player] = nil
+		paidChance[player] = nil
 	end)
 	for _, player in Players:GetPlayers() do
 		task.spawn(onPlayerAdded, player)

@@ -118,6 +118,7 @@ local GameState = {
 		Title = "Title", -- id of the title above their head ("" = none)
 		Passes = "Passes", -- comma-separated ids of the shop passes this player has (see shared/ShopUtil)
 		ShopCredits = "ShopCredits", -- JSON: shop products bought and not used yet ("" = none)
+		PaidChance = "PaidChance", -- true: Roblox allows this player paid random items, so coins and Schroot are for sale
 		ShopGoods = "ShopGoods", -- JSON: what they bought for good, the beam colour and the pet that walks along (see shared/ShopUtil)
 		InventoryLimit = "InventoryLimit", -- how many attachments fit in the player's chest
 		StandUpOffer = "StandUpOffer", -- story: true while this fallen player may stand up again

@@ -1,7 +1,8 @@
 --!strict
 -- The Robux shop: what is for sale, for how much, and what it does. Everything has a fixed outcome:
--- nothing here is rolled, and coins or Schroot are never sold (then the chests, the lucky wheel, the
--- crow and the wizard would count as paid random items).
+-- nothing here is rolled. But coins and Schroot buy chances (chests, crow, wizard) and the luck potion
+-- raises them, so Roblox calls those paid random items: `chance` items are only sold to players for whom
+-- PolicyService allows that, and DataService keeps bought coins and Schroot away from chances for others.
 -- Paying: common/server/ShopService. Menu: lobby/client/ShopMenuController.
 -- `robloxId` comes from the Creator Dashboard (docs/experience-instellen.md); 0 = not made yet: the
 -- shop says "Binnenkort" and nothing can be bought. In Studio an item without an id is a free test.
@@ -13,12 +14,16 @@ export type Item = {
 	price: number, -- Robux; only shown until Roblox tells the real price
 	displayName: string,
 	text: string,
-	section: string, -- Shop.sections, or "Packs", "Skins", "Pets" or "Beam": those have a page of their own
+	section: string, -- Shop.sections, or "Packs", "Coins", "Scrap", "Potions", "Skins", "Pets" or "Beam": those have a page of their own
 	once: boolean?, -- a product that stays yours: sold once and saved (DataService), not a credit
 	skin: string?, -- what it gives: a skin (Config/Skins),
 	pack: string?, -- a weapon pack (Config/ShopPacks),
 	pet: string?, -- a pet (Config/Pets),
 	beam: boolean?, -- the colours of the light beam (Shop.beam),
+	coins: number?, -- coins, counted in won matches (CoinUtil.win: they grow with the player),
+	scrap: number?, -- Schroot,
+	potion: string?, -- a large potion (Config/Potions), used at once
+	chance: boolean?, -- counts as a paid random item: not for sale to everyone (see above)
 	support: boolean?, -- or a thank-you: the title Beschermer and a name on the support board (no Schroot)
 }
 
@@ -33,10 +38,12 @@ local Shop = {
 	receiptWait = 20, -- seconds a paid product may take to arrive before we stop waiting for it
 	promptTimeout = 60, -- seconds an open Roblox window counts as "still buying"
 	passRefresh = 60, -- seconds between checks of the passes (a refund or a free trial can end one)
+	policyRetry = 15, -- seconds between tries to ask Roblox whether paid random items are allowed; until then they are not
 	receiptsKept = 100, -- purchases remembered per player, so none is given twice
 
 	pages = { -- buttons at the top of the menu, in this order
 		{ id = "Pack", displayName = "Pakket" },
+		{ id = "Stock", displayName = "Voorraad" },
 		{ id = "Skins", displayName = "Skins" },
 		{ id = "Pets", displayName = "Huisdieren" },
 		{ id = "Beam", displayName = "Lichtbundel" },
@@ -172,6 +179,123 @@ local Shop = {
 			section = "Packs",
 			once = true,
 			pack = "PackLegend",
+		},
+		{
+			id = "CoinsHandful",
+			kind = "Product",
+			robloxId = 0,
+			price = 49,
+			displayName = "Handvol coins",
+			text = "Coins van 3 gewonnen potjes op de verste plek die je hebt gehaald.",
+			section = "Coins",
+			coins = 3,
+			chance = true,
+		},
+		{
+			id = "CoinsBag",
+			kind = "Product",
+			robloxId = 0,
+			price = 99,
+			displayName = "Zak coins",
+			text = "Coins van 8 gewonnen potjes op de verste plek die je hebt gehaald.",
+			section = "Coins",
+			coins = 8,
+			chance = true,
+		},
+		{
+			id = "CoinsChest",
+			kind = "Product",
+			robloxId = 0,
+			price = 199,
+			displayName = "Kist coins",
+			text = "Coins van 20 gewonnen potjes op de verste plek die je hebt gehaald.",
+			section = "Coins",
+			coins = 20,
+			chance = true,
+		},
+		{
+			id = "ScrapTray",
+			kind = "Product",
+			robloxId = 0,
+			price = 49,
+			displayName = "Bakje Schroot",
+			text = "150 Schroot.",
+			section = "Scrap",
+			scrap = 150,
+			chance = true,
+		},
+		{
+			id = "ScrapCrate",
+			kind = "Product",
+			robloxId = 0,
+			price = 99,
+			displayName = "Krat Schroot",
+			text = "400 Schroot.",
+			section = "Scrap",
+			scrap = 400,
+			chance = true,
+		},
+		{
+			id = "ScrapLoad",
+			kind = "Product",
+			robloxId = 0,
+			price = 199,
+			displayName = "Lading Schroot",
+			text = "1.000 Schroot.",
+			section = "Scrap",
+			scrap = 1000,
+			chance = true,
+		},
+		{
+			id = "PotionStrength",
+			kind = "Product",
+			robloxId = 0,
+			price = 59,
+			displayName = "Grote Krachtdrank",
+			text = "20% meer schade, 6 potjes lang.",
+			section = "Potions",
+			potion = "Strength",
+		},
+		{
+			id = "PotionHealth",
+			kind = "Product",
+			robloxId = 0,
+			price = 59,
+			displayName = "Grote Levensdrank",
+			text = "25% meer HP, 6 potjes lang.",
+			section = "Potions",
+			potion = "Health",
+		},
+		{
+			id = "PotionCoins",
+			kind = "Product",
+			robloxId = 0,
+			price = 59,
+			displayName = "Grote Muntendrank",
+			text = "50% meer coins, 6 potjes lang.",
+			section = "Potions",
+			potion = "Coins",
+		},
+		{
+			id = "PotionScrap",
+			kind = "Product",
+			robloxId = 0,
+			price = 59,
+			displayName = "Grote Schrootdrank",
+			text = "50% meer Schroot, 6 potjes lang.",
+			section = "Potions",
+			potion = "Scrap",
+		},
+		{
+			id = "PotionLuck",
+			kind = "Product",
+			robloxId = 0,
+			price = 59,
+			displayName = "Grote Geluksdrank",
+			text = "Meer kans op zeldzaam, 6 potjes lang.",
+			section = "Potions",
+			potion = "Luck",
+			chance = true,
 		},
 		{
 			id = "SkinNavy",

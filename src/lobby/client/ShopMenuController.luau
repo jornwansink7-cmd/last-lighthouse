@@ -1,6 +1,6 @@
 --!strict
 -- The Robux shop on the island: the button "Winkel" (bottom-left, or key Shop.menuKey) and its menu with
--- everything from Config/Shop, on five pages (Shop.pages): ShopPackPage, ShopSkinPage, ShopPetPage, ShopBeamPage and
+-- everything from Config/Shop, on six pages (Shop.pages): ShopPackPage, ShopStockPage, ShopSkinPage, ShopPetPage, ShopBeamPage and
 -- here the list of the other things. Only asks the server ("BuyShopItem"); what you have comes back in
 -- attributes. Roblox itself shows the payment window.
 
@@ -23,6 +23,7 @@ local ShopPackPage = require(script.Parent.ShopPackPage)
 local ShopParts = require(script.Parent.ShopParts)
 local ShopPetPage = require(script.Parent.ShopPetPage)
 local ShopSkinPage = require(script.Parent.ShopSkinPage)
+local ShopStockPage = require(script.Parent.ShopStockPage)
 
 local PlayerAttr = GameState.PlayerAttributes
 local colors = Theme.post.colors
@@ -30,7 +31,7 @@ local colors = Theme.post.colors
 local MENU_NAME = "Shop"
 local EDGE = 24 -- pixels kept free on the paper
 local PAGE_TOP = 116
-local TAB = Vector2.new(170, 44)
+local TAB = Vector2.new(148, 44)
 local FOOT = 44 -- height of the line at the bottom
 local ROW_HEIGHT = 84
 local CAPTION_HEIGHT = 30
@@ -124,8 +125,8 @@ local function build()
 	local board, paper = PostKit.clipboard(gui, Shop.menuSize, "Winkel")
 	menu = board
 	for index, page in Shop.pages do
-		local tab = PostKit.button(paper, `Tab{page.id}`, page.displayName, UDim2.fromOffset(EDGE + (index - 1) * (TAB.X + 10), 62), UDim2.fromOffset(TAB.X, TAB.Y))
-		tab.TextSize = 20
+		local tab = PostKit.button(paper, `Tab{page.id}`, page.displayName, UDim2.fromOffset(EDGE + (index - 1) * (TAB.X + 8), 62), UDim2.fromOffset(TAB.X, TAB.Y))
+		tab.TextSize = 19
 		tab.Activated:Connect(function()
 			currentPage = page.id
 			refresh()
@@ -133,11 +134,12 @@ local function build()
 		tabs[page.id] = tab
 	end
 	pages.Pack = ShopPackPage.new(paper, PAGE_TOP, EDGE)
+	pages.Stock = ShopStockPage.new(paper, PAGE_TOP, EDGE)
 	pages.Skins = ShopSkinPage.new(paper, PAGE_TOP, EDGE)
 	pages.Pets = ShopPetPage.new(paper, PAGE_TOP, EDGE)
 	pages.Beam = ShopBeamPage.new(paper, PAGE_TOP, EDGE)
 	pages.Extra = buildExtra(paper)
-	local foot = PostKit.text(paper, "Foot", "Robux kosten echt geld, vraag het eerst aan je ouders. Coins en Schroot zijn niet te koop: die verdien je.", 17, colors.ink)
+	local foot = PostKit.text(paper, "Foot", "Robux kosten echt geld, vraag het eerst aan je ouders. Coins, Schroot en dranken krijg je ook gewoon door te spelen.", 17, colors.ink)
 	foot.Position = UDim2.new(0, EDGE, 1, -FOOT + 6)
 	foot.Size = UDim2.new(1, -EDGE * 2, 0, 24)
 	PostKit.closeButton(board, function()
@@ -200,7 +202,7 @@ function ShopMenuController:Start()
 		end
 	end)
 	local bought = boughtCount()
-	for _, attribute in { PlayerAttr.Passes, PlayerAttr.ShopCredits, PlayerAttr.ShopGoods, PlayerAttr.AttachmentData, PlayerAttr.UpgradesBought } do
+	for _, attribute in { PlayerAttr.Passes, PlayerAttr.ShopCredits, PlayerAttr.ShopGoods, PlayerAttr.AttachmentData, PlayerAttr.UpgradesBought, PlayerAttr.PaidChance, PlayerAttr.Potion, PlayerAttr.DefenseLevels } do
 		player:GetAttributeChangedSignal(attribute):Connect(function()
 			local now = boughtCount()
 			if gui.Enabled and now > bought then

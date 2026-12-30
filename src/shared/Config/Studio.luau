@@ -24,6 +24,8 @@ local Studio = {
 	-- { StandUp = 2, RepairLighthouse = 1 } (ids in Config/Shop). nil = none / your saved ones.
 	shopPasses = nil :: { string }?,
 	shopCredits = nil :: { [string]: number }?,
+	-- true / false: pretend Roblox allows / forbids paid random items (coins, Schroot and the luck potion in the shop). nil = ask Roblox.
+	paidChance = nil :: boolean?,
 	-- Things you keep from the shop, e.g. { "SkinLava", "PackSailor", "Beam" } ({} = nothing bought). nil = your saved ones.
 	shopGoods = nil :: { string }?,
 	-- Pretend these Defense locations are cleared (location id -> 1 Normal, 2 Hard, 3 Nightmare), e.g.

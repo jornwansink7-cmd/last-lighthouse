@@ -134,7 +134,9 @@ Echte wapennamen gebruiken we niet (vaak beschermde merken).
 
 ### Robuxwinkel
 
-Goedgekeurd 30-12-2026. Alles heeft een vaste uitkomst: niets met kans, en geen coins of Schroot te koop (anders worden kisten, rad, kraai en tovenaar betaalde kansitems). Waarden in `Config/Shop`.
+Goedgekeurd 30-12-2026. Er wordt niets geloot in de winkel zelf. Waarden in `Config/Shop`.
+
+**Voorraad** (goedgekeurd 30-12-2026, vervangt de regel "geen coins of Schroot te koop"): coins (3, 8 of 20 gewonnen potjes) en Schroot (150, 400 of 1.000) voor 49, 99 en 199 Robux, en een grote drank van elke soort (6 potjes) voor 59. Coins, Schroot en de Geluksdrank noemt Roblox betaalde kans: die zijn alleen te koop als `PolicyService` het voor die speler toestaat. Wie het niet mag, ziet alleen de vier andere dranken en kan gekochte coins en Schroot nooit aan kisten, kraai, tovenaar of Geluksdrank uitgeven. Alle kansen moeten vooraf in procenten te zien zijn.
 
 - **Voor altijd:** Grote kist (60 attachments, 99 Robux) en VIP (gouden naam, titel Erewachter, skin Erewacht, 199).
 - **In een potje, een keer per potje:** opstaan in Story (25), vuurtoren 50% herstellen in Verdedigen (35, niet in Eindeloos).
@@ -157,7 +159,7 @@ Goedgekeurd 30-12-2026. Alles heeft een vaste uitkomst: niets met kans, en geen 
 ### Kisten
 
 - Elke keer dat je een story stage haalt, krijgt iedereen in de groep de kist van die stage; stages met een boss (5, 10, 15) geven er twee. Ongeopende kisten blijven bewaard.
-- Met coins koop je bij de smid alleen de kist van de hoogste stage die je hebt gehaald. Coins zijn niet met Robux te koop; de kansen staan er altijd bij.
+- Met coins koop je bij de smid alleen de kist van de hoogste stage die je hebt gehaald. De kansen staan er altijd bij.
 - Een kist geeft altijd één wapen: eerst wordt de tier geloot (tabel), dan een wapen dat in die tier bestaat (elk evenveel kans).
 - Nieuw wapen: je krijgt het erbij. Hogere tier dan je had: je wapen wordt beter, attachments blijven erop. Dezelfde of een lagere tier: dubbel, je krijgt 10% van de kistprijs terug.
 - Een kist die je op Hard of Nightmare verdient, heeft betere kansen: 25% (Hard) of 50% (Nightmare) kans dat het wapen één tier hoger is dan de tabel. Die kisten zijn niet te koop.

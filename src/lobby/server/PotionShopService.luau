@@ -12,6 +12,9 @@ local Potions = require(ReplicatedStorage.Shared.Config.Potions)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 local DataService = require(script.Parent.Common.DataService)
+local PotionUtil = require(ReplicatedStorage.Shared.PotionUtil)
+local Shop = require(ReplicatedStorage.Shared.Config.Shop)
+local ShopService = require(script.Parent.Common.ShopService)
 
 local Kinds = GameState.AnnouncementKinds
 
@@ -121,7 +124,26 @@ function PotionShopService:Start()
 	addPrompt()
 end
 
+-- Large potions from the Robux shop: drunk as soon as they are paid.
+local function registerShop()
+	for _, item in Shop.list do
+		local kind = item.potion
+		if kind then
+			ShopService.register(item.id, {
+				canUse = function(player: Player): boolean
+					return DataService.canDrink(player, kind)
+				end,
+				use = function(player: Player)
+					DataService.drinkPotion(player, kind)
+					toast(player, `{Potions.kinds[kind].displayName} gedronken: {PotionUtil.matchesText(Potions.sizes.Large.matches)}`, Kinds.Good)
+				end,
+			})
+		end
+	end
+end
+
 function PotionShopService:Init()
+	registerShop()
 	Remotes.get("BuyPotion").OnServerEvent:Connect(onBuy)
 	Players.PlayerRemoving:Connect(function(player: Player)
 		lastRequest[player] = nil

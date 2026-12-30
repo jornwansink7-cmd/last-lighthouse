@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 
 local Attachments = require(ReplicatedStorage.Shared.Config.Attachments)
 local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
+local CoinUtil = require(ReplicatedStorage.Shared.CoinUtil)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Pets = require(ReplicatedStorage.Shared.Config.Pets)
 local Shop = require(ReplicatedStorage.Shared.Config.Shop)
@@ -29,6 +30,11 @@ function ShopUtil.isForSale(item: Shop.Item): boolean
 	return item.robloxId ~= 0 or RunService:IsStudio()
 end
 
+-- Whether this player may buy it: paid random items are not allowed everywhere (Config/Shop `chance`).
+function ShopUtil.isAllowed(player: Player, item: Shop.Item): boolean
+	return not item.chance or player:GetAttribute(PlayerAttr.PaidChance) == true
+end
+
 function ShopUtil.encodePasses(passes: Passes): string
 	local ids: { string } = {}
 	for _, item in Shop.list do
@@ -42,6 +48,11 @@ end
 function ShopUtil.hasPass(player: Player, itemId: string): boolean
 	local value = player:GetAttribute(PlayerAttr.Passes)
 	return typeof(value) == "string" and table.find(string.split(value, ","), itemId) ~= nil
+end
+
+-- Coins in a bag of the shop; `win` = what a won match gives this player (CoinUtil.win).
+function ShopUtil.coinAmount(item: Shop.Item, win: number): number
+	return CoinUtil.scaled(item.coins or 0, win)
 end
 
 function ShopUtil.encodeCredits(credits: Credits): string

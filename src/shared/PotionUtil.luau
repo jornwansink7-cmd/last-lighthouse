@@ -54,6 +54,11 @@ function PotionUtil.replaces(state: State, kind: string): boolean
 	return state.matches > 0 and state.kind ~= kind
 end
 
+-- Whether a large potion from the Robux shop can be drunk now.
+function PotionUtil.canDrink(state: State, kind: string): boolean
+	return not PotionUtil.replaces(state, kind) and PotionUtil.after(state, kind, "Large") ~= nil
+end
+
 function PotionUtil.matchesText(matches: number): string
 	return if matches == 1 then "1 potje" else `{matches} potjes`
 end

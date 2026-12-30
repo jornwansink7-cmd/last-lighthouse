@@ -7,11 +7,13 @@
 --     (`register`); what cannot be used now waits for the next match.
 --     A product you keep (`once`: packs, skins, pets, the beam colours, thank-yous) is given at once and sold only once.
 --   * Passes: asked from Roblox again and again, never saved: a refund or a free trial can end one.
+--   * Paid random items (Config/Shop `chance`): PolicyService says who may buy them. Until we know, nobody.
 --   * In Studio an item without a Roblox id is given for free, over the same road as a real one.
 
 local HttpService = game:GetService("HttpService")
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
+local PolicyService = game:GetService("PolicyService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
@@ -73,6 +75,8 @@ local function grantProduct(player: Player, item: Shop.Item, purchaseId: string)
 		busyUntil[player] = nil
 		if item.once then
 			toast(player, `Gekocht: {item.displayName}. Bedankt!`, Kinds.Good)
+		elseif item.coins or item.scrap then
+			toast(player, `{item.displayName} staat op je rekening. Bedankt!`, Kinds.Good)
 		elseif not tryUse(player, item) then
 			toast(player, `Gekocht: {item.displayName}. Hij wordt voor je bewaard.`, Kinds.Good)
 		end
@@ -128,6 +132,26 @@ local function onPassBought(player: Player, item: Shop.Item)
 	end
 end
 
+-- Paid random items -----------------------------------------------------------------------------------
+
+local function checkPolicy(player: Player)
+	if RunService:IsStudio() and Studio.paidChance ~= nil then
+		DataService.setPaidChance(player, Studio.paidChance :: boolean)
+		return
+	end
+	while player.Parent == Players do
+		local ok, info = pcall(function(): any
+			return PolicyService:GetPolicyInfoForPlayerAsync(player)
+		end)
+		if ok and typeof(info) == "table" then
+			DataService.setPaidChance(player, info.ArePaidRandomItemsRestricted == false)
+			return
+		end
+		warn(`[ShopService] could not ask the policy: {info}`)
+		task.wait(Shop.policyRetry)
+	end
+end
+
 -- Buying ---------------------------------------------------------------------------------------------
 
 local function buyTest(player: Player, item: Shop.Item)
@@ -154,6 +178,10 @@ local function onRequest(player: Player, itemId: any)
 	lastRequest[player] = now
 	local item = Shop.byId[itemId]
 	if not item or not DataService.isLoaded(player) or ShopService.isBusy(player) then
+		return
+	end
+	if not ShopUtil.isAllowed(player, item) and ShopUtil.credits(player, item.id) < 1 then
+		toast(player, "Dit staat Roblox voor jouw account niet toe", Kinds.Info)
 		return
 	end
 	-- In a match a product is only for sale while it can be used, and a saved one goes first.
@@ -247,6 +275,7 @@ function ShopService:Start()
 				testPasses[player][id] = true
 			end
 		end
+		task.spawn(checkPolicy, player)
 		refreshPasses(player)
 	end
 	Players.PlayerAdded:Connect(onPlayerAdded)

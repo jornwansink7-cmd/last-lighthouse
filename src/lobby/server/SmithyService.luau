@@ -54,8 +54,10 @@ local function onBuyChest(player: Player)
 		return
 	end
 	local price = Chests.list[stage].price
-	if not DataService.trySpendCoins(player, price) then
-		toast(player, `Je hebt {NumberFormat.short(price - DataService.getCoins(player))} coins te weinig`, Kinds.Bad)
+	local paid, problem = DataService.trySpendCoins(player, price, true) -- a chest is a chance
+	if not paid then
+		local short = price - DataService.getCoins(player)
+		toast(player, if short > 0 then `Je hebt {NumberFormat.short(short)} coins te weinig` else problem or "Dat lukte niet", Kinds.Bad)
 		return
 	end
 	DataService.addChests(player, stage, Difficulty.default, 1)
