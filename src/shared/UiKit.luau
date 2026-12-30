@@ -4,6 +4,8 @@
 
 local TweenService = game:GetService("TweenService")
 
+local GuiService = game:GetService("GuiService")
+local ControlsConfig = require(script.Parent.Config.Controls)
 local NumberFormat = require(script.Parent.NumberFormat)
 local Theme = require(script.Parent.Config.UiTheme)
 
@@ -82,6 +84,11 @@ local function growTexts(root: Instance, scale: UIScale)
 	end)
 end
 
+-- How much larger than drawn a menu or HUD may be: only on a TV, seen from the couch.
+local function largest(): number
+	return if GuiService:IsTenFootInterface() then ControlsConfig.tvScale else 1
+end
+
 -- Shrinks a centered menu (pixel-sized) when the screen is too small for it.
 function UiKit.fitToScreen(menu: GuiObject)
 	local scale = Instance.new("UIScale")
@@ -96,7 +103,7 @@ function UiKit.fitToScreen(menu: GuiObject)
 		if viewport.X <= 0 or viewport.Y <= 0 then
 			return
 		end
-		local fit = math.min(1, viewport.X / width, viewport.Y / height)
+		local fit = math.min(largest(), viewport.X / width, viewport.Y / height)
 		scale.Scale = fit
 		scale:SetAttribute(FIT_ATTRIBUTE, fit) -- after Scale: growTexts measures at the new size
 	end
@@ -141,7 +148,7 @@ function UiKit.scaleHud(target: Instance)
 		local viewport = camera.ViewportSize
 		if viewport.X > 0 and viewport.Y > 0 then
 			local fit = math.min(viewport.X / Theme.hudSize.X, viewport.Y / Theme.hudSize.Y)
-			scale.Scale = math.clamp(fit, Theme.hudMinScale, 1)
+			scale.Scale = math.clamp(fit, Theme.hudMinScale, largest())
 			scale:SetAttribute(FIT_ATTRIBUTE, scale.Scale)
 		end
 	end

@@ -6,6 +6,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Controls = require(ReplicatedStorage.Shared.Controls)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
@@ -114,7 +115,7 @@ local function playStoryTexts()
 		task.wait(0.2)
 	end
 	while #storyQueue > 0 do
-		PostKit.showNote(storyNote, table.remove(storyQueue, 1) :: string)
+		PostKit.showNote(storyNote, Controls.text(table.remove(storyQueue, 1) :: string))
 		local shownAt = os.clock()
 		while os.clock() - shownAt < (if #storyQueue > 0 then STORY_TEXT_MIN else STORY_TEXT_SECONDS) do
 			task.wait(0.1)

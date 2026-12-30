@@ -51,6 +51,13 @@
         "FilteringEnabled": true
       }
     },
+    "StarterGui": {
+      "$properties": {
+        "VirtualCursorMode": {
+          "Enum": 2
+        }
+      }
+    },
     "MaterialService": {
       "Voxel": {
         "$path": "src/world/VoxelMaterials.model.json"

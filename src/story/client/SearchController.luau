@@ -17,6 +17,7 @@ local StorySearch = require(ReplicatedStorage.Shared.Config.StorySearch)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local UiImages = require(ReplicatedStorage.Shared.Config.UiImages)
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local Controls = require(ReplicatedStorage.Shared.Controls)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
@@ -78,6 +79,13 @@ local function closeGame()
 	MenuStack.close(MENU_NAME)
 end
 
+local function cancelGame()
+	if activeToken then
+		answer(activeToken, false, "cancel")
+	end
+	closeGame()
+end
+
 local function openGame(data: { [string]: any })
 	local token = data.token
 	if data.kind == "close" then -- the server ended it (step over, or solved another way)
@@ -95,6 +103,7 @@ local function openGame(data: { [string]: any })
 		closeGame()
 	end
 	activeToken = token
+	MenuStack.setPad(MENU_NAME, { back = cancelGame, noCursor = data.kind ~= "code" }) -- only the keypad is clicked
 	MenuStack.open(MENU_NAME)
 	UiKit.popIn(board)
 	local finished = false
@@ -123,12 +132,7 @@ local function buildMenu()
 	board, paper = PostKit.clipboard(menuGui, MENU_SIZE, "")
 	content = UiKit.frame(paper, "Content", post.paper, UDim2.new(), UDim2.fromScale(1, 1))
 	content.BackgroundTransparency = 1
-	PostKit.closeButton(board, function()
-		if activeToken then
-			answer(activeToken, false, "cancel")
-		end
-		closeGame()
-	end)
+	PostKit.closeButton(board, cancelGame)
 	MenuStack.register(MENU_NAME, function(visible: boolean)
 		menuGui.Enabled = visible
 		if not visible and activeToken then -- another menu took its place: the server must know, or the lock stays shut
@@ -293,7 +297,7 @@ local function updateCarry()
 	local show = typeof(carrying) == "string" and carrying ~= ""
 	carryPlate.Visible = show
 	if show then
-		local key = if UserInputService.KeyboardEnabled then StorySearch.carry.dropKey.Name else "tik"
+		local key = if Controls.isPad() then Controls.button("drop") elseif UserInputService.KeyboardEnabled then StorySearch.carry.dropKey.Name else "tik"
 		carryLabel.Text = `Je draagt: {carrying}  ({key} = neerleggen)`
 	end
 end
@@ -326,9 +330,9 @@ function SearchController:Start()
 	player:GetAttributeChangedSignal(PlayerAttr.Breath):Connect(updateBreath)
 	player:GetAttributeChangedSignal(PlayerAttr.Carrying):Connect(updateCarry)
 	updateBreath()
-	updateCarry()
+	Controls.follow(updateCarry)
 	UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
-		if not processed and input.KeyCode == StorySearch.carry.dropKey then
+		if not processed and Controls.is(input, "drop", StorySearch.carry.dropKey) and not MenuStack.isBusy() then
 			dropCarried()
 		end
 	end)

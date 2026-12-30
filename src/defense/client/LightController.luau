@@ -9,6 +9,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
+local Controls = require(ReplicatedStorage.Shared.Controls)
+local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Lighthouse = require(ReplicatedStorage.Shared.Config.Lighthouse)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
@@ -98,7 +100,11 @@ local function buildGui()
 
 	local hint = PostKit.namePlate(gui, "KeeperHint", UDim2.new(0.5, 0, 1, -90), 40, 18)
 	hint.TextColor3 = Theme.post.colors.note
-	hint.Text = `Lichtwachter · richt met de muis · {Lighthouse.toggleLightKey.Name} licht aan/uit · {Lighthouse.releaseKey.Name} loslaten`
+	Controls.follow(function()
+		local aim = if Controls.isPad() then "de rechterstick" else "de muis"
+		local toggle, release = Controls.label("toggleLight", Lighthouse.toggleLightKey), Controls.label("releaseLight", Lighthouse.releaseKey)
+		hint.Text = `Lichtwachter · richt met {aim} · {toggle} licht aan/uit · {release} loslaten`
+	end)
 	keeperHint = hint.Parent :: Frame
 	keeperHint.AnchorPoint = Vector2.new(0.5, 1)
 	keeperHint.Visible = false
@@ -217,9 +223,9 @@ function LightController:Start()
 		if gameProcessed or not isKeeper() then
 			return
 		end
-		if input.KeyCode == Lighthouse.toggleLightKey then
+		if Controls.is(input, "toggleLight", Lighthouse.toggleLightKey) then
 			Remotes.get("ToggleLight"):FireServer()
-		elseif input.KeyCode == Lighthouse.releaseKey then
+		elseif Controls.is(input, "releaseLight", Lighthouse.releaseKey) and not MenuStack.isBusy() then
 			Remotes.get("ReleaseLight"):FireServer()
 		end
 	end)

@@ -5,6 +5,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
+local Controls = require(ReplicatedStorage.Shared.Controls)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
@@ -33,7 +34,7 @@ function SearchPanel.title(parent: Instance, text: string): TextLabel
 end
 
 function SearchPanel.text(parent: Instance, name: string, text: string, size: number, y: number): TextLabel
-	return centered(PostKit.text(parent, name, text, size, colors.ink), y, size + 12)
+	return centered(PostKit.text(parent, name, Controls.text(text), size, colors.ink), y, size + 12)
 end
 
 -- An enamel plate over the width of the sheet; put needles and zones in the frame this returns.
@@ -69,13 +70,13 @@ local function covers(object: GuiObject, at: Vector3): boolean
 	return at.X >= corner.X and at.Y >= corner.Y and at.X <= corner.X + size.X and at.Y <= corner.Y + size.Y
 end
 
--- Runs `press` the moment space, E, the mouse or a finger goes down on `target` (Activated only fires
+-- Runs `press` the moment space, E, a button of the controller, the mouse or a finger goes down on `target` (Activated only fires
 -- when it comes up again: too late for a game of timing). The cross of the clipboard does not count.
 function SearchPanel.onPress(target: GuiObject, press: () -> ()): RBXScriptConnection
 	local screen = target:FindFirstAncestorWhichIsA("ScreenGui")
 	local cross = screen and screen:FindFirstChild("Close", true)
 	return UserInputService.InputBegan:Connect(function(input: InputObject)
-		if input.KeyCode == Enum.KeyCode.Space or input.KeyCode == Enum.KeyCode.E then
+		if input.KeyCode == Enum.KeyCode.Space or input.KeyCode == Enum.KeyCode.E or Controls.is(input, "fire") or Controls.is(input, "accept") then
 			press()
 		elseif input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 			local onCross = cross ~= nil and cross:IsA("GuiObject") and covers(cross, input.Position)

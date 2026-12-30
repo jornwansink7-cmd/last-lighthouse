@@ -16,6 +16,7 @@ local ChestUtil = require(ReplicatedStorage.Shared.ChestUtil)
 local Chests = require(ReplicatedStorage.Shared.Config.Chests)
 local ChestModels = require(script.Parent.ChestModels)
 local GhostSmith = require(script.Parent.GhostSmith)
+local Controls = require(ReplicatedStorage.Shared.Controls)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
@@ -192,11 +193,12 @@ local function buildGui()
 	catcher.BackgroundTransparency = 1
 	catcher.Text = ""
 	catcher.Parent = gui
-	catcher.Activated:Connect(function()
+	local function click()
 		if onClick then
 			onClick()
 		end
-	end)
+	end
+	catcher.Activated:Connect(click)
 
 	local colors = Theme.post.colors
 	card = PostKit.paper(gui, "Card", UDim2.new(0.5, 0, 1, -64), UDim2.fromOffset(620, 150))
@@ -234,7 +236,7 @@ local function buildGui()
 		if not visible and onHidden then
 			onHidden()
 		end
-	end)
+	end, { noCursor = true, accept = click, back = click })
 end
 
 local function tierIndex(tierId: string): number
@@ -354,7 +356,7 @@ function ForgeAnimation.play(spot: BasePart, reward: Reward)
 	tierLabel.Text = `Tier {reward.tier}`
 	tierLabel.TextColor3 = finalTier.color
 	resultLabel.Text, resultLabel.TextColor3 = resultText(reward)
-	hintLabel.Text = `{ChestUtil.displayName(reward.stage, reward.difficultyId)}  ·  klik om over te slaan`
+	hintLabel.Text = `{ChestUtil.displayName(reward.stage, reward.difficultyId)}  ·  {Controls.text("klik om over te slaan")}`
 	tierLetter.Visible = false
 	whiteFlash.BackgroundTransparency = 1
 
@@ -593,7 +595,7 @@ function ForgeAnimation.play(spot: BasePart, reward: Reward)
 				revealed = true
 				card.Visible = true
 				UiKit.popIn(card)
-				hintLabel.Text = "Klik om verder te gaan"
+				hintLabel.Text = Controls.text("Klik om verder te gaan")
 			end
 		end
 		if nextFirework > 0 and fireworksLeft > 0 and time >= nextFirework then

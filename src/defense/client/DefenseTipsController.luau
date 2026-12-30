@@ -5,6 +5,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Controls = require(ReplicatedStorage.Shared.Controls)
 local DefenseProgress = require(ReplicatedStorage.Shared.DefenseProgress)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Guide = require(ReplicatedStorage.Shared.Config.Guide)
@@ -63,7 +64,7 @@ function DefenseTipsController:Start()
 				break
 			end
 			note.root.Position = UDim2.new(0.5, 0, 0, if attr(Attr.BossName, "") == "" then NOTE_TOP else NOTE_BOSS_TOP)
-			PostKit.showNote(note, line)
+			PostKit.showNote(note, Controls.text(line))
 			local hideAt = os.clock() + tips.seconds
 			while os.clock() < hideAt and not isOver() do
 				task.wait(0.1)

@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
+local Controls = require(ReplicatedStorage.Shared.Controls)
 local DefenseLevels = require(ReplicatedStorage.Shared.Config.DefenseLevels)
 local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
 local Endless = require(ReplicatedStorage.Shared.Config.Endless)
@@ -117,10 +118,12 @@ local function refreshStop()
 		stopAskedAt, stopSent = -math.huge, false
 		return
 	end
-	stopButton.Text = if stopSent
-		then "Wachten op de anderen"
-		elseif os.clock() - stopAskedAt < Endless.stopConfirmTime then `Zeker weten? Nog een keer [{Endless.stopKey.Name}]`
-		else `Stoppen [{Endless.stopKey.Name}]`
+	if stopSent then
+		Controls.caption(stopButton, "Wachten op de anderen")
+	else
+		local asked = os.clock() - stopAskedAt < Endless.stopConfirmTime
+		Controls.caption(stopButton, if asked then "Zeker weten? Nog een keer" else "Stoppen", "stopEndless", Endless.stopKey)
+	end
 end
 
 -- The first press asks, the second one within a few seconds stops.
@@ -144,7 +147,7 @@ local function buildStop(gui: ScreenGui)
 	stopButton.Visible = false
 	stopButton.Activated:Connect(pressStop)
 	UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
-		if not gameProcessed and input.KeyCode == Endless.stopKey then
+		if not gameProcessed and Controls.is(input, "stopEndless", Endless.stopKey) then
 			pressStop()
 		end
 	end)

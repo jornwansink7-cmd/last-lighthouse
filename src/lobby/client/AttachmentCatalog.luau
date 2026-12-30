@@ -267,7 +267,7 @@ local function build(): ScreenGui
 		if visible then
 			UiKit.popIn(menu)
 		end
-	end)
+	end, { back = close })
 	RunService.RenderStepped:Connect(function()
 		local turn = turnAlone
 		if screen.Enabled and turn then

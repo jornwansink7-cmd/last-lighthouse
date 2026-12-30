@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local Controls = require(ReplicatedStorage.Shared.Controls)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local Shop = require(ReplicatedStorage.Shared.Config.Shop)
@@ -184,15 +185,17 @@ function ShopMenuController:Start()
 	buttonGui.Name = "ShopButton"
 	buttonGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	buttonGui.ResetOnSpawn = false
-	local button = PostKit.button(buttonGui, "Open", `Winkel [{Shop.menuKey.Name}]`, UDim2.new(0, OPEN_LEFT, 1, -MARGIN), UDim2.fromOffset(128, 42), colors.green)
+	local button = PostKit.button(buttonGui, "Open", "", UDim2.new(0, OPEN_LEFT, 1, -MARGIN), UDim2.fromOffset(128, 42), colors.green)
 	button.AnchorPoint = Vector2.new(0, 1)
 	button.TextSize = 18
+	Controls.caption(button, "Winkel", "shop", Shop.menuKey)
 	button.Activated:Connect(toggle)
 	UiKit.scaleHud(buttonGui)
 	buttonGui.Parent = player:WaitForChild("PlayerGui")
 
 	UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
-		if not gameProcessed and input.KeyCode == Shop.menuKey then
+		-- The controller moves through an open menu with the same buttons, so there it only opens.
+		if not gameProcessed and Controls.is(input, "shop", Shop.menuKey) and (input.KeyCode == Shop.menuKey or not MenuStack.isAnyOpen()) then
 			toggle()
 		end
 	end)

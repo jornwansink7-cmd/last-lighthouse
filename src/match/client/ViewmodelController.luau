@@ -10,6 +10,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
+local Controls = require(ReplicatedStorage.Shared.Controls)
+local ControlsConfig = require(ReplicatedStorage.Shared.Config.Controls)
 local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local GameState = require(ReplicatedStorage.Shared.GameState)
@@ -341,6 +343,13 @@ local function step(dt: number)
 
 	-- Sway: the weapon lags a little behind when you turn.
 	local cameraCFrame = camera.CFrame
+	if lastCameraCFrame and aiming and Controls.isPad() and camera.CameraType == Enum.CameraType.Custom then
+		-- The camera turns on from where it looks now, so holding it back a little is a lower sensitivity.
+		local share = 1 + ((if scoped then ControlsConfig.scopeTurn else ControlsConfig.aimTurn) - 1) * aimAlpha
+		local look = lastCameraCFrame.LookVector:Lerp(cameraCFrame.LookVector, share)
+		cameraCFrame = CFrame.lookAt(cameraCFrame.Position, cameraCFrame.Position + look)
+		camera.CFrame = cameraCFrame
+	end
 	if lastCameraCFrame then
 		local delta = lastCameraCFrame:ToObjectSpace(cameraCFrame)
 		local rx, ry = delta:ToEulerAnglesYXZ()
@@ -401,12 +410,12 @@ function ViewmodelController:Start()
 		end
 	end)
 	UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
-		if not gameProcessed and input.UserInputType == Enum.UserInputType.MouseButton2 then
+		if not gameProcessed and (input.UserInputType == Enum.UserInputType.MouseButton2 or Controls.is(input, "aim")) then
 			aimHeld = true
 		end
 	end)
 	UserInputService.InputEnded:Connect(function(input: InputObject)
-		if input.UserInputType == Enum.UserInputType.MouseButton2 then
+		if input.UserInputType == Enum.UserInputType.MouseButton2 or Controls.is(input, "aim") then
 			aimHeld = false
 		end
 	end)

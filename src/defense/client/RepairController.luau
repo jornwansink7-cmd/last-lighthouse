@@ -8,6 +8,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local Controls = require(ReplicatedStorage.Shared.Controls)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local Shop = require(ReplicatedStorage.Shared.Config.Shop)
@@ -46,9 +47,10 @@ function RepairController:Start()
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
-	local button = PostKit.button(gui, "Open", `Toren herstellen [{Shop.repair.key.Name}]`, TOP_RIGHT, BUTTON_SIZE, Theme.post.colors.green)
+	local button = PostKit.button(gui, "Open", "", TOP_RIGHT, BUTTON_SIZE, Theme.post.colors.green)
 	button.AnchorPoint = Vector2.new(1, 0)
 	button.TextSize = 18
+	Controls.caption(button, "Toren herstellen", "repair", Shop.repair.key)
 	button.Visible = false
 	UiKit.scaleHud(gui)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
@@ -72,7 +74,7 @@ function RepairController:Start()
 	end
 	button.Activated:Connect(open)
 	UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
-		if not gameProcessed and input.KeyCode == Shop.repair.key then
+		if not gameProcessed and Controls.is(input, "repair", Shop.repair.key) then
 			open()
 		end
 	end)

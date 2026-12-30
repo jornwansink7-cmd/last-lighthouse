@@ -6,6 +6,7 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
@@ -13,6 +14,7 @@ local UserInputService = game:GetService("UserInputService")
 local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local Controls = require(ReplicatedStorage.Shared.Controls)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
@@ -457,6 +459,8 @@ local function switchToSlot(slot: number)
 	end
 end
 
+local promptsShown = 0 -- the controller button of a prompt also reloads: the prompt goes first
+
 local SLOT_KEYS: { [Enum.KeyCode]: number } = {
 	[Enum.KeyCode.One] = 1,
 	[Enum.KeyCode.Two] = 2,
@@ -490,22 +494,30 @@ function WeaponController:Start()
 		if gameProcessed then
 			return
 		end
-		if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or Controls.is(input, "fire") then
 			setTrigger(true)
 			if getAmmo() <= 0 and isAlive() and not MenuStack.isAnyOpen() then
 				SoundPlayer.play("EmptyMagazine")
 			end
 			tryFire()
-		elseif input.KeyCode == Enum.KeyCode.R then
+		elseif input.KeyCode == Enum.KeyCode.R or (Controls.is(input, "reload") and promptsShown == 0 and not MenuStack.isBusy()) then
 			Remotes.get("Reload"):FireServer()
+		elseif Controls.is(input, "switch") and not MenuStack.isBusy() then
+			switchToSlot(if player:GetAttribute(GameState.PlayerAttributes.ActiveSlot) == 1 then 2 else 1)
 		elseif SLOT_KEYS[input.KeyCode] then
 			switchToSlot(SLOT_KEYS[input.KeyCode])
 		end
 	end)
 	UserInputService.InputEnded:Connect(function(input: InputObject)
-		if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or Controls.is(input, "fire") then
 			setTrigger(false)
 		end
+	end)
+	ProximityPromptService.PromptShown:Connect(function()
+		promptsShown += 1
+	end)
+	ProximityPromptService.PromptHidden:Connect(function()
+		promptsShown = math.max(0, promptsShown - 1)
 	end)
 	RunService.RenderStepped:Connect(function()
 		if triggerHeld then

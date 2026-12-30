@@ -6,6 +6,8 @@ local ContextActionService = game:GetService("ContextActionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local Controls = require(ReplicatedStorage.Shared.Controls)
+local ControlsConfig = require(ReplicatedStorage.Shared.Config.Controls)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local UiImages = require(ReplicatedStorage.Shared.Config.UiImages)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
@@ -70,14 +72,15 @@ local function open(panel: Frame, data: { [string]: any }, finish: SearchPanel.F
 		buttonHeld = 0
 	end)
 	ContextActionService:BindActionAtPriority(ACTION, function(_name: string, state: Enum.UserInputState, object: InputObject)
-		local sign = if object.KeyCode == Enum.KeyCode.A or object.KeyCode == Enum.KeyCode.Left then -1 else 1
+		local isLeft = object.KeyCode == Enum.KeyCode.A or Controls.is(object, "left", Enum.KeyCode.Left)
+		local sign = if isLeft then -1 else 1
 		if state == Enum.UserInputState.Begin then
 			direction = sign
 		elseif state == Enum.UserInputState.End and direction == sign then
 			direction = 0
 		end
 		return Enum.ContextActionResult.Sink
-	end, false, Enum.ContextActionPriority.High.Value, Enum.KeyCode.A, Enum.KeyCode.D, Enum.KeyCode.Left, Enum.KeyCode.Right)
+	end, false, Enum.ContextActionPriority.High.Value, Enum.KeyCode.A, Enum.KeyCode.D, Enum.KeyCode.Left, Enum.KeyCode.Right, ControlsConfig.pad.left, ControlsConfig.pad.right)
 	local step = RunService.RenderStepped:Connect(function(dt: number)
 		if over then
 			return

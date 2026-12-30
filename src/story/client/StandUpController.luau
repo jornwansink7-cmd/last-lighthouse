@@ -24,7 +24,8 @@ function StandUpController:Start()
 		"Sta op",
 		function()
 			Remotes.get("DeclineStandUp"):FireServer()
-		end
+		end,
+		true
 	)
 	local shown = false
 	while true do

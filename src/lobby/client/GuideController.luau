@@ -13,6 +13,7 @@ local GameState = require(ReplicatedStorage.Shared.GameState)
 local Guide = require(ReplicatedStorage.Shared.Config.Guide)
 local GuideUtil = require(ReplicatedStorage.Shared.GuideUtil)
 local LobbyModels = require(ReplicatedStorage.Shared.Config.LobbyModels)
+local Controls = require(ReplicatedStorage.Shared.Controls)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
@@ -66,7 +67,11 @@ local function targetPosition(name: string): Vector3?
 end
 
 local function setSkipText()
-	skipButton.Text = if os.clock() < skipUntil then "Zeker?" else `Overslaan [{Guide.skipKey.Name}]`
+	if os.clock() < skipUntil then
+		Controls.caption(skipButton, "Zeker?", "skipGuide")
+	else
+		Controls.caption(skipButton, "Overslaan", "skipGuide", Guide.skipKey)
+	end
 end
 
 local function refresh()
@@ -161,7 +166,7 @@ function GuideController:Start()
 	refresh()
 
 	UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
-		if not gameProcessed and input.KeyCode == Guide.skipKey then
+		if not gameProcessed and Controls.is(input, "skipGuide", Guide.skipKey) then
 			skip()
 		end
 	end)

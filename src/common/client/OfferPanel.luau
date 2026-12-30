@@ -30,7 +30,8 @@ export type OfferPanel = {
 
 local OfferPanel = {}
 
-function OfferPanel.create(itemId: string, title: string, text: string, action: string, onDecline: () -> ()): OfferPanel
+-- `backStays`: the back button of a controller does not say no (that would be final).
+function OfferPanel.create(itemId: string, title: string, text: string, action: string, onDecline: () -> (), backStays: boolean?): OfferPanel
 	local player = Players.LocalPlayer
 	local item = Shop.byId[itemId]
 	local gui = Instance.new("ScreenGui")
@@ -73,7 +74,7 @@ function OfferPanel.create(itemId: string, title: string, text: string, action: 
 			refresh()
 			UiKit.popIn(menu)
 		end
-	end)
+	end, if backStays then { stays = true } else { back = onDecline })
 
 	return {
 		open = function()

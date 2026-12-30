@@ -234,6 +234,20 @@ Een prijs of tekst veranderen doe je op create.roblox.com bij Monetisatie; pas d
 - [ ] Begin een potje met een beter wapen in vak 1: je hebt dat meteen in je hand.
 - [ ] Samen: de een valt, de ander leeft nog: er loopt geen klok. Allebei gevallen: 15 seconden.
 
+## Controller en PlayStation
+
+Knoppen (PlayStation, tussen haakjes Xbox): linkerstick lopen, rechterstick kijken, kruisje (A) springen,
+R2 schieten, L2 richten, vierkant (X) gebruiken en herladen, driehoek (Y) ander wapen, rondje (B) menu
+sluiten, neerleggen of het licht loslaten. Pijltjes: links geluid; op het eiland omhoog titels en rechts
+de winkel; in Verdedigen omhoog licht aan/uit, rechts toren herstellen en omlaag stoppen (Eindeloos).
+
+- [ ] De naam van de knop op het scherm klopt (vierkant, R2 en zo) en er staat nergens nog een toets.
+- [ ] Eiland: een menu openen, met de stick de cursor bewegen, iets kiezen, een lijst scrollen, sluiten.
+- [ ] Draait de camera prettig, ook bij richten en met de Sluipschutter?
+- [ ] Verdedigen: een level spelen, wapen wisselen, lichtwachter worden en weer loslaten.
+- [ ] Story: kast openen, slot, radio, kluis, iets dragen en neerleggen.
+- [ ] Zijn de teksten op de tv groot genoeg en valt er niets buiten beeld?
+
 ## Veilig houden
 
 Laat in de experience-instellingen **Enable Studio Access to API Services** uit. Staat die aan, dan schrijft Studio de testinstellingen (75.000 coins) in je echte opgeslagen gegevens.

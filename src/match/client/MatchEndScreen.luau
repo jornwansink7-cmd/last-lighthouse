@@ -154,7 +154,7 @@ function MatchEndScreen.create(menuName: string): EndScreen
 		if visible then
 			UiKit.popIn(menu)
 		end
-	end)
+	end, { stays = true })
 
 	return {
 		update = function(result: Result)

@@ -7,6 +7,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local Controls = require(ReplicatedStorage.Shared.Controls)
 local UiImages = require(ReplicatedStorage.Shared.Config.UiImages)
 local Relief = require(ReplicatedStorage.Shared.Relief)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
@@ -64,7 +65,7 @@ local function open(panel: Frame, data: { [string]: any }, finish: SearchPanel.F
 			lamps(good)
 			SoundPlayer.play("LockPin")
 			UiKit.flash(zone, colors.note)
-			info.Text = `Klik als de loper in het groen staat ({good}/{hits})`
+			info.Text = Controls.text(`Klik als de loper in het groen staat ({good}/{hits})`)
 			if good >= hits then
 				over = true
 				info.Text = "Open!"

@@ -12,6 +12,7 @@ local GameState = require(ReplicatedStorage.Shared.GameState)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local Relief = require(ReplicatedStorage.Shared.Relief)
 local UiImages = require(ReplicatedStorage.Shared.Config.UiImages)
+local Controls = require(ReplicatedStorage.Shared.Controls)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
@@ -23,6 +24,7 @@ local ROW_HEIGHT = 80
 local ROWS_TOP = 80
 local KNOB_SIZE = Vector2.new(18, 34)
 local MARGIN = 24
+local NUDGE = 0.1 -- one press of - or +
 local MATCH_LEFT = 160 -- in a match the HP gauge stands in the corner
 
 local colors = Theme.post.colors
@@ -81,6 +83,15 @@ local function stopDragging()
 	SoundPlayer.play("Click") -- lets you hear how loud effects are now
 end
 
+-- One step softer or louder: easier than dragging with a controller.
+local function nudge(slider: Slider, direction: number)
+	local volume = math.clamp(volumes[slider.group] + direction * NUDGE, 0, 1)
+	volumes[slider.group] = volume
+	SoundPlayer.setVolume(slider.group, volume)
+	show(slider)
+	Remotes.get("SetVolume"):FireServer(slider.group, volume)
+end
+
 local function buildSlider(index: number, group: string)
 	local top = ROWS_TOP + (index - 1) * ROW_HEIGHT
 	local name = PostKit.text(paper, group, Sounds.groupNames[group], 22, colors.ink)
@@ -121,6 +132,15 @@ local function buildSlider(index: number, group: string)
 		end
 	end)
 	table.insert(sliders, slider)
+	for direction, text in { [-1] = "-", [1] = "+" } do
+		local button = PostKit.button(paper, `{group}{text}`, text, UDim2.fromOffset(if direction < 0 then 262 else 312, top - 2), UDim2.fromOffset(42, 32))
+		button.Activated:Connect(function()
+			nudge(slider, direction)
+		end)
+		Controls.follow(function()
+			button.Visible = Controls.isPad()
+		end)
+	end
 end
 
 local function buildMenu()
@@ -152,9 +172,10 @@ local function buildButton()
 	buttonGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	buttonGui.Name = "SoundButton"
 	buttonGui.ResetOnSpawn = false
-	local button = PostKit.button(buttonGui, "Open", `Geluid [{Sounds.menuKey.Name}]`, UDim2.new(0, MARGIN, 1, -MARGIN), UDim2.fromOffset(124, 42))
+	local button = PostKit.button(buttonGui, "Open", "", UDim2.new(0, MARGIN, 1, -MARGIN), UDim2.fromOffset(124, 42))
 	button.AnchorPoint = Vector2.new(0, 1)
 	button.TextSize = 18
+	Controls.caption(button, "Geluid", "sound", Sounds.menuKey)
 	task.spawn(function()
 		while ReplicatedStorage:GetAttribute(GameState.Attributes.PlaceKind) == nil do
 			ReplicatedStorage.AttributeChanged:Wait()
@@ -186,7 +207,8 @@ function SoundMenuController:Start()
 	refresh()
 
 	UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
-		if not gameProcessed and input.KeyCode == Sounds.menuKey then
+		-- The controller moves through an open menu with the same buttons, so there it only opens.
+		if not gameProcessed and Controls.is(input, "sound", Sounds.menuKey) and (input.KeyCode == Sounds.menuKey or not MenuStack.isAnyOpen()) then
 			toggle()
 		end
 	end)

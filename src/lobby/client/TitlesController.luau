@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local Controls = require(ReplicatedStorage.Shared.Controls)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
@@ -160,15 +161,17 @@ function TitlesController:Start()
 	buttonGui.Name = "TitlesButton"
 	buttonGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	buttonGui.ResetOnSpawn = false
-	local button = PostKit.button(buttonGui, "Open", `Titels [{Titles.menuKey.Name}]`, UDim2.new(0, OPEN_LEFT, 1, -MARGIN), UDim2.fromOffset(124, 42))
+	local button = PostKit.button(buttonGui, "Open", "", UDim2.new(0, OPEN_LEFT, 1, -MARGIN), UDim2.fromOffset(124, 42))
 	button.AnchorPoint = Vector2.new(0, 1)
 	button.TextSize = 18
+	Controls.caption(button, "Titels", "titles", Titles.menuKey)
 	button.Activated:Connect(toggle)
 	UiKit.scaleHud(buttonGui)
 	buttonGui.Parent = player:WaitForChild("PlayerGui")
 
 	UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
-		if not gameProcessed and input.KeyCode == Titles.menuKey then
+		-- The controller moves through an open menu with the same buttons, so there it only opens.
+		if not gameProcessed and Controls.is(input, "titles", Titles.menuKey) and (input.KeyCode == Titles.menuKey or not MenuStack.isAnyOpen()) then
 			toggle()
 		end
 	end)

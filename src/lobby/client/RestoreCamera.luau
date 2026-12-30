@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
+local Controls = require(ReplicatedStorage.Shared.Controls)
 local Lobby = require(ReplicatedStorage.Shared.Config.Lobby)
 
 local player = Players.LocalPlayer
@@ -164,7 +165,8 @@ end
 -- A click or a tap skips: the camera goes straight back (the animation keeps playing).
 UserInputService.InputBegan:Connect(function(input: InputObject)
 	local current = flight
-	if current and (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
+	local clicked = input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch
+	if current and (clicked or Controls.is(input, "accept") or Controls.is(input, "back")) then
 		current.skipped = true
 		local camera = workspace.CurrentCamera
 		camera.CFrame = current.home
