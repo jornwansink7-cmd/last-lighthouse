@@ -95,6 +95,7 @@ local GameState = {
 		MatchRecord = "MatchRecord", -- match: this player beat their own endless record
 		MatchUnlocks = "MatchUnlocks", -- match: what winning unlocked or gave this player (lines of text, "" = nothing)
 		IsLightKeeper = "IsLightKeeper",
+		BossCold = "BossCold", -- 0..1 while a boss brings frost (Config/BossSpecials Freeze); 1 = frozen
 		WeaponId = "WeaponId", -- the weapon in the player's hands
 		FireRate = "FireRate", -- the weapon's fire rate including attachments (for the client cooldown)
 		AttachmentData = "AttachmentData", -- JSON: the player's attachments and what sits on each weapon (see shared/AttachmentUtil)

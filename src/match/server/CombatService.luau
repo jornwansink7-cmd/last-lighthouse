@@ -146,6 +146,8 @@ CombatService.EnemyKilled = Instance.new("BindableEvent")
 -- (part: BasePart, shooter: Player) when a bullet hits one.
 CombatService.SHOOT_TARGET_ATTRIBUTE = "ShootTarget"
 CombatService.TargetShot = Instance.new("BindableEvent")
+-- Fires (enemy: Model, shooter: Player) when a bullet or blast hits an enemy that nothing can hurt (attribute Guarded).
+CombatService.GuardedShot = Instance.new("BindableEvent")
 
 local GUARDED = -1 -- "hits left" of a boss that nothing can hurt (DamageNumber shows "Beschermd!")
 local shotNumber = 0 -- goes up with every shot, so one shot counts once on a shield
@@ -329,6 +331,9 @@ local function hitEnemy(player: Player, weapon: Weapons.WeaponConfig, enemy: Mod
 		local root = enemy.PrimaryPart
 		hitShield(enemy, player, if root then root.Position else from)
 		return false
+	end
+	if enemy:GetAttribute(GameState.EnemyAttributes.Guarded) == true then
+		CombatService.GuardedShot:Fire(enemy, player)
 	end
 	local damage = if weakPoint then weapon.damage * weapon.weakSpotMultiplier else weapon.damage
 	-- Laser attachments: a chance of a critical hit (also on top of a weak point).

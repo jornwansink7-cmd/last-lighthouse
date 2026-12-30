@@ -7,6 +7,7 @@
 -- Weak points: neon parts of the boss model with the attribute WEAK_POINT_ATTRIBUTE = true take
 -- weakSpotMultiplier times the damage (per weapon, Config/Weapons).
 
+local BossSpecials = require(script.Parent.BossSpecials)
 local Captains = require(script.Parent.Captains)
 local EnemyMeshParts = require(script.Parent.EnemyMeshParts)
 local SpecialBosses = require(script.Parent.SpecialBosses)
@@ -91,6 +92,7 @@ export type DecoysConfig = {
 
 export type BossConfig = {
 	trick: TrickConfig?,
+	signature: string?, -- its own attack (Config/BossSpecials), besides `attacks`
 	favourite: string?, -- one of `attacks` that it uses every other time
 	model: string?, -- its 3D model (key in Config/EnemyBossModels); nil = the grey placeholder
 	attacks: { string }, -- ids in Bosses.attacks it picks from at random
@@ -1052,6 +1054,14 @@ local Bosses = {
 	} :: { [string]: BossConfig },
 	default = "MechaKolos", -- used when a location has no bossId yet
 }
+
+-- The own attack of every big boss.
+for id, attack in BossSpecials.attacks do
+	(Bosses.attacks :: any)[id] = attack
+end
+for bossId, attackId in BossSpecials.bosses do
+	Bosses.list[bossId].signature = attackId
+end
 
 -- Every captain of the Defense levels is a boss too (Config/Captains).
 for id, captain in Captains.byId do

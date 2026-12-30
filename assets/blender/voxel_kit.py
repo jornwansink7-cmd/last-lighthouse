@@ -568,6 +568,7 @@ STORY_COLORS["DefenseM"] = [  # what enemies and bosses shoot, spray, swing and 
     ("FX_ROCK_DARK", "#58524C"), ("FX_SAND", "#D8B474"), ("FX_SAND_LIGHT", "#F0D49A"), ("FX_SAND_DARK", "#A88650"), ("FX_HEAL", "#4C9654"), ("FX_HEAL_GLOW", "#64DC78"),
     ("TINT_COLOR", "#DCDCDC"),
 ]
+STORY_COLORS["DefenseO"] = list(STORY_COLORS["DefenseM"])  # attacks of the big bosses: the same texture
 STORY_COLORS["DefenseN"] = [  # lanterns, and what stands far away or in the sky
     ("LN_STEEL", "#7480A0"), ("LN_STEEL_LIGHT", "#B0BAD0"), ("LN_STEEL_DARK", "#444C66"), ("LN_CYAN_GLOW", "#2CB4D0"), ("LN_PINK_GLOW", "#D83CA0"), ("LN_YELLOW", "#E0B43C"),
     ("LN_LAVA_GLOW", "#E85C1C"), ("LN_BASALT", "#5E5050"), ("LN_BASALT_DARK", "#3A3032"), ("LN_IRON", "#3E424E"), ("LN_IRON_DARK", "#282A34"), ("LN_IRON_LIGHT", "#6A7080"),

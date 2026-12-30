@@ -142,7 +142,7 @@ local function specialAmounts(special: any, t: number): (number?, number, number
 		return charge, strike, 0
 	end
 	local ready = windup * 0.5
-	local ending = windup + (special.sweepTime or special.dashTime or special.hidden or 0)
+	local ending = windup + (special.sweepTime or special.dashTime or special.hidden or special.hold or 0)
 	if t > ending + RECOVER_TIME then
 		return nil, 0, 0
 	end
@@ -211,7 +211,7 @@ local function animate(rig: Rig, dt: number, now: number, cameraPosition: Vector
 			angles += (motion.attack or Vector3.zero) * hit
 			move += (motion.attackMove or Vector3.zero) * hit
 		end
-		local special = if charge and motion.special then motion.special[rig.special.kind] else nil
+		local special = if charge and motion.special then motion.special[rig.special.pose or rig.special.kind] else nil
 		if charge and special then
 			angles += (special.angles or Vector3.zero) * charge + (special.hit or Vector3.zero) * strike
 			angles += (special.shake or Vector3.zero) * (math.sin(now * SHAKE_SPEED) * charge)

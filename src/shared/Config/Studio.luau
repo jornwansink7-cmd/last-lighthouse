@@ -58,6 +58,7 @@ local Studio = {
 	expeditionArea = "Military", -- key in Config/Expeditions
 	expeditionDifficulty = "Normal", -- Schrootexpeditie: Normal, Hard or Nightmare
 	startWave = 1, -- Defense: begin at this wave
+	bossAttacks = nil :: { string }?, -- a big boss does only these, one after the other (ids in Config/BossSpecials or Bosses.attacks), e.g. { "Magnet" }
 	wavePause = 3 :: number?, -- Defense: seconds between waves instead of Config/Waves.pauseBetweenWaves (nil = normal)
 
 	-- Enemy test panel in match places: press the key to open it, then click a role to spawn it.

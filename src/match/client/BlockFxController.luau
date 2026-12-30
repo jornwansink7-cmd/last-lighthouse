@@ -15,6 +15,8 @@ local DefenseMapModels = require(ReplicatedStorage.Shared.Config.DefenseMapModel
 local DefenseMeshParts = require(ReplicatedStorage.Shared.Config.DefenseMeshParts)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local MapModelBuilder = require(ReplicatedStorage.Shared.MapModelBuilder)
+local Studio = require(ReplicatedStorage.Shared.Config.Studio)
+local BossSpecialFx = require(script.Parent.BossSpecialFx)
 local MeshFx = require(script.Parent.MeshFx)
 
 local HIDDEN = CFrame.new(0, -500, 0)
@@ -220,11 +222,22 @@ local function preload()
 	for _, id in (if config then config.attacks else {}) :: { string } do
 		table.insert(attacks, (Bosses.attacks :: any)[id])
 	end
+	if config and config.signature then
+		table.insert(attacks, (Bosses.attacks :: any)[config.signature])
+	end
+	if RunService:IsStudio() and Studio.bossAttacks then
+		for _, id in Studio.bossAttacks do
+			table.insert(attacks, (Bosses.attacks :: any)[id])
+		end
+	end
 	MeshFx.preload(MeshFx.look("wave"))
 	MeshFx.preload(MeshFx.look("pool"))
 	local danger = BossRage.byLocation[tostring(ReplicatedStorage:GetAttribute(GameState.Attributes.LocationId))]
 	table.insert(attacks, danger and danger.rain)
 	for _, attack in attacks do
+		for _, model in (attack.models or {}) :: { string } do
+			MeshFx.preload(model)
+		end
 		if attack.kind == "Stomp" then
 			MeshFx.preload(MeshFx.look("wave", attack.model))
 		elseif attack.kind == "Laser" then
@@ -494,6 +507,7 @@ function BlockFxController:Start()
 	home = Instance.new("Folder")
 	home.Name = "BlockFxBlocks"
 	home.Parent = workspace
+	BossSpecialFx.register(draw :: any, take, takePiece :: any)
 
 	CollectionService:GetInstanceAddedSignal(Config.tag):Connect(onEffect)
 	for _, folder in CollectionService:GetTagged(Config.tag) do

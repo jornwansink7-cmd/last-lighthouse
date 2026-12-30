@@ -292,6 +292,9 @@ Test dit met een account dat het spel nog nooit gespeeld heeft.
 - [ ] Level 5 met twee spelers: tellen schoten van jullie allebei op de bronnen?
 - [ ] Level 7: op de helft van zijn HP wordt de baas rood en gebeurt er iets met de locatie. Is het spannend, maar nog te doen?
 - [ ] Druk na een verloren level 7 op Opnieuw spelen: zijn licht en lantaarns weer normaal?
+- [ ] Eigen aanval van de grote baas (level 7, tweede aanval): snap je uit de tekst wat je moet doen, en is het op tijd te ontwijken?
+- [ ] Onderwater met twee spelers: kan je vriend jou uit de tentakel schieten?
+- [ ] Spook met twee spelers: heeft ieder zijn eigen licht, of samen een als jullie dicht bij elkaar staan?
 
 ### Eindeloos (Verdedigen)
 

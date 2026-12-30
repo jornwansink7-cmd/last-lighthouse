@@ -41,6 +41,7 @@ local HIT_HEIGHT = 8 -- studs above the ground that coming up still hits
 local BossTricks = {}
 
 export type CopyOptions = { health: number, scale: number, damage: number, fake: boolean }
+local setGuarded: (enemy: Enemy, guarded: boolean) -> ()
 local copySpawner: ((owner: Enemy, position: Vector3, options: CopyOptions) -> Enemy?)? = nil
 
 -- EnemyService hands over its function, like BossAttacks.setSpawner.
@@ -59,10 +60,11 @@ end
 -- A puff of smoke that hides something appearing or going away.
 local smoke = BlockFx.smoke
 
-local function setGuarded(enemy: Enemy, guarded: boolean)
+function BossTricks.setGuarded(enemy: Enemy, guarded: boolean)
 	enemy.model:SetAttribute(EnemyAttr.Guarded, guarded)
 	ReplicatedStorage:SetAttribute(Attr.BossGuarded, guarded)
 end
+setGuarded = BossTricks.setGuarded
 
 -- Guard ---------------------------------------------------------------------------------------------
 

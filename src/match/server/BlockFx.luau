@@ -30,6 +30,12 @@ local function make(kind: string, attributes: { [string]: any }, life: number?, 
 	return folder
 end
 
+-- Any other effect the clients know (match/client/BossSpecialFx and BossSpecialController). Without `life`
+-- it stays until the folder is destroyed.
+function BlockFx.show(kind: string, attributes: { [string]: any }, life: number?): Folder
+	return make(kind, attributes, life)
+end
+
 -- A flat disc on the ground at `center`; `pool` = a puddle instead of a warning.
 function BlockFx.disc(center: Vector3, radius: number, color: Color3, transparency: number, pool: boolean?, parent: Instance?): Folder
 	return make("Disc", { Center = center, Radius = radius, Color = color, Transparency = transparency, Pool = pool == true }, nil, parent)

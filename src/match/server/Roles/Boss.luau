@@ -7,11 +7,15 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Bosses = require(ReplicatedStorage.Shared.Config.Bosses)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Signatures = require(ReplicatedStorage.Shared.Config.BossSpecials)
+local Studio = require(ReplicatedStorage.Shared.Config.Studio)
 local Rage = require(ReplicatedStorage.Shared.Config.BossRage)
+local BossSpecials = require(script.Parent.Parent.BossSpecials)
 local BossRage = require(script.Parent.Parent.BossRage)
 local BossAttacks = require(script.Parent.Parent.BossAttacks)
 local BossTricks = require(script.Parent.Parent.BossTricks)
@@ -62,6 +66,13 @@ local function start(enemy: EnemyAI.Enemy, config: Bosses.BossConfig)
 end
 
 local function pickAttack(enemy: EnemyAI.Enemy, config: Bosses.BossConfig): string
+	local test = if RunService:IsStudio() then Studio.bossAttacks else nil
+	if test then
+		return test[(enemy.state.specials or 0) % #test + 1]
+	end
+	if config.signature and (enemy.state.specials or 0) % Signatures.signatureEvery == 1 then
+		return config.signature -- its own attack (Config/BossSpecials)
+	end
 	local options = table.clone(config.attacks)
 	local last = enemy.state.lastSpecial
 	local favourite = config.favourite
@@ -80,7 +91,7 @@ end
 local function useSpecial(enemy: EnemyAI.Enemy, config: Bosses.BossConfig, target: Vector3)
 	local attackId = pickAttack(enemy, config)
 	local attackConfig = (Bosses.attacks :: any)[attackId]
-	local attack = ((BossAttacks :: any)[attackConfig.kind] or (BossTricks :: any)[attackConfig.kind]) :: (EnemyAI.Enemy, Vector3, any) -> number
+	local attack = ((BossAttacks :: any)[attackConfig.kind] or (BossTricks :: any)[attackConfig.kind] or (BossSpecials :: any)[attackConfig.kind]) :: (EnemyAI.Enemy, Vector3, any) -> number
 	local text = string.gsub(attackConfig.text, "{boss}", enemy.displayName)
 	Remotes.get("BossAlert"):FireAllClients(text)
 	WorldSound.play("BossWarning", enemy.feet)

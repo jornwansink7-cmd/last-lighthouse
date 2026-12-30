@@ -283,6 +283,12 @@ Maximaal ~30 vijanden tegelijk.
   - **Duikt weg** (De Reuzenmurene, De Wolkenwalvis): verdwijnt en komt boven in een rode cirkel bij een speler.
   - **Dubbelgangers** (De Sfinx, De Spiegelgeest): er staan er drie, alleen de echte heeft gloeiende plekken.
 - **Level 7** (`Config/BossRage`): op de helft van zijn HP wordt de grote baas woedend (sneller, vaker aanvallen) en de locatie zelf gevaarlijk: stroomuitval, lavaregen, meteoren, sneeuwstorm, lekken, zandstorm, gif, bliksem of scheuren.
+- **Eigen aanval per grote baas** (`Config/BossSpecials`), als tweede aanval en daarna om de drie keer:
+  - Mecha-Kolos: magneet, ren van hem weg. Vulkaandraak: vuurvlucht, ga uit de rode baan.
+  - Kraterwurm: zwaartekracht weg, ga in een blauwe cirkel. IJsmammoet: vrieskou, blijf bewegen.
+  - Kraken: tentakel, schiet hem kapot. Zandfarao: zijn masker licht op, kijk weg.
+  - Spookwachter: blijf in het bewegende licht. Tempelgolem: rollende stenen, ga in het gat staan.
+  - Stormfeniks: bliksemschild, even niet schieten. Schaduwkoning: je schaduw volgt je, blijf lopen.
 
 ### Lichtbundel (blijft uit het oude plan)
 

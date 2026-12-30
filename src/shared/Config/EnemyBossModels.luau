@@ -104,22 +104,22 @@ return {
 			Neck = {
 				idle = v(2, 3, 0),
 				attack = v(-30, 0, 0),
-				special = { Stomp = { angles = v(8, 0, 0), hit = v(-14, 0, 0) }, Laser = { angles = v(-6, 0, 0), turn = 0.35 }, RocketRain = { angles = v(10, 0, 0) }, Summon = { angles = v(8, 0, 0) } },
+				special = { Stomp = { angles = v(8, 0, 0), hit = v(-14, 0, 0) }, Laser = { angles = v(-6, 0, 0), turn = 0.35 }, RocketRain = { angles = v(10, 0, 0) }, Summon = { angles = v(8, 0, 0) }, FireFlight = { angles = v(-22, 0, 0) } },
 			},
 			Head = {
 				idle = v(3, 5, 0),
 				attack = v(-12, 0, 0),
-				special = { Laser = { angles = v(-16, 0, 0), turn = 0.4 }, RocketRain = { angles = v(28, 0, 0), shake = v(3, 0, 0) }, Summon = { angles = v(24, 0, 0), shake = v(5, 0, 0) } },
+				special = { Laser = { angles = v(-16, 0, 0), turn = 0.4 }, RocketRain = { angles = v(28, 0, 0), shake = v(3, 0, 0) }, Summon = { angles = v(24, 0, 0), shake = v(5, 0, 0) }, FireFlight = { angles = v(-14, 0, 0) } },
 			},
 			LeftWing = {
 				idle = v(0, 0, 9),
 				idleSpeed = 2.2,
-				special = { Stomp = { angles = v(0, 0, -24), hit = v(0, 0, 34) }, Laser = { angles = v(0, 0, 12) }, RocketRain = { angles = v(0, 0, -20), shake = v(0, 0, 12) }, Summon = { shake = v(0, 0, 22) } },
+				special = { Stomp = { angles = v(0, 0, -24), hit = v(0, 0, 34) }, Laser = { angles = v(0, 0, 12) }, RocketRain = { angles = v(0, 0, -20), shake = v(0, 0, 12) }, Summon = { shake = v(0, 0, 22) }, FireFlight = { angles = v(0, 0, 10), shake = v(0, 0, 30) } },
 			},
 			RightWing = {
 				idle = v(0, 0, -9),
 				idleSpeed = 2.2,
-				special = { Stomp = { angles = v(0, 0, 24), hit = v(0, 0, -34) }, Laser = { angles = v(0, 0, -12) }, RocketRain = { angles = v(0, 0, 20), shake = v(0, 0, -12) }, Summon = { shake = v(0, 0, -22) } },
+				special = { Stomp = { angles = v(0, 0, 24), hit = v(0, 0, -34) }, Laser = { angles = v(0, 0, -12) }, RocketRain = { angles = v(0, 0, 20), shake = v(0, 0, -12) }, Summon = { shake = v(0, 0, -22) }, FireFlight = { angles = v(0, 0, -10), shake = v(0, 0, -30) } },
 			},
 			Tail = { walk = v(0, 8, 0), idle = v(0, 10, 0), idleSpeed = 1.2 },
 			LeftFrontLeg = { walk = v(22, 0, 0), attack = v(40, 0, 0), special = { Stomp = { angles = v(38, 0, 0), move = v(0, 6, 0) } } },
