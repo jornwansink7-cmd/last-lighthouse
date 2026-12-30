@@ -117,6 +117,10 @@ function AutoRerollPanel.new(board: Frame, onStart: (plan: Plan) -> ()): Panel
 		local enough = plan.budget >= AttachmentUtil.rerollCost(attachment, modeId)
 		ready = if done or not enough then nil else plan
 		info.Position = UDim2.fromOffset(MenuSheet.EDGE, y + 4)
+		-- Right under the forecast: at the bottom of the sheet you would not see it on a phone.
+		local under = math.min(y + 92, Reroll.menuSize.Y - MenuSheet.MARGIN * 2 - START.Y - 24)
+		warning.Position = UDim2.fromOffset(MenuSheet.EDGE, under)
+		start.Position = UDim2.new(1, -MenuSheet.EDGE - START.X, 0, under)
 		if done then
 			info.Text = `Je {string.lower(AttachmentUtil.title(attachment))} (tier {AttachmentUtil.tierOf(attachment)}) is al zo goed. Kies een hoger doel.`
 		else

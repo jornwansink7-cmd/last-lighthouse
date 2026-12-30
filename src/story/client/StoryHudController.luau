@@ -82,7 +82,9 @@ end
 local function refresh()
 	local stage = attr(Attr.StoryStage, 1)
 	storyNote.root.Position = UDim2.new(0.5, 0, 0, if attr(Attr.BossName, "") == "" then STORY_TOP else STORY_BOSS_TOP)
-	stageLabel.Text = `Stage {stage}  ·  {attr(Attr.StoryStageName, "")}  ·  {attr(Attr.DifficultyName, "")}`
+	-- A phone has no room for the name beside the objective.
+	local stageName = if Controls.isTouch() then "" else `  ·  {attr(Attr.StoryStageName, "")}`
+	stageLabel.Text = `Stage {stage}{stageName}  ·  {attr(Attr.DifficultyName, "")}`
 	objectiveLabel.Text = attr(Attr.Objective, "")
 	statsLabel.Text = `{attr(Attr.MatchKills, 0)} verslagen  ·  +{UiKit.formatNumber(PotionUtil.matchCoins(player))} coins`
 

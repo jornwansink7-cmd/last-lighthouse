@@ -71,6 +71,14 @@ Controls.touch = {
 	carry = UDim2.new(0.5, 0, 1, -184),
 	coinsTop = 26,
 	soundButton = UDim2.new(0, 24, 0, 74),
+	soundSize = UDim2.fromOffset(124, 58),
+	-- On the island the buttons stand in a row at the top left, large enough for a finger.
+	lobbyButton = UDim2.fromOffset(150, 60),
+	lobbyNoteTop = 78, -- under them: the note of the guide and the bar of a party
+	lobbyToasts = UDim2.new(1, -24, 1, -190), -- above the jump button
+	lobbyLeft = 24,
+	lobbyTop = 8,
+	lobbyStep = 162, -- from one button to the next
 }
 
 Controls.cursorCheck = 0.4 -- seconds: when the cursor of Roblox is not there by then, the buttons are selected one by one

@@ -8,8 +8,11 @@ local GuiService = game:GetService("GuiService")
 local ControlsConfig = require(script.Parent.Config.Controls)
 local NumberFormat = require(script.Parent.NumberFormat)
 local Theme = require(script.Parent.Config.UiTheme)
+local Controls = require(script.Parent.Controls)
 
 local UiKit = {}
+
+UiKit.WHOLE = "Whole" -- attribute on a menu that must always be on the screen as a whole, also on a phone
 
 local FIT_ATTRIBUTE = "Fit" -- the scale that makes a menu or HUD fit the screen
 local OPENED_ATTRIBUTE = "OpenedAt" -- when a menu last finished popping open
@@ -89,6 +92,39 @@ local function largest(): number
 	return if GuiService:IsTenFootInterface() then ControlsConfig.tvScale else 1
 end
 
+-- The page a menu lies on: as large as the screen. On a phone the menu is higher than the screen and you
+-- slide the page; everywhere else it does nothing. For fitToScreen.
+function UiKit.page(gui: ScreenGui): ScrollingFrame
+	local page = Instance.new("ScrollingFrame")
+	page.Name = "Page"
+	page.BackgroundTransparency = 1
+	page.BorderSizePixel = 0
+	page.Size = UDim2.fromScale(1, 1)
+	page.CanvasSize = UDim2.new()
+	page.ScrollingDirection = Enum.ScrollingDirection.Y
+	page.ScrollBarImageColor3 = Theme.post.colors.brass
+	page.ScrollBarThickness = 0
+	page.ScrollingEnabled = false
+	page.Active = false
+	page.Parent = gui
+	gui:GetPropertyChangedSignal("Enabled"):Connect(function()
+		page.CanvasPosition = Vector2.zero
+	end)
+	return page
+end
+
+-- On a phone: slides the page of a menu until `object` is on the screen.
+function UiKit.reveal(object: GuiObject)
+	local page = object:FindFirstAncestor("Page")
+	if not page or not page:IsA("ScrollingFrame") or not page.ScrollingEnabled then
+		return
+	end
+	local under = object.AbsolutePosition.Y + object.AbsoluteSize.Y + 8 - page.AbsolutePosition.Y - page.AbsoluteSize.Y
+	if under > 0 then
+		TweenService:Create(page, TweenInfo.new(Theme.barTime), { CanvasPosition = page.CanvasPosition + Vector2.new(0, under) }):Play()
+	end
+end
+
 -- Shrinks a centered menu (pixel-sized) when the screen is too small for it.
 function UiKit.fitToScreen(menu: GuiObject)
 	local scale = Instance.new("UIScale")
@@ -104,12 +140,25 @@ function UiKit.fitToScreen(menu: GuiObject)
 			return
 		end
 		local fit = math.min(largest(), viewport.X / width, viewport.Y / height)
+		local page = menu.Parent
+		if page and page:IsA("ScrollingFrame") then
+			if Controls.isTouch() and fit < Theme.phoneBelow and not menu:GetAttribute(UiKit.WHOLE) then
+				fit = math.min(largest(), viewport.X / (size.X.Offset + Theme.phoneMargin * 2), fit * Theme.phoneGrow)
+			end
+			local high = height * fit
+			local slides = high > viewport.Y + 1
+			page.ScrollingEnabled = slides
+			page.ScrollBarThickness = if slides then 5 else 0
+			page.CanvasSize = UDim2.fromOffset(0, if slides then high else 0)
+			menu.Position = if slides then UDim2.new(0.5, 0, 0, high / 2) else UDim2.fromScale(0.5, 0.5)
+		end
 		scale.Scale = fit
 		scale:SetAttribute(FIT_ATTRIBUTE, fit) -- after Scale: growTexts measures at the new size
 	end
 	camera:GetPropertyChangedSignal("ViewportSize"):Connect(update)
 	menu:GetPropertyChangedSignal("Size"):Connect(update)
-	update()
+	menu:GetAttributeChangedSignal(UiKit.WHOLE):Connect(update)
+	Controls.follow(update)
 	growTexts(menu, scale)
 end
 
@@ -148,12 +197,12 @@ function UiKit.scaleHud(target: Instance)
 		local viewport = camera.ViewportSize
 		if viewport.X > 0 and viewport.Y > 0 then
 			local fit = math.min(viewport.X / Theme.hudSize.X, viewport.Y / Theme.hudSize.Y)
-			scale.Scale = math.clamp(fit, Theme.hudMinScale, largest())
+			scale.Scale = math.clamp(fit, if Controls.isTouch() then Theme.touchHudMinScale else Theme.hudMinScale, largest())
 			scale:SetAttribute(FIT_ATTRIBUTE, scale.Scale)
 		end
 	end
 	camera:GetPropertyChangedSignal("ViewportSize"):Connect(update)
-	update()
+	Controls.follow(update)
 	growTexts(target, scale)
 end
 

@@ -64,6 +64,11 @@ local UiTheme = {
 	menuMargin = 20, -- pixels kept free around a menu before it shrinks on small screens
 	hudSize = Vector2.new(1280, 680), -- on smaller screens the match HUD shrinks (minimum hudMinScale)
 	hudMinScale = 0.5,
+	-- On a phone a menu is as wide as the screen instead of fitting whole: at most `phoneGrow` times larger than that, and you slide it up and down.
+	phoneBelow = 0.7, -- only menus that would shrink further than this
+	phoneGrow = 1.5,
+	phoneMargin = 22, -- pixels of the menu kept free left and right then
+	touchHudMinScale = 0.57, -- instead of hudMinScale on a phone or tablet
 	smallScreen = { below = 0.8, grow = 1.35, upTo = 20 }, -- shrunk further than `below`: texts up to size `upTo` grow, at most `grow` times and only where they fit
 	lowHealth = 0.5, -- health bars turn red below this fraction
 	openTime = 0.18, -- seconds a menu takes to pop open

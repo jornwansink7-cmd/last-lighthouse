@@ -7,6 +7,8 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
+local Controls = require(ReplicatedStorage.Shared.Controls)
+local ControlsConfig = require(ReplicatedStorage.Shared.Config.Controls)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
@@ -28,6 +30,9 @@ function PartyController:Start()
 
 	local bar = PostKit.plate(gui, "Bar", UDim2.new(0.5, 0, 0, 12), UDim2.fromOffset(620, 70))
 	bar.AnchorPoint = Vector2.new(0.5, 0)
+	Controls.follow(function()
+		bar.Position = UDim2.new(0.5, 0, 0, if Controls.isTouch() then ControlsConfig.touch.lobbyNoteTop else 12)
+	end)
 	local title = PostKit.text(bar, "Title", "", 20, colors.note)
 	title.TextXAlignment = Enum.TextXAlignment.Center
 	title.TextTruncate = Enum.TextTruncate.AtEnd

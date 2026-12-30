@@ -66,13 +66,11 @@ local function newNote(gui: ScreenGui, kind: string, bottom: number, inMatch: bo
 	local amount = PostKit.money(gui, kind, UDim2.new(1, -MARGIN, 1, -bottom), UDim2.fromOffset(NOTE_SIZE.X, NOTE_SIZE.Y), kind)
 	local note = amount.Parent :: Frame
 	note.AnchorPoint = Vector2.new(1, 1)
-	if inMatch then
-		-- On a touch screen the thumb needs that corner: there they stand at the top.
-		Controls.follow(function()
-			local top = ControlsConfig.touch.coinsTop + bottom - MATCH_BOTTOM + NOTE_SIZE.Y
-			note.Position = if Controls.isTouch() then UDim2.new(1, -MARGIN, 0, top) else UDim2.new(1, -MARGIN, 1, -bottom)
-		end)
-	end
+	-- On a touch screen the thumb needs that corner: there they stand at the top.
+	Controls.follow(function()
+		local top = ControlsConfig.touch.coinsTop + bottom - (if inMatch then MATCH_BOTTOM else MARGIN) + NOTE_SIZE.Y
+		note.Position = if Controls.isTouch() then UDim2.new(1, -MARGIN, 0, top) else UDim2.new(1, -MARGIN, 1, -bottom)
+	end)
 	return amount
 end
 

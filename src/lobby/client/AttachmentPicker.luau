@@ -195,7 +195,10 @@ function AttachmentPicker.newOutcome(surface: Frame, top: number): Outcome
 		sheet = sheet,
 		show = function(name: string, info: string, color: Color3, stamp: string?, ink: Color3?)
 			removeStamp()
-			sheet.Visible = true
+			if not sheet.Visible then
+				sheet.Visible = true
+				UiKit.reveal(sheet)
+			end
 			title.Text = name
 			text.Text = info
 			stripe.BackgroundColor3 = color

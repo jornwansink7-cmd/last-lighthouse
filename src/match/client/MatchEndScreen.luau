@@ -94,6 +94,7 @@ function MatchEndScreen.create(menuName: string): EndScreen
 	gui.Enabled = false
 
 	local menu, paper = PostKit.clipboard(gui, BOARD, "")
+	menu:SetAttribute(UiKit.WHOLE, true) -- the buttons may not hide under the edge of a phone
 	local title = paper:FindFirstChild("Title") :: TextLabel
 	title.TextSize = 40
 	title.Position = UDim2.fromOffset(EDGE, 16)

@@ -5,6 +5,7 @@
 local ContextActionService = game:GetService("ContextActionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 
 local Controls = require(ReplicatedStorage.Shared.Controls)
 local ControlsConfig = require(ReplicatedStorage.Shared.Config.Controls)
@@ -65,11 +66,11 @@ local function open(panel: Frame, data: { [string]: any }, finish: SearchPanel.F
 	right.MouseButton1Down:Connect(function()
 		buttonHeld = 1
 	end)
-	left.MouseButton1Up:Connect(function()
-		buttonHeld = 0
-	end)
-	right.MouseButton1Up:Connect(function()
-		buttonHeld = 0
+	-- Also when the finger or the mouse slid off the button.
+	local released = UserInputService.InputEnded:Connect(function(input: InputObject)
+		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+			buttonHeld = 0
+		end
 	end)
 	ContextActionService:BindActionAtPriority(ACTION, function(_name: string, state: Enum.UserInputState, object: InputObject)
 		local isLeft = object.KeyCode == Enum.KeyCode.A or Controls.is(object, "left", Enum.KeyCode.Left)
@@ -110,6 +111,7 @@ local function open(panel: Frame, data: { [string]: any }, finish: SearchPanel.F
 	end)
 	return function()
 		step:Disconnect()
+		released:Disconnect()
 		ContextActionService:UnbindAction(ACTION)
 		if voice then
 			task.delay(if over then 3 else 0, function()

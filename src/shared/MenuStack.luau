@@ -97,6 +97,7 @@ function MenuStack.open(name: string)
 	menus[name](true)
 	SoundPlayer.play("MenuOpen")
 	UserInputService.MouseIconEnabled = true
+	GuiService.TouchControlsEnabled = false -- the thumbstick and the jump button of a phone
 	showCursor()
 end
 
@@ -110,6 +111,7 @@ function MenuStack.close(name: string)
 	menus[name](false)
 	SoundPlayer.play("MenuClose")
 	UserInputService.MouseIconEnabled = false
+	GuiService.TouchControlsEnabled = true
 end
 
 function MenuStack.toggle(name: string)

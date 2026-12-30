@@ -229,8 +229,9 @@ local function refresh()
 
 	refreshStop()
 	local level = attr(Attr.DefenseLevel, 0)
-	locationLabel.Text = if level > 0
-		then `{attr(Attr.LocationName, "")}  ·  Level {level}  ·  {attr(Attr.DifficultyName, "")}`
+	locationLabel.Text = if level > 0 and Controls.isTouch()
+		then `Level {level}  ·  {attr(Attr.DifficultyName, "")}` -- a phone has no room for the name
+		elseif level > 0 then `{attr(Attr.LocationName, "")}  ·  Level {level}  ·  {attr(Attr.DifficultyName, "")}`
 		else `{attr(Attr.LocationName, "")}  ·  {attr(Attr.DifficultyName, "")}`
 
 	if (state == States.Won or state == States.Lost) and waveCount == 0 then

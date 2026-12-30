@@ -336,7 +336,7 @@ end
 -- The wooden board every menu lies on (for UiKit.popIn). Clicks on it do not reach the game behind it.
 local function newBoard(gui: ScreenGui, size: Vector2): Frame
 	UiKit.backdrop(gui)
-	local board = UiKit.frame(gui, "Menu", colors.wood, UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(size.X, size.Y))
+	local board = UiKit.frame(UiKit.page(gui), "Menu", colors.wood, UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(size.X, size.Y))
 	board.AnchorPoint = Vector2.new(0.5, 0.5)
 	board.Active = true
 	round(board, UDim.new(0, 14))

@@ -10,6 +10,7 @@ local RunService = game:GetService("RunService")
 
 local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
 local Expeditions = require(ReplicatedStorage.Shared.Config.Expeditions)
+local Controls = require(ReplicatedStorage.Shared.Controls)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
@@ -141,7 +142,9 @@ local function refresh()
 	local difficultyId = attr(Attr.DifficultyId, Difficulty.default)
 	local mode = Difficulty.list[difficultyId]
 	local capacity = Expeditions.capacity(areaId, difficultyId)
-	areaLabel.Text = `Gebied {index}  ·  {attr(Attr.ExpeditionAreaName, "")}  ·  {if mode then mode.displayName else ""}`
+	-- A phone has no room for the name beside the objective.
+	local areaName = if Controls.isTouch() then "" else `  ·  {attr(Attr.ExpeditionAreaName, "")}`
+	areaLabel.Text = `Gebied {index}{areaName}  ·  {if mode then mode.displayName else ""}`
 	objectiveLabel.Text = attr(Attr.Objective, "")
 	statsLabel.Text = `Rugzak: {UiKit.formatNumber(mine(PlayerAttr.Backpack, 0))}/{UiKit.formatNumber(capacity)} schroot  ·  {attr(Attr.MatchKills, 0)} verslagen`
 
