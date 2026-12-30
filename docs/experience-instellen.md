@@ -181,8 +181,8 @@ De plaatjes staan in de map `assets/products` (512 × 512, een voorbeeld van all
 | 8 | Developer Product | Pakket Schipper | 199 | Gevechtsgeweer B met een Zeldzame achtergreep B en de skin Schipper. | `PackSkipper.png` |
 | 9 | Developer Product | Pakket Stuurman | 249 | Legergeweer A met een Epische loop A en de skin Stuurman. | `PackHelmsman.png` |
 | 10 | Developer Product | Pakket Kapitein | 299 | Sluipschuttergeweer S met een Epische achtergreep S en de skin Kapitein. | `PackCaptain.png` |
-| 11 | Developer Product | Pakket Wachter | 399 | Lichte mitrailleur SS met een Legendarisch magazijn SS en de skin Wachter. | `PackKeeper.png` |
-| 12 | Developer Product | Pakket Legende | 499 | Minigun SSS met een Mythische loop SSS en de skin Legende. | `PackLegend.png` |
+| 11 | Developer Product | Pakket Wachter | 399 | Lichte mitrailleur SS met een Legendarisch magazijn SS, de skin Wachter en huisdier Nachtuil. | `PackKeeper.png` |
+| 12 | Developer Product | Pakket Legende | 499 | Minigun SSS met een Mythische loop SSS, de skin Legende en huisdier Gouden draakje. | `PackLegend.png` |
 | 13 | Developer Product | Skin Zeeman | 99 | Voor al je wapens. | `SkinNavy.png` |
 | 14 | Developer Product | Skin Bos | 99 | Voor al je wapens. | `SkinForest.png` |
 | 15 | Developer Product | Skin IJs | 149 | Voor al je wapens. | `SkinIce.png` |
