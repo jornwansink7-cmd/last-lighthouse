@@ -37,6 +37,7 @@ type WeaponState = {
 	weaponId: string,
 	stats: Weapons.WeaponConfig, -- the weapon's stats including attachment bonuses
 	effects: EnchantUtil.Effects, -- the enchantments on its attachments together (Config/Enchantments)
+	ready: boolean, -- the player's data has loaded; before that they hold the starter weapon
 	loadout: { string }, -- weapons taken into the match, by slot
 	activeSlot: number,
 	ammo: number,
@@ -605,6 +606,7 @@ local function onPlayerAdded(player: Player)
 		weaponId = weaponId,
 		stats = computeStats(player, weaponId),
 		effects = computeEffects(player, weaponId),
+		ready = DataService.isLoaded(player),
 		loadout = loadout,
 		activeSlot = 1,
 		ammo = 0,
@@ -638,7 +640,7 @@ function CombatService:Init()
 	Remotes.get("Trigger").OnServerEvent:Connect(onTrigger)
 	Remotes.get("SwitchWeapon").OnServerEvent:Connect(onSwitchWeapon)
 
-	-- Data loaded or changed: refresh the loadout. A weapon that left the loadout is swapped for
+	-- Data loaded: start with the weapon of slot 1. Data changed: refresh the loadout. A weapon that left the loadout is swapped for
 	-- slot 1; otherwise keep the weapon in hand and its ammo within the magazine.
 	DataService.Changed.Event:Connect(function(player: Player)
 		local state = states[player]
@@ -646,6 +648,16 @@ function CombatService:Init()
 			return
 		end
 		state.loadout = readLoadout(player)
+		if not state.ready and DataService.isLoaded(player) then
+			state.ready = true
+			state.activeSlot = 1
+			state.weaponId = state.loadout[1]
+			state.stats = computeStats(player, state.weaponId)
+			state.effects = computeEffects(player, state.weaponId)
+			table.clear(state.ammoByWeapon)
+			refill(player, state)
+			return
+		end
 		local slot = table.find(state.loadout, state.weaponId)
 		if not slot then
 			switchWeapon(player, state, state.loadout[1], 1)

@@ -158,37 +158,74 @@ Eerst: `IslandK.fbx` importeren in de lobby (zonder die import zie je gekleurde 
 
 De winkel is veilig te publiceren zonder nummers: er staat dan "Binnenkort" en niemand kan iets kopen. In Studio is alles een gratis test.
 
-### Aanmaken op create.roblox.com (mag wachten tot blok 4, dan komen er meer producten en plaatjes bij)
+### Aanmaken op create.roblox.com
 
-Kies het spel "last lighthouse", dan Monetization. Maak de eerste twee bij Passes en de rest bij Developer Products. Neem naam en prijs precies over en geef daarna de nummers door; die komen in `robloxId` in `Config/Shop`.
+De plaatjes staan in de map `assets/products` (512 × 512, een voorbeeld van alle 25 in `assets/previews/products.png`). Alles wat belangrijk is staat binnen de koperen ring, want Roblox kan een plaatje rond afsnijden.
 
-| Soort | Naam | Prijs | Tekst |
-| --- | --- | --- | --- |
-| Pass | Grote kist | 99 | Bewaar 60 attachments in plaats van 30. |
-| Pass | VIP | 199 | Een gouden naam boven je hoofd, de titel Erewachter en de skin Erewacht. |
-| Developer Product | Opstaan | 25 | Story: sta een keer weer op waar je viel, met al je HP. |
-| Developer Product | Vuurtoren herstellen | 35 | Verdedigen: de vuurtoren krijgt de helft van zijn HP terug. |
-| Developer Product | Pakket Strandjutter | 79 | Kleine SMG E met een Ongewoon magazijn E. |
-| Developer Product | Pakket Visser | 99 | Pompgeweer D met een Ongewone loop D. |
-| Developer Product | Pakket Matroos | 149 | Stormgeweer C met een Zeldzame voorgreep C en de skin Matroos. |
-| Developer Product | Pakket Schipper | 199 | Gevechtsgeweer B met een Zeldzame achtergreep B en de skin Schipper. |
-| Developer Product | Pakket Stuurman | 249 | Legergeweer A met een Epische loop A en de skin Stuurman. |
-| Developer Product | Pakket Kapitein | 299 | Sluipschuttergeweer S met een Epische achtergreep S en de skin Kapitein. |
-| Developer Product | Pakket Wachter | 399 | Lichte mitrailleur SS met een Legendarisch magazijn SS en de skin Wachter. |
-| Developer Product | Pakket Legende | 499 | Minigun SSS met een Mythische loop SSS en de skin Legende. |
-| Developer Product | Skin Zeeman | 99 | Voor al je wapens. |
-| Developer Product | Skin Bos | 99 | Voor al je wapens. |
-| Developer Product | Skin IJs | 149 | Voor al je wapens. |
-| Developer Product | Skin Spook | 149 | Voor al je wapens. |
-| Developer Product | Skin Lava | 199 | Voor al je wapens. |
-| Developer Product | Skin Goud | 199 | Voor al je wapens. |
-| Developer Product | Eigen lichtbundel | 79 | Kies een kleur voor de lichtbundel in Verdedigen. |
-| Developer Product | Huisdier Krab Karel | 149 | Gaat overal met je mee. Alleen voor de sier. |
-| Developer Product | Huisdier Meeuw Mies | 199 | Gaat overal met je mee. Alleen voor de sier. |
-| Developer Product | Huisdier Kleine kraken | 249 | Gaat overal met je mee. Alleen voor de sier. |
-| Developer Product | Bedankje | 50 | De titel Beschermer en je naam op het bedankbord. |
-| Developer Product | Groot bedankje | 200 | De titel Beschermer en je naam hoger op het bedankbord. |
-| Developer Product | Reuzenbedankje | 500 | De titel Beschermer en je naam bovenaan bij de grootste steun. |
+1. Ga naar create.roblox.com, kies "last lighthouse" en open **Monetization**.
+2. Maak nummer 1 en 2 bij **Passes**, de rest bij **Developer Products**. Neem naam en tekst over en kies het plaatje uit de tabel.
+3. Zet het product te koop en vul de prijs precies zo in.
+4. Kopieer het nummer (Asset ID of Product ID) achter de juiste regel van de lijst eronder.
+5. Stuur de ingevulde lijst in de chat. Claude zet de nummers in `robloxId` in `Config/Shop`. Je hoeft niet alles tegelijk te doen: zonder nummer blijft er "Binnenkort" staan.
+6. Publiceer daarna alle vier de places tegelijk.
+
+| Nr | Soort | Naam | Prijs | Tekst | Plaatje |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Pass | Grote kist | 99 | Bewaar 60 attachments in plaats van 30. | `MoreSpace.png` |
+| 2 | Pass | VIP | 199 | Een gouden naam boven je hoofd, de titel Erewachter en de skin Erewacht. | `Vip.png` |
+| 3 | Developer Product | Opstaan | 25 | Story: sta een keer weer op waar je viel, met al je HP. | `StandUp.png` |
+| 4 | Developer Product | Vuurtoren herstellen | 35 | Verdedigen: de vuurtoren krijgt de helft van zijn HP terug. | `RepairLighthouse.png` |
+| 5 | Developer Product | Pakket Strandjutter | 79 | Kleine SMG E met een Ongewoon magazijn E. | `PackBeach.png` |
+| 6 | Developer Product | Pakket Visser | 99 | Pompgeweer D met een Ongewone loop D. | `PackFisher.png` |
+| 7 | Developer Product | Pakket Matroos | 149 | Stormgeweer C met een Zeldzame voorgreep C en de skin Matroos. | `PackSailor.png` |
+| 8 | Developer Product | Pakket Schipper | 199 | Gevechtsgeweer B met een Zeldzame achtergreep B en de skin Schipper. | `PackSkipper.png` |
+| 9 | Developer Product | Pakket Stuurman | 249 | Legergeweer A met een Epische loop A en de skin Stuurman. | `PackHelmsman.png` |
+| 10 | Developer Product | Pakket Kapitein | 299 | Sluipschuttergeweer S met een Epische achtergreep S en de skin Kapitein. | `PackCaptain.png` |
+| 11 | Developer Product | Pakket Wachter | 399 | Lichte mitrailleur SS met een Legendarisch magazijn SS en de skin Wachter. | `PackKeeper.png` |
+| 12 | Developer Product | Pakket Legende | 499 | Minigun SSS met een Mythische loop SSS en de skin Legende. | `PackLegend.png` |
+| 13 | Developer Product | Skin Zeeman | 99 | Voor al je wapens. | `SkinNavy.png` |
+| 14 | Developer Product | Skin Bos | 99 | Voor al je wapens. | `SkinForest.png` |
+| 15 | Developer Product | Skin IJs | 149 | Voor al je wapens. | `SkinIce.png` |
+| 16 | Developer Product | Skin Spook | 149 | Voor al je wapens. | `SkinGhost.png` |
+| 17 | Developer Product | Skin Lava | 199 | Voor al je wapens. | `SkinLava.png` |
+| 18 | Developer Product | Skin Goud | 199 | Voor al je wapens. | `SkinGold.png` |
+| 19 | Developer Product | Eigen lichtbundel | 79 | Kies een kleur voor de lichtbundel in Verdedigen. | `Beam.png` |
+| 20 | Developer Product | Huisdier Krab Karel | 149 | Gaat overal met je mee. Alleen voor de sier. | `PetCrab.png` |
+| 21 | Developer Product | Huisdier Meeuw Mies | 199 | Gaat overal met je mee. Alleen voor de sier. | `PetSeagull.png` |
+| 22 | Developer Product | Huisdier Kleine kraken | 249 | Gaat overal met je mee. Alleen voor de sier. | `PetKraken.png` |
+| 23 | Developer Product | Bedankje | 50 | De titel Beschermer en je naam op het bedankbord. | `Thanks50.png` |
+| 24 | Developer Product | Groot bedankje | 200 | De titel Beschermer en je naam hoger op het bedankbord. | `Thanks200.png` |
+| 25 | Developer Product | Reuzenbedankje | 500 | De titel Beschermer en je naam bovenaan bij de grootste steun. | `Thanks500.png` |
+
+Lijst om in te vullen:
+
+```
+MoreSpace = 
+Vip = 
+StandUp = 
+RepairLighthouse = 
+PackBeach = 
+PackFisher = 
+PackSailor = 
+PackSkipper = 
+PackHelmsman = 
+PackCaptain = 
+PackKeeper = 
+PackLegend = 
+SkinNavy = 
+SkinForest = 
+SkinIce = 
+SkinGhost = 
+SkinLava = 
+SkinGold = 
+Beam = 
+PetCrab = 
+PetSeagull = 
+PetKraken = 
+Thanks50 = 
+Thanks200 = 
+Thanks500 = 
+```
 
 ### Testen na het invullen en publiceren (alle vier de places tegelijk)
 
@@ -199,6 +236,9 @@ Kies het spel "last lighthouse", dan Monetization. Maak de eerste twee bij Passe
 - [ ] Val in Story: het scherm vraagt of je wilt opstaan, en de bewaarde wordt eerst gebruikt.
 - [ ] Zakt de vuurtoren onder 50%, dan verschijnt "Toren herstellen [H]".
 - [ ] Is de muis vrij in het venster van Roblox als je in een potje koopt?
+- [ ] Je huisdier loopt met je mee op het eiland en in alle drie de soorten potjes, en een ander ziet hem ook.
+- [ ] Koop een Bedankje: je naam staat binnen een paar minuten op het bord bij de winkelboot.
+- [ ] Begin een potje met een beter wapen in vak 1: je hebt dat meteen in je hand.
 - [ ] Samen: de een valt, de ander leeft nog: er loopt geen klok. Allebei gevallen: 15 seconden.
 
 ## Veilig houden
