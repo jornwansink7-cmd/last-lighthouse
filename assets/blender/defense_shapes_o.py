@@ -1,4 +1,4 @@
-# Set O: what belongs to the own attacks of the ten big bosses (Config/BossSpecials, drawn by
+# Set O: what belongs to the own attacks of the sixteen big bosses (Config/BossSpecials, drawn by
 # match/client/BossSpecialFx). The palette is that of DefenseM, so its texture fits these models too.
 # Front is -Y (Roblox -Z); feet on Z 0. What turns or hangs is placed by its middle or its top there.
 import math
@@ -377,6 +377,193 @@ def shadow_arm():  # 2.6 studs, claws at the bottom
     return parts(Body=v)
 
 
+# --- LightsOut (Spookkapitein): what you still see in the dark, 7 wide ----------------------------------
+def dark_eyes():
+    v = {}
+    for side in (-1, 1):
+        for i in range(0, 7):
+            top = 5 - i // 2  # angry: lower in the middle
+            for k in range(1, 6):
+                if k <= 7 - top and not (i in (0, 6) and k in (1, 5)):
+                    x = side * (i + 3) - (1 if side < 0 else 0)
+                    v[(x, 0, k + 2)] = FX_GHOST_GLOW
+                    if i in (2, 3) and k in (2, 3):
+                        v[(x, 0, k + 2)] = FX_WHITE
+        for n in range(5):  # flames that rise from the outer corner
+            for k in range(6 - n):
+                x = side * (8 + n // 2) - (1 if side < 0 else 0)
+                v[(x, 0, 6 + n + k // 2)] = FX_GHOST_WHITE
+    for i in range(-7, 7):  # teeth
+        if i % 3:
+            box(v, i, i, 0, 0, 0 if abs(i) < 5 else 1, 1, FX_BONE)
+    return parts(Body=v)
+
+
+# --- SlimeFlood (Rioolreus) ----------------------------------------------------------------------------------
+def slime_tile():  # 12 x 12, flat with bubbles
+    v, bubbles = {}, {}
+    for i in range(-12, 12):
+        for j in range(-12, 12):
+            w = math.sin(i / 24 * TURN) + math.cos(j / 24 * TURN) + .6 * math.sin((i + j) / 12 * TURN)  # fits the next tile
+            v[(i, j, 0)] = FX_SLIME_LIGHT if w > 1.2 else (FX_SLIME_DARK if w < -1.1 else FX_SLIME)
+    for n, (i, j, r) in enumerate(((-7, -4, 2.2), (5, 6, 1.7), (2, -8, 1.4), (-4, 8, 1.5), (9, -2, 1.2))):
+        ball(bubbles, (i, j, 1), r, FX_VENOM_LIGHT if n % 2 else FX_SLIME_LIGHT, lambda i, j, k: k >= 0)
+    return {"Body": (v, (0, 0, 0)), "Bubbles": (bubbles, (0, 0, 0))}
+
+
+def slime_raft():  # 9 x 9, the deck is on top (4 high)
+    v = {}
+    for x in (-8, 7):  # barrels
+        for y in (-7, 7):
+            for j in range(-5, 5):
+                for i in range(-3, 3):
+                    for k in range(-3, 3):
+                        if math.hypot(i + .5, k + .5) <= 3.1:
+                            v[(x + i, y + j, k + 3)] = FX_IRON_DARK if j in (-4, 3) else (FX_RUST if (i + j + k) % 7 == 0 else FX_YELLOW_DARK)
+    for i in range(-11, 11):
+        for j in range(-11, 11):
+            if (i + 11) % 4 != 3:  # gaps between the planks
+                v[(i, j, 7)] = FX_CORK if ((i + 11) // 4) % 2 else FX_ROPE_DARK
+            if j in (-8, -7, 6, 7):
+                v[(i, j, 6)] = FX_LEATHER
+    for x in (-11, 10):
+        for j in range(-11, 11, 5):
+            v[(x, j, 7)] = v[(x, j + 1, 7)] = FX_ROPE
+    return parts(Body=v)
+
+
+# --- TailSweep (Leviathan): lies along Y; 5 studs long, 3 high --------------------------------------------
+def tail_segment():
+    v = {}
+    skin = mix(FX_WATER_LIGHT, FX_WATER, FX_WATER_DARK, .7)
+    for j in range(-6, 7):
+        r = 4 if abs(j) < 5 else 3.5
+        for i in range(-5, 5):
+            for k in range(-5, 5):
+                if math.hypot(i + .5, k + .5) <= r:
+                    v[(i, j, k)] = FX_BELLY if k < -1 else (FX_WATER_DARK if j % 6 == 0 else skin(i, j, k))
+    for n in range(3):  # a fin on its back
+        for k in range(0, 3 + (n == 1)):
+            for j in range(-3 + k // 2, 3 - k // 2):
+                v[(0, j, 4 + k)] = v[(-1, j, 4 + k)] = FX_CYAN_GLOW if k > 1 else FX_WATER_DARK
+    return body(v)
+
+
+def tail_fin():  # the end, 7 wide; points to -Y
+    v = {}
+    for j in range(-14, 5):
+        r = max(.8, 2.6 - (4 - j) * .18)
+        for i in range(-3, 3):
+            for k in range(-3, 3):
+                if math.hypot(i + .5, k + .5) <= r:
+                    v[(i, j, k)] = FX_WATER if k >= 0 else FX_BELLY
+    for i in range(-9, 9):
+        d = abs(i + .5)
+        for j in range(-15, 0):
+            if -3 - d * 1.2 >= j >= -7 - d * .9 - (2 if d > 5 else 0):
+                v[(i, j, 0)] = FX_CYAN_GLOW if (i + 9) % 4 == 0 else FX_WATER_LIGHT
+                v[(i, j, -1)] = FX_WATER_DARK
+    return body(v)
+
+
+# --- Dynamite (De Sloper): 4 high ------------------------------------------------------------------------------
+def dynamite():
+    v = {}
+    sticks = [(-6, -2), (-2, -2), (2, -2), (-4, 2), (0, 2)]
+    for x, y in sticks:
+        for k in range(0, 14):
+            for i in range(0, 4):
+                for j in range(0, 4):
+                    if (i in (0, 3)) and (j in (0, 3)):
+                        continue
+                    v[(x + i, y + j, k)] = FX_ROPE if k in (0, 13) else (FX_VEIN if i < 2 or j > 1 else FX_EMBER)
+    for p in list(v):  # two straps
+        if p[2] in (3, 4, 10, 11):
+            v[p] = FX_BLACK
+    box(v, -4, 3, -4, -3, 4, 10, FX_IRON)  # a clock in front
+    for i in range(-4, 4):
+        for k in range(4, 11):
+            if math.hypot(i + .5, k - 7) <= 3.3:
+                v[(i, -5, k)] = FX_WHITE
+    for i, k in ((0, 7), (0, 8), (0, 9), (1, 7), (2, 7), (-1, 7)):
+        v[(i, -6, k)] = FX_BLACK
+    for n in range(7):  # the fuse and its spark
+        v[(-1 + round(math.sin(n) * 1.5), 2, 14 + n)] = FX_ROPE
+    for d in ((0, 0, 0), (1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1)):
+        v[(-1 + d[0], 2 + d[1], 21 + d[2])] = FX_FIRE_GLOW
+    return parts(Body=v)
+
+
+# --- StopWhistle (De Ploegbaas) -----------------------------------------------------------------------------------
+def stop_light(lit):  # 4 wide, 8 high; `lit` = 0 the lower lamp (go), 1 the upper one (stop)
+    def make():
+        v, lamp = {}, {}
+        box(v, -5, 4, -2, 2, 0, 19, lambda i, j, k: FX_IRON_LIGHT if j == -2 and (i in (-5, 4) or k in (0, 19)) else FX_IRON_DARK)
+        for n, k0 in enumerate((5, 14)):
+            for i in range(-4, 4):
+                for k in range(-4, 4):
+                    d = math.hypot(i + .5, k + .5)
+                    if d <= 3.4:
+                        if n == lit:
+                            lamp[(i, -3, k0 + k)] = TINT_COLOR
+                        else:
+                            v[(i, -3, k0 + k)] = FX_BLACK
+                    elif d <= 4.3 and k >= 0:  # a hood
+                        for j in (-5, -4, -3):
+                            v[(i, j, k0 + k)] = FX_IRON
+        for i in range(-5, 5):
+            for k in (20, 21):
+                v[(i, 0, k)] = FX_YELLOW if (i + k) // 2 % 2 else FX_BLACK
+        return parts(Body=v, Tint=lamp)
+    return make
+
+
+def whistle():  # 5 long
+    v = {}
+    for i, k, a, d in ring_points(6, 0):
+        for j in range(-3, 3):
+            if d > 4.4 or abs(j + .5) > 2:
+                v[(i, j, k)] = FX_GOLD if k > -3 else FX_GOLD_DARK
+    box(v, 0, 13, -3, 2, 2, 5, lambda i, j, k: FX_YELLOW if k == 5 else FX_GOLD)
+    box(v, 4, 6, -3, 2, 4, 5, FX_BLACK)
+    ball(v, (0, -3, 0), (2, 1.5, 2), FX_CORK)
+    for n in range(8):  # its cord
+        v[(-6 - n // 2, 0, 1 + round(math.sin(n) * 1.5))] = FX_VEIN
+    return body(v)
+
+
+# --- Infection (De Proefreus) --------------------------------------------------------------------------------------
+def syringe():  # 5 high, the needle below
+    v = {}
+    box(v, 0, 0, 0, 0, 0, 6, FX_STEEL_LIGHT)
+    for k in range(6, 20):
+        for i in range(-3, 4):
+            for j in range(-3, 4):
+                d = math.hypot(i, j)
+                if d <= (1.5 if k < 8 else 3.1):
+                    if k < 8 or k > 18:
+                        v[(i, j, k)] = FX_WHITE
+                    elif d > 2.2:
+                        v[(i, j, k)] = FX_GLASS if k > 15 or (k % 3 == 0 and i > 0) else FX_HEAL_GLOW
+    box(v, -5, 5, -1, 1, 19, 19, FX_WHITE)
+    box(v, -1, 1, -1, 1, 20, 24, FX_STEEL)
+    box(v, -3, 3, -2, 2, 25, 25, FX_WHITE)
+    box(v, 0, 0, -4, -4, 10, 14, FX_WHITE)  # a cross
+    box(v, -1, 1, -4, -4, 12, 12, FX_WHITE)
+    return parts(Body=v)
+
+
+def microbe():  # 1.6 studs
+    v = {}
+    ball(v, (0, 0, 0), 3, lambda i, j, k: FX_VENOM_LIGHT if (i + j * 2 + k) % 5 == 0 else FX_VENOM)
+    for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
+        for n in (3, 4):
+            v[tuple(c * n - (1 if c < 0 else 0) for c in d)] = FX_TOXIC_GLOW if n == 4 else FX_VENOM_DARK
+    for i in (-2, 1):
+        v[(i, -3, 1)] = FX_BLACK
+    return body(v)
+
+
 ROLES = [
     ("MagnetHorseshoe", magnet_horseshoe, MID), ("MagnetGear", magnet_gear, SMALL), ("MagnetBolt", magnet_bolt, SMALL), ("MagnetPlate", magnet_plate, SMALL),
     ("GroundFire", ground_fire(0), MID), ("GroundFireB", ground_fire(2.3), MID),
@@ -388,4 +575,8 @@ ROLES = [
     ("TempleBoulder", temple_boulder, MID),
     ("StormBolt", storm_bolt, SMALL), ("StormCloud", storm_cloud, MID),
     ("ShadowBody", shadow_body, SMALL), ("ShadowLeg", shadow_leg, SMALL), ("ShadowArm", shadow_arm, SMALL),
+    # the bosses of the Story and the Schrootexpeditie
+    ("DarkEyes", dark_eyes, MID), ("SlimeTile", slime_tile, BIG), ("SlimeRaft", slime_raft, MID), ("TailSegment", tail_segment, MID), ("TailFin", tail_fin, MID),
+    ("DynamiteBundle", dynamite, SMALL), ("StopLightRed", stop_light(1), MID), ("StopLightGreen", stop_light(0), MID), ("Whistle", whistle, MID),
+    ("Syringe", syringe, SMALL), ("Microbe", microbe, SMALL),
 ]

@@ -21,6 +21,10 @@ local UP = Vector3.yAxis
 local WHITE = Color3.new(1, 1, 1)
 local BLACK = Color3.new()
 local MAGNET_HEIGHT = 24 -- studs over the middle of the boss
+local SLIME_TILE = 12 -- studs, of the model SlimeTile
+local SLIME_TILES = 3 -- tiles to every side of the boss
+local RAFT_HEIGHT = 3.2 -- of the model SlimeRaft
+local TAIL_STEP = 5 -- studs per piece of the tail
 local SEGMENT_HEIGHT = 2.8 -- of the model TentacleSegment
 local TAU = math.pi * 2
 local MAX_AGE = 30 -- seconds: an effect whose end never arrived
@@ -570,6 +574,210 @@ function BossSpecialFx.register(draw: { [string]: any }, take: Take, takePiece: 
 			for n, block in wisps do
 				local rise = (time * 0.9 + n / #wisps) % 1
 				block.CFrame = frame * CFrame.new((noise(n) - 0.5) * 2.6, rise * 5 - 3, 0.6 + noise(n + 2)) * CFrame.Angles(time * 2, n, 0)
+			end
+			return time < MAX_AGE
+		end
+	end
+
+	-- Eyes in the dark that grow as his blow comes closer and flicker in the light (attribute Light).
+	function kinds.DarkEyes(data, blocks, pieces)
+		local face = takePiece(pieces, "DarkEyes")
+		local eyes = {}
+		if not face then
+			for n = 1, 2 do
+				eyes[n] = take(blocks, Vector3.new(2.6, 1.4, 0.4), data.color:Lerp(BLACK, GLOW_DIM), 0, true)
+			end
+		end
+		return function(time)
+			local at: Vector3 = data.get("Center") or data.center
+			local light: number = data.get("Light") or 0
+			local frame = CFrame.lookAt(at, workspace.CurrentCamera.CFrame.Position) * CFrame.new(0, 0, -9) -- in front of his body
+			local shake = light * 0.7
+			frame *= CFrame.new(math.sin(time * 50) * shake, math.cos(time * 43) * shake, 0)
+			local size = (0.6 + 0.7 * math.min(1, time / data.time)) * (1 - light * 0.5)
+			if face then
+				MeshFx.place(face, frame, Vector3.one * size, 0, true)
+			else
+				for n, eye in eyes do
+					local side = if n == 1 then -1 else 1
+					eye.CFrame = frame * CFrame.new(side * 2.4 * size, 0, 0) * CFrame.Angles(0, 0, side * 0.35)
+				end
+			end
+			return time < MAX_AGE
+		end
+	end
+
+	-- A sea of slime round Center that rises to `radius` studs and sinks away at the end.
+	function kinds.SlimeFlood(data, blocks, pieces)
+		local windup: number = data.get("Windup") or 1
+		local modelled = MeshFx.ready("SlimeTile")
+		if not modelled then
+			MeshFx.preload("SlimeTile")
+		end
+		local tiles = {}
+		for x = -SLIME_TILES, SLIME_TILES do
+			for z = -SLIME_TILES, SLIME_TILES do
+				local at = Vector3.new(x, 0, z) * SLIME_TILE
+				if modelled then
+					table.insert(tiles, { piece = takePiece(pieces, "SlimeTile"), block = nil :: Part?, at = at })
+				else
+					local shade = data.color:Lerp(BLACK, 0.25 + ((x + z) % 2) * 0.1)
+					table.insert(tiles, { piece = nil :: MeshFx.Piece?, block = take(blocks, Vector3.new(SLIME_TILE, 0.5, SLIME_TILE), shade, 0.1, false), at = at })
+				end
+			end
+		end
+		return function(time)
+			local up = math.clamp((time - windup * 0.3) / (windup * 0.7), 0, 1)
+			up = math.min(up, math.max(0, (data.time - time) / 0.6))
+			for n, tile in tiles do
+				local at = data.center + tile.at + UP * (data.radius * up - 0.6 + math.sin(time * 2 + n * 1.3) * 0.12)
+				if tile.piece then
+					MeshFx.place(tile.piece, CFrame.new(at), nil, 0, false, math.sin(time * 3 + n) * 0.35)
+				elseif tile.block then
+					tile.block.CFrame = CFrame.new(at)
+				end
+			end
+			return time < MAX_AGE
+		end
+	end
+
+	-- The deck of a raft lies at Center.
+	function kinds.SlimeRaft(data, blocks, pieces)
+		local raft = takePiece(pieces, "SlimeRaft")
+		local arrow = take(blocks, Vector3.new(1.2, 3, 1.2), data.color, 0, true)
+		local deck = if raft then nil else take(blocks, Vector3.new(data.radius * 2, 0.8, data.radius * 2), Color3.fromRGB(122, 84, 52), 0, false)
+		return function(time)
+			local rise = math.min(1, time * 2)
+			local at = data.center - UP * (1 - rise) * 6
+			if raft then
+				MeshFx.place(raft, CFrame.new(at - UP * RAFT_HEIGHT), Vector3.one * (data.radius / 4.5))
+			elseif deck then
+				deck.CFrame = CFrame.new(at - UP * 0.4)
+			end
+			arrow.CFrame = CFrame.new(at + UP * (8 + math.sin(time * 5) * 0.8)) * CFrame.Angles(0, time * 2, 0)
+			return time < MAX_AGE
+		end
+	end
+
+	-- A tail that lies on the ground and sweeps there and back (LaserPath.sweep, as on the server).
+	function kinds.TailSweep(data, blocks, pieces)
+		local aim: Vector3 = data.get("Aim") or Vector3.zAxis
+		local windup: number, sweepTime: number, arc: number = data.get("Windup") or 1, data.get("Sweep") or 2, data.get("Arc") or 180
+		local params = LaserPath.params()
+		local count = math.floor(data.radius / TAIL_STEP)
+		local parts = all(pieces, { "TailFin", "TailSegment" })
+		local segments = {}
+		for n = 1, count do
+			if parts then
+				segments[n] = { piece = if n == count then parts[1] elseif n == 1 then parts[2] else takePiece(pieces, "TailSegment"), block = nil :: Part? }
+			else
+				local size = 3.2 - n / count * 1.6
+				segments[n] = { piece = nil :: MeshFx.Piece?, block = take(blocks, Vector3.new(size, size, TAIL_STEP + 0.4), data.color:Lerp(BLACK, 0.15 + (n % 2) * 0.15), 0, false) }
+			end
+		end
+		return function(time)
+			local angle, sweep = LaserPath.sweep(time - windup, sweepTime, data.time - windup, arc)
+			local grow = math.min(1, time * 2 / windup)
+			local bend = if sweep == 1 then -1 elseif sweep == 2 then 1 else 0
+			for n, segment in segments do
+				local t = n / count
+				-- The end trails a little: what hurts is the straight line, so only slightly.
+				local direction = LaserPath.direction(aim, angle + bend * t * t * 0.05)
+				local at = data.center + direction * (n * TAIL_STEP * grow)
+				at = Vector3.new(at.X, groundUnder(at, params) + 1.3 + math.sin(time * 9 - n * 0.8) * 0.15, at.Z)
+				local frame = CFrame.lookAlong(at, direction)
+				if segment.piece then
+					local size = if n == count then 1 else 1.05 - t * 0.45
+					MeshFx.place(segment.piece, frame, Vector3.new(size, size, 1), 0, true)
+				elseif segment.block then
+					segment.block.CFrame = frame
+				end
+			end
+			return time < MAX_AGE
+		end
+	end
+
+	-- Thrown from the boss, then it counts down: it swells faster and faster.
+	function kinds.Dynamite(data, blocks, pieces)
+		local windup: number = data.get("Windup") or 1
+		local from: Vector3 = data.get("From") or data.center
+		local bomb = takePiece(pieces, "DynamiteBundle")
+		local block = if bomb then nil else take(blocks, Vector3.new(2.4, 3, 2.4), Color3.fromRGB(200, 60, 50), 0, false)
+		local spark = take(blocks, Vector3.one, data.color, 0, true)
+		return function(time)
+			local fly = math.min(1, time / windup)
+			local at = from:Lerp(data.center, fly) + UP * math.sin(fly * math.pi) * 14
+			local turn = if fly < 1 then CFrame.Angles(time * 9, time * 5, 0) else CFrame.identity
+			local left = math.max(0.1, data.time - time)
+			local beat = math.max(0, math.sin(time * TAU * (1 + 2.5 / left)))
+			local size = 1.25 + beat * 0.18
+			if bomb then
+				MeshFx.place(bomb, CFrame.new(at) * turn, Vector3.one * size)
+			elseif block then
+				block.CFrame = CFrame.new(at + UP * 1.5) * turn
+			end
+			spark.Size = Vector3.one * (0.5 + beat * 1.1)
+			spark.CFrame = CFrame.new(at + UP * (if fly < 1 then 1 else 6.2)) * CFrame.Angles(time * 8, time * 6, 0)
+			return time < MAX_AGE
+		end
+	end
+
+	-- A traffic light next to the boss that looks at you (attribute Red), and a whistle that jumps at red.
+	function kinds.StopLight(data, blocks, pieces)
+		local go: Color3 = data.get("GoColor") or Color3.new(0, 1, 0)
+		local middle: Vector3 = data.get("Middle") or data.center
+		local lights = all(pieces, { "Whistle" })
+		local stop = if lights then takePiece(pieces, "StopLightRed", data.color) else nil
+		local walk = if stop then takePiece(pieces, "StopLightGreen", go) else nil
+		local case = if walk then nil else take(blocks, Vector3.new(4, 8.4, 2), Color3.fromRGB(48, 50, 60), 0, false)
+		local lamp = if walk then nil else take(blocks, Vector3.new(2.8, 2.8, 0.4), go, 0, true)
+		local redAt = -10
+		local wasRed = false
+		return function(time)
+			local red = data.get("Red") == true
+			if red and not wasRed then
+				redAt = time
+			end
+			wasRed = red
+			local camera = workspace.CurrentCamera.CFrame.Position
+			local grow = math.min(1, time * 3)
+			local base = data.center + UP * (2 - (1 - grow) * 14)
+			local frame = CFrame.lookAt(base, Vector3.new(camera.X, base.Y, camera.Z))
+			if stop and walk and lights then
+				MeshFx.place(if red then stop else walk, frame, Vector3.one * 1.4)
+				MeshFx.hide(if red then walk else stop)
+				local jolt = math.max(0, 1 - (time - redAt) * 2)
+				local at = Vector3.new(data.center.X, middle.Y + 3, data.center.Z) + UP * jolt * 1.5
+				MeshFx.place(lights[1], CFrame.lookAt(at, Vector3.new(camera.X, at.Y, camera.Z)) * CFrame.Angles(0, 0, math.sin(time * 40) * 0.2 * jolt), Vector3.one * (0.8 + jolt * 0.4), 0, true)
+			elseif case and lamp then
+				case.CFrame = frame * CFrame.new(0, 4.2, 0)
+				lamp.Color = if red then data.color else go
+				lamp.CFrame = frame * CFrame.new(0, if red then 6.2 else 2.2, -1.1)
+			end
+			return time < MAX_AGE
+		end
+	end
+
+	-- An antidote that turns above the ground, with a pillar of light blocks so you see it from afar.
+	function kinds.Syringe(data, blocks, pieces)
+		local cure = takePiece(pieces, "Syringe")
+		local block = if cure then nil else take(blocks, Vector3.new(1.2, 4, 1.2), data.color, 0, true)
+		local rising = {}
+		for n = 1, 8 do
+			rising[n] = take(blocks, Vector3.one * 0.6, data.color:Lerp(WHITE, (n % 2) * 0.3), 0, true)
+		end
+		return function(time)
+			local at = data.center + UP * (4 + math.sin(time * 3) * 0.5)
+			local turn = CFrame.Angles(0, time * 2.5, 0) * CFrame.Angles(0, 0, 0.3)
+			if cure then
+				MeshFx.place(cure, CFrame.new(at) * turn, Vector3.one * 1.2, 0, true)
+			elseif block then
+				block.CFrame = CFrame.new(at) * turn
+			end
+			for n, piece in rising do
+				local rise = (time * 0.5 + n / #rising) % 1
+				piece.Transparency = rise
+				piece.CFrame = CFrame.new(data.center + Vector3.new(math.cos(n * 2.4 + time), rise * 14, math.sin(n * 2.4 + time))) * CFrame.Angles(time + n, n, 0)
 			end
 			return time < MAX_AGE
 		end

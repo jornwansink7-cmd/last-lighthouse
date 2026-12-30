@@ -14,10 +14,13 @@ local TweenService = game:GetService("TweenService")
 local Config = require(ReplicatedStorage.Shared.Config.BlockFx)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local LaserPath = require(ReplicatedStorage.Shared.LaserPath)
+local StoryStages = require(ReplicatedStorage.Shared.Config.StoryStages)
 
 local WALL_ROOM = 1.6 -- studs the magnet keeps you off a wall
 local FALL_SPEED = -45 -- studs per second when gravity comes back
 local FROST = Color3.fromRGB(190, 232, 255)
+local SICK = Color3.fromRGB(110, 200, 60)
+local DARK = Color3.fromRGB(5, 7, 10)
 local DIM_TIME = 0.6
 
 local player = Players.LocalPlayer
@@ -132,6 +135,89 @@ function personal.Dim(folder: Instance)
 	end)
 end
 
+-- Pitch dark: no lamps and no sky, and you see the boss only in your own beam.
+function personal.DarkEyes(folder: Instance)
+	local saved = { Ambient = Lighting.Ambient, OutdoorAmbient = Lighting.OutdoorAmbient, Brightness = Lighting.Brightness, ExposureCompensation = Lighting.ExposureCompensation }
+	local lamps: { Light } = {}
+	local glows: { [BasePart]: Color3 } = {}
+	local air = Lighting:FindFirstChildOfClass("Atmosphere")
+	local airColor, airDecay = air and air.Color, air and air.Decay
+	local map = workspace:FindFirstChild("Map")
+	for _, item in if map then map:GetDescendants() else {} do
+		if item:IsA("Light") and item.Enabled then
+			item.Enabled = false
+			table.insert(lamps, item)
+			local glow = item.Parent
+			if glow and glow:IsA("BasePart") and glow.Material == Enum.Material.Neon and not glows[glow] then
+				glows[glow] = glow.Color
+				glow.Color = DARK
+			end
+		end
+	end
+	if air then
+		air.Color = DARK
+		air.Decay = DARK
+	end
+	Lighting.Ambient = DARK
+	Lighting.OutdoorAmbient = DARK
+	Lighting.Brightness = 0
+	local enemies = workspace:FindFirstChild("Enemies")
+	local boss = enemies and enemies:FindFirstChild("Boss")
+	local beam = math.cos(math.rad(StoryStages.flashlight.angle / 2))
+	local function showBoss(visible: boolean)
+		for _, part in if boss then boss:GetDescendants() else {} do
+			if part:IsA("BasePart") then
+				part.LocalTransparencyModifier = if visible then 0 else 1
+			end
+		end
+	end
+	local drawn = RunService.RenderStepped:Connect(function()
+		if boss then
+			local camera = workspace.CurrentCamera.CFrame
+			local flat = Vector3.new(1, 0, 1) -- he is tall: only left and right count
+			local offset = ((boss :: Model):GetPivot().Position - camera.Position) * flat
+			local look = camera.LookVector * flat
+			showBoss(offset.Magnitude > 0.1 and look.Magnitude > 0.1 and look.Unit:Dot(offset.Unit) >= beam)
+		end
+	end)
+	folder.Destroying:Connect(function()
+		drawn:Disconnect()
+		showBoss(true)
+		for name, value in saved :: any do
+			(Lighting :: any)[name] = value
+		end
+		for _, lamp in lamps do
+			lamp.Enabled = true
+		end
+		for glow, color in glows do
+			glow.Color = color
+		end
+		if air and airColor and airDecay then
+			air.Color = airColor
+			air.Decay = airDecay
+		end
+	end)
+end
+
+local function showEdges(color: Color3, amount: number)
+	for _, edge in frostEdges do
+		edge.BackgroundColor3 = color
+		TweenService:Create(edge, TweenInfo.new(0.12), { BackgroundTransparency = 1 - amount }):Play()
+	end
+end
+
+-- The edges of the screen show the colour of the light, for who does not see it.
+function personal.StopLight(folder: Instance)
+	local function show()
+		showEdges(get(folder, if get(folder, "Red") then "Color" else "GoColor"), if get(folder, "Red") then 0.45 else 0.2)
+	end
+	show()
+	folder:GetAttributeChangedSignal("Red"):Connect(show)
+	folder.Destroying:Connect(function()
+		showEdges(FROST, 0)
+	end)
+end
+
 local function onEffect(folder: Instance)
 	local play = personal[tostring(get(folder, "Kind"))]
 	if play and folder:IsDescendantOf(workspace) then
@@ -142,9 +228,11 @@ end
 local function showCold()
 	local cold = player:GetAttribute(GameState.PlayerAttributes.BossCold)
 	local amount = if typeof(cold) == "number" then cold else 0
-	for _, edge in frostEdges do
-		TweenService:Create(edge, TweenInfo.new(0.12), { BackgroundTransparency = 1 - amount * 0.85 }):Play()
-	end
+	showEdges(FROST, amount * 0.85)
+end
+
+local function showSick()
+	showEdges(SICK, if player:GetAttribute(GameState.PlayerAttributes.BossSick) == true then 0.6 else 0)
 end
 
 local function build()
@@ -189,6 +277,7 @@ function BossSpecialController:Start()
 		onEffect(folder)
 	end
 	player:GetAttributeChangedSignal(GameState.PlayerAttributes.BossCold):Connect(showCold)
+	player:GetAttributeChangedSignal(GameState.PlayerAttributes.BossSick):Connect(showSick)
 end
 
 return BossSpecialController

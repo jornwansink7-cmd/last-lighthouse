@@ -129,6 +129,93 @@ local attacks = {
 		damage = 28,
 		text = "Je eigen schaduw komt achter je aan: blijf lopen!",
 	},
+
+	-- The Story ------------------------------------------------------------------------------------
+	-- It gets pitch dark and he turns up somewhere else; only his eyes show. Light on him stops his blow.
+	LightsOut = {
+		models = { "DarkEyes" },
+		kind = "LightsOut", pose = "RocketRain", color = rgb(120, 255, 200),
+		windup = 1.4, hold = 5,
+		near = 15, -- studs from the player where he turns up ...
+		far = 22, -- ... to this
+		angle = 24, -- degrees between where you look and him that counts as light on him
+		faceHeight = 6, -- studs above the ground: low enough to see without looking up
+		light = 1.3, -- seconds of light he can take (of all players together)
+		stunned = 2, -- seconds he stands still after that
+		radius = 26, -- of his blow
+		damage = 40,
+		text = "Alles wordt donker: zoek zijn ogen en schijn erop!",
+	},
+	-- Slime rises everywhere; rafts come up near the players.
+	SlimeFlood = {
+		models = { "SlimeTile", "SlimeRaft" },
+		kind = "SlimeFlood", pose = "Summon", color = rgb(150, 230, 70),
+		windup = 3.2, hold = 4.5,
+		rafts = 2, -- per player
+		near = 9,
+		far = 15,
+		raft = 9, -- studs wide
+		raftHeight = 4, -- of its deck (a player jumps 7.2)
+		slimeHeight = 2.4,
+		damage = 8, -- every tick in it
+		tick = 0.5,
+		text = "Het riool loopt vol slijm: spring op een vlot!",
+	},
+	-- The tail sweeps low over the ground, there and back.
+	TailSweep = {
+		models = { "TailSegment", "TailFin" },
+		kind = "TailSweep", pose = "Laser", color = rgb(70, 160, 220),
+		windup = 1.8, hold = 5.6, -- sweep, pause, sweep
+		sweep = 2.4, -- seconds
+		arc = 200, -- degrees, half to both sides of the nearest player
+		length = 60,
+		height = 1.6, -- feet this high above the ground are safe
+		grace = 0.3, -- seconds around the touch in which a jump still counts
+		radius = 1.6,
+		damage = 35,
+		text = "{boss} veegt met zijn staart: spring eroverheen!",
+	},
+
+	-- The Schrootexpeditie -----------------------------------------------------------------------
+	-- Bundles that count down; shoot them to pieces or get away.
+	Dynamite = {
+		models = { "DynamiteBundle" },
+		kind = "Dynamite", pose = "RocketRain", color = rgb(255, 120, 40),
+		windup = 0.8, hold = 6,
+		count = 3,
+		near = 9,
+		far = 18,
+		hits = 3,
+		radius = 15,
+		damage = 45,
+		text = "{boss} gooit dynamiet: schiet het kapot voor het afgaat!",
+	},
+	-- Red light: who moves is hurt.
+	StopWhistle = {
+		models = { "StopLightRed", "StopLightGreen", "Whistle" },
+		kind = "StopWhistle", pose = "Summon", color = rgb(255, 60, 50), goColor = rgb(80, 230, 110),
+		windup = 1.6, hold = 8.4, -- rounds * (go + stop)
+		rounds = 3,
+		go = 1.3,
+		stop = 1.5,
+		grace = 0.4, -- seconds after red in which you may still move
+		maxSpeed = 5, -- studs per second that counts as standing still
+		damage = 25,
+		text = "{boss} fluit: sta stil bij rood!",
+	},
+	-- Everyone is sick until they pick up an antidote.
+	Infection = {
+		models = { "Syringe", "Microbe" },
+		kind = "Infection", pose = "Summon", color = rgb(120, 230, 60), cureColor = rgb(90, 240, 150),
+		windup = 1.4, hold = 6.5,
+		count = 2, -- antidotes per player
+		near = 14,
+		far = 24,
+		reach = 4,
+		damage = 5, -- every tick
+		tick = 0.5,
+		text = "Je bent besmet: pak een spuit met tegengif!",
+	},
 }
 
 return {
@@ -145,5 +232,11 @@ return {
 		Tempelgolem = "Boulders",
 		Stormfeniks = "StormShield",
 		Schaduwkoning = "ShadowHunt",
+		Spookkapitein = "LightsOut",
+		Rioolreus = "SlimeFlood",
+		Leviathan = "TailSweep",
+		Sloper = "Dynamite",
+		Ploegbaas = "StopWhistle",
+		Proefreus = "Infection",
 	} :: { [string]: string },
 }

@@ -56,6 +56,7 @@ local GameState = {
 		RepairUsed = "RepairUsed", -- Defense: true once the lighthouse was repaired with the shop this match
 		SearchStep = "SearchStep", -- story: "<step id>:<kind>" of the step being played ("" = none; Config/StorySearch)
 		SearchLight = "SearchLight", -- story: true while a step needs the flashlight (marks)
+		BossDark = "BossDark", -- true while De Spookkapitein puts out all light (Config/BossSpecials LightsOut): everyone has a flashlight
 		StormOutage = "StormOutage", -- true while the storm has knocked out the lights (story stage 12, Wolkeneiland)
 		SurvivorsFollowing = "SurvivorsFollowing", -- true once the survivors walk with the players (story stage 15)
 		-- Lobby: the Trofeeënhal ranking, JSON list of { name, kills } (best first); "" = not available
@@ -96,6 +97,7 @@ local GameState = {
 		MatchUnlocks = "MatchUnlocks", -- match: what winning unlocked or gave this player (lines of text, "" = nothing)
 		IsLightKeeper = "IsLightKeeper",
 		BossCold = "BossCold", -- 0..1 while a boss brings frost (Config/BossSpecials Freeze); 1 = frozen
+		BossSick = "BossSick", -- true while a boss has infected this player (Config/BossSpecials Infection)
 		WeaponId = "WeaponId", -- the weapon in the player's hands
 		FireRate = "FireRate", -- the weapon's fire rate including attachments (for the client cooldown)
 		AttachmentData = "AttachmentData", -- JSON: the player's attachments and what sits on each weapon (see shared/AttachmentUtil)

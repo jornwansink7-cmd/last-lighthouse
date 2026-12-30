@@ -20,6 +20,21 @@ function LaserPath.direction(aim: Vector3, angle: number): Vector3
 	return CFrame.Angles(0, angle, 0):VectorToWorldSpace(aim)
 end
 
+-- A sweep there and back within `hold` seconds: the angle at `time`, and which sweep it is (nil before,
+-- between and after them; then the angle where it rests).
+function LaserPath.sweep(time: number, sweepTime: number, hold: number, arc: number): (number, number?)
+	local half = math.rad(arc / 2)
+	local second = hold - sweepTime
+	if time < 0 then
+		return -half, nil
+	elseif time <= sweepTime then
+		return -half + 2 * half * (time / sweepTime), 1
+	elseif time < second then
+		return half, nil
+	end
+	return half - 2 * half * math.min(1, (time - second) / sweepTime), 2
+end
+
 function LaserPath.finish(feet: Vector3, eyes: Vector3, direction: Vector3, length: number, through: boolean, params: RaycastParams): Vector3
 	local point = feet + direction * length
 	local top = Vector3.new(point.X, math.max(eyes.Y, feet.Y + 4), point.Z)

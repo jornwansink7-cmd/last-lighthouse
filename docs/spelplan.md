@@ -289,6 +289,13 @@ Maximaal ~30 vijanden tegelijk.
   - Kraken: tentakel, schiet hem kapot. Zandfarao: zijn masker licht op, kijk weg.
   - Spookwachter: blijf in het bewegende licht. Tempelgolem: rollende stenen, ga in het gat staan.
   - Stormfeniks: bliksemschild, even niet schieten. Schaduwkoning: je schaduw volgt je, blijf lopen.
+- **Eigen aanval van de bazen van Story en de Schrootexpeditie** (zelfde regels):
+  - Spookkapitein: *Lichten uit*, alles wordt donker en je ziet alleen zijn ogen; schijn erop en zijn klap gaat niet door.
+  - Rioolreus: *Slijmvloed*, de vloer loopt vol; spring op een vlot.
+  - Leviathan: *Staartveeg*, twee keer laag over de grond; spring eroverheen.
+  - De Sloper: *Dynamiet*, drie bundels die aftellen; schiet ze kapot (3 schoten) of ren weg.
+  - De Ploegbaas: *Stopfluit*, sta stil bij rood.
+  - De Proefreus: *Besmetting*, je verliest HP tot je een spuit met tegengif pakt.
 
 ### Lichtbundel (blijft uit het oude plan)
 

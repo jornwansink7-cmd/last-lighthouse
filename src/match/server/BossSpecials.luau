@@ -29,6 +29,8 @@ local PATCH = 5 -- studs of ground per piece of a strip
 local TOWER_ROOM = 16 -- studs round the middle of the lighthouse where strips and stones stop
 local FX_RATE = 0.05 -- seconds between two updates of something that moves on the clients
 local SHOT_GAP = 0.12 -- seconds: all pellets of one shot count once
+local STANDING = 3.2 -- studs between the ground and the root part of someone who stands on it
+local MOVING_TIME = 0.12 -- seconds of moving before a red light counts it
 local PATH_STEP = 3 -- studs between two looks at the ground for the wandering light
 local PATH_TRIES = 12
 
@@ -247,12 +249,15 @@ end
 
 -- A place to stand near `from`, not in the moat.
 local function spotNear(from: Vector3, near: number, far: number, taken: { Vector3 }, room: number, random: Random): Vector3?
-	for _ = 1, 16 do
+	local params = LaserPath.params()
+	for _ = 1, 24 do
 		local angle, away = random:NextNumber(0, math.pi * 2), random:NextNumber(near, far)
 		local point = from + Vector3.new(math.cos(angle) * away, 0, math.sin(angle) * away)
 		local ground = EnemyAI.groundAt(point)
 		if ground and math.abs(ground.Y - from.Y) <= 6 and not EnemyRoute.inDitch(ground) and not nearTower(ground) then
-			local free = true
+			-- Not behind a wall: you have to be able to walk there in time.
+			local eye = from + Vector3.new(0, 2, 0)
+			local free = workspace:Raycast(eye, ground + Vector3.new(0, 4, 0) - eye, params) == nil
 			for _, other in taken do
 				free = free and EnemyAI.horizontalDistance(other, ground) >= room
 			end
@@ -713,6 +718,347 @@ function BossSpecials.ShadowHunt(enemy: Enemy, _target: Vector3, config: any): n
 		clear(fx)
 	end)
 	return config.windup + 1.5
+end
+
+-- LightsOut -----------------------------------------------------------------------------------------
+
+function BossSpecials.LightsOut(enemy: Enemy, target: Vector3, config: any): number
+	local random = Random.new()
+	local least = math.cos(math.rad(config.angle))
+	local params = LaserPath.params()
+	local shine = 0
+	local broken, moved = false, false
+	local function face(): Vector3
+		return enemy.feet + Vector3.new(0, config.faceHeight, 0)
+	end
+	local fx = BlockFx.show("DarkEyes", { Center = face(), Color = config.color, Light = 0, Time = config.windup + config.hold })
+	ReplicatedStorage:SetAttribute(GameState.Attributes.BossDark, true)
+	during(enemy, config.windup + config.hold, function(time: number, dt: number)
+		if time < config.windup or broken then
+			return
+		end
+		if not moved then -- he turns up somewhere else
+			moved = true
+			local spot = spotNear(EnemyAI.groundAt(target) or target, config.near, config.far, {}, 0, random)
+			local head = target + Vector3.new(0, 2, 0)
+			if spot and not workspace:Raycast(head, spot + Vector3.new(0, 6, 0) - head, params) then
+				enemy.feet = spot
+			end
+			EnemyAI.face(enemy, target)
+			EnemyAI.place(enemy)
+			fx:SetAttribute("Center", face())
+			WorldSound.play("BossCharge", enemy.feet)
+		end
+		local eyes = face()
+		for _, root in fighters() do
+			local toBoss, look = flat(eyes - root.Position), flat(root.CFrame.LookVector)
+			if toBoss.Magnitude > 0.1 and look.Magnitude > 0.1 and look.Unit:Dot(toBoss.Unit) >= least then
+				shine += dt
+			end
+		end
+		fx:SetAttribute("Light", math.min(1, math.round(shine / config.light * 10) / 10))
+		if shine >= config.light then
+			broken = true
+			fx:Destroy()
+			ReplicatedStorage:SetAttribute(GameState.Attributes.BossDark, false)
+			WorldSound.play("ShieldBreak", eyes)
+			enemy.state.busyUntil = os.clock() + config.stunned
+		end
+	end, function(completed: boolean)
+		if broken then
+			return
+		end
+		fx:Destroy()
+		ReplicatedStorage:SetAttribute(GameState.Attributes.BossDark, false)
+		if completed then
+			WorldSound.play("BossStomp", enemy.feet)
+			BlockFx.ring(enemy.feet, config.radius, 0.35, config.color, 3, "WaveGhost")
+			for player, root in fighters() do
+				if EnemyAI.horizontalDistance(root.Position, enemy.feet) <= config.radius then
+					hurt(enemy, player, config.damage)
+				end
+			end
+		end
+	end)
+	return config.windup + config.hold + 0.6
+end
+
+-- SlimeFlood ----------------------------------------------------------------------------------------
+
+function BossSpecials.SlimeFlood(enemy: Enemy, _target: Vector3, config: any): number
+	local random = Random.new()
+	local floor = enemy.feet.Y
+	local taken: { Vector3 } = { enemy.feet }
+	local rafts: { Instance } = {}
+	local without: { [Player]: boolean } = {} -- no room for a raft near them: the slime does not hurt
+	for player, root in fighters() do
+		without[player] = true
+		for _ = 1, config.rafts do
+			local spot = spotNear(root.Position, config.near, config.far, taken, config.raft * 1.5, random)
+				or spotNear(root.Position, config.near, config.far * 1.5, taken, config.raft * 1.1, random)
+			if spot then
+				without[player] = nil
+				table.insert(taken, spot)
+				local deck = Instance.new("Part")
+				deck.Name = "SlimeRaft"
+				deck.Size = Vector3.new(config.raft, 0.8, config.raft)
+				deck.Position = Vector3.new(spot.X, floor + config.raftHeight - 0.4, spot.Z)
+				deck.Transparency = 1
+				deck.Anchored = true
+				deck.Parent = workspace
+				table.insert(rafts, deck)
+				table.insert(rafts, BlockFx.show("SlimeRaft", { Center = Vector3.new(spot.X, floor + config.raftHeight, spot.Z), Radius = config.raft / 2, Color = config.color }))
+			end
+		end
+	end
+	local fx = BlockFx.show("SlimeFlood", {
+		Center = enemy.feet, Color = config.color, Radius = config.slimeHeight, Windup = config.windup, Time = config.windup + config.hold,
+	})
+	local lastTick = config.windup
+	during(enemy, config.windup + config.hold, function(time: number)
+		if time < config.windup or time - lastTick < config.tick then
+			return
+		end
+		lastTick = time
+		for player, root in fighters() do
+			if not without[player] and root.Position.Y - floor < STANDING + config.slimeHeight then
+				hurt(enemy, player, config.damage)
+			end
+		end
+	end, function()
+		fx:Destroy()
+		clear(rafts)
+	end)
+	task.delay(config.windup, function()
+		if alive(enemy) then
+			WorldSound.play("BossStomp", enemy.feet)
+		end
+	end)
+	return config.windup + config.hold + 0.4
+end
+
+-- TailSweep -----------------------------------------------------------------------------------------
+
+function BossSpecials.TailSweep(enemy: Enemy, target: Vector3, config: any): number
+	local center = enemy.feet
+	local away = flat(target - center)
+	local aim = if away.Magnitude > 0.1 then away.Unit else enemy.facing
+	local fx = BlockFx.show("TailSweep", {
+		Center = center, Aim = aim, Color = config.color, Radius = config.length, Windup = config.windup,
+		Sweep = config.sweep, Arc = config.arc, Time = config.windup + config.hold,
+	})
+	local hit: { [Player]: number } = {}
+	-- What a player sees and does reaches the server a little late. So the tail touches them first, and it
+	-- only hurts who was not off the ground shortly before or after that.
+	local touched: { [Player]: number } = {}
+	local airborne: { [Player]: number } = {}
+	local started = 0
+	during(enemy, config.windup + config.hold, function(time: number)
+		for player, root in fighters() do
+			local ground = EnemyAI.groundAt(root.Position)
+			if not ground or root.Position.Y - ground.Y - STANDING >= config.height then
+				airborne[player] = time
+			end
+			local at = touched[player]
+			if at and time - at >= config.grace then
+				touched[player] = nil
+				if (airborne[player] or -1) < at - config.grace / 2 then
+					WorldSound.play("GiantSlam", root.Position)
+					hurt(enemy, player, config.damage)
+				end
+			end
+		end
+		local angle, sweep = LaserPath.sweep(time - config.windup, config.sweep, config.hold, config.arc)
+		if not sweep then
+			return
+		end
+		if sweep > started then
+			started = sweep
+			WorldSound.play("BossCharge", center)
+		end
+		local direction = LaserPath.direction(aim, angle)
+		for player, root in fighters() do
+			local offset = flat(root.Position - center)
+			local along = offset:Dot(direction)
+			if hit[player] ~= sweep and along > 0 and along <= config.length and (offset - direction * along).Magnitude <= config.radius then
+				hit[player] = sweep
+				touched[player] = time
+			end
+		end
+	end, function()
+		fx:Destroy()
+	end)
+	return config.windup + config.hold + 0.4
+end
+
+-- Dynamite ------------------------------------------------------------------------------------------
+
+-- `hit` = who was already hurt: the blasts overlap, but only one of them counts.
+local function bundle(enemy: Enemy, spot: Vector3, config: any, hit: { [Player]: boolean })
+	local core = Instance.new("Part")
+	core.Name = "DynamiteCore"
+	core.Size = Vector3.new(4, 5.5, 4)
+	core.Position = spot + Vector3.new(0, 2.75, 0)
+	core.Transparency = 1
+	core.Anchored = true
+	core.CanCollide = false
+	core.CanTouch = false
+	core:SetAttribute(CombatService.SHOOT_TARGET_ATTRIBUTE, true)
+	core.Parent = workspace
+	local warning = BlockFx.disc(spot, config.radius, Bosses.markerColor, 0.8)
+	local fx = BlockFx.show("Dynamite", { Center = spot, From = middleOf(enemy), Color = config.color, Windup = config.windup, Time = config.windup + config.hold })
+	local hits, lastShot, second = config.hits, 0, 0
+	local done = false
+	local shots = CombatService.TargetShot.Event:Connect(function(part: BasePart, shooter: Player)
+		local now = os.clock()
+		if part ~= core or done or now - lastShot < SHOT_GAP then
+			return
+		end
+		lastShot = now
+		hits -= 1
+		Remotes.get("DamageNumber"):FireClient(shooter, core.Position + Vector3.new(0, 4, 0), 0, false, hits)
+		if hits <= 0 then
+			done = true
+			WorldSound.play("ShieldBreak", spot)
+			BlockFx.smoke(spot, config.color)
+			clear({ core, warning, fx })
+		end
+	end)
+	during(enemy, config.windup + config.hold, function(time: number)
+		if not done and math.floor(time) > second then
+			second = math.floor(time)
+			WorldSound.play("DynamiteTick", spot)
+		end
+	end, function(completed: boolean)
+		shots:Disconnect()
+		if done then
+			return
+		end
+		done = true
+		clear({ core, warning, fx })
+		if completed then
+			BlockFx.blast(spot + Vector3.new(0, 2, 0), config.radius)
+			for player, root in fighters() do
+				if not hit[player] and (root.Position - spot).Magnitude <= config.radius then
+					hit[player] = true
+					hurt(enemy, player, config.damage)
+				end
+			end
+		end
+	end)
+end
+
+function BossSpecials.Dynamite(enemy: Enemy, target: Vector3, config: any): number
+	local random = Random.new()
+	local taken: { Vector3 } = {}
+	local ground = EnemyAI.groundAt(target) or target
+	local hit: { [Player]: boolean } = {}
+	for _ = 1, config.count do
+		local spot = spotNear(ground, config.near, config.far, taken, 9, random)
+		if spot then
+			table.insert(taken, spot)
+			bundle(enemy, spot, config, hit)
+		end
+	end
+	return config.windup + 2 -- then it comes for you
+end
+
+-- StopWhistle ---------------------------------------------------------------------------------------
+
+function BossSpecials.StopWhistle(enemy: Enemy, target: Vector3, config: any): number
+	local away = flat(target - enemy.feet)
+	local side = (if away.Magnitude > 0.1 then away.Unit else enemy.facing):Cross(Vector3.yAxis)
+	local fx = BlockFx.show("StopLight", {
+		Center = enemy.feet + side * 13, Middle = middleOf(enemy), Color = config.color, GoColor = config.goColor, Red = false, Time = config.windup + config.hold,
+	})
+	local last: { [Player]: Vector3 } = {}
+	local moving: { [Player]: number } = {}
+	local hit: { [Player]: number } = {}
+	local round = config.go + config.stop
+	local red = false
+	during(enemy, config.windup + config.hold, function(time: number, dt: number)
+		local since = time - config.windup
+		local number = math.floor(since / round) + 1
+		local phase = since % round - config.go -- seconds after red
+		local isRed = since >= 0 and phase >= 0
+		if isRed ~= red then
+			red = isRed
+			fx:SetAttribute("Red", red)
+			if red then
+				WorldSound.play("BossWhistle", enemy.feet)
+			end
+		end
+		for player, root in fighters() do
+			local before: Vector3? = last[player]
+			last[player] = root.Position
+			local fast = before ~= nil and flat(root.Position - (before :: Vector3)).Magnitude / math.max(dt, 1e-3) > config.maxSpeed
+			moving[player] = if fast then (moving[player] or 0) + dt else math.max(0, (moving[player] or 0) - dt * 2)
+			if red and phase >= config.grace and moving[player] > MOVING_TIME and hit[player] ~= number then
+				hit[player] = number
+				WorldSound.play("EnchantZap", root.Position)
+				personal("Shock", player, 0.4, { Color = config.color })
+				hurt(enemy, player, config.damage)
+			end
+		end
+	end, function()
+		fx:Destroy()
+	end)
+	return config.windup + config.hold + 0.4
+end
+
+-- Infection -----------------------------------------------------------------------------------------
+
+function BossSpecials.Infection(enemy: Enemy, _target: Vector3, config: any): number
+	local random = Random.new()
+	local taken: { Vector3 } = {}
+	local cures: { [Vector3]: Folder } = {}
+	local sick: { [Player]: boolean } = {}
+	for player, root in fighters() do
+		sick[player] = true
+		player:SetAttribute(PlayerAttr.BossSick, true)
+		for n = 1, config.count do
+			local spot = spotNear(root.Position, config.near, config.far, taken, 6, random)
+				or (if n == 1 then EnemyAI.groundAt(root.Position) else nil) -- nowhere else to go
+			if spot then
+				table.insert(taken, spot)
+				cures[spot] = BlockFx.show("Syringe", { Center = spot, Color = config.cureColor, Time = config.windup + config.hold })
+			end
+		end
+	end
+	local lastTick = config.windup
+	during(enemy, config.windup + config.hold, function(time: number)
+		local tick = time - lastTick >= config.tick
+		if tick then
+			lastTick = time
+		end
+		for player, root in fighters() do
+			if not sick[player] then
+				continue
+			end
+			for spot, fx in cures do
+				if EnemyAI.horizontalDistance(root.Position, spot) <= config.reach and math.abs(root.Position.Y - spot.Y) <= HIT_HEIGHT then
+					cures[spot] = nil
+					fx:Destroy()
+					sick[player] = nil
+					player:SetAttribute(PlayerAttr.BossSick, nil)
+					WorldSound.play("EnchantSteam", spot)
+					BlockFx.smoke(spot - Vector3.new(0, 4, 0), config.cureColor)
+					break
+				end
+			end
+			if tick and time >= config.windup and sick[player] then
+				hurt(enemy, player, config.damage)
+			end
+		end
+	end, function()
+		for _, fx in cures do
+			fx:Destroy()
+		end
+		for player in sick do
+			player:SetAttribute(PlayerAttr.BossSick, nil)
+		end
+	end)
+	return config.windup + 2
 end
 
 return BossSpecials

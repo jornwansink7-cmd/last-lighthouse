@@ -86,6 +86,8 @@ local Sounds = {
 		BossStomp = { id = 9125404769, volume = 0.9, length = 2.5, pitch = 0.75, limit = 2, distance = 350 },
 		BossLaser = { id = 9116276946, volume = 0.7, pitch = 0.8, limit = 2, distance = 300 },
 		BossCharge = { id = 9125404769, volume = 0.8, length = 1.2, pitch = 1.2, limit = 1, distance = 300 }, -- the stomp, higher and shorter
+		BossWhistle = { id = 9117265660, volume = 0.8, limit = 1, distance = 250 }, -- De Ploegbaas: red light
+		DynamiteTick = { id = 9119734780, volume = 1.2, length = 0.15, pitch = 1.3, limit = 3, distance = 120 },
 		BossSummon = { id = 9113983657, volume = 1.3, start = 0.45, length = 1.8, limit = 1, distance = 300 },
 		BossDeath = { id = 9113980507, volume = 1.3, start = 3.2, pitch = 0.8, limit = 1, distance = 500 },
 
