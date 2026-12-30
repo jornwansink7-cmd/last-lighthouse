@@ -18,6 +18,36 @@ Doe altijd alle vier na elkaar. Vergeet je er een, dan draait daar de oude code 
 3. **De andere drie** horen bij oude losse experiences. Kies daar **File → Publish to Roblox As...** → experience "last lighthouse" → de place uit de tabel → overschrijven. Kies nooit de place "last lighthouse" zelf, want dan overschrijf je het eiland.
 4. Heb je het spel nog open staan? Sluit het en start het opnieuw: oude servers gebruiken nog de oude versie.
 
+## De pagina van het spel (naam, tekst, icoon en plaatjes)
+
+Alles staat in `assets/store/`. De plaatjes komen uit `assets/blender/store_art.py` en `tools/store_text.py`.
+
+1. Ga naar create.roblox.com, kies **Creations** en klik op "last lighthouse".
+2. Klik links op **Configurations → Places** en kies de place met het sterretje (het eiland). Alles hieronder staat in het menu van die place.
+3. **Basic Settings**: vul de naam en de tekst hieronder in en klik op **Save**.
+4. **Icon**: zet het op **Image**, klik op **Change**, kies `icoon.png` en klik op **Save Changes**.
+5. **Thumbnails**, tab **Experience Detail Page**: voeg de vijf plaatjes toe, in de volgorde van de nummers.
+6. **Thumbnails**, tab **Home Page**: klik op **Edit active thumbnails**, zet er twee tot vijf aan en klik op **Save changes** en **Start**. Roblox zoekt dan zelf uit welk plaatje het beste werkt.
+
+Roblox keurt elk plaatje eerst. Tot die tijd zien andere spelers het nog niet.
+
+Naam: Last Lighthouse
+
+```
+Jij bent de laatste vuurtorenwachter. Elke nacht komen er wezens uit het donker. Houd het licht brandend!
+
+🏝️ Herstel je eigen eiland, van ruïne tot gouden vuurtoren
+🗼 Verdedig 10 vuurtorens, van een neonstad tot de maan
+⛵ Vaar langs 15 eilanden en zoek de overlevenden
+🎒 Doorzoek verlaten gebieden op schroot en ontsnap met de boot
+👹 Versla grote bazen
+🔫 Verzamel 12 wapens en maak ze sterker
+
+Speel alleen of samen met maximaal 4 spelers.
+```
+
+Regels van Roblox voor nieuwe plaatjes: geen wapen dat op iemand of op de kijker gericht is, geen bloed, en geen belangrijke tekst onderaan (daar komt soms het aantal spelers overheen).
+
 ## Testen
 
 Teleporteren werkt niet in Studio. Speel via de Roblox-website (de experience mag op privé blijven staan; als maker kun je hem dan toch spelen). In het echte spel begin je met 0 coins: `Config/Studio` werkt alleen in Studio.
