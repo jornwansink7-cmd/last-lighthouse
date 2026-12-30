@@ -2,14 +2,17 @@
 -- The rescued survivors on your own island: once you have won story stage 15 (player attribute
 -- SurvivorsRescued) the five survivors of Config/Survivors stand at their islandPosition. Built on
 -- this client only, like the restored buildings: other players see their own island. Press E
--- ("Praten") and the survivor says their line in a speech bubble.
+-- ("Praten") and the survivor says their line in a speech bubble. Their voxel bodies (shared/SurvivorFigure)
+-- stand over two blocks, which stay for collisions.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Survivors = require(ReplicatedStorage.Shared.Config.Survivors)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
+local SurvivorFigure = require(ReplicatedStorage.Shared.SurvivorFigure)
 
 local PlayerAttr = GameState.PlayerAttributes
 
@@ -19,6 +22,7 @@ local HEAD_SIZE = 1.6
 local RAY_HEIGHT = 200 -- studs above the island the ground search starts
 local GROUND_RETRIES = 20 -- the island may still be streaming in
 local GROUND_RETRY_DELAY = 0.5
+local SEEN = 160 -- studs: further away they stand still
 
 local SurvivorController = {}
 
@@ -61,7 +65,7 @@ local function build(survivor: Survivors.Survivor, parent: Folder)
 	local model = Instance.new("Model")
 	model.Name = survivor.id
 	local bodyHeight = Survivors.height - HEAD_SIZE
-	makePart(model, "Body", Vector3.new(2, bodyHeight, 1.2), survivor.shirt, CFrame.new(base + Vector3.new(0, bodyHeight / 2, 0)))
+	local body = makePart(model, "Body", Vector3.new(2, bodyHeight, 1.2), survivor.shirt, CFrame.new(base + Vector3.new(0, bodyHeight / 2, 0)))
 	local head = makePart(model, "Head", Vector3.one * HEAD_SIZE, SKIN, CFrame.new(base + Vector3.new(0, bodyHeight + HEAD_SIZE / 2, 0)))
 
 	local bubble, speech = PostKit.speech(head, 2.6)
@@ -85,6 +89,34 @@ local function build(survivor: Survivors.Survivor, parent: Folder)
 		end)
 	end)
 	model.Parent = parent
+
+	local home = CFrame.new(base)
+	local figure = SurvivorFigure.build(survivor.model, home, model)
+	if not figure then
+		return
+	end
+	body.LocalTransparencyModifier = 1
+	head.LocalTransparencyModifier = 1
+	local facing = 0 -- radians round Y
+	local moving: RBXScriptConnection
+	moving = RunService.RenderStepped:Connect(function(dt: number)
+		if not model:IsDescendantOf(workspace) then
+			moving:Disconnect()
+			return
+		end
+		local eye = workspace.CurrentCamera.CFrame.Position
+		local offset = eye - base
+		local distance = offset.Magnitude
+		if distance > SEEN then
+			return
+		end
+		if distance < Survivors.motion.turnRange then
+			local wanted = math.atan2(-offset.X, -offset.Z)
+			local difference = (wanted - facing + math.pi) % (math.pi * 2) - math.pi
+			facing += difference * math.min(1, dt * Survivors.motion.turnSpeed)
+		end
+		figure.update(home * CFrame.Angles(0, facing, 0), dt, if distance < Survivors.motion.lookRange then eye else nil, bubble.Enabled)
+	end)
 end
 
 local function refresh()

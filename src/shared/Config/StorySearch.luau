@@ -185,7 +185,9 @@ StorySearch.lock = {
 	sweepTime = 1.1, -- seconds for the needle to go across once
 	zone = 0.16, -- width of the green part (share of the bar)
 	shrink = 0.025, -- the green part gets this much smaller after each good click
-	minTime = 0.5, -- seconds per good click at least (checked on the server)
+	edge = 0.02, -- share of the bar beside the green that still counts (the pick is that thick)
+	grace = 0.09, -- seconds after leaving the green that a press still counts
+	minTime = 0.3, -- seconds per good click at least (checked on the server)
 	failText = "Krak! Het slot maakt lawaai...",
 }
 
@@ -243,6 +245,8 @@ StorySearch.dive = {
 	refill = 3, -- times faster the air comes back above water
 	damage = 8, -- per second without air
 	takeTime = 1,
+	takeDistance = 8,
+	promptHeight = 1.8, -- studs above the thing: the prompt hangs over it
 }
 
 -- I: tuning a radio.

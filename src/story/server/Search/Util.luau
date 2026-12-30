@@ -181,7 +181,11 @@ function Util.footprints(map: Instance, points: { BasePart }, parent: Instance)
 				local hit = Util.ground(map, Vector3.new(at.X, math.max(a.Y, b.Y) + 12, at.Z), 40)
 				if hit then
 					local position = hit.Position + Vector3.new(0, settings.size.Y / 2, 0)
-					Util.ghostPart("Print", settings.size, CFrame.lookAt(position, position + direction), settings.color, parent, true)
+					local mark = Util.ghostPart("Print", settings.size, CFrame.lookAt(position, position + direction), settings.color, parent, true)
+					local look = Instance.new("StringValue") -- its voxel model (Config/BlockModels)
+					look.Name = "Blocks"
+					look.Value = if left then "PrintLeft" else "PrintRight"
+					look.Parent = mark
 				end
 				left = not left
 				distance += settings.spacing
@@ -211,6 +215,8 @@ function Util.pickLock(ctx: any, step: StorySearch.Step, child: Instance, opened
 			sweepTime = settings.sweepTime,
 			zone = settings.zone,
 			shrink = settings.shrink,
+			edge = settings.edge,
+			grace = settings.grace,
 		}, hits * settings.minTime, function(success: boolean, value: any)
 			if not ctx.alive() then
 				return

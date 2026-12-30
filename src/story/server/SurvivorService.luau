@@ -3,8 +3,8 @@
 -- cells and frees them; a freed survivor walks behind the nearest living player to the boat, along
 -- Map.Nav when a wall is in the way. Enemies can hurt them (EnemyAI allies): at 0 health one falls
 -- down and stays there until a player holds "Overeind helpen". StoryMatchService only lets the boat
--- leave when missing() is empty. Grey placeholder figures (Workspace.Survivors.<id>), moved by the
--- server like enemies are (anchored, no physics). clear() removes them when a match (re)starts.
+-- leave when missing() is empty. Figures of two blocks (Workspace.Survivors.<id>; each client draws the
+-- voxel body over them: story/client/SurvivorFigureController), moved by the server like enemies are (anchored, no physics). clear() removes them when a match (re)starts.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")

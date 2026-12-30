@@ -234,7 +234,9 @@ def ground(bounds,height,look,cell=2,bottom=-10):
             if x<x1:
                 xc,zc=x+cell/2,z+cell/2; top=height(xc,zc)
                 if top is not None:
-                    top=round(top*2)/2; name,rgb,mat=look(top,xc,zc); key=(top,name,tuple(rgb),mat,low(xc,zc))
+                    top=round(top*2)/2; name,rgb,mat=look(top,xc,zc)
+                    assert top>low(xc,zc), f"ground at ({xc}, {zc}): top {top} lies under its bottom {low(xc,zc)}"   # give a lower `bottom`
+                    key=(top,name,tuple(rgb),mat,low(xc,zc))
             if run and key==run[0]: run[2]=x+cell
             else:
                 if run: rects.add(run[0],run[1],run[2],z,z+cell)
@@ -246,7 +248,7 @@ def ground(bounds,height,look,cell=2,bottom=-10):
         parts.append(part(name,(b-a,top-under,zb-za),((a+b)/2,(top+under)/2,(za+zb)/2),list(rgb),mat))
     return parts
 
-def sea(size=1400,solid=True,hole=None):
+def sea(size=1400,solid=True,hole=None,floor=-12):
     """solid=False: you walk under the surface (diving) instead of on it.
     hole = (x0, x1, z0, z1): no sea there (rooms under the ground)."""
     if hole:
@@ -256,7 +258,7 @@ def sea(size=1400,solid=True,hole=None):
             out.append(part("SeaFloor",(b-a,1,w-q),((a+b)/2,-12,(q+w)/2),SEA_DEEP,NEON,{"CanQuery":False}))
         return out
     return [part("Sea",(size,1,size),(0,-3.5,0),SEA_C,GLASS,{"Transparency":0.25,"CanQuery":False,"CanCollide":solid}),
-            part("SeaFloor",(size,1,size),(0,-12,0),SEA_DEEP,NEON,{"CanQuery":False})]
+            part("SeaFloor",(size,1,size),(0,floor,0),SEA_DEEP,NEON,{"CanQuery":False})]
 
 def lantern(name,x,y,z,color,bright=1.6):
     return model(name,[part("Post",(0.6,6,0.6),(x,y+3,z),WOOD_DARK,WOOD),
@@ -1047,8 +1049,8 @@ def stage4():
         if top<-2.5: return ("Shallow",SAND_WET,SAND)
         if path_dist(x,z,PATH)<2.5: return ("Track",c(186,168,124),SAND)
         return ("Sand",SAND_C,SAND)
-    bay=ground((-126,126,-176,136),height,look,cell=2)
-    bay+=sea(solid=False)
+    bay=ground((-126,126,-176,136),height,look,cell=2,bottom=FLOOR-3)
+    bay+=sea(solid=False,floor=FLOOR-4)
     def top_at(x,z): return round((height(x,z) or 0)*2)/2
 
     props=[]; boxes=[]; deco=[]
@@ -1075,11 +1077,10 @@ def stage4():
     pages=[]
     for i,(a,b) in enumerate([(0,1),(1,2),(2,3)]):
         for g in (a,b):
-            gx,gz=GULLIES[g]; ox,oz=rng.uniform(-4,4),rng.uniform(-4,4)
-            pages.append(part(f"Logboekbladzijde {i+1}",(1.4,0.3,1.0),(gx+ox,FLOOR+0.6,gz+oz),c(236,226,196),SMOOTH,children=[looks("Page")]))
+            gx,gz=GULLIES[g]; ox,oz=(-3.8 if g==a else 3.8),rng.uniform(-4,4)   # two pages in one gully: each on its own side
+            # its own light, so the glow in the deep is where the page is
+            pages.append(part(f"Logboekbladzijde {i+1}",(1.4,0.3,1.0),(gx+ox,FLOOR+0.6,gz+oz),c(236,226,196),SMOOTH,children=[looks("Page"),light(16,1.2,c(150,230,255))]))
     deep=[hidden("Deep",(36,10,36),(gx,FLOOR+4.5,gz)) for gx,gz in GULLIES]
-    glows=[part("PageGlow",(0.6,0.6,0.6),(gx,FLOOR+1.5,gz),c(150,230,255),NEON,props=GHOST,children=[light(16,1.2,c(150,230,255))]) for gx,gz in GULLIES]
-    deco+=glows
 
     lanterns=[]
     for i,(x,z,dx,dz) in enumerate(along(PATH,24)):

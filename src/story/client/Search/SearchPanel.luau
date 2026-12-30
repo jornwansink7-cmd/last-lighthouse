@@ -3,6 +3,7 @@
 -- on a clipboard, the instruments are enamel plates.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
@@ -61,6 +62,28 @@ function SearchPanel.button(parent: Instance, name: string, text: string, positi
 	local button = PostKit.button(parent, name, text, position, size, color)
 	button.TextSize = math.floor(size.Y.Offset * 0.46)
 	return button
+end
+
+local function covers(object: GuiObject, at: Vector3): boolean
+	local corner, size = object.AbsolutePosition, object.AbsoluteSize
+	return at.X >= corner.X and at.Y >= corner.Y and at.X <= corner.X + size.X and at.Y <= corner.Y + size.Y
+end
+
+-- Runs `press` the moment space, E, the mouse or a finger goes down on `target` (Activated only fires
+-- when it comes up again: too late for a game of timing). The cross of the clipboard does not count.
+function SearchPanel.onPress(target: GuiObject, press: () -> ()): RBXScriptConnection
+	local screen = target:FindFirstAncestorWhichIsA("ScreenGui")
+	local cross = screen and screen:FindFirstChild("Close", true)
+	return UserInputService.InputBegan:Connect(function(input: InputObject)
+		if input.KeyCode == Enum.KeyCode.Space or input.KeyCode == Enum.KeyCode.E then
+			press()
+		elseif input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			local onCross = cross ~= nil and cross:IsA("GuiObject") and covers(cross, input.Position)
+			if covers(target, input.Position) and not onCross then
+				press()
+			end
+		end
+	end)
 end
 
 return SearchPanel

@@ -1,10 +1,11 @@
 --!strict
--- Picking a lock: a pick sweeps over a bar; press (click, space or E) while it is in the green part.
+-- Picking a lock: a pick sweeps over a bar; press (click anywhere, space or E) while it is in the green part.
+-- What you saw counts: touching the green with the side of the pick is good (`edge`), and so is a press
+-- just after it left the green (`grace`: hands and screens are a little late).
 -- `hits` good presses open the lock; one miss makes noise (the server sends enemies).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
 
 local UiImages = require(ReplicatedStorage.Shared.Config.UiImages)
 local Relief = require(ReplicatedStorage.Shared.Relief)
@@ -21,6 +22,8 @@ local function open(panel: Frame, data: { [string]: any }, finish: SearchPanel.F
 	local sweep = tonumber(data.sweepTime) or 1
 	local zoneWidth = tonumber(data.zone) or 0.15
 	local shrink = tonumber(data.shrink) or 0
+	local edge = tonumber(data.edge) or 0
+	local grace = tonumber(data.grace) or 0
 	SearchPanel.title(panel, "Slot openbreken")
 	local info = SearchPanel.text(panel, "Info", `Klik als de loper in het groen staat (0/{hits})`, 20, 74)
 	-- The slot in the brass plate; the pick sticks into it from below.
@@ -33,7 +36,7 @@ local function open(panel: Frame, data: { [string]: any }, finish: SearchPanel.F
 	local needle = Relief.icon(bar, "Needle", sprites.pick, UDim2.fromOffset(0, PICK_TOP), UDim2.fromOffset(24, 104))
 	needle.ZIndex = 3
 	needle.AnchorPoint = Vector2.new(0.5, 0)
-	local button = SearchPanel.button(panel, "Press", "Nu!", UDim2.new(0.5, -110, 0, 288), UDim2.fromOffset(220, 56), colors.red)
+	SearchPanel.button(panel, "Press", "Nu!", UDim2.new(0.5, -110, 0, 288), UDim2.fromOffset(220, 56), colors.red)
 	local random = Random.new()
 	local good = 0
 	local over = false
@@ -43,17 +46,20 @@ local function open(panel: Frame, data: { [string]: any }, finish: SearchPanel.F
 		zone.Position = UDim2.fromScale(random:NextNumber(0.05, 0.95 - zoneWidth), 0)
 	end
 	placeZone()
-	local function needleAt(): number
-		local phase = (t / sweep) % 2
+	local function needleAt(time: number): number
+		local phase = (math.max(time, 0) / sweep) % 2
 		return if phase < 1 then phase else 2 - phase
+	end
+	local function inGreen(time: number): boolean
+		local at = needleAt(time)
+		local left = zone.Position.X.Scale
+		return at >= left - edge and at <= left + zoneWidth + edge
 	end
 	local function press()
 		if over then
 			return
 		end
-		local at = needleAt()
-		local left = zone.Position.X.Scale
-		if at >= left and at <= left + zoneWidth then
+		if inGreen(t) or inGreen(t - grace / 2) or inGreen(t - grace) then
 			good += 1
 			lamps(good)
 			SoundPlayer.play("LockPin")
@@ -75,16 +81,11 @@ local function open(panel: Frame, data: { [string]: any }, finish: SearchPanel.F
 			finish(false, "miss")
 		end
 	end
-	button.Activated:Connect(press)
-	local input = UserInputService.InputBegan:Connect(function(object: InputObject)
-		if object.KeyCode == Enum.KeyCode.Space or object.KeyCode == Enum.KeyCode.E then
-			press()
-		end
-	end)
+	local input = SearchPanel.onPress(panel, press)
 	local step = RunService.RenderStepped:Connect(function(dt: number)
 		if not over then
 			t += dt
-			needle.Position = UDim2.new(needleAt(), 0, 0, PICK_TOP)
+			needle.Position = UDim2.new(needleAt(t), 0, 0, PICK_TOP)
 		end
 	end)
 	return function()

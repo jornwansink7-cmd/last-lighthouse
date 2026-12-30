@@ -648,6 +648,17 @@ STORY_COLORS["StoryMapG"] = [  # Story: small things you carry, find, pull or br
     ("SI_CANVAS", "#967042"), ("SI_CANVAS_LIGHT", "#B48E5A"), ("SI_CANVAS_DARK", "#6C4E30"), ("SI_PAPER", "#EEE2C0"), ("SI_PAPER_DARK", "#CEBA8E"), ("SI_INK", "#463C46"), ("SI_GLASS", "#96D2E6"),
     ("SI_RUST", "#8E5232"), ("SI_WATER", "#46A0BE"), ("SI_WATER_LIGHT", "#86CCDC"), ("SI_LAMP_GLOW", "#FFCD6E"), ("SI_RED_GLOW", "#F04636"), ("SI_GREEN_GLOW", "#6EE68C"),
 ]
+STORY_COLORS["StoryMapI"] = [  # Story: the five survivors, footprints and the float of a fishing spot
+    ("SV_WHITE", "#EDEBE4"), ("SV_GREY_LIGHT", "#C9CBCF"), ("SV_GREY", "#8E939B"), ("SV_INK", "#2B2A33"), ("SV_CREAM", "#E8DCC0"), ("SV_PAPER", "#F2E8CC"), ("SV_PAPER_DARK", "#CDBB92"),
+    ("SV_SKIN", "#F0C6A4"), ("SV_SKIN_DARK", "#D9A683"), ("SV_SKIN_TAN", "#C98F66"), ("SV_SKIN_TAN_DARK", "#AC744E"), ("SV_SKIN_RED", "#E2A583"), ("SV_SKIN_RED_DARK", "#CC8465"),
+    ("SV_SKIN_DEEP", "#8A5A3E"), ("SV_SKIN_DEEP_DARK", "#6E442E"), ("SV_SKIN_WARM", "#D9A578"), ("SV_SKIN_WARM_DARK", "#BD865A"), ("SV_MOUTH", "#8E3F3A"), ("SV_BLUSH", "#DE8C70"), ("SV_FRECKLE", "#C98A62"), ("SV_GREASE", "#5B4C48"),
+    ("SV_BROWN_DARK", "#3E2A22"), ("SV_HAIR_DARK", "#38292A"), ("SV_HAIR_BROWN", "#5E3E2C"), ("SV_HAIR_BROWN_LIGHT", "#7E5638"), ("SV_HAIR_GINGER", "#C9622E"), ("SV_HAIR_GINGER_DARK", "#9C4622"), ("SV_HAIR_GINGER_LIGHT", "#E28846"),
+    ("SV_BEARD", "#C9C2B6"), ("SV_BEARD_DARK", "#A39A8E"), ("SV_RED", "#C43C36"), ("SV_RED_DARK", "#8C2A2C"), ("SV_RED_LIGHT", "#E0655A"), ("SV_BLUE", "#3C6CB4"), ("SV_BLUE_DARK", "#294C86"), ("SV_BLUE_LIGHT", "#6394D2"),
+    ("SV_NAVY", "#34415E"), ("SV_YELLOW", "#DDAC38"), ("SV_YELLOW_DARK", "#AE8024"), ("SV_YELLOW_LIGHT", "#F0CC62"), ("SV_DENIM", "#4C6688"), ("SV_DENIM_DARK", "#364C6A"), ("SV_DENIM_LIGHT", "#7C98B8"),
+    ("SV_GREEN", "#4C8A58"), ("SV_GREEN_DARK", "#2F6040"), ("SV_GREEN_LIGHT", "#76AE74"), ("SV_TEAL", "#2F8E8C"), ("SV_PURPLE", "#8450A8"), ("SV_PURPLE_DARK", "#5E367E"), ("SV_PURPLE_LIGHT", "#A878CA"),
+    ("SV_LEATHER", "#8A5834"), ("SV_LEATHER_DARK", "#583722"), ("SV_TWEED", "#7C6850"), ("SV_TWEED_LIGHT", "#9C8868"), ("SV_WOOD", "#A6764A"), ("SV_ROPE", "#C8AA78"), ("SV_BRASS", "#CFA24C"), ("SV_BRASS_DARK", "#94702E"),
+    ("SV_STEEL", "#8E98A4"), ("SV_STEEL_LIGHT", "#C2CBD4"), ("SV_GLASS", "#5C9CB4"), ("SV_GLASS_LIGHT", "#A6DAE6"), ("SV_FISH", "#7FA0B2"), ("SV_FISH_DARK", "#4C6C82"), ("SV_FOAM", "#B4DCE0"), ("SV_LAMP_GLOW", "#FFC864"),
+]
 STORY_COLORS["AttachPreview"] = STORY_COLORS["Weapons"]
 STORY_COLORS["Keeper"] = STORY_COLORS["Smithy"]  # the ghost fisherman: the colours of the smithy, so its texture fits
 

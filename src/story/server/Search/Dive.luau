@@ -22,7 +22,12 @@ return function(step: StorySearch.Step, folder: Instance, ctx: Context)
 	local breath: { [Player]: number } = {}
 	ctx.progress(0, #items)
 	for _, item in items do
-		local prompt = ctx.prompt(item, "Pakken", "Onder water", settings.takeTime, 6)
+		local prompt = ctx.prompt(item, "Pakken", item.Name, settings.takeTime, settings.takeDistance)
+		local above = Instance.new("Attachment") -- straight above the thing, whichever way it lies
+		above.Name = "PromptSpot"
+		above.Parent = item
+		above.WorldPosition = item.Position + Vector3.new(0, settings.promptHeight, 0)
+		prompt.Parent = above
 		prompt.Triggered:Connect(function()
 			if not ctx.alive() or item.Parent == nil then
 				return

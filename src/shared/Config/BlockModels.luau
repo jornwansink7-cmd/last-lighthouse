@@ -22,6 +22,7 @@ export type BlockModel = {
 	mesh: Mesh?,
 	relative: boolean?, -- the model grows with the part (planks and stones of all sizes)
 	drift: number?, -- the blocks float up and down this many studs (a cloud)
+	whole: boolean?, -- drift: all blocks together (a float) instead of each by itself
 	keep: boolean?, -- the part stays visible (a note with its text): the blocks are only a frame
 	blocks: { Block },
 }
@@ -134,6 +135,17 @@ local BlockModels: { [string]: BlockModel } = {
 		block(0, 0.65, 0, 0.75, 0.15, 0.15, STEEL),
 		block(0, -0.15, 0.28, 0.15, 0.2, 0.08, INK),
 		block(0, -0.3, 0.28, 0.08, 0.2, 0.08, INK),
+	} },
+	-- A footprint (the toe points along -Z); until the model is there you see the part itself. (part 0.9 x 0.24 x 1.5)
+	PrintLeft = { mesh = { id = "PrintLeft", bottom = 0.11 }, blocks = {} },
+	PrintRight = { mesh = { id = "PrintRight", bottom = 0.11 }, blocks = {} },
+	-- The float of a fishing spot, on the waves. (part 1 x 1 x 1, half a stud above the water)
+	Bobber = { drift = 0.12, whole = true, mesh = { id = "Bobber", bottom = 1.1 }, blocks = {
+		block(0, -0.7, 0, 0.7, 0.4, 0.7, rgb(236, 234, 228)),
+		block(0, -0.3, 0, 0.9, 0.5, 0.9, RED),
+		block(0, 0.05, 0, 0.6, 0.3, 0.6, RED),
+		block(0, 0.4, 0, 0.2, 0.5, 0.2, rgb(236, 234, 228)),
+		block(0, 0.75, 0, 0.2, 0.2, 0.2, WARM, true),
 	} },
 	-- Earth beside a hole you dug, with a spade in it. (part 3 x 0.6 x 3)
 	Mound = { mesh = { id = "BlockMound", bottom = 0.3, fit = Vector3.new(3, 0.6, 3) }, blocks = {

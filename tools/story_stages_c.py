@@ -260,7 +260,7 @@ def stage13():
             return G+3*round((6+dc*1.5+noise(x//12*12,z//12*12,1.5)*2)/3) if dc<24 else None
         south=max(0,-148-z)*0.45                                # the beach slopes into the sea in the south
         d=shore(z)-x
-        if d>0: return 1.2-d*0.35-south if d<26 else None
+        if d>0: return 1.2-d*0.35-south if d<26 and 1.2-d*0.35-south>-9.5 else None   # deeper lies under the sea floor
         e=x-east(z)
         if e>0 and stream(x,z)>0: return G+3*round((min(42,5+e*1.4)+noise(x//12*12,z//12*12,1.5)*2)/3)
         s=stream(x,z)
@@ -495,7 +495,7 @@ def stage15():
         cells.append(model(name,inside)); deco.append(f.part("InsideLight",(0.7,0.7,0.7),(0,8.6,-4),WARM,NEON,GHOST,glow(18,1,WARM)))
         nodes[f"D{i+1}"]=(k[0],k[2],G); q=f.at(0,0,1); nodes[f"I{i+1}"]=(q[0],q[2],G+0.4)
         links.append({0:"C1-D1-I1",1:"C1-D2-I2",2:"C2-D3-I3",3:"C2-D4-I4",4:"C3-D5-I5"}[i])
-        a=f.at(5,0,8.5); lanterns.append(lantern(f"Cell{i+1}",a[0],G,a[2],WARM))
+        a=f.at(5,0,8.5); lanterns.append(lantern(f"Cell{i+1}",a[0],G,a[2],WARM,0.6))   # weak: it shines into the cell on the survivor
     def well(f): return [f.part("Ring",(7,2.6,7),(0,1.3,0),c(112,110,114),COBBLE),f.part("PostL",(0.7,7,0.7),(-3,3.5,0),WOOD_DARK,WOOD),f.part("PostR",(0.7,7,0.7),(3,3.5,0),WOOD_DARK,WOOD),f.part("Roof",(8.6,1,6),(0,7.4,0),c(70,52,96),SLATE)]
     props.append(prop("FortWell",28,G,118,30,well))
     def cannon(f): return [f.part("Carriage",(3,1.8,5),(0,1.2,0),WOOD_DARK,WOOD),f.part("Barrel",(1.8,1.8,7),(0,2.8,1),c(48,50,56),METAL,tilt=-8)]

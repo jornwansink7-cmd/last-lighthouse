@@ -19,6 +19,7 @@ type Dressed = {
 	model: Model,
 	blocks: { Block },
 	drift: number,
+	whole: boolean,
 	at: CFrame?,
 	color: Color3,
 	material: Enum.Material,
@@ -117,7 +118,7 @@ local function dress(part: BasePart, look: BlockModels.BlockModel)
 		table.insert(blocks, { part = block :: BasePart, offset = CFrame.new(info.at * scale), shade = shade })
 	end
 	model.Parent = workspace
-	local entry: Dressed = { part = part, model = model, blocks = blocks, drift = look.drift or 0, at = nil, color = part.Color, material = part.Material, transparency = part.Transparency }
+	local entry: Dressed = { part = part, model = model, blocks = blocks, drift = look.drift or 0, whole = look.whole == true, at = nil, color = part.Color, material = part.Material, transparency = part.Transparency }
 	table.insert(dressed, entry)
 	if look.mesh then
 		task.spawn(useMesh, entry, look.mesh, look.keep == true)
@@ -137,7 +138,7 @@ local function update()
 		end
 		if entry.drift > 0 and entry.at and (part.Position - eye).Magnitude < DRIFT_RANGE then
 			for i, block in entry.blocks do
-				local wave = math.sin((now / DRIFT_TIME + i * 0.23 + part.Position.X * 0.05) * math.pi * 2)
+				local wave = math.sin((now / DRIFT_TIME + (if entry.whole then 0 else i * 0.23) + part.Position.X * 0.05) * math.pi * 2)
 				block.part.CFrame = part.CFrame * block.offset + Vector3.new(0, wave * entry.drift, 0)
 			end
 		elseif part.CFrame ~= entry.at then

@@ -4,7 +4,6 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
 
 local UiImages = require(ReplicatedStorage.Shared.Config.UiImages)
 local Relief = require(ReplicatedStorage.Shared.Relief)
@@ -76,12 +75,7 @@ local function open(panel: Frame, data: { [string]: any }, finish: SearchPanel.F
 		info.Text = "Goed zo! Wacht op de volgende beet..."
 		biteAt = os.clock() + random:NextNumber(waitMin, waitMax)
 	end
-	button.Activated:Connect(press)
-	local input = UserInputService.InputBegan:Connect(function(object: InputObject)
-		if object.KeyCode == Enum.KeyCode.Space or object.KeyCode == Enum.KeyCode.E then
-			press()
-		end
-	end)
+	local input = SearchPanel.onPress(button, press)
 	local step = RunService.RenderStepped:Connect(function()
 		if over then
 			return

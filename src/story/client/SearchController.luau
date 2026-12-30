@@ -7,6 +7,7 @@
 --   * the air bar under water (attribute Breath) and the carry hint (attribute Carrying, G = drop).
 -- The step being played comes from attribute SearchStep ("<id>:<kind>").
 
+local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -14,6 +15,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local StorySearch = require(ReplicatedStorage.Shared.Config.StorySearch)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
+local UiImages = require(ReplicatedStorage.Shared.Config.UiImages)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
@@ -129,6 +131,10 @@ local function buildMenu()
 	end)
 	MenuStack.register(MENU_NAME, function(visible: boolean)
 		menuGui.Enabled = visible
+		if not visible and activeToken then -- another menu took its place: the server must know, or the lock stays shut
+			answer(activeToken, false, "cancel")
+			closeGame()
+		end
 	end)
 end
 
@@ -140,6 +146,20 @@ local function bar(name: string, caption: string, y: number, color: Color3): (Fr
 	local fill = PostKit.bar(frame, UDim2.fromOffset(16, 34), UDim2.new(1, -32, 0, 14), color)
 	frame.Visible = false
 	return frame, fill
+end
+
+-- The pictures of the games, ready before the first one opens: without them you do not see the pick yet.
+local function preloadPictures()
+	local sprites = UiImages.sprites
+	local pictures: { any } = {}
+	for _, sprite in { sprites.lockPlate, sprites.pick, sprites.safeDoor, sprites.seaView, sprites.seaFront, sprites.bobber, sprites.radio, sprites.knob } do
+		local image = Instance.new("ImageLabel")
+		image.Image = sprite.image
+		table.insert(pictures, image)
+	end
+	pcall(function()
+		ContentProvider:PreloadAsync(pictures)
+	end)
 end
 
 local function buildHud()
@@ -295,6 +315,7 @@ end
 function SearchController:Start()
 	buildMenu()
 	buildHud()
+	task.spawn(preloadPictures)
 	Remotes.get("SearchStart").OnClientEvent:Connect(function(data: any)
 		if typeof(data) == "table" then
 			openGame(data)

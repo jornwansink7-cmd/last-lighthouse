@@ -498,7 +498,7 @@ def stage9():
             deck.append(model("Platform",[part("Platform",(7,0.6,7),(mx+nx*5.6,TOP+0.1,mz+nz*5.6),WOOD_C,PLANKS,turn=t),dress("WalkDeck",mx+nx*5.6,TOP-0.32,mz+nz*5.6,t,(7/9,1,7/9))]+boards(Frame(mx+nx*5.6,0,mz+nz*5.6,t+90),7,6,TOP+0.4,WOOD_C,random.Random(int(mx))))); ends.append((mx,mz,nx,nz,t))
     spots=[]; deco=[]; props=[]
     for i,(mx,mz,nx,nz,t) in enumerate(ends):
-        spots.append(part(f"Spot{i+1}",(1,1,1),(mx+nx*10.5,WATER+0.5,mz+nz*10.5),RED,PLASTIC,props=GHOST))
+        spots.append(part(f"Spot{i+1}",(1,1,1),(mx+nx*10.5,WATER+0.5,mz+nz*10.5),RED,PLASTIC,props=GHOST,children=[looks("Bobber")]))
         deco+=[model("Rod",[dress("FishingRod",mx+nx*7.5,TOP+0.45,mz+nz*7.5,math.degrees(math.atan2(nx,nz))),part("Rod",(0.25,0.25,6),(mx+nx*7.5,TOP+2.6,mz+nz*7.5),c(150,110,70),WOOD,props=GHOST,turn=math.degrees(math.atan2(nx,nz)),tilt=-28)]),
                part("Bucket",(1.4,1.4,1.4),(mx+nx*5+ny_(nx,nz)[0]*2,TOP+1.1,mz+nz*5+ny_(nx,nz)[1]*2),c(90,110,120),METAL,children=[looks("Bucket")])]
     # antennas with their switches
