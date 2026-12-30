@@ -146,6 +146,16 @@ local function updateBeam(dt: number)
 	end
 end
 
+-- Somebody in the group may have a colour of their own (Config/Shop.beam).
+local function updateColor()
+	local value = ReplicatedStorage:GetAttribute(Attr.BeamColor)
+	local color = if typeof(value) == "Color3" then value else Lighthouse.beamColor
+	beam.Color = ColorSequence.new(color)
+	for _, pool in pools do
+		(pool:FindFirstChildOfClass("PointLight") :: PointLight).Color = color
+	end
+end
+
 local function updateGui()
 	keeperHint.Visible = isKeeper()
 end
@@ -201,6 +211,8 @@ function LightController:Init()
 end
 
 function LightController:Start()
+	ReplicatedStorage:GetAttributeChangedSignal(Attr.BeamColor):Connect(updateColor)
+	updateColor()
 	UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
 		if gameProcessed or not isKeeper() then
 			return

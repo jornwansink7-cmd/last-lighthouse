@@ -13,20 +13,33 @@ export type Item = {
 	price: number, -- Robux; only shown until Roblox tells the real price
 	displayName: string,
 	text: string,
-	section: string, -- Shop.sections
+	section: string, -- Shop.sections, or "Packs", "Skins" or "Beam": those have a page of their own
+	once: boolean?, -- a product that stays yours: sold once and saved (DataService), not a credit
+	skin: string?, -- what it gives: a skin (Config/Skins),
+	pack: string?, -- a weapon pack (Config/ShopPacks),
+	beam: boolean?, -- or the colours of the light beam (Shop.beam)
 }
+
+export type BeamColor = { id: string, displayName: string, color: Color3 }
 
 local Shop = {
 	menuKey = Enum.KeyCode.B,
-	menuSize = Vector2.new(880, 640), -- pixels
+	menuSize = Vector2.new(1040, 680), -- pixels
 	cooldown = 0.5, -- seconds between two requests of one player
+	choiceCooldown = 0.1, -- seconds between two choices of a skin or beam colour
 	testDelay = 1, -- Studio: a test purchase takes this long
 	receiptWait = 20, -- seconds a paid product may take to arrive before we stop waiting for it
 	promptTimeout = 60, -- seconds an open Roblox window counts as "still buying"
 	passRefresh = 60, -- seconds between checks of the passes (a refund or a free trial can end one)
 	receiptsKept = 100, -- purchases remembered per player, so none is given twice
 
-	sections = {
+	pages = { -- buttons at the top of the menu, in this order
+		{ id = "Pack", displayName = "Pakket" },
+		{ id = "Skins", displayName = "Skins" },
+		{ id = "Beam", displayName = "Lichtbundel" },
+		{ id = "Extra", displayName = "Extra's" },
+	},
+	sections = { -- of the page "Extra's"
 		{ id = "Passes", displayName = "Voor altijd" },
 		{ id = "Match", displayName = "Hulp in een potje" },
 	},
@@ -47,7 +60,7 @@ local Shop = {
 			robloxId = 0,
 			price = 199,
 			displayName = "VIP",
-			text = "Een gouden naam boven je hoofd en de titel Erewachter.",
+			text = "Een gouden naam boven je hoofd, de titel Erewachter en de zwart met gouden skin Erewacht.",
 			section = "Passes",
 		},
 		{
@@ -68,7 +81,186 @@ local Shop = {
 			text = "Verdedigen: de vuurtoren krijgt de helft van zijn HP terug. Een keer per potje, niet in Eindeloos.",
 			section = "Match",
 		},
+		{
+			id = "PackBeach",
+			kind = "Product",
+			robloxId = 0,
+			price = 79,
+			displayName = "Pakket Strandjutter",
+			text = "Een vast wapenpakket (Config/ShopPacks).",
+			section = "Packs",
+			once = true,
+			pack = "PackBeach",
+		},
+		{
+			id = "PackFisher",
+			kind = "Product",
+			robloxId = 0,
+			price = 99,
+			displayName = "Pakket Visser",
+			text = "Een vast wapenpakket (Config/ShopPacks).",
+			section = "Packs",
+			once = true,
+			pack = "PackFisher",
+		},
+		{
+			id = "PackSailor",
+			kind = "Product",
+			robloxId = 0,
+			price = 149,
+			displayName = "Pakket Matroos",
+			text = "Een vast wapenpakket (Config/ShopPacks).",
+			section = "Packs",
+			once = true,
+			pack = "PackSailor",
+		},
+		{
+			id = "PackSkipper",
+			kind = "Product",
+			robloxId = 0,
+			price = 199,
+			displayName = "Pakket Schipper",
+			text = "Een vast wapenpakket (Config/ShopPacks).",
+			section = "Packs",
+			once = true,
+			pack = "PackSkipper",
+		},
+		{
+			id = "PackHelmsman",
+			kind = "Product",
+			robloxId = 0,
+			price = 249,
+			displayName = "Pakket Stuurman",
+			text = "Een vast wapenpakket (Config/ShopPacks).",
+			section = "Packs",
+			once = true,
+			pack = "PackHelmsman",
+		},
+		{
+			id = "PackCaptain",
+			kind = "Product",
+			robloxId = 0,
+			price = 299,
+			displayName = "Pakket Kapitein",
+			text = "Een vast wapenpakket (Config/ShopPacks).",
+			section = "Packs",
+			once = true,
+			pack = "PackCaptain",
+		},
+		{
+			id = "PackKeeper",
+			kind = "Product",
+			robloxId = 0,
+			price = 399,
+			displayName = "Pakket Wachter",
+			text = "Een vast wapenpakket (Config/ShopPacks).",
+			section = "Packs",
+			once = true,
+			pack = "PackKeeper",
+		},
+		{
+			id = "PackLegend",
+			kind = "Product",
+			robloxId = 0,
+			price = 499,
+			displayName = "Pakket Legende",
+			text = "Een vast wapenpakket (Config/ShopPacks).",
+			section = "Packs",
+			once = true,
+			pack = "PackLegend",
+		},
+		{
+			id = "SkinNavy",
+			kind = "Product",
+			robloxId = 0,
+			price = 99,
+			displayName = "Skin Zeeman",
+			text = "Voor al je wapens.",
+			section = "Skins",
+			once = true,
+			skin = "Navy",
+		},
+		{
+			id = "SkinForest",
+			kind = "Product",
+			robloxId = 0,
+			price = 99,
+			displayName = "Skin Bos",
+			text = "Voor al je wapens.",
+			section = "Skins",
+			once = true,
+			skin = "Forest",
+		},
+		{
+			id = "SkinIce",
+			kind = "Product",
+			robloxId = 0,
+			price = 149,
+			displayName = "Skin IJs",
+			text = "Voor al je wapens.",
+			section = "Skins",
+			once = true,
+			skin = "Ice",
+		},
+		{
+			id = "SkinGhost",
+			kind = "Product",
+			robloxId = 0,
+			price = 149,
+			displayName = "Skin Spook",
+			text = "Voor al je wapens.",
+			section = "Skins",
+			once = true,
+			skin = "Ghost",
+		},
+		{
+			id = "SkinLava",
+			kind = "Product",
+			robloxId = 0,
+			price = 199,
+			displayName = "Skin Lava",
+			text = "Voor al je wapens.",
+			section = "Skins",
+			once = true,
+			skin = "Lava",
+		},
+		{
+			id = "SkinGold",
+			kind = "Product",
+			robloxId = 0,
+			price = 199,
+			displayName = "Skin Goud",
+			text = "Voor al je wapens.",
+			section = "Skins",
+			once = true,
+			skin = "Gold",
+		},
+		{
+			id = "Beam",
+			kind = "Product",
+			robloxId = 0,
+			price = 79,
+			displayName = "Eigen lichtbundel",
+			text = "Kies een kleur voor de lichtbundel in Verdedigen. Alle kleuren horen erbij.",
+			section = "Beam",
+			once = true,
+			beam = true,
+		},
 	} :: { Item },
+
+	-- Item "Beam": the colour of the light beam in Defense. With more players the colour of the Light
+	-- Keeper counts, otherwise of whoever joined first (defense/server/LighthouseService).
+	beam = {
+		itemId = "Beam",
+		list = {
+			{ id = "Red", displayName = "Rood", color = Color3.fromRGB(255, 120, 95) },
+			{ id = "Orange", displayName = "Oranje", color = Color3.fromRGB(255, 175, 80) },
+			{ id = "Green", displayName = "Groen", color = Color3.fromRGB(125, 255, 140) },
+			{ id = "Blue", displayName = "Blauw", color = Color3.fromRGB(110, 180, 255) },
+			{ id = "Purple", displayName = "Paars", color = Color3.fromRGB(190, 130, 255) },
+			{ id = "Pink", displayName = "Roze", color = Color3.fromRGB(255, 140, 210) },
+		} :: { BeamColor },
+	},
 
 	-- Story: standing up again (story/server/StandUpService)
 	standUp = {

@@ -39,6 +39,7 @@ local bobTime = 0
 local recoil = 0
 local reloadStarted: number? = nil
 local currentWeaponId: string? = nil
+local currentSkin: string? = nil
 local currentTier: string? = nil -- its tier (Config/WeaponTiers); known once the data is loaded
 local quietHeld: Instance? = nil -- the weapon in your character's hand, whose sparks are off for you
 local lastRootCFrame = CFrame.new()
@@ -110,6 +111,7 @@ function build(weaponId: string)
 	table.clear(placed)
 	currentWeaponId = weaponId
 	currentTier = AttachmentUtil.forPlayer(player).tiers[weaponId]
+	currentSkin = AttachmentUtil.forPlayer(player).skins[weaponId]
 	local shape = Viewmodel.shapes[weaponId] or Viewmodel.shapes.Pistol
 
 	local newModel = Instance.new("Model")
@@ -119,7 +121,7 @@ function build(weaponId: string)
 	spinAxis = shape.spinAxis or Vector3.zero
 	sparks = nil
 	local worn = AttachmentUtil.onWeapon(AttachmentUtil.forPlayer(player), weaponId)
-	for _, piece in WeaponModels.build(weaponId, currentTier, worn) do
+	for _, piece in WeaponModels.build(weaponId, currentTier, worn, currentSkin) do
 		sparks = sparks or piece.part:FindFirstChildOfClass("ParticleEmitter")
 		addPiece(piece.part, CFrame.new(piece.offset), piece.spin)
 	end
@@ -391,6 +393,13 @@ end
 
 function ViewmodelController:Start()
 	buildScope()
+	-- The skin of a pass is known a little later than the weapon.
+	player:GetAttributeChangedSignal(GameState.PlayerAttributes.AttachmentData):Connect(function()
+		local weaponId = currentWeaponId
+		if model and weaponId and AttachmentUtil.forPlayer(player).skins[weaponId] ~= currentSkin then
+			build(weaponId)
+		end
+	end)
 	UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
 		if not gameProcessed and input.UserInputType == Enum.UserInputType.MouseButton2 then
 			aimHeld = true

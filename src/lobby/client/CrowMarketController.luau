@@ -75,7 +75,9 @@ local function renderChosen(collection: AttachmentUtil.Collection)
 	local scrap = AttachmentPicker.scrap()
 	scrapLabel.Text = UiKit.formatNumber(scrap)
 	photo.show(attachment)
-	if attachment then
+	if attachment and attachment.bound then
+		fillName(attachment, AttachmentUtil.title(attachment), `{AttachmentUtil.describe(attachment)}\nHoort bij je pakket: de kraai blijft eraf.`)
+	elseif attachment then
 		local place = AttachmentPicker.where(collection, attachment)
 		fillName(attachment, AttachmentUtil.title(attachment), `{AttachmentUtil.describe(attachment)}\n{Attachments.rarities[attachment.rarity].displayName}, tier {AttachmentUtil.tierOf(attachment)}, {place}`)
 	else
@@ -86,7 +88,7 @@ local function renderChosen(collection: AttachmentUtil.Collection)
 		local button = modeButtons[mode]
 		local cost = if attachment then AttachmentUtil.rerollCost(attachment, mode) else 0
 		button.Text = if attachment then `{Reroll.modeNames[mode]}  ·  {UiKit.formatNumber(cost)} Schroot` else Reroll.modeNames[mode]
-		PostKit.setEnabled(button, attachment ~= nil and scrap >= cost and not busy, colors.red)
+		PostKit.setEnabled(button, attachment ~= nil and not attachment.bound and scrap >= cost and not busy, colors.red)
 	end
 end
 
@@ -107,7 +109,7 @@ local function request(mode: string)
 		return
 	end
 	local attachment = AttachmentUtil.find(AttachmentUtil.forPlayer(player), selectedId)
-	if not attachment or AttachmentPicker.scrap() < AttachmentUtil.rerollCost(attachment, mode) then
+	if not attachment or attachment.bound or AttachmentPicker.scrap() < AttachmentUtil.rerollCost(attachment, mode) then
 		return
 	end
 	busyUntil = os.clock() + WAIT_SECONDS

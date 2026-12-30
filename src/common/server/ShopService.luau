@@ -5,6 +5,7 @@
 --     Roblox "granted" once that is really saved (DataService.recordPurchaseAsync). So a crash never
 --     loses a purchase and none is given twice. A match service that can use a credit registers itself
 --     (`register`); what cannot be used now waits for the next match.
+--     A product you keep (`once`: packs, skins, the beam colours) is given at once and sold only once.
 --   * Passes: asked from Roblox again and again, never saved: a refund or a free trial can end one.
 --   * In Studio an item without a Roblox id is given for free, over the same road as a real one.
 
@@ -34,6 +35,7 @@ local ShopService = {}
 
 local users: { [string]: User } = {}
 local lastRequest: { [Player]: number } = {}
+local lastChoice: { [Player]: number } = {}
 local busyUntil: { [Player]: number } = {} -- a payment window is open, or a paid product is on its way
 local testPasses: { [Player]: ShopUtil.Passes } = {} -- Studio
 
@@ -69,7 +71,9 @@ local function grantProduct(player: Player, item: Shop.Item, purchaseId: string)
 	end
 	local saved = DataService.recordPurchaseAsync(player, purchaseId, item.id, function()
 		busyUntil[player] = nil
-		if not tryUse(player, item) then
+		if item.once then
+			toast(player, `Gekocht: {item.displayName}. Bedankt!`, Kinds.Good)
+		elseif not tryUse(player, item) then
 			toast(player, `Gekocht: {item.displayName}. Hij wordt voor je bewaard.`, Kinds.Good)
 		end
 	end)
@@ -160,6 +164,9 @@ local function onRequest(player: Player, itemId: any)
 	if item.kind == "Pass" and DataService.hasPass(player, item.id) then
 		return
 	end
+	if item.once and not DataService.canBuyOnce(player, item) then
+		return
+	end
 	if not ShopUtil.isForSale(item) then
 		toast(player, "Dit is er nog niet, kom later terug", Kinds.Info)
 		return
@@ -176,10 +183,33 @@ local function onRequest(player: Player, itemId: any)
 	end
 end
 
+-- Choosing what you wear. DataService checks that it is yours.
+local function onChoice(player: Player, choose: () -> ())
+	local now = os.clock()
+	if now - (lastChoice[player] or -math.huge) >= Shop.choiceCooldown then
+		lastChoice[player] = now
+		choose()
+	end
+end
+
 function ShopService:Init()
 	-- Set at once: a purchase from outside the game (Store page) arrives as soon as the player joins.
 	MarketplaceService.ProcessReceipt = processReceipt
 	Remotes.get("BuyShopItem").OnServerEvent:Connect(onRequest)
+	Remotes.get("SetSkin").OnServerEvent:Connect(function(player: Player, weaponId: any, skinId: any)
+		if typeof(weaponId) == "string" and typeof(skinId) == "string" then
+			onChoice(player, function()
+				DataService.setSkin(player, weaponId, skinId)
+			end)
+		end
+	end)
+	Remotes.get("SetBeamColor").OnServerEvent:Connect(function(player: Player, colorId: any)
+		if typeof(colorId) == "string" then
+			onChoice(player, function()
+				DataService.setBeamColor(player, colorId)
+			end)
+		end
+	end)
 	MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player: Player, passId: number, bought: boolean)
 		busyUntil[player] = nil
 		local item = Shop.byRobloxId[passId]
@@ -196,6 +226,7 @@ function ShopService:Init()
 	end)
 	Players.PlayerRemoving:Connect(function(player: Player)
 		lastRequest[player] = nil
+		lastChoice[player] = nil
 		busyUntil[player] = nil
 		testPasses[player] = nil
 	end)

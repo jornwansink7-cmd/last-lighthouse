@@ -28,6 +28,7 @@ export type Attachment = {
 	stat2: string, -- Mythic only: the slot's other stat; "" otherwise
 	bonus2: number,
 	enchants: { Enchant }?, -- nil or empty = none; at most Enchantments.places (see AttachmentUtil.places)
+	bound: boolean?, -- from a weapon pack of the shop: no dismantling, no reroll, takes no inventory room
 }
 
 -- weapon id -> slot -> attachment id
@@ -37,6 +38,7 @@ export type Collection = {
 	items: { Attachment }, -- every attachment the player has, on a weapon or not
 	equipped: Equipped,
 	tiers: { [string]: string }, -- owned weapon id -> its tier (Config/WeaponTiers)
+	skins: { [string]: string }, -- weapon id -> skin it wears (Config/Skins); only skins the player may wear
 }
 
 local AttachmentUtil = {}
@@ -397,6 +399,17 @@ function AttachmentUtil.inventory(collection: Collection): { Attachment }
 	return list
 end
 
+-- How much room of the inventory is taken.
+function AttachmentUtil.inventoryCount(collection: Collection): number
+	local count = 0
+	for _, attachment in AttachmentUtil.inventory(collection) do
+		if not attachment.bound then
+			count += 1
+		end
+	end
+	return count
+end
+
 -- The attachments on one weapon, by slot.
 function AttachmentUtil.onWeapon(collection: Collection, weaponId: string): { [string]: Attachment }
 	local result: { [string]: Attachment } = {}
@@ -461,7 +474,7 @@ function AttachmentUtil.stats(collection: Collection, weaponId: string): Weapons
 end
 
 function AttachmentUtil.empty(): Collection
-	return { items = {}, equipped = {}, tiers = {} }
+	return { items = {}, equipped = {}, tiers = {}, skins = {} }
 end
 
 function AttachmentUtil.encode(collection: Collection): string
@@ -482,7 +495,8 @@ function AttachmentUtil.decode(value: any): Collection
 	local items = if typeof(decoded.items) == "table" then decoded.items else {}
 	local equipped = if typeof(decoded.equipped) == "table" then decoded.equipped else {}
 	local tiers = if typeof(decoded.tiers) == "table" then decoded.tiers else {}
-	return { items = items, equipped = equipped, tiers = tiers }
+	local skins = if typeof(decoded.skins) == "table" then decoded.skins else {}
+	return { items = items, equipped = equipped, tiers = tiers, skins = skins }
 end
 
 -- The reward for winning Defense (MatchAttachment attribute): the attachment, and the coins it gave

@@ -33,6 +33,8 @@ local GuideUtil = require(ReplicatedStorage.Shared.GuideUtil)
 local PotionUtil = require(ReplicatedStorage.Shared.PotionUtil)
 local QuestUtil = require(ReplicatedStorage.Shared.QuestUtil)
 local Shop = require(ReplicatedStorage.Shared.Config.Shop)
+local ShopPacks = require(ReplicatedStorage.Shared.Config.ShopPacks)
+local Skins = require(ReplicatedStorage.Shared.Config.Skins)
 local ShopUtil = require(ReplicatedStorage.Shared.ShopUtil)
 local StoryProgress = require(ReplicatedStorage.Shared.StoryProgress)
 local EndlessUtil = require(ReplicatedStorage.Shared.EndlessUtil)
@@ -82,6 +84,8 @@ export type PlayerData = {
 	BossesDefeated: { string }, -- boss names (as shown in the boss bar) this player helped defeat
 	Volumes: { [string]: number }, -- Config/Sounds group -> 0..1
 	Credits: ShopUtil.Credits, -- Robux shop: products bought and not used yet
+	Goods: ShopUtil.Goods, -- Robux shop: what was bought for good
+	WeaponSkins: { [string]: string }, -- weapon id -> chosen skin (a pass skin only shows with the pass)
 	Receipts: { string }, -- Robux shop: the last purchases that were given, so none is given twice
 }
 
@@ -116,6 +120,8 @@ local function makeTemplate(): PlayerData
 		BossesDefeated = {},
 		Volumes = table.clone(Sounds.defaultVolumes),
 		Credits = {},
+		Goods = ShopUtil.cleanGoods(nil),
+		WeaponSkins = {},
 		Receipts = {},
 	}
 end
@@ -140,7 +146,20 @@ local function ownedWeaponIds(data: PlayerData): { string }
 end
 
 local function collection(data: PlayerData): AttachmentUtil.Collection
-	return { items = data.Attachments, equipped = data.WeaponAttachments, tiers = data.Weapons }
+	return { items = data.Attachments, equipped = data.WeaponAttachments, tiers = data.Weapons, skins = {} }
+end
+
+-- With the skins this player may wear now (clients and the weapon in their hand).
+local function dressedCollection(player: Player, data: PlayerData): AttachmentUtil.Collection
+	local all = collection(data)
+	for weaponId, skinId in data.WeaponSkins do
+		if ShopUtil.canWear(skinId, data.Goods, function(passId: string)
+			return DataService.hasPass(player, passId)
+		end) then
+			all.skins[weaponId] = skinId
+		end
+	end
+	return all
 end
 
 -- Coins outside enemies grow with the player's progress (shared/CoinUtil).
@@ -169,6 +188,7 @@ end
 local function publish(player: Player, data: PlayerData)
 	player:SetAttribute(PlayerAttr.Passes, ShopUtil.encodePasses(passes[player] or {}))
 	player:SetAttribute(PlayerAttr.ShopCredits, ShopUtil.encodeCredits(data.Credits))
+	player:SetAttribute(PlayerAttr.ShopGoods, ShopUtil.encodeGoods(data.Goods))
 	player:SetAttribute(PlayerAttr.InventoryLimit, inventoryLimit(player))
 	player:SetAttribute(PlayerAttr.Coins, data.Coins)
 	player:SetAttribute(PlayerAttr.UpgradesBought, data.UpgradesBought)
@@ -180,7 +200,7 @@ local function publish(player: Player, data: PlayerData)
 	player:SetAttribute(PlayerAttr.StoryModes, StoryProgress.encodeModes(data.StoryModes))
 	player:SetAttribute(PlayerAttr.DefenseLevels, DefenseProgress.encode(data.DefenseLevels))
 	player:SetAttribute(PlayerAttr.EndlessBest, EndlessUtil.encode(data.EndlessBest))
-	player:SetAttribute(PlayerAttr.AttachmentData, AttachmentUtil.encode(collection(data)))
+	player:SetAttribute(PlayerAttr.AttachmentData, AttachmentUtil.encode(dressedCollection(player, data)))
 	player:SetAttribute(PlayerAttr.TotalKills, data.TotalKills)
 	player:SetAttribute(PlayerAttr.BossesDefeated, HttpService:JSONEncode(data.BossesDefeated))
 	player:SetAttribute(PlayerAttr.SurvivorsRescued, data.SurvivorsRescued)
@@ -217,7 +237,7 @@ end
 
 -- Attachments in the inventory (not on a weapon); the limit (Config/Attachments) counts these.
 local function inventoryCount(data: PlayerData): number
-	return #AttachmentUtil.inventory(collection(data))
+	return AttachmentUtil.inventoryCount(collection(data))
 end
 
 -- Drops attachments that no longer match the config, and slots pointing at a missing attachment,
@@ -314,6 +334,14 @@ local function clean(data: PlayerData)
 		data.Title = ""
 	end
 	data.Credits = ShopUtil.cleanCredits(data.Credits)
+	data.Goods = ShopUtil.cleanGoods(data.Goods)
+	local skins: { [string]: string } = {}
+	for weaponId, skinId in data.WeaponSkins do
+		if WeaponConfigs[weaponId] and Skins.byId[skinId] then
+			skins[weaponId] = skinId
+		end
+	end
+	data.WeaponSkins = skins
 	cleanDefense(data)
 	data.EndlessBest = EndlessUtil.cleanBest(data.EndlessBest)
 	data.Volumes = cleanVolumes(data.Volumes)
@@ -326,6 +354,46 @@ local function trimLoadout(data: PlayerData)
 	while #data.Loadout > slots do
 		table.remove(data.Loadout)
 	end
+end
+
+-- Gives something from the Robux shop that stays (Shop item with `once`).
+local function giveGoods(data: PlayerData, item: Shop.Item)
+	local goods = data.Goods
+	local pack = if item.pack then ShopPacks.byId[item.pack] else nil
+	if pack then
+		local offer = ShopUtil.packOffer(pack, data.Weapons, goods)
+		if offer.weapon then
+			data.Weapons[pack.weapon] = pack.tier
+			-- Better than what you take along: it comes with you (the smithy may not be there yet).
+			local first = data.Loadout[1]
+			if not table.find(data.Loadout, pack.weapon) and WeaponUtil.tierRank(data.Weapons[first]) < WeaponUtil.tierRank(pack.tier) then
+				table.insert(data.Loadout, 1, pack.weapon)
+				while #data.Loadout > loadoutSlots(data) do
+					table.remove(data.Loadout)
+				end
+			end
+		elseif offer.extraSkin then
+			goods.skins[offer.extraSkin] = true
+		end
+		local attachment = storeAttachment(data, ShopUtil.packAttachment(pack))
+		local slots = data.WeaponAttachments[pack.weapon] or {}
+		if not slots[attachment.slot] then
+			slots[attachment.slot] = attachment.id
+			data.WeaponAttachments[pack.weapon] = slots
+		end
+		if pack.skin then
+			goods.skins[pack.skin] = true
+			data.WeaponSkins[pack.weapon] = pack.skin
+		end
+	elseif item.skin then
+		goods.skins[item.skin] = true
+		for weaponId in WeaponConfigs do -- see it at once; a skin already chosen stays
+			data.WeaponSkins[weaponId] = data.WeaponSkins[weaponId] or item.skin
+		end
+	elseif item.beam then
+		goods.beam = Shop.beam.list[1].id
+	end
+	goods.owned[item.id] = true
 end
 
 -- Testing in Studio: Config/Studio can set coins and progress.
@@ -398,6 +466,19 @@ local function applyStudioSettings(data: PlayerData)
 		data.DefenseCleared = studioCleared or {}
 		data.DefenseLevels = studioLevels or {}
 		cleanDefense(data)
+	end
+	local studioGoods = Studio.shopGoods
+	if studioGoods then
+		data.Goods = ShopUtil.cleanGoods(nil)
+		data.WeaponSkins = {}
+		for _, id in studioGoods do
+			local item = Shop.byId[id]
+			if item and item.once then
+				giveGoods(data, item)
+			else
+				warn(`[DataService] Config/Studio.shopGoods: unknown item "{id}"`)
+			end
+		end
 	end
 	-- Test attachments, only into an empty collection so they do not pile up every join.
 	local studioAttachments = Studio.attachments
@@ -712,7 +793,7 @@ end
 
 function DataService.getAttachments(player: Player): AttachmentUtil.Collection
 	local data = DataService.getData(player)
-	return if data then collection(data) else AttachmentUtil.empty()
+	return if data then dressedCollection(player, data) else AttachmentUtil.empty()
 end
 
 -- Gives a dropped attachment. With a full inventory it is dismantled at once.
@@ -769,7 +850,8 @@ function DataService.unequipAttachment(player: Player, weaponId: string, slotId:
 	if not slots or not slots[slotId] then
 		return "Dat slot is leeg"
 	end
-	if inventoryCount(data) >= inventoryLimit(player) then
+	local worn = AttachmentUtil.find(collection(data), slots[slotId])
+	if not (worn and worn.bound) and inventoryCount(data) >= inventoryLimit(player) then
 		return `Inventaris vol ({inventoryLimit(player)}): ontmantel eerst iets`
 	end
 	slots[slotId] = nil
@@ -788,7 +870,7 @@ function DataService.scrapAttachment(player: Player, attachmentId: string): numb
 	end
 	local all = collection(data)
 	local attachment = AttachmentUtil.find(all, attachmentId)
-	if not attachment or AttachmentUtil.equippedOn(all, attachmentId) then
+	if not attachment or attachment.bound or AttachmentUtil.equippedOn(all, attachmentId) then
 		return 0
 	end
 	table.remove(data.Attachments, table.find(data.Attachments, attachment) :: number)
@@ -808,6 +890,9 @@ function DataService.rerollAttachment(player: Player, attachmentId: string, mode
 	local attachment = AttachmentUtil.find(collection(data), attachmentId)
 	if not attachment then
 		return nil, "Dat attachment bestaat niet meer"
+	end
+	if attachment.bound then
+		return nil, "Dit attachment hoort bij je pakket en blijft zoals het is"
 	end
 	local cost = AttachmentUtil.rerollCost(attachment, mode)
 	if data.Scrap < cost then
@@ -1191,7 +1276,47 @@ function DataService.trySpendCredit(player: Player, itemId: string): boolean
 	return true
 end
 
--- Adds a paid product to the player's credits, once per purchase, and waits until that is saved.
+-- Whether this product that stays yours can be sold to the player now.
+function DataService.canBuyOnce(player: Player, item: Shop.Item): boolean
+	local data = DataService.getData(player)
+	return data ~= nil and ShopUtil.canBuyOnce(item, data.Goods, data.UpgradesBought, data.Weapons)
+end
+
+-- Puts a skin on a weapon, or on "All" (also those found later); "" takes it off.
+function DataService.setSkin(player: Player, weaponId: string, skinId: string)
+	local data = DataService.getData(player)
+	if not data or (weaponId ~= "All" and not WeaponConfigs[weaponId]) then
+		return
+	end
+	if skinId ~= "" and not ShopUtil.canWear(skinId, data.Goods, function(passId: string)
+		return DataService.hasPass(player, passId)
+	end) then
+		return
+	end
+	for id in WeaponConfigs do
+		if weaponId == "All" or weaponId == id then
+			data.WeaponSkins[id] = (if skinId ~= "" then skinId else nil) :: any
+		end
+	end
+	changed(player, data)
+end
+
+function DataService.setBeamColor(player: Player, colorId: string)
+	local data = DataService.getData(player)
+	if data and data.Goods.owned[Shop.beam.itemId] and (colorId == "" or ShopUtil.beamColor(colorId)) then
+		data.Goods.beam = colorId
+		changed(player, data)
+	end
+end
+
+-- The player's own colour of the light beam, or nil.
+function DataService.getBeamColor(player: Player): Color3?
+	local data = DataService.getData(player)
+	local color = if data and data.Goods.owned[Shop.beam.itemId] then ShopUtil.beamColor(data.Goods.beam) else nil
+	return if color then color.color else nil
+end
+
+-- Adds a paid product to the player's credits (or gives it for good, Shop item with `once`), once per purchase, and waits until that is saved.
 -- `onGiven` runs right after adding it. Returns true when it is saved: only then may Roblox hear
 -- that the purchase was granted (this is ProfileStore's own recipe for receipts).
 function DataService.recordPurchaseAsync(player: Player, purchaseId: string, itemId: string, onGiven: () -> ()): boolean
@@ -1201,11 +1326,19 @@ function DataService.recordPurchaseAsync(player: Player, purchaseId: string, ite
 	end
 	local data: PlayerData = profile.Data
 	if not table.find(data.Receipts, purchaseId) then
+		local item = Shop.byId[itemId]
+		if item and item.once and ShopUtil.ownsItem(item, data.Goods) then
+			return false -- never sold twice; not granted, so Roblox does not count it as delivered
+		end
 		while #data.Receipts >= Shop.receiptsKept do
 			table.remove(data.Receipts, 1)
 		end
 		table.insert(data.Receipts, purchaseId)
-		data.Credits[itemId] = (data.Credits[itemId] or 0) + 1
+		if item and item.once then
+			giveGoods(data, item)
+		else
+			data.Credits[itemId] = (data.Credits[itemId] or 0) + 1
+		end
 		changed(player, data)
 		task.spawn(onGiven)
 	end

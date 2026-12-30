@@ -82,6 +82,15 @@ local function refreshUpgrades()
 	publish()
 end
 
+-- The beam shines in the colour the Light Keeper bought, otherwise of who joined first.
+local function refreshColor()
+	local color = if keeper then DataService.getBeamColor(keeper) else nil
+	for _, player in Players:GetPlayers() do
+		color = color or DataService.getBeamColor(player)
+	end
+	setState(Attr.BeamColor, color)
+end
+
 local function setKeeper(player: Player?)
 	if keeper == player then
 		return
@@ -95,6 +104,7 @@ local function setKeeper(player: Player?)
 		player:SetAttribute(PlayerAttr.IsLightKeeper, true)
 	end
 	prompt.Enabled = player == nil
+	refreshColor()
 	publish()
 end
 
@@ -210,8 +220,10 @@ local function setup()
 	end)
 	-- Data loads after joining, and players join or leave.
 	DataService.Changed.Event:Connect(refreshUpgrades)
+	DataService.Changed.Event:Connect(refreshColor)
 	Players.PlayerRemoving:Connect(function()
 		task.defer(refreshUpgrades)
+		task.defer(refreshColor)
 	end)
 
 	Players.PlayerRemoving:Connect(function(player: Player)
@@ -222,6 +234,7 @@ local function setup()
 	end)
 
 	refreshUpgrades()
+	refreshColor()
 end
 
 function LighthouseService:Start()

@@ -10,6 +10,7 @@ local GameState = {
 		LightOn = "LightOn", -- the beam is shining right now
 		BeamYaw = "BeamYaw", -- degrees; 0 points towards +Z (the sea)
 		BeamRange = "BeamRange", -- studs, including upgrade bonuses
+		BeamColor = "BeamColor", -- Color3 of the light beam (nil = normal)
 		BeamAngle = "BeamAngle", -- degrees, including upgrade bonuses
 		LightKeeper = "LightKeeper", -- UserId of the Light Keeper, 0 when nobody
 		-- Written by DefenseMatchService (Defense)
@@ -113,6 +114,7 @@ local GameState = {
 		Title = "Title", -- id of the title above their head ("" = none)
 		Passes = "Passes", -- comma-separated ids of the shop passes this player has (see shared/ShopUtil)
 		ShopCredits = "ShopCredits", -- JSON: shop products bought and not used yet ("" = none)
+		ShopGoods = "ShopGoods", -- JSON: what they bought for good, and the beam colour (see shared/ShopUtil)
 		InventoryLimit = "InventoryLimit", -- how many attachments fit in the player's chest
 		StandUpOffer = "StandUpOffer", -- story: true while this fallen player may stand up again
 		TitleStats = "TitleStats", -- JSON: the numbers the titles count

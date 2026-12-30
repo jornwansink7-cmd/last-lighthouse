@@ -54,6 +54,8 @@ local EVENT_NAMES: { string } = {
 	"TitleEarned", -- server -> one client: (text: string) a new title, with a sound
 	-- Robux shop
 	"BuyShopItem", -- client -> server: (itemId: string) buy it (Config/Shop), or use the one that was saved
+	"SetSkin", -- client -> server: (weaponId: string or "All", skinId: string or "") put a skin on a weapon
+	"SetBeamColor", -- client -> server: (colorId: string or "") the light beam in Defense
 	"DeclineStandUp", -- client -> server: Story, this player stays down
 	-- Lucky wheel (lobby)
 	"OpenWheel", -- server -> one client: open the menu at the wheel

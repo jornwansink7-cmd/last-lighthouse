@@ -14,6 +14,7 @@ local AttachmentUtil = require(script.Parent.AttachmentUtil)
 local Attachments = require(script.Parent.Config.Attachments)
 local Enchantments = require(script.Parent.Config.Enchantments)
 local MeshLoader = require(script.Parent.MeshLoader)
+local Skins = require(script.Parent.Config.Skins)
 local Viewmodel = require(script.Parent.Config.Viewmodel)
 local WeaponMeshParts = require(script.Parent.Config.WeaponMeshParts)
 local WeaponTiers = require(script.Parent.Config.WeaponTiers)
@@ -26,6 +27,8 @@ export type Piece = {
 }
 
 type WornAttachment = AttachmentUtil.Attachment
+
+local preloaded: { [string]: boolean } = {}
 
 local WeaponModels = {}
 WeaponModels.HANDS = "Hands"
@@ -73,6 +76,26 @@ local function loadModel(id: string): { [string]: MeshPart }
 		ContentProvider:PreloadAsync(list) -- otherwise it shows up in pieces
 	end
 	return parts
+end
+
+-- Loads the palette of a skin (client; yields the first time). Until it is there the weapon is black.
+function WeaponModels.loadSkin(skinId: string)
+	local skin = Skins.byId[skinId]
+	if skin and not preloaded[skinId] and RunService:IsClient() then
+		preloaded[skinId] = true
+		local holder = Instance.new("Decal")
+		holder.Texture = skin.texture
+		ContentProvider:PreloadAsync({ holder })
+	end
+end
+
+-- The palette of a skin; nil without one. The first time it also starts to load.
+local function skinTexture(skinId: string?): string?
+	local skin = Skins.byId[skinId or ""]
+	if skin then
+		task.spawn(WeaponModels.loadSkin, skin.id)
+	end
+	return if skin then skin.texture else nil
 end
 
 function WeaponModels.isLoaded(id: string): boolean
@@ -132,7 +155,7 @@ function WeaponModels.muzzleShift(attachments: { [string]: WornAttachment }?): V
 end
 
 -- The loaded attachments of a weapon as pieces (offset from the weapon's grip point).
-local function attachmentPieces(weaponId: string, attachments: { [string]: WornAttachment }, pieces: { Piece })
+local function attachmentPieces(weaponId: string, attachments: { [string]: WornAttachment }, pieces: { Piece }, texture: string?)
 	local mounts = AttachmentMounts[weaponId]
 	if not mounts then
 		return
@@ -152,6 +175,8 @@ local function attachmentPieces(weaponId: string, attachments: { [string]: WornA
 					if tier.glow then
 						part.Material = Enum.Material.Neon
 					end
+				elseif texture then
+					part.TextureID = texture
 				end
 				local scale = Viewmodel.mountScale[weaponId] and Viewmodel.mountScale[weaponId][slotId]
 				if scale then
@@ -271,8 +296,9 @@ function WeaponModels.buildAttachment(slotId: string, rarityId: string, tierId: 
 end
 
 -- The parts of a weapon in the look of a tier (nil: no tier known yet), with its attachments by slot
--- (only on the voxel model, not on the simple blocks).
-function WeaponModels.build(weaponId: string, tierId: string?, attachments: { [string]: WornAttachment }?): { Piece }
+-- and a skin (Config/Skins) (both only on the voxel model, not on the simple blocks).
+function WeaponModels.build(weaponId: string, tierId: string?, attachments: { [string]: WornAttachment }?, skinId: string?): { Piece }
+	local texture = skinTexture(skinId)
 	local tier = WeaponTiers.list[tierId or ""]
 	local pieces: { Piece } = {}
 	local parts = loaded[weaponId]
@@ -288,11 +314,13 @@ function WeaponModels.build(weaponId: string, tierId: string?, attachments: { [s
 				if tier and tier.sparks > 0 and name == "BodyGlow" then
 					addSparks(part, tier)
 				end
+			elseif texture then
+				part.TextureID = texture
 			end
 			table.insert(pieces, { part = part :: BasePart, offset = config[name].center - config[name].joint + (if name == "Barrels" or name == "BarrelsGlow" then Viewmodel.shapes[weaponId].spinAxis or Vector3.zero else Vector3.zero), spin = string.sub(name, 1, 7) == "Barrels" })
 		end
 		if attachments then
-			attachmentPieces(weaponId, attachments, pieces)
+			attachmentPieces(weaponId, attachments, pieces, texture)
 			local body: BasePart? = nil
 			for _, piece in pieces do
 				if piece.part.Name == "Body" then

@@ -160,19 +160,36 @@ De winkel is veilig te publiceren zonder nummers: er staat dan "Binnenkort" en n
 
 ### Aanmaken op create.roblox.com (mag wachten tot blok 4, dan komen er meer producten en plaatjes bij)
 
-Kies het spel "last lighthouse", dan Monetization. Maak de eerste twee bij Passes en de laatste twee bij Developer Products. Neem naam en prijs precies over en geef daarna de nummers door; die komen in `robloxId` in `Config/Shop`.
+Kies het spel "last lighthouse", dan Monetization. Maak de eerste twee bij Passes en de rest bij Developer Products. Neem naam en prijs precies over en geef daarna de nummers door; die komen in `robloxId` in `Config/Shop`.
 
 | Soort | Naam | Prijs | Tekst |
 | --- | --- | --- | --- |
 | Pass | Grote kist | 99 | Bewaar 60 attachments in plaats van 30. |
-| Pass | VIP | 199 | Een gouden naam boven je hoofd en de titel Erewachter. |
+| Pass | VIP | 199 | Een gouden naam boven je hoofd, de titel Erewachter en de skin Erewacht. |
 | Developer Product | Opstaan | 25 | Story: sta een keer weer op waar je viel, met al je HP. |
 | Developer Product | Vuurtoren herstellen | 35 | Verdedigen: de vuurtoren krijgt de helft van zijn HP terug. |
+| Developer Product | Pakket Strandjutter | 79 | Kleine SMG E met een Ongewoon magazijn E. |
+| Developer Product | Pakket Visser | 99 | Pompgeweer D met een Ongewone loop D. |
+| Developer Product | Pakket Matroos | 149 | Stormgeweer C met een Zeldzame voorgreep C en de skin Matroos. |
+| Developer Product | Pakket Schipper | 199 | Gevechtsgeweer B met een Zeldzame achtergreep B en de skin Schipper. |
+| Developer Product | Pakket Stuurman | 249 | Legergeweer A met een Epische loop A en de skin Stuurman. |
+| Developer Product | Pakket Kapitein | 299 | Sluipschuttergeweer S met een Epische achtergreep S en de skin Kapitein. |
+| Developer Product | Pakket Wachter | 399 | Lichte mitrailleur SS met een Legendarisch magazijn SS en de skin Wachter. |
+| Developer Product | Pakket Legende | 499 | Minigun SSS met een Mythische loop SSS en de skin Legende. |
+| Developer Product | Skin Zeeman | 99 | Voor al je wapens. |
+| Developer Product | Skin Bos | 99 | Voor al je wapens. |
+| Developer Product | Skin IJs | 149 | Voor al je wapens. |
+| Developer Product | Skin Spook | 149 | Voor al je wapens. |
+| Developer Product | Skin Lava | 199 | Voor al je wapens. |
+| Developer Product | Skin Goud | 199 | Voor al je wapens. |
+| Developer Product | Eigen lichtbundel | 79 | Kies een kleur voor de lichtbundel in Verdedigen. |
 
 ### Testen na het invullen en publiceren (alle vier de places tegelijk)
 
 - [ ] Winkel [B] toont de echte prijzen; kopen opent het venster van Roblox. In het echte spel betaal je echt.
 - [ ] Koop Opstaan op het eiland, ga weg en kom terug: "Je hebt er nog 1" staat er nog.
+- [ ] Koop een pakket of skin, ga weg en kom terug: hij is nog van jou en niet opnieuw te koop.
+- [ ] Samen in Verdedigen: de bundel krijgt de kleur van de lichtwachter, en je ziet de skin op het wapen van de ander.
 - [ ] Val in Story: het scherm vraagt of je wilt opstaan, en de bewaarde wordt eerst gebruikt.
 - [ ] Zakt de vuurtoren onder 50%, dan verschijnt "Toren herstellen [H]".
 - [ ] Is de muis vrij in het venster van Roblox als je in een potje koopt?

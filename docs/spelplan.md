@@ -136,12 +136,12 @@ Echte wapennamen gebruiken we niet (vaak beschermde merken).
 
 Goedgekeurd 30-12-2026. Alles heeft een vaste uitkomst: niets met kans, en geen coins of Schroot te koop (anders worden kisten, rad, kraai en tovenaar betaalde kansitems). Waarden in `Config/Shop`.
 
-- **Voor altijd:** Grote kist (60 attachments, 99 Robux) en VIP (gouden naam, titel Erewachter, eigen skin, 199).
+- **Voor altijd:** Grote kist (60 attachments, 99 Robux) en VIP (gouden naam, titel Erewachter, skin Erewacht, 199).
 - **In een potje, een keer per potje:** opstaan in Story (25), vuurtoren 50% herstellen in Verdedigen (35, niet in Eindeloos).
-- **Uiterlijk:** wapenskins (99-199), eigen kleur lichtbundel (79), huisdier dat meeloopt (149-249).
+- **Uiterlijk:** zes wapenskins voor al je wapens (Zeeman en Bos 99, IJs en Spook 149, Lava en Goud 199), eigen kleur lichtbundel (79, alle zes de kleuren), huisdier dat meeloopt (149-249).
 - **Bedankje:** titel Beschermer en je naam op een bord (50, 200 of 500).
 - **Plek:** een winkelboot bij de haven en een knop op het eiland.
-- **Acht wapenpakketten**, elke twee upgrades een nieuw; alleen het pakket van je eigen upgrades is te koop, elk een keer. Heb je dat wapen al in die tier of beter, dan krijg je een extra skin (staat er vooraf bij). Het attachment kun je niet ontmantelen.
+- **Acht wapenpakketten**, elke twee upgrades een nieuw; alleen het pakket van je eigen upgrades is te koop, elk een keer. Heb je dat wapen al in die tier of beter, dan krijg je een extra skin (staat er vooraf bij). Het attachment heeft altijd de hoogste bonus van zijn rarity, neemt geen plek in, en je kunt het niet ontmantelen of bij de kraai verloten; het telt niet mee voor titels (die geven Schroot).
 
 | Pakket | Upgrades | Wapen | Attachment | Extra | Robux |
 | --- | --- | --- | --- | --- | --- |

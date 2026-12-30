@@ -1,6 +1,7 @@
 --!strict
 -- The Robux shop on the island: the button "Winkel" (bottom-left, or key Shop.menuKey) and its menu with
--- everything from Config/Shop. Only asks the server ("BuyShopItem"); what you have comes back in
+-- everything from Config/Shop, on four pages (Shop.pages): ShopPackPage, ShopSkinPage, ShopBeamPage and
+-- here the list of the other things. Only asks the server ("BuyShopItem"); what you have comes back in
 -- attributes. Roblox itself shows the payment window.
 
 local Players = game:GetService("Players")
@@ -10,20 +11,24 @@ local UserInputService = game:GetService("UserInputService")
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
-local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Shop = require(ReplicatedStorage.Shared.Config.Shop)
 local ShopUtil = require(ReplicatedStorage.Shared.ShopUtil)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local ShopPrices = require(script.Parent.Common.ShopPrices)
+local ShopBeamPage = require(script.Parent.ShopBeamPage)
+local ShopPackPage = require(script.Parent.ShopPackPage)
+local ShopParts = require(script.Parent.ShopParts)
+local ShopSkinPage = require(script.Parent.ShopSkinPage)
 
 local PlayerAttr = GameState.PlayerAttributes
 local colors = Theme.post.colors
 
 local MENU_NAME = "Shop"
 local EDGE = 24 -- pixels kept free on the paper
-local LIST_TOP = 92
+local PAGE_TOP = 116
+local TAB = Vector2.new(170, 44)
 local FOOT = 44 -- height of the line at the bottom
 local ROW_HEIGHT = 84
 local CAPTION_HEIGHT = 30
@@ -40,6 +45,9 @@ local ShopMenuController = {}
 local gui: ScreenGui
 local menu: Frame
 local rows: { [string]: Row } = {}
+local pages: { [string]: ShopParts.Page } = {}
+local tabs: { [string]: TextButton } = {}
+local currentPage = Shop.pages[1].id
 
 local function buildRow(list: ScrollingFrame, order: number, item: Shop.Item)
 	local card = PostKit.tile(list, item.id, UDim2.new(), UDim2.new(1, 0, 0, ROW_HEIGHT))
@@ -56,42 +64,38 @@ local function buildRow(list: ScrollingFrame, order: number, item: Shop.Item)
 	text.Text = item.text
 	local buy = PostKit.button(card, "Buy", "", UDim2.new(1, -16, 0.5, 0), UDim2.fromOffset(BUTTON_SIZE.X, BUTTON_SIZE.Y), colors.green)
 	buy.AnchorPoint = Vector2.new(1, 0.5)
-	buy.Activated:Connect(function()
-		if buy.Active then
-			Remotes.get("BuyShopItem"):FireServer(item.id)
-		end
+	ShopParts.onBuy(buy, function()
+		return item.id
 	end)
 	rows[item.id] = { card = card, status = status, buy = buy }
+end
+
+local function refreshExtra()
+	for id, row in rows do
+		local item = Shop.byId[id]
+		local owned = item.kind == "Pass" and ShopUtil.hasPass(player, item.id)
+		local saved = ShopUtil.credits(player, item.id)
+		row.status.Text = if saved > 0 then `Je hebt er nog {saved}` else ""
+		ShopParts.setBuy(row.buy, item, owned)
+		row.card.BackgroundColor3 = if owned then colors.note else colors.card
+	end
 end
 
 local function refresh()
 	if not gui.Enabled then
 		return
 	end
-	for _, item in Shop.list do
-		local row = rows[item.id]
-		local owned = item.kind == "Pass" and ShopUtil.hasPass(player, item.id)
-		local saved = ShopUtil.credits(player, item.id)
-		row.status.Text = if saved > 0 then `Je hebt er nog {saved}` else ""
-		row.buy.Text = if owned then "Van jou" elseif ShopUtil.isForSale(item) then ShopPrices.text(item) else "Binnenkort"
-		PostKit.setEnabled(row.buy, not owned and ShopUtil.isForSale(item), colors.green)
-		row.card.BackgroundColor3 = if owned then colors.note else colors.card
+	for id, page in pages do
+		page.root.Visible = id == currentPage
+		tabs[id].BackgroundColor3 = if id == currentPage then colors.red else colors.enamel
 	end
+	pages[currentPage].refresh()
 end
 
-local function build()
-	gui = Instance.new("ScreenGui")
-	gui.Name = "ShopMenu"
-	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-	gui.ResetOnSpawn = false
-	gui.DisplayOrder = 5
-	gui.Enabled = false
-	local board, paper = PostKit.clipboard(gui, Shop.menuSize, "Winkel")
-	menu = board
-	local intro = PostKit.text(paper, "Intro", "Je ziet altijd precies wat je krijgt. Coins en Schroot zijn niet te koop: die verdien je.", 17, colors.inkMuted)
-	intro.Position = UDim2.fromOffset(EDGE, 58)
-	intro.Size = UDim2.new(1, -EDGE * 2, 0, 24)
-	local list = PostKit.list(paper, "List", UDim2.fromOffset(EDGE - 4, LIST_TOP), UDim2.new(1, -EDGE * 2 + 8, 1, -LIST_TOP - FOOT))
+-- Passes and products for in a match, in a list.
+local function buildExtra(paper: Frame): ShopParts.Page
+	local root = ShopParts.page(paper, "ExtraPage", PAGE_TOP, EDGE)
+	local list = PostKit.list(root, "List", UDim2.fromOffset(-4, 0), UDim2.new(1, 8, 1, 0))
 	local order = 0
 	for _, section in Shop.sections do
 		order += 1
@@ -105,7 +109,32 @@ local function build()
 			end
 		end
 	end
-	local foot = PostKit.text(paper, "Foot", "Robux kosten echt geld. Vraag het eerst aan je ouders.", 17, colors.ink)
+	return { root = root, refresh = refreshExtra }
+end
+
+local function build()
+	gui = Instance.new("ScreenGui")
+	gui.Name = "ShopMenu"
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 5
+	gui.Enabled = false
+	local board, paper = PostKit.clipboard(gui, Shop.menuSize, "Winkel")
+	menu = board
+	for index, page in Shop.pages do
+		local tab = PostKit.button(paper, `Tab{page.id}`, page.displayName, UDim2.fromOffset(EDGE + (index - 1) * (TAB.X + 10), 62), UDim2.fromOffset(TAB.X, TAB.Y))
+		tab.TextSize = 20
+		tab.Activated:Connect(function()
+			currentPage = page.id
+			refresh()
+		end)
+		tabs[page.id] = tab
+	end
+	pages.Pack = ShopPackPage.new(paper, PAGE_TOP, EDGE)
+	pages.Skins = ShopSkinPage.new(paper, PAGE_TOP, EDGE)
+	pages.Beam = ShopBeamPage.new(paper, PAGE_TOP, EDGE)
+	pages.Extra = buildExtra(paper)
+	local foot = PostKit.text(paper, "Foot", "Robux kosten echt geld, vraag het eerst aan je ouders. Coins en Schroot zijn niet te koop: die verdien je.", 17, colors.ink)
 	foot.Position = UDim2.new(0, EDGE, 1, -FOOT + 6)
 	foot.Size = UDim2.new(1, -EDGE * 2, 0, 24)
 	PostKit.closeButton(board, function()
@@ -119,6 +148,18 @@ local function build()
 			UiKit.popIn(menu)
 		end
 	end)
+end
+
+-- Everything bought together, to hear when something came in.
+local function boughtCount(): number
+	local count = 0
+	for _, item in Shop.list do
+		count += ShopUtil.credits(player, item.id)
+		if ShopUtil.hasPass(player, item.id) or ShopUtil.goods(player).owned[item.id] then
+			count += 1
+		end
+	end
+	return count
 end
 
 -- Not on top of another menu.
@@ -146,11 +187,14 @@ function ShopMenuController:Start()
 			toggle()
 		end
 	end)
-	for _, attribute in { PlayerAttr.Passes, PlayerAttr.ShopCredits } do
+	local bought = boughtCount()
+	for _, attribute in { PlayerAttr.Passes, PlayerAttr.ShopCredits, PlayerAttr.ShopGoods, PlayerAttr.AttachmentData, PlayerAttr.UpgradesBought } do
 		player:GetAttributeChangedSignal(attribute):Connect(function()
-			if gui.Enabled then -- something was bought here
+			local now = boughtCount()
+			if gui.Enabled and now > bought then
 				SoundPlayer.play("WheelPrize")
 			end
+			bought = now
 			refresh()
 		end)
 	end

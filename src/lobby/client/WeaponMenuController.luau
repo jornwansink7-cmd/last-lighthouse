@@ -17,6 +17,8 @@ local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local ModelWindow = require(ReplicatedStorage.Shared.ModelWindow)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local ShopUtil = require(ReplicatedStorage.Shared.ShopUtil)
+local Skins = require(ReplicatedStorage.Shared.Config.Skins)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
@@ -60,6 +62,7 @@ local selectedId: string = Combat.starterWeaponId
 local openedAt: Vector3? = nil
 local preview: ViewportFrame
 local photo: Frame
+local skinButton: TextButton
 local previewShown = ""
 local turnPreview: ((angle: number) -> ())? = nil
 local loadStarted = false
@@ -170,11 +173,11 @@ local function showWeapon(window: ViewportFrame, shown: string, weaponId: string
 		table.insert(ids, `{slotId}={attachment.id}`)
 	end
 	table.sort(ids)
-	local key = `{weaponId}:{tierId}:{WeaponModels.isLoaded(weaponId)}:{table.concat(ids, ",")}`
+	local key = `{weaponId}:{tierId}:{WeaponModels.isLoaded(weaponId)}:{collection.skins[weaponId]}:{table.concat(ids, ",")}`
 	if key == shown then
 		return key, nil
 	end
-	return key, ModelWindow.show(window, ModelWindow.fromPieces(WeaponModels.build(weaponId, tierId, worn)), angle, 0.3)
+	return key, ModelWindow.show(window, ModelWindow.fromPieces(WeaponModels.build(weaponId, tierId, worn, collection.skins[weaponId])), angle, 0.3)
 end
 
 local function refreshWindows()
@@ -201,7 +204,31 @@ local function loadWeapons()
 	end
 end
 
+-- The skins this player may wear (from the Robux shop), "" = none, first.
+local function wearableSkins(): { string }
+	local goods = ShopUtil.goods(player)
+	local list = { "" }
+	for _, skin in Skins.list do
+		if ShopUtil.canWear(skin.id, goods, function(passId: string)
+			return ShopUtil.hasPass(player, passId)
+		end) then
+			table.insert(list, skin.id)
+		end
+	end
+	return list
+end
+
+-- The button on the photo: the next skin on this weapon.
+local function nextSkin()
+	local list = wearableSkins()
+	local index = table.find(list, AttachmentUtil.forPlayer(player).skins[selectedId] or "") or 1
+	Remotes.get("SetSkin"):FireServer(selectedId, list[index % #list + 1])
+end
+
 local function refreshDetail()
+	local skin = Skins.byId[AttachmentUtil.forPlayer(player).skins[selectedId] or ""]
+	skinButton.Visible = #wearableSkins() > 1
+	skinButton.Text = `Skin: {if skin then skin.displayName else "geen"}`
 	-- With its tier, without attachments (those are on the workbench).
 	local weapon = WeaponUtil.atTier(selectedId, AttachmentUtil.forPlayer(player).tiers[selectedId])
 	detail.name.Text = weapon.displayName
@@ -316,6 +343,11 @@ local function buildDetail(surface: Frame)
 	photo, window = PostKit.photo(sheet, "Photo", UDim2.fromOffset(EDGE, EDGE), UDim2.new(1, -EDGE * 2, 0, PHOTO_HEIGHT))
 	preview = ModelWindow.new(window, "Weapon")
 	preview.Size = UDim2.fromScale(1, 1)
+	skinButton = PostKit.button(photo, "Skin", "", UDim2.new(1, -16, 1, -16), UDim2.fromOffset(190, 40))
+	skinButton.AnchorPoint = Vector2.new(1, 1)
+	skinButton.TextSize = 17
+	skinButton.ZIndex = 5
+	skinButton.Activated:Connect(nextSkin)
 
 	local y = EDGE + PHOTO_HEIGHT + 12
 	local name = PostKit.text(sheet, "Name", "", 32, colors.red, true)

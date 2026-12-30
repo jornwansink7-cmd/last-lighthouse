@@ -46,7 +46,13 @@ local function heldTier(player: Player): string
 	return if typeof(weaponId) == "string" then AttachmentUtil.forPlayer(player).tiers[weaponId] or "" else ""
 end
 
--- The attachments on the weapon in the player's hands, and a key of the whole look (tier + attachments)
+-- The skin on it (Config/Skins), or nil.
+local function heldSkin(player: Player): string?
+	local weaponId = player:GetAttribute(GameState.PlayerAttributes.WeaponId)
+	return if typeof(weaponId) == "string" then AttachmentUtil.forPlayer(player).skins[weaponId] else nil
+end
+
+-- The attachments on the weapon in the player's hands, and a key of the whole look (tier, skin and attachments)
 -- to see when it has to be rebuilt.
 local function heldAttachments(player: Player): ({ [string]: AttachmentUtil.Attachment }, string)
 	local weaponId = player:GetAttribute(GameState.PlayerAttributes.WeaponId)
@@ -59,7 +65,7 @@ local function heldAttachments(player: Player): ({ [string]: AttachmentUtil.Atta
 		table.insert(ids, `{slotId}={attachment.id}`)
 	end
 	table.sort(ids)
-	return worn, heldTier(player) .. "|" .. table.concat(ids, ",")
+	return worn, heldTier(player) .. "|" .. (heldSkin(player) or "") .. "|" .. table.concat(ids, ",")
 end
 
 -- One hand that keeps to a point in front of the chest (the engine bends the arm).
@@ -145,7 +151,7 @@ function attachHeldWeapon(player: Player)
 	local tierId = heldTier(player)
 	local worn, look = heldAttachments(player)
 	model:SetAttribute(TIER_ATTRIBUTE, look)
-	for _, piece in WeaponModels.build(weaponId, tierId, worn) do
+	for _, piece in WeaponModels.build(weaponId, tierId, worn, heldSkin(player)) do
 		local part = piece.part
 		part.Anchored = false
 		part.Massless = true

@@ -156,12 +156,12 @@ local function renderPhoto(collection: AttachmentUtil.Collection)
 		table.insert(ids, `{slotId}={attachment.id}`)
 	end
 	table.sort(ids)
-	local key = `{weaponId}:{tierId}:{isLoaded}:{table.concat(ids, ",")}`
+	local key = `{weaponId}:{tierId}:{isLoaded}:{collection.skins[weaponId]}:{table.concat(ids, ",")}`
 	if key == shownWeapon then
 		return
 	end
 	shownWeapon = key
-	ModelWindow.show(preview, ModelWindow.fromPieces(WeaponModels.build(weaponId, tierId, worn)), SIDE, 0.25)
+	ModelWindow.show(preview, ModelWindow.fromPieces(WeaponModels.build(weaponId, tierId, worn, collection.skins[weaponId])), SIDE, 0.25)
 	PostKit.sway(photo)
 	if not isLoaded then
 		task.spawn(function()
@@ -226,7 +226,7 @@ end
 local function renderInventory(collection: AttachmentUtil.Collection)
 	PostKit.clear(inventoryList)
 	local items = AttachmentUtil.inventory(collection)
-	inventoryTitle.Text = `In je kist  {#items}/{player:GetAttribute(PlayerAttr.InventoryLimit) or Attachments.inventoryLimit}`
+	inventoryTitle.Text = `In je kist  {AttachmentUtil.inventoryCount(collection)}/{player:GetAttribute(PlayerAttr.InventoryLimit) or Attachments.inventoryLimit}`
 	if #items == 0 then
 		local empty = PostKit.paper(inventoryList, "Empty", UDim2.new(), UDim2.new(1, 0, 0, 84))
 		local label = PostKit.paragraph(empty, "Text", 16, colors.ink, UDim2.fromOffset(14, 12), UDim2.new(1, -28, 1, -20))
@@ -249,6 +249,10 @@ local function renderInventory(collection: AttachmentUtil.Collection)
 		end)
 
 		local coins = CoinUtil.scaled(AttachmentUtil.scrapCoins(attachment), CoinUtil.factorOf(player))
+		if attachment.bound then
+			line(card, "Bound", "Uit je pakket", 15, colors.inkMuted, UDim2.new(1, -SMALL_BUTTON.X - 4, 0, buttonY + 6), UDim2.fromOffset(SMALL_BUTTON.X, 20))
+			continue
+		end
 		local confirming = confirmingScrap == attachment.id
 		local scrap = PostKit.button(card, "Scrap", if confirming then `Zeker? +{UiKit.formatNumber(coins)}` else `Ontmantel +{UiKit.formatNumber(coins)}`, UDim2.new(1, -8, 0, buttonY), UDim2.new(1, -SMALL_BUTTON.X - 31, 0, SMALL_BUTTON.Y), if confirming then colors.green else colors.enamel)
 		scrap.AnchorPoint = Vector2.new(1, 0)
