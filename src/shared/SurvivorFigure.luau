@@ -16,7 +16,8 @@ local motion = Survivors.motion
 export type Figure = {
 	model: Model,
 	-- Every frame: `feet` = where they stand (tilted when they lie down), `look` = what they look at.
-	update: (feet: CFrame, dt: number, look: Vector3?, talking: boolean?) -> (),
+	-- `sitLegs` = they sit: `feet` is then the seat, their legs point this many degrees forwards.
+	update: (feet: CFrame, dt: number, look: Vector3?, talking: boolean?, sitLegs: number?) -> (),
 }
 
 local SurvivorFigure = {}
@@ -69,7 +70,7 @@ function SurvivorFigure.build(modelId: string, feet: CFrame, parent: Instance): 
 		return frame
 	end
 
-	local function update(target: CFrame, dt: number, look: Vector3?, talking: boolean?)
+	local function update(target: CFrame, dt: number, look: Vector3?, talking: boolean?, sitLegs: number?)
 		clock += dt
 		local before = shown.Position
 		if (target.Position - before).Magnitude > motion.snapDistance then
@@ -96,14 +97,19 @@ function SurvivorFigure.build(modelId: string, feet: CFrame, parent: Instance): 
 
 		local bob = math.abs(math.cos(phase)) * motion.bob * walk
 		local base = shown * CFrame.new(0, bob, 0)
+		if sitLegs and shapes.LeftLeg then
+			base = shown * CFrame.new(0, motion.sitLift - shapes.LeftLeg.joint.Y, 0)
+		end
 		local body = put("Torso", base, angles(-motion.lean * walk + breath, swing * 4, 0))
 		put("Head", body, angles(motion.lean * walk + math.sin(clock * 9) * 3 * talk, turn, math.sin(clock * 0.7) * 2 * (1 - walk)))
-		put("LeftLeg", base, angles(swing * motion.legSwing, 0, 0))
-		put("RightLeg", base, angles(-swing * motion.legSwing, 0, 0))
+		local spread = if sitLegs then motion.sitSpread else 0
+		put("LeftLeg", base, angles(sitLegs or swing * motion.legSwing, 0, 0) * angles(0, 0, -spread))
+		put("RightLeg", base, angles(sitLegs or -swing * motion.legSwing, 0, 0) * angles(0, 0, spread))
 		-- Lying down the arms fall open; talking raises the left hand (the right one holds something).
 		local open = (1 - upright) * motion.fallenArms
-		put("LeftArm", body, angles(-swing * motion.armSwing + talk * (motion.talkArm + math.sin(clock * 5) * 12), 0, breath - open))
-		put("RightArm", body, angles(swing * motion.armSwing * 0.6, 0, open - breath))
+		local rest = if sitLegs then motion.sitArms else 0
+		put("LeftArm", body, angles(rest * (1 - talk) - swing * motion.armSwing + talk * (motion.talkArm + math.sin(clock * 5) * 12), 0, breath - open))
+		put("RightArm", body, angles(rest + swing * motion.armSwing * 0.6, 0, open - breath))
 	end
 	update(feet, 0)
 	return { model = model, update = update }

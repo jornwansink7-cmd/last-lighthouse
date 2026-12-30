@@ -203,7 +203,7 @@ end
 
 -- Spawns an enemy of this role at `position` (nil = a random spawn point).
 -- Returns nil when Enemies.maxAlive enemies are already alive.
-function EnemyService.spawn(roleId: string, position: Vector3?): Model?
+function EnemyService.spawn(roleId: string, position: Vector3?, heldFacing: Vector3?): Model?
 	local config = Enemies.roles[roleId]
 	local role = roles[roleId]
 	assert(config, `Unknown enemy role "{roleId}": add it to Config/Enemies.luau`)
@@ -282,7 +282,11 @@ function EnemyService.spawn(roleId: string, position: Vector3?): Model?
 		noReward = false,
 		state = {},
 	}
-	if position == nil and not role.spawnHeight and roleId ~= "BossCopy" and EnemyArrival.arrive(enemy) then
+	if heldFacing then
+		enemy.state.held = true -- waits until EnemyService.release (a zombie in a cell)
+		enemy.facing = heldFacing
+		model:SetAttribute(GameState.EnemyAttributes.Guarded, true)
+	elseif position == nil and not role.spawnHeight and roleId ~= "BossCopy" and EnemyArrival.arrive(enemy) then
 		-- in the metro, a boulder, a ufo...: its passenger state moves it
 	elseif landing then
 		enemy.state.dropTo = landing
@@ -323,6 +327,15 @@ function EnemyService.spawn(roleId: string, position: Vector3?): Model?
 	alive[model] = enemy
 	aliveCount += 1
 	return model
+end
+
+-- An enemy spawned with `heldFacing` stands still and cannot be hurt until this.
+function EnemyService.release(model: Model)
+	local enemy = alive[model]
+	if enemy and enemy.state.held then
+		enemy.state.held = nil
+		model:SetAttribute(GameState.EnemyAttributes.Guarded, false)
+	end
 end
 
 -- Another body of the boss `owner` (match/server/BossTricks), without coins. A fake one has no weak points.
@@ -370,6 +383,8 @@ local function step(dt: number)
 	for _, enemy in alive do
 		if enemy.humanoid.Health <= 0 or not enemy.model.Parent then
 			onDeath(enemy, nil)
+		elseif enemy.state.held then
+			continue
 		elseif enemy.state.dropTo then
 			-- Falling in from the clouds or over the edge of the pit: no walking or attacking yet.
 			local landing = enemy.state.dropTo :: Vector3

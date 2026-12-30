@@ -26,10 +26,13 @@ export type Hooks = {
 	toast: (player: Player, text: string, kind: string) -> (),
 	sound: (name: string, position: Vector3) -> (),
 	spawn: (enemies: { [string]: number }, points: { Vector3 }) -> (),
+	hold: (roleId: string, position: Vector3, facing: Vector3) -> Model?,
+	release: (enemy: Model) -> (),
 	zoneLeft: (zone: string) -> number, -- enemies of an encounter zone still alive (-1 = not come yet)
 	reward: (coins: number) -> (), -- coins for everyone
 	changed: () -> (), -- the objective text changed
 	finished: () -> (), -- the last step is done
+	replay: () -> boolean, -- everyone has saved the survivors before: steps use their `replay`
 }
 
 export type Context = {
@@ -43,6 +46,8 @@ export type Context = {
 	say: (text: string) -> (),
 	toast: (player: Player, text: string, kind: string) -> (),
 	sound: (name: string, position: Vector3) -> (),
+	hold: (roleId: string, position: Vector3, facing: Vector3) -> Model?, -- an enemy that waits (nil = no room)
+	release: (enemy: Model) -> (),
 	spawnAt: (enemies: { [string]: number }?, folder: Instance?) -> (), -- from folder.Spawns (or the step's)
 	zoneLeft: (zone: string) -> number,
 	itemText: (index: number) -> string?,
@@ -81,6 +86,18 @@ end
 local function format(text: string, n: number, total: number): string
 	local result = string.gsub(text, "{n}", tostring(n))
 	result = string.gsub(result, "{total}", tostring(total))
+	return result
+end
+
+-- The step as it is played: with its `replay` values when everyone has done the stage before.
+local function played(step: StorySearch.Step?, hooks: Hooks): StorySearch.Step?
+	if not step or not step.replay or not hooks.replay() then
+		return step
+	end
+	local result = table.clone(step)
+	for key, value in step.replay :: any do
+		(result :: any)[key] = value
+	end
 	return result
 end
 
@@ -150,7 +167,7 @@ function StoryObjectives.start(map: Model, steps: { StorySearch.Step }, hooks: H
 		index += 1
 		idle = 0
 		progressed = ""
-		local step = steps[index]
+		local step = played(steps[index], hooks)
 		if not step then
 			setStepAttribute(nil)
 			objective = ""
@@ -227,6 +244,8 @@ function StoryObjectives.start(map: Model, steps: { StorySearch.Step }, hooks: H
 			say = hooks.say,
 			toast = hooks.toast,
 			sound = hooks.sound,
+			hold = hooks.hold,
+			release = hooks.release,
 			spawnAt = function(enemies: { [string]: number }?, from: Instance?)
 				if not enemies or stepToken ~= token then
 					return
@@ -280,7 +299,8 @@ function StoryObjectives.start(map: Model, steps: { StorySearch.Step }, hooks: H
 
 	local runner: Runner = {
 		intro = function(): string?
-			return if index <= 1 and steps[1] then steps[1].startText else nil
+			local first = played(steps[1], hooks)
+			return if index <= 1 and first then first.startText else nil
 		end,
 		text = function(): string
 			return objective

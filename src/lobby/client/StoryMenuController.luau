@@ -147,7 +147,8 @@ local function refresh()
 	refreshPicker(selectedDifficulty, isOpen)
 	chart.header.Text = `Stage {selectedStage} van {#StoryStages.list}`
 	chart.title.Text = config.displayName
-	chart.rule.Text = config.rule
+	local replay = if Players.LocalPlayer:GetAttribute(PlayerAttr.SurvivorsRescued) == true then config.replay else nil
+	chart.rule.Text = if replay then replay.rule else config.rule
 	chart.enemies.Text = `Vijanden: {config.enemies}\n{searchLine(config)}`
 	chart.note.Text = clueNote(selectedStage, cleared)
 	if reason then

@@ -305,6 +305,11 @@ function SurvivorService.missing(position: Vector3, radius: number): { string }
 	return names
 end
 
+-- True when there are survivors in this match (not when their cells hold zombies).
+function SurvivorService.any(): boolean
+	return #followers > 0
+end
+
 -- The name of a survivor who is down, or nil.
 function SurvivorService.fallen(): string?
 	for _, follower in followers do

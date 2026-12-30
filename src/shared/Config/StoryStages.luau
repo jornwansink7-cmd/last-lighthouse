@@ -28,11 +28,14 @@ export type StageConfig = {
 	ghosts: boolean?, -- enemies are only visible inside your flashlight beam (match/client/MistGhostController)
 	storm: boolean?, -- now and then the storm knocks out all lights (match/server/StormService)
 	rescue: boolean?, -- the last step frees the survivors; all of them must be at the boat, winning rescues them
+	replay: Replay?, -- other texts when everyone has saved the survivors before (steps: `replay` too)
 	escort: Escort?, -- groups that come on the way back to the boat (from Map.Escort)
 	-- The steps of the stage in order (Config/StorySearch; maps from tools/generate_story_maps.py). When
 	-- the last step is done, `clueText` shows and the boat can leave.
 	steps: { StorySearch.Step }?,
 }
+
+export type Replay = { arrival: string, rule: string, clueText: string }
 
 -- A group of enemies that comes when a player walks into `zone` (Map.Zones.<zone>).
 export type Encounter = {
@@ -854,6 +857,7 @@ local StoryStages = {
 					zone = "Zone4",
 					startText = "Op de muur van het fort zwaait iemand met een lamp. Ze leven nog!",
 					doneText = "De Leviathan zakt terug in zee. De poort van het fort gaat op een kier.",
+					replay = { startText = "In het fort beweegt weer iemand. Maar de vijf zitten thuis bij het kampvuur..." },
 				}),
 				step({
 					id = "Rescue",
@@ -863,10 +867,20 @@ local StoryStages = {
 					startText = "Vijf sporen lopen het fort in, elk een andere kant op.",
 					failEnemies = { Walker = 2, Runner = 1 },
 					enemies = { Walker = 2, Flyer = 1 },
+					replay = {
+						text = "Volg de voetsporen en ruim de zombies in de cellen op ({n}/{total})",
+						startText = "Achter de celdeuren wordt gebonkt en gegromd. Dat zijn geen mensen meer.",
+						prisoners = { Walker = 2 },
+					},
 				}),
 			},
 			map = "Stage15",
 			rescue = true,
+			replay = {
+				arrival = "De Laatste Haven. Iedereen is gered, en toch brandt er weer licht in het fort.",
+				rule = "Versla De Leviathan en ruim de zombies op die nu in de cellen van het fort zitten.",
+				clueText = "Alle cellen zijn leeg. Het fort is weer stil. Terug naar de boot!",
+			},
 			escort = { interval = 14, groups = 5, enemies = { Walker = 2, Runner = 1, Flyer = 1 } },
 			-- No `models`: this stage has the shared models of Config/EnemyMeshes, one per role.
 			names = { Walker = "Verdronkene", Runner = "Verdronken zwemmer", Flyer = "Spookrog", Spitter = "Kwallenman", ShieldBearer = "Bootsman", Exploder = "Zeemijn", Healer = "Zeeheks", Giant = "Wrakreus" },

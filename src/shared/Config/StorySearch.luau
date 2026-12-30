@@ -51,6 +51,15 @@ export type Step = {
 	hint: string?, -- shown when the players are stuck (nil = StorySearch.kindHints)
 	goalAt: string?, -- carry: the goal stands where this signal step found its transmitter
 	zone: string?, -- clear: encounter zone in Map.Zones whose group must be defeated
+	prisoners: { [string]: number }?, -- rescue: these enemies wait in every cell instead of a survivor
+	replay: StepReplay?, -- what is different when everyone has saved the survivors before
+}
+
+export type StepReplay = {
+	text: string?,
+	startText: string?,
+	doneText: string?,
+	prisoners: { [string]: number }?,
 }
 
 StorySearch.kinds = {
@@ -170,6 +179,7 @@ StorySearch.lanterns = {
 -- Freeing the survivors (stage 15).
 StorySearch.rescue = {
 	freeTime = 1.5, -- seconds to hold "Bevrijden"
+	prisonerGap = 3, -- studs between two enemies in a cell
 }
 
 -- C: debris that blocks a way.

@@ -1,6 +1,6 @@
 --!strict
 -- The five survivors found in story stage 15. There they follow the players to the boat
--- (story/server/SurvivorService); once rescued (DataService SurvivorsRescued) they stand on the
+-- (story/server/SurvivorService); once rescued (DataService SurvivorsRescued) they sit round the campfire on the
 -- player's own island (lobby/client/SurvivorController) and say their line when you press E.
 -- Their voxel bodies: assets/blender/story_map_shapes_i.py (set StoryMapI), moved by shared/SurvivorFigure;
 -- without the model there are two blocks in the colour of the shirt.
@@ -9,12 +9,16 @@ local function rgb(r: number, g: number, b: number): Color3
 	return Color3.fromRGB(r, g, b)
 end
 
+-- A place at the campfire: `bench` = which log (degrees round the fire), `side` = studs from the middle of
+-- that log; `ground` = where they sit round the cold fire pit while the campfire is not restored yet.
+export type Seat = { bench: number, side: number, ground: number }
+
 export type Survivor = {
 	id: string,
 	name: string,
 	model: string, -- in Config/StoryMeshParts
 	shirt: Color3, -- placeholder body colour
-	islandPosition: Vector3, -- lobby: where they stand (Y is found by looking for the ground)
+	seat: Seat, -- lobby: their place at the campfire
 	islandLine: string, -- what they say on the island
 	freeLine: string, -- what they say when you free them (story stage 15)
 }
@@ -39,6 +43,16 @@ local Survivors = {
 	upText = "{name} staat weer.",
 	missingText = "Nog niet iedereen is bij de boot: {names}",
 
+	-- Round the campfire on the island (LobbyModels.spots[spot], restored by the upgrade with that id).
+	-- `radius` = studs from the fire, `height` = of the seat above the foot of the spot, `legs` = degrees
+	-- the legs point forwards.
+	campfire = {
+		spot = "Campfire",
+		bench = { radius = 5.6, height = 2, legs = 62 },
+		ground = { radius = 4.8, height = 0.4, legs = 84 },
+		moveDelay = 3, -- seconds after buying the campfire before they take their place on the logs
+	},
+
 	-- How their voxel bodies move (degrees and studs).
 	motion = {
 		follow = 14, -- how quickly the body catches up with the place the server gives it
@@ -54,8 +68,10 @@ local Survivors = {
 		lookRange = 25, -- studs: they look at you
 		fallenArms = 55, -- arms fall open when they lie down
 		talkArm = 70, -- a raised hand while they talk
-		turnRange = 14, -- island: they turn towards you
-		turnSpeed = 3,
+		sitLift = 0.35, -- hips above the seat
+		sitArms = 38, -- arms on the lap
+		sitSpread = 7, -- legs apart
+		sitLookBack = 110, -- they do not look at you when you stand further behind them than this
 	},
 
 	list = {
@@ -64,8 +80,8 @@ local Survivors = {
 			name = "Mara",
 			model = "SurvivorMara",
 			shirt = rgb(200, 60, 60),
-			islandPosition = Vector3.new(37.5, 0, -8.5), -- by the keeper's house (the finds corner is on the other side)
-			islandLine = "Ik ben dokter. Dankzij jou kan ik hier weer mensen helpen.",
+			seat = { bench = 315, side = 1.05, ground = 300 },
+			islandLine = "Ik ben dokter. Dankzij jou kan ik weer mensen helpen. Kom erbij zitten!",
 			freeLine = "Je hebt mijn oproep gehoord! Is er iemand gewond?",
 		},
 		{
@@ -73,8 +89,8 @@ local Survivors = {
 			name = "Bram",
 			model = "SurvivorBram",
 			shirt = rgb(60, 110, 200),
-			islandPosition = Vector3.new(-4, 0, -94), -- at the harbour (away from its upgrade sign)
-			islandLine = "Ik vis hier elke ochtend. Pas op voor de meeuwen, die stelen alles.",
+			seat = { bench = 45, side = -1.15, ground = 20 },
+			islandLine = "Ik vis elke ochtend bij de haven. Pas op voor de meeuwen, die stelen alles.",
 			freeLine = "Eindelijk! Ik heb al dagen niets anders gegeten dan zeewier.",
 		},
 		{
@@ -82,7 +98,7 @@ local Survivors = {
 			name = "Ilse",
 			model = "SurvivorIlse",
 			shirt = rgb(220, 170, 50),
-			islandPosition = Vector3.new(-14, 0, -32), -- by the workbench (away from its sign)
+			seat = { bench = 225, side = 0, ground = 160 },
 			islandLine = "Een Grip op je geweer helpt echt tegen de terugslag. Probeer maar.",
 			freeLine = "Dat slot had ik zelf ook open gekregen. Bijna.",
 		},
@@ -91,7 +107,7 @@ local Survivors = {
 			name = "Tobias",
 			model = "SurvivorTobias",
 			shirt = rgb(70, 160, 90),
-			islandPosition = Vector3.new(-38, 0, 27), -- beside the Kraaienmarkt (not in front of the crow: his prompt would take E)
+			seat = { bench = 135, side = 0, ground = 90 },
 			islandLine = "Die kraai op de markt is een sluwe handelaar. Tel je Schroot na!",
 			freeLine = "Is dat beest weg? Echt weg?",
 		},
@@ -100,7 +116,7 @@ local Survivors = {
 			name = "Noor",
 			model = "SurvivorNoor",
 			shirt = rgb(170, 90, 200),
-			islandPosition = Vector3.new(8.5, 0, -50), -- at the campfire
+			seat = { bench = 315, side = -1.05, ground = 340 },
 			islandLine = "Toen ik het licht van de vuurtoren zag, wist ik dat iemand ons zou komen halen.",
 			freeLine = "Ik zag je licht op zee. Ik wist het!",
 		},

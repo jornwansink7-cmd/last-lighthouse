@@ -9,6 +9,7 @@
 --     gives the clue.
 --   * In Studio, Studio.storySearchTest loads the test map with every way of searching.
 --   * Stage 15: the last step frees the survivors (Search/Rescue, SurvivorService); on the way back
+--     (when everyone saved them before, zombies wait in the cells: `replay`)
 --     `escort` groups come from Map.Escort, and the boat waits until every survivor is beside it.
 --   * With the clue, the boat's "Wegvaren" prompt wins the stage (saved for everyone).
 --   * Everyone dead at the same time = lost. Players do not respawn during a match, except once each
@@ -85,6 +86,17 @@ local function storyText(text: string)
 	Remotes.get("StoryText"):FireAllClients(text)
 end
 
+-- Everyone here has saved the survivors before: they sit at home by the campfire.
+local function isReplay(): boolean
+	local players = Players:GetPlayers()
+	for _, player in players do
+		if player:GetAttribute(PlayerAttr.SurvivorsRescued) ~= true then
+			return false
+		end
+	end
+	return config.replay ~= nil and #players > 0
+end
+
 local function objective(): string
 	if state == States.Won then
 		return "Stage gehaald!"
@@ -95,7 +107,7 @@ local function objective(): string
 		if fallen then
 			return `Help {fallen} overeind`
 		end
-		return if config.rescue then "Breng de overlevenden naar de boot" else "Terug naar de boot"
+		return if config.rescue and SurvivorService.any() then "Breng de overlevenden naar de boot" else "Terug naar de boot"
 	end
 	return if objectives then objectives.text() else ""
 end
@@ -274,7 +286,8 @@ end
 -- The stage's clue is found: show it, open the boat.
 local function clueReached()
 	clueFound = true
-	storyText(config.clueText or config.clue or "Je vindt een aanwijzing")
+	local replay = if config.rescue and not SurvivorService.any() then config.replay else nil
+	storyText(if replay then replay.clueText else config.clueText or config.clue or "Je vindt een aanwijzing")
 	if config.escort then
 		startEscort(config.escort)
 	end
@@ -304,6 +317,11 @@ local function startObjectives()
 				end
 			end)
 		end,
+		hold = function(roleId: string, position: Vector3, facing: Vector3): Model?
+			return EnemyService.spawn(roleId, position, facing)
+		end,
+		release = EnemyService.release,
+		replay = isReplay,
 		zoneLeft = function(zone: string): number
 			return zoneLeft[zone] or -1
 		end,
@@ -426,7 +444,8 @@ end
 -- has joined; not for somebody who stands up again, so everyone gets it once per match).
 local function greet(player: Player)
 	local intro = if objectives then objectives.intro() else nil
-	for _, line in { config.arrival or "", intro or "" } do
+	local replay = if isReplay() then config.replay else nil
+	for _, line in { if replay then replay.arrival else config.arrival or "", intro or "" } do
 		if line ~= "" then
 			Remotes.get("StoryText"):FireClient(player, line)
 		end
