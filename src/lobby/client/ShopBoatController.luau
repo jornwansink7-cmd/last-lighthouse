@@ -172,7 +172,7 @@ local function nameSheet()
 		return result
 	end
 	label("Title", "Bedankt!", 44, colors.red, UDim2.fromOffset(0, 8), UDim2.new(1, 0, 0, 50), true)
-	label("Under", "Deze wachters steunen het spel", 18, colors.inkMuted, UDim2.fromOffset(0, 56), UDim2.new(1, 0, 0, 24))
+	label("Under", "Deze wachters steunen het spel", 20, colors.ink, UDim2.fromOffset(0, 56), UDim2.new(1, 0, 0, 24))
 	local lines: { TextLabel } = {}
 	local perColumn = Shop.support.perPage // 2
 	for index = 1, Shop.support.perPage do
