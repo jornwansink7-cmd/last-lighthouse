@@ -277,6 +277,12 @@ de winkel; in Verdedigen omhoog licht aan/uit, rechts toren herstellen en omlaag
 - [ ] Story: kast openen, slot, radio, kluis, iets dragen en neerleggen.
 - [ ] Zijn de teksten op de tv groot genoeg en valt er niets buiten beeld?
 
+## Openingsfilm
+
+- De eerste keer dat je het eiland opkomt zie je de film (na de import van `IslandN.fbx`); kom daarna opnieuw binnen: hij mag niet nog een keer komen.
+- Klik twee keer om over te slaan. Kijk of je knoppen terug zijn en of je kunt lopen.
+- Opties, "Openingsfilm bekijken": daarna sta je weer waar je stond.
+
 ## Testlijst per platform
 
 Eerst alle vier de places publiceren. Een apparaat werkt pas als het in de instellingen van de experience bij de apparaten aan staat. In het Roblox-menu kun je bij de instellingen de prestatiecijfers aanzetten; dan zie je de beelden per seconde (fps).

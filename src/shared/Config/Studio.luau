@@ -13,6 +13,7 @@ local Studio = {
 	expeditionModes = nil :: { [string]: number }?, -- difficulties you got away from per area (2 Hard, 3 Nightmare), e.g. { Outskirts = 2 }
 	potion = nil :: string?, -- have this potion when joining, with the matches it still works, e.g. "Luck:3" (kinds in Config/Potions)
 	guide = nil :: boolean?, -- true: the guide for new players starts again (set coins, upgradesBought and storyStageCleared to 0 as well)
+	intro = nil :: boolean?, -- true: the opening film plays when you join
 	quests = nil :: { string }?, -- have exactly these assignments today, with their progress after the colon (ids in Config/Quests), e.g. { "Kill40:38", "DefenseWin1", "Boss2:2" }
 	-- The lucky wheel: days in a row so far, days missed since then (0 = spun yesterday, -1 = already
 	-- today), extra spins, and a prize that always comes up (ids in Config/Wheel), e.g.

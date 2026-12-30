@@ -65,7 +65,10 @@ end
 
 local function currentTheme(): string?
 	local place = state(Attr.PlaceKind)
-	if place == GameState.PlaceKinds.Lobby then
+	local film = state(Attr.FilmTheme)
+	if typeof(film) == "string" and film ~= "" then
+		return film
+	elseif place == GameState.PlaceKinds.Lobby then
 		return "Lobby"
 	elseif place == GameState.PlaceKinds.Defense then
 		local location = DefenseLocations.byId[state(Attr.LocationId) or ""]
@@ -130,7 +133,8 @@ local function wantedMusic(): string?
 	elseif place == GameState.PlaceKinds.Story or place == GameState.PlaceKinds.Expedition then
 		return "Story"
 	elseif place == GameState.PlaceKinds.Lobby then
-		return "Lobby"
+		local film = state(Attr.FilmTheme)
+		return if typeof(film) == "string" and film ~= "" then "Boss" else "Lobby"
 	end
 	return nil
 end
@@ -256,10 +260,10 @@ function SoundController:Start()
 	task.spawn(watchButtons)
 
 	watchMatch()
-	for _, name in { Attr.PlaceKind, Attr.LocationId, Attr.StoryStage, Attr.ExpeditionArea } do
+	for _, name in { Attr.PlaceKind, Attr.LocationId, Attr.StoryStage, Attr.ExpeditionArea, Attr.FilmTheme } do
 		ReplicatedStorage:GetAttributeChangedSignal(name):Connect(refreshAmbience)
 	end
-	for _, name in { Attr.PlaceKind, Attr.BossName } do
+	for _, name in { Attr.PlaceKind, Attr.BossName, Attr.FilmTheme } do
 		ReplicatedStorage:GetAttributeChangedSignal(name):Connect(refreshMusic)
 	end
 	refreshAmbience()

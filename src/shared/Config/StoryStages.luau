@@ -99,7 +99,7 @@ local StoryStages = {
 			displayName = "Krabbeneiland",
 			theme = "StoryCoast",
 			enemies = "Krabben, schildkrabben, reuzenkrab",
-			arrival = "Vijf mensen zijn verdwenen in de storm. Hier, op het Krabbeneiland, spoelde hun roeiboot aan.",
+			arrival = "Hier, op het Krabbeneiland, spoelde een roeiboot van het spookschip aan. Zijn ze ontsnapt?",
 			rule = "Je eerste eiland. Volg het pad over de duinen, open kasten en kisten in het vissersdorp en vaar weg met wat je vindt.",
 			clue = "Een zeekaart",
 			-- The map (tools/generate_story_maps.py): open cupboards in the village, beat the giant

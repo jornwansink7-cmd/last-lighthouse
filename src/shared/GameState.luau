@@ -61,6 +61,7 @@ local GameState = {
 		SurvivorsFollowing = "SurvivorsFollowing", -- true once the survivors walk with the players (story stage 15)
 		-- Lobby: the Trofeeënhal ranking, JSON list of { name, kills } (best first); "" = not available
 		KillsLeaderboard = "KillsLeaderboard",
+		FilmTheme = "FilmTheme", -- lobby, set by the client itself: key of Config/Sounds.ambience while the opening film plays ("" = no film)
 		Supporters = "Supporters", -- lobby: JSON list of the names on the support board
 		EndlessRanking = "EndlessRanking", -- lobby: JSON, location id -> best players (EndlessUtil.Ranking)
 	},
@@ -98,6 +99,7 @@ local GameState = {
 		IsLightKeeper = "IsLightKeeper",
 		BossCold = "BossCold", -- 0..1 while a boss brings frost (Config/BossSpecials Freeze); 1 = frozen
 		BossSick = "BossSick", -- true while a boss has infected this player (Config/BossSpecials Infection)
+		IntroSeen = "IntroSeen", -- false: the opening film still has to be shown (lobby)
 		AutoFire = "AutoFire", -- false: on a touch screen the weapon does not fire by itself
 		Graphics = "Graphics", -- JSON: kind of device -> how much the game draws there (Config/Graphics)
 		WeaponId = "WeaponId", -- the weapon in the player's hands

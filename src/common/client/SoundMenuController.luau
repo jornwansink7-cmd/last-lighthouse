@@ -27,6 +27,7 @@ local MENU_SIZE = Vector2.new(540, 530)
 local GRAPHICS_TOP = 72 -- first: on a phone the rest is below the edge of the screen
 local ROW_HEIGHT = 80
 local ROWS_TOP = 226
+local ACTION_HEIGHT = 56
 local KNOB_SIZE = Vector2.new(18, 34)
 local MARGIN = 24
 local NUDGE = 0.1 -- one press of - or +
@@ -45,6 +46,7 @@ local paper: Frame
 local sliders: { Slider } = {}
 local dragged: Slider? = nil
 local volumes: { [string]: number } = {}
+local actions: { { text: string, run: () -> () } } = {}
 
 local function show(slider: Slider)
 	local volume = volumes[slider.group]
@@ -148,6 +150,18 @@ local function buildSlider(index: number, group: string)
 	end
 end
 
+local function buildAction(index: number)
+	local action = actions[index]
+	local top = ROWS_TOP + #Sounds.groups * ROW_HEIGHT + (index - 1) * ACTION_HEIGHT
+	menu.Size = UDim2.fromOffset(MENU_SIZE.X, MENU_SIZE.Y + index * ACTION_HEIGHT)
+	local button = PostKit.button(paper, `Action{index}`, action.text, UDim2.fromOffset(32, top), UDim2.new(1, -64, 0, 42))
+	button.TextSize = 18
+	button.Activated:Connect(function()
+		MenuStack.close(MENU_NAME)
+		action.run()
+	end)
+end
+
 -- Three cards: automatic, full or light, and a line on what that means.
 local function buildGraphics()
 	local title = PostKit.text(paper, "Graphics", "Beeld", 22, colors.ink)
@@ -183,6 +197,15 @@ local function buildGraphics()
 	end)
 end
 
+-- An extra button at the bottom of the menu, for something of this place alone (the opening film).
+-- Call it from a Start: the menu is built just once.
+function SoundMenuController.addAction(text: string, run: () -> ())
+	table.insert(actions, { text = text, run = run })
+	if gui then
+		buildAction(#actions)
+	end
+end
+
 local function buildMenu()
 	gui = Instance.new("ScreenGui")
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
@@ -195,6 +218,9 @@ local function buildMenu()
 		buildSlider(index, group)
 	end
 	buildGraphics()
+	for index in actions do
+		buildAction(index)
+	end
 	PostKit.closeButton(menu, function()
 		MenuStack.close(MENU_NAME)
 	end)

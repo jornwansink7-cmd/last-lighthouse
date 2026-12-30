@@ -84,6 +84,7 @@ export type PlayerData = {
 	Guide: { [string]: boolean }, -- what the guide for new players showed (Config/Guide.flags)
 	TotalKills: number, -- enemies this player finished off, in every match (Trofeeënhal ranking)
 	BossesDefeated: { string }, -- boss names (as shown in the boss bar) this player helped defeat
+	IntroSeen: boolean, -- watched (or skipped) the opening film (lobby/client/IntroController)
 	AutoFire: boolean, -- on a touch screen the weapon fires by itself
 	Graphics: { [string]: string }, -- kind of device -> mode of Config/Graphics
 	Volumes: { [string]: number }, -- Config/Sounds group -> 0..1
@@ -125,6 +126,7 @@ local function makeTemplate(): PlayerData
 		Guide = {},
 		TotalKills = 0,
 		BossesDefeated = {},
+		IntroSeen = false,
 		AutoFire = true,
 		Graphics = {},
 		Volumes = table.clone(Sounds.defaultVolumes),
@@ -232,6 +234,7 @@ local function publish(player: Player, data: PlayerData)
 	player:SetAttribute(PlayerAttr.Wheel, WheelUtil.encode(data.Wheel))
 	player:SetAttribute(PlayerAttr.Potion, PotionUtil.encode(data.Potion))
 	player:SetAttribute(PlayerAttr.Guide, GuideUtil.encode(data.Guide))
+	player:SetAttribute(PlayerAttr.IntroSeen, data.IntroSeen)
 	player:SetAttribute(PlayerAttr.AutoFire, data.AutoFire)
 	player:SetAttribute(PlayerAttr.Graphics, HttpService:JSONEncode(data.Graphics))
 	for _, group in Sounds.groups do
@@ -397,6 +400,7 @@ local function clean(data: PlayerData)
 	data.WeaponSkins = skins
 	cleanDefense(data)
 	data.EndlessBest = EndlessUtil.cleanBest(data.EndlessBest)
+	data.IntroSeen = data.IntroSeen == true
 	data.AutoFire = data.AutoFire ~= false
 	data.Graphics = cleanGraphics(data.Graphics)
 	data.Volumes = cleanVolumes(data.Volumes)
@@ -529,6 +533,7 @@ local function applyStudioSettings(data: PlayerData)
 	if Studio.guide then
 		data.Guide = {}
 	end
+	data.IntroSeen = Studio.intro ~= true
 	local studioQuests = Studio.quests
 	if studioQuests then
 		local list: { QuestUtil.Quest } = {}
@@ -752,6 +757,14 @@ function DataService.setGraphics(player: Player, device: string, mode: string)
 	if data then
 		data.Graphics[device] = mode
 		player:SetAttribute(PlayerAttr.Graphics, HttpService:JSONEncode(data.Graphics))
+	end
+end
+
+function DataService.setIntroSeen(player: Player)
+	local data = DataService.getData(player)
+	if data and not data.IntroSeen then
+		data.IntroSeen = true
+		player:SetAttribute(PlayerAttr.IntroSeen, true)
 	end
 end
 

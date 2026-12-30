@@ -220,6 +220,7 @@ local Sounds = {
 	-- Keys are the themes of Config/Themes (a location's or stage's `theme`), plus Lobby.
 	ambience = {
 		Lobby = { { loop = "Waves", volume = 1 }, { loop = "Wind", volume = 0.4 } },
+		IntroStorm = { { loop = "Rain", volume = 1.1 }, { loop = "Wind", volume = 1.3 }, { loop = "Waves", volume = 1.2 } }, -- the opening film
 		Neon = { { loop = "Hum", volume = 0.7 }, { loop = "Wind", volume = 0.35, pitch = 0.9 } },
 		Volcano = { { loop = "Rumble", volume = 1.2, pitch = 0.8 }, { loop = "Wind", volume = 0.5, pitch = 0.7 } },
 		Moon = { { loop = "Throb", volume = 0.8, pitch = 0.8 } },
