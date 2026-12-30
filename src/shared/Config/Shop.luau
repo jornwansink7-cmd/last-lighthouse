@@ -183,7 +183,7 @@ local Shop = {
 		{
 			id = "CoinsHandful",
 			kind = "Product",
-			robloxId = 0,
+			robloxId = 3756568456,
 			price = 49,
 			displayName = "Handvol coins",
 			text = "Coins van 3 gewonnen potjes op de verste plek die je hebt gehaald.",
@@ -194,7 +194,7 @@ local Shop = {
 		{
 			id = "CoinsBag",
 			kind = "Product",
-			robloxId = 0,
+			robloxId = 3756568912,
 			price = 99,
 			displayName = "Zak coins",
 			text = "Coins van 8 gewonnen potjes op de verste plek die je hebt gehaald.",
@@ -205,7 +205,7 @@ local Shop = {
 		{
 			id = "CoinsChest",
 			kind = "Product",
-			robloxId = 0,
+			robloxId = 3756569152,
 			price = 199,
 			displayName = "Kist coins",
 			text = "Coins van 20 gewonnen potjes op de verste plek die je hebt gehaald.",
@@ -216,7 +216,7 @@ local Shop = {
 		{
 			id = "ScrapTray",
 			kind = "Product",
-			robloxId = 0,
+			robloxId = 3756569483,
 			price = 49,
 			displayName = "Bakje Schroot",
 			text = "150 Schroot.",
@@ -227,7 +227,7 @@ local Shop = {
 		{
 			id = "ScrapCrate",
 			kind = "Product",
-			robloxId = 0,
+			robloxId = 3756569792,
 			price = 99,
 			displayName = "Krat Schroot",
 			text = "400 Schroot.",
@@ -238,7 +238,7 @@ local Shop = {
 		{
 			id = "ScrapLoad",
 			kind = "Product",
-			robloxId = 0,
+			robloxId = 3756570049,
 			price = 199,
 			displayName = "Lading Schroot",
 			text = "1.000 Schroot.",
@@ -249,7 +249,7 @@ local Shop = {
 		{
 			id = "PotionStrength",
 			kind = "Product",
-			robloxId = 0,
+			robloxId = 3756570934,
 			price = 59,
 			displayName = "Grote Krachtdrank",
 			text = "20% meer schade, 6 potjes lang.",
@@ -259,7 +259,7 @@ local Shop = {
 		{
 			id = "PotionHealth",
 			kind = "Product",
-			robloxId = 0,
+			robloxId = 3756571113,
 			price = 59,
 			displayName = "Grote Levensdrank",
 			text = "25% meer HP, 6 potjes lang.",
@@ -269,7 +269,7 @@ local Shop = {
 		{
 			id = "PotionCoins",
 			kind = "Product",
-			robloxId = 0,
+			robloxId = 3756571289,
 			price = 59,
 			displayName = "Grote Muntendrank",
 			text = "50% meer coins, 6 potjes lang.",
@@ -279,7 +279,7 @@ local Shop = {
 		{
 			id = "PotionScrap",
 			kind = "Product",
-			robloxId = 0,
+			robloxId = 3756571421,
 			price = 59,
 			displayName = "Grote Schrootdrank",
 			text = "50% meer Schroot, 6 potjes lang.",
@@ -289,7 +289,7 @@ local Shop = {
 		{
 			id = "PotionLuck",
 			kind = "Product",
-			robloxId = 0,
+			robloxId = 3756571554,
 			price = 59,
 			displayName = "Grote Geluksdrank",
 			text = "Meer geluk, 6 potjes lang.",

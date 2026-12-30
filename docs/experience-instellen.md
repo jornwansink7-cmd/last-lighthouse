@@ -226,17 +226,17 @@ Maak deze elf aan als **Developer Product** en geef daarna de nummers door; tot 
 
 | Nr | Naam | Prijs | Tekst | Plaatje | Nummer |
 | --- | --- | --- | --- | --- | --- |
-| 26 | Handvol coins | 49 | Coins van 3 gewonnen potjes. Het aantal zie je in de winkel en groeit met je mee. | `CoinsHandful.png` | |
-| 27 | Zak coins | 99 | Coins van 8 gewonnen potjes. Het aantal zie je in de winkel en groeit met je mee. | `CoinsBag.png` | |
-| 28 | Kist coins | 199 | Coins van 20 gewonnen potjes. Het aantal zie je in de winkel en groeit met je mee. | `CoinsChest.png` | |
-| 29 | Bakje Schroot | 49 | 150 Schroot. | `ScrapTray.png` | |
-| 30 | Krat Schroot | 99 | 400 Schroot. | `ScrapCrate.png` | |
-| 31 | Lading Schroot | 199 | 1.000 Schroot. | `ScrapLoad.png` | |
-| 32 | Grote Krachtdrank | 59 | 20% meer schade, 6 potjes lang. | `PotionStrength.png` | |
-| 33 | Grote Levensdrank | 59 | 25% meer HP, 6 potjes lang. | `PotionHealth.png` | |
-| 34 | Grote Muntendrank | 59 | 50% meer coins, 6 potjes lang. | `PotionCoins.png` | |
-| 35 | Grote Schrootdrank | 59 | 50% meer Schroot, 6 potjes lang. | `PotionScrap.png` | |
-| 36 | Grote Geluksdrank | 59 | Betere kansen op attachments en kisten, 6 potjes lang. Alle kansen staan in de winkel onder Details. | `PotionLuck.png` | |
+| 26 | Handvol coins | 49 | Coins van 3 gewonnen potjes. Het aantal zie je in de winkel en groeit met je mee. | `CoinsHandful.png` | 3756568456 |
+| 27 | Zak coins | 99 | Coins van 8 gewonnen potjes. Het aantal zie je in de winkel en groeit met je mee. | `CoinsBag.png` | 3756568912 |
+| 28 | Kist coins | 199 | Coins van 20 gewonnen potjes. Het aantal zie je in de winkel en groeit met je mee. | `CoinsChest.png` | 3756569152 |
+| 29 | Bakje Schroot | 49 | 150 Schroot. | `ScrapTray.png` | 3756569483 |
+| 30 | Krat Schroot | 99 | 400 Schroot. | `ScrapCrate.png` | 3756569792 |
+| 31 | Lading Schroot | 199 | 1.000 Schroot. | `ScrapLoad.png` | 3756570049 |
+| 32 | Grote Krachtdrank | 59 | 20% meer schade, 6 potjes lang. | `PotionStrength.png` | 3756570934 |
+| 33 | Grote Levensdrank | 59 | 25% meer HP, 6 potjes lang. | `PotionHealth.png` | 3756571113 |
+| 34 | Grote Muntendrank | 59 | 50% meer coins, 6 potjes lang. | `PotionCoins.png` | 3756571289 |
+| 35 | Grote Schrootdrank | 59 | 50% meer Schroot, 6 potjes lang. | `PotionScrap.png` | 3756571421 |
+| 36 | Grote Geluksdrank | 59 | Betere kansen op attachments en kisten, 6 potjes lang. Alle kansen staan in de winkel onder Details. | `PotionLuck.png` | 3756571554 |
 
 Volgorde, want coins, Schroot en de Geluksdrank zijn voor Roblox "betaalde kans" (paid random items):
 
