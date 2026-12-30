@@ -52,7 +52,7 @@ local Shop = {
 		{
 			id = "MoreSpace",
 			kind = "Pass",
-			robloxId = 0,
+			robloxId = 2135440906,
 			price = 99,
 			displayName = "Grote kist",
 			text = "Bewaar 60 attachments in plaats van 30.",
@@ -61,7 +61,7 @@ local Shop = {
 		{
 			id = "Vip",
 			kind = "Pass",
-			robloxId = 0,
+			robloxId = 2135163618,
 			price = 199,
 			displayName = "VIP",
 			text = "Een gouden naam boven je hoofd, de titel Erewachter en de zwart met gouden skin Erewacht.",
