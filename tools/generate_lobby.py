@@ -384,7 +384,7 @@ island=[
  part("FallenFenceA",(8,1,1),(-20,0.5,-70),WOOD_D,WOOD),
  part("MossRockA",(5,3,4),(30,1.5,-80),GREY,SLATE),
  part("MossRockB",(6,4,5),(-80,2,0),GREY,SLATE),
- part("Spawn",(8,1,8),(0,0.5,-64),GREY_L,PLASTIC,cls="SpawnLocation",props={"Neutral":True,"Duration":0}),
+ part("Spawn",(8,1,8),(0,0.5,-64),GREY_L,PLASTIC,cls="SpawnLocation",props={"Neutral":True,"Duration":0,"Transparency":1,"CanCollide":False,"CanQuery":False,"CastShadow":False}),
 ]
 # The ground: columns from tools/island_ground.py, merged into blocks (grass keeps its tween in IslandNature)
 import sys
