@@ -83,9 +83,11 @@ local function rewardRows(stage: number, config: StoryStages.StageConfig): { Cha
 		chestId, extra = PotionUtil.luckyChest(selectedDifficulty)
 	end
 	local difficulty = Difficulty.story[chestId]
+	local again = ChestUtil.clearReward(stage, false)
+	local now = ChestUtil.clearReward(stage, StoryProgress.isFirstWin(number(player, PlayerAttr.StoryStageCleared), modes(player), stage, selectedDifficulty))
 	table.insert(rows, {
 		text = ChestUtil.displayName(stage, chestId),
-		value = `{ChestUtil.clearReward(stage)}× per keer`,
+		value = if now > again then `{now}× de eerste keer` else `{again}× per keer`,
 		color = difficulty.color,
 	})
 	if extra > 0 then

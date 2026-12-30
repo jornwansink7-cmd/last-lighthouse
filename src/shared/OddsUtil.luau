@@ -245,7 +245,7 @@ function OddsUtil.luckStory(): Sheet
 		intro = "Win je een stage, dan krijg je de kist van die stage. Met de drank krijg je de kist van een moeilijkheid hoger.",
 		columns = { { title = "Zonder drank" }, { title = "Met drank", weight = 2 } },
 		rows = rows,
-		note = `Een betere kist heeft meer kans op een wapen dat één tier hoger is: {table.concat(ups, ", ")}. Een stage met een baas geeft {Chests.perBossClear} kisten. Alle kansen van een kist staan in de smederij onder Details.`,
+		note = `Een betere kist heeft meer kans op een wapen dat één tier hoger is: {table.concat(ups, ", ")}. Een stage met een baas geeft de eerste keer {Chests.firstBossClear} kisten, daarna {Chests.perClear}. Alle kansen van een kist staan in de smederij onder Details.`,
 	}
 end
 

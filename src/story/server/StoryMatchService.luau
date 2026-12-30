@@ -141,9 +141,10 @@ local function endMatch(result: string)
 	end
 	if result == States.Won then
 		for _, player in Players:GetPlayers() do
+			local first = StoryProgress.isFirstWin(DataService.getStoryStageCleared(player), DataService.getStoryModes(player), stage, difficultyId)
 			local unlocked = DataService.markStoryStageCleared(player, stage, difficultyId)
 			-- The chest of this stage, every time it is won; it waits at the smithy on the island.
-			local chestDifficulty, chests = PotionService.chest(player, difficultyId, ChestUtil.clearReward(stage))
+			local chestDifficulty, chests = PotionService.chest(player, difficultyId, ChestUtil.clearReward(stage, first))
 			DataService.addChests(player, stage, chestDifficulty, chests)
 			table.insert(unlocked, `Je krijgt {if chests > 1 then `{chests}× ` else ""}{ChestUtil.displayName(stage, chestDifficulty)}. Open {if chests > 1 then "ze" else "hem"} bij de smid op je eiland!`)
 			player:SetAttribute(PlayerAttr.MatchUnlocks, table.concat(unlocked, "\n"))

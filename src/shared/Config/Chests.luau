@@ -30,7 +30,7 @@ local Chests = {
 	upgradeId = "Smithy",
 	texture = "rbxassetid://117688180922133", -- the palette (assets/models/lobby/Chests_texture.png) as imported with Chests.fbx
 	perClear = 1, -- chests for clearing a stage, for everyone in the group
-	perBossClear = 2, -- the same for a stage with a boss
+	firstBossClear = 2, -- a stage with a boss gives this many the first time you win it on a difficulty
 	duplicateRefund = 0.1, -- part of the chest's price you get back for a weapon you already have
 	openCooldown = 0.5, -- seconds between two chests of a player (server)
 

@@ -49,6 +49,11 @@ function StoryProgress.clearedLevel(cleared: number, modes: Modes, stage: number
 	return if stage > cleared then 0 else modes[tostring(stage)] or 1
 end
 
+-- Whether winning this stage on this difficulty would be the first time.
+function StoryProgress.isFirstWin(cleared: number, modes: Modes, stage: number, difficultyId: string): boolean
+	return (table.find(Difficulty.order, difficultyId) or 1) > StoryProgress.clearedLevel(cleared, modes, stage)
+end
+
 function StoryProgress.hasUpgrade(upgradesBought: number, upgradeId: string): boolean
 	local upgrade = Upgrades.byId[upgradeId]
 	local index = if upgrade then table.find(Upgrades.list, upgrade) else nil

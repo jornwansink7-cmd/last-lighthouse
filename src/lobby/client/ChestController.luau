@@ -133,7 +133,7 @@ local function refreshDetail(counts: ChestUtil.Counts)
 		card.TextColor3 = if owned > 0 then Difficulty.story[difficultyId].color else colors.inkMuted
 		PostKit.choose(card, difficultyId == selectedMode)
 	end
-	placeLabel.Text = `Haal stage {selected}, {StoryStages.list[selected].displayName}{if normal then "" else `, op {modeName}`}, en je krijgt er {if ChestUtil.clearReward(selected) > 1 then "twee" else "één"}. Elke keer opnieuw.`
+	placeLabel.Text = `Haal stage {selected}, {StoryStages.list[selected].displayName}{if normal then "" else `, op {modeName}`}, en je krijgt er {if ChestUtil.clearReward(selected, true) > 1 then "de eerste keer twee, daarna steeds één." else "één. Elke keer opnieuw."}`
 	for tierId, cell in oddsCells do
 		local percent = odds[tierId]
 		cell.percent.Text = if percent then OddsUtil.percent(percent) else "–"

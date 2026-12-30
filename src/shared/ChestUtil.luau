@@ -45,10 +45,10 @@ function ChestUtil.odds(stage: number, difficultyId: string): { [string]: number
 	return result
 end
 
--- How many chests clearing a stage gives.
-function ChestUtil.clearReward(stage: number): number
+-- How many chests clearing a stage gives; `first`: never won before on this difficulty.
+function ChestUtil.clearReward(stage: number, first: boolean): number
 	local config = StoryStages.list[stage]
-	return if config and config.bossName then Chests.perBossClear else Chests.perClear
+	return if first and config and config.bossName then Chests.firstBossClear else Chests.perClear
 end
 
 -- The stage whose chest is for sale: the highest one cleared (nil before the first).

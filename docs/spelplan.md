@@ -158,7 +158,7 @@ Goedgekeurd 30-12-2026. Er wordt niets geloot in de winkel zelf. Waarden in `Con
 
 ### Kisten
 
-- Elke keer dat je een story stage haalt, krijgt iedereen in de groep de kist van die stage; stages met een boss (5, 10, 15) geven er twee. Ongeopende kisten blijven bewaard.
+- Elke keer dat je een story stage haalt, krijgt iedereen in de groep de kist van die stage; stages met een boss (5, 10, 15) geven er de eerste keer twee (per moeilijkheid), daarna één. Ongeopende kisten blijven bewaard.
 - Met coins koop je bij de smid alleen de kist van de hoogste stage die je hebt gehaald. De kansen staan er altijd bij.
 - Een kist geeft altijd één wapen: eerst wordt de tier geloot (tabel), dan een wapen dat in die tier bestaat (elk evenveel kans).
 - Nieuw wapen: je krijgt het erbij. Hogere tier dan je had: je wapen wordt beter, attachments blijven erop. Dezelfde of een lagere tier: dubbel, je krijgt 10% van de kistprijs terug.
@@ -348,7 +348,7 @@ Van licht (1) naar zwaar (6); een level neemt hier vier waves uit, ook tussen tw
 - De laatste stap geeft de **aanwijzing** naar het volgende eiland. Gevonden aanwijzingen kun je teruglezen in het stage-menu. Daarna loop je terug naar de boot; de volgende stage gaat open.
 - Kom je 2 minuten niet verder, dan krijg je een tip.
 - Doel: 5 tot 8 minuten per stage, de laatste iets langer.
-- Stage 5, 10 en 15 hebben een **boss**. Winnen geeft de kist van die stage (met boss twee). Attachments komen alleen uit Verdedigen.
+- Stage 5, 10 en 15 hebben een **boss**. Winnen geeft de kist van die stage (met boss de eerste keer twee, daarna één). Attachments komen alleen uit Verdedigen.
 - In **stage 15** bevrijd je de vijf overlevenden en breng je ze naar de boot. Daarna wonen ze als NPC's op je eigen eiland.
 - Stage 6–10 vereisen het Botenhuis, stage 11–15 de Radiotoren.
 
