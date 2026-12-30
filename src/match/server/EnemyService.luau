@@ -242,8 +242,8 @@ function EnemyService.spawn(roleId: string, position: Vector3?): Model?
 	humanoid.MaxHealth = health
 	humanoid.Health = health
 	humanoid.DisplayName = displayName
-	humanoid.HealthDisplayDistance = 60
-	humanoid.NameDisplayDistance = 60
+	humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff -- match/client/EnemyHealthBarController draws it
+	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 	humanoid.Parent = model
 
 	local start, frontPoint, holeSplash = randomSpawnPoint()

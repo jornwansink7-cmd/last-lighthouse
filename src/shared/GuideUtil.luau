@@ -17,8 +17,8 @@ export type State = {
 
 local GuideUtil = {}
 
--- The id of the next step (key of Guide.steps), or nil when there is nothing left to explain.
-function GuideUtil.current(state: State): string?
+-- The next step the player has not done (key of Guide.steps), also after skipping the guide.
+function GuideUtil.unfinished(state: State): string?
 	if state.flags[Guide.flags.Done] or state.upgradesBought >= Guide.skipUpgrades then
 		return nil
 	end
@@ -35,6 +35,16 @@ function GuideUtil.current(state: State): string?
 		return "Chest"
 	end
 	return nil
+end
+
+-- The step to show, or nil when there is nothing left to explain or the player skipped the guide.
+function GuideUtil.current(state: State): string?
+	return if state.flags[Guide.flags.Skipped] then nil else GuideUtil.unfinished(state)
+end
+
+-- Did all the steps: the lucky wheel is open.
+function GuideUtil.isDone(flags: { [string]: boolean }, upgradesBought: number): boolean
+	return flags[Guide.flags.Done] == true or upgradesBought >= Guide.skipUpgrades
 end
 
 function GuideUtil.text(stepId: string, state: State): string

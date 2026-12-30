@@ -2,7 +2,7 @@
 -- Mist ghosts (Config/StoryStages `ghosts = true`, stage 14) and the shadow creatures of De Afgrond
 -- (Config/DefenseLocations `ghosts = true`): enemies are invisible on this client
 -- unless they are inside the flashlight beam (its angle, StoryStages.ghostRange). Only the look
--- changes locally (LocalTransparencyModifier, health bar); they can still be hit anywhere.
+-- changes locally (LocalTransparencyModifier; EnemyHealthBarController follows it); they can still be hit anywhere.
 -- Enemies in the lighthouse beam (attribute InLight) and the boss are always visible.
 
 local CollectionService = game:GetService("CollectionService")
@@ -22,7 +22,6 @@ local BOSS_ROLE = "Boss"
 local MistGhostController = {}
 
 local connection: RBXScriptConnection? = nil
-local shownDisplay: { [Humanoid]: Enum.HumanoidDisplayDistanceType } = {}
 
 local function setVisible(model: Model, visible: boolean)
 	local modifier = if visible then 0 else 1
@@ -30,13 +29,6 @@ local function setVisible(model: Model, visible: boolean)
 		if item:IsA("BasePart") and item.LocalTransparencyModifier ~= modifier then
 			item.LocalTransparencyModifier = modifier
 		end
-	end
-	local humanoid = model:FindFirstChildOfClass("Humanoid")
-	if humanoid then
-		if not shownDisplay[humanoid] then
-			shownDisplay[humanoid] = humanoid.DisplayDistanceType
-		end
-		humanoid.DisplayDistanceType = if visible then shownDisplay[humanoid] else Enum.HumanoidDisplayDistanceType.None
 	end
 end
 
@@ -68,7 +60,6 @@ local function stop()
 			setVisible(model, true)
 		end
 	end
-	table.clear(shownDisplay)
 end
 
 local function refresh()

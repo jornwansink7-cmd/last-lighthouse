@@ -1,5 +1,5 @@
 --!strict
--- The lucky wheel beside the lane to the square (from the very beginning): one free spin a day, and an
+-- The lucky wheel beside the lane to the square (open after the guide for new players): one free spin a day, and an
 -- extra one for every seventh day in a row. The rules are in shared/WheelUtil, the server rolls
 -- (lobby/server/WheelService), the menu shows these odds as they are. Never sold: free spins only.
 

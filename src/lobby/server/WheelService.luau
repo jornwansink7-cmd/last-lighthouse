@@ -1,6 +1,6 @@
 --!strict
--- The lucky wheel beside the lane to the square: a free spin every day, open to everyone from the start.
--- Every request is checked here: the distance, a cooldown and whether a spin is waiting. The server
+-- The lucky wheel beside the lane to the square: a free spin every day, open once the player has done
+-- all the steps of the guide for new players (shared/GuideUtil). Every request is checked here: the distance, a cooldown and whether a spin is waiting. The server
 -- draws the prize and gives it at once; the menu only plays the wheel. Rules in shared/WheelUtil,
 -- saving in DataService.
 
@@ -8,6 +8,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local Guide = require(ReplicatedStorage.Shared.Config.Guide)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Wheel = require(ReplicatedStorage.Shared.Config.Wheel)
 local DataService = require(script.Parent.Common.DataService)
@@ -34,6 +35,13 @@ local function canUse(player: Player): boolean
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	if not root or not root:IsA("BasePart") or (root.Position - block.Position).Magnitude > Wheel.distance then
 		toast(player, "Je staat te ver van het rad")
+		return false
+	end
+	local step = DataService.unfinishedGuideStep(player)
+	if step then
+		local text = string.gsub(Guide.wheelClosedText, "{(%w+)}", { step = tostring(Guide.steps[step].number), count = tostring(Guide.stepCount) })
+		toast(player, text)
+		DataService.resumeGuide(player)
 		return false
 	end
 	return true

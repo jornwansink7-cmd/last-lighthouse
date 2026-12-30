@@ -989,6 +989,29 @@ function DataService.setGuideFlag(player: Player, flag: string)
 	end
 end
 
+-- The next step of the guide this player still has to do (nil = done, the lucky wheel is open).
+function DataService.unfinishedGuideStep(player: Player): string?
+	local data = DataService.getData(player)
+	return if data
+		then GuideUtil.unfinished({
+			flags = data.Guide,
+			coins = data.Coins,
+			upgradesBought = data.UpgradesBought,
+			storyCleared = data.StoryStageCleared,
+			chests = data.Chests,
+		})
+		else nil
+end
+
+-- Shows the guide again to a player who skipped it.
+function DataService.resumeGuide(player: Player)
+	local data = DataService.getData(player)
+	if data and data.Guide[GuideConfig.flags.Skipped] then
+		data.Guide[GuideConfig.flags.Skipped] = nil
+		changed(player, data)
+	end
+end
+
 -- Assignments (Config/Quests; the rules are in shared/QuestUtil)
 
 local function questProgress(data: PlayerData): QuestUtil.Progress

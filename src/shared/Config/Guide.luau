@@ -10,12 +10,14 @@ export type StepConfig = {
 }
 
 local Guide = {
-	-- Saved per player (DataService.Guide); a client may only send these.
+	-- Saved per player (DataService.Guide); a client may only send the ones in `fromClient`.
 	flags = {
 		Talked = "Talked", -- opened the menu of the ghost fisherman
-		Done = "Done", -- finished or skipped the guide
+		Done = "Done", -- really did all the steps (set by GuideService); opens the lucky wheel
+		Skipped = "Skipped", -- does not want to see the guide; using the closed wheel brings it back
 		DefenseTips = "DefenseTips", -- saw the tips of the first Defense match
 	},
+	fromClient = { Talked = true, Skipped = true, DefenseTips = true } :: { [string]: boolean },
 	skipUpgrades = 3, -- players with this many upgrades never see the guide
 
 	stepCount = 5,
@@ -28,8 +30,9 @@ local Guide = {
 		BuySmithy = { number = 4, text = "Genoeg coins! Herstel de smederij bij de spookvisser", target = "Fisher" },
 		Chest = { number = 5, text = "Open je eerste kist bij de smederij: er zit een wapen in", target = "Smithy" },
 	} :: { [string]: StepConfig },
-	doneText = "Je kent de weg, wachter. Verdien coins en herstel het hele eiland!",
+	doneText = "Je kent de weg, wachter! Het geluksrad langs het pad is nu open",
 	doneTime = 8, -- seconds the last note stays
+	wheelClosedText = "Het geluksrad gaat open na je eerste stappen ({step} van {count})",
 
 	-- Where a step leads: a part in the lobby (path from workspace.Lobby) or LobbyModels.fisher.
 	targets = {

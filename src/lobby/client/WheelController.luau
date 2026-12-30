@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local GuideUtil = require(ReplicatedStorage.Shared.GuideUtil)
 local LobbyMeshParts = require(ReplicatedStorage.Shared.Config.LobbyMeshParts)
 local LobbyModels = require(ReplicatedStorage.Shared.Config.LobbyModels)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
@@ -177,11 +178,17 @@ function WheelController:Start()
 	end
 	local function refreshSpins()
 		local state = WheelUtil.decode(player:GetAttribute(PlayerAttr.Wheel))
+		local bought = player:GetAttribute(PlayerAttr.UpgradesBought)
 		waiting = player:GetAttribute(PlayerAttr.DataLoaded) == true
+			and GuideUtil.isDone(GuideUtil.decode(player:GetAttribute(PlayerAttr.Guide)), if typeof(bought) == "number" then bought else 0)
 			and WheelUtil.spins(state, WheelUtil.today(workspace:GetServerTimeNow())) > 0
 		mark.Enabled = waiting
 	end
-	player:GetAttributeChangedSignal(PlayerAttr.UpgradesBought):Connect(refreshModel)
+	player:GetAttributeChangedSignal(PlayerAttr.UpgradesBought):Connect(function()
+		refreshModel()
+		refreshSpins()
+	end)
+	player:GetAttributeChangedSignal(PlayerAttr.Guide):Connect(refreshSpins)
 	player:GetAttributeChangedSignal(PlayerAttr.Wheel):Connect(refreshSpins)
 	player:GetAttributeChangedSignal(PlayerAttr.DataLoaded):Connect(refreshSpins)
 	refreshModel()

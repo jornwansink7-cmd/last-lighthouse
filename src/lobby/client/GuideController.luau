@@ -81,7 +81,7 @@ local function refresh()
 		if stepId and newStep ~= stepId then
 			SoundPlayer.play("QuestDone")
 		end
-	elseif stepId and skipUntil ~= math.huge then
+	elseif stepId and not state.flags[Guide.flags.Skipped] then
 		header.Text = "EERSTE STAPPEN  ·  klaar"
 		label.Text = Guide.doneText
 		doneLeft = Guide.doneTime
@@ -89,6 +89,10 @@ local function refresh()
 	end
 	skipButton.Visible = newStep ~= nil
 	arrow.Visible = newStep ~= nil
+	if skipUntil == math.huge and not newStep then
+		skipUntil = 0 -- the closed lucky wheel may bring the guide back
+		setSkipText()
+	end
 	stepId = newStep
 end
 
@@ -97,8 +101,8 @@ local function skip()
 		return
 	end
 	if os.clock() < skipUntil then
-		skipUntil = math.huge -- no goodbye note
-		Remotes.get("GuideEvent"):FireServer(Guide.flags.Done)
+		skipUntil = math.huge
+		Remotes.get("GuideEvent"):FireServer(Guide.flags.Skipped)
 		return
 	end
 	skipUntil = os.clock() + Guide.skipConfirm

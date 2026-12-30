@@ -167,6 +167,7 @@ Test dit met een account dat het spel nog nooit gespeeld heeft.
 - [ ] In je eerste potje Verdedigen verschijnen tips op een geel briefje, in het tweede potje niet meer.
 - [ ] Na je eerste kist verdwijnt de uitleg en komt hij niet meer terug.
 - [ ] Telefoon: twee keer op Overslaan tikken stopt de uitleg.
+- [ ] Het geluksrad is dicht tot je alle vijf de stappen gedaan hebt (de laatste is je eerste kist openen). Draai je na Overslaan aan het rad, dan komt de uitleg terug.
 
 ### Geluksrad (lobby, naast de laan naar het plein)
 
