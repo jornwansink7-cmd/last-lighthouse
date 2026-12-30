@@ -101,6 +101,11 @@ return {
 		TintDark = { mesh = "rbxassetid://79110466983057", size = Vector3.new(4, 2.4, 1.4), center = Vector3.new(0, 1.2, 0.1), joint = Vector3.new(0, 0, 0) },
 		TintLight = { mesh = "rbxassetid://83149072282551", size = Vector3.new(4, 2.2, 1.4), center = Vector3.new(0, 1.1, 0.1), joint = Vector3.new(0, 0, 0) },
 	},
+	Bobber = {
+		Body = { mesh = "rbxassetid://134545981576535", size = Vector3.new(1.2, 1.9, 1.2), center = Vector3.new(0, 0.95, 0), joint = Vector3.new(0, 0, 0) },
+		BodyGlow = { mesh = "rbxassetid://115885886722548", size = Vector3.new(0.2, 0.3, 0.2), center = Vector3.new(0, 2.05, 0), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#FFC864") },
+		Ripple = { mesh = "rbxassetid://117244496350390", size = Vector3.new(2.8, 0.1, 2.8), center = Vector3.new(0, 0.65, 0), joint = Vector3.new(0, 0, 0) },
+	},
 	Bollard = {
 		Body = { mesh = "rbxassetid://100259754558591", size = Vector3.new(3, 3.25, 3), center = Vector3.new(0, 1.625, 0), joint = Vector3.new(0, 0, 0) },
 	},
@@ -435,6 +440,14 @@ return {
 		Body = { mesh = "rbxassetid://119262157032245", size = Vector3.new(15, 8, 11.5), center = Vector3.new(0, 4, -0.25), joint = Vector3.new(0, 0, 0) },
 		BodyGlow = { mesh = "rbxassetid://93731581101865", size = Vector3.new(1, 1, 1), center = Vector3.new(0, 5, -4.5), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#FFC878") },
 	},
+	PrintLeft = {
+		TintDark = { mesh = "rbxassetid://128854140856038", size = Vector3.new(0.7, 0.2, 1.5), center = Vector3.new(-0.05, 0.1, -0.05), joint = Vector3.new(0, 0, 0) },
+		TintLight = { mesh = "rbxassetid://113389082592854", size = Vector3.new(0.9, 0.2, 1.7), center = Vector3.new(-0.05, 0.1, -0.05), joint = Vector3.new(0, 0, 0) },
+	},
+	PrintRight = {
+		TintDark = { mesh = "rbxassetid://94577770640301", size = Vector3.new(0.7, 0.2, 1.5), center = Vector3.new(0.05, 0.1, -0.05), joint = Vector3.new(0, 0, 0) },
+		TintLight = { mesh = "rbxassetid://111380980246898", size = Vector3.new(0.9, 0.2, 1.7), center = Vector3.new(0.05, 0.1, -0.05), joint = Vector3.new(0, 0, 0) },
+	},
 	PumpStation = {
 		Ends = { mesh = "rbxassetid://106140623976496", size = Vector3.new(68, 24, 64), center = Vector3.new(0, 12, -1), joint = Vector3.new(0, 0, 0) },
 		EndsGlow = { mesh = "rbxassetid://108370224755020", size = Vector3.new(54, 8, 2), center = Vector3.new(0, 14, -30), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#E8B060") },
@@ -517,6 +530,47 @@ return {
 	},
 	StreetWeeds = {
 		Body = { mesh = "rbxassetid://116726731536682", size = Vector3.new(4.25, 2.25, 4.25), center = Vector3.new(0.125, 1.125, -0.125), joint = Vector3.new(0, 0, 0) },
+	},
+	SurvivorBram = {
+		Head = { mesh = "rbxassetid://89674442873582", size = Vector3.new(1.6, 2.7, 1.8), center = Vector3.new(0, 4.15, -0.1), joint = Vector3.new(0, 3.6, 0) },
+		LeftArm = { mesh = "rbxassetid://94878820197837", size = Vector3.new(0.6, 2.1, 0.8), center = Vector3.new(-1.2, 2.55, 0), joint = Vector3.new(-1.15, 3.4, 0) },
+		LeftLeg = { mesh = "rbxassetid://140329204616289", size = Vector3.new(0.7, 1.9, 1.2), center = Vector3.new(-0.45, 1.05, -0.1), joint = Vector3.new(-0.35, 1.9, 0) },
+		RightArm = { mesh = "rbxassetid://92459472994556", size = Vector3.new(0.6, 3.6, 1), center = Vector3.new(1.2, 1.8, 0), joint = Vector3.new(1.15, 3.4, 0) },
+		RightLeg = { mesh = "rbxassetid://72589193299300", size = Vector3.new(0.7, 1.9, 1.2), center = Vector3.new(0.45, 1.05, -0.1), joint = Vector3.new(0.35, 1.9, 0) },
+		Torso = { mesh = "rbxassetid://139842105383622", size = Vector3.new(2, 1.9, 1.5), center = Vector3.new(0, 2.85, -0.05), joint = Vector3.new(0, 1.9, 0) },
+	},
+	SurvivorIlse = {
+		Head = { mesh = "rbxassetid://136579970813321", size = Vector3.new(1.6, 1.8, 1.7), center = Vector3.new(0, 4.2, -0.05), joint = Vector3.new(0, 3.5, 0) },
+		LeftArm = { mesh = "rbxassetid://74880432849371", size = Vector3.new(0.6, 2.1, 0.8), center = Vector3.new(-1.2, 2.45, 0), joint = Vector3.new(-1.15, 3.3, 0) },
+		LeftLeg = { mesh = "rbxassetid://85663447307800", size = Vector3.new(0.7, 1.9, 1.2), center = Vector3.new(-0.45, 0.95, -0.1), joint = Vector3.new(-0.35, 1.8, 0) },
+		RightArm = { mesh = "rbxassetid://139968142746595", size = Vector3.new(1, 2.1, 3.4), center = Vector3.new(1.1, 2.45, -0.7), joint = Vector3.new(1.15, 3.3, 0) },
+		RightLeg = { mesh = "rbxassetid://106220901754498", size = Vector3.new(0.7, 1.9, 1.2), center = Vector3.new(0.45, 0.95, -0.1), joint = Vector3.new(0.35, 1.8, 0) },
+		Torso = { mesh = "rbxassetid://114191903347708", size = Vector3.new(1.9, 2.3, 1.5), center = Vector3.new(0.05, 2.45, -0.15), joint = Vector3.new(0, 1.8, 0) },
+	},
+	SurvivorMara = {
+		Head = { mesh = "rbxassetid://76197121356310", size = Vector3.new(1.4, 1.8, 2), center = Vector3.new(0, 4.2, 0.3), joint = Vector3.new(0, 3.5, 0) },
+		LeftArm = { mesh = "rbxassetid://113870696367560", size = Vector3.new(0.7, 2.1, 0.9), center = Vector3.new(-1.15, 2.45, -0.05), joint = Vector3.new(-1.15, 3.3, 0) },
+		LeftLeg = { mesh = "rbxassetid://137758827215781", size = Vector3.new(0.6, 1.9, 1.1), center = Vector3.new(-0.4, 0.95, -0.15), joint = Vector3.new(-0.35, 1.8, 0) },
+		RightArm = { mesh = "rbxassetid://111813586208263", size = Vector3.new(0.7, 3.2, 1.7), center = Vector3.new(1.15, 1.9, -0.05), joint = Vector3.new(1.15, 3.3, 0) },
+		RightLeg = { mesh = "rbxassetid://138802039408497", size = Vector3.new(0.6, 1.9, 1.1), center = Vector3.new(0.4, 0.95, -0.15), joint = Vector3.new(0.35, 1.8, 0) },
+		Torso = { mesh = "rbxassetid://113436169169959", size = Vector3.new(2, 2.6, 1.7), center = Vector3.new(0, 2.2, -0.05), joint = Vector3.new(0, 1.8, 0) },
+	},
+	SurvivorNoor = {
+		Head = { mesh = "rbxassetid://95618865862090", size = Vector3.new(1.476, 2.378, 1.23), center = Vector3.new(0, 2.993, -0.041), joint = Vector3.new(0, 2.87, 0) },
+		LeftArm = { mesh = "rbxassetid://130299489127191", size = Vector3.new(0.574, 2.214, 1.312), center = Vector3.new(-1.025, 1.763, -0.164), joint = Vector3.new(-0.943, 2.706, 0) },
+		LeftLeg = { mesh = "rbxassetid://114073740448929", size = Vector3.new(0.574, 1.558, 0.984), center = Vector3.new(-0.369, 0.779, -0.082), joint = Vector3.new(-0.287, 1.476, 0) },
+		RightArm = { mesh = "rbxassetid://134408061803233", size = Vector3.new(0.738, 2.788, 0.738), center = Vector3.new(0.943, 1.476, -0.041), joint = Vector3.new(0.943, 2.706, 0) },
+		RightArmGlow = { mesh = "rbxassetid://96090098166110", size = Vector3.new(0.41, 0.492, 0.41), center = Vector3.new(0.943, 0.492, -0.041), joint = Vector3.new(0.943, 2.706, 0), glow = Color3.fromHex("#FFC864") },
+		RightLeg = { mesh = "rbxassetid://106755599520867", size = Vector3.new(0.574, 1.558, 0.984), center = Vector3.new(0.369, 0.779, -0.082), joint = Vector3.new(0.287, 1.476, 0) },
+		Torso = { mesh = "rbxassetid://124008003609716", size = Vector3.new(1.64, 2.214, 1.312), center = Vector3.new(0, 2.009, 0), joint = Vector3.new(0, 1.476, 0) },
+	},
+	SurvivorTobias = {
+		Head = { mesh = "rbxassetid://87493124960726", size = Vector3.new(1.6, 2, 1.8), center = Vector3.new(0, 4.3, -0.1), joint = Vector3.new(0, 3.5, 0) },
+		LeftArm = { mesh = "rbxassetid://78402572722412", size = Vector3.new(0.6, 2.1, 0.8), center = Vector3.new(-1.2, 2.45, 0), joint = Vector3.new(-1.15, 3.3, 0) },
+		LeftLeg = { mesh = "rbxassetid://138702204011289", size = Vector3.new(0.6, 1.9, 1.1), center = Vector3.new(-0.4, 0.95, -0.15), joint = Vector3.new(-0.35, 1.8, 0) },
+		RightArm = { mesh = "rbxassetid://121811809380455", size = Vector3.new(0.8, 2.8, 1.7), center = Vector3.new(1.2, 2.1, -0.25), joint = Vector3.new(1.15, 3.3, 0) },
+		RightLeg = { mesh = "rbxassetid://135190020603796", size = Vector3.new(0.6, 1.9, 1.1), center = Vector3.new(0.4, 0.95, -0.15), joint = Vector3.new(0.35, 1.8, 0) },
+		Torso = { mesh = "rbxassetid://136587766950239", size = Vector3.new(2.3, 2.4, 1.5), center = Vector3.new(-0.25, 2.4, -0.05), joint = Vector3.new(0, 1.8, 0) },
 	},
 	TownBakery = {
 		Inside = { mesh = "rbxassetid://120591557766306", size = Vector3.new(16, 10.5, 12), center = Vector3.new(0, 5.25, 0), joint = Vector3.new(0, 0, 0) },
