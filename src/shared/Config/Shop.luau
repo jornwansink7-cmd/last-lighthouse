@@ -13,11 +13,13 @@ export type Item = {
 	price: number, -- Robux; only shown until Roblox tells the real price
 	displayName: string,
 	text: string,
-	section: string, -- Shop.sections, or "Packs", "Skins" or "Beam": those have a page of their own
+	section: string, -- Shop.sections, or "Packs", "Skins", "Pets" or "Beam": those have a page of their own
 	once: boolean?, -- a product that stays yours: sold once and saved (DataService), not a credit
 	skin: string?, -- what it gives: a skin (Config/Skins),
 	pack: string?, -- a weapon pack (Config/ShopPacks),
-	beam: boolean?, -- or the colours of the light beam (Shop.beam)
+	pet: string?, -- a pet (Config/Pets),
+	beam: boolean?, -- the colours of the light beam (Shop.beam),
+	support: boolean?, -- or a thank-you: the title Beschermer and a name on the support board (no Schroot)
 }
 
 export type BeamColor = { id: string, displayName: string, color: Color3 }
@@ -36,12 +38,14 @@ local Shop = {
 	pages = { -- buttons at the top of the menu, in this order
 		{ id = "Pack", displayName = "Pakket" },
 		{ id = "Skins", displayName = "Skins" },
+		{ id = "Pets", displayName = "Huisdieren" },
 		{ id = "Beam", displayName = "Lichtbundel" },
 		{ id = "Extra", displayName = "Extra's" },
 	},
 	sections = { -- of the page "Extra's"
 		{ id = "Passes", displayName = "Voor altijd" },
 		{ id = "Match", displayName = "Hulp in een potje" },
+		{ id = "Thanks", displayName = "Steun het spel" },
 	},
 
 	list = {
@@ -246,6 +250,72 @@ local Shop = {
 			once = true,
 			beam = true,
 		},
+		{
+			id = "PetCrab",
+			kind = "Product",
+			robloxId = 0,
+			price = 149,
+			displayName = "Huisdier Krab Karel",
+			text = "Gaat overal met je mee. Alleen voor de sier.",
+			section = "Pets",
+			once = true,
+			pet = "Crab",
+		},
+		{
+			id = "PetSeagull",
+			kind = "Product",
+			robloxId = 0,
+			price = 199,
+			displayName = "Huisdier Meeuw Mies",
+			text = "Gaat overal met je mee. Alleen voor de sier.",
+			section = "Pets",
+			once = true,
+			pet = "Seagull",
+		},
+		{
+			id = "PetKraken",
+			kind = "Product",
+			robloxId = 0,
+			price = 249,
+			displayName = "Huisdier Kleine kraken",
+			text = "Gaat overal met je mee. Alleen voor de sier.",
+			section = "Pets",
+			once = true,
+			pet = "Kraken",
+		},
+		{
+			id = "Thanks50",
+			kind = "Product",
+			robloxId = 0,
+			price = 50,
+			displayName = "Bedankje",
+			text = "De titel Beschermer en je naam op het bedankbord bij de haven.",
+			section = "Thanks",
+			once = true,
+			support = true,
+		},
+		{
+			id = "Thanks200",
+			kind = "Product",
+			robloxId = 0,
+			price = 200,
+			displayName = "Groot bedankje",
+			text = "De titel Beschermer en je naam hoger op het bedankbord.",
+			section = "Thanks",
+			once = true,
+			support = true,
+		},
+		{
+			id = "Thanks500",
+			kind = "Product",
+			robloxId = 0,
+			price = 500,
+			displayName = "Reuzenbedankje",
+			text = "De titel Beschermer en je naam bovenaan bij de grootste steun op het bedankbord.",
+			section = "Thanks",
+			once = true,
+			support = true,
+		},
 	} :: { Item },
 
 	-- Item "Beam": the colour of the light beam in Defense. With more players the colour of the Light
@@ -260,6 +330,16 @@ local Shop = {
 			{ id = "Purple", displayName = "Paars", color = Color3.fromRGB(190, 130, 255) },
 			{ id = "Pink", displayName = "Roze", color = Color3.fromRGB(255, 140, 210) },
 		} :: { BeamColor },
+	},
+
+	-- Items with `support`: the names on the board (lobby/server/SupportBoardService)
+	support = {
+		titleId = "Beschermer", -- Config/Titles
+		storeName = "Supporters_v1",
+		size = 100, -- names on the board, the biggest support first (DataStore limit: 100)
+		perPage = 14, -- names at a time, in two columns
+		pageTime = 8, -- seconds
+		refresh = 180, -- seconds between reading the list again
 	},
 
 	-- Story: standing up again (story/server/StandUpService)

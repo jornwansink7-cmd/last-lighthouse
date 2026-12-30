@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
+local Pets = require(ReplicatedStorage.Shared.Config.Pets)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local Shop = require(ReplicatedStorage.Shared.Config.Shop)
 local ShopPacks = require(ReplicatedStorage.Shared.Config.ShopPacks)
@@ -20,7 +21,7 @@ local ShopParts = require(script.Parent.ShopParts)
 local colors = Theme.post.colors
 local PHOTO_WIDTH = 440
 local RIGHT = PHOTO_WIDTH + 24
-local ROW_TOP, ROW_HEIGHT = 84, 78
+local ROW_TOP, ROW_HEIGHT = 76, 74
 
 local player = Players.LocalPlayer
 
@@ -98,6 +99,10 @@ function ShopPackPage.new(parent: Frame, top: number, edge: number): ShopParts.P
 		if pack.skin then
 			local skin = Skins.byId[pack.skin]
 			add(`Skin {skin.displayName}`, `{skin.text} Voor al je wapens, alleen uit dit pakket.`, nil, skin.swatch[1])
+		end
+		if pack.pet then
+			local pet = Pets.byId[pack.pet]
+			add(`Huisdier {pet.displayName}`, "Gaat overal met je mee. Alleen uit dit pakket.", nil, pet.colors[1])
 		end
 
 		local nextPack = ShopPacks.list[index + 1]

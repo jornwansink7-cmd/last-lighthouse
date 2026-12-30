@@ -279,6 +279,7 @@ STORY_COLORS["IslandL"] = STORY_COLORS["IslandC"] + [  # the finds corner: cabin
     ("FI_GHOST", "#A8D8C4"), ("FI_GHOST_DARK", "#5F8F86"), ("FI_CLOUD", "#EEF2F6"), ("FI_CLOUD_SHADE", "#C2CCD8"), ("FI_STORM", "#6A7488"), ("FI_SKIN", "#EDC19C"), ("FI_SKIN_DEEP", "#8E5E40"), ("FI_BLACK", "#1E1C24"),
     ("FI_LAMP_GLOW", "#FFC860"), ("FI_LAVA_GLOW", "#FF6A24"), ("FI_RED_GLOW", "#F2402E"), ("FI_BOLT_GLOW", "#FFE24A"), ("FI_SOUL_GLOW", "#58E0A0"),
 ]
+STORY_COLORS["IslandM"] = STORY_COLORS["IslandL"]  # the shop boat, the support board and the pets: the same colours as the finds corner
 STORY_COLORS["IslandK"] = STORY_COLORS["IslandH"]  # the potion hut and the frog: the same colours as the wizard tower
 STORY_COLORS["Attachments"] = STORY_COLORS["Weapons"]  # the seven attachments: the weapon texture fits
 STORY_COLORS["ExpeditionB"] = [  # Schrootexpeditie area 2: the industrial factory

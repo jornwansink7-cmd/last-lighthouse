@@ -12,6 +12,7 @@ export type Pack = {
 	slot: string,
 	rarity: string,
 	skin: string?, -- Config/Skins
+	pet: string?, -- Config/Pets
 }
 
 local ShopPacks = {
@@ -23,8 +24,8 @@ local ShopPacks = {
 		{ id = "PackSkipper", weapon = "BattleRifle", tier = "B", slot = "RearGrip", rarity = "Rare", skin = "Skipper" },
 		{ id = "PackHelmsman", weapon = "ServiceRifle", tier = "A", slot = "Barrel", rarity = "Epic", skin = "Helmsman" },
 		{ id = "PackCaptain", weapon = "SniperRifle", tier = "S", slot = "RearGrip", rarity = "Epic", skin = "Captain" },
-		{ id = "PackKeeper", weapon = "LightMachineGun", tier = "SS", slot = "Magazine", rarity = "Legendary", skin = "Keeper" },
-		{ id = "PackLegend", weapon = "Minigun", tier = "SSS", slot = "Barrel", rarity = "Mythic", skin = "Legend" },
+		{ id = "PackKeeper", weapon = "LightMachineGun", tier = "SS", slot = "Magazine", rarity = "Legendary", skin = "Keeper", pet = "Owl" },
+		{ id = "PackLegend", weapon = "Minigun", tier = "SSS", slot = "Barrel", rarity = "Mythic", skin = "Legend", pet = "Dragon" },
 	} :: { Pack },
 	byId = {} :: { [string]: Pack }, -- filled in below
 }

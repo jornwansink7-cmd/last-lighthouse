@@ -40,10 +40,12 @@ local menu: Frame
 local summary: TextLabel
 local rows: { [string]: Row } = {}
 
--- Earned, or with a shop pass.
+-- Earned, or from the shop.
 local function hasTitle(title: Titles.Title): boolean
-	if title.pass then
-		return ShopUtil.hasPass(player, title.pass)
+	if ShopUtil.isShopTitle(title) then
+		return ShopUtil.hasShopTitle(title, ShopUtil.goods(player), function(passId: string)
+			return ShopUtil.hasPass(player, passId)
+		end)
 	end
 	return TitleUtil.decodeEarned(player:GetAttribute(PlayerAttr.Titles))[title.id] == true
 end
@@ -99,7 +101,7 @@ local function refresh()
 		local row = rows[title.id]
 		local has = hasTitle(title)
 		local isWorn = has and worn == title.id
-		if not title.pass then
+		if not ShopUtil.isShopTitle(title) then
 			count += 1
 			total += if has then 1 else 0
 		end

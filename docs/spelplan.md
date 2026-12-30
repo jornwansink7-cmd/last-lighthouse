@@ -138,8 +138,8 @@ Goedgekeurd 30-12-2026. Alles heeft een vaste uitkomst: niets met kans, en geen 
 
 - **Voor altijd:** Grote kist (60 attachments, 99 Robux) en VIP (gouden naam, titel Erewachter, skin Erewacht, 199).
 - **In een potje, een keer per potje:** opstaan in Story (25), vuurtoren 50% herstellen in Verdedigen (35, niet in Eindeloos).
-- **Uiterlijk:** zes wapenskins voor al je wapens (Zeeman en Bos 99, IJs en Spook 149, Lava en Goud 199), eigen kleur lichtbundel (79, alle zes de kleuren), huisdier dat meeloopt (149-249).
-- **Bedankje:** titel Beschermer en je naam op een bord (50, 200 of 500).
+- **Uiterlijk:** zes wapenskins voor al je wapens (Zeeman en Bos 99, IJs en Spook 149, Lava en Goud 199), eigen kleur lichtbundel (79, alle zes de kleuren), huisdier dat meeloopt (Krab Karel 149, Meeuw Mies 199, Kleine kraken 249; de Nachtuil en het Gouden draakje zitten alleen in de pakketten Wachter en Legende).
+- **Bedankje:** titel Beschermer en je naam op het bedankbord bij de haven (50, 200 of 500, elk een keer; geen Schroot).
 - **Plek:** een winkelboot bij de haven en een knop op het eiland.
 - **Acht wapenpakketten**, elke twee upgrades een nieuw; alleen het pakket van je eigen upgrades is te koop, elk een keer. Heb je dat wapen al in die tier of beter, dan krijg je een extra skin (staat er vooraf bij). Het attachment heeft altijd de hoogste bonus van zijn rarity, neemt geen plek in, en je kunt het niet ontmantelen of bij de kraai verloten; het telt niet mee voor titels (die geven Schroot).
 

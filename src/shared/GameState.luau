@@ -60,6 +60,7 @@ local GameState = {
 		SurvivorsFollowing = "SurvivorsFollowing", -- true once the survivors walk with the players (story stage 15)
 		-- Lobby: the Trofeeënhal ranking, JSON list of { name, kills } (best first); "" = not available
 		KillsLeaderboard = "KillsLeaderboard",
+		Supporters = "Supporters", -- lobby: JSON list of the names on the support board
 		EndlessRanking = "EndlessRanking", -- lobby: JSON, location id -> best players (EndlessUtil.Ranking)
 	},
 	-- On enemy models
@@ -114,7 +115,7 @@ local GameState = {
 		Title = "Title", -- id of the title above their head ("" = none)
 		Passes = "Passes", -- comma-separated ids of the shop passes this player has (see shared/ShopUtil)
 		ShopCredits = "ShopCredits", -- JSON: shop products bought and not used yet ("" = none)
-		ShopGoods = "ShopGoods", -- JSON: what they bought for good, and the beam colour (see shared/ShopUtil)
+		ShopGoods = "ShopGoods", -- JSON: what they bought for good, the beam colour and the pet that walks along (see shared/ShopUtil)
 		InventoryLimit = "InventoryLimit", -- how many attachments fit in the player's chest
 		StandUpOffer = "StandUpOffer", -- story: true while this fallen player may stand up again
 		TitleStats = "TitleStats", -- JSON: the numbers the titles count

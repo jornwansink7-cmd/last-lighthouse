@@ -8,17 +8,19 @@ local RunService = game:GetService("RunService")
 local Attachments = require(ReplicatedStorage.Shared.Config.Attachments)
 local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
 local GameState = require(ReplicatedStorage.Shared.GameState)
+local Pets = require(ReplicatedStorage.Shared.Config.Pets)
 local Shop = require(ReplicatedStorage.Shared.Config.Shop)
 local ShopPacks = require(ReplicatedStorage.Shared.Config.ShopPacks)
 local Skins = require(ReplicatedStorage.Shared.Config.Skins)
+local Titles = require(ReplicatedStorage.Shared.Config.Titles)
 local WeaponUtil = require(ReplicatedStorage.Shared.WeaponUtil)
 
 local PlayerAttr = GameState.PlayerAttributes
 
 export type Passes = { [string]: boolean } -- Shop item id
 export type Credits = { [string]: number } -- Shop item id -> bought and not used yet
--- Bought once and kept: ids of Shop items with `once`, skins (also from a pack), and the chosen beam colour ("" = normal).
-export type Goods = { owned: { [string]: boolean }, skins: { [string]: boolean }, beam: string }
+-- Bought once and kept: ids of Shop items with `once`, skins (also from a pack), and the chosen beam colour and pet ("" = normal, none).
+export type Goods = { owned: { [string]: boolean }, skins: { [string]: boolean }, beam: string, pet: string }
 
 local ShopUtil = {}
 
@@ -98,12 +100,46 @@ local function cleanSet(value: any): { [string]: boolean }
 	return result
 end
 
+-- Whether a pet is theirs: bought, or in a pack they bought.
+function ShopUtil.hasPet(petId: string, goods: Goods): boolean
+	for itemId in goods.owned do
+		local item = Shop.byId[itemId]
+		local pack = if item and item.pack then ShopPacks.byId[item.pack] else nil
+		if (item and item.pet == petId) or (pack and pack.pet == petId) then
+			return true
+		end
+	end
+	return false
+end
+
+-- Everything they gave as a thank-you, in Robux (0 = nothing): only for the order on the support board.
+function ShopUtil.supportTotal(goods: Goods): number
+	local total = 0
+	for itemId in goods.owned do
+		local item = Shop.byId[itemId]
+		if item and item.support then
+			total += item.price
+		end
+	end
+	return total
+end
+
+-- Titles from the shop are not earned: they come with a pass or a thank-you.
+function ShopUtil.isShopTitle(title: Titles.Title): boolean
+	return title.pass ~= nil or title.support == true
+end
+
+function ShopUtil.hasShopTitle(title: Titles.Title, goods: Goods, hasPass: (passId: string) -> boolean): boolean
+	return (title.support == true and ShopUtil.supportTotal(goods) > 0) or (title.pass ~= nil and hasPass(title.pass))
+end
+
 function ShopUtil.cleanGoods(value: any): Goods
-	local goods: Goods = { owned = {}, skins = {}, beam = "" }
+	local goods: Goods = { owned = {}, skins = {}, beam = "", pet = "" }
 	if typeof(value) == "table" then
 		goods.owned = cleanSet(value.owned)
 		goods.skins = cleanSet(value.skins)
 		goods.beam = if typeof(value.beam) == "string" and ShopUtil.beamColor(value.beam) then value.beam else ""
+		goods.pet = if typeof(value.pet) == "string" and Pets.byId[value.pet] and ShopUtil.hasPet(value.pet, goods) then value.pet else ""
 	end
 	return goods
 end

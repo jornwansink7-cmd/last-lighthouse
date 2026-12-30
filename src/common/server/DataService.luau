@@ -330,7 +330,7 @@ local function clean(data: PlayerData)
 	data.ScrapHome = math.max(0, math.floor(data.ScrapHome))
 	data.Titles = TitleUtil.cleanEarned(data.Titles)
 	local worn = Titles.byId[data.Title]
-	if not data.Titles[data.Title] and not (worn and worn.pass) then -- TitleService checks the pass
+	if not data.Titles[data.Title] and not (worn and ShopUtil.isShopTitle(worn)) then -- TitleService checks the pass
 		data.Title = ""
 	end
 	data.Credits = ShopUtil.cleanCredits(data.Credits)
@@ -385,6 +385,7 @@ local function giveGoods(data: PlayerData, item: Shop.Item)
 			goods.skins[pack.skin] = true
 			data.WeaponSkins[pack.weapon] = pack.skin
 		end
+		goods.pet = pack.pet or goods.pet
 	elseif item.skin then
 		goods.skins[item.skin] = true
 		for weaponId in WeaponConfigs do -- see it at once; a skin already chosen stays
@@ -392,6 +393,10 @@ local function giveGoods(data: PlayerData, item: Shop.Item)
 		end
 	elseif item.beam then
 		goods.beam = Shop.beam.list[1].id
+	elseif item.pet then -- it comes along at once
+		goods.pet = item.pet
+	elseif item.support and data.Title == "" then
+		data.Title = Shop.support.titleId
 	end
 	goods.owned[item.id] = true
 end
@@ -1241,8 +1246,7 @@ end
 -- Wears an earned title, or none ("").
 function DataService.setTitle(player: Player, id: string)
 	local data = DataService.getData(player)
-	local pass = Titles.byId[id] and Titles.byId[id].pass
-	if data and data.Title ~= id and (id == "" or data.Titles[id] or (pass and DataService.hasPass(player, pass))) then
+	if data and data.Title ~= id and (id == "" or data.Titles[id] or DataService.hasShopTitle(player, id)) then
 		data.Title = id
 		changed(player, data)
 	end
@@ -1314,6 +1318,30 @@ function DataService.getBeamColor(player: Player): Color3?
 	local data = DataService.getData(player)
 	local color = if data and data.Goods.owned[Shop.beam.itemId] then ShopUtil.beamColor(data.Goods.beam) else nil
 	return if color then color.color else nil
+end
+
+-- The pet that walks along, or "" for none.
+function DataService.setPet(player: Player, petId: string)
+	local data = DataService.getData(player)
+	if data and data.Goods.pet ~= petId and (petId == "" or ShopUtil.hasPet(petId, data.Goods)) then
+		data.Goods.pet = petId
+		changed(player, data)
+	end
+end
+
+-- What this player gave as a thank-you, in Robux (support board).
+function DataService.getSupport(player: Player): number
+	local data = DataService.getData(player)
+	return if data then ShopUtil.supportTotal(data.Goods) else 0
+end
+
+-- Whether a title from the shop is theirs now.
+function DataService.hasShopTitle(player: Player, titleId: string): boolean
+	local data = DataService.getData(player)
+	local title = Titles.byId[titleId]
+	return data ~= nil and title ~= nil and ShopUtil.hasShopTitle(title, data.Goods, function(passId: string)
+		return DataService.hasPass(player, passId)
+	end)
 end
 
 -- Adds a paid product to the player's credits (or gives it for good, Shop item with `once`), once per purchase, and waits until that is saved.

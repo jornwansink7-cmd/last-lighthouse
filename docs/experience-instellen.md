@@ -183,6 +183,12 @@ Kies het spel "last lighthouse", dan Monetization. Maak de eerste twee bij Passe
 | Developer Product | Skin Lava | 199 | Voor al je wapens. |
 | Developer Product | Skin Goud | 199 | Voor al je wapens. |
 | Developer Product | Eigen lichtbundel | 79 | Kies een kleur voor de lichtbundel in Verdedigen. |
+| Developer Product | Huisdier Krab Karel | 149 | Gaat overal met je mee. Alleen voor de sier. |
+| Developer Product | Huisdier Meeuw Mies | 199 | Gaat overal met je mee. Alleen voor de sier. |
+| Developer Product | Huisdier Kleine kraken | 249 | Gaat overal met je mee. Alleen voor de sier. |
+| Developer Product | Bedankje | 50 | De titel Beschermer en je naam op het bedankbord. |
+| Developer Product | Groot bedankje | 200 | De titel Beschermer en je naam hoger op het bedankbord. |
+| Developer Product | Reuzenbedankje | 500 | De titel Beschermer en je naam bovenaan bij de grootste steun. |
 
 ### Testen na het invullen en publiceren (alle vier de places tegelijk)
 

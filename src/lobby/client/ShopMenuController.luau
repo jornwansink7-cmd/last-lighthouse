@@ -1,6 +1,6 @@
 --!strict
 -- The Robux shop on the island: the button "Winkel" (bottom-left, or key Shop.menuKey) and its menu with
--- everything from Config/Shop, on four pages (Shop.pages): ShopPackPage, ShopSkinPage, ShopBeamPage and
+-- everything from Config/Shop, on five pages (Shop.pages): ShopPackPage, ShopSkinPage, ShopPetPage, ShopBeamPage and
 -- here the list of the other things. Only asks the server ("BuyShopItem"); what you have comes back in
 -- attributes. Roblox itself shows the payment window.
 
@@ -20,6 +20,7 @@ local ShopPrices = require(script.Parent.Common.ShopPrices)
 local ShopBeamPage = require(script.Parent.ShopBeamPage)
 local ShopPackPage = require(script.Parent.ShopPackPage)
 local ShopParts = require(script.Parent.ShopParts)
+local ShopPetPage = require(script.Parent.ShopPetPage)
 local ShopSkinPage = require(script.Parent.ShopSkinPage)
 
 local PlayerAttr = GameState.PlayerAttributes
@@ -73,7 +74,7 @@ end
 local function refreshExtra()
 	for id, row in rows do
 		local item = Shop.byId[id]
-		local owned = item.kind == "Pass" and ShopUtil.hasPass(player, item.id)
+		local owned = if item.kind == "Pass" then ShopUtil.hasPass(player, item.id) else ShopUtil.ownsItem(item, ShopUtil.goods(player))
 		local saved = ShopUtil.credits(player, item.id)
 		row.status.Text = if saved > 0 then `Je hebt er nog {saved}` else ""
 		ShopParts.setBuy(row.buy, item, owned)
@@ -132,6 +133,7 @@ local function build()
 	end
 	pages.Pack = ShopPackPage.new(paper, PAGE_TOP, EDGE)
 	pages.Skins = ShopSkinPage.new(paper, PAGE_TOP, EDGE)
+	pages.Pets = ShopPetPage.new(paper, PAGE_TOP, EDGE)
 	pages.Beam = ShopBeamPage.new(paper, PAGE_TOP, EDGE)
 	pages.Extra = buildExtra(paper)
 	local foot = PostKit.text(paper, "Foot", "Robux kosten echt geld, vraag het eerst aan je ouders. Coins en Schroot zijn niet te koop: die verdien je.", 17, colors.ink)
@@ -165,6 +167,13 @@ end
 -- Not on top of another menu.
 local function toggle()
 	if MenuStack.isOpen(MENU_NAME) or not MenuStack.isAnyOpen() then
+		MenuStack.toggle(MENU_NAME)
+	end
+end
+
+-- From the shop boat (ShopBoatController).
+function ShopMenuController.open()
+	if not MenuStack.isAnyOpen() then
 		MenuStack.toggle(MENU_NAME)
 	end
 end

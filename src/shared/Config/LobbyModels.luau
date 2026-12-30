@@ -302,7 +302,7 @@ local LobbyModels = {
 			-- Rubbish of the abandoned island: gone with the harbour (beach), the radio tower (hill), the wizard tower (cliff)
 			{ before = "RustyBarrels", x = 14, z = -100, stage = 1, turn = 40, scale = 1.6 },
 			{ before = "NetPile", x = -16, z = -104, stage = 1, turn = 15, scale = 1.6 },
-			{ before = "NetPile", x = 38, z = -100, stage = 1, turn = 290, scale = 1.4 },
+			{ before = "NetPile", x = 47, z = -99, stage = 1, turn = 290, scale = 1.4 },
 			{ before = "RubbleHeap", x = 42, z = 62, stage = 9, turn = 70, scale = 1.5 },
 			{ before = "RubbleHeap", x = 70, z = 72, stage = 9, turn = 200, scale = 1.3 },
 			{ before = "RustyBarrels", x = 68, z = 48, stage = 9, turn = 120, scale = 1.6 },
@@ -374,8 +374,8 @@ local LobbyModels = {
 			{ before = "RockFlat", x = 55, z = -59, turn = 30 },
 			{ before = "RockFlat", x = -86, z = 30, turn = 80 },
 			{ before = "RockFlat", x = 26, z = 62, turn = 140 },
-			{ before = "RockTall", x = 38, z = -116, y = -3.4, turn = 60, scale = 1.5 },
-			{ before = "RockFlat", x = 30, z = -121, y = -4, turn = 10, scale = 1.4 },
+			{ before = "RockTall", x = 55, z = -119, y = -3.4, turn = 60, scale = 1.5 },
+			{ before = "RockFlat", x = 47, z = -122, y = -4, turn = 10, scale = 1.4 },
 			{ before = "RockTall", x = -62, z = -117, y = -3.6, turn = 140, scale = 1.6 },
 			{ before = "RockTall", x = 116, z = -30, y = -3.5, turn = 70, scale = 1.8 },
 			{ before = "RockTall", x = 112, z = 40, y = -3.5, turn = 250, scale = 1.4 },
@@ -393,7 +393,7 @@ local LobbyModels = {
 			{ before = "Driftwood", x = -70, z = -96, stage = 4, turn = 160 },
 			{ before = "Driftwood", x = -103, z = -40, stage = 5, turn = 100 },
 			{ before = "Wreckage", x = 30, z = 72, stage = 10, turn = 60 },
-			{ before = "Driftwood", x = 40, z = -104, stage = 12, turn = 340 },
+			{ before = "Driftwood", x = 53, z = -103, stage = 12, turn = 340 },
 			{ before = "Driftwood", x = 10, z = 103, stage = 13, turn = 10 },
 			{ before = "FenceOld", after = "FenceNew", x = -20, z = -70, y = 0, stage = 4, blocks = { "FallenFenceA" } },
 			-- Your own boat: the same fishing boat that lies at the jetty of every Story stage
@@ -563,6 +563,40 @@ local LobbyModels = {
 		turn = 168, -- degrees: its front looks at the lighthouse
 		light = { color = Color3.fromRGB(255, 190, 105), range = 10, brightness = 0.3, at = v(0, 4.6, -1.2) },
 		markHeight = 8.6, -- studs: the "!" above it when a reward is waiting
+	},
+
+	-- The Robux shop: a boat along the beach beside the harbour, its counter towards the island, and next
+	-- to it the board with the names of supporters (lobby/client/ShopBoatController). There from the start.
+	shopBoat = {
+		model = "ShopBoat",
+		keeper = "ShopOtter",
+		position = v(27, -5, -120), -- its keel (tools/generate_lobby.py reads this line and the next)
+		turn = 180, -- degrees
+		keeperOffset = v(1.6, 4, 0.2), -- from its keel: on the box behind the counter
+		keeperScale = 1.5,
+		promptAt = v(1.6, 7, -3.6),
+		promptDistance = 11, -- studs
+		distance = 90, -- studs from the camera: further away the otter stands still
+		lookAngle = 60, -- degrees he turns his head at most
+		greetDistance = 17, -- studs: closer than this he says something
+		talkTime = 4.5, -- seconds a line stays
+		speechHeight = 2.6, -- studs above the counter
+		speechForward = 6, -- studs his note hangs towards you: in front of the awning
+		light = { color = Color3.fromRGB(255, 200, 130), range = 13, brightness = 0.3, at = v(1.6, 10, -4.5) },
+		lines = {
+			"Ahoi, wachter! Kijken kost niets.",
+			"Bij mij geen geluk of pech: je krijgt precies wat je ziet.",
+			"Coins? Die verkoop ik niet. Die verdien je zelf, stoere wachter!",
+			"Een krab, een meeuw, een kraken... ze willen allemaal met je mee.",
+			"Vraag het eerst even thuis, hè? Robux zijn echt geld.",
+		},
+		soldLine = "Dankjewel, wachter! Veel plezier ermee!",
+	},
+	supportBoard = {
+		model = "SupportBoard",
+		position = v(39, -1.7, -106), -- its feet (tools/generate_lobby.py reads this line and the next)
+		turn = 127, -- degrees: its front looks at the lane to the harbour
+		light = { color = Color3.fromRGB(255, 200, 130), range = 9, brightness = 0.25, at = v(0, 6, -2.5) },
 	},
 
 	-- The finds corner (vondstenhoek) on the east side of the square: a shelter with a cabinet for the 15

@@ -356,7 +356,15 @@ def finds(name,size,at): # `at`: from the middle of its floor
     a=math.radians(FINDS_TURN); cs,sn=math.cos(a),math.sin(a)
     pos=(FINDS_AT[0]+at[0]*cs+at[2]*sn,FINDS_AT[1]+at[1],FINDS_AT[2]-at[0]*sn+at[2]*cs)
     return yawed(part(name,size,pos,WOOD_D,WOOD,props={"Transparency":1}),FINDS_TURN)
+# The shop boat and the support board (LobbyModels.shopBoat and supportBoard): only what you walk against
+def spot_blocks(name,blocks): # (part name, size, middle from the spot)
+    m=re.search(name+r" = \{\n(?:\t\t(?:model|keeper) = [^\n]*\n)+\t\tposition = v\(([^)]*)\)[^\n]*\n\t\tturn = (-?[\d.]+)",CONFIG)
+    at,turn=[float(n) for n in m.group(1).split(",")],float(m.group(2))
+    a=math.radians(turn); cs,sn=math.cos(a),math.sin(a)
+    return [yawed(part(n,size,(round(at[0]+x*cs+z*sn,3),at[1]+y,round(at[2]-x*sn+z*cs,3)),WOOD_D,WOOD,props={"Transparency":1}),turn) for n,size,(x,y,z) in blocks]
 island=[
+ *spot_blocks("shopBoat",[("ShopHull",(21,4,10),(0,2,0)),("ShopStall",(13.6,8.6,8),(1.6,8.2,0)),("ShopAwning",(15.2,2.4,11),(1.6,13.2,-0.8))]),
+ *spot_blocks("supportBoard",[("SupportBoard",(9,10,1),(0,5,0.15))]),
  finds("FindsFloor",(13.4,0.4,5),(0,0.2,0)),
  finds("FindsCabinet",(12.6,6.8,2),(0,3.8,1.3)),
  finds("FindsRoof",(14.8,1.6,6),(0,8.2,0)),

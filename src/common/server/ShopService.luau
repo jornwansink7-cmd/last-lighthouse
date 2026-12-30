@@ -5,7 +5,7 @@
 --     Roblox "granted" once that is really saved (DataService.recordPurchaseAsync). So a crash never
 --     loses a purchase and none is given twice. A match service that can use a credit registers itself
 --     (`register`); what cannot be used now waits for the next match.
---     A product you keep (`once`: packs, skins, the beam colours) is given at once and sold only once.
+--     A product you keep (`once`: packs, skins, pets, the beam colours, thank-yous) is given at once and sold only once.
 --   * Passes: asked from Roblox again and again, never saved: a refund or a free trial can end one.
 --   * In Studio an item without a Roblox id is given for free, over the same road as a real one.
 
@@ -207,6 +207,13 @@ function ShopService:Init()
 		if typeof(colorId) == "string" then
 			onChoice(player, function()
 				DataService.setBeamColor(player, colorId)
+			end)
+		end
+	end)
+	Remotes.get("SetPet").OnServerEvent:Connect(function(player: Player, petId: any)
+		if typeof(petId) == "string" then
+			onChoice(player, function()
+				DataService.setPet(player, petId)
 			end)
 		end
 	end)

@@ -12,6 +12,7 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local Shop = require(ReplicatedStorage.Shared.Config.Shop)
 local Titles = require(ReplicatedStorage.Shared.Config.Titles)
+local ShopUtil = require(ReplicatedStorage.Shared.ShopUtil)
 local TitleUtil = require(ReplicatedStorage.Shared.TitleUtil)
 local DataService = require(script.Parent.DataService)
 
@@ -66,7 +67,7 @@ local function apply(player: Player)
 		return
 	end
 	local title: Titles.Title? = Titles.byId[DataService.getTitle(player)]
-	if title and title.pass and not DataService.hasPass(player, title.pass) then
+	if title and ShopUtil.isShopTitle(title) and not DataService.hasShopTitle(player, title.id) then
 		title = nil -- the pass is gone, or Roblox has not told yet
 	end
 	local isVip = DataService.hasPass(player, VIP_PASS)
