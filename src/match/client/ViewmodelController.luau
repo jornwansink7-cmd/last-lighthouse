@@ -19,6 +19,10 @@ local Viewmodel = require(ReplicatedStorage.Shared.Config.Viewmodel)
 local WeaponModels = require(ReplicatedStorage.Shared.WeaponModels)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 
+local AimAssist = require(script.Parent.AimAssist)
+
+local MAX_PITCH = math.rad(79) -- just inside the limit of Roblox (80)
+
 local player = Players.LocalPlayer
 
 -- `spin` parts turn around the shape's spin axis (Minigun barrels).
@@ -34,6 +38,7 @@ local flashLight: PointLight? = nil
 local sparks: ParticleEmitter? = nil -- of a weapon from tier S
 
 local aimHeld = false
+local turnX, turnY = 0, 0 -- radians still to turn (the finger on the fire button of a touch screen)
 local aimAlpha = 0 -- 0 = hip, 1 = fully aimed
 local swayX, swayY = 0, 0
 local lastCameraCFrame: CFrame? = nil
@@ -203,6 +208,21 @@ function ViewmodelController.isAiming(): boolean
 	return aimHeld and isAlive() and player:GetAttribute("Reloading") ~= true
 end
 
+-- For the button of a touch screen, which stays on until you press it again.
+function ViewmodelController.setAim(on: boolean)
+	aimHeld = on
+end
+
+function ViewmodelController.isAimHeld(): boolean
+	return aimHeld
+end
+
+-- Turns the view (radians, left and up), on top of what Roblox does itself.
+function ViewmodelController.turn(yaw: number, pitch: number)
+	turnX += yaw
+	turnY += pitch
+end
+
 -- True while you look through a sniper scope (the viewmodel is hidden then).
 function ViewmodelController.isScoped(): boolean
 	return scoped
@@ -345,9 +365,18 @@ local function step(dt: number)
 
 	-- Sway: the weapon lags a little behind when you turn.
 	local cameraCFrame = camera.CFrame
-	if lastCameraCFrame and aiming and Controls.isPad() and camera.CameraType == Enum.CameraType.Custom then
+	local own = camera.CameraType == Enum.CameraType.Custom
+	if own and (turnX ~= 0 or turnY ~= 0) then
+		local pitch, yaw = cameraCFrame:ToOrientation()
+		cameraCFrame = CFrame.new(cameraCFrame.Position) * CFrame.fromOrientation(math.clamp(pitch + turnY, -MAX_PITCH, MAX_PITCH), yaw + turnX, 0)
+		camera.CFrame = cameraCFrame
+	end
+	turnX, turnY = 0, 0
+	local help = if own and (Controls.isPad() or Controls.isTouch()) then AimAssist.turnShare() else 1
+	if lastCameraCFrame and own and (Controls.isPad() or Controls.isTouch()) and (aiming or help < 1) then
 		-- The camera turns on from where it looks now, so holding it back a little is a lower sensitivity.
 		local share = 1 + ((if scoped then ControlsConfig.scopeTurn else ControlsConfig.aimTurn) - 1) * aimAlpha
+		share *= help
 		local look = lastCameraCFrame.LookVector:Lerp(cameraCFrame.LookVector, share)
 		cameraCFrame = CFrame.lookAt(cameraCFrame.Position, cameraCFrame.Position + look)
 		camera.CFrame = cameraCFrame

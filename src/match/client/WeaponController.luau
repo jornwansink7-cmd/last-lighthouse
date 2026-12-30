@@ -15,6 +15,7 @@ local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Controls = require(ReplicatedStorage.Shared.Controls)
+local ControlsConfig = require(ReplicatedStorage.Shared.Config.Controls)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
@@ -241,6 +242,12 @@ local function buildGui()
 	cardGui.IgnoreGuiInset = true
 	buildCorners(cardGui)
 	UiKit.scaleHud(cardGui)
+	-- On a touch screen the corners belong to the thumbs.
+	Controls.follow(function()
+		local touch = Controls.isTouch()
+		healthGauge.root.Position = if touch then ControlsConfig.touch.gauge else UDim2.new(0, MARGIN, 1, -MARGIN - GAUGE_SIZE)
+		card.Position = if touch then ControlsConfig.touch.card else UDim2.new(1, -MARGIN, 1, -MARGIN)
+	end)
 	cardGui.Parent = player:WaitForChild("PlayerGui")
 end
 
@@ -526,6 +533,28 @@ local function switchToSlot(slot: number)
 	end
 end
 
+-- For the buttons of a touch screen (TouchController).
+function WeaponController.hold()
+	setTrigger(true)
+	tryFire()
+end
+
+function WeaponController.release()
+	setTrigger(false)
+end
+
+-- The player presses the trigger: a click when there is nothing to shoot with.
+function WeaponController.press()
+	if getAmmo() <= 0 and isAlive() and not MenuStack.isAnyOpen() then
+		SoundPlayer.play("EmptyMagazine")
+	end
+	WeaponController.hold()
+end
+
+function WeaponController.switchNext()
+	switchToSlot(if player:GetAttribute(GameState.PlayerAttributes.ActiveSlot) == 1 then 2 else 1)
+end
+
 local promptsShown = 0 -- the controller button of a prompt also reloads: the prompt goes first
 
 local SLOT_KEYS: { [Enum.KeyCode]: number } = {
@@ -562,15 +591,11 @@ function WeaponController:Start()
 			return
 		end
 		if input.UserInputType == Enum.UserInputType.MouseButton1 or Controls.is(input, "fire") then
-			setTrigger(true)
-			if getAmmo() <= 0 and isAlive() and not MenuStack.isAnyOpen() then
-				SoundPlayer.play("EmptyMagazine")
-			end
-			tryFire()
+			WeaponController.press()
 		elseif input.KeyCode == Enum.KeyCode.R or (Controls.is(input, "reload") and promptsShown == 0 and not MenuStack.isBusy()) then
 			Remotes.get("Reload"):FireServer()
 		elseif Controls.is(input, "switch") and not MenuStack.isBusy() then
-			switchToSlot(if player:GetAttribute(GameState.PlayerAttributes.ActiveSlot) == 1 then 2 else 1)
+			WeaponController.switchNext()
 		elseif SLOT_KEYS[input.KeyCode] then
 			switchToSlot(SLOT_KEYS[input.KeyCode])
 		end

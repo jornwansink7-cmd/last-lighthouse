@@ -45,6 +45,9 @@
     },
     "StarterGui": {
       "$properties": {
+        "ScreenOrientation": {
+          "Enum": 2
+        },
         "VirtualCursorMode": {
           "Enum": 2
         }

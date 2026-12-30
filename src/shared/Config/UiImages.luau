@@ -65,6 +65,8 @@ UiImages.sprites = {
 	radio = sprite(108115280775924), -- 444 x 178
 	knob = sprite(81911192916178), -- 56 x 56
 	speechTail = sprite(112712108585694), -- 34 x 20, white
+	touchRim = sprite(111871548881239), -- around a round button of 120 x 120
+	touchIcons = sprite(85744658009362), -- 7 x 64: fire, aim, reload, switch, automatic, light, let go
 	compass = sprite(110500410714219),
 	tower = sprite(72120343605667), -- the lighthouse of the loading screen
 }

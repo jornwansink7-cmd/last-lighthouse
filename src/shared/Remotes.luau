@@ -93,6 +93,7 @@ local EVENT_NAMES: { string } = {
 	"TeleportScreen", -- server -> one client: (destination: string) show the travel screen ("" = the teleport failed, hide it)
 	-- Sound
 	"WorldSound", -- server -> all clients: (name: string, position: Vector3, pitch: number?) a sound in the world (Config/Sounds.effects)
+	"SetAutoFire", -- client -> server: (on: boolean) whether the weapon fires by itself on a touch screen
 	"SetVolume", -- client -> server: (group: string, volume: number) save a volume slider (0..1)
 	-- Studio only
 	"DevSpawnEnemy", -- client -> server: (roleId: string) spawn a test enemy; "Mix" spawns a group, "Clear" removes all

@@ -10,6 +10,7 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local Controls = require(ReplicatedStorage.Shared.Controls)
+local ControlsConfig = require(ReplicatedStorage.Shared.Config.Controls)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Lighthouse = require(ReplicatedStorage.Shared.Config.Lighthouse)
@@ -100,12 +101,17 @@ local function buildGui()
 
 	local hint = PostKit.namePlate(gui, "KeeperHint", UDim2.new(0.5, 0, 1, -90), 40, 18)
 	hint.TextColor3 = Theme.post.colors.note
+	keeperHint = hint.Parent :: Frame
 	Controls.follow(function()
+		keeperHint.Position = if Controls.isTouch() then ControlsConfig.touch.keeperHint else UDim2.new(0.5, 0, 1, -90)
 		local aim = if Controls.isPad() then "de rechterstick" else "de muis"
 		local toggle, release = Controls.label("toggleLight", Lighthouse.toggleLightKey), Controls.label("releaseLight", Lighthouse.releaseKey)
+		if Controls.isTouch() then
+			hint.Text = "Lichtwachter · richt door te slepen"
+			return
+		end
 		hint.Text = `Lichtwachter · richt met {aim} · {toggle} licht aan/uit · {release} loslaten`
 	end)
-	keeperHint = hint.Parent :: Frame
 	keeperHint.AnchorPoint = Vector2.new(0.5, 1)
 	keeperHint.Visible = false
 

@@ -7,6 +7,8 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
+local Controls = require(ReplicatedStorage.Shared.Controls)
+local ControlsConfig = require(ReplicatedStorage.Shared.Config.Controls)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
@@ -60,10 +62,17 @@ local function refresh()
 end
 
 -- A note with an amount, `bottom` pixels above the bottom of the screen.
-local function newNote(gui: ScreenGui, kind: string, bottom: number): TextLabel
+local function newNote(gui: ScreenGui, kind: string, bottom: number, inMatch: boolean): TextLabel
 	local amount = PostKit.money(gui, kind, UDim2.new(1, -MARGIN, 1, -bottom), UDim2.fromOffset(NOTE_SIZE.X, NOTE_SIZE.Y), kind)
 	local note = amount.Parent :: Frame
 	note.AnchorPoint = Vector2.new(1, 1)
+	if inMatch then
+		-- On a touch screen the thumb needs that corner: there they stand at the top.
+		Controls.follow(function()
+			local top = ControlsConfig.touch.coinsTop + bottom - MATCH_BOTTOM + NOTE_SIZE.Y
+			note.Position = if Controls.isTouch() then UDim2.new(1, -MARGIN, 0, top) else UDim2.new(1, -MARGIN, 1, -bottom)
+		end)
+	end
 	return amount
 end
 
@@ -73,9 +82,9 @@ local function build(inMatch: boolean, showScrap: boolean)
 	gui.Name = "CoinsHud"
 	gui.ResetOnSpawn = false
 	local bottom = if inMatch then MATCH_BOTTOM else MARGIN
-	amountLabel = newNote(gui, "Coins", bottom)
+	amountLabel = newNote(gui, "Coins", bottom, inMatch)
 	if showScrap then
-		scrapLabel = newNote(gui, "Scrap", bottom + NOTE_SIZE.Y + GAP)
+		scrapLabel = newNote(gui, "Scrap", bottom + NOTE_SIZE.Y + GAP, inMatch)
 	end
 	UiKit.scaleHud(gui)
 	gui.Parent = player:WaitForChild("PlayerGui")

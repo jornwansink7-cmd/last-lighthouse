@@ -18,6 +18,7 @@ local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local UiImages = require(ReplicatedStorage.Shared.Config.UiImages)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Controls = require(ReplicatedStorage.Shared.Controls)
+local ControlsConfig = require(ReplicatedStorage.Shared.Config.Controls)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
@@ -179,6 +180,9 @@ local function buildHud()
 	carryPlate = carryLabel.Parent :: Frame
 	carryPlate.AnchorPoint = Vector2.new(0.5, 0)
 	carryPlate.Visible = false
+	Controls.follow(function()
+		carryPlate.Position = if Controls.isTouch() then ControlsConfig.touch.carry else UDim2.new(0.5, 0, 1, -140)
+	end)
 	UiKit.scaleHud(hud)
 end
 
@@ -297,7 +301,7 @@ local function updateCarry()
 	local show = typeof(carrying) == "string" and carrying ~= ""
 	carryPlate.Visible = show
 	if show then
-		local key = if Controls.isPad() then Controls.button("drop") elseif UserInputService.KeyboardEnabled then StorySearch.carry.dropKey.Name else "tik"
+		local key = if Controls.isPad() then Controls.button("drop") elseif not Controls.isTouch() then StorySearch.carry.dropKey.Name else "tik"
 		carryLabel.Text = `Je draagt: {carrying}  ({key} = neerleggen)`
 	end
 end

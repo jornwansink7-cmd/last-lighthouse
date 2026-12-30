@@ -83,6 +83,7 @@ export type PlayerData = {
 	Guide: { [string]: boolean }, -- what the guide for new players showed (Config/Guide.flags)
 	TotalKills: number, -- enemies this player finished off, in every match (Trofeeënhal ranking)
 	BossesDefeated: { string }, -- boss names (as shown in the boss bar) this player helped defeat
+	AutoFire: boolean, -- on a touch screen the weapon fires by itself
 	Volumes: { [string]: number }, -- Config/Sounds group -> 0..1
 	Credits: ShopUtil.Credits, -- Robux shop: products bought and not used yet
 	Goods: ShopUtil.Goods, -- Robux shop: what was bought for good
@@ -122,6 +123,7 @@ local function makeTemplate(): PlayerData
 		Guide = {},
 		TotalKills = 0,
 		BossesDefeated = {},
+		AutoFire = true,
 		Volumes = table.clone(Sounds.defaultVolumes),
 		Credits = {},
 		Goods = ShopUtil.cleanGoods(nil),
@@ -225,6 +227,7 @@ local function publish(player: Player, data: PlayerData)
 	player:SetAttribute(PlayerAttr.Wheel, WheelUtil.encode(data.Wheel))
 	player:SetAttribute(PlayerAttr.Potion, PotionUtil.encode(data.Potion))
 	player:SetAttribute(PlayerAttr.Guide, GuideUtil.encode(data.Guide))
+	player:SetAttribute(PlayerAttr.AutoFire, data.AutoFire)
 	for _, group in Sounds.groups do
 		player:SetAttribute(GameState.VolumeAttributes[group], data.Volumes[group])
 	end
@@ -377,6 +380,7 @@ local function clean(data: PlayerData)
 	data.WeaponSkins = skins
 	cleanDefense(data)
 	data.EndlessBest = EndlessUtil.cleanBest(data.EndlessBest)
+	data.AutoFire = data.AutoFire ~= false
 	data.Volumes = cleanVolumes(data.Volumes)
 	cleanAttachments(data)
 end
@@ -722,6 +726,14 @@ function DataService.setVolume(player: Player, group: string, volume: number)
 	if data then
 		data.Volumes[group] = math.clamp(volume, 0, 1)
 		player:SetAttribute(GameState.VolumeAttributes[group], data.Volumes[group])
+	end
+end
+
+function DataService.setAutoFire(player: Player, on: boolean)
+	local data = DataService.getData(player)
+	if data then
+		data.AutoFire = on
+		player:SetAttribute(PlayerAttr.AutoFire, on)
 	end
 end
 

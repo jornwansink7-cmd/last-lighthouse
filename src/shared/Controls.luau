@@ -20,6 +20,11 @@ function Controls.isPad(): boolean
 	return UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
 end
 
+-- On a phone or tablet, without a keyboard or controller.
+function Controls.isTouch(): boolean
+	return UserInputService.PreferredInput == Enum.PreferredInput.Touch and not Controls.isPad()
+end
+
 -- On a console: played from the couch.
 function Controls.isTv(): boolean
 	return GuiService:IsTenFootInterface()
@@ -50,13 +55,14 @@ end
 
 -- A text that may be about keys, for what the player uses now.
 function Controls.text(text: string): string
-	if not Controls.isPad() then
+	local pad, fingers = Controls.isPad(), Controls.isTouch()
+	if not pad and not fingers then
 		return text
 	end
 	for _, phrase in Config.phrases do
 		local from, to = string.find(text, phrase[1], 1, true)
 		if from and to then
-			local new = string.gsub(phrase[2], "{(%a+)}", Controls.button)
+			local new = string.gsub(if pad then phrase[2] else phrase[3], "{(%a+)}", Controls.button)
 			text = string.sub(text, 1, from - 1) .. new .. string.sub(text, to + 1)
 		end
 	end
@@ -71,7 +77,7 @@ local captions: { [TextButton]: Caption } = {}
 local function draw(button: TextButton, caption: Caption)
 	local pad = Controls.isPad()
 	local key = caption.key
-	button.Text = if key and not pad then `{caption.text} [{key.Name}]`
+	button.Text = if key and not pad and not Controls.isTouch() then `{caption.text} [{key.Name}]`
 		elseif pad and caption.action then caption.text .. ICON_ROOM
 		else caption.text
 	local icon = button:FindFirstChild("PadIcon") :: ImageLabel?
