@@ -253,7 +253,7 @@ def ghost_keeper():
     for s in (-1, 1):
         i0 = 1 if s > 0 else -5
         box(head, i0, i0 + 3, -10, -7, 65, 68, KEEPER_IRON)
-    tube(head, [(-3, -9, 61, 1), (-7, -14, 60, 1), (-7, -15, 63, 1.4)], lambda i, j, k: BRASS if k > 61 else WOOD_DARK)  # pipe
+    box(head, 1, 1, -10, -10, 60, 61, BRASS)  # a gold tooth (no pipe: no tobacco in this game)
     loft(head, [(73, 0, 0, 12.5, 12.5), (75, 0, 0, 11.5, 11.5), (80, 1, 0, 6.5, 6.5), (84, 2, 0, 2.5, 2.5)], lambda i, j, k: KEEPER_COAT_DARK if (math.atan2(j, i + .5) * 5) % 2 < .35 else RED_PAINT)  # roof as a hat
     tube(head, [(2, 0, 84, 1.4), (3, 0, 89, 1)], iron)
     box(head, 3, 9, 0, 0, 87, 88, BRASS)  # weather vane

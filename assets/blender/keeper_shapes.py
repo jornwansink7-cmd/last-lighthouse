@@ -88,12 +88,9 @@ def fisher():
     for i0 in (1, -2):
         box(eyes, i0, i0, -6, -5, 42, 43, SM_SPIRIT_GLOW)
     carve(head, eyes)
-    # the pipe in the corner of his mouth (its bowl glows)
-    pipe = {}
-    tube(pipe, [(2, -5.5, 39.5, .6), (4, -9, 38.5, .6)], lambda i, j, k: SM_TIMBER_DARK)
-    box(pipe, 3, 5, -11, -9, 38, 40, SM_TIMBER_DARK)
-    box(pipe, 4, 4, -10, -10, 41, 41, SM_EMBER_GLOW)
-    head.update(pipe)
+    for s in (-1, 1):  # a big moustache that curls up at the ends (no pipe: no tobacco in this game)
+        tube(head, [(.8 * s - .3, -6.6, 39.4, 1), (3.4 * s - .3, -6.2, 38.6, 1), (5.4 * s - .3, -5, 39.6, .7)],
+             lambda i, j, k: SM_BEARD_DARK if (i + k) % 4 == 0 else SM_BEARD)
     # right arm (Roblox left of him): holds the fishing rod over his knee
     right = {}
     tube(right, [(-8.6, 0, 34, 3), (-10, -3, 27, 2.6), (-7, -8, 23, 2.4)], coat)

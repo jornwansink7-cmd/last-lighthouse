@@ -1,11 +1,19 @@
 --!strict
--- Players who start over from zero in the live game, for example to playtest from the beginning.
--- User id -> how many times they started over; one higher = once more from the start. Nobody else notices.
--- Their old progress is not erased (it stays under its own key) and Robux purchases come along
--- (DataService). Publish all four places together, or a player has different data per place.
+-- Starting over from zero in the live game. One higher = once more from the start; the old progress is
+-- not erased (it stays under its own key) and Robux purchases come along (DataService). Publish all
+-- four places together, or a player has different data per place. When everyone starts over, also give
+-- the rankings a new name (Lobby.leaderboardStoreName, Endless.storeName).
 
-local Restarts: { [number]: number } = {
-	[9518878560] = 1, -- the maker of the game, 31-12-2026
+export type Restarts = {
+	everyone: number, -- how many times everyone started over
+	players: { [number]: number }, -- user id -> extra times for only this player
+}
+
+local Restarts: Restarts = {
+	-- 31-12-2026: the maker of the game went first (10:39), everyone else followed the same day. The maker
+	-- keeps that new start: their data was already under number 1.
+	everyone = 1,
+	players = {},
 }
 
 return Restarts
