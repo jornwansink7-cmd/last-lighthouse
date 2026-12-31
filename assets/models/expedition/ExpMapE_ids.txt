@@ -1,0 +1,10 @@
+SignalFlame_BodyGlow 106637530546668
+SignalFlame_BodyGlow2 79419548635184
+SignalFlame_BodyGlow3 101106062521598
+SignalParachute_Body 111411060653288
+SignalPuff_Body 78324227178933
+SignalRocket_Body 94524690065714
+SignalSparkGold_BodyGlow 74008045876339
+SignalSparkRed_BodyGlow 100773297493060
+SignalStar_BodyGlow 134248037834347
+SignalStar_BodyGlow2 71679860752177

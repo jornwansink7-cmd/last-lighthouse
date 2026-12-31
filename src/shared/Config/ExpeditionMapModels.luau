@@ -16,7 +16,7 @@ local ExpeditionMapModels = {
 		ExpMapB = "rbxassetid://101416480841561", -- assets/models/expedition/ExpMapB.fbx: factory
 		ExpMapC = "rbxassetid://123848639189666", -- assets/models/expedition/ExpMapC.fbx: army base
 		ExpMapD = "rbxassetid://139023907976706", -- assets/models/expedition/ExpMapD.fbx: jetty, hanging lamps and scum of every map
-		ExpMapE = "", -- assets/models/expedition/ExpMapE.fbx: the signal rocket; after the import: the texture of ExpMapA, its colours are the same
+		ExpMapE = "rbxassetid://115810920173153", -- assets/models/expedition/ExpMapE.fbx: the signal rocket (texture of ExpMapA, its colours are the same)
 	} :: { [string]: string },
 	-- which set a model belongs to (not listed = ExpMapA)
 	sets = {} :: { [string]: string },

@@ -363,6 +363,30 @@ return {
 	ShuntLoco = {
 		Body = { mesh = "rbxassetid://118427462782054", size = Vector3.new(9, 11, 20), center = Vector3.new(0, 5.5, -0.5), joint = Vector3.new(0, -0.5, 0) },
 	},
+	SignalFlame = {
+		BodyGlow = { mesh = "rbxassetid://106637530546668", size = Vector3.new(1.4, 3, 1.2), center = Vector3.new(-0.1, 2.1, 0), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#FFC46C") },
+		BodyGlow2 = { mesh = "rbxassetid://79419548635184", size = Vector3.new(1.6, 3.6, 1.6), center = Vector3.new(0, 1.8, 0), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#F03C30") },
+		BodyGlow3 = { mesh = "rbxassetid://101106062521598", size = Vector3.new(0.8, 2.4, 0.8), center = Vector3.new(0, 2.4, 0), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#FFF0D0") },
+	},
+	SignalParachute = {
+		Body = { mesh = "rbxassetid://111411060653288", size = Vector3.new(8, 8, 8), center = Vector3.new(0, 4, 0), joint = Vector3.new(0, 0, 0) },
+	},
+	SignalPuff = {
+		Body = { mesh = "rbxassetid://78324227178933", size = Vector3.new(2.25, 1.75, 2), center = Vector3.new(-0.125, 0.875, 0), joint = Vector3.new(0, 0, 0) },
+	},
+	SignalRocket = {
+		Body = { mesh = "rbxassetid://94524690065714", size = Vector3.new(2.8, 5.4, 2.8), center = Vector3.new(0, 2.7, 0), joint = Vector3.new(0, 0, 0) },
+	},
+	SignalSparkGold = {
+		BodyGlow = { mesh = "rbxassetid://74008045876339", size = Vector3.new(0.6, 0.6, 0.6), center = Vector3.new(-0.1, 0.3, 0.1), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#FFC46C") },
+	},
+	SignalSparkRed = {
+		BodyGlow = { mesh = "rbxassetid://100773297493060", size = Vector3.new(0.6, 0.6, 0.6), center = Vector3.new(-0.1, 0.3, 0.1), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#F03C30") },
+	},
+	SignalStar = {
+		BodyGlow = { mesh = "rbxassetid://134248037834347", size = Vector3.new(3.25, 3.25, 3.25), center = Vector3.new(-0.125, 1.625, 0.125), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#F03C30") },
+		BodyGlow2 = { mesh = "rbxassetid://71679860752177", size = Vector3.new(1.25, 1.25, 1.25), center = Vector3.new(-0.125, 1.625, 0.125), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#FFF0D0") },
+	},
 	Silos = {
 		Body = { mesh = "rbxassetid://99842455972994", size = Vector3.new(39, 43, 13), center = Vector3.new(-0.5, 21.5, -0.5), joint = Vector3.new(0, 0, 0) },
 		BodyGlow = { mesh = "rbxassetid://94968476760114", size = Vector3.new(6, 28, 6), center = Vector3.new(0, 14, -5), joint = Vector3.new(0, 0, 0), glow = Color3.fromHex("#A6E83A") },
