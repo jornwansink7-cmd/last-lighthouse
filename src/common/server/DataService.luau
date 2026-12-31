@@ -15,6 +15,7 @@ local Enchantments = require(ReplicatedStorage.Shared.Config.Enchantments)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local Difficulty = require(ReplicatedStorage.Shared.Config.Difficulty)
 local Expeditions = require(ReplicatedStorage.Shared.Config.Expeditions)
+local Restarts = require(ReplicatedStorage.Shared.Config.Restarts)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Studio = require(ReplicatedStorage.Shared.Config.Studio)
 local StoryStages = require(ReplicatedStorage.Shared.Config.StoryStages)
@@ -451,14 +452,30 @@ local function giveGoods(data: PlayerData, item: Shop.Item)
 	goods.owned[item.id] = true
 end
 
+-- Someone who starts over (Config/Restarts) gets a new key; the old data stays under the old one.
+local function dataKey(userId: number, restart: number): string
+	return if restart > 0 then `Player_{userId}_{restart}` else `Player_{userId}`
+end
+
 -- Everyone started over in this store, but what was bought with Robux stays theirs: things for good are
 -- given again (a pack with its weapon and attachment), unused products and receipts come along. Once per
--- player. Returns false when the old data could not be read.
-local function movePurchasesAsync(data: PlayerData, key: string): boolean
+-- player, and again when only this player starts over (Config/Restarts): then from the data they had
+-- until now. Returns false when the old data could not be read.
+local function movePurchasesAsync(data: PlayerData, userId: number): boolean
 	if data.PaidMoved then
 		return true
 	end
-	local old = paidStore:GetAsync(key) -- keeps trying; nil = never played before, or the server is closing
+	-- GetAsync keeps trying; nil = never played before, or the server is closing.
+	local old: any = nil
+	for restart = (Restarts[userId] or 0) - 1, 0, -1 do
+		old = store:GetAsync(dataKey(userId, restart))
+		if old or ProfileStore.IsClosing then
+			break
+		end
+	end
+	if old == nil and not ProfileStore.IsClosing then
+		old = paidStore:GetAsync(dataKey(userId, 0))
+	end
 	if old == nil and ProfileStore.IsClosing then
 		return false
 	end
@@ -626,7 +643,7 @@ local function applyStudioSettings(data: PlayerData)
 end
 
 local function onPlayerAdded(player: Player)
-	local key = `Player_{player.UserId}`
+	local key = dataKey(player.UserId, Restarts[player.UserId] or 0)
 	local profile = store:StartSessionAsync(key, {
 		Cancel = function()
 			return player.Parent ~= Players
@@ -651,7 +668,7 @@ local function onPlayerAdded(player: Player)
 	end)
 
 	local data: PlayerData = profile.Data
-	local moved = movePurchasesAsync(data, key)
+	local moved = movePurchasesAsync(data, player.UserId)
 	if not moved or not profile:IsActive() or player.Parent ~= Players then
 		profile:EndSession() -- left while loading
 		return
