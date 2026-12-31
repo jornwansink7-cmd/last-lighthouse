@@ -1,7 +1,7 @@
 GhostKeeper_Body 131147854586529
 GhostKeeper_Core 112838175776924
 GhostKeeper_Eyes 95999329630088
-GhostKeeper_Head 125540290396302
+GhostKeeper_Head 84922148506258
 GhostKeeper_HeadGlow 119047367659242
 GhostKeeper_LeftArm 130540041245936
 GhostKeeper_LeftArmGlow 127350049392568
