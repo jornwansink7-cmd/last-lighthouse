@@ -139,7 +139,8 @@ export type SummonConfig = {
 local Bosses = {
 	WEAK_POINT_ATTRIBUTE = "WeakPoint",
 	WEAK_POINT_MARGIN_ATTRIBUTE = "WeakPointMargin", -- on a boss with its own weakPointMargin
-	weakPointMargin = 1.5, -- studs: a shot that hits the boss this close past a weak point still counts for it
+	weakPointScale = 0.8, -- the glowing weak points are this much of the size they were modelled at
+	weakPointMargin = 0.8, -- studs: a shot that hits the boss this close past a weak point still counts for it
 	weakPointDepth = 6, -- studs the weak point may lie in front of or behind the spot that was hit
 
 	markerColor = rgb(255, 50, 40), -- red warnings on the ground

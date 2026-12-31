@@ -2,8 +2,8 @@
 -- Ways round buildings, walls and rocks for walking enemies on maps without Map.Nav (WalkGraph).
 -- An enemy walks straight as long as the way ahead is open; otherwise PathfindingService looks for a
 -- way round, through doors and up ramps. Without any way it walks straight after all (and climbs up
--- low ledges, see EnemyAI), so nobody ever gets stuck. Slow or dangerous water costs extra: they
--- stay on a boardwalk when there is one. Values in Config/Enemies.path.
+-- low ledges, see EnemyAI), so nobody ever gets stuck. Lava, poison and electric water cost extra;
+-- ordinary water does not (it only slows players). Values in Config/Enemies.path.
 
 local PathfindingService = game:GetService("PathfindingService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -13,7 +13,9 @@ local Enemies = require(ReplicatedStorage.Shared.Config.Enemies)
 local SETTINGS = Enemies.path
 local STATE_KEY = "path" -- field in the enemy's own state table
 local AVOID_LABEL = "Avoid" -- PathfindingModifier label of water, lava and poison
-local AVOID_FOLDERS = { "Water", "ElectricWater", "IceWater", "Lava", "PoisonClouds" } -- folders of the map
+local AVOID_FOLDERS = { "ElectricWater", "Lava", "PoisonClouds" } -- folders of the map
+local WATER_FOLDERS = { "Water", "IceWater" } -- enemies wade through these, except in a moat
+local WADE_VALUE = "Wade" -- BoolValue in a map of low boardwalks: they come straight at you and climb on
 
 export type GroundAt = (position: Vector3) -> Vector3?
 
@@ -32,6 +34,7 @@ local EnemyPath = {}
 
 local active = false
 local waterCost = SETTINGS.avoidCost
+local wade = false -- this map has WADE_VALUE
 local overlap = OverlapParams.new()
 overlap.FilterType = Enum.RaycastFilterType.Include
 overlap.RespectCanCollide = true
@@ -49,10 +52,16 @@ function EnemyPath.setMap(map: Instance, off: boolean)
 	end
 	overlap.FilterDescendantsInstances = { map }
 	-- Round a moat EnemyRoute leads them over the bridges: never through the water.
-	waterCost = if map:FindFirstChild("Moat") then math.huge else SETTINGS.avoidCost
+	local moat = map:FindFirstChild("Moat") ~= nil
+	waterCost = if moat then math.huge else SETTINGS.avoidCost
+	wade = map:FindFirstChild(WADE_VALUE) ~= nil
+	local folders = table.clone(AVOID_FOLDERS)
+	if moat then
+		table.move(WATER_FOLDERS, 1, #WATER_FOLDERS, #folders + 1, folders)
+	end
 	local zones = Instance.new("Folder")
 	zones.Name = "AvoidZones"
-	for _, name in AVOID_FOLDERS do
+	for _, name in folders do
 		local folder = map:FindFirstChild(name)
 		local parts: { Instance } = if folder then folder:GetDescendants() else {}
 		for _, part in parts do
@@ -85,17 +94,19 @@ local function isOpen(from: Vector3, to: Vector3, groundAt: GroundAt, width: num
 	end
 	local direction = way.Unit
 	local height = from.Y
-	local size = Vector3.new(width, SETTINGS.bodyTop - SETTINGS.bodyBottom, width)
+	local step = if wade then SETTINGS.wadeStep else Enemies.climbStep
+	local bottom = if wade then SETTINGS.wadeBottom else SETTINGS.bodyBottom
+	local size = Vector3.new(width, SETTINGS.bodyTop - bottom, width)
 	local walked = 0
 	while walked < length do
 		walked = math.min(walked + SETTINGS.sampleStep, length)
 		local spot = from + direction * walked
 		local ground = groundAt(Vector3.new(spot.X, height, spot.Z))
-		if not ground or ground.Y - height > Enemies.climbStep or height - ground.Y > SETTINGS.maxDrop then
+		if not ground or ground.Y - height > step or height - ground.Y > SETTINGS.maxDrop then
 			return false
 		end
 		height = ground.Y
-		local body = CFrame.lookAt(Vector3.zero, direction) + ground + Vector3.new(0, (SETTINGS.bodyTop + SETTINGS.bodyBottom) / 2, 0)
+		local body = CFrame.lookAt(Vector3.zero, direction) + ground + Vector3.new(0, (SETTINGS.bodyTop + bottom) / 2, 0)
 		if #workspace:GetPartBoundsInBox(body, size, overlap) > 0 then
 			return false
 		end
@@ -114,7 +125,7 @@ local function compute(memory: Memory, from: Vector3, goal: Vector3, first: numb
 			local path = PathfindingService:CreatePath({
 				AgentRadius = SETTINGS.radii[i],
 				AgentHeight = 5,
-				AgentCanJump = false,
+				AgentCanJump = wade, -- then it also knows the ways up onto a boardwalk
 				WaypointSpacing = 5,
 				Costs = { [AVOID_LABEL] = waterCost },
 			})

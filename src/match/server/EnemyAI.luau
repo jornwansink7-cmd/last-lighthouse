@@ -315,6 +315,12 @@ function EnemyAI.walkTowards(enemy: Enemy, point: Vector3, dt: number, stopDista
 			distance += height
 		end
 	end
+	if enemy.state.ledge then
+		-- Halfway up a ledge: gets onto it first, also when its target is already close enough.
+		stepAlong(enemy, enemy.facing, enemy.humanoid.WalkSpeed * dt, dt)
+		EnemyAI.place(enemy)
+		return distance
+	end
 	local waypoint = nil
 	if distance > stopDistance and (enemy.roleId == "Giant" or enemy.roleId == "Boss") and distance > toPoint.Magnitude and WalkGraph.isNarrow(point) then
 		-- Too big for the stair to its target: comes to the edge of the walkway and stays below.

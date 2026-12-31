@@ -1,22 +1,18 @@
 --!strict
 -- Slow water (story stage 3, Defense Onderwaterkoepel): parts in Workspace.Map with the attribute SlowWater, or directly in
 -- Map.Water or Map.IceWater (stage 7). Whoever stands
--- in one (feet inside its box) walks at StoryStages.waterSlowMultiplier of their speed: players
--- through their WalkSpeed, enemies through EnemySpeed (attribute InWater). Flyers are above it,
--- walkways and islets stand higher than its top. The water itself has no collision or raycasts.
+-- in one (feet inside its box) walks at StoryStages.waterSlowMultiplier of their speed. Only players:
+-- enemies are as fast in it as outside it. Walkways and islets stand higher than its top. The water itself has no collision or raycasts.
 -- Electric water (story stage 9): parts with the attribute ElectricWater, or directly in
 -- Map.ElectricWater. Every few seconds it flickers, then shocks the players standing in it
 -- (StoryStages.electricWater); it does not slow anyone and does not hurt enemies.
 
-local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local StoryStages = require(ReplicatedStorage.Shared.Config.StoryStages)
-local GameState = require(ReplicatedStorage.Shared.GameState)
 local EnemyAI = require(script.Parent.EnemyAI)
-local EnemySpeed = require(script.Parent.EnemySpeed)
 
 local SLOW_WATER_ATTRIBUTE = "SlowWater"
 local WATER_FOLDERS = { "Water", "IceWater" } -- every part directly in one of these in Map counts as well
@@ -24,14 +20,11 @@ local ELECTRIC_ATTRIBUTE = "ElectricWater"
 local ELECTRIC_FOLDER = "ElectricWater"
 local FLICKER_STEP = 0.15 -- seconds between two flicker frames
 local DRY_SPEED_ATTRIBUTE = "DryWalkSpeed" -- a player's speed before the water slowed it
-local ENEMY_TAG = "Enemy"
 local CHECK_INTERVAL = 0.1 -- seconds
 local PLAYER_FEET_OFFSET = 3 -- studs from a player's HumanoidRootPart down to the feet
 local SURFACE_MARGIN = 0.1 -- feet must be this far below the water top to count as wading
 local POOL_REACH = 2 -- studs above or below a puddle that still count
 local DEPTH_MARGIN = 2 -- studs below the water bottom that still count (feet on the mud)
-
-local EnemyAttr = GameState.EnemyAttributes
 
 local WaterService = {}
 
@@ -120,18 +113,6 @@ local function updatePlayer(player: Player)
 	end
 end
 
-local function updateEnemy(model: Instance)
-	if not model:IsA("Model") then
-		return
-	end
-	local box, size = model:GetBoundingBox()
-	local wading = inWater(box.Position - Vector3.new(0, size.Y / 2, 0))
-	if (model:GetAttribute(EnemyAttr.InWater) == true) ~= wading then
-		model:SetAttribute(EnemyAttr.InWater, wading)
-		EnemySpeed.refresh(model)
-	end
-end
-
 -- One electric cycle: flicker as a warning, then shock everyone standing in the water.
 local function electricPulse()
 	local settings = StoryStages.electricWater
@@ -203,9 +184,6 @@ function WaterService:Start()
 		hadPools = #pools > 0 -- one more round after the last puddle, to give everyone their speed back
 		for _, player in Players:GetPlayers() do
 			updatePlayer(player)
-		end
-		for _, model in CollectionService:GetTagged(ENEMY_TAG) do
-			updateEnemy(model)
 		end
 	end)
 end

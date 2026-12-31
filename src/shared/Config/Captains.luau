@@ -25,7 +25,7 @@ export type NameConfig = {
 
 local Captains = {
 	damageScale = 0.7, -- on all damage of a captain, compared to a real boss
-	weakPointMargin = 0.3, -- studs: like Bosses.weakPointMargin, for bodies this small
+	weakPointMargin = 0.2, -- studs: like Bosses.weakPointMargin, for bodies this small
 	attackRange = 12.5, -- studs of its blow (the Boss role's own range is for much bigger bodies)
 	specialRange = 70,
 	firstSpecialAfter = 3,

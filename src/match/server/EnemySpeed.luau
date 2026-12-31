@@ -1,7 +1,7 @@
 --!strict
 -- One place that sets an enemy's walk speed, so the light beam and weapon slows never overwrite
--- each other:  WalkSpeed = BaseWalkSpeed × (light slow, while in the beam) × (water slow, while
--- wading through SlowWater) × (weapon slow, while slowed).
+-- each other:  WalkSpeed = BaseWalkSpeed × (light slow, while in the beam) × (weapon slow,
+-- while slowed). Water slows only players (WaterService).
 -- The strongest weapon slow wins; a new hit refreshes its duration.
 -- Enemies without the BaseWalkSpeed attribute are left alone.
 
@@ -9,7 +9,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Lighthouse = require(ReplicatedStorage.Shared.Config.Lighthouse)
-local StoryStages = require(ReplicatedStorage.Shared.Config.StoryStages)
 
 local EnemyAttr = GameState.EnemyAttributes
 
@@ -29,9 +28,6 @@ function EnemySpeed.refresh(model: Model)
 	local multiplier = 1
 	if model:GetAttribute(EnemyAttr.InLight) == true then
 		multiplier *= Lighthouse.lightSlowMultiplier
-	end
-	if model:GetAttribute(EnemyAttr.InWater) == true then
-		multiplier *= StoryStages.waterSlowMultiplier
 	end
 	local slow = slows[model]
 	if slow and os.clock() < slow.endsAt then

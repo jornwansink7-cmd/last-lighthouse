@@ -52,9 +52,24 @@ local function step(value: StorySearch.Step): StorySearch.Step
 end
 
 local StoryStages = {
-	-- The weapon tier the last stage asks for (Config/Power; the enemies' health follows from it): from 0
-	-- (F) at stage 1 it goes up evenly to this.
-	lastPower = 6, -- S
+	-- What every stage asks for on Normal, in weapon tiers (Config/Power; the enemies' health follows from
+	-- it): 0 = F, 1 = E ... 8 = SSS. A weapon of exactly this tier is comfortable, half a tier less is hard
+	-- work, a whole tier less (x4.8) does not get there. Good attachments are worth 0.3 (Uncommon) to 0.6
+	-- (Legendary) and almost a whole tier (Mythic), so on some stages they replace a better weapon.
+	powers = {
+		0, 0.35, -- F
+		1.25, -- E
+		1.9, -- E with very good attachments, or D
+		2.15, -- D
+		2.95, -- D with good attachments, or C
+		3.3, 3.65, -- C
+		4.0, -- C with good attachments, or B
+		4.2, 4.7, -- B
+		5.0, -- B with good attachments, or A
+		5.5, -- A
+		6.1, -- A with good attachments, or S
+		7.0, -- S with good attachments, or SS
+	},
 	-- Every next stage multiplies this once more (stage 1 = 1, stage 15 = the 14th power).
 	coinsPerStage = 1.832, -- stage 15: x4,800
 	damagePerStage = 1.05, -- stage 15: x2 (players keep about 100 HP and do not respawn)
@@ -66,8 +81,8 @@ local StoryStages = {
 	-- The enemies of the first search step wait until someone is on their way: this many studs from
 	-- the boat, or this many seconds after the first player stands there.
 	startCalm = { distance = 25, time = 20 },
-	-- Water parts with the attribute SlowWater (stage 3): players and enemies standing in them walk
-	-- this much of their speed.
+	-- Water parts with the attribute SlowWater (stage 3): players standing in them walk this much of
+	-- their speed (enemies are not slowed).
 	waterSlowMultiplier = 0.6,
 	-- Ice (stage 7, parts with material Ice): players keep sliding. Per second this share of the
 	-- difference between their speed and the speed they want is made up (higher = more grip).
@@ -931,7 +946,7 @@ StoryStages.searchTest = {
 
 -- The power a stage asks for on a difficulty (0 = weapon tier F, 8 = SSS).
 function StoryStages.power(stage: number, difficultyId: string): number
-	return StoryStages.lastPower * (stage - 1) / (#StoryStages.list - 1) + Difficulty.story[difficultyId].power
+	return (StoryStages.powers[stage] or 0) + Difficulty.story[difficultyId].power
 end
 
 -- Multipliers of a stage on a difficulty (Difficulty.story); all 1 for stage 1 on Normal.

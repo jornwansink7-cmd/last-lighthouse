@@ -83,8 +83,11 @@ local Enemies = {
 		goalMoved = 6, -- studs
 		arrive = 1.3, -- studs: close enough to a point of the way
 		waitOutside = 13, -- studs: this close to someone in a house a giant stays outside
-		avoidCost = 6, -- a stud through water counts as this many
-		avoidDepth = 4, -- studs below the water that count as water
+		avoidCost = 6, -- a stud through lava, poison or electric water counts as this many
+		avoidDepth = 4, -- studs below the surface that count as well
+		-- The swamp of story stage 3 (Map.Wade): boardwalks are no obstacle, they climb straight onto them
+		wadeStep = 3.6, -- studs: a step up this high counts as open
+		wadeBottom = 3.9, -- bodyBottom there: above the edge of a boardwalk
 	},
 	climbStep = 2.3, -- studs: a higher step up is climbed with hands and feet
 	climbSpeed = 5, -- studs per second

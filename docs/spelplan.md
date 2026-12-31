@@ -337,7 +337,7 @@ Van licht (1) naar zwaar (6); een level neemt hier vier waves uit, ook tussen tw
 
 ## 9. Game mode: Story mode
 
-- **15 stages**, elke stage moeilijker: stage 1 vraagt een wapen van tier F, stage 15 tier S (`StoryStages.lastPower`), Hard één tier meer en Nightmare twee; de schade stijgt ×1,05 per stage.
+- **15 stages**, elke stage moeilijker: stage 1 en 2 vragen een wapen van tier F, stage 15 een S met goede attachments of een SS (`StoryStages.powers`), Hard één tier meer en Nightmare twee; de schade stijgt ×1,05 per stage.
 - Elke stage kan op **Normaal, Hard en Nightmare**. Hard gaat open na Normaal op die stage, Nightmare na Hard; de volgende stage gaat open na Normaal. Hard: één wapentier sterker (×3 HP), ×1,3 schade, ×1,5 coins. Nightmare: twee tiers (×9 HP), ×1,5 schade, ×3 coins, bovenop de stage (`Difficulty.story`). De beloning is vooral de betere kist (hoofdstuk 5).
 - Eén verhaal: vijf mensen (Mara, Bram, Ilse, Tobias en Noor) zijn verdwenen in de storm. Je volgt hun spoor van eiland naar eiland.
 - Elke stage is een eigen kaart met een eigen route. Je komt aan met de boot, leest één zin over waar je bent, en doet een paar **zoekstappen** na elkaar. Voorwerpen liggen elk potje ergens anders.

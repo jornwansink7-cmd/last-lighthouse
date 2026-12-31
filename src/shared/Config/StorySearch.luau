@@ -94,7 +94,7 @@ StorySearch.kindHints = {
 	lock = "Klik als de naald in het groene stuk staat. Mis je, dan maakt het slot lawaai.",
 	marks = "Schijn langzaam langs de stenen bij het pad. De tekens lichten alleen op in je zaklamp.",
 	trail = "Kijk naar de grond en loop de voetsporen achterna.",
-	levers = "Zoek het bord met de volgorde. Bij een fout springen alle hendels terug.",
+	levers = "Zoek het bord met de volgorde. Klopt de volgorde niet, dan springen ze na de laatste hendel allemaal terug.",
 	code = "De code staat ergens in de buurt opgeschreven.",
 	switches = "Blijf bij de schakelaar staan en houd E ingedrukt tot het lampje groen is.",
 	fish = "Wacht tot je beet hebt en klik dan meteen.",
@@ -226,6 +226,7 @@ StorySearch.trail = {
 StorySearch.levers = {
 	pullTime = 0.6,
 	angle = 50, -- degrees a pulled lever tilts
+	checkTime = 0.6, -- seconds after the last lever before a wrong order springs back
 	wrongText = "Verkeerde volgorde! Alle hendels springen terug.",
 	hintTitle = "Volgorde:",
 }

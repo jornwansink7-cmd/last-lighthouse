@@ -88,8 +88,8 @@ local Difficulty = {
 	-- The same modes in Story (`order` and `requires` count per stage)
 	story = {
 		Normal = { power = 0, damage = 1, coins = 1, tierUp = 0, color = Color3.fromRGB(58, 112, 84) },
-		Hard = { power = HARD, damage = 1.3, coins = 3, tierUp = 0.25, color = Color3.fromRGB(190, 100, 30) },
-		Nightmare = { power = NIGHTMARE, damage = 1.5, coins = 7, tierUp = 0.5, color = Color3.fromRGB(120, 50, 140) },
+		Hard = { power = HARD, damage = 1.3, coins = 3, tierUp = 0.1, color = Color3.fromRGB(190, 100, 30) },
+		Nightmare = { power = NIGHTMARE, damage = 1.5, coins = 7, tierUp = 0.25, color = Color3.fromRGB(120, 50, 140) },
 	} :: { [string]: StoryDifficulty },
 	-- And in the Schrootexpeditie (counted per area)
 	expedition = {

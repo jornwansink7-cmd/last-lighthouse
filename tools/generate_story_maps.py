@@ -935,16 +935,17 @@ def stage3():
 
     props=[]; deco=[]
     def near_walk(x,z,d=6): return any(path_dist(x,z,r)<d for r in ROUTES)
-    placed=0; tries=0
+    def near_boat(x,z,d): return math.hypot(x+6,z+160)<d
+    placed=0; tries=0; trees=[]
     while placed<46 and tries<2000:
         tries+=1
         x,z=rng.uniform(-110,110),rng.uniform(-170,150)
-        if math.hypot(x-HOUSE[0],z-HOUSE[1])<22 or near_walk(x,z,7) or height(x,z) is None: continue
-        props.append(prop("Mangrove",x,MUD,z,rng.uniform(0,360),mangrove_blocks)); placed+=1
+        if math.hypot(x-HOUSE[0],z-HOUSE[1])<22 or near_walk(x,z,8) or near_boat(x,z,16) or any(math.hypot(x-a,z-b)<8 for a,b in trees) or height(x,z) is None or height(x,z)<-4: continue
+        props.append(prop("Mangrove",x,MUD,z,rng.uniform(0,360),mangrove_blocks)); trees.append((x,z)); placed+=1
     for i in range(40):
         x,z=rng.uniform(-110,110),rng.uniform(-170,150)
-        if near_walk(x,z,4) or height(x,z) is None: continue
-        props.append(prop("Reeds",x,MUD,z,rng.uniform(0,360),reeds_blocks))
+        if near_walk(x,z,5) or near_boat(x,z,12) or height(x,z) is None or height(x,z)<-4: continue
+        props.append(prop("Reeds",x,round(height(x,z)*2)/2-0.3,z,rng.uniform(0,360),reeds_blocks))
 
     # the stilt house on its platform, stairs up from the boardwalk
     hf=Frame(HOUSE[0],HOUSE_TOP,HOUSE[1],180)
@@ -975,7 +976,8 @@ def stage3():
 
     lanterns=[]
     for i,(x,z) in enumerate([(0,-140),(-14,-112),(-8,-92),(-34,-80),(22,-84),(-4,-66),(-58,20),(10,30),(26,52),(62,8),(14,70)]):
-        lanterns.append(lantern(f"Lantern{i+1}",x+3.2,WALK,z,WARM if i%2==0 else c(150,230,120)))
+        lanterns.append(lantern(f"Lantern{i+1}",x+3.8,WALK,z,WARM if i%2==0 else c(150,230,120)))
+        deco.append(model("LanternDeck",[part("LanternDeck",(3.4,0.6,3.4),(x+4,WALK-0.3,z),c(116,90,60),PLANKS),dress("WalkPiles",x+4,WALK-4.67,z,0,(0.7,1,0.85))]))   # its own bit of deck on piles
 
     def spawns(points): return [(x,MUD+1,z) for x,z in points]
     zones=[
@@ -991,6 +993,7 @@ def stage3():
     write("Stage3",[
         model("Swamp",swamp),
         folder("Water",water),
+        {"Name":"Wade","ClassName":"BoolValue","Properties":{"Value":True}},   # enemies come straight through the mud (EnemyPath)
         model("Boardwalks",walks),
         boat(-6,0.3,-160),
         model("Walls",[wall("Wall",(2,40,360),(s*118,15,-10)) for s in (-1,1)]+[wall("Wall",(240,40,2),(0,15,z)) for z in (-182,162)]),

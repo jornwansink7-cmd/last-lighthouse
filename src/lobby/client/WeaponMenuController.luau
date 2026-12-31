@@ -148,7 +148,7 @@ local function featureText(weapon: Weapons.WeaponConfig): string
 	if weapon.scope then
 		table.insert(parts, "Scope")
 	end
-	if weapon.weakSpotMultiplier > 2 then
+	if weapon.weakSpotMultiplier > 1.5 then
 		table.insert(parts, `×{weapon.weakSpotMultiplier} op zwakke plekken`)
 	end
 	return table.concat(parts, "  ·  ")

@@ -45,7 +45,7 @@ function EnemyMeshBuilder.build(modelId: string): Model
 	for name, partConfig in config.parts do
 		local part: BasePart = loaded[name] or Instance.new("Part") -- no mesh: a plain block (Core of a captain)
 		part.Name = name
-		part.Size = partConfig.size
+		part.Size = if WEAK_POINTS[name] and partConfig.glow then partConfig.size * Bosses.weakPointScale else partConfig.size
 		part.CFrame = CFrame.new(partConfig.center)
 		if partConfig.glow then
 			part.Material = Enum.Material.Neon

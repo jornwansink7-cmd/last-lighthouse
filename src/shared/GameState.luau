@@ -68,7 +68,6 @@ local GameState = {
 	-- On enemy models
 	EnemyAttributes = {
 		InLight = "InLight", -- true while the enemy stands in the beam
-		InWater = "InWater", -- true while the enemy wades through SlowWater (story stage 3)
 		BaseWalkSpeed = "BaseWalkSpeed", -- walk speed before the light or a weapon slows it
 		Slowed = "Slowed", -- true while a weapon slows the enemy
 		Burning = "Burning", -- true while the enemy burns

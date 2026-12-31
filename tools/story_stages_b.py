@@ -139,20 +139,39 @@ def stage6():
         return [f.part("Frame",(1.6,12,2.4),(s*6.2,6,0),WOOD_DARK,WOOD) for s in (-1,1)]+[f.part("Beam",(16,2,2.6),(0,12.6,0),WOOD_C,WOOD),
                 f.part("Sign",(9,2.4,0.4),(0,15,0.9),WOOD_C,WOOD,children=[sign_text("DE DIEPE GANG")])]
     props.append(prop("MineEntrance",0,UP,-56,180,entrance_blocks))
-    def support_blocks(f):
-        return [f.part("Post",(1,11,1),(s*4.6,5.5,0),WOOD_DARK,WOOD) for s in (-1,1)]+[f.part("Beam",(11,1.2,1.2),(0,11.6,0),WOOD_C,WOOD),
-                f.part("LanternGlow",(0.8,1,0.8),(3.4,9.6,0),WARM,NEON,props=GHOST,children=[light(20,0.7,WARM)])]
-    for (x,z,face,y) in [(0,-38,0,UP),(-34,2,60,UP),(-52,24,0,UP),(11,16,0,UP),(28,-1,90,UP),(54,24,0,UP),(0,75,0,UP),(-22,92,80,LOW),(-70,44,90,LOW)]:
-        props.append(prop("MineSupport",x,y,z,face,support_blocks))
+    # supports: in a straight stretch of tunnel near these spots, in the middle and square to the walls,
+    # made narrower where the tunnel is
+    def cell_top(height,x,z,cell,x0,z0): return height(x0+(math.floor((x-x0)/cell)+0.5)*cell,z0+(math.floor((z-z0)/cell)+0.5)*cell)
+    def free(level,floor,x,z): return cell_top(level,x,z,2,BOX[0],BOX[2])==floor
+    def support(wx,wz,level,floor,tunnels):
+        best=None
+        for line in tunnels:
+            for x,z,dx,dz in along(line,1):
+                if math.hypot(x-wx,z-wz)>16 or min(math.hypot(x-p[0],z-p[1]) for p in line)<4: continue
+                def room(s):                          # free studs to this side, over the depth of the posts
+                    d=0
+                    while d<9 and all(free(level,floor,x+s*dz*(d+0.25)+dx*q,z-s*dx*(d+0.25)+dz*q) for q in (-1,0,1)): d+=0.25
+                    return d
+                a,b=room(1),room(-1); half=(a+b)/2
+                if not 4.4<=half<=7.5: continue
+                score=math.hypot(x-wx,z-wz)+abs(half-5.6)*3
+                if best is None or score<best[0]: best=(score,x+dz*(a-b)/2,z-dx*(a-b)/2,math.degrees(math.atan2(dx,dz)),min(1,half/5.55))
+        assert best, f"no room for a support near ({wx}, {wz})"
+        _,x,z,face,k=best
+        f=Frame(x,floor,z,face)
+        return model("MineSupport",[f.part("Post",(1,11,1),(s*4.6*k,5.5,0),WOOD_DARK,WOOD) for s in (-1,1)]+[f.part("Beam",(11*k,1.2,1.2),(0,11.6,0),WOOD_C,WOOD),
+            f.part("LanternGlow",(0.8,1,0.8),(3.4*k,9.6,0),WARM,NEON,props=GHOST,children=[light(20,0.7,WARM)]),dress("MineSupport",x,floor,z,face,(k,1,1))])
+    for (x,z) in [(0,-38),(-22,-2),(-52,26),(7,28),(28,-1),(54,20)]: props.append(support(x,z,up_h,UP,TUN_UP))
+    for (x,z) in [(-24,90),(-82,44)]: props.append(support(x,z,low_h,LOW,TUN_LOW))
     def cart_blocks(f):
         return [f.part("Tub",(4,2.6,5.6),(0,2.3,0),c(96,84,74),METAL),f.part("Ore",(3.4,0.8,5),(0,3.9,0),c(70,66,66),ROCK)]+\
                [f.part("Wheel",(0.6,1.4,1.4),(a*1.7,0.7,b*1.7),c(50,48,50),METAL) for a in (-1,1) for b in (-1,1)]
-    for (x,z,face,y) in [(9,-12,30,UP),(-16,60,80,UP),(44,8,120,UP),(-32,44,10,LOW),(16,-68,60,UP),(-14,70,200,UP)]:
+    for (x,z,face,y) in [(9,-12,30,UP),(-16,60,80,UP),(44,8,120,UP),(-41,34,100,LOW),(20,48,20,UP),(-14,70,200,UP)]:
         props.append(prop("MineCart",x,y,z,face,cart_blocks))
     def crystal_blocks(f):
         return [f.part("Crystal",(1.4,4,1.4),(0,1.8,0),c(90,220,200),NEON,props=GHOST,children=[light(14,0.7,c(90,220,200))],tilt=10),
                 f.part("Crystal",(1,2.6,1),(1.2,1.1,0.6),c(70,190,180),NEON,props=GHOST,roll=-24)]
-    for (x,z,y) in [(-14,44,UP),(19,68,UP),(60,0,UP),(-60,46,UP),(9,82,LOW),(-62,60,LOW),(-34,68,LOW),(-30,40,LOW)]:
+    for (x,z,y) in [(-14,44,UP),(19,68,UP),(57,-1,UP),(-58,45,UP),(9,82,LOW),(-65,54,LOW),(-34,68,LOW),(-28,47,LOW)]:
         props.append(prop("CaveCrystal",x,y,z,rng.uniform(0,360),crystal_blocks))
     # rails (flat, you walk over them)
     for line in (TUN_UP[0],TUN_UP[2],TUN_UP[3]):
@@ -184,8 +203,17 @@ def stage6():
 
     lanterns=[]
     for i,(x,z,dx,dz) in enumerate(along([(p[0],p[1]) for p in PATH[1:-1]],26)):
-        lx,lz=x-dz*4.4,z+dx*4.4
-        lanterns.append(lantern(f"Lantern{i+1}",lx,top_at(x,z),lz,WARM))
+        # beside the path where the ground is flat enough: not in the rock wall and not over the edge
+        best=None
+        for off in (4.4,4,3.6,3.2,-4.4,-4,-3.6,-3.2):
+            for slip in (0,2,-2,4,-4):
+                lx,lz=x-dz*off+dx*slip,z+dx*off+dz*slip
+                tops=[cell_top(out_h,lx+a,lz+b,4,-136,-176) for a in (-1.2,1.2) for b in (-1.2,1.2)]
+                if None in tops: continue
+                tops=[round(t*2)/2 for t in tops]; score=(max(tops)-min(tops))*10+abs(tops[0]-top_at(x,z))*4+(4.4-abs(off))+abs(slip)*0.3
+                if best is None or score<best[0]: best=(score,lx,min(tops),lz,max(tops)-min(tops))
+        assert best and best[4]<=1, f"no flat spot for a lantern near ({x:.0f}, {z:.0f})"
+        lanterns.append(lantern(f"Lantern{i+1}",best[1],best[2],best[3],WARM))
     for (x,z) in [(-104,40),(-102,-10),(-100,-60),(-70,-122)]: lanterns.append(lantern(f"Beach{x}{z}",x,top_at(x,z),z,TURQ))
 
     def at(points,y): return [(x,y+1,z) for x,z in points]

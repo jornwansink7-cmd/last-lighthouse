@@ -34,22 +34,24 @@ local Chests = {
 	duplicateRefund = 0.1, -- part of the chest's price you get back for a weapon you already have
 	openCooldown = 0.5, -- seconds between two chests of a player (server)
 
+	-- The best tier of a chest is rare: B from chest 6, A from 8, S from 10, SS from 12, SSS from 14. What the
+	-- next stages need (StoryStages.powers) comes out of about one in five chests.
 	list = {
-		{ model = "ChestDriftwood", price = 300, odds = odds(80, 18, 2), wood = rgb(124, 104, 84), metal = rgb(96, 92, 88) },
-		{ model = "ChestNest", price = 1_000, odds = odds(65, 28, 6, 1), wood = rgb(134, 100, 66), metal = rgb(100, 98, 96) },
-		{ model = "ChestRoots", price = 3_100, odds = odds(50, 33, 14, 3), wood = rgb(96, 88, 58), metal = rgb(112, 108, 96) },
-		{ model = "ChestShip", price = 7_800, odds = odds(35, 36, 21, 7, 1), wood = rgb(112, 72, 46), metal = rgb(140, 92, 60) },
-		{ model = "ChestCoffin", price = 20_000, odds = odds(22, 35, 28, 12, 3), wood = rgb(62, 84, 92), metal = rgb(160, 110, 66) },
-		{ model = "ChestMinecart", price = 49_000, odds = odds(12, 30, 32.5, 19, 6, 0.5), wood = rgb(88, 70, 60), metal = rgb(184, 122, 70) },
-		{ model = "ChestIce", price = 120_000, odds = odds(0, 24.5, 34.5, 26.5, 13, 1.5), wood = rgb(84, 118, 140), metal = rgb(190, 205, 215) },
-		{ model = "ChestPirate", price = 290_000, odds = odds(0, 14.5, 32, 32, 18.5, 2.5, 0.5), wood = rgb(104, 50, 40), metal = rgb(205, 170, 90) },
-		{ model = "ChestJellyfish", price = 660_000, odds = odds(0, 6.5, 26.5, 35.5, 25.5, 5, 1), wood = rgb(44, 92, 100), metal = rgb(190, 200, 210) },
-		{ model = "ChestSafe", price = 1_500_000, odds = odds(0, 0, 19.5, 36.5, 33, 8.5, 2.25, 0.25), wood = rgb(58, 66, 52), metal = rgb(170, 180, 120) },
-		{ model = "ChestMushroom", price = 3_200_000, odds = odds(0, 0, 11, 33, 40.5, 11, 3.75, 0.75), wood = rgb(86, 48, 104), metal = rgb(150, 210, 160) },
-		{ model = "ChestCopper", price = 7_000_000, odds = odds(0, 0, 0, 29, 47.5, 15, 6.5, 1.75, 0.25), wood = rgb(46, 56, 96), metal = rgb(235, 215, 110) },
-		{ model = "ChestLava", price = 15_000_000, odds = odds(0, 0, 0, 20.5, 50, 17, 9, 3, 0.5), wood = rgb(52, 34, 32), metal = rgb(255, 120, 50) },
-		{ model = "ChestSilver", price = 29_000_000, odds = odds(0, 0, 0, 11.5, 52.5, 18, 12, 5, 1), wood = rgb(176, 186, 200), metal = rgb(110, 150, 190) },
-		{ model = "ChestLighthouse", price = 55_000_000, odds = odds(0, 0, 0, 0, 57.5, 17.5, 15, 8, 2), wood = rgb(120, 28, 38), metal = rgb(255, 205, 80) },
+		{ model = "ChestDriftwood", price = 300, odds = odds(88, 12), wood = rgb(124, 104, 84), metal = rgb(96, 92, 88) },
+		{ model = "ChestNest", price = 1_000, odds = odds(74, 25, 1), wood = rgb(134, 100, 66), metal = rgb(100, 98, 96) },
+		{ model = "ChestRoots", price = 3_100, odds = odds(48, 42, 10), wood = rgb(96, 88, 58), metal = rgb(112, 108, 96) },
+		{ model = "ChestShip", price = 7_800, odds = odds(32, 45, 22, 1), wood = rgb(112, 72, 46), metal = rgb(140, 92, 60) },
+		{ model = "ChestCoffin", price = 20_000, odds = odds(18, 40, 36, 6), wood = rgb(62, 84, 92), metal = rgb(160, 110, 66) },
+		{ model = "ChestMinecart", price = 49_000, odds = odds(10, 33, 42, 14, 1), wood = rgb(88, 70, 60), metal = rgb(184, 122, 70) },
+		{ model = "ChestIce", price = 120_000, odds = odds(0, 24, 46, 25, 5), wood = rgb(84, 118, 140), metal = rgb(190, 205, 215) },
+		{ model = "ChestPirate", price = 290_000, odds = odds(0, 14, 43, 34, 8, 1), wood = rgb(104, 50, 40), metal = rgb(205, 170, 90) },
+		{ model = "ChestJellyfish", price = 660_000, odds = odds(0, 8, 37, 38, 13, 4), wood = rgb(44, 92, 100), metal = rgb(190, 200, 210) },
+		{ model = "ChestSafe", price = 1_500_000, odds = odds(0, 0, 29, 45, 20, 5, 1), wood = rgb(58, 66, 52), metal = rgb(170, 180, 120) },
+		{ model = "ChestMushroom", price = 3_200_000, odds = odds(0, 0, 20, 45, 24, 8, 3), wood = rgb(86, 48, 104), metal = rgb(150, 210, 160) },
+		{ model = "ChestCopper", price = 7_000_000, odds = odds(0, 0, 12, 43, 31, 9.5, 4, 0.5), wood = rgb(46, 56, 96), metal = rgb(235, 215, 110) },
+		{ model = "ChestLava", price = 15_000_000, odds = odds(0, 0, 0, 42, 37, 13, 6, 2), wood = rgb(52, 34, 32), metal = rgb(255, 120, 50) },
+		{ model = "ChestSilver", price = 29_000_000, odds = odds(0, 0, 0, 31, 41, 17.25, 8, 2.5, 0.25), wood = rgb(176, 186, 200), metal = rgb(110, 150, 190) },
+		{ model = "ChestLighthouse", price = 55_000_000, odds = odds(0, 0, 0, 20, 44, 21.25, 10, 4, 0.75), wood = rgb(120, 28, 38), metal = rgb(255, 205, 80) },
 	} :: { ChestConfig },
 
 	-- The smithy in the lobby (Lobby.Upgrades.Smithy.Restored)

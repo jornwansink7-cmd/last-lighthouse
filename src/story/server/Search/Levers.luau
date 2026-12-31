@@ -1,5 +1,6 @@
 --!strict
--- Search step "levers" (Config/StorySearch): pull the levers in the order the hint shows; a wrong one resets them all.
+-- Search step "levers" (Config/StorySearch): pull the levers in the order the hint shows. Only when
+-- all of them are down you hear whether it was right; a wrong order resets them all.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -29,7 +30,7 @@ return function(step: StorySearch.Step, folder: Instance, ctx: Context)
 	for _, lever in levers do
 		start[lever] = lever.CFrame
 	end
-	local position = 0
+	local pulled: { BasePart } = {}
 	ctx.progress(0, #order)
 
 	local function tilt(lever: BasePart, on: boolean)
@@ -44,17 +45,26 @@ return function(step: StorySearch.Step, folder: Instance, ctx: Context)
 				return
 			end
 			ctx.sound("Lever", lever.Position)
-			if order[position + 1] == lever then
-				position += 1
-				tilt(lever, true)
-				prompt.Enabled = false
-				ctx.progress(position, #order)
-				if position >= #order then
-					ctx.done()
-				end
+			table.insert(pulled, lever)
+			tilt(lever, true)
+			prompt.Enabled = false
+			ctx.progress(#pulled, #order)
+			if #pulled < #order then
 				return
 			end
-			position = 0
+			local right = true
+			for index, expected in order do
+				right = right and pulled[index] == expected
+			end
+			if right then
+				ctx.done()
+				return
+			end
+			task.wait(settings.checkTime) -- the last one goes down first
+			if not ctx.alive() then
+				return
+			end
+			table.clear(pulled)
 			ctx.progress(0, #order)
 			ctx.say(settings.wrongText)
 			for _, other in levers do
