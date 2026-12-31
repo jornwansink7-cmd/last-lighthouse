@@ -415,8 +415,7 @@ local function loadMap()
 		prompt.Triggered:Connect(function(player: Player)
 			if state == States.Playing and result(player) == "" and extractionEndsAt == 0 and boatLeavesAt == 0 then
 				Remotes.get("StoryText"):FireAllClients(`{player.DisplayName} schiet de vuurpijl af. Houd stand tot de boot er is!`)
-				WorldSound.play("Flare", beacon.Position)
-				runExtraction()
+				runExtraction() -- the rocket: expedition/client/SignalRocketController
 			end
 		end)
 		beaconPrompt = prompt

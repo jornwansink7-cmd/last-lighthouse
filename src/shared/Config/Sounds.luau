@@ -188,7 +188,9 @@ local Sounds = {
 		Rummage = { id = 9117933436, volume = 1, length = 2.2, pitchSpread = 0.08, limit = 3, distance = 60 }, -- a pile has been searched (everyone nearby)
 		ScrapGain = { id = 9116536883, volume = 0.6, length = 0.6, pitch = 1.3, pitchSpread = 0.1, limit = 2, gap = 0.1 }, -- your backpack got fuller
 		BackpackFull = { id = 9114776698, volume = 0.5, length = 1.2, limit = 1, gap = 1 },
-		Flare = { id = 9126102254, volume = 0.3, length = 1.6, pitch = 1.5, limit = 1, distance = 500 }, -- the boat is called
+		-- The signal rocket (Config/SignalRocket): "Fuse", then it goes up and bursts
+		FlareLaunch = { id = 9113079624, volume = 1.6, length = 2.6, pitch = 1.15, limit = 1, distance = 500 },
+		FlareBurst = { id = 9126102254, volume = 0.6, length = 1.6, pitch = 1.5, limit = 1, distance = 600 },
 		BoatHorn = { id = 9119077419, volume = 1, limit = 1, distance = 800 }, -- the boat arrives (lower: it leaves)
 		CountdownTick = { id = 9119734780, volume = 1, length = 0.15, pitch = 0.7, limit = 1 }, -- the last seconds before the boat comes or goes
 		Downed = { id = 9125572110, volume = 1.2, length = 2.2, pitch = 0.9, limit = 2, distance = 120 },

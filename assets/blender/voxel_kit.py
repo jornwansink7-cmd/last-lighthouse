@@ -631,6 +631,7 @@ STORY_COLORS["ExpMapC"] = STORY_COLORS["ExpMapB"] + [  # area 3, the army base: 
     ("MI_CANVAS", "#7E7E58"), ("MI_CANVAS_LIGHT", "#98986E"), ("MI_CANVAS_DARK", "#5E5E40"), ("MI_PLANE", "#8E9890"), ("MI_PLANE_LIGHT", "#AAB4AC"), ("MI_PLANE_DARK", "#6A746E"),
     ("MI_LAB", "#C4CCCC"), ("MI_LAB_LIGHT", "#DCE2E0"), ("MI_LAB_DARK", "#98A2A4"), ("MI_SPECIMEN_GLOW", "#5FD088"), ("MI_SCREEN_GLOW", "#58B8D0"),
 ]
+STORY_COLORS["ExpMapE"] = STORY_COLORS["ExpMapA"] + [("FX_WHITE_GLOW", "#FFF0D0")]  # the signal rocket: the colours of ExpMapA first, so its texture fits
 STORY_COLORS["StoryMapD"] = [  # Story maps, shared by every stage: containers, lanterns, piers, palms, the boat
     ("MS_WOOD", "#7C5838"), ("MS_WOOD_DARK", "#4E3824"), ("MS_WOOD_LIGHT", "#A07C50"), ("MS_WOOD_PALE", "#A89474"), ("MS_GREY", "#8E867A"), ("MS_GREY_DARK", "#5E584E"),
     ("MS_GREY_LIGHT", "#ACA496"), ("MS_IRON", "#50545C"), ("MS_IRON_DARK", "#34363E"), ("MS_RUST", "#8C5434"), ("MS_BRASS", "#C89C48"), ("MS_INSIDE", "#2E241C"),

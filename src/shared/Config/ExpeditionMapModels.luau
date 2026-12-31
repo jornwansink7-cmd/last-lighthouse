@@ -16,6 +16,7 @@ local ExpeditionMapModels = {
 		ExpMapB = "rbxassetid://101416480841561", -- assets/models/expedition/ExpMapB.fbx: factory
 		ExpMapC = "rbxassetid://123848639189666", -- assets/models/expedition/ExpMapC.fbx: army base
 		ExpMapD = "rbxassetid://139023907976706", -- assets/models/expedition/ExpMapD.fbx: jetty, hanging lamps and scum of every map
+		ExpMapE = "", -- assets/models/expedition/ExpMapE.fbx: the signal rocket; after the import: the texture of ExpMapA, its colours are the same
 	} :: { [string]: string },
 	-- which set a model belongs to (not listed = ExpMapA)
 	sets = {} :: { [string]: string },
@@ -47,6 +48,11 @@ local SET_C = { -- assets/blender/expedition_map_shapes_c.py
 	"ArmyGate", "LabVent",
 }
 local SET_D = { "ExpJetty", "ExpJettyPile", "HangLamp", "ScumDark", "ScumFoam" } -- assets/blender/expedition_map_shapes_d.py
+-- assets/blender/expedition_map_shapes_e.py
+local SET_E = { "SignalRocket", "SignalFlame", "SignalStar", "SignalParachute", "SignalSparkRed", "SignalSparkGold", "SignalPuff" }
+for _, id in SET_E do
+	ExpeditionMapModels.sets[id] = "ExpMapE"
+end
 for _, id in SET_D do
 	ExpeditionMapModels.sets[id] = "ExpMapD"
 end
