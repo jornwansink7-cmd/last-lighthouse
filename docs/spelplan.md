@@ -190,7 +190,7 @@ Kansen in procenten:
 ## 6. Attachments: door te winnen in Verdedigen
 
 - Win je een level in Verdedigen, dan krijgt elke speler in de groep **1 willekeurig attachment**, elke keer opnieuw. Verlies je, dan niets. Story-bosses geven er geen meer.
-- Elk level, elke locatie en elke moeilijkheid geeft betere kansen, op de zeldzaamheid én op de tier (`rarityChances` en `tierChances` in `Config/Attachments`: van locatie 1 level 1 gelijkmatig naar locatie 10 level 7). **Goddelijk** (boven Mythisch) krijg je alleen door te winnen op Nightmare: 0,2 tot 3%. De kraai en Eindeloos geven hem niet.
+- Elk level, elke locatie en elke moeilijkheid geeft betere kansen, op de zeldzaamheid én op de tier (`rarityChances` en `tierChances` in `Config/Attachments`: van locatie 1 level 1 gelijkmatig naar locatie 10 level 7). **Goddelijk** (boven Mythisch) krijg je alleen door te winnen op Nightmare: 0,1 tot 1%. Op locatie 1 bestaan Legendarisch, Mythisch en Goddelijk nog niet, en Mythisch win je alleen op Hard en Nightmare. De kraai en Eindeloos geven hem niet.
 - op de **werkbank** zet je ze op je wapens; daarvoor blijven ze in je inventaris.
 - Een attachment past op elk wapen, zolang het slot klopt.
 - Inventaris: maximaal 30. Ontmantelen op de werkbank levert coins op: een vaste prijs per zeldzaamheid en tier, voor iedereen gelijk.
@@ -222,12 +222,12 @@ De bonus is vast per zeldzaamheid en gaat keer de tier (F 1, E 1,08, D 1,16, C 1
 
 | Level | Moeilijkheid | Gewoon | Ongewoon | Zeldzaam | Episch | Legendarisch | Mythisch | Goddelijk | Tier S of hoger |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Locatie 1, level 1 | Normaal | 60 | 28 | 10 | 1,9 | 0,1 | 0 | 0 | 3 |
-| Locatie 1, level 1 | Hard | 30 | 38 | 24 | 7 | 1 | 0 | 0 | 5 |
-| Locatie 1, level 1 | Nightmare | 0 | 24 | 38 | 27 | 10 | 0,8 | 0,2 | 7 |
-| Locatie 10, level 7 | Normaal | 8 | 24 | 36 | 23 | 7,5 | 1,5 | 0 | 17 |
-| Locatie 10, level 7 | Hard | 0 | 8 | 30 | 34 | 20 | 8 | 0 | 25 |
-| Locatie 10, level 7 | Nightmare | 0 | 0 | 14 | 36 | 33 | 14 | 3 | 37 |
+| Locatie 1, level 1 | Normaal | 72 | 22 | 5,5 | 0,5 | 0 | 0 | 0 | 1 |
+| Locatie 1, level 1 | Hard | 50 | 33 | 14 | 3 | 0 | 0 | 0 | 1,7 |
+| Locatie 1, level 1 | Nightmare | 25,3 | 37,4 | 27,3 | 10,1 | 0 | 0 | 0 | 3 |
+| Locatie 10, level 7 | Normaal | 25 | 33 | 28 | 11,5 | 2,5 | 0 | 0 | 7 |
+| Locatie 10, level 7 | Hard | 5 | 22 | 36 | 26 | 9 | 2 | 0 | 12 |
+| Locatie 10, level 7 | Nightmare | 0 | 8 | 30 | 36 | 19 | 6 | 1 | 21 |
 
 ---
 
@@ -337,7 +337,7 @@ Van licht (1) naar zwaar (6); een level neemt hier vier waves uit, ook tussen tw
 
 ## 9. Game mode: Story mode
 
-- **15 stages**, elke stage moeilijker: stage 1 en 2 vragen een wapen van tier F, stage 15 een S met goede attachments of een SS (`StoryStages.powers`), Hard één tier meer en Nightmare twee; de schade stijgt ×1,05 per stage.
+- **15 stages**, elke stage moeilijker: stage 1 en 2 vragen een wapen van tier F, stage 15 een S met goede attachments of een SS (`StoryStages.powers`), Hard één tier meer en Nightmare twee; de schade stijgt ×1,05 per stage. Vijanden lopen er 30% sneller dan hun basissnelheid, en nadat je de aanwijzing hebt komen er op de terugweg nog twee groepjes.
 - Elke stage kan op **Normaal, Hard en Nightmare**. Hard gaat open na Normaal op die stage, Nightmare na Hard; de volgende stage gaat open na Normaal. Hard: één wapentier sterker (×3 HP), ×1,3 schade, ×1,5 coins. Nightmare: twee tiers (×9 HP), ×1,5 schade, ×3 coins, bovenop de stage (`Difficulty.story`). De beloning is vooral de betere kist (hoofdstuk 5).
 - Eén verhaal: vijf mensen (Mara, Bram, Ilse, Tobias en Noor) zijn verdwenen in de storm. Je volgt hun spoor van eiland naar eiland.
 - Elke stage is een eigen kaart met een eigen route. Je komt aan met de boot, leest één zin over waar je bent, en doet een paar **zoekstappen** na elkaar. Voorwerpen liggen elk potje ergens anders.

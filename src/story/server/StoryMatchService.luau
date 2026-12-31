@@ -189,7 +189,8 @@ end
 local function runGroup(enemies: { [string]: number }, points: { Vector3 }, encounter: StoryStages.Encounter?): number
 	local queue: { string } = {}
 	for roleId, count in enemies do
-		for _ = 1, count do
+		local crowd = if StoryStages.crowd.roles[roleId] then StoryStages.crowd.factor else 1
+		for _ = 1, math.floor(count * crowd + 0.5) do
 			table.insert(queue, roleId)
 		end
 	end
@@ -283,6 +284,78 @@ local function startEscort(escort: StoryStages.Escort)
 	end)
 end
 
+-- Spawn points of the zones between the players and the boat: not too close to anyone, closest first.
+-- Empty when everyone is at the boat or nobody is alive.
+local function wayBackPoints(boatPosition: Vector3): { Vector3 }
+	local settings = StoryStages.wayBack
+	local bodies: { Vector3 } = {}
+	local furthest = 0
+	for _, player in Players:GetPlayers() do
+		local root = EnemyAI.playerBody(player)
+		if root then
+			table.insert(bodies, root.Position)
+			furthest = math.max(furthest, (root.Position - boatPosition).Magnitude)
+		end
+	end
+	local zones = map and map:FindFirstChild("Zones")
+	if #bodies == 0 or furthest < settings.boatDistance or not zones then
+		return {}
+	end
+	local found: { { position: Vector3, order: number } } = {}
+	for _, part in zones:GetDescendants() do
+		if part:IsA("BasePart") and part.Parent and part.Parent.Name == "Spawns" then
+			local nearest = math.huge
+			for _, body in bodies do
+				nearest = math.min(nearest, (body - part.Position).Magnitude)
+			end
+			if nearest >= settings.near and nearest <= settings.far then
+				-- Behind the players counts too, but only when there is nothing on their way.
+				local behind = (part.Position - boatPosition).Magnitude > furthest
+				table.insert(found, { position = part.Position, order = nearest + if behind then settings.far else 0 })
+			end
+		end
+	end
+	table.sort(found, function(a, b)
+		return a.order < b.order
+	end)
+	local points: { Vector3 } = {}
+	for index = 1, math.min(#found, settings.points) do
+		table.insert(points, found[index].position)
+	end
+	return points
+end
+
+-- Every stage without its own escort: a few small groups while the players run back to the boat.
+local function startWayBack()
+	local settings = StoryStages.wayBack
+	local hull = boatPrompt and boatPrompt.Parent
+	if not hull or not hull:IsA("BasePart") then
+		return
+	end
+	local names: { [string]: string } = config.names or {}
+	local enemies: { [string]: number } = { Walker = settings.walkers }
+	for _, roleId in settings.extraRoles do
+		if names[roleId] then
+			enemies[roleId] = 1
+			break
+		end
+	end
+	local match = matchToken
+	task.spawn(function()
+		task.wait(settings.firstAfter)
+		for _ = 1, settings.groups do
+			if matchToken ~= match or state ~= States.Playing then
+				return
+			end
+			local points = wayBackPoints(hull.Position)
+			if #points > 0 then
+				runGroup(enemies, points, nil)
+			end
+			task.wait(settings.interval)
+		end
+	end)
+end
+
 -- The stage's clue is found: show it, open the boat.
 local function clueReached()
 	clueFound = true
@@ -290,6 +363,8 @@ local function clueReached()
 	storyText(if replay then replay.clueText else config.clueText or config.clue or "Je vindt een aanwijzing")
 	if config.escort then
 		startEscort(config.escort)
+	else
+		startWayBack()
 	end
 	if boatPrompt then
 		boatPrompt.Enabled = true

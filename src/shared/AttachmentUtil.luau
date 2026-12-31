@@ -81,7 +81,8 @@ function AttachmentUtil.chances(location: number, difficultyId: string, level: n
 	local total = 0
 	for index, rarityId in Attachments.rarityOrder do
 		local up = math.max(index - better + 1, 0)
-		result[rarityId] = if index > last then 0 else base[rarityId] * (luck or 1) ^ (Attachments.luckStep * up)
+		local tooEarly = location < (Attachments.rarityFromLocation[rarityId] or 1)
+		result[rarityId] = if index > last or tooEarly then 0 else base[rarityId] * (luck or 1) ^ (Attachments.luckStep * up)
 		total += result[rarityId]
 	end
 	for rarityId, chance in result do

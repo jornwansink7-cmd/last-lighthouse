@@ -34,6 +34,7 @@ export type Scaling = {
 	damage: number, -- enemy and boss damage
 	coins: number, -- coins per kill
 	speed: number?, -- enemy walk speed (default 1)
+	topSpeed: number?, -- studs per second: `speed` makes nobody faster than this
 }
 
 local Power = require(script.Parent.Power)

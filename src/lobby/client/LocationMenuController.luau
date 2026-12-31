@@ -74,7 +74,9 @@ local function chanceRows(location: number, difficultyId: string, level: number,
 					table.insert(names, Difficulty.list[otherId].displayName)
 				end
 			end
-			value = `alleen {table.concat(names, " en ")}`
+			value = if #names > 0
+				then `alleen {table.concat(names, " en ")}`
+				else `vanaf locatie {Attachments.rarityFromLocation[rarityId] or 1}`
 		end
 		table.insert(rows, { text = rarity.displayName, value = value, color = rarity.color, muted = chance <= 0, gem = true })
 	end

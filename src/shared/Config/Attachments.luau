@@ -109,30 +109,33 @@ local Attachments = {
 	-- The tier, rolled apart from the rarity:
 	tierChances = {
 		Normal = {
-			first = { F = 34, E = 24, D = 17, C = 11, B = 7, A = 4, S = 2, SS = 0.8, SSS = 0.2 },
-			last = { F = 8, E = 12, D = 15, C = 18, B = 17, A = 13, S = 9, SS = 5.5, SSS = 2.5 },
+			first = { F = 40, E = 26, D = 17, C = 9, B = 5, A = 2, S = 0.8, SS = 0.2, SSS = 0 },
+			last = { F = 20, E = 20, D = 19, C = 16, B = 11, A = 7, S = 4.2, SS = 2, SSS = 0.8 },
 		},
 		Hard = {
-			first = { F = 26, E = 23, D = 18, C = 13, B = 9, A = 6, S = 3.3, SS = 1.3, SSS = 0.4 },
-			last = { F = 3, E = 7, D = 12, C = 17, B = 19, A = 17, S = 13, SS = 8, SSS = 4 },
+			first = { F = 32, E = 26, D = 18, C = 12, B = 7, A = 3.3, S = 1.3, SS = 0.4, SSS = 0 },
+			last = { F = 10, E = 14, D = 18, C = 19, B = 16, A = 11, S = 7, SS = 3.5, SSS = 1.5 },
 		},
 		Nightmare = {
-			first = { F = 18, E = 20, D = 19, C = 16, B = 12, A = 8, S = 4.5, SS = 1.9, SSS = 0.6 },
-			last = { F = 0, E = 2, D = 7, C = 14, B = 19, A = 21, S = 18, SS = 12, SSS = 7 },
+			first = { F = 24, E = 24, D = 20, C = 15, B = 9, A = 5, S = 2.2, SS = 0.7, SSS = 0.1 },
+			last = { F = 3, E = 7, D = 13, C = 19, B = 20, A = 17, S = 12, SS = 6, SSS = 3 },
 		},
 	} :: { [string]: Rising },
+	-- The best rarities do not exist yet in the first locations, on any difficulty (they get chance 0 there).
+	rarityFromLocation = { Legendary = 2, Mythic = 2, Divine = 2 } :: { [string]: number },
+	-- Mythic only on Hard and Nightmare, Divine only on Nightmare.
 	rarityChances = {
 		Normal = {
-			first = { Common = 60, Uncommon = 28, Rare = 10, Epic = 1.9, Legendary = 0.1, Mythic = 0, Divine = 0 },
-			last = { Common = 8, Uncommon = 24, Rare = 36, Epic = 23, Legendary = 7.5, Mythic = 1.5, Divine = 0 },
+			first = { Common = 72, Uncommon = 22, Rare = 5.5, Epic = 0.5, Legendary = 0, Mythic = 0, Divine = 0 },
+			last = { Common = 25, Uncommon = 33, Rare = 28, Epic = 11.5, Legendary = 2.5, Mythic = 0, Divine = 0 },
 		},
 		Hard = {
-			first = { Common = 30, Uncommon = 38, Rare = 24, Epic = 7, Legendary = 1, Mythic = 0, Divine = 0 },
-			last = { Common = 0, Uncommon = 8, Rare = 30, Epic = 34, Legendary = 20, Mythic = 8, Divine = 0 },
+			first = { Common = 50, Uncommon = 33, Rare = 14, Epic = 3, Legendary = 0, Mythic = 0, Divine = 0 },
+			last = { Common = 5, Uncommon = 22, Rare = 36, Epic = 26, Legendary = 9, Mythic = 2, Divine = 0 },
 		},
 		Nightmare = {
-			first = { Common = 0, Uncommon = 24, Rare = 38, Epic = 27, Legendary = 10, Mythic = 0.8, Divine = 0.2 },
-			last = { Common = 0, Uncommon = 0, Rare = 14, Epic = 36, Legendary = 33, Mythic = 14, Divine = 3 },
+			first = { Common = 25, Uncommon = 37, Rare = 27, Epic = 10, Legendary = 1, Mythic = 0, Divine = 0 },
+			last = { Common = 0, Uncommon = 8, Rare = 30, Epic = 36, Legendary = 19, Mythic = 6, Divine = 1 },
 		},
 	} :: { [string]: Rising },
 	endlessLevel = 4, -- endless mode has no levels: its attachments use the chances of this one

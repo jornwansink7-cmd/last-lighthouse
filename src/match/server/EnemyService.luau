@@ -311,7 +311,11 @@ function EnemyService.spawn(roleId: string, position: Vector3?, heldFacing: Vect
 		light.Shadows = false
 		light.Parent = root
 	end
-	model:SetAttribute(GameState.EnemyAttributes.BaseWalkSpeed, config.walkSpeed * (scaling.speed or 1))
+	local walkSpeed = config.walkSpeed * (scaling.speed or 1)
+	if scaling.topSpeed then
+		walkSpeed = math.min(walkSpeed, math.max(scaling.topSpeed, config.walkSpeed))
+	end
+	model:SetAttribute(GameState.EnemyAttributes.BaseWalkSpeed, walkSpeed)
 	EnemyAI.place(enemy)
 	model.Parent = folder
 	CollectionService:AddTag(model, ENEMY_TAG)

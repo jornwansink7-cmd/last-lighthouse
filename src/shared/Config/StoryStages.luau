@@ -58,7 +58,7 @@ local StoryStages = {
 	-- (Legendary) and almost a whole tier (Mythic), so on some stages they replace a better weapon.
 	powers = {
 		0, 0.35, -- F
-		1.25, -- E
+		1.1, -- E (in the mud you cannot run away from anyone)
 		1.9, -- E with very good attachments, or D
 		2.15, -- D
 		2.95, -- D with good attachments, or C
@@ -73,6 +73,24 @@ local StoryStages = {
 	-- Every next stage multiplies this once more (stage 1 = 1, stage 15 = the 14th power).
 	coinsPerStage = 1.832, -- stage 15: x4,800
 	damagePerStage = 1.05, -- stage 15: x2 (players keep about 100 HP and do not respawn)
+	enemySpeed = 1.3, -- enemies walk this much faster than in Config/Enemies
+	enemyTopSpeed = 16.5, -- studs per second: that makes nobody faster than this (a player walks 16)
+	-- Every group (zones, search steps, the way back) has this many times the ordinary enemies. Not the
+	-- Runners: they are as fast as a player, more of them left a tier E weapon no chance on stage 3.
+	crowd = { factor = 1.35, roles = { Walker = true, Flyer = true } :: { [string]: boolean } },
+	-- When the clue is found, groups come between the players and the boat, from the spawn points of the
+	-- zones (a stage with its own `escort` has that instead). `extraRoles`: the first one the stage has.
+	wayBack = {
+		groups = 2,
+		firstAfter = 3, -- seconds
+		interval = 12, -- seconds
+		walkers = 2,
+		extraRoles = { "Runner", "Flyer", "Spitter" },
+		near = 25, -- studs from the nearest player at least
+		far = 90, -- and at most
+		points = 3, -- the closest spawn points that fit
+		boatDistance = 22, -- no more groups when everyone is this close to the boat
+	},
 	huntRange = 140, -- studs: on an island enemies come for players this far away (no lighthouse goal)
 	boatPartName = "Hull", -- part in Map.Boat with the "Wegvaren" prompt
 	promptDistance = 10, -- studs
@@ -956,6 +974,8 @@ function StoryStages.scaling(stage: number, difficultyId: string): Difficulty.Sc
 		health = Power.factor(StoryStages.power(stage, difficultyId)),
 		damage = StoryStages.damagePerStage ^ (stage - 1) * difficulty.damage,
 		coins = StoryStages.coinsPerStage ^ (stage - 1) * difficulty.coins,
+		speed = StoryStages.enemySpeed,
+		topSpeed = StoryStages.enemyTopSpeed,
 	}
 end
 
