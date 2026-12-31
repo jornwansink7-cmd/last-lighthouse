@@ -12,7 +12,8 @@ export type Restarts = {
 local Restarts: Restarts = {
 	-- 31-12-2026: the maker of the game went first (10:39), everyone else followed the same day. The maker
 	-- keeps that new start: their data was already under number 1.
-	everyone = 1,
+	-- Later on 31-12-2026, with the new Story difficulty: everyone once more, the maker too.
+	everyone = 2,
 	players = {},
 }
 
