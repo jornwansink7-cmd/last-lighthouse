@@ -162,7 +162,7 @@ Goedgekeurd 30-12-2026. Er wordt niets geloot in de winkel zelf. Waarden in `Con
 - Met coins koop je bij de smid alleen de kist van de hoogste stage die je hebt gehaald. De kansen staan er altijd bij.
 - Een kist geeft altijd één wapen: eerst wordt de tier geloot (tabel), dan een wapen dat in die tier bestaat (elk evenveel kans).
 - Nieuw wapen: je krijgt het erbij. Hogere tier dan je had: je wapen wordt beter, attachments blijven erop. Dezelfde of een lagere tier: dubbel, je krijgt 10% van de kistprijs terug.
-- Een kist die je op Hard of Nightmare verdient, heeft betere kansen: 25% (Hard) of 50% (Nightmare) kans dat het wapen één tier hoger is dan de tabel. Die kisten zijn niet te koop.
+- Een kist die je op Hard of Nightmare verdient, heeft betere kansen: 10% (Hard) of 25% (Nightmare) kans dat het wapen één tier hoger is dan de tabel. Die kisten zijn niet te koop.
 - Openen gebeurt op het aambeeld: de spooksmid slaat het slot kapot, er komt gloeiend metaal uit en hij smeedt het. Bij elke klap kan de kleur een tier omhoog springen; pas aan het eind zie je waar het stopt. Dan sist het in het water en zweeft het wapen in beeld met naam, tier en nieuw, beter of dubbel. Hoe beter de tier, hoe groter: A vlammen en een witte flits, S bliksem en vuurwerk, SS donker met een schuddend beeld, SSS een lichtzuil door het dak. Overslaan kan met een klik.
 
 Kansen in procenten:
