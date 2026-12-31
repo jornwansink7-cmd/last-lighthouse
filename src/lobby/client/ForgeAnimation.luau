@@ -14,7 +14,7 @@ local TweenService = game:GetService("TweenService")
 
 local ChestUtil = require(ReplicatedStorage.Shared.ChestUtil)
 local Chests = require(ReplicatedStorage.Shared.Config.Chests)
-local ChestModels = require(script.Parent.ChestModels)
+local ChestModels = require(ReplicatedStorage.Shared.ChestModels)
 local GhostSmith = require(script.Parent.GhostSmith)
 local Controls = require(ReplicatedStorage.Shared.Controls)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)

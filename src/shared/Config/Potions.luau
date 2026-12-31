@@ -70,7 +70,7 @@ local Potions = {
 	} :: { [string]: SizeConfig },
 
 	-- What they do
-	luck = 1.5, -- Defense: times DefenseLevels.attachmentLuck
+	luck = 1.5, -- Defense: see Attachments.luckFrom
 	extraChest = 0.5, -- Story on the highest difficulty: chance of a second chest
 	coinBonus = 0.5,
 	scrapBonus = 0.5,

@@ -189,12 +189,12 @@ local function startPause()
 	end)
 end
 
--- An attachment with the chances of a difficulty (`luck`: see AttachmentUtil.chances). With a full inventory it is dismantled for coins at once.
-local function giveAttachment(player: Player, locationId: string, difficultyId: string, luck: number?, top: string?)
+-- An attachment with the chances of this level (nil = endless) and difficulty. With a full inventory it is dismantled for coins at once.
+local function giveAttachment(player: Player, locationId: string, difficultyId: string, level: number?, top: string?)
 	if not DataService.isLoaded(player) then
 		return
 	end
-	local rolled = AttachmentUtil.roll(DefenseProgress.locationIndex(locationId) or 1, difficultyId, random, (luck or 1) * PotionService.luck(player), top)
+	local rolled = AttachmentUtil.roll(DefenseProgress.locationIndex(locationId) or 1, difficultyId, level, random, PotionService.luck(player), top)
 	local stored, scrapCoins = DataService.grantAttachment(player, rolled)
 	local reward: AttachmentUtil.Reward = { attachment = stored or rolled, scrapCoins = scrapCoins }
 	player:SetAttribute(GameState.PlayerAttributes.MatchAttachment, AttachmentUtil.encodeReward(reward))
@@ -212,7 +212,7 @@ local function saveWin()
 		DataService.addCoins(player, PotionService.coins(player, bonus))
 		local unlocked = DataService.markDefenseLevel(player, locationId, difficultyId, level)
 		player:SetAttribute(GameState.PlayerAttributes.MatchUnlocks, table.concat(unlocked, "\n"))
-		giveAttachment(player, locationId, difficultyId, DefenseLevels.list[level].attachmentLuck)
+		giveAttachment(player, locationId, difficultyId, level)
 	end
 	QuestProgressService.countAll("DefenseWin")
 	if difficultyId ~= "Normal" then

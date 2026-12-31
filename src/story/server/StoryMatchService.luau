@@ -158,7 +158,7 @@ local function endMatch(result: string)
 			-- The chest of this stage, every time it is won; it waits at the smithy on the island.
 			local chestDifficulty, chests = PotionService.chest(player, difficultyId, ChestUtil.clearReward(stage, first))
 			DataService.addChests(player, stage, chestDifficulty, chests)
-			table.insert(unlocked, `Je krijgt {if chests > 1 then `{chests}× ` else ""}{ChestUtil.displayName(stage, chestDifficulty)}. Open {if chests > 1 then "ze" else "hem"} bij de smid op je eiland!`)
+			player:SetAttribute(PlayerAttr.MatchChest, ChestUtil.encodeReward({ stage = stage, difficultyId = chestDifficulty, count = chests }))
 			player:SetAttribute(PlayerAttr.MatchUnlocks, table.concat(unlocked, "\n"))
 		end
 		QuestProgressService.countAll("StoryWin")
@@ -492,6 +492,7 @@ local function startMatch()
 	startObjectives()
 	for _, player in Players:GetPlayers() do
 		player:SetAttribute(PlayerAttr.MatchUnlocks, "")
+		player:SetAttribute(PlayerAttr.MatchChest, "")
 		player:SetAttribute(PlayerAttr.Untargetable, false)
 		task.spawn(function()
 			player:LoadCharacterAsync()

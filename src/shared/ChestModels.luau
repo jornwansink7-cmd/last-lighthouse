@@ -1,6 +1,6 @@
 --!strict
--- The voxel chests (Config/Chests `model`, parts in LobbyMeshParts) for the forging animation and the
--- chest menu. A chest loads once and is kept; without it the callers show their simple shapes.
+-- The voxel chests (Config/Chests `model`, parts in LobbyMeshParts) for the forging animation, the
+-- chest menu and the end screen of Story. A chest loads once and is kept; without it the callers show their simple shapes.
 -- Parts whose name starts with "Lid" turn around the hinge, the others are the body.
 
 local ContentProvider = game:GetService("ContentProvider")
@@ -8,7 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Chests = require(ReplicatedStorage.Shared.Config.Chests)
 local LobbyMeshParts = require(ReplicatedStorage.Shared.Config.LobbyMeshParts)
-local LobbyModelBuilder = require(script.Parent.LobbyModelBuilder)
+local MapModelBuilder = require(ReplicatedStorage.Shared.MapModelBuilder)
 local ModelWindow = require(ReplicatedStorage.Shared.ModelWindow)
 
 export type Piece = { part: BasePart, offset: Vector3 } -- offset of its middle from the floor of the chest (body) or from the hinge (lid)
@@ -25,12 +25,11 @@ function ChestModels.load(stage: number, timeout: number): boolean
 	if not loaded[stage] and not loading[stage] and not failed[stage] then
 		loading[stage] = true
 		task.spawn(function()
-			local model = Instance.new("Model")
-			local ok, result = (pcall :: any)(LobbyModelBuilder.build, Chests.list[stage].model, CFrame.identity, Chests.texture)
+			local ok, result = pcall(MapModelBuilder.place, LobbyMeshParts :: any, Chests.list[stage].model, CFrame.identity, Chests.texture)
 			if ok then
-				for _, part in result do
-					part.CastShadow = false
-					part.Parent = model
+				local model: Model = result
+				for _, part in model:GetChildren() do
+					(part :: BasePart).CastShadow = false
 				end
 				ContentProvider:PreloadAsync({ model }) -- otherwise it shows up in pieces
 				loaded[stage] = model

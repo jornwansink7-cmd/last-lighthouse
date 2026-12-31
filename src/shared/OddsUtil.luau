@@ -31,6 +31,7 @@ export type Sheet = { intro: string, columns: { Column }, rows: { Row }, note: s
 
 local OddsUtil = {}
 
+local LUCK_LOCATIONS = { 1, 5, 10 } -- the columns of OddsUtil.luck
 local ROUNDED = "Percentages zijn afgerond."
 
 -- 4.5 -> "4,5%"; two decimals, more when it is a very small chance.
@@ -78,8 +79,8 @@ function OddsUtil.chest(stage: number, difficultyId: string, refund: string): Sh
 	}
 end
 
-local function bonusText(low: number, high: number): string
-	return `{math.floor(low * 100 + 0.5)}–{math.floor(high * 100 + 0.5)}%`
+local function bonusText(bonus: number): string
+	return `{(string.gsub(tostring(math.floor(bonus * 1000 + 0.5) / 10), "%.", ","))}%`
 end
 
 -- What the crow makes of an attachment of this rarity.
@@ -111,17 +112,17 @@ function OddsUtil.reroll(rarityId: string, mode: string): Sheet
 				color = rarity.color,
 				cells = {
 					chances[id] or 0,
-					bonusText(rarity.minBonus, rarity.maxBonus),
-					if rarity.secondBonus then bonusText(rarity.minBonus * Attachments.mythicFactor, rarity.maxBonus * Attachments.mythicFactor) else "–",
+					bonusText(rarity.bonus),
+					if rarity.secondBonus then bonusText(rarity.bonus * Attachments.mythicFactor) else "–",
 				},
 			})
 		end
 		table.insert(rows, { name = "Samen", cells = { 100, "", "" }, total = true })
 		return {
-			intro = `Je attachment is nu {name}. Je krijgt een nieuwe zeldzaamheid met een nieuwe bonus; de tier en de soort blijven.`,
+			intro = `Je attachment is nu {name}. Je krijgt een nieuwe zeldzaamheid met de vaste bonus die daarbij hoort; de tier en de soort blijven.`,
 			columns = { { title = "Kans" }, { title = "Bonus" }, { title = "Tweede bonus" } },
 			rows = rows,
-			note = `Elk heel procent bonus tussen de twee getallen is even waarschijnlijk (de tweede bonus is de helft van zo'n worp, afgerond), en telt daarna keer je tier. De uitkomst blijft altijd, ook als hij slechter is. {ROUNDED}`,
+			note = `De bonus is voor elke zeldzaamheid altijd gelijk en telt daarna keer je tier. De uitkomst blijft altijd, ook als hij slechter is. {ROUNDED}`,
 		}
 	end
 	local columns: { Column } = {}
@@ -180,21 +181,19 @@ function OddsUtil.enchant(): Sheet
 	}
 end
 
--- The luck potion in Defense: without -> with, for the three groups of locations. `level` 1-7, or one
+-- The luck potion in Defense: without -> with, for three of the ten locations (LUCK_LOCATIONS). `level` 1-7, or one
 -- more for endless mode (there `difficultyId` is that of the wave, see Config/Endless).
 function OddsUtil.luck(difficultyId: string, level: number): Sheet
 	local config = DefenseLevels.list[level]
-	local luck = if config then config.attachmentLuck else 1
+	local playedLevel = if config then level else nil
 	local top = if config then nil else Endless.topRarity
 	local columns: { Column } = {}
 	local tables: { { [string]: number } } = {}
-	local first = 1
-	for _, group in Attachments.chanceGroups do
-		table.insert(columns, { title = `Loc. {first}–{group.lastLocation}` })
+	for _, location in LUCK_LOCATIONS do
+		table.insert(columns, { title = `Locatie {location}` })
 		table.insert(columns, { title = "met drank" })
-		table.insert(tables, AttachmentUtil.chances(first, difficultyId, luck, top))
-		table.insert(tables, AttachmentUtil.chances(first, difficultyId, luck * Potions.luck, top))
-		first = group.lastLocation + 1
+		table.insert(tables, AttachmentUtil.chances(location, difficultyId, playedLevel, nil, top))
+		table.insert(tables, AttachmentUtil.chances(location, difficultyId, playedLevel, Potions.luck, top))
 	end
 	local rows: { Row } = {}
 	for _, id in Attachments.rarityOrder do
@@ -206,17 +205,19 @@ function OddsUtil.luck(difficultyId: string, level: number): Sheet
 	end
 	table.insert(rows, { name = "Samen", cells = { 100, 100, 100, 100, 100, 100 }, total = true })
 	local tiers = {}
+	local firstTiers = AttachmentUtil.tierChances(LUCK_LOCATIONS[1], difficultyId, playedLevel)
+	local lastTiers = AttachmentUtil.tierChances(LUCK_LOCATIONS[#LUCK_LOCATIONS], difficultyId, playedLevel)
 	for _, tierId in WeaponTiers.order do
-		table.insert(tiers, `{tierId} {OddsUtil.percent(Attachments.tierChances[difficultyId][tierId])}`)
+		table.insert(tiers, `{tierId} {OddsUtil.percent(firstTiers[tierId])} tot {OddsUtil.percent(lastTiers[tierId])}`)
 	end
 	local where = if config
-		then `Win je een level, dan krijg je één attachment. Dit is de kans per zeldzaamheid op {Difficulty.list[difficultyId].displayName}, level {level}.`
+		then `Win je een level, dan krijg je één attachment. Dit is de kans per zeldzaamheid op {Difficulty.list[difficultyId].displayName}, level {level}. Elke locatie en elk level geeft betere kansen.`
 		else `In Eindeloos krijg je er een na elke {Endless.attachmentEvery} waves: eerst met de kansen van Normaal, dan Hard, daarna steeds Nightmare. Nu zie je {Difficulty.list[difficultyId].displayName}.`
 	return {
 		intro = where,
 		columns = columns,
 		rows = rows,
-		note = `De drank verandert de tier niet: {table.concat(tiers, ", ")}. Ook elk van de {#Attachments.slotOrder} soorten blijft even waarschijnlijk. {ROUNDED}`,
+		note = `De drank verandert de tier niet (locatie 1 tot 10): {table.concat(tiers, ", ")}. Ook elk van de {#Attachments.slotOrder} soorten blijft even waarschijnlijk. {ROUNDED}`,
 	}
 end
 

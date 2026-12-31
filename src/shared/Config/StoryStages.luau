@@ -56,6 +56,7 @@ local StoryStages = {
 	-- (F) at stage 1 it goes up evenly to this.
 	lastPower = 6, -- S
 	-- Every next stage multiplies this once more (stage 1 = 1, stage 15 = the 14th power).
+	coinsPerStage = 1.832, -- stage 15: x4,800
 	damagePerStage = 1.05, -- stage 15: x2 (players keep about 100 HP and do not respawn)
 	huntRange = 140, -- studs: on an island enemies come for players this far away (no lighthouse goal)
 	boatPartName = "Hull", -- part in Map.Boat with the "Wegvaren" prompt
@@ -939,7 +940,7 @@ function StoryStages.scaling(stage: number, difficultyId: string): Difficulty.Sc
 	return {
 		health = Power.factor(StoryStages.power(stage, difficultyId)),
 		damage = StoryStages.damagePerStage ^ (stage - 1) * difficulty.damage,
-		coins = Power.coins(StoryStages.power(stage, Difficulty.default)) * difficulty.coins,
+		coins = StoryStages.coinsPerStage ^ (stage - 1) * difficulty.coins,
 	}
 end
 

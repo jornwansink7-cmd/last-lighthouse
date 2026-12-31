@@ -2,8 +2,8 @@
 -- The crow trader (Kraai-handelaar) at the Kraaienmarkt (upgrade 5): rolls an attachment again for
 -- Schroot. A real gamble: the new result always stays, better or worse. The slot never changes.
 --   Tier   = a new tier (tierChances), the bonus itself stays.
---   Rarity = a new rarity, a step up or down from the current one (rarityShift), with a new bonus
---            in that rarity's range (and the Mythic second bonus, or without it).
+--   Rarity = a new rarity, a step up or down from the current one (rarityShift), with the fixed
+--            bonus of that rarity (and the Mythic second bonus, or without it).
 --   Both   = both at once, a bit cheaper than the two apart (bothFactor).
 -- Rules in shared/AttachmentUtil (reroll), the server side in lobby/server/RerollService.
 

@@ -1,5 +1,5 @@
 --!strict
--- Coins that do not come from enemies (lucky wheel, dismantling an attachment, the treasure in Story)
+-- Coins that do not come from enemies (lucky wheel, the treasure in Story; not dismantling an attachment, that has fixed prices)
 -- grow along with what an enemy gives, so they stay worth it. Amounts in Config are for a new player;
 -- `factor` says how much more a kill gives at the furthest place this player has won. The lucky wheel
 -- counts in won matches instead: `win`.

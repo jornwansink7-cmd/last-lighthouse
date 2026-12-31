@@ -29,6 +29,7 @@ local TOP = 94 -- under the title
 local SLOT_COLUMN = 220
 local SLOT_ROW = 62
 local INFO_COLUMN = 440
+local PRICE_COLUMN = 112 -- in a rarity row: what dismantling gives
 local RARITY_ROW = 42
 local SIDE = math.rad(90) -- weapons from the side, muzzle to the right
 
@@ -128,6 +129,8 @@ local function renderInfo()
 	slotTitle.Text = slot.displayName
 	summaryLabel.Text = slot.summary
 
+	-- What you see is the bonus and the price in the chosen tier.
+	local factor = Attachments.tierFactors[selectedTier] or 1
 	PostKit.clear(rarityRows)
 	for index, rarityId in Attachments.rarityOrder do
 		local rarity = Attachments.rarities[rarityId]
@@ -137,14 +140,17 @@ local function renderInfo()
 		local name = PostKit.text(row, "Name", if slot.neuter then rarity.displayName else rarity.deName, 18, colors.ink)
 		name.Position = UDim2.fromOffset(42, 0)
 		name.Size = UDim2.new(0, 116, 1, 0)
-		local bonus = AttachmentUtil.rangeText(slot.stat, rarity.minBonus, rarity.maxBonus)
+		local bonus = AttachmentUtil.bonusText(slot.stat, rarity.bonus * factor)
 		if rarity.secondBonus then
-			local factor = Attachments.mythicFactor
-			bonus ..= "\n" .. AttachmentUtil.rangeText(slot.mythicStat, rarity.minBonus * factor, rarity.maxBonus * factor)
+			bonus ..= "\n" .. AttachmentUtil.bonusText(slot.mythicStat, rarity.bonus * Attachments.mythicFactor * factor)
 		end
 		local text = PostKit.text(row, "Bonus", bonus, if rarity.secondBonus then 15 else 17, colors.ink)
 		text.Position = UDim2.fromOffset(164, 0)
-		text.Size = UDim2.new(1, -172, 1, 0)
+		text.Size = UDim2.new(1, -172 - PRICE_COLUMN, 1, 0)
+		local price = PostKit.text(row, "Price", `{UiKit.formatNumber(Attachments.scrapCoins[rarityId][selectedTier])} coins`, 15, colors.inkMuted)
+		price.Position = UDim2.new(1, -PRICE_COLUMN - 10, 0, 0)
+		price.Size = UDim2.new(0, PRICE_COLUMN, 1, 0)
+		price.TextXAlignment = Enum.TextXAlignment.Right
 		row.Activated:Connect(function()
 			selectedRarity = rarityId
 			render()
@@ -173,7 +179,6 @@ local function renderInfo()
 			render()
 		end)
 	end
-	local factor = Attachments.tierFactors[selectedTier] or 1
 	local glows = if WeaponTiers.list[selectedTier].glow then "Het gekleurde deel gloeit." else "Het gloeit vanaf tier B."
 	tierText.Text = `Tier {selectedTier}: de bonus ×{string.gsub(string.format("%.2f", factor), "%.?0+$", "")}. {glows}`
 end
@@ -223,12 +228,12 @@ local function build(): ScreenGui
 	end
 	slotTitle = infoLine("SlotTitle", "", 30, colors.red, TOP - 2, 34, true)
 	summaryLabel = PostKit.paragraph(paper, "Summary", 17, colors.ink, UDim2.fromOffset(infoX, TOP + 36), UDim2.fromOffset(INFO_COLUMN, 42))
-	infoLine("RarityHeader", "Bonus per rarity (klik voor de kleur)", 16, colors.inkMuted, TOP + 86, 22)
+	infoLine("RarityHeader", "Bonus en wat ontmantelen geeft, in de gekozen tier", 16, colors.inkMuted, TOP + 86, 22)
 	local rarityTop = TOP + 114
 	local rarityHeight = #Attachments.rarityOrder * (RARITY_ROW + 5)
 	rarityRows = container("Rarities", infoX, rarityTop, INFO_COLUMN, rarityHeight)
 	local tierTop = rarityTop + rarityHeight + 14
-	infoLine("TierHeader", "Tier: maakt de bonus sterker", 16, colors.inkMuted, tierTop, 22)
+	infoLine("TierHeader", "Tier: klik om bonus en prijs te zien", 16, colors.inkMuted, tierTop, 22)
 	tierRow = container("Tiers", infoX, tierTop + 30, INFO_COLUMN, 30)
 	tierText = infoLine("TierText", "", 17, colors.ink, tierTop + 68, 24)
 

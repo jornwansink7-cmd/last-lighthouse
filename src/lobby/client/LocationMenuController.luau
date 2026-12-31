@@ -61,16 +61,16 @@ local function previousLocation(locationId: string): DefenseLocations.LocationCo
 end
 
 -- One row per rarity: its chance for this level, or on which difficulties you can get it.
-local function chanceRows(location: number, difficultyId: string, luck: number): { ChartMenu.ListRow }
+local function chanceRows(location: number, difficultyId: string, level: number, luck: number): { ChartMenu.ListRow }
 	local rows: { ChartMenu.ListRow } = {}
 	for _, rarityId in Attachments.rarityOrder do
 		local rarity = Attachments.rarities[rarityId]
-		local chance = AttachmentUtil.chances(location, difficultyId, luck)[rarityId]
+		local chance = AttachmentUtil.chances(location, difficultyId, level, luck)[rarityId]
 		local value = OddsUtil.percent(chance)
 		if chance <= 0 then
 			local names = {}
 			for _, otherId in Difficulty.order do
-				if AttachmentUtil.chances(location, otherId)[rarityId] > 0 then
+				if AttachmentUtil.chances(location, otherId, level)[rarityId] > 0 then
 					table.insert(names, Difficulty.list[otherId].displayName)
 				end
 			end
@@ -173,7 +173,7 @@ local function refresh()
 		local lucky = PotionUtil.decode(player:GetAttribute(PlayerAttr.Potion)).kind == "Luck"
 		chart.listTitle.Text = "Beloning als je wint"
 		chart.listNote.Text = `+{math.floor(levelConfig.winBonus * 100 + 0.5)}% coins en 1 attachment, {if lucky then "met Geluksdrank" else `kans op {difficulty.displayName}`}:`
-		chart.setList(chanceRows(DefenseProgress.locationIndex(selectedLocation) or 1, selectedDifficulty, levelConfig.attachmentLuck * (if lucky then Potions.luck else 1)))
+		chart.setList(chanceRows(DefenseProgress.locationIndex(selectedLocation) or 1, selectedDifficulty, selectedLevel, if lucky then Potions.luck else 1))
 	end
 
 	chart.setTheme("Defense", not unlocked)

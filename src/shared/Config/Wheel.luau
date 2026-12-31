@@ -38,7 +38,7 @@ local Wheel = {
 		{ id = "Jackpot", kind = "Scrap", amount = 500, percent = 1, text = "Jackpot: 500 Schroot", short = { "JACKPOT", "Schroot" }, color = GOLD, light = true },
 	} :: { Prize },
 	attachmentRarity = "Rare", -- key in Config/Attachments.rarities
-	attachmentDifficulty = "Normal", -- its tier is drawn with Attachments.tierChances of this difficulty
+	attachmentPlace = { location = 2, level = 1, difficulty = "Normal" }, -- its tier is drawn with the chances of this level (AttachmentUtil.tierChances)
 
 	cooldown = 5, -- seconds between two spins of one player (the wheel is still turning)
 	distance = 16, -- studs from the wheel the server accepts

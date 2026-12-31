@@ -153,6 +153,7 @@ function StoryHudController:Start()
 	refresh()
 	ReplicatedStorage.AttributeChanged:Connect(refresh)
 	player:GetAttributeChangedSignal(PlayerAttr.MatchUnlocks):Connect(refresh)
+	player:GetAttributeChangedSignal(PlayerAttr.MatchChest):Connect(refresh)
 	Remotes.get("StoryText").OnClientEvent:Connect(showStoryText)
 end
 

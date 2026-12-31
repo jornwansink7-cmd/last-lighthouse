@@ -3,6 +3,7 @@
 -- kopen" at the frog).
 --   Left: the five potions (Config/Potions); click one to choose it.
 --   Right: what it does, and three bottles with how long they work and what they cost.
+--   The large bottle also has a green button to buy it with Robux (Config/Shop, `potion`).
 --   Under it: the potion you have now. Buying another kind throws that one away: the button asks first.
 -- Only asks the server ("BuyPotion"); the new potion comes back in the Potion attribute.
 
@@ -18,11 +19,15 @@ local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local Potions = require(ReplicatedStorage.Shared.Config.Potions)
 local PotionUtil = require(ReplicatedStorage.Shared.PotionUtil)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Shop = require(ReplicatedStorage.Shared.Config.Shop)
+local ShopUtil = require(ReplicatedStorage.Shared.ShopUtil)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local OddsPanel = require(script.Parent.OddsPanel)
 local FrogBrewer = require(script.Parent.FrogBrewer)
+local ShopParts = require(script.Parent.ShopParts)
+local ShopPrices = require(script.Parent.Common.ShopPrices)
 
 local PlayerAttr = GameState.PlayerAttributes
 local colors = Theme.post.colors
@@ -30,7 +35,7 @@ local colors = Theme.post.colors
 local MENU_NAME = "Potions"
 local EDGE = 24 -- pixels kept free on the workbench
 local TOP = 62 -- below the name plate
-local COINS_X, SCRAP_X, PRICE_Y = 16, 176, 42 -- the price tags of a bottle
+local COINS_X, SCRAP_X, PRICE_Y = 16, 154, 42 -- the price tags of a bottle
 local LIST_WIDTH = 330
 local CARD = 84 -- height of a potion in the list
 local GAP = 12
@@ -38,6 +43,8 @@ local RIGHT = EDGE + LIST_WIDTH + 20
 local INFO = 168 -- height of the sheet with what it does
 local BOTTLE = 84 -- height of a row with a bottle
 local BUTTON = Vector2.new(200, 50)
+local ROBUX_SIZE = "Large" -- the bottle that is also for sale for Robux
+local ROBUX_WIDTH = 108
 local CONFIRM_SECONDS = 4 -- the second click has to come within this time
 
 local player = Players.LocalPlayer
@@ -52,6 +59,7 @@ local rows: { [string]: Row } = {}
 local title: TextLabel
 local summary: TextLabel
 local flask: Frame
+local robuxButton: TextButton
 local details: TextButton -- all chances of the luck potion
 local oddsPanel: OddsPanel.Panel
 local current: TextLabel
@@ -80,6 +88,16 @@ local function drawBottle(parent: Instance, position: UDim2, size: number, color
 	local belly = UiKit.frame(holder, "Belly", color, UDim2.fromScale(0, 0.38), UDim2.fromScale(1, 0.62))
 	UiKit.frame(belly, "Shine", colors.cream, UDim2.fromScale(0.14, 0.14), UDim2.fromScale(0.14, 0.5)).BackgroundTransparency = 0.35
 	return belly
+end
+
+-- The large potion of this kind in the Robux shop.
+local function shopItem(kind: string): Shop.Item?
+	for _, item in Shop.list do
+		if item.potion == kind then
+			return item
+		end
+	end
+	return nil
 end
 
 function PotionMenuController.refresh()
@@ -111,6 +129,15 @@ function PotionMenuController.refresh()
 			elseif confirming == size then "Drank weggooien?"
 			else "Kopen"
 		PostKit.setEnabled(row.button, after ~= nil and enough, colors.red)
+	end
+	local item = shopItem(chosen)
+	local saved = if item then ShopUtil.credits(player, item.id) else 0 -- paid for and not drunk yet
+	robuxButton.Visible = item ~= nil and (saved > 0 or ShopUtil.isAllowed(player, item))
+	if item then
+		ShopParts.setBuy(robuxButton, item, false, not PotionUtil.canDrink(have, chosen))
+		if saved > 0 then
+			robuxButton.Text = "Drinken"
+		end
 	end
 	current.Text = if have.matches > 0
 		then `Je hebt: {Potions.kinds[have.kind].displayName}, nog {PotionUtil.matchesText(have.matches)}. Hij begint vanzelf bij je volgende potje.`
@@ -171,12 +198,19 @@ local function buildRight(surface: Frame)
 		local duration = PostKit.text(sheet, "Duration", "", 21, colors.ink)
 		duration.Position, duration.Size = UDim2.fromOffset(18, 8), UDim2.new(1, -BUTTON.X - 44, 0, 30)
 		duration.TextXAlignment = Enum.TextXAlignment.Left
-		local coins = PostKit.money(sheet, "Coins", UDim2.fromOffset(COINS_X, PRICE_Y), UDim2.fromOffset(150, 32), "Coins")
-		local scrap = PostKit.money(sheet, "Scrap", UDim2.fromOffset(SCRAP_X, PRICE_Y), UDim2.fromOffset(130, 32), "Scrap")
+		local coins = PostKit.money(sheet, "Coins", UDim2.fromOffset(COINS_X, PRICE_Y), UDim2.fromOffset(130, 32), "Coins")
+		local scrap = PostKit.money(sheet, "Scrap", UDim2.fromOffset(SCRAP_X, PRICE_Y), UDim2.fromOffset(110, 32), "Scrap")
 		local button = PostKit.button(sheet, "Buy", "Kopen", UDim2.new(1, -BUTTON.X - 14, 0.5, -BUTTON.Y / 2), UDim2.fromOffset(BUTTON.X, BUTTON.Y), colors.red)
 		button.Activated:Connect(function()
 			buy(size)
 		end)
+		if size == ROBUX_SIZE then
+			robuxButton = PostKit.button(sheet, "Robux", "", UDim2.new(1, -BUTTON.X - ROBUX_WIDTH - 22, 0.5, -BUTTON.Y / 2), UDim2.fromOffset(ROBUX_WIDTH, BUTTON.Y), colors.green)
+			ShopParts.onBuy(robuxButton, function()
+				local item = shopItem(chosen)
+				return if item then item.id else nil
+			end)
+		end
 		rows[size] = { duration = duration, coins = coins, scrap = scrap, coinTag = coins.Parent :: GuiObject, scrapTag = scrap.Parent :: GuiObject, button = button }
 		y += BOTTLE + GAP
 	end
@@ -225,9 +259,10 @@ function PotionMenuController:Start()
 		SoundPlayer.play("PotionDrink")
 		FrogBrewer.serve(Potions.kinds[kind].color)
 	end)
-	for _, name in { PlayerAttr.Potion, PlayerAttr.Coins, PlayerAttr.Scrap, PlayerAttr.DefenseLevels, PlayerAttr.StoryStageCleared } do
+	for _, name in { PlayerAttr.Potion, PlayerAttr.Coins, PlayerAttr.Scrap, PlayerAttr.DefenseLevels, PlayerAttr.StoryStageCleared, PlayerAttr.PaidChance, PlayerAttr.ShopCredits } do
 		player:GetAttributeChangedSignal(name):Connect(PotionMenuController.refresh)
 	end
+	ShopPrices.Changed.Event:Connect(PotionMenuController.refresh)
 	-- Walking away from the frog closes the menu.
 	RunService.Heartbeat:Connect(function()
 		if not MenuStack.isOpen(MENU_NAME) then

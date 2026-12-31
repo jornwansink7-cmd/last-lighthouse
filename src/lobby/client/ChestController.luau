@@ -9,7 +9,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
-local ChestModels = require(script.Parent.ChestModels)
+local ChestModels = require(ReplicatedStorage.Shared.ChestModels)
 local ForgeAnimation = require(script.Parent.ForgeAnimation)
 local ChestUtil = require(ReplicatedStorage.Shared.ChestUtil)
 local Chests = require(ReplicatedStorage.Shared.Config.Chests)

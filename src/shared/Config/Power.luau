@@ -6,10 +6,11 @@
 -- Which level a place has: DefenseLocations.power, StoryStages.power and Expeditions.power.
 
 local Power = {
-	-- Every Defense location has 4x the health and 3x the coins of the one before. Ten locations take
-	-- nine steps for the tiers F to SS (seven), so a tier is a little more than one location.
-	tierStep = 4 ^ (9 / 7), -- 5.9; F to SSS: x1.6 million
-	coinStep = 3 ^ (9 / 7), -- 4.1; coins per kill for every level (DefenseLocations.coinsPerLocation)
+	-- Every Defense location has 4x the health and 3x the coins of the one before. The nine steps from
+	-- location 1 to 10 are the eight steps from tier F to SSS, so location 10 asks for an SSS, or an SS
+	-- with very good attachments (together those make a weapon 4 to 5 times as strong).
+	tierStep = 4 ^ (9 / 8), -- 4.8; F to SSS: x262,144
+	coinStep = 3 ^ (9 / 8), -- 3.4; coins per kill for every level (DefenseLocations.coinsPerLocation)
 }
 
 -- The multiplier on damage or health at a power level (may lie between two tiers).

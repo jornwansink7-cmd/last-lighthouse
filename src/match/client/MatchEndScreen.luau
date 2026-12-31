@@ -1,12 +1,14 @@
 --!strict
 -- The end screen of a match (all modes): a clipboard with the result and a stamp, three stat cards,
--- what it unlocked, a photo of the attachment for winning Defense, and the buttons "Opnieuw spelen",
+-- what it unlocked, a photo of what you won (the attachment of Defense, the chest of Story), and the buttons "Opnieuw spelen",
 -- "Terug naar eiland" and sometimes one for the next level. The HUD of the mode fills it; the buttons only send requests.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
+local ChestModels = require(ReplicatedStorage.Shared.ChestModels)
+local ChestUtil = require(ReplicatedStorage.Shared.ChestUtil)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local ModelWindow = require(ReplicatedStorage.Shared.ModelWindow)
@@ -80,6 +82,16 @@ local function showAttachment(window: ViewportFrame, attachment: AttachmentUtil.
 		local pieces = WeaponModels.buildAttachment(attachment.slot, attachment.rarity, AttachmentUtil.tierOf(attachment))
 		if pieces then
 			ModelWindow.show(window, ModelWindow.fromPieces(pieces), VIEW_ANGLE, VIEW_HEIGHT)
+		end
+	end)
+end
+
+-- The chest of the stage, once its model is there.
+local function showChest(window: ViewportFrame, stage: number)
+	window:ClearAllChildren()
+	task.spawn(function()
+		if ChestModels.load(stage, Viewmodel.loadTimeout) then
+			ChestModels.show(window, stage)
 		end
 	end)
 end
@@ -173,15 +185,17 @@ function MatchEndScreen.create(menuName: string): EndScreen
 			unlocks.Text = if result.won and typeof(unlockText) == "string" then unlockText else ""
 			unlockCard.Visible = unlocks.Text ~= ""
 			local item = AttachmentUtil.decodeReward(player:GetAttribute(PlayerAttr.MatchAttachment))
-			photo.Visible = item ~= nil
-			reward.Visible = item ~= nil
+			local chest = ChestUtil.decodeReward(player:GetAttribute(PlayerAttr.MatchChest))
+			local hasPhoto = item ~= nil or chest ~= nil
+			photo.Visible = hasPhoto
+			reward.Visible = hasPhoto
 			-- Beside the photo, or over the whole width without one.
-			local left = if item then EDGE + PHOTO_WIDTH + 20 else EDGE
-			local top = if item then ROW_Y + 100 else ROW_Y
+			local left = if hasPhoto then EDGE + PHOTO_WIDTH + 20 else EDGE
+			local top = if hasPhoto then ROW_Y + 100 else ROW_Y
 			unlockCard.Position = UDim2.fromOffset(left, top)
 			-- The board is only as high as needed.
 			local rowHeight = ROW_HEIGHT
-			if not item then
+			if not hasPhoto then
 				local _, breaks = string.gsub(unlocks.Text, "\n", "")
 				rowHeight = if unlockCard.Visible then UNLOCK_SPACE + (breaks + 1) * UNLOCK_LINE else 0
 			end
@@ -194,7 +208,12 @@ function MatchEndScreen.create(menuName: string): EndScreen
 				rewardText.Text = if item.scrapCoins > 0 then `+{UiKit.formatNumber(item.scrapCoins)} coins` else AttachmentUtil.describe(attachment)
 				rewardTier.Text = AttachmentUtil.tierOf(attachment)
 				rewardTier.BackgroundColor3 = AttachmentUtil.tierColor(attachment)
+			elseif chest then
+				rewardCaption.Text = "Jouw beloning"
+				rewardName.Text = `{if chest.count > 1 then `{chest.count}× ` else ""}{ChestUtil.displayName(chest.stage, chest.difficultyId)}`
+				rewardText.Text = `Open {if chest.count > 1 then "ze" else "hem"} bij de smid op je eiland!`
 			end
+			rewardTier.Visible = item ~= nil
 			if not MenuStack.isOpen(menuName) then
 				MenuStack.open(menuName)
 				if stamp then
@@ -207,8 +226,12 @@ function MatchEndScreen.create(menuName: string): EndScreen
 					UDim2.fromOffset(160, 44),
 					true
 				)
-				if item then
-					showAttachment(attachmentView, item.attachment)
+				if hasPhoto then
+					if item then
+						showAttachment(attachmentView, item.attachment)
+					elseif chest then
+						showChest(attachmentView, chest.stage)
+					end
 					SoundPlayer.play("Loot")
 					PostKit.sway(photo)
 				end

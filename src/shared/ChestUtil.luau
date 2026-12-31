@@ -10,6 +10,7 @@ local WeaponTiers = require(script.Parent.Config.WeaponTiers)
 local GameState = require(script.Parent.GameState)
 local WeaponUtil = require(script.Parent.WeaponUtil)
 
+export type Reward = { stage: number, difficultyId: string, count: number } -- for winning a stage
 export type Counts = { [string]: number } -- see ChestUtil.key -> unopened chests
 
 local ChestUtil = {}
@@ -93,6 +94,21 @@ function ChestUtil.roll(stage: number, difficultyId: string, random: Random): (s
 	end
 	local weapons = ChestUtil.weaponsInTier(tierId)
 	return weapons[random:NextInteger(1, #weapons)], tierId
+end
+
+-- The chests for winning a stage (attribute MatchChest), for the end screen.
+function ChestUtil.encodeReward(reward: Reward): string
+	return HttpService:JSONEncode(reward)
+end
+
+function ChestUtil.decodeReward(value: any): Reward?
+	if typeof(value) ~= "string" or value == "" then
+		return nil
+	end
+	local ok, reward = pcall(function()
+		return HttpService:JSONDecode(value)
+	end)
+	return if ok and typeof(reward) == "table" and Chests.list[reward.stage] and Difficulty.story[reward.difficultyId] then reward else nil
 end
 
 -- The attribute Chests: JSON, so every client and the server read the same.

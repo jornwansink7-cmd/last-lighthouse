@@ -40,10 +40,10 @@ export type LocationConfig = {
 
 local DefenseLocations = {
 	-- The weapon tier a location asks for (Config/Power; the enemies' health follows from it): location 1
-	-- starts at 0 (F) and location 10 at 7 (SS), and within a location it goes up a little every level.
+	-- starts at 0 (F) and location 10 at 8 (SSS), and within a location it goes up a little every level.
 	-- Keep powerPerLocation above powerInLocation + the power of Hard: then the last level on
 	-- Hard has weaker enemies than the first level of the next location.
-	powerPerLocation = 7 / 9, -- health x4 (Power.tierStep)
+	powerPerLocation = 8 / 9, -- health x4 (Power.tierStep)
 	powerInLocation = Power.level(1.58), -- from level 1 to level 7: +8% health every level
 	-- Every next location multiplies these once more (location 1 = 1, location 10 = the 9th power).
 	damagePerLocation = 1.08, -- location 10: x2 (a Giant still leaves you alive on Normal)

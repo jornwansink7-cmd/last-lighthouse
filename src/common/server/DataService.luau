@@ -180,15 +180,6 @@ local function dressedCollection(player: Player, data: PlayerData): AttachmentUt
 	return all
 end
 
--- Coins outside enemies grow with the player's progress (shared/CoinUtil).
-local function coinFactor(data: PlayerData): number
-	return CoinUtil.factor(data.DefenseLevels, data.StoryStageCleared)
-end
-
-local function scrapValue(data: PlayerData, attachment: Attachment): number
-	return CoinUtil.scaled(AttachmentUtil.scrapCoins(attachment), coinFactor(data))
-end
-
 -- How many weapons the player may take into a match: one, or two after upgrade Arsenal.
 local function loadoutSlots(data: PlayerData): number
 	local arsenal = Upgrades.byId[Combat.arsenalUpgradeId]
@@ -925,7 +916,7 @@ function DataService.grantAttachment(player: Player, attachment: Attachment): (A
 		return nil, 0
 	end
 	if inventoryCount(data) >= inventoryLimit(player) then
-		local coins = scrapValue(data, attachment)
+		local coins = AttachmentUtil.scrapCoins(attachment)
 		data.Coins += coins
 		changed(player, data)
 		return nil, coins
@@ -995,7 +986,7 @@ function DataService.scrapAttachment(player: Player, attachmentId: string): numb
 		return 0
 	end
 	table.remove(data.Attachments, table.find(data.Attachments, attachment) :: number)
-	local coins = scrapValue(data, attachment)
+	local coins = AttachmentUtil.scrapCoins(attachment)
 	data.Coins += coins
 	changed(player, data)
 	return coins
@@ -1551,7 +1542,8 @@ function DataService.spinWheel(player: Player, random: Random): WheelUtil.Result
 		DataService.addChests(player, stage, Difficulty.default, prize.amount)
 		text = `{ChestUtil.displayName(stage)} voor de smederij`
 	else
-		local tierId = AttachmentUtil.rollTier(WheelConfig.attachmentDifficulty, random)
+		local place = WheelConfig.attachmentPlace
+		local tierId = AttachmentUtil.rollTier(AttachmentUtil.tierChances(place.location, place.difficulty, place.level), random)
 		local attachment = AttachmentUtil.rollWithRarity(WheelConfig.attachmentRarity, tierId, random)
 		local stored, coins = DataService.grantAttachment(player, attachment)
 		text = if stored then `{AttachmentUtil.title(attachment)}, tier {tierId}` else `Magazijn vol, dus +{NumberFormat.short(coins)} coins`

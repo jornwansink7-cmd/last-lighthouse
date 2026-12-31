@@ -14,6 +14,8 @@ SLOTS = [("Sight", a.sight), ("Barrel", a.barrel), ("Magazine", a.magazine), ("F
          ("RearGrip", a.rear_grip), ("Stock", a.stock), ("Laser", a.laser)]
 # Small corrections per weapon (slot -> (i, f, u) in voxels) after looking at the pictures.
 # The BattleRifle has a fore grip of its own: the attachment goes over it (a bit bigger, Viewmodel.mountScale).
+AIM_BACK = 1.25  # studs the grip is in front of the camera while aiming (Viewmodel.aimOffset)
+STOCK_TOP = 6  # voxels above the grip; the crosshair line is at 10.5
 NUDGE = {"BattleRifle": {"Foregrip": (0, -4, 10)}}
 
 muzzles = {}
@@ -78,7 +80,10 @@ def mounts_of(weapon_id, allv, muzzle_f, cu):
     upper = [(f, u) for (i, f, u) in mid if u >= 0]
     back = min(f for f, u in upper)
     us = [u for f, u in upper if f == back]
-    m["Stock"] = (0, back, round((min(us) + max(us) + 1) / 2))
+    stock_u = round((min(us) + max(us) + 1) / 2)
+    if AIM_BACK / VOXEL + back > 3:  # in front of your eye while aiming: its top (4 voxels up) stays under the sight
+        stock_u = min(stock_u, STOCK_TOP - 4)
+    m["Stock"] = (0, back, stock_u)
     for slot, (di, df, du) in NUDGE.get(weapon_id, {}).items():
         i, f, u = m[slot]
         m[slot] = (i + di, f + df, u + du)

@@ -46,7 +46,7 @@ local MODE_BUTTON = Vector2.new(284, 44)
 local AUTO_HEIGHT = 44
 local MODE_TEXT = {
 	Tier = "Nieuwe tier (F tot SSS). De bonus blijft.",
-	Rarity = "Een stap hoger of lager, met een nieuwe bonus.",
+	Rarity = "Een stap hoger of lager, met de bonus die daarbij hoort.",
 	Both = "Allebei tegelijk, iets goedkoper.",
 }
 local WAIT_SECONDS = 3 -- give up waiting for the server after this

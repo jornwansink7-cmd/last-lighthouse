@@ -12,7 +12,6 @@ local RunService = game:GetService("RunService")
 
 local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
 local Attachments = require(ReplicatedStorage.Shared.Config.Attachments)
-local CoinUtil = require(ReplicatedStorage.Shared.CoinUtil)
 local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Lobby = require(ReplicatedStorage.Shared.Config.Lobby)
@@ -286,7 +285,7 @@ local function renderInventory(collection: AttachmentUtil.Collection)
 			Remotes.get("EquipAttachment"):FireServer(selectedWeapon, attachment.id)
 		end)
 
-		local coins = CoinUtil.scaled(AttachmentUtil.scrapCoins(attachment), CoinUtil.factorOf(player))
+		local coins = AttachmentUtil.scrapCoins(attachment)
 		if attachment.bound then
 			line(card, "Bound", "Uit je pakket", 15, colors.inkMuted, UDim2.new(1, -SMALL_BUTTON.X - 4, 0, buttonY + 6), UDim2.fromOffset(SMALL_BUTTON.X, 20))
 			continue

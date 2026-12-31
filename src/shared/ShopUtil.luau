@@ -200,16 +200,17 @@ end
 
 -- The attachment of a pack, always the same (id still empty: DataService gives it one).
 function ShopUtil.packAttachment(pack: ShopPacks.Pack): AttachmentUtil.Attachment
-	local rarity, slot = Attachments.rarities[pack.rarity], Attachments.slots[pack.slot]
+	local slot = Attachments.slots[pack.slot]
+	local bonus, bonus2 = AttachmentUtil.rarityBonus(pack.rarity)
 	return {
 		id = "",
 		slot = pack.slot,
 		rarity = pack.rarity,
 		tier = pack.tier,
 		stat = slot.stat,
-		bonus = rarity.maxBonus,
-		stat2 = if rarity.secondBonus then slot.mythicStat else "",
-		bonus2 = if rarity.secondBonus then math.floor(rarity.maxBonus * Attachments.mythicFactor * 100 + 0.5) / 100 else 0,
+		bonus = bonus,
+		stat2 = if bonus2 > 0 then slot.mythicStat else "",
+		bonus2 = bonus2,
 		bound = true,
 	}
 end

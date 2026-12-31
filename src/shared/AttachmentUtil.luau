@@ -7,6 +7,8 @@
 local HttpService = game:GetService("HttpService")
 
 local Attachments = require(script.Parent.Config.Attachments)
+local DefenseLevels = require(script.Parent.Config.DefenseLevels)
+local DefenseLocations = require(script.Parent.Config.DefenseLocations)
 local Enchantments = require(script.Parent.Config.Enchantments)
 local WeaponTiers = require(script.Parent.Config.WeaponTiers)
 local Weapons = require(script.Parent.Config.Weapons)
@@ -43,23 +45,36 @@ export type Collection = {
 
 export type SortMode = "Best" | "Slot" | "Tier"
 
+local LOCATIONS = #DefenseLocations.list
+
 local AttachmentUtil = {}
 
-local function groupChances(location: number, difficultyId: string): { [string]: number }
-	local groups = Attachments.chanceGroups
-	for _, group in groups do
-		if location <= group.lastLocation then
-			return group.chances[difficultyId]
-		end
-	end
-	return groups[#groups].chances[difficultyId]
+-- How far a level of Defense is: 0 = location 1 level 1, 1 = location 10 level 7. Without a level (endless): Attachments.endlessLevel.
+function AttachmentUtil.progress(location: number, level: number?): number
+	local perLocation = #DefenseLevels.list
+	local place = (location - 1) * perLocation + (level or Attachments.endlessLevel) - 1
+	return math.clamp(place / (LOCATIONS * perLocation - 1), 0, 1)
 end
 
--- The chance of every rarity (percent) for winning this location (its number) on this difficulty.
+-- Chances that rise from the first level to the last, at this progress (0-1).
+local function rising(chances: Attachments.Rising, progress: number): { [string]: number }
+	local result: { [string]: number } = {}
+	for id, first in chances.first do
+		result[id] = first + (chances.last[id] - first) * progress
+	end
+	return result
+end
+
+-- The chance of every tier (percent), rolled apart from the rarity.
+function AttachmentUtil.tierChances(location: number, difficultyId: string, level: number?): { [string]: number }
+	return rising(Attachments.tierChances[difficultyId], AttachmentUtil.progress(location, level))
+end
+
+-- The chance of every rarity (percent) for winning this level (nil = endless) of a location (its number) on this difficulty.
 -- `luck` (default 1) multiplies the chances of the better ones (Attachments.luckFrom).
 -- `top`: nothing better than this rarity.
-function AttachmentUtil.chances(location: number, difficultyId: string, luck: number?, top: string?): { [string]: number }
-	local base = groupChances(location, difficultyId)
+function AttachmentUtil.chances(location: number, difficultyId: string, level: number?, luck: number?, top: string?): { [string]: number }
+	local base = rising(Attachments.rarityChances[difficultyId], AttachmentUtil.progress(location, level))
 	local better = table.find(Attachments.rarityOrder, Attachments.luckFrom) or 1
 	local last = if top then AttachmentUtil.rarityRank(top) else #Attachments.rarityOrder
 	local result: { [string]: number } = {}
@@ -75,8 +90,8 @@ function AttachmentUtil.chances(location: number, difficultyId: string, luck: nu
 	return result
 end
 
-local function pickRarity(location: number, difficultyId: string, random: Random, luck: number?, top: string?): string
-	local chances = AttachmentUtil.chances(location, difficultyId, luck, top)
+local function pickRarity(location: number, difficultyId: string, level: number?, random: Random, luck: number?, top: string?): string
+	local chances = AttachmentUtil.chances(location, difficultyId, level, luck, top)
 	local total = 0
 	for _, rarityId in Attachments.rarityOrder do
 		total += chances[rarityId] or 0
@@ -91,9 +106,8 @@ local function pickRarity(location: number, difficultyId: string, random: Random
 	return Attachments.rarityOrder[1]
 end
 
--- A tier with the chances of this difficulty (Config/Attachments.tierChances).
-function AttachmentUtil.rollTier(difficultyId: string, random: Random): string
-	local chances = Attachments.tierChances[difficultyId] or Attachments.tierChances.Normal
+-- A tier drawn with these chances (AttachmentUtil.tierChances).
+function AttachmentUtil.rollTier(chances: { [string]: number }, random: Random): string
 	local total = 0
 	for _, tierId in WeaponTiers.order do
 		total += chances[tierId] or 0
@@ -120,17 +134,16 @@ function AttachmentUtil.bonusOf(attachment: Attachment): (number, number)
 	return attachment.bonus * factor, attachment.bonus2 * factor
 end
 
--- Coins for dismantling it, for a new player: the rarity's coins times the tier (CoinUtil.scaled for others).
+-- Coins for dismantling it: a fixed price per rarity and tier (Attachments.scrapCoins).
 function AttachmentUtil.scrapCoins(attachment: Attachment): number
-	local rarity = Attachments.rarities[attachment.rarity]
-	local coins = if rarity then rarity.scrapCoins else 0
-	return math.floor(coins * Attachments.tierFactors[AttachmentUtil.tierOf(attachment)] + 0.5)
+	local prices = Attachments.scrapCoins[attachment.rarity]
+	return if prices then prices[AttachmentUtil.tierOf(attachment)] or 0 else 0
 end
 
--- A bonus between the rarity's min and max, in whole percents.
-local function rollBonus(rarity: Attachments.RarityConfig, random: Random): number
-	local low, high = math.floor(rarity.minBonus * 100 + 0.5), math.floor(rarity.maxBonus * 100 + 0.5)
-	return random:NextInteger(low, high) / 100
+-- The fixed bonuses of a rarity, before the tier: (first, second; 0 = it has none).
+function AttachmentUtil.rarityBonus(rarityId: string): (number, number)
+	local rarity = Attachments.rarities[rarityId]
+	return rarity.bonus, if rarity.secondBonus then rarity.bonus * Attachments.mythicFactor else 0
 end
 
 -- A new random attachment of this rarity and tier (id still empty: DataService gives it one when saving).
@@ -138,21 +151,17 @@ function AttachmentUtil.rollWithRarity(rarityId: string, tierId: string, random:
 	local rarity = Attachments.rarities[rarityId]
 	local slotId = Attachments.slotOrder[random:NextInteger(1, #Attachments.slotOrder)]
 	local slot = Attachments.slots[slotId]
-	local attachment: Attachment = {
+	local bonus, bonus2 = AttachmentUtil.rarityBonus(rarityId)
+	return {
 		id = "",
 		slot = slotId,
 		rarity = rarityId,
 		tier = tierId,
 		stat = slot.stat,
-		bonus = rollBonus(rarity, random),
-		stat2 = "",
-		bonus2 = 0,
+		bonus = bonus,
+		stat2 = if rarity.secondBonus then slot.mythicStat else "",
+		bonus2 = bonus2,
 	}
-	if rarity.secondBonus then
-		attachment.stat2 = slot.mythicStat
-		attachment.bonus2 = math.floor(rollBonus(rarity, random) * Attachments.mythicFactor * 100 + 0.5) / 100
-	end
-	return attachment
 end
 
 -- How many enchantments fit on it (one, a Mythic two, a Divine three).
@@ -229,7 +238,7 @@ function AttachmentUtil.rerollRarity(rarityId: string, random: Random): string
 end
 
 -- The attachment after a reroll at the crow trader (same id and slot). Tier: a new tier, the bonus
--- stays. Rarity: a new rarity with a new bonus. Both: both. Returns a new table.
+-- stays. Rarity: a new rarity with the bonus of that rarity. Both: both. Returns a new table.
 function AttachmentUtil.reroll(attachment: Attachment, mode: string, random: Random): Attachment
 	local tierId = AttachmentUtil.tierOf(attachment)
 	if mode == "Tier" or mode == "Both" then
@@ -258,15 +267,16 @@ function AttachmentUtil.reroll(attachment: Attachment, mode: string, random: Ran
 	return result
 end
 
--- A new random attachment; its rarity follows the chances of the location and the difficulty, its tier
--- (rolled apart) those of the difficulty. `luck`: see AttachmentUtil.chances. `top`: nothing better than this rarity.
-function AttachmentUtil.roll(location: number, difficultyId: string, random: Random, luck: number?, top: string?): Attachment
-	local rarityId = pickRarity(location, difficultyId, random, luck, top)
-	return AttachmentUtil.rollWithRarity(rarityId, AttachmentUtil.rollTier(difficultyId, random), random)
+-- A new random attachment for winning this level (nil = endless); rarity and tier are rolled apart, both
+-- better in later levels and locations and on a harder difficulty. `luck`: see AttachmentUtil.chances. `top`: nothing better than this rarity.
+function AttachmentUtil.roll(location: number, difficultyId: string, level: number?, random: Random, luck: number?, top: string?): Attachment
+	local rarityId = pickRarity(location, difficultyId, level, random, luck, top)
+	return AttachmentUtil.rollWithRarity(rarityId, AttachmentUtil.rollTier(AttachmentUtil.tierChances(location, difficultyId, level), random), random)
 end
 
 -- Moves an attachment saved with the old four slots (Config/Attachments.legacy) to its new slot,
--- keeping rarity, tier and bonus. Returns true when it changed.
+-- keeping rarity and tier, and gives it the fixed bonus of its rarity (bonuses used to be rolled).
+-- Returns true when it changed.
 function AttachmentUtil.migrate(attachment: any): boolean
 	if typeof(attachment) ~= "table" then
 		return false
@@ -282,8 +292,14 @@ function AttachmentUtil.migrate(attachment: any): boolean
 	-- Old Mythics had the slot's other stat at full size as their second bonus.
 	if slot and typeof(attachment.stat2) == "string" and attachment.stat2 ~= "" and attachment.stat2 ~= slot.mythicStat then
 		attachment.stat2 = slot.mythicStat
-		attachment.bonus2 = math.floor((tonumber(attachment.bonus2) or 0) * Attachments.mythicFactor * 100 + 0.5) / 100
 		changed = true
+	end
+	if Attachments.rarities[attachment.rarity] then
+		local bonus, bonus2 = AttachmentUtil.rarityBonus(attachment.rarity)
+		if attachment.bonus ~= bonus or attachment.bonus2 ~= bonus2 then
+			attachment.bonus, attachment.bonus2 = bonus, bonus2
+			changed = true
+		end
 	end
 	return changed
 end
@@ -320,14 +336,6 @@ function AttachmentUtil.bonusText(stat: string, bonus: number): string
 		return `+{percent}%`
 	end
 	return `{if info.less then "-" else "+"}{percent}% {info.displayName}`
-end
-
--- "+2-5% schade" or "-2-5% herlaadtijd": the range of a bonus.
-function AttachmentUtil.rangeText(stat: string, low: number, high: number): string
-	local info = (Attachments.stats :: any)[stat]
-	local from, to = math.floor(low * 100 + 0.5), math.floor(high * 100 + 0.5)
-	local sign = if info and info.less then "-" else "+"
-	return `{sign}{from}–{to}% {if info then info.displayName else stat}`
 end
 
 -- All bonuses of an attachment with its tier counted, e.g. "+25% bereik, +24% nauwkeurigheid".

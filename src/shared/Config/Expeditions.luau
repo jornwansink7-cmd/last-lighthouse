@@ -94,7 +94,7 @@ local Expeditions = {
 			models = { Walker = "Resident", Runner = "StrayDog", Spitter = "Gardener", Exploder = "BagMan", ShieldBearer = "RiotCop", Giant = "BinGiant" },
 			boss = { id = "Sloper", name = "De Sloper", scrap = 100 },
 			roleWeights = { Walker = 6, Runner = 3, Spitter = 2, Exploder = 1, ShieldBearer = 0.8, Giant = 0.3 },
-			power = 2, -- weapon tier D
+			power = 2.3, -- a little above weapon tier D
 			damage = 1.1,
 			scrap = 1,
 			groupSize = 3,
@@ -112,7 +112,7 @@ local Expeditions = {
 			models = { Walker = "FactoryWorker", Runner = "ScrapHound", Spitter = "Welder", Exploder = "BarrelZombie", ShieldBearer = "FactoryGuard", Giant = "ForkliftGiant" },
 			boss = { id = "Ploegbaas", name = "De Ploegbaas", scrap = 160 },
 			roleWeights = { Walker = 5, Runner = 3, Spitter = 2, Exploder = 1, ShieldBearer = 1, Giant = 0.5 },
-			power = likeLocation(6), -- just under weapon tier B
+			power = likeLocation(6), -- between weapon tier B and A
 			damage = 1.35,
 			scrap = 1.6,
 			groupSize = 3,
@@ -130,7 +130,7 @@ local Expeditions = {
 			models = { Walker = "Soldier", Runner = "GuardDog", Flyer = "ArmyDrone", Spitter = "Flamethrower", Exploder = "MineZombie", ShieldBearer = "RiotSoldier", Healer = "ArmyMedic", Giant = "ArmourGiant" },
 			boss = { id = "Proefreus", name = "De Proefreus", scrap = 240 },
 			roleWeights = { Walker = 5, Runner = 3, Flyer = 1.4, Spitter = 0.8, Exploder = 1, ShieldBearer = 1, Healer = 0.7, Giant = 0.5 },
-			power = likeLocation(8), -- between A and S
+			power = likeLocation(8), -- just above S
 			damage = 1.5,
 			scrap = 2.4,
 			groupSize = 3,

@@ -190,10 +190,10 @@ Kansen in procenten:
 ## 6. Attachments: door te winnen in Verdedigen
 
 - Win je een level in Verdedigen, dan krijgt elke speler in de groep **1 willekeurig attachment**, elke keer opnieuw. Verlies je, dan niets. Story-bosses geven er geen meer.
-- Hoe verder de locatie en hoe hoger de moeilijkheid, hoe beter de kans. Kans op Episch of hoger (Normaal / Hard / Nightmare): locatie 1–3: 5 / 15 / 45%, 4–6: 8 / 21 / 55%, 7–10: 12 / 28 / 65%. Mythisch: hooguit 0,1 / 1 / 5%. **Goddelijk** (boven Mythisch) krijg je alleen door te winnen op Nightmare: 0,3 / 0,6 / 1% per groep locaties, hoger bij hogere levels. De kraai en Eindeloos geven hem niet.
+- Elk level, elke locatie en elke moeilijkheid geeft betere kansen, op de zeldzaamheid én op de tier (`rarityChances` en `tierChances` in `Config/Attachments`: van locatie 1 level 1 gelijkmatig naar locatie 10 level 7). **Goddelijk** (boven Mythisch) krijg je alleen door te winnen op Nightmare: 0,2 tot 3%. De kraai en Eindeloos geven hem niet.
 - op de **werkbank** zet je ze op je wapens; daarvoor blijven ze in je inventaris.
 - Een attachment past op elk wapen, zolang het slot klopt.
-- Inventaris: maximaal 30. Ontmantelen op de werkbank levert coins op (Gewoon 25 … Mythisch 2.000 voor een nieuwe speler, en meer naarmate je verder bent).
+- Inventaris: maximaal 30. Ontmantelen op de werkbank levert coins op: een vaste prijs per zeldzaamheid en tier, voor iedereen gelijk.
 
 **Slots (elk wapen heeft er 4):**
 
@@ -206,31 +206,28 @@ Kansen in procenten:
 
 **Zeldzaamheid en bonus:**
 
-| Zeldzaamheid | Bonus | Ontmantelen |
-| --- | --- | --- |
-| Gewoon | 2–5% | 25 |
-| Ongewoon | 5–8% | 60 |
-| Zeldzaam | 8–12% | 150 |
-| Episch | 12–17% | 400 |
-| Legendarisch | 17–23% | 900 |
-| Mythisch | 23–30% + tweede bonus | 2.000 |
-| Goddelijk (alleen op Nightmare) | 30–40% + tweede bonus, drie betoveringen | 5.000 |
+De bonus is vast per zeldzaamheid en gaat keer de tier (F 1, E 1,08, D 1,16, C 1,25, B 1,33, A 1,42, S 1,5, SS 1,75, SSS 2). Ontmantelen in coins:
 
-(De ontmantelwaarden tussen Gewoon en Mythisch zijn een voorstel.)
+| Zeldzaamheid | Bonus | F | E | D | C | B | A | S | SS | SSS |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Gewoon | 5% | 20 | 30 | 40 | 60 | 100 | 160 | 250 | 400 | 800 |
+| Ongewoon | 8% | 50 | 75 | 100 | 150 | 250 | 400 | 600 | 1.000 | 2.000 |
+| Zeldzaam | 12% | 150 | 225 | 300 | 450 | 750 | 1.200 | 1.800 | 3.000 | 6.000 |
+| Episch | 17% | 500 | 750 | 1.000 | 1.500 | 2.500 | 4.000 | 6.000 | 10.000 | 20.000 |
+| Legendarisch | 23% | 1.500 | 2.250 | 3.000 | 4.500 | 7.500 | 12.000 | 18.000 | 30.000 | 60.000 |
+| Mythisch | 30% + 15% | 5.000 | 7.500 | 10.000 | 15.000 | 25.000 | 40.000 | 60.000 | 100.000 | 200.000 |
+| Goddelijk (alleen op Nightmare) | 40% + 20% | 15.000 | 22.500 | 30.000 | 45.000 | 75.000 | 120.000 | 180.000 | 300.000 | 600.000 |
 
-**Kansen in procenten** (locatiegroep en moeilijkheid):
+**Kansen in procenten** (eerste en laatste level; ertussen gelijkmatig):
 
-| Locatie | Moeilijkheid | Gewoon | Ongewoon | Zeldzaam | Episch | Legendarisch | Mythisch |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1–3 | Normaal | 50 | 30 | 15 | 4,5 | 0,5 | 0 |
-| 1–3 | Hard | 25 | 35 | 25 | 12 | 2,8 | 0,2 |
-| 1–3 | Nightmare | 0 | 20 | 35 | 30 | 13 | 2 |
-| 4–6 | Normaal | 40 | 32 | 20 | 7 | 1 | 0 |
-| 4–6 | Hard | 18 | 32 | 29 | 16 | 4,5 | 0,5 |
-| 4–6 | Nightmare | 0 | 12 | 33 | 34 | 18 | 3 |
-| 7–10 | Normaal | 30 | 33 | 25 | 10 | 1,9 | 0,1 |
-| 7–10 | Hard | 10 | 30 | 32 | 20 | 7 | 1 |
-| 7–10 | Nightmare | 0 | 5 | 30 | 37 | 23 | 5 |
+| Level | Moeilijkheid | Gewoon | Ongewoon | Zeldzaam | Episch | Legendarisch | Mythisch | Goddelijk | Tier S of hoger |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Locatie 1, level 1 | Normaal | 60 | 28 | 10 | 1,9 | 0,1 | 0 | 0 | 3 |
+| Locatie 1, level 1 | Hard | 30 | 38 | 24 | 7 | 1 | 0 | 0 | 5 |
+| Locatie 1, level 1 | Nightmare | 0 | 24 | 38 | 27 | 10 | 0,8 | 0,2 | 7 |
+| Locatie 10, level 7 | Normaal | 8 | 24 | 36 | 23 | 7,5 | 1,5 | 0 | 17 |
+| Locatie 10, level 7 | Hard | 0 | 8 | 30 | 34 | 20 | 8 | 0 | 25 |
+| Locatie 10, level 7 | Nightmare | 0 | 0 | 14 | 36 | 33 | 14 | 3 | 37 |
 
 ---
 
@@ -262,7 +259,7 @@ Elk thema gebruikt dezelfde **9 rollen**, elk met een eigen uiterlijk en naam pe
 
 **Eindeloos** (`Config/Endless`): rondes van 5 waves, de laatste met de grote baas. Elke wave na de vijfde geeft ×1,25 HP, ×1,04 schade en ×1,18 coins, en per ronde komen er 25% meer vijanden (hooguit 24 per wave). Elke 5 waves komt de baas terug; versla je hem, dan herstelt 15% van de vuurtoren. Elke 10 waves krijgt iedereen een attachment (wave 10 met de kansen van Normaal, 20 van Hard, vanaf 30 van Nightmare). In een pauze mag je stoppen; alles wat je verdiend hebt houd je altijd. Per locatie wordt je hoogste wave bewaard, met een top 10 in de Trofeeënhal.
 
-Elke volgende locatie vraagt 7/9 wapentier meer (HP ×2,35) en binnen een locatie loopt dat van level 1 naar 7 met 0,35 tier op: locatie 1 is te doen met F, locatie 10 met SS, op Nightmare met SSS en goede attachments. Regel: elke vijand op Hard is zwakker dan in level 1 van de volgende locatie. Per locatie ook ×1,08 schade en ×2 coins (gelijkmatig over de zeven levels). De grote baas heeft op Normaal 22.000 HP op locatie 1 en 63 miljoen op locatie 10. De vuurtoren heeft 2.000 HP en per volgende locatie ×1,05.
+Elke volgende locatie heeft ×4 HP en vraagt 8/9 wapentier meer (elke tier doet ×4,76 schade); binnen een locatie loopt de HP met 58% op. Locatie 1 is te doen met F, locatie 10 alleen met SSS, of met SS en heel goede attachments (Mythisch of beter). Regel: elke vijand op Hard is zwakker dan in level 1 van de volgende locatie. Per locatie ook ×1,08 schade en ×2 coins (gelijkmatig over de zeven levels). De grote baas heeft op Normaal 22.000 HP op locatie 1 en 63 miljoen op locatie 10. De vuurtoren heeft 2.000 HP en per volgende locatie ×1,05.
 
 Maximaal ~30 vijanden tegelijk.
 

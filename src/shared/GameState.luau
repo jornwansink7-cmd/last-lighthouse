@@ -105,6 +105,7 @@ local GameState = {
 		WeaponId = "WeaponId", -- the weapon in the player's hands
 		FireRate = "FireRate", -- the weapon's fire rate including attachments (for the client cooldown)
 		AttachmentData = "AttachmentData", -- JSON: the player's attachments and what sits on each weapon (see shared/AttachmentUtil)
+		MatchChest = "MatchChest", -- match: JSON of the chests this player got for winning Story ("" = none; see ChestUtil.encodeReward)
 		MatchAttachment = "MatchAttachment", -- match: JSON of the attachment this player got for winning Defense ("" = none; see WaveService)
 		PartyMembers = "PartyMembers", -- lobby, on a party leader: comma-separated user ids of the party (leader first; "" = no party)
 		PartyLeader = "PartyLeader", -- lobby, on a party member: user id of the leader who chooses (0 = not in a party)
