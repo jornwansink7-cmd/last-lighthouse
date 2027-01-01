@@ -17,6 +17,10 @@ for a,r in R.items(): add("A_"+a,(50,20),lambda a=a,r=r:M("weapons/Attachments",
 for s,rs in {"Enemies":"ShieldBearer","StoryA":"DrownedSailor BeachCrab ZombieFisher BoatCrabGiant","BossC":"GhostCaptain SewerGiant","BossA":"MechaKolos Kraken VolcanoDragon"}.items():
     for r in rs.split(): add(r,FR,lambda s=s,r=r:M("enemies/"+s,r))
 for r,c in dict(Common="#BEBEBE",Uncommon="#6EC85A",Rare="#468CEB",Epic="#AA5AE6",Legendary="#F5AA28",Mythic="#EB3C5A",Divine="#FFE046").items(): add("B_"+r,(50,20),lambda c=c:M("weapons/Attachments","AttachmentBarrel",(0,0,0),1,glow=c,grip=True))
+# The maps and the end screen: lighthouses, scrap areas and who lives there
+for s,rs in {"defense/DefenseA":"NeonTower VolcanoTower MoonTower","defense/DefenseB":"PolarTower DomeTower DesertTower","defense/DefenseC":"GhostTower JungleTower","defense/DefenseD":"CloudTower AbyssTower","expedition/ExpMapA":"Supermarket WaterTower HouseTall CarBurnt RescueBoat ScrapPile ScrapSafe","expedition/ExpMapB":"MachineHall HarbourCrane Silos","expedition/ExpMapC":"Lab RadarDish TankWreck ControlTower","enemies/ExpeditionA":"Resident StrayDog RiotCop","enemies/ExpeditionB":"FactoryWorker ScrapHound","enemies/ExpeditionC":"Soldier GuardDog","enemies/StoryB":"BonePirate PirateCrow Cannoneer","enemies/BossExpA":"Demolisher","enemies/BossExpB":"Foreman","enemies/BossExpC":"TestGiant"}.items():
+    for r in rs.split(): add(r,FR if "enemies" in s else F,lambda s=s,r=r:M(s,r))
+for r in "FishZombie SharkRunner Octopus TurtleGuard JellyHealer CrabGiant".split(): add(r,FR,lambda r=r:M("enemies/ThemesB",r,texture=os.path.abspath("assets/models/enemies/Enemies_texture.png")))
 # The six enchantments, drawn in blocks; letters = colours
 ENCHANT={"Fire":("....r....","...rr....","...rrr...","..rror.r.",".rrooorr.",".roooorr.","rrooyoorr","rooyyyoor","rooywyoor",".ooywyoo.","..ooyoo.."),
 "Ice":("....b....",".b.bwb.b.","..b.b.b..",".b.bbb.b.","bwbbwbbwb",".b.bbb.b.","..b.b.b..",".b.bwb.b.","....b...."),
