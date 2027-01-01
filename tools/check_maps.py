@@ -1,7 +1,7 @@
-# Looks for things that stand wrong on the Story maps: floating above the ground, stuck in rock, or in
+# Looks for things that stand wrong on the Story, Defense and expedition maps: floating above the ground, stuck in rock, or in
 # each other. Reads the generated maps and the sizes of the voxel models.
-# Run: python tools/check_story_maps.py [Stage6 ...]     (after generate_story_maps.py)
-# It is a rough check with boxes; assets/blender/check_story_voxels.py does the same with the real voxels.
+# Run: python tools/check_maps.py [Stage6 MoonBase Factory ...]     (after the map generators)
+# It is a rough check with boxes; assets/blender/check_map_voxels.py does the same with the real voxels.
 import json, math, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -9,13 +9,32 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKIP = {"PierPiles", "PierDeck", "WalkPiles", "WalkPlain", "WalkDeck", "RopePost", "RopeSag", "RopeSpan", "MineTrack", "CeilingLamp",
         "HangPlank", "HangBridge", "LiftCage", "CallPost", "LeverStand", "Campfire", "StreetWeeds", "Puddle"}
 SINK = 1.0      # studs a thing may stand in the ground or above it
+KINDS = {"StoryMaps": "StoryMeshParts", "DefenseMaps": "DefenseMeshParts", "ExpeditionMaps": "ExpeditionMeshParts"}
 SIZES = {}
-for role, body in re.findall(r"\n\t(\w+) = \{\n(.*?)\n\t\},", open(os.path.join(ROOT, "src/shared/Config/StoryMeshParts.luau"), encoding="utf8").read(), re.S):
-    lo, hi = [9e9] * 3, [-9e9] * 3
-    for s, c in re.findall(r"size = Vector3.new\(([^)]*)\), center = Vector3.new\(([^)]*)\)", body):
-        for a, (sv, cv) in enumerate(zip(map(float, s.split(",")), map(float, c.split(",")))):
-            lo[a], hi[a] = min(lo[a], cv - sv / 2), max(hi[a], cv + sv / 2)
-    SIZES[role] = (lo, hi)
+
+
+def sizes(kind):
+    found = {}
+    for role, body in re.findall(r"\n\t(\w+) = \{\n(.*?)\n\t\},", open(os.path.join(ROOT, "src/shared/Config", KINDS[kind] + ".luau"), encoding="utf8").read(), re.S):
+        lo, hi = [9e9] * 3, [-9e9] * 3
+        for s, c in re.findall(r"size = Vector3.new\(([^)]*)\), center = Vector3.new\(([^)]*)\)", body):
+            for a, (sv, cv) in enumerate(zip(map(float, s.split(",")), map(float, c.split(",")))):
+                lo[a], hi[a] = min(lo[a], cv - sv / 2), max(hi[a], cv + sv / 2)
+        found[role] = (lo, hi)
+    return found
+
+
+def kind_of(name):
+    return next(k for k in KINDS if os.path.exists(os.path.join(ROOT, "src/world", k, name + ".model.json")))
+
+
+def defense_models(name):
+    """Which model a tower, bell, bridge and lantern of this map has (Config/DefenseMapModels)."""
+    text = open(os.path.join(ROOT, "src/shared/Config/DefenseMapModels.luau"), encoding="utf8").read()
+    own = re.search(r"\n\t\t" + name + r" = \{(.*?)\n\t\t\}", text, re.S) or re.search(r"\n\t\t" + name + r" = \{(.*)", text)
+    got = dict(re.findall(r'(lighthouse|bell|bridge) = "(\w+)"', own.group(1))) if own else {}
+    lamp = re.search(r"lanterns = \{.*?" + name + r' = "(\w+)"', text, re.S)
+    return dict(got, lantern=lamp and lamp.group(1))
 
 
 def frame(value):
@@ -24,7 +43,11 @@ def frame(value):
 
 
 def check(name):
-    data = json.load(open(os.path.join(ROOT, "src/world/StoryMaps", name + ".model.json"), encoding="utf8"))
+    kind = kind_of(name)
+    data = json.load(open(os.path.join(ROOT, "src/world", kind, name + ".model.json"), encoding="utf8"))
+    SIZES.clear()
+    SIZES.update(sizes(kind))
+    own = defense_models(name) if kind == "DefenseMaps" else {}
     blocks, things = [], []
 
     def thing(role, value, scale, path):
@@ -35,6 +58,31 @@ def check(name):
         things.append({"pos": (px, py, pz), "r": r, "scale": scale, "role": role, "path": path, "x": px + r[0][0] * cx + r[0][2] * cz, "z": pz + r[2][0] * cx + r[2][2] * cz, "y0": py + lo[1], "y1": py + hi[1],
                        "ux": (r[0][0], r[2][0]), "uz": (r[0][2], r[2][2]), "hx": (hi[0] - lo[0]) / 2, "hz": (hi[2] - lo[2]) / 2})
 
+    def below(p, down):     # the frame at the foot of a part
+        (x, y, z), q = frame(p["CFrame"])
+        return {"CFrame": {"position": [x - q[0][1] * down, y - q[1][1] * down, z - q[2][1] * down], "orientation": q}}
+
+    def special(item, path):
+        """A block that gets a model in another way than a marker with its name: (model, frame, scale)."""
+        p, kids = item["Properties"], {k["Name"]: k.get("Properties", {}).get("Value") for k in item.get("Children", [])}
+        if kids.get("Model") in SIZES:
+            bridge = "Bridges" in path
+            fit = kids.get("Fit")
+            scale = [a / b for a, b in zip(p["Size"], fit)] if fit else (1, 1, 1)
+            return kids["Model"], below(p, 2 - p["Size"][1] / 2 if bridge else p["Size"][1] / 2 + (kids.get("Sink") or 0)), scale
+        if own and "Bridges/Bridge" in path and own.get("bridge") in SIZES:
+            return own["bridge"], below(p, 2 - p["Size"][1] / 2), (1, 1, 1)
+        if own and item["Name"] == "Post":
+            role = own.get("lantern") if path.startswith("Lanterns") else own.get("bell") if path.startswith("WaveBell") else None
+            if role in SIZES:
+                f = below(p, p["Size"][1] / 2)
+                if role == own.get("lantern"):
+                    f["CFrame"]["orientation"] = [[-q[0], q[1], -q[2]] for q in f["CFrame"]["orientation"]]
+                return role, f, (1, 1, 1)
+        if own and path == "Lighthouse/Tower" and own.get("lighthouse") in SIZES:
+            x, y, z = p["CFrame"]["CFrame"]["position"]
+            return own["lighthouse"], {"CFrame": {"position": [x, y - p["Size"][0] / 2, z], "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]}}, (1, 1, 1)
+
     def walk(item, path, inside):
         kids = item.get("Children", [])
         mine = [k for k in kids if k["ClassName"] == "CFrameValue" and k["Name"] in SIZES]
@@ -44,8 +92,13 @@ def check(name):
         dressed = inside or bool(mine)
         if item["ClassName"] == "Part":
             p = item["Properties"]
-            if item["Name"] in SIZES and p.get("Transparency") == 1:
-                thing(item["Name"], p["CFrame"], (1, 1, 1), path)
+            extra = None if kind == "StoryMaps" else special(item, path)
+            if extra:
+                thing(*extra, path)
+                dressed = True
+            elif item["Name"] in SIZES and p.get("Transparency") == 1:
+                grown = next((q["Properties"]["Value"] for q in kids if q["Name"] == "Scale"), 1)
+                thing(item["Name"], p["CFrame"], (grown,) * 3, path)
                 dressed = True
             elif not dressed and p.get("CanCollide", True) and p.get("Transparency", 0) < 1:
                 (x, y, z), r = frame(p["CFrame"])
@@ -106,5 +159,5 @@ def check(name):
 
 
 if __name__ == "__main__":
-    for stage in sys.argv[1:] or [f"Stage{n}" for n in range(1, 16)]:
+    for stage in sys.argv[1:] or [f[:-11] for k in KINDS for f in sorted(os.listdir(os.path.join(ROOT, "src/world", k)))]:
         check(stage)

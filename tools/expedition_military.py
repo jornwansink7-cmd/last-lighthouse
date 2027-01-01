@@ -168,16 +168,16 @@ def military():
     taken+=[(0,0,9),(0,-20,9),(0,-32,6)] # the boss, and the view of the lab
     def barrier(model_id,x,z,face,w,d,r=None):
         put(model_id,x,z,face,None,r or w/2); outside.append((x,z,face,w,d))
-    for x,z,t in ((-13,-116,185),(13,-104,175),(-21,-4,270),(21,-6,90),(-15,8,215),(15,8,145),(46,-34,180),(-40,-52,0),(88,-68,270),(-12,-72,90),(-120,-30,90),(92,74,90),(-52,68,250)): barrier("Sandbags",x,z,t,12,3)
+    for x,z,t in ((-13,-116,185),(13,-104,175),(-21,-4,270),(21,-6,90),(-15,8,215),(15,8,145),(46,-34,180),(-40,-52,0),(88,-68,270),(-10.5,-72,90),(-120,-30,90),(92,74,90),(-52,68,250)): barrier("Sandbags",x,z,t,12,3)
     for x,z,t in ((-10,-100,20),(12,-78,50),(-14,-24,10),(16,-20,70),(24,2,30),(-26,4,60),(90,-14,15),(-60,-68,40),(60,-66,0),(-84,-50,30),(94,-124,80),(-120,56,45),(100,72,10)): barrier("Hedgehog",x,z,t,4,4)
     for x,z,t in ((-36,-128,5),(40,-130,175),(-122,-46,90),(66,-14,170),(-46,-2,10),(-98,-46,0),(20,-68,0),(84,-86,80),(-108,64,30),(58,78,60),(-58,84,100)): barrier("RazorWire",x,z,t,10,2)
-    for x,z,t in ((-28,14,60),(28,14,300),(-88,37,0),(68,-30,0),(48,68,90),(-46,-36,90)): barrier("Generator",x,z,t,6,3.5)
+    for x,z,t in ((-28,14,60),(28,14,300),(-88,37,0),(68,-30,0),(48,68,90),(-43.5,-36,90)): barrier("Generator",x,z,t,6,3.5)
     for x,z,t in ((-34,-28,20),(38,-28,200),(76,-72,30),(-116,8,90),(48,4,0),(-20,-66,180),(-66,46,10)): barrier("AmmoStack",x,z,t,6,3)
     put("CamoNet",44,-44,8,None,0); put("CamoNet",-104,-34,95,None,0)
     put("FlagPole",-42,-46,0)
     for x,z in ((-14,34),(20,58),(-22,72)): put("LabVent",x,z,rng.uniform(0,90),None,3)
-    for x,z,t in ((-36,-136,200),(56,-134,170),(-144,-60,90),(-108,48,0),(60,-4,180),(128,30,250),(134,-20,270)): put("MineSign",x,z,t,None,1.5)
-    for x,z,t in ((-20,30,0),(22,30,0),(-60,4,0),(124,8,0),(-46,110,0)): put("ToxicBarrels",x,z,t,None,3)
+    for x,z,t in ((-36,-136,200),(56,-134,170),(-144,-60,90),(-113,44,0),(60,-4,180),(128,30,250),(134,-20,270)): put("MineSign",x,z,t,None,1.5)
+    for x,z,t in ((-20,30,0),(22,30,0),(-60,4,0),(124,8,0),(-46,114,0)): put("ToxicBarrels",x,z,t,None,3)
     for x in (-149,149):
         for z in range(-141,115,10): put("FenceChain",x,z,90 if x<0 else 270,min(top_at(x,z-4),top_at(x,z+4)),1)
     for x in range(-144,146,10): put("FenceChain",x,EDGE_S+1,0,min(top_at(x-4,EDGE_S+2),top_at(x+4,EDGE_S+2)),1)
@@ -210,7 +210,7 @@ def military():
     def spread(x,z):
         if ground(x,z)=="hill" or any(math.hypot(x-a,z-b)<22 for a,b in apart): return False
         apart.append((x,z)); return True
-    for x,z in ((-34,140),(66,139),(66,82),(124,-60)): add_loot("Crate",x,top_at(x,z),z,rng.uniform(0,90))
+    for x,z in ((-34,140),(66,139),(66,82),(131,-58)): add_loot("Crate",x,top_at(x,z),z,rng.uniform(0,90))
     while count("Crate")<39: x,z=spot(3,ROAD+2,40,spread); add_loot("Crate",x,top_at(x,z),z,rng.uniform(0,90))
     while count("Pile")<25: x,z=spot(3,ROAD+1,40,spread); add_loot("Pile",x,top_at(x,z),z,rng.uniform(0,360))
     grass=lambda x,z: ground(x,z) in ("grass","hill") and not (abs(x)<34 and 8<z<42)

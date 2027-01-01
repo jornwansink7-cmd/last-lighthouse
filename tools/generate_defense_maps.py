@@ -15,7 +15,10 @@
 #   Map.Lanterns          LanternGlow parts, coloured by the theme
 # The ground is a grid of 2-stud columns merged per row (voxel look). Later the Blender models of
 # assets/blender/defense_shapes_*.py are laid over it; these parts stay for collisions.
-import random, copy, json, math, os
+import random, copy, json, math, os, sys
+
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import check_maps                   # the sizes of the voxel models
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORLD = os.path.join(ROOT, "src", "world")
@@ -903,20 +906,25 @@ def island_rim(grass,dirt,rock,rock_d):
         y-=7; layer+=1
     return out
 
+def fence_pieces():
+    """(x, z, turn, length) of each piece of the graveyard fence: just inside the edge of the field,
+    along the cut corners of an octagon too."""
+    x0,x1=FIELD_X[0]+3,FIELD_X[1]-3; z0,z1=FIELD_Z[0]+3,FIELD_Z[1]-0.5
+    cut=SHAPE.get("cut",70)+6 if SHAPE["field"]=="octagon" else 0
+    line=[(x0,z1),(x0,z0+cut),(x0+cut,z0),(x1-cut,z0),(x1,z0+cut),(x1,z1),(x0,z1)]; out=[]
+    for (ax,az),(bx,bz) in zip(line,line[1:]):
+        L=math.hypot(bx-ax,bz-az); n=round(L/12)
+        for k in range(n):
+            t=(k+0.5)/n; out.append((ax+(bx-ax)*t,az+(bz-az)*t,math.degrees(math.atan2(az-bz,bx-ax))%180,L/n))
+    return out
+
 def fence():
-    """An iron graveyard fence round the field."""
+    """An iron graveyard fence round the field: one model per piece, its first part in the middle."""
     out=[]; iron=c(30,30,34)
-    x0,x1=FIELD_X[0]+1,FIELD_X[1]-1; z0,z1=FIELD_Z[0]+1,FIELD_Z[1]
-    for x in (x0,x1):
-        for z in range(int(z0)+1,int(z1),4):
-            out.append(part("FencePost",(0.4,4,0.4),(x,GROUND_Y+2,z),iron,METAL,GHOST))
-        for y in (3.4,1.2):
-            out.append(part("FenceRail",(0.3,0.3,z1-z0),(x,GROUND_Y+y,(z0+z1)/2),iron,METAL,GHOST))
-    for z in (z0,z1-0.5):
-        for x in range(int(x0)+1,int(x1),4):
-            out.append(part("FencePost",(0.4,4,0.4),(x,GROUND_Y+2,z),iron,METAL,GHOST))
-        for y in (3.4,1.2):
-            out.append(part("FenceRail",(x1-x0,0.3,0.3),(0,GROUND_Y+y,z),iron,METAL,GHOST))
+    for x,z,turn,L in fence_pieces():
+        ux,uz=math.cos(math.radians(turn)),-math.sin(math.radians(turn))
+        out.append(model("FencePiece",[part("FenceRail",(L,0.3,0.3),(x,GROUND_Y+y,z),iron,METAL,GHOST,turn=turn) for y in (3.4,1.2)]+
+            [part("FencePost",(0.4,4,0.4),(x+ux*q*4,GROUND_Y+2,z+uz*q*4),iron,METAL,GHOST,turn=turn) for q in (-1,0,1)]))
     return out
 
 def ON_FIELD_HILL(x,z):
@@ -937,6 +945,8 @@ def border_height(x,z,look):
     if closed: d=max(d,z-FIELD_Z[1]-2)  # a pit: the wall runs round the front too
     front=z>FIELD_Z[1] and not closed
     if d<=0 and not front: return None
+    flat=look.get("terrace")                                               # (x, z, radius, height): a flat spot, for the pool of the waterfall
+    if flat and math.hypot(x-flat[0],z-flat[1])<flat[2]: return flat[3]
     rise,top_h,rough=look.get("rise",0.55),look.get("height",22),look.get("rough",8)
     n=noise(x,z,look.get("scale",18),look.get("seed",1))
     low=look.get("low",0.55)
@@ -1106,6 +1116,51 @@ def border_props(look):
             props.append(box_prop(kind,x,z,(k*47)%360,size,color,mat,solid=False,y=y))
     return props
 
+# Trees: only the trunk has to stand well, the leaves may hang over a slope.
+TRUNK={"SnowPine":1.5,"Palm":2,"DeadTree":2,"JungleTree":3,"GiantTree":5,"TwistedTree":3,"CharredTree":2,"Kelp":2,"Fern":2.5}
+
+def ground_of(x,z,look):
+    """The top of the border or the land at (x, z) as it is built (cells of BCELL); None on the field."""
+    cx=math.floor((x+BORDER_X[1])/BCELL)*BCELL-BORDER_X[1]+BCELL/2; cz=math.floor((z-BORDER_BACK[1])/BCELL)*BCELL+BORDER_BACK[1]+BCELL/2
+    return border_height(cx,cz,look)
+
+def settle(props,look,taken,field=False):
+    """Puts every prop on a flat spot near its place: what stands on the field off the slopes round it,
+    what stands on the rim or the land with its feet on the lowest ground under it. `field`: these belong
+    on the field, also when the slope has swallowed them."""
+    if look["kind"]!="terrain": return props
+    known=check_maps.sizes("DefenseMaps"); rails=[piece[:2] for piece in fence_pieces()] if look.get("fence") else []
+    for p in props:
+        if p["Name"] not in known: continue
+        (ax,_,az),(bx,_,bz)=known[p["Name"]]; x0,y0,z0=center(p)
+        q=p["Properties"]["CFrame"]["CFrame"]["orientation"]; hx,hz=(bx-ax)/2,(bz-az)/2; mx,mz=(ax+bx)/2,(az+bz)/2
+        if p["Name"] in TRUNK: hx=hz=TRUNK[p["Name"]]; mx=mz=0
+        r=math.hypot(hx,hz)
+        feet=[(q[0][0]*(mx+u*hx)+q[0][2]*(mz+v*hz),q[2][0]*(mx+u*hx)+q[2][2]*(mz+v*hz)) for u in (-1,-.5,0,.5,1) for v in (-1,-.5,0,.5,1)]
+        on_field=z0<=FIELD_Z[1] if field else ground_of(x0,z0,look) is None; best=None
+        for k in range(0,15):
+            if best and best[0]<=k*2: break
+            for n in range(max(1,k*6)):
+                a=2*math.pi*n/max(1,k*6); x,z=x0+math.cos(a)*k*2,z0+math.sin(a)*k*2
+                tops=[ground_of(x+dx,z+dz,look) for dx,dz in feet]
+                cost=k*2
+                if on_field:
+                    cost+=sum(t is not None and t>GROUND_Y+0.3 for t in tops)*8
+                    if k and hill_r(x,z)<OUTER+r+4: cost+=60
+                else:
+                    if ground_of(x,z,look) is None: continue
+                    tops=[GROUND_Y if t is None else t for t in tops]; spread=max(tops)-min(tops)
+                    cost+=spread*5+(60 if min(tops)<0 else 0)
+                if any(math.hypot(x-a_,z-b_)<r+4 for a_,b_ in rails): cost+=40
+                cost+=sum(60 for tx,tz,tr in taken if math.hypot(x-tx,z-tz)<(r+tr)*0.8)*(1 if k or not on_field else 0)
+                if best is None or cost<best[0]: best=(cost,x,z,y0 if on_field else min(tops))
+        _,x,z,y=best
+        for part_ in _parts(p):
+            pos=part_["Properties"]["CFrame"]["CFrame"]["position"]
+            for axis,d in enumerate((x-x0,y-y0,z-z0)): pos[axis]=round(pos[axis]+d,3)
+        taken.append((x,z,r))
+    return props
+
 def bridge_paths(children,width):
     """Paths from the outer end of each bridge straight out to the field edge."""
     moat=next(ch for ch in children if ch["Name"]=="Moat")
@@ -1167,7 +1222,7 @@ LOOK={
         "layers":[(c(98,84,126),BASALT),(c(80,68,104),BASALT),(c(116,100,146),SLATE),(c(66,56,88),BASALT)],
         "stream":lambda x,z: noise(x,z,5,41)>0.82,"stream_color":(c(150,70,230),NEON),
         "props":[("Crystal",(4,7,3),c(180,90,255),NEON),("Spire",(4.5,19,4.5),c(42,36,52),BASALT)],"per_prop":5},
-    "JungleTemple":{"kind":"terrain","land":"jungle","low_color":(c(60,84,44),GRASS),"land_color":lambda x,z,h: (tone(x,z,[c(74,108,54),c(88,126,62),c(102,142,70)],23),GRASS),
+    "JungleTemple":{"kind":"terrain","land":"jungle","terrace":(10,-118,12,12),"low_color":(c(60,84,44),GRASS),"land_color":lambda x,z,h: (tone(x,z,[c(74,108,54),c(88,126,62),c(102,142,70)],23),GRASS),
         "seed":23,"height":34,"rough":8,"rise":0.8,"bumps":True,"path":(c(112,84,56),MUD),
         "layers":[(c(92,134,66),GRASS),(c(78,118,56),GRASS),(c(64,102,50),GRASS),(c(108,118,94),COBBLE)],
         "props":[("JungleTree",(8,18,8),c(46,90,40),GRASS),("Fern",(4,3,4),c(70,140,60),GRASS),("MossRock",(6,4,6),c(80,96,70),COBBLE)],"per_prop":7},
@@ -1319,7 +1374,7 @@ LANDMARKS={
     "UnderwaterDome":("Shipwreck",40,30,160,None),
     "DesertLighthouse":("SandGate",0,30,180,None),
     "GhostLighthouse":("RuinedChurch",-30,32,190,None),
-    "JungleTemple":("Waterfall",10,26,180,None),
+    "JungleTemple":("Waterfall",10,26,180,12),
     "CloudIsland":("SkyTemple",-20,70,180,46),
     "TheAbyss":("SkullRock",0,34,180,None),
 }
@@ -1461,6 +1516,7 @@ def scenery(name,children):
     for i,hole in enumerate(pull("Decor",lambda n: n.startswith("Crater"))):
         rims=[center(p) for p in hole["Children"] if p["Name"]=="CraterRim"]
         x,z=sum(p[0] for p in rims)/len(rims),sum(p[2] for p in rims)/len(rims)
+        if z>FIELD_Z[1]: continue                       # the land there has its own craters
         r=sum(math.hypot(p[0]-x,p[2]-z) for p in rims)/len(rims)+0.5
         put("Crater"+"AB"[i%2],x,GROUND_Y,z,i*50,[hole],r/CRATER)
     for kind,wide in (("Earth",60),("PaleMoon",90)):
@@ -1489,16 +1545,7 @@ def scenery(name,children):
         if tower: spots[under]=(tower[0],back,180)  # the tower stands on a low block
         for k,((x,z,t),got) in enumerate(zip(spots,groups)): put("CityBlock"+("Low" if k==under else "ABCD"[(k*7+k//4)%4]),x,GROUND_Y-0.1,z,t,got)
     if "Fence" in named:
-        bars=pull("Fence",lambda n: True)
-        fx0,fx1=FIELD_X[0]+1,FIELD_X[1]-1; fz0,fz1=FIELD_Z[0]+1,FIELD_Z[1]
-        for a,b,fixed,along in ((fx0,fx1,fz0,"x"),(fx0,fx1,fz1-0.5,"x"),(fz0,fz1,fx0,"z"),(fz0,fz1,fx1,"z")):
-            here=[p for p in bars if abs(center(p)[2 if along=="x" else 0]-fixed)<0.1]
-            bars=[p for p in bars if p not in here]
-            n=round((b-a)/12)
-            for k in range(n):
-                m=a+(b-a)*(k+0.5)/n; half=(b-a)/n/2; at=0 if along=="x" else 2
-                own=[p for p in here if (p["Name"]=="FencePost" and m-half<=center(p)[at]<m+half) or (p["Name"]=="FenceRail" and k==0)]
-                put("GraveRail",*((m,GROUND_Y,fixed,0) if along=="x" else (fixed,GROUND_Y,m,90)),own)
+        for piece,(x,z,turn,_) in zip(pull("Fence",lambda n: True),fence_pieces()): put("GraveRail",x,GROUND_Y,z,turn,[piece])
     children[:]=[ch for ch in children if ch["Name"] not in ("Sky","Fence") or ch["Children"]]
     if out: children.append(folder("Scenery",out))
 
@@ -1511,7 +1558,16 @@ if __name__=="__main__":
         BUMPS.update(on=False,clear=[],paths=[],seed=0,path_color=None,bump_color=None)
         set_shape(SHAPES.get(name)); HILL_GAPS[:]=[]
         ring("moat")
-        children=spread_map(build())
+        def built():
+            """The map in world size, the props of the build function on flat spots."""
+            made=spread_map(build()); spots=[]
+            for hole in next((ch["Children"] for ch in made if ch["Name"]=="Decor"),[]):
+                if hole["Name"].startswith("Crater") and hole.get("Children"):
+                    ps=[center(p) for p in hole["Children"]]; xs,zs=[p[0] for p in ps],[p[2] for p in ps]
+                    spots.append(((min(xs)+max(xs))/2,(min(zs)+max(zs))/2,(max(xs)-min(xs))/2))
+            if look: settle(next(ch for ch in made if ch["Name"]=="Props")["Children"],look,spots,True)
+            return made,spots
+        children,_=built()
         HILL_GAPS[:]=list(RING["gaps"])
         if not look: show_water(children); moat_top(children)
         decor=place_decor(name,children)
@@ -1522,14 +1578,15 @@ if __name__=="__main__":
                          seed=look.get("seed",0),path_color=look.get("path"),
                          bump_color=(lambda lay,idx: (lambda top,x,z: lay[idx[0] if top<GROUND_Y+STEP*1.5 else idx[1]]))(look["layers"],look.get("bump_layers",(0,1))) if look.get("bumps") else None)
             ring("moat")
-            children=spread_map(build())
+            children,spots=built()
             show_water(children); moat_top(children)
             rim,glow=border(look)
             extra=[model("Border",rim+glow)]
             if look.get("fence"):
                 extra.append(model("Fence",fence()))
             props=next(ch for ch in children if ch["Name"]=="Props")
-            props["Children"]+=border_props(look)+decor+place_holes(name,children,decor)+landmark(name,look)+land_props(name,look)
+            peak=landmark(name,look); spots+=[(*center(p)[::2],34) for p in peak]
+            props["Children"]+=decor+place_holes(name,children,decor)+peak+settle(land_props(name,look)+border_props(look),look,spots)
             children+=extra
         scenery(name,children)
         n=sum(1 for _ in json.dumps(children).split('"ClassName": "Part"'))-1
