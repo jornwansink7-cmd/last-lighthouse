@@ -38,6 +38,8 @@ local Studio = {
 	-- have none at all, e.g. { "Common", "Rare:S", "Epic:B", "Mythic:SSS" } to try the workbench.
 	-- nil = your saved attachments.
 	attachments = nil :: { string }?,
+	-- Put a full set of this rarity and tier on the first weapon of your loadout, e.g. "Rare:C". nil = your own.
+	attachmentSet = nil :: string?,
 	-- Put these enchantments on the first weapon of your loadout (kind ":" level), each on its own new
 	-- Common attachment in a free slot, e.g. { "Fire:3", "Ice:1" } (= combo Stoom). Replaces whatever
 	-- was on that weapon. Kinds in Config/Enchantments. nil = your own.

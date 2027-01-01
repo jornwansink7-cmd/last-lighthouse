@@ -627,6 +627,18 @@ local function applyStudioSettings(data: PlayerData)
 	end
 	local studioEnchants = Studio.enchants
 	local weaponId = data.Loadout[1]
+	local setRarity, setTier = string.match(Studio.attachmentSet or "", "^(%a+):(%a+)$")
+	if setRarity and setTier and weaponId and Attachments.rarities[setRarity] and Attachments.tierFactors[setTier] then
+		local random = Random.new()
+		data.WeaponAttachments[weaponId] = {}
+		for _, slotId in Attachments.slotOrder do
+			local attachment = AttachmentUtil.rollWithRarity(setRarity, setTier, random)
+			while attachment.slot ~= slotId do
+				attachment = AttachmentUtil.rollWithRarity(setRarity, setTier, random)
+			end
+			data.WeaponAttachments[weaponId][slotId] = storeAttachment(data, attachment).id
+		end
+	end
 	if studioEnchants and weaponId then
 		local random = Random.new()
 		data.WeaponAttachments[weaponId] = {}

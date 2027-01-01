@@ -465,6 +465,15 @@ function AttachmentUtil.onWeapon(collection: Collection, weaponId: string): { [s
 	return result
 end
 
+-- How many slots of a weapon are filled; all of them (#Attachments.slotOrder) gives Attachments.setBonus.
+function AttachmentUtil.setCount(collection: Collection, weaponId: string): number
+	local count = 0
+	for _ in AttachmentUtil.onWeapon(collection, weaponId) do
+		count += 1
+	end
+	return count
+end
+
 -- The best rarity on a weapon, or nil without attachments (weapon card in a match).
 function AttachmentUtil.bestRarity(collection: Collection, weaponId: string): string?
 	local best: string? = nil
@@ -477,7 +486,7 @@ function AttachmentUtil.bestRarity(collection: Collection, weaponId: string): st
 end
 
 -- The weapon's stats at the tier the player owns, with the bonuses of its attachments (their tiers
--- counted). Bonuses of the same stat add up.
+-- counted). Bonuses of the same stat add up; a full set does extra damage on top.
 function AttachmentUtil.stats(collection: Collection, weaponId: string): Weapons.WeaponConfig
 	local base = WeaponUtil.atTier(weaponId, collection.tiers[weaponId])
 	local totals: { [string]: number } = {}
@@ -498,7 +507,8 @@ function AttachmentUtil.stats(collection: Collection, weaponId: string): Weapons
 		return math.max(0, 1 - (totals[stat] or 0))
 	end
 	local stats = table.clone(base)
-	stats.damage = base.damage * more("Damage")
+	local set = if AttachmentUtil.setCount(collection, weaponId) >= #Attachments.slotOrder then 1 + Attachments.setBonus else 1
+	stats.damage = base.damage * more("Damage") * set
 	stats.aimSpread = base.aimSpread * less("Accuracy")
 	stats.spread = base.spread * less("Accuracy")
 	stats.fireRate = base.fireRate * more("FireRate")

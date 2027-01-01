@@ -45,6 +45,11 @@ local DefenseLocations = {
 	-- Hard has weaker enemies than the first level of the next location.
 	powerPerLocation = 8 / 9, -- health x4 (Power.tierStep)
 	powerInLocation = Power.level(1.58), -- from level 1 to level 7: +8% health every level
+	-- Health on top of that per location (Verdedigen only, not the Schrootexpeditie that follows `power`):
+	-- what the attachments of a player who got this far are worth. Nothing in the game says so; a bare
+	-- weapon of the right tier just falls behind. A full set (Attachments.setBonus counted) of Common F is
+	-- x1.5, Uncommon C x1.7, Rare C x2.0, Mythic S x5.8. Never lower than the location before.
+	extraHealth = { 1, 1, 1.2, 1.25, 1.25, 1.25, 1.25, 1.25, 1.6, 2 },
 	-- Every next location multiplies these once more (location 1 = 1, location 10 = the 9th power).
 	damagePerLocation = 1.08, -- location 10: x2 (a Giant still leaves you alive on Normal)
 	coinsPerLocation = 3, -- goes up evenly over the levels: location 10 level 1 x19.683 (Power.coinStep goes along)
@@ -216,7 +221,7 @@ function DefenseLocations.scaling(locationId: string, level: number?): Difficult
 	local location = DefenseLocations.byId[locationId]
 	local steps = (if location then table.find(DefenseLocations.list, location) or 1 else 1) - 1
 	return {
-		health = Power.factor(DefenseLocations.power(locationId, level)),
+		health = Power.factor(DefenseLocations.power(locationId, level)) * DefenseLocations.extraHealth[steps + 1],
 		damage = DefenseLocations.damagePerLocation ^ steps,
 		coins = DefenseLocations.coinsPerLocation ^ (steps + ((level or 1) - 1) / #DefenseLevels.list),
 		speed = DefenseLocations.enemySpeed,

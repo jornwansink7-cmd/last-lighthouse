@@ -81,6 +81,7 @@ local slotsFrame: Frame
 local statsLabel: TextLabel
 local statsLabelRight: TextLabel -- second column of the stats
 local weaponTitle: TextLabel
+local setLabel: TextLabel -- how many slots are filled, next to the last slot
 local photo: Frame
 local preview: ViewportFrame
 local shownWeapon = "" -- what the photo shows
@@ -245,6 +246,10 @@ local function renderSlots(collection: AttachmentUtil.Collection)
 	statsLabel.Text = table.concat(lines, "\n", 1, half)
 	statsLabelRight.Text = table.concat(lines, "\n", half + 1)
 	weaponTitle.Text = base.displayName
+	local filled, all = AttachmentUtil.setCount(collection, selectedWeapon), #Attachments.slotOrder
+	local bonus = `+{math.round(Attachments.setBonus * 100)}% schade`
+	setLabel.Text = if filled >= all then `Volle set! {bonus}` else `Volle set: {bonus} ({filled}/{all})`
+	setLabel.TextColor3 = if filled >= all then colors.note else colors.creamMuted
 end
 
 local function renderInventory(collection: AttachmentUtil.Collection)
@@ -374,7 +379,8 @@ local function build()
 	slotsFrame = UiKit.frame(surface, "Slots", colors.paper, UDim2.fromOffset(middleX, slotsTop), UDim2.fromOffset(MIDDLE_COLUMN, slotsHeight))
 	slotsFrame.BackgroundTransparency = 1
 	-- The free place after the last slot.
-	local hint = PostKit.paragraph(surface, "Hint", 15, colors.cream, UDim2.fromOffset(middleX + SLOT_SIZE.X + SLOT_GAP + 10, slotsTop + (slotRows - 1) * (SLOT_SIZE.Y + SLOT_GAP) + 14), UDim2.fromOffset(SLOT_SIZE.X - 20, 40))
+	local hint = PostKit.paragraph(surface, "Hint", 15, colors.cream, UDim2.fromOffset(middleX + SLOT_SIZE.X + SLOT_GAP + 10, slotsTop + (slotRows - 1) * (SLOT_SIZE.Y + SLOT_GAP) + 26), UDim2.fromOffset(SLOT_SIZE.X - 20, 40))
+	setLabel = line(surface, "Set", "", 17, colors.cream, UDim2.fromOffset(middleX + SLOT_SIZE.X + SLOT_GAP + 10, slotsTop + (slotRows - 1) * (SLOT_SIZE.Y + SLOT_GAP) + 3), UDim2.fromOffset(SLOT_SIZE.X - 20, 22))
 	hint.Text = "Klik op een vak om alleen dat soort in je kist te zien."
 
 	-- Stats in two columns on a sheet under the seven slots.

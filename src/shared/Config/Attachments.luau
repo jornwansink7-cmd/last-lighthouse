@@ -46,6 +46,7 @@ local Attachments = {
 		Stock = { displayName = "Kolf", neuter = false, stat = "FireRate", mythicStat = "Accuracy", summary = "Een stootkussen achterop: je schiet sneller." },
 		Laser = { displayName = "Laser", neuter = false, stat = "CritChance", mythicStat = "Accuracy", summary = "Een laser op de zijkant: kans op een kritieke treffer, die dubbele schade doet." },
 	} :: { [string]: SlotConfig },
+	setBonus = 0.25, -- extra damage when every slot of a weapon is filled, whatever the rarities
 	mythicFactor = 0.5, -- the Mythic second bonus is this part of the rarity's bonus
 
 	-- How each stat is shown. "less" stats lower the weapon value (e.g. -8% reload time).
