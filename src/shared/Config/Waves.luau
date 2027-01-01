@@ -165,7 +165,7 @@ local function share(weights: { [string]: number }, count: number): { [string]: 
 end
 
 -- Ordinary waves at these places in the location's list (see DefenseLevels), and then the boss.
-local function build(locationId: string, places: { number }): { WaveConfig }
+local function build(locationId: string, places: { number }, waveSize: number, bossEscort: number): { WaveConfig }
 	local list = Waves.byLocation[locationId] or Waves.list
 	local waves: { WaveConfig } = {}
 	for _, place in places do
@@ -175,20 +175,22 @@ local function build(locationId: string, places: { number }): { WaveConfig }
 		for _, roleId in Enemies.order do
 			weights[roleId] = (low[roleId] or 0) * (1 - place % 1) + (high[roleId] or 0) * (place % 1)
 		end
-		table.insert(waves, { boss = false, enemies = share(weights, DefenseLevels.waveSize) })
+		table.insert(waves, { boss = false, enemies = share(weights, waveSize) })
 	end
-	table.insert(waves, { boss = true, enemies = share(list[#list].enemies, DefenseLevels.bossEscort) })
+	table.insert(waves, { boss = true, enemies = share(list[#list].enemies, bossEscort) })
 	return waves
 end
 
 -- The waves of a level (1..7) of a location.
 function Waves.forLevel(locationId: string, level: number): { WaveConfig }
-	return build(locationId, DefenseLevels.list[level].waves)
+	local config = DefenseLevels.list[level]
+	return build(locationId, config.waves, config.waveSize, config.bossEscort)
 end
 
 -- One round of endless mode.
 function Waves.endlessRound(locationId: string): { WaveConfig }
-	return build(locationId, DefenseLevels.endless)
+	local config = DefenseLevels.endless
+	return build(locationId, config.waves, config.waveSize, config.bossEscort)
 end
 
 return Waves

@@ -50,9 +50,11 @@ local LOCATIONS = #DefenseLocations.list
 local AttachmentUtil = {}
 
 -- How far a level of Defense is: 0 = location 1 level 1, 1 = location 10 level 7. Without a level (endless): Attachments.endlessLevel.
+-- A higher level counts as further than it is (attachmentsAhead).
 function AttachmentUtil.progress(location: number, level: number?): number
 	local perLocation = #DefenseLevels.list
-	local place = (location - 1) * perLocation + (level or Attachments.endlessLevel) - 1
+	local ahead = if level then DefenseLevels.list[level].attachmentsAhead else 0
+	local place = (location - 1) * perLocation + (level or Attachments.endlessLevel) - 1 + ahead
 	return math.clamp(place / (LOCATIONS * perLocation - 1), 0, 1)
 end
 

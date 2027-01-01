@@ -47,14 +47,15 @@ local DefenseLocations = {
 	powerInLocation = Power.level(1.58), -- from level 1 to level 7: +8% health every level
 	-- Health on top of that per location (Verdedigen only, not the Schrootexpeditie that follows `power`):
 	-- what the attachments of a player who got this far are worth. Nothing in the game says so; a bare
-	-- weapon of the right tier just falls behind. A full set (Attachments.setBonus counted) of Common F is
-	-- x1.5, Uncommon C x1.7, Rare C x2.0, Mythic S x5.8. Never lower than the location before.
-	extraHealth = { 1, 1, 1.2, 1.25, 1.25, 1.25, 1.25, 1.25, 1.6, 2 },
-	-- And on the health of the boss only. The nine tiers do not fall together with the ten locations: in
-	-- the middle the weapon you have by then is stronger than the place, so there the boss is what you
-	-- need the attachments for. One step down may be at most 1.6 times (so a boss on Hard stays weaker
-	-- than that of the same level one location further on).
-	bossHealth = { 1, 1, 1.6, 2.2, 2.6, 1.75, 1.1, 1, 1, 1 },
+	-- weapon of the right tier just falls behind. For level 1 and endless mode; it fades out towards
+	-- level 7 (`fading`), where the level itself is heavy enough to ask for them. What a full set is worth
+	-- (Attachments.setBonus counted): Common F x1.5, Uncommon C x1.7, Rare C x2.0, Mythic S x5.8.
+	-- The nine tiers do not fall together with the ten locations: in the middle the weapon you have by
+	-- then is stronger than the place, so those get more. One step down may be at most 1.6 times, also for
+	-- extraHealth x bossHealth: then Hard stays weaker than the next location.
+	extraHealth = { 1, 1, 1.4, 1.8, 2, 1.8, 1.25, 1.25, 1.6, 2 },
+	-- On top of extraHealth, for the boss only.
+	bossHealth = { 1, 1, 1.5, 2, 1.7, 1.2, 1.1, 1, 1, 1 },
 	-- Every next location multiplies these once more (location 1 = 1, location 10 = the 9th power).
 	damagePerLocation = 1.08, -- location 10: x2 (a Giant still leaves you alive on Normal)
 	coinsPerLocation = 3, -- goes up evenly over the levels: location 10 level 1 x19.683 (Power.coinStep goes along)
@@ -222,15 +223,20 @@ function DefenseLocations.power(locationId: string, level: number?): number
 	return DefenseLocations.powerPerLocation * steps + DefenseLocations.powerInLocation * progress
 end
 
+-- The extra health of a location fades to 1 at the last level: slowly at first, faster at the end.
+local function fading(extra: number, level: number?): number
+	return extra ^ (1 - (((level or 1) - 1) / (#DefenseLevels.list - 1)) ^ 2)
+end
+
 function DefenseLocations.scaling(locationId: string, level: number?): Difficulty.Scaling
 	local location = DefenseLocations.byId[locationId]
 	local steps = (if location then table.find(DefenseLocations.list, location) or 1 else 1) - 1
 	return {
-		health = Power.factor(DefenseLocations.power(locationId, level)) * DefenseLocations.extraHealth[steps + 1],
-		bossHealth = DefenseLocations.bossHealth[steps + 1],
+		health = Power.factor(DefenseLocations.power(locationId, level)) * fading(DefenseLocations.extraHealth[steps + 1], level),
+		bossHealth = fading(DefenseLocations.bossHealth[steps + 1], level),
 		damage = DefenseLocations.damagePerLocation ^ steps,
 		coins = DefenseLocations.coinsPerLocation ^ (steps + ((level or 1) - 1) / #DefenseLevels.list),
-		speed = DefenseLocations.enemySpeed,
+		speed = DefenseLocations.enemySpeed * (if level then DefenseLevels.list[level].speed else 1),
 	}
 end
 

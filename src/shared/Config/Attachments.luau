@@ -104,7 +104,8 @@ local Attachments = {
 		Divine = byTier(15_000, 22_500, 30_000, 45_000, 75_000, 120_000, 180_000, 300_000, 600_000),
 	} :: { [string]: { [string]: number } },
 
-	-- Chances per difficulty. They rise with every level of Defense and go on in the next location:
+	-- Chances per difficulty. They rise with every level of Defense (the higher levels count as further:
+	-- DefenseLevels.attachmentsAhead) and with every location:
 	-- `first` = location 1 level 1, `last` = location 10 level 7, evenly in between (AttachmentUtil.progress).
 	-- `last` must be better than `first`, and a harder difficulty better than an easier one.
 	-- The tier, rolled apart from the rarity:
