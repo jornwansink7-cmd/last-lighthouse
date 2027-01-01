@@ -1,0 +1,17 @@
+<!DOCTYPE html><meta charset=utf-8><link rel=stylesheet href=k.css><style>body{background:radial-gradient(circle at 30% 60%,#6b3212,#150d12 70%)}
+.ch{width:112px;text-align:center}.ch img{width:96px;height:96px;margin:0 auto}.ch b{display:block;font:15px B;background:#fff6dc;border-radius:5px;margin:22px 6px 0;box-shadow:0 3px 0 #b99a62;padding:2px 0}
+.n{position:absolute;right:2px;top:2px;background:#e0483a;color:#fff;font:15px/24px X;width:26px;height:26px;border-radius:50%;border:2px solid #ffe7b3;text-align:center;line-height:22px}</style>
+<div class="a stone" style="left:30px;right:30px;top:40px;bottom:16px"></div>
+<div class=a style="left:42px;top:52px;width:470px;height:640px;background:radial-gradient(ellipse 48% 42% at 50% 62%,#ff9b2f 0,#e0561a88 42%,transparent 100%)"></div>
+<div class=a style="left:62px;top:118px;width:430px;height:300px;border-radius:210px 210px 14px 14px;background:radial-gradient(circle at 50% 100%,#fff0a0,#ffae2e 22%,#d94a12 48%,#2b0f0a 82%);border:14px solid #2a2f3b;box-shadow:0 0 50px #ff7a1a88"></div>
+<img class="a s" src=cut/Anvil.png style="left:128px;top:286px;width:300px"><img class="a s" src=cut/ChestLava.png style="left:158px;top:138px;width:240px">
+<img class="a s" src=cut/GhostSmith.png style="left:-14px;top:300px;width:250px;opacity:.94">
+<div class="a c" style="left:200px;width:300px;top:520px;font:27px E;color:#ffe9b0;text-shadow:0 3px 4px #000">Kist 13 · Lavakust</div>
+<div class="a btn y" style="left:208px;top:562px;width:284px;height:54px;font-size:25px">Openen (2)</div>
+<div class="a btn g" style="left:208px;top:628px;width:284px;height:42px;font-size:19px">Koop er een <i class=coin></i>15M</div>
+<div id=s></div><div class="a shelf" style="left:528px;width:684px;top:214px"></div><div class="a shelf" style="left:528px;width:684px;top:364px"></div><div class="a shelf" style="left:528px;width:684px;top:514px"></div>
+<div class="a pap" style="left:528px;width:684px;top:574px;height:98px;padding:9px 16px"><span class=h style="font-size:20px">Kans in deze kist</span><span class=btn style="position:absolute;right:14px;top:8px;height:28px;width:92px;font-size:14px">Details</span><div id=o style="display:flex;gap:5px;margin-top:12px;height:38px"></div></div>
+<div class="a sign" style="left:452px;width:376px;top:14px">De Smederij</div><div class="a purse" style="left:54px;top:22px"><i class=coin></i>28,4M</div><div class="a btn" style="right:92px;top:22px;width:150px;height:40px;font-size:17px">Je wapens</div><div class="a close">X</div>
+<script>const C='Driftwood Nest Roots Ship Coffin Minecart Ice Pirate Jellyfish Safe Mushroom Copper Lava Silver Lighthouse'.split(' '),N={0:3,4:1,7:1,9:4,12:2};
+s.innerHTML=C.map((c,i)=>`<div class="a ch" style="left:${532+i%5*136}px;top:${[106,256,406][i/5|0]+6}px;${i>12?'filter:brightness(.28) saturate(.3)':''}"><img class=s src=cut/Chest${c}.png>${N[i]?`<span class=n>${N[i]}</span>`:''}<b style="${i==12?'background:#ffd65e;outline:3px solid #fff3c9':''}">Kist ${i+1}</b></div>`).join('');
+o.innerHTML=[['C','C',42],['B','Bt',37],['A','At',13],['S','S',6],['SS','SS',2]].map(([n,k,p])=>`<div class=${k} style="flex:${p+14};border-radius:7px;color:#fff;font:17px/38px X;text-align:center;text-shadow:0 1px 2px #0009;white-space:nowrap">${n} ${p}%</div>`).join('')</script>

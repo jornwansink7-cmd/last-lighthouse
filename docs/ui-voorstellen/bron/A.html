@@ -1,0 +1,26 @@
+<link rel=stylesheet href=base.css><style>
+body{background:radial-gradient(circle at 50% 30%,#25406b,#0a1122)}
+.stall{left:40px;right:40px;top:64px;bottom:14px;background:repeating-linear-gradient(90deg,#8a5a32 0 118px,#70461f 118px 121px,#7f522c 121px 239px,#5e3a19 239px 242px);border:12px solid #4b2c12;border-radius:10px;box-shadow:inset 0 40px 60px #0009,0 20px 50px #000c}
+.awn{left:14px;right:14px;top:10px;height:104px;display:flex;filter:drop-shadow(0 10px 8px #0009)}
+.awn i{flex:1;background:linear-gradient(#e8503f,#b92d23);border-radius:0 0 50% 50%/0 0 34px 34px}.awn i:nth-child(even){background:linear-gradient(#fffaf0,#dccfae)}
+.sign{left:420px;width:440px;top:30px;height:62px;border-radius:12px;background:linear-gradient(#2c3f66,#1a2540);border:4px solid #e3b25f;font:36px/58px E;color:#ffeec4;text-align:center;box-shadow:0 7px 0 #6d4716,0 12px 18px #000a}
+.shelf{height:20px;background:linear-gradient(#c98e55,#8d5a2c);border-top:3px solid #ebb981;border-radius:3px;box-shadow:0 5px 6px #0005}
+.it{width:150px;text-align:center}.it img{width:136px;height:136px;margin:0 auto;filter:drop-shadow(0 8px 5px #0009)}
+.tag{width:138px;margin:26px auto 0;background:#fff6dc;border-radius:6px;padding:5px 4px 7px;box-shadow:0 4px 0 #b99a62,0 7px 9px #0008;position:relative;font-size:16px}
+.tag:before{content:'';position:absolute;left:64px;top:-9px;width:10px;height:14px;background:#d8b25f;border-radius:4px}
+.tag .price{height:28px;font-size:17px;margin:4px 7px 0}
+.tabs{display:flex;gap:10px}.tab{height:66px;flex:1;border-radius:10px;background:linear-gradient(#f9efd2,#d9c595);box-shadow:0 5px 0 #7c5a2a,0 9px 10px #0007;display:flex;align-items:center;justify-content:center;gap:5px;font-size:17px}.tab img{width:54px;height:54px}.tab.on{background:linear-gradient(#ffe082,#f2b53c);outline:3px solid #fff3c9}
+</style>
+<div class="a stall"></div>
+<div class="a" style="left:74px;top:132px;width:452px;height:466px;border-radius:14px;background:radial-gradient(circle at 50% 42%,#a9356b,#4a1237 70%,#2c0a24);border:6px solid #e3b25f;box-shadow:0 10px 18px #000a,inset 0 0 40px #0008;overflow:hidden"><div class=a style="inset:-80px;top:-140px;opacity:.22;background:repeating-conic-gradient(from 0deg at 50% 47%,#ffdf7a 0 9deg,transparent 9deg 18deg)"></div></div>
+<div class=a style="left:74px;width:452px;top:148px;text-align:center;font:34px E;color:#ffe9b0;text-shadow:0 3px 4px #000">Pakket Legende</div>
+<img class=a src=cut/PackLegend.png style="left:150px;top:182px;width:300px;filter:drop-shadow(0 16px 10px #000b)">
+<div class=a style="left:92px;top:482px;width:416px;display:flex;gap:8px"><div style="flex:1;background:#fff6dc;border-radius:8px;padding:6px;text-align:center;font-size:14px">Minigun<br><span class=tier>SSS</span></div><div style="flex:1;background:#fff6dc;border-radius:8px;padding:6px;text-align:center;font-size:14px">Mythische loop<br><span class=tier>SSS</span></div><div style="flex:1;background:#fff6dc;border-radius:8px;padding:6px;text-align:center;font-size:14px">Skin Legende<br>+ draakje</div></div>
+<div class="a price" style="left:170px;top:544px;width:260px;height:40px;font-size:24px"><i class=rx></i>499</div>
+<div id=s></div><div class="a shelf" style="left:546px;width:664px;top:284px"></div><div class="a shelf" style="left:546px;width:664px;top:506px"></div>
+<div class="a tabs" style="left:74px;right:74px;top:614px" id=t></div>
+<div class="a awn"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="a sign">Otis' winkel</div><div class="a close">X</div>
+<div class="a note" style="left:74px;right:74px;top:686px;text-align:center;color:#ffe9c0">Robux kosten echt geld, vraag het eerst aan je ouders.</div>
+<script>const I=[['PetCrab','Krab Karel',149],['PetSeagull','Meeuw Mies',199],['PetKraken','Kleine kraken',249],['SkinLava','Skin Lava',199],['CoinsChest','Kist coins',199],['ScrapCrate','Krat Schroot',99],['PotionLuck','Geluksdrank',59],['Vip','VIP',199]];
+s.innerHTML=I.map(([i,n,p],k)=>`<div class="a it" style="left:${552+k%4*166}px;top:${(k<4?150:370)}px"><img src=cut/${i}.png><div class=tag>${n}<div class=price><i class=rx></i>${p}</div></div></div>`).join('');
+t.innerHTML=[['PackLegend','Pakketten'],['CoinsBag','Voorraad'],['SkinIce','Skins'],['PetKraken','Huisdieren'],['RepairLighthouse','Lichtbundel'],['Thanks50',"Extra's"]].map(([i,n],k)=>`<div class="tab ${k?'':'on'}"><img src=cut/${i}.png>${n}</div>`).join('')</script>

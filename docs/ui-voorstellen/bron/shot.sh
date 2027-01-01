@@ -1,0 +1,1 @@
+cd "$(dirname "$0")"; for f in "$@"; do "/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless --disable-gpu --no-first-run --hide-scrollbars --allow-file-access-from-files --user-data-dir="$PWD/prof_$f" --force-device-scale-factor=1.5 --window-size=1280,720 --screenshot="C:${PWD#/c}/$f.png" "file:///C:${PWD#/c}/$f.html" >/dev/null 2>&1 & done; wait

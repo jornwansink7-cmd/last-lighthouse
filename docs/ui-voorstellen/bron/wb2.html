@@ -1,0 +1,24 @@
+<!DOCTYPE html><meta charset=utf-8><link rel=stylesheet href=k.css><style>body{background:repeating-linear-gradient(0deg,#7b5230 0 116px,#5b3a1d 116px 120px,#704826 120px 236px,#4f3118 236px 240px)}
+.case{background:linear-gradient(#39465f,#242e44);border:10px solid #161d2d;border-radius:22px;box-shadow:0 0 0 4px #8893a8,0 22px 40px #000b}
+.foam{background:#1b2130;border-radius:14px;box-shadow:inset 0 6px 14px #000,0 1px 0 #ffffff22;position:absolute}
+.sl{width:112px;height:146px;text-align:center;color:#fff;font-size:14px;line-height:1.2}.sl img{width:84px;margin:4px auto -2px}.sl u{text-decoration:none;color:#8df0a8;font-family:X;font-size:15px}.sl:before{content:'';position:absolute;inset:0;border-radius:14px;border:3px solid var(--k)}
+.w{height:76px;position:relative;border-radius:10px;overflow:hidden}.w img{position:absolute;width:128px;right:0;top:-28px}.w .t{position:absolute;left:8px;top:8px}
+.at{height:90px;position:relative;text-align:center;font-size:14px}.at img{width:64px;margin:0 auto;position:relative;top:2px}.at .t{position:absolute;left:5px;top:5px;font-size:13px}</style>
+<div class=a style="left:0;right:0;top:0;height:100%;background:radial-gradient(circle at 50% 40%,transparent 40%,#0009)"></div>
+<div class="a case" style="left:210px;width:850px;top:78px;height:470px"></div>
+<div class="a foam" style="left:240px;top:110px;width:790px;height:228px"></div>
+<img class="a s" src=cut/W_StormRifle.png style="left:400px;top:-30px;width:460px">
+<div class="a h" style="left:262px;top:122px;color:#ffe9b0;font-size:28px">Stormgeweer <span class="t SS" style="font-size:17px;vertical-align:4px">SS</span></div>
+<div class="a btn y" style="left:774px;top:122px;width:236px;height:32px;font-size:16px">Volle set! +25% schade</div>
+<div class="a" style="left:262px;width:748px;top:296px;display:flex;justify-content:space-between;color:#fff;font-size:16px" id=q></div>
+<div id=s></div>
+<div class=a id=w style="left:22px;width:168px;top:96px;display:grid;gap:11px"></div>
+<div class="a wood" style="left:22px;right:22px;bottom:12px;height:146px;border-width:8px"></div><div class=a style="left:546px;top:562px;width:188px;height:10px;border-radius:6px;background:#e3b25f;box-shadow:0 3px 0 #6d4716"></div>
+<div class="a" id=k style="left:42px;right:42px;bottom:30px;display:grid;grid-template-columns:repeat(8,1fr);gap:10px"></div>
+<div class=a style="left:1078px;width:180px;top:96px;display:grid;gap:14px"><div class="pap c" style="padding:12px 8px;font-size:16px">In je kist<br><span style="font:30px E">7/60</span></div><div class="btn" style="height:48px;font-size:16px">Beste eerst</div><div class="btn" style="height:48px;font-size:16px">Alle attachments</div><div class=pap style="padding:12px;font-size:15px;line-height:1.35">Klik op een vak in de koffer: dan zie je hieronder alleen dat soort.</div></div>
+<div class="a sign" style="left:465px;width:340px;top:10px">Werkbank</div><div class="a close">X</div>
+<script>const P=[['Sight','Vizier','+23%','#aa5ae6'],['Barrel','Loop','+40%','#eb3c5a'],['Magazine','Magazijn','+17%','#468ceb'],['Foregrip','Voorgreep','+30%','#f5aa28'],['RearGrip','Achtergreep','-8%','#6ec85a'],['Stock','Kolf','+23%','#aa5ae6'],['Laser','Laser','+30%','#f5aa28']];
+s.innerHTML=P.map(([i,n,b,c],x)=>`<div class="foam sl" style="left:${240+x*113}px;top:358px;--k:${c}"><img class=s src=cut/A_${i}.png>${n}<br><u>${b}</u></div>`).join('');
+q.innerHTML=[['Schade','2,95M'],['Vuursnelheid','9,2/s'],['Magazijn','37'],['Herladen','1,78 s'],['Kritiek','23%']].map(([a,b])=>`<div>${a} <b style="color:#8df0a8;font:20px X">${b}</b></div>`).join('');
+w.innerHTML=[['Pistol','F','F'],['StormRifle','SS','SS'],['BattleRifle','B','Bt'],['SniperRifle','S','S'],['Minigun','SSS','SSS']].map(([i,t,c],n)=>`<div class="pap w" style="${n==1?'background:#ffd65e;outline:3px solid #fff3c9':''}"><img class=s src=cut/W_${i}.png><span class="t ${c}">${t}</span></div>`).join('');
+k.innerHTML=[['Barrel','SSS','SSS','+60% schade'],['Stock','A','At','+33% tempo'],['Laser','B','Bt','+39% kritiek'],['Magazine','S','S','+25% kogels'],['Sight','D','D','+26% precisie'],['Foregrip','C','C','+41% stabiel'],['RearGrip','E','E','-9% herladen']].map(([i,t,c,b])=>`<div class="pap at"><img class=s src=cut/A_${i}.png><span class="t ${c}">${t}</span>${b}</div>`).join('')+'<div class=at style="background:#0005;border-radius:8px;box-shadow:inset 0 3px 8px #000a"></div>'</script>

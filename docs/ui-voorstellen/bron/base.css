@@ -1,0 +1,11 @@
+@font-face{font-family:E;src:url(SpecialElite-Regular.ttf)}
+@font-face{font-family:B;src:url(BuilderSans-Bold.otf)}
+@font-face{font-family:X;src:url(BuilderSans-ExtraBold.otf)}
+*{box-sizing:border-box;margin:0}body{width:1280px;height:720px;overflow:hidden;font-family:B;color:#1e2a42;position:relative;background:#0c1224}
+.a{position:absolute}img{display:block}
+.price{font-family:X;color:#fff;background:linear-gradient(#56b877,#2f8a52);border-radius:9px;box-shadow:0 4px 0 #1d5a34,inset 0 2px 0 #9be3b2;display:flex;align-items:center;justify-content:center;gap:6px;text-shadow:0 1px 2px #0007}
+.rx{display:inline-block;width:.85em;height:.95em;background:#fff;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);position:relative}
+.rx:after{content:'';position:absolute;left:34%;top:36%;width:32%;height:28%;background:#2f8a52}
+.close{right:22px;top:16px;width:48px;height:48px;border-radius:9px;background:linear-gradient(#e0584b,#a92d24);border:3px solid #ffdf9c;color:#fff;font:26px X;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 0 #5c1610}
+.note{font-size:14px}
+.tier{font:15px X;color:#fff;background:#f03a78;border:2px solid #7c1238;border-radius:20px;padding:1px 11px}
