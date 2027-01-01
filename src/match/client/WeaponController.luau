@@ -27,6 +27,7 @@ local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local WeaponTiers = require(ReplicatedStorage.Shared.Config.WeaponTiers)
 local WeaponUtil = require(ReplicatedStorage.Shared.WeaponUtil)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
+local ModelThumb = require(ReplicatedStorage.Shared.ModelThumb)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local ViewmodelController = require(script.Parent.ViewmodelController)
 
@@ -34,8 +35,10 @@ local CROSSHAIR_GAP = 3
 local CROSSHAIR_LENGTH = 6
 local CROSSHAIR_THICKNESS = 2
 local CARD_WIDTH = 344
-local CARD_HEIGHT = 96 -- with two weapons SLOTS_HEIGHT higher
-local SLOTS_HEIGHT = 26
+local CARD_HEIGHT = 144
+local SLOT_SIZE = Vector2.new(142, 46) -- a weapon you carry, at the bottom of the plate
+local SLOT_GAP = 8
+local SLOT_PICTURE = Vector2.new(112, 42)
 local CARTRIDGE = Vector2.new(10, 24)
 local CARTRIDGE_GAP = 4
 local GAUGE_SIZE = 124
@@ -53,7 +56,8 @@ local triggerHeld = false
 local triggerDownAt = 0
 local lastShotTime = 0
 local card: Frame
-local slotsLabel: TextLabel
+local slotsRow: Frame
+local shownSlots = "" -- what the pictures show
 local crosshair: Frame
 local hitmarkerToken = 0
 local crosshairBars: { Frame } = {}
@@ -195,13 +199,9 @@ local function buildCorners(parent: Instance)
 	reloadLabel.Size = cartridgeRow.Size
 	reloadLabel.Visible = false
 
-	-- Under it: the loadout slots (keys 1 and 2), the active one bright.
-	slotsLabel = PostKit.text(card, "Slots", "", 16, colors.creamMuted)
-	slotsLabel.AnchorPoint = Vector2.new(0, 1)
-	slotsLabel.Position = UDim2.new(0, EDGE, 1, -13)
-	slotsLabel.Size = UDim2.new(1, -EDGE * 2, 0, 20)
-	slotsLabel.TextTruncate = Enum.TextTruncate.AtEnd
-	slotsLabel.RichText = true
+	-- Under it: the weapons you carry (keys 1 and 2), the one in your hands bright.
+	slotsRow = UiKit.frame(card, "Slots", colors.enamel, UDim2.new(0, EDGE - 4, 1, -SLOT_SIZE.Y - 12), UDim2.fromOffset(SLOT_SIZE.X * 2 + SLOT_GAP, SLOT_SIZE.Y))
+	slotsRow.BackgroundTransparency = 1
 end
 
 -- One brass cartridge per shot, or per few shots with a big magazine.
@@ -344,6 +344,36 @@ local function getLoadout(): { string }
 	return WeaponUtil.splitList(player:GetAttribute(GameState.PlayerAttributes.Loadout))
 end
 
+-- A picture of every weapon you carry, with its key when there are two.
+local function refreshSlots()
+	local loadout = getLoadout()
+	local active = player:GetAttribute(GameState.PlayerAttributes.ActiveSlot)
+	local key = `{table.concat(loadout, ",")}|{active}|{player:GetAttribute(GameState.PlayerAttributes.AttachmentData)}`
+	if key == shownSlots then
+		return
+	end
+	shownSlots = key
+	PostKit.clear(slotsRow)
+	local collection = AttachmentUtil.forPlayer(player)
+	for slot, weaponId in loadout do
+		if not Weapons[weaponId] then
+			continue
+		end
+		local held = slot == active or #loadout == 1
+		local place = UiKit.frame(slotsRow, `Slot{slot}`, if held then colors.cream else colors.enamelLight, UDim2.fromOffset((slot - 1) * (SLOT_SIZE.X + SLOT_GAP), 0), UDim2.fromOffset(SLOT_SIZE.X, SLOT_SIZE.Y))
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0, Theme.post.corner)
+		corner.Parent = place
+		if #loadout > 1 then
+			local number = PostKit.text(place, "Key", tostring(slot), 18, if held then colors.ink else colors.creamMuted)
+			number.Position = UDim2.fromOffset(8, 0)
+			number.Size = UDim2.new(0, 16, 1, 0)
+		end
+		local picture = ModelThumb.weapon(place, collection, weaponId, UDim2.new(1, -SLOT_PICTURE.X - 4, 0, 2), SLOT_PICTURE)
+		picture.ImageTransparency = if held then 0 else 0.35
+	end
+end
+
 -- The card shows the tier of the weapon, in its colour.
 local function refreshWeaponCard()
 	local weapon = getWeapon()
@@ -356,18 +386,7 @@ local function refreshWeaponCard()
 		tierLabel.BackgroundColor3 = WeaponTiers.list[tierId].color
 	end
 
-	-- Only with two weapons is there something to switch between.
-	local loadout = getLoadout()
-	local active = player:GetAttribute(GameState.PlayerAttributes.ActiveSlot)
-	local lines: { string } = {}
-	if #loadout > 1 then
-		for slot, weaponId in loadout do
-			local name = if Weapons[weaponId] then Weapons[weaponId].displayName else weaponId
-			table.insert(lines, if slot == active then `<font color="#{colors.note:ToHex()}">{slot} {name}</font>` else `{slot} {name}`)
-		end
-	end
-	slotsLabel.Text = table.concat(lines, "    ")
-	card.Size = UDim2.fromOffset(CARD_WIDTH, CARD_HEIGHT + (if #lines > 0 then SLOTS_HEIGHT else 0))
+	refreshSlots()
 end
 
 local function refreshAmmo()

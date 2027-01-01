@@ -16,6 +16,7 @@ local Combat = require(ReplicatedStorage.Shared.Config.Combat)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Lobby = require(ReplicatedStorage.Shared.Config.Lobby)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
+local ModelThumb = require(ReplicatedStorage.Shared.ModelThumb)
 local ModelWindow = require(ReplicatedStorage.Shared.ModelWindow)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
@@ -38,7 +39,7 @@ local EDGE, GAP = 20, 14 -- pixels at the sides and between the columns
 local TOP = 104 -- where the columns start, under the name plate and the column titles
 local WEAPON_COLUMN = 186
 local MIDDLE_COLUMN = 540
-local WEAPON_ROW = 54
+local WEAPON_ROW = 82
 local PHOTO_HEIGHT = 154
 local SLOT_COLUMNS = 2
 local SLOT_SIZE = Vector2.new(266, 66)
@@ -46,6 +47,9 @@ local SLOT_GAP = 8
 local ITEM_ROW = 98
 local SMALL_BUTTON = Vector2.new(112, 32)
 local SIDE = math.rad(90) -- the weapon from the side, muzzle to the right
+local WEAPON_PICTURE, WEAPON_PICTURE_X = Vector2.new(118, 50), 52 -- the weapon on its card in the list
+local SLOT_PICTURE = Vector2.new(58, 36) -- an attachment in a slot
+local ITEM_PICTURE = Vector2.new(62, 48) -- and in the chest
 local TIER_BADGE = 38 -- width of the tier letter in front of an attachment's name
 
 local player = Players.LocalPlayer
@@ -103,11 +107,12 @@ local function line(parent: Instance, name: string, text: string, size: number, 
 	return label
 end
 
--- A stripe in the rarity colour at the left of a card, the tier letter and the name.
-local function drawTitle(card: Frame, attachment: AttachmentUtil.Attachment, y: number)
+-- A stripe in the rarity colour at the left of a card, the tier letter and the name; `free` pixels on
+-- the right stay free for the picture.
+local function drawTitle(card: Frame, attachment: AttachmentUtil.Attachment, y: number, free: number)
 	PostKit.stripe(card, AttachmentUtil.color(attachment), 7)
 	PostKit.tierBadge(card, AttachmentUtil.tierOf(attachment), AttachmentUtil.tierColor(attachment), UDim2.fromOffset(15, y), UDim2.fromOffset(TIER_BADGE, 20))
-	line(card, "Title", AttachmentUtil.title(attachment), 17, colors.ink, UDim2.fromOffset(21 + TIER_BADGE, y), UDim2.new(1, -28 - TIER_BADGE, 0, 20))
+	line(card, "Title", AttachmentUtil.title(attachment), 17, colors.ink, UDim2.fromOffset(21 + TIER_BADGE, y), UDim2.new(1, -28 - TIER_BADGE - free, 0, 20))
 end
 
 local function ownedWeapons(): { string }
@@ -127,15 +132,16 @@ local function renderWeapons(collection: AttachmentUtil.Collection)
 		local card = PostKit.card(weaponList, weaponId, UDim2.new(), UDim2.new(1, 0, 0, WEAPON_ROW))
 		card.LayoutOrder = index
 		PostKit.choose(card, weaponId == selectedWeapon)
-		line(card, "Name", Weapons[weaponId].displayName, 17, colors.ink, UDim2.fromOffset(10, 5), UDim2.new(1, -16, 0, 22))
+		line(card, "Name", Weapons[weaponId].displayName, 17, colors.ink, UDim2.fromOffset(10, 5), UDim2.new(1, -40, 0, 22))
 		local tierId = collection.tiers[weaponId]
 		if tierId then
-			PostKit.tierBadge(card, tierId, WeaponTiers.list[tierId].color, UDim2.fromOffset(10, 29), UDim2.fromOffset(TIER_BADGE, 19))
+			PostKit.tierBadge(card, tierId, WeaponTiers.list[tierId].color, UDim2.fromOffset(10, WEAPON_ROW - 26), UDim2.fromOffset(TIER_BADGE, 19))
 		end
+		ModelThumb.weapon(card, collection, weaponId, UDim2.fromOffset(WEAPON_PICTURE_X, 26), WEAPON_PICTURE)
 		-- A stone in the colour of the best attachment on it.
 		local best = AttachmentUtil.bestRarity(collection, weaponId)
 		if best then
-			PostKit.gem(card, UDim2.new(1, -20, 0, 39), 23, Attachments.rarities[best].color)
+			PostKit.gem(card, UDim2.new(1, -16, 0, 16), 20, Attachments.rarities[best].color)
 		end
 		card.Activated:Connect(function()
 			selectedWeapon = weaponId
@@ -211,8 +217,9 @@ local function renderSlots(collection: AttachmentUtil.Collection)
 		local key = `{selectedWeapon}/{slotId}`
 		local id = if attachment then attachment.id else ""
 		if attachment then
-			drawTitle(card, attachment, 26)
-			line(card, "Bonus", AttachmentUtil.describe(attachment), 14, colors.ink, UDim2.fromOffset(15, 47), UDim2.new(1, -20, 0, 16))
+			drawTitle(card, attachment, 26, SLOT_PICTURE.X)
+			ModelThumb.attachment(card, attachment, UDim2.new(1, -SLOT_PICTURE.X - 4, 0, 27), SLOT_PICTURE)
+			line(card, "Bonus", AttachmentUtil.describe(attachment), 14, colors.ink, UDim2.fromOffset(15, 47), UDim2.new(1, -20 - SLOT_PICTURE.X, 0, 16))
 			local off = PostKit.button(card, "Unequip", "Afhalen", UDim2.new(1, -82, 0, 3), UDim2.fromOffset(76, 18))
 			off.TextSize = 13
 			off.ZIndex = 5
@@ -279,8 +286,9 @@ local function renderInventory(collection: AttachmentUtil.Collection)
 	for index, attachment in items do
 		local card = PostKit.tile(inventoryList, `Item{attachment.id}`, UDim2.new(), UDim2.new(1, 0, 0, ITEM_ROW))
 		card.LayoutOrder = index
-		drawTitle(card, attachment, 9)
-		line(card, "Bonus", AttachmentUtil.describe(attachment), 15, colors.ink, UDim2.fromOffset(15, 34), UDim2.new(1, -22, 0, 18))
+		drawTitle(card, attachment, 9, ITEM_PICTURE.X)
+		ModelThumb.attachment(card, attachment, UDim2.new(1, -ITEM_PICTURE.X - 8, 0, 5), ITEM_PICTURE)
+		line(card, "Bonus", AttachmentUtil.describe(attachment), 15, colors.ink, UDim2.fromOffset(15, 34), UDim2.new(1, -24 - ITEM_PICTURE.X, 0, 18))
 
 		-- "Opzetten" on the chosen weapon; says "Wisselen" when that slot is taken.
 		local buttonY = ITEM_ROW - SMALL_BUTTON.Y - 8

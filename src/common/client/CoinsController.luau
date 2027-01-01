@@ -18,7 +18,7 @@ local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local PlayerAttr = GameState.PlayerAttributes
 
 local MARGIN = 24
-local MATCH_BOTTOM = 162 -- above the weapon plate, also when that shows two weapons
+local MATCH_BOTTOM = 180 -- above the weapon plate
 local NOTE_SIZE = Vector2.new(176, 42)
 local GAP = 8
 

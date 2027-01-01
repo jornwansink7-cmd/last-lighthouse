@@ -67,8 +67,8 @@ Controls.touch = {
 	-- The HUD of a match leaves the corners to the thumbs: these stand in the middle at the bottom.
 	gauge = UDim2.new(0.5, -284, 1, -134),
 	card = UDim2.new(0.5, 194, 1, -10),
-	keeperHint = UDim2.new(0.5, 0, 1, -142), -- above the weapon plate, like the line about what you carry
-	carry = UDim2.new(0.5, 0, 1, -184),
+	keeperHint = UDim2.new(0.5, 0, 1, -164), -- above the weapon plate, like the line about what you carry
+	carry = UDim2.new(0.5, 0, 1, -206),
 	coinsTop = 26,
 	soundButton = UDim2.new(0, 24, 0, 74),
 	soundSize = UDim2.fromOffset(124, 58),

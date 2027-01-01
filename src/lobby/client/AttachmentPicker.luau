@@ -11,6 +11,7 @@ local AttachmentUtil = require(ReplicatedStorage.Shared.AttachmentUtil)
 local Attachments = require(ReplicatedStorage.Shared.Config.Attachments)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Lobby = require(ReplicatedStorage.Shared.Config.Lobby)
+local ModelThumb = require(ReplicatedStorage.Shared.ModelThumb)
 local ModelWindow = require(ReplicatedStorage.Shared.ModelWindow)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
@@ -43,6 +44,7 @@ local colors = Theme.post.colors
 local ROW_HEIGHT = 66
 local TIER_BADGE = Vector2.new(40, 22)
 local VIEW_ANGLE, VIEW_HEIGHT = 0.7, 0.35 -- how you look at the attachment
+local ROW_PICTURE = Vector2.new(74, 56) -- the attachment on its card
 local STAMP_SIZE = Vector2.new(170, 50)
 
 local AttachmentPicker = {}
@@ -140,10 +142,10 @@ function AttachmentPicker.fillList(view: List, collection: Collection, selectedI
 		card.LayoutOrder = index
 		PostKit.choose(card, attachment.id == selectedId)
 		PostKit.stripe(card, AttachmentUtil.color(attachment), 8)
-		PostKit.gem(card, UDim2.new(1, -24, 0, 22), 27, AttachmentUtil.color(attachment))
+		ModelThumb.attachment(card, attachment, UDim2.new(1, -ROW_PICTURE.X - 8, 0.5, -ROW_PICTURE.Y / 2), ROW_PICTURE)
 		PostKit.tierBadge(card, AttachmentUtil.tierOf(attachment), AttachmentUtil.tierColor(attachment), UDim2.fromOffset(18, 9), UDim2.fromOffset(TIER_BADGE.X, TIER_BADGE.Y))
-		AttachmentPicker.line(card, "Title", AttachmentUtil.title(attachment), 20, colors.ink, UDim2.fromOffset(26 + TIER_BADGE.X, 6), UDim2.new(1, -72 - TIER_BADGE.X, 0, 28))
-		AttachmentPicker.line(card, "Info", info(attachment), 17, colors.inkMuted, UDim2.fromOffset(18, 34), UDim2.new(1, -28, 0, 28))
+		AttachmentPicker.line(card, "Title", AttachmentUtil.title(attachment), 20, colors.ink, UDim2.fromOffset(26 + TIER_BADGE.X, 6), UDim2.new(1, -40 - TIER_BADGE.X - ROW_PICTURE.X, 0, 28))
+		AttachmentPicker.line(card, "Info", info(attachment), 17, colors.inkMuted, UDim2.fromOffset(18, 34), UDim2.new(1, -30 - ROW_PICTURE.X, 0, 28))
 		card.Activated:Connect(function()
 			pick(attachment.id)
 		end)
