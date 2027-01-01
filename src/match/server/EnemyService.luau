@@ -221,7 +221,7 @@ function EnemyService.spawn(roleId: string, position: Vector3?, heldFacing: Vect
 	if isBoss then
 		local bossId = ReplicatedStorage:GetAttribute(GameState.Attributes.BossId)
 		local boss = (if typeof(bossId) == "string" then Bosses.list[bossId] else nil) or Bosses.list[Bosses.default]
-		health *= boss.healthScale * bossScale
+		health *= boss.healthScale * bossScale * (scaling.bossHealth or 1)
 		bossConfig = boss
 		if boss.attackRange or boss.speedScale then
 			config = table.clone(config)

@@ -31,6 +31,7 @@ export type ExpeditionDifficulty = {
 -- per story stage (StoryStages.scaling).
 export type Scaling = {
 	health: number, -- enemy and boss health
+	bossHealth: number?, -- on top of `health`, for the boss only (default 1)
 	damage: number, -- enemy and boss damage
 	coins: number, -- coins per kill
 	speed: number?, -- enemy walk speed (default 1)

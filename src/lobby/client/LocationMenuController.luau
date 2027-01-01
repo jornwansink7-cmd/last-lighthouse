@@ -165,7 +165,7 @@ local function refresh()
 	local levelConfig = DefenseLevels.list[selectedLevel]
 	local levelBoss = LevelBoss.of(location, playedLevel)
 	local boss: EnemyPreview.Boss = { id = levelBoss.id, name = levelBoss.name }
-	chart.setPreview(selectedLocation, EnemyPreview.items(location.names, location.models, boss, difficulty.enemyHealth * scaling.health, levelBoss.scale))
+	chart.setPreview(selectedLocation, EnemyPreview.items(location.names, location.models, boss, difficulty.enemyHealth * scaling.health, levelBoss.scale * (scaling.bossHealth or 1)))
 	if endless then
 		chart.listTitle.Text = "Hoe ver kom jij?"
 		chart.listNote.Text = "Na de baas wordt elke wave sterker:"

@@ -50,6 +50,11 @@ local DefenseLocations = {
 	-- weapon of the right tier just falls behind. A full set (Attachments.setBonus counted) of Common F is
 	-- x1.5, Uncommon C x1.7, Rare C x2.0, Mythic S x5.8. Never lower than the location before.
 	extraHealth = { 1, 1, 1.2, 1.25, 1.25, 1.25, 1.25, 1.25, 1.6, 2 },
+	-- And on the health of the boss only. The nine tiers do not fall together with the ten locations: in
+	-- the middle the weapon you have by then is stronger than the place, so there the boss is what you
+	-- need the attachments for. One step down may be at most 1.6 times (so a boss on Hard stays weaker
+	-- than that of the same level one location further on).
+	bossHealth = { 1, 1, 1.6, 2.2, 2.6, 1.75, 1.1, 1, 1, 1 },
 	-- Every next location multiplies these once more (location 1 = 1, location 10 = the 9th power).
 	damagePerLocation = 1.08, -- location 10: x2 (a Giant still leaves you alive on Normal)
 	coinsPerLocation = 3, -- goes up evenly over the levels: location 10 level 1 x19.683 (Power.coinStep goes along)
@@ -222,6 +227,7 @@ function DefenseLocations.scaling(locationId: string, level: number?): Difficult
 	local steps = (if location then table.find(DefenseLocations.list, location) or 1 else 1) - 1
 	return {
 		health = Power.factor(DefenseLocations.power(locationId, level)) * DefenseLocations.extraHealth[steps + 1],
+		bossHealth = DefenseLocations.bossHealth[steps + 1],
 		damage = DefenseLocations.damagePerLocation ^ steps,
 		coins = DefenseLocations.coinsPerLocation ^ (steps + ((level or 1) - 1) / #DefenseLevels.list),
 		speed = DefenseLocations.enemySpeed,
