@@ -1,0 +1,1 @@
+const Q=[['Makkelijk','#4f9f45','DrownedSailor','Versla 40 vijanden',40,40,40],['Gewoon','#3d78c0','ShieldBearer','Haal een Story-stage',0,1,80],['Moeilijk','#cf5a24','Kraken','Versla 2 bazen',1,2,150]];

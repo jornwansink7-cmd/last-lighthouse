@@ -277,8 +277,8 @@ def zombie_fisher():
     box(head, -3, 2, -9, -9, 33, 33, MOUTH)
     head[(-2, -9, 32)] = head[(1, -9, 32)] = BONE
     box(head, -1, 0, -8, -7, 35, 37, DEAD_MID)
-    tube(head, [(3, -8, 33, .8), (5, -13, 32, .8)], lambda i, j, k: WOOD_DARK)  # pipe
-    box(head, 4, 6, -15, -13, 32, 35, WOOD_MID)
+    head[(2, -9, 32)] = STEEL_LIGHT  # a fish hook in his lip (no pipe: no tobacco in this game)
+    head[(2, -9, 31)] = STEEL_LIGHT
     for k, r in ((41, 9), (42, 8), (43, 6.3), (44, 6.2), (45, 5.8), (46, 4.8), (47, 3)):  # sou'wester
         disc(head, r, k, k, OILSKIN_MID if k in (41, 43) else OILSKIN_LIGHT, (0, -1 + (k == 41)))
     box(head, -5, 4, 7, 10, 38, 40, OILSKIN_LIGHT)
