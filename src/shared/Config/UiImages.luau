@@ -109,6 +109,48 @@ UiImages.scenes = {
 	Stall = "rbxassetid://93853012051735",
 	Forge = "rbxassetid://120217353960669",
 	Workshop = "rbxassetid://92016381135065",
+	Hut = "rbxassetid://98931925828729",
+	Market = "rbxassetid://107709223026002",
+	Tower = "rbxassetid://131691306193580",
+}
+
+-- The menu of the ghost fisherman: the island from above (assets/ui/island_map.py), `stands[n + 1]` with the
+-- first n upgrades restored. `places`, by upgrade id: its picture, and where its lock and (once restored) its
+-- name lie on the map, in pixels of the menu. Another look of the island: run island_map.py again.
+UiImages.island = {
+	stands = {
+		"rbxassetid://94133166099685",
+		"rbxassetid://79917067792608",
+		"rbxassetid://133472011554190",
+		"rbxassetid://133903446158939",
+		"rbxassetid://136705262761028",
+		"rbxassetid://109078206526074",
+		"rbxassetid://100721641554147",
+		"rbxassetid://115770715534042",
+		"rbxassetid://138151093951744",
+		"rbxassetid://126704133316953",
+		"rbxassetid://137310597823975",
+		"rbxassetid://121810999575452",
+		"rbxassetid://119139113230697",
+		"rbxassetid://129005525330817",
+		"rbxassetid://93814931330762",
+	} :: { string },
+	places = {
+		Harbor = { picture = "Harbor", lock = Vector2.new(449, 630), name = Vector2.new(449, 634) },
+		Smithy = { picture = "Smithy", lock = Vector2.new(576, 389), name = Vector2.new(620, 413) },
+		Workbench = { picture = "Workbench", lock = Vector2.new(518, 438), name = Vector2.new(538, 466) },
+		Boathouse = { picture = "Boathouse", lock = Vector2.new(554, 577), name = Vector2.new(566, 605) },
+		Garden = { picture = "MarketStall", lock = Vector2.new(533, 253), name = Vector2.new(595, 223) },
+		CliffCannon = { picture = "WizardTower", tall = true, lock = Vector2.new(212, 491), name = Vector2.new(212, 521) },
+		LighthouseLamp = { picture = "LampNew", lock = Vector2.new(449, 257), name = Vector2.new(449, 269) },
+		PotionHut = { picture = "PotionHut", lock = Vector2.new(316, 448), name = Vector2.new(316, 486) },
+		RadioTower = { picture = "RadioMast", tall = true, lock = Vector2.new(259, 181), name = Vector2.new(259, 231) },
+		Arsenal = { picture = "Arsenal", lock = Vector2.new(603, 318), name = Vector2.new(631, 342) },
+		KeeperHouse = { picture = "KeeperHouse", lock = Vector2.new(300, 335), name = Vector2.new(280, 383) },
+		Campfire = { picture = "Campfire", lock = Vector2.new(406, 477), name = Vector2.new(424, 525) },
+		TrophyHall = { picture = "TrophyHall", lock = Vector2.new(449, 166), name = Vector2.new(449, 173) },
+		Lighthouse = { picture = "Lighthouse", tall = true, lock = Vector2.new(449, 389), name = Vector2.new(449, 397) },
+	} :: { [string]: { picture: string, tall: boolean?, lock: Vector2, name: Vector2 } },
 }
 
 -- Pictures of the game's own models on sheets (assets/ui/scenes.py): name -> where it is.
@@ -128,5 +170,9 @@ sheet(102162889439968, 170, 6, "PetCrab PetSeagull PetKraken PetOwl PetDragon Sh
 sheet(105734267039064, 340, 3, "PackBeach PackFisher PackSailor PackSkipper PackHelmsman PackCaptain PackKeeper PackLegend BeamLamp")
 sheet(101710481273271, 204, 5, "ChestDriftwood ChestNest ChestRoots ChestShip ChestCoffin ChestMinecart ChestIce ChestPirate ChestJellyfish ChestSafe ChestMushroom ChestCopper ChestLava ChestSilver ChestLighthouse")
 sheet(125656380842249, 512, 2, "GhostSmith Anvil")
+sheet(120145528160481, 512, 2, "GhostFisher FrogBrewer CrowTrader Wizard")
+sheet(134793439782773, 256, 4, "Harbor Smithy Workbench Boathouse MarketStall WizardTower LampNew PotionHut RadioMast Arsenal KeeperHouse Campfire TrophyHall Lighthouse")
+-- The seven kinds of attachment ("Kind" + slot), the six enchantments ("Charm" + kind) and a red gem
+sheet(106160423214477, 256, 4, "KindSight KindBarrel KindMagazine KindForegrip KindRearGrip KindStock KindLaser CharmFire CharmIce CharmLightning CharmPoison CharmLight CharmBloodlust Gem")
 
 return UiImages

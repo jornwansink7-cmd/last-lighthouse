@@ -8,7 +8,7 @@ M,W=g["model"],g["weapon"]; F=(-28,16); FR=(-16,8); I=[]
 def add(name,view,fn): I.append((name,"#22304E",view,fn))
 for s,rs in {"IslandA":"Harbor Workbench Rowboat","IslandB":"Boathouse KeeperHouse Sailboat Garden","IslandC":"RadioMast Arsenal Campfire","IslandD":"LampNew TrophyHall Lighthouse","IslandG":"MarketStall CrowTrader","IslandH":"WizardTower Wizard","IslandI":"QuestBoard","IslandJ":"LuckyWheel","IslandK":"PotionHut FrogBrewer","IslandL":"FindsCorner "+" ".join("Find%d"%n for n in range(1,16))+" IsleHome "+" ".join("Isle%d"%n for n in range(1,16)),"IslandM":"ShopOtter ShopBoat","Keeper":"GhostFisher","Smithy":"Smithy Anvil GhostSmith","Chests":" ".join(json.load(open("assets/models/lobby/Chests_parts.json")))}.items():
     for r in rs.split():
-        v=FR if r in("GhostFisher","GhostSmith","FrogBrewer","CrowTrader","Wizard","ShopOtter") else F
+        v=(38,10) if r=="GhostFisher" else FR if r in("GhostSmith","FrogBrewer","CrowTrader","Wizard","ShopOtter") else F
         add(r,v,lambda s=s,r=r:M("lobby/"+s,r))
 T={"Pistol":"F","Revolver":"E","CompactSMG":"D","HeavySMG":"C","PumpShotgun":"D","GrenadeLauncher":"B","StormRifle":"SS","ServiceRifle":"A","BattleRifle":"B","SniperRifle":"S","LightMachineGun":"S","Minigun":"SSS"}
 for w,t in T.items(): add("W_"+w,g["SIDE"],lambda w=w,t=t:W(w,None,t))

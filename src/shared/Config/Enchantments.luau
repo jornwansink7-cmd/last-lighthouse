@@ -39,7 +39,6 @@ local Enchantments = {
 	cooldown = 0.6,
 	distance = 14,
 	promptDistance = 10, -- studs: the prompt "Betoveren" at the wizard
-	menuSize = Vector2.new(1120, 740),
 	rollTime = 1.8, -- seconds the result spins in the menu before it lands
 
 	-- An enchanted weapon gives off motes in the colours of its kinds (shared/WeaponModels): `rate`

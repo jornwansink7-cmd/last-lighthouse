@@ -133,6 +133,53 @@ function SceneKit.priceIcon(button: TextButton): (isPrice: boolean) -> ()
 	end
 end
 
+-- A price on a button, with the pictures of coins and Schroot. Returns the function that shows it: a word
+-- (may be ""), the coins and the Schroot (0 or nil = not shown). The letters take the colour of the button.
+function SceneKit.price(button: TextButton): (text: string, coins: number?, scrap: number?) -> ()
+	button.Text = ""
+	local row = UiKit.frame(button, "Price", colors.shadow, UDim2.new(), UDim2.fromScale(1, 1))
+	row.BackgroundTransparency = 1
+	local layout = Instance.new("UIListLayout")
+	layout.FillDirection = Enum.FillDirection.Horizontal
+	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	layout.VerticalAlignment = Enum.VerticalAlignment.Center
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Padding = UDim.new(0, 6)
+	layout.Parent = row
+	local labels: { TextLabel } = {}
+	local function label(name: string, order: number): TextLabel
+		local text = PostKit.text(row, name, "", button.TextSize, button.TextColor3)
+		text.AutomaticSize = Enum.AutomaticSize.X
+		text.Size = UDim2.fromScale(0, 1)
+		text.LayoutOrder = order
+		table.insert(labels, text)
+		return text
+	end
+	local high = button.TextSize + 6
+	local function icon(name: string, sprite: UiImages.Sprite, order: number): ImageLabel
+		local image = Relief.icon(row, name, sprite, UDim2.new(), UDim2.fromOffset(high, high))
+		image.ScaleType = Enum.ScaleType.Fit
+		image.LayoutOrder = order
+		return image
+	end
+	local word = label("Word", 1)
+	local coinIcon, coinText = icon("Coin", sprites.coin, 2), label("Coins", 3)
+	local scrapIcon, scrapText = icon("Nut", sprites.scrap, 4), label("Scrap", 5)
+	button:GetPropertyChangedSignal("TextColor3"):Connect(function()
+		for _, text in labels do
+			text.TextColor3 = button.TextColor3
+		end
+	end)
+	return function(text: string, coins: number?, scrap: number?)
+		word.Visible, word.Text = text ~= "", text
+		local hasCoins, hasScrap = (coins or 0) > 0, (scrap or 0) > 0
+		coinIcon.Visible, coinText.Visible = hasCoins, hasCoins
+		coinText.Text = UiKit.formatNumber(coins or 0)
+		scrapIcon.Visible, scrapText.Visible = hasScrap, hasScrap
+		scrapText.Text = UiKit.formatNumber(scrap or 0)
+	end
+end
+
 -- What someone says: a bubble with its point at the bottom, `tail` pixels from the left.
 function SceneKit.bubble(parent: Instance, position: UDim2, size: UDim2, tail: number): TextLabel
 	local bubble = PostKit.tile(parent, "Bubble", position, size)

@@ -1,6 +1,8 @@
-# The real island (layout of Config/LobbyModels, ground of tools/island_ground.py) from above, for the
-# fisher's menu: map.png and map.json (where every upgrade is in the picture, 0..1).
-#   blender -b --factory-startup --python docs/ui-voorstellen/bron/island_map.py -- <out folder> [upgrades bought]
+# The island from above for the menu of the ghost fisherman: the real layout of Config/LobbyModels on the
+# ground of tools/island_ground.py, with the first so many upgrades restored. Writes Map<n>.png (scenes.py
+# turns it into the background Island<n>) and map.json: where every upgrade is in the picture, 0..1
+# (UiImages.island.at is based on it).
+#   blender -b --factory-startup --python assets/ui/island_map.py -- <out folder> <upgrades bought>
 import sys,os,re,json,math,random
 import bpy,numpy as np
 from mathutils import Vector
@@ -37,7 +39,7 @@ for m in re.finditer(r"\n\t\t(\w+) = \{(.*?)\n\t\t\},",body,re.S):
             for k in range(n):
                 f=(k+.5)/n; put(strip,x0+(x1-x0)*f,-.1+k%3*.02,z0+(z1-z0)*f,math.degrees(math.atan2(x1-x0,z1-z0)))
         put(stairs,60,0,36.8); put(stairs,60,4,44.8); continue
-    part=re.search((r"restored" if done(name) else r"broken")+r" = (\{.*?\n\t\t\t\}|\{.*?\}),?(?=\n|$)",t,re.S).group(1)
+    part=re.search((r"restored" if done(name) else r"broken")+r" = (\{[^\n]*\}|\{.*?\n\t\t\t\}),?(?=\n|$)",t,re.S).group(1)
     for item in re.findall(r"\{ (model = [^{}]*) \}",part): placed(px,py,pz,turn,item)
     if name=="Lighthouse" and False: pass
 ring=src[src.index("square = {"):]
@@ -82,7 +84,7 @@ b=next(q for q in w.node_tree.nodes if q.type=="BACKGROUND"); b.inputs[0].defaul
 sun=bpy.data.objects.new("S",bpy.data.lights.new("S","SUN")); sun.data.energy=3.2; sun.data.color=(1,.95,.85); sun.rotation_euler=(math.radians(42),math.radians(-12),math.radians(38)); sc.collection.objects.link(sun)
 cam=bpy.data.objects.new("C",bpy.data.cameras.new("C")); cam.data.type="ORTHO"; cam.data.ortho_scale=392; cam.data.clip_end=2000
 up=math.radians(48); mid=Vector((54,-2,0)); d=Vector((0,-math.cos(up),math.sin(up))); cam.location=mid+d*600; cam.rotation_euler=d.to_track_quat("Z","Y").to_euler(); sc.collection.objects.link(cam); sc.camera=cam
-sc.render.resolution_x,sc.render.resolution_y=1920,1080; sc.view_settings.view_transform="Standard"; sc.render.filepath=os.path.join(OUT,"map.png")
+sc.render.resolution_x,sc.render.resolution_y=1860,1050; sc.view_settings.view_transform="Standard"; sc.render.filepath=os.path.join(OUT,"Map%d.png"%BOUGHT)
 bpy.context.view_layer.update()
 json.dump({k:[round(q,4) for q in (lambda p:(p.x,1-p.y))(world_to_camera_view(sc,cam,Vector((-x,z,y))))] for k,(x,y,z) in at.items()},open(os.path.join(OUT,"map.json"),"w"))
 bpy.ops.render.render(write_still=True); print("# nature",n,"objects",len(sc.objects))

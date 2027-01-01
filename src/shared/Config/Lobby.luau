@@ -25,33 +25,11 @@ local Lobby = {
 	-- Workbench (opens after upgrade Workbench): attachments on weapons
 	workbenchUpgradeId = "Workbench",
 	benchPartName = "Bench", -- part in Lobby.Upgrades.Workbench.Restored with the "Werkbank" prompt
-	upgradeMenuSize = Vector2.new(860, 660), -- pixels: the menu of the ghost fisherman (UpgradeMenuController)
 	findsMenuSize = Vector2.new(1160, 720), -- pixels: the finds of the Story (FindsMenuController)
 	questMenuSize = Vector2.new(860, 580), -- pixels: assignments at the notice board (QuestMenuController)
 	workbenchCloseDistance = 16, -- studs
 	catalogMenuSize = Vector2.new(1160, 720), -- list of all attachments (button in the workbench)
 	catalogSpin = 0.6, -- radians per second the attachment turns in its window
-	-- The weapon at the crow and the wizard on which you choose a kind of attachment (AttachmentKinds).
-	attachmentKinds = {
-		weapon = "ServiceRifle",
-		rarity = "Epic", -- look of the attachments on it
-		tier = "D",
-		height = 0.25, -- how far you look down on it
-		closer = 0.45, -- studs nearer than the whole weapon needs
-		photoHeight = 212, -- pixels
-		labelHeight = 26,
-		labelWidth = { Sight = 84, Barrel = 78, Magazine = 110, Foregrip = 112, RearGrip = 134, Stock = 74, Laser = 80 } :: { [string]: number },
-		-- Middle of each label, as a fraction of the photo.
-		labels = {
-			Stock = Vector2.new(0.11, 0.1),
-			Sight = Vector2.new(0.34, 0.1),
-			Laser = Vector2.new(0.77, 0.15),
-			Barrel = Vector2.new(0.89, 0.72),
-			Foregrip = Vector2.new(0.78, 0.9),
-			Magazine = Vector2.new(0.33, 0.9),
-			RearGrip = Vector2.new(0.17, 0.72),
-		} :: { [string]: Vector2 },
-	},
 	scrapConfirmSeconds = 3, -- seconds the "Zeker?" button stays before it resets
 
 	-- Walking in the lobby (upgrade Boathouse, with the paths, adds Upgrades.effects.lobbyWalkSpeedBonus)

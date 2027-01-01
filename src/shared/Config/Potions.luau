@@ -79,7 +79,6 @@ local Potions = {
 
 	cooldown = 0.6, -- seconds between two purchases
 	distance = 18, -- studs from the frog the server accepts
-	menuSize = Vector2.new(1040, 670), -- pixels
 }
 
 return Potions

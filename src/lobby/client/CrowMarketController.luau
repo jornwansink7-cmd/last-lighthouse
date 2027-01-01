@@ -1,11 +1,11 @@
 --!strict
 -- The crow trader's menu at the Kraaienmarkt. Opens when the server sends "OpenCrowMarket" (prompt
 -- "Handelen" at the crow).
---   Left: all your attachments (also those on a weapon), best first; click one to choose it.
---   Right: a photo of the chosen one, three ways to roll it again (Config/Reroll) with their price in
---   Schroot, and the outcome: it spins for a moment (Reroll.rollTime), lands and gets a stamp.
---   "Automatisch" (AutoRerollPanel) rolls on until a goal, the budget, your Schroot or "Stop"; only the
---   outcome that reaches the goal spins.
+-- His stall: on the left the seven kinds of attachment and your attachments (also those on a weapon), in
+-- the middle the chosen one on his table, on the right three ways to roll it again (Config/Reroll) with
+-- their price in Schroot, and the last outcome: it spins for a moment (Reroll.rollTime) and lands.
+-- "Automatisch" (AutoRerollPanel) rolls on until a goal, the budget, your Schroot or "Stop"; only the
+-- outcome that reaches the goal spins.
 -- Only asks the server ("RerollAttachment"); the result comes back with "RerollResult" and in the
 -- AttachmentData attribute.
 
@@ -24,7 +24,10 @@ local RerollUtil = require(ReplicatedStorage.Shared.RerollUtil)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
 local OddsUtil = require(ReplicatedStorage.Shared.OddsUtil)
+local ModelThumb = require(ReplicatedStorage.Shared.ModelThumb)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
+local SceneKit = require(ReplicatedStorage.Shared.SceneKit)
+local UiImages = require(ReplicatedStorage.Shared.Config.UiImages)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local WeaponTiers = require(ReplicatedStorage.Shared.Config.WeaponTiers)
 local AttachmentPicker = require(script.Parent.AttachmentPicker)
@@ -40,15 +43,14 @@ local PlayerAttr = GameState.PlayerAttributes
 local colors = Theme.post.colors
 
 local MENU_NAME = "CrowMarket"
-local MODE_TOP = AttachmentPicker.TOP + AttachmentPicker.PHOTO.Y + 14
-local MODE_ROW = 58
-local MODE_BUTTON = Vector2.new(284, 44)
-local AUTO_HEIGHT = 44
+local KIND = Vector2.new(72, 72)
+local TILE = Vector2.new(92, 88)
 local MODE_TEXT = {
-	Tier = "Nieuwe tier (F tot SSS). De bonus blijft.",
-	Rarity = "Een stap hoger of lager, met de bonus die daarbij hoort.",
-	Both = "Allebei tegelijk, iets goedkoper.",
+	Tier = "De bonus blijft",
+	Rarity = "Stap hoger of lager",
+	Both = "Tegelijk, iets goedkoper",
 }
+local IDLE = "De uitkomst blijft altijd, ook als hij slechter is."
 local WAIT_SECONDS = 3 -- give up waiting for the server after this
 
 local player = Players.LocalPlayer
@@ -59,9 +61,18 @@ local gui: ScreenGui
 local list: AttachmentPicker.List
 local scrapLabel: TextLabel
 local photo: AttachmentPicker.Photo
-local fillName: (attachment: Attachment?, title: string, text: string) -> ()
-local modeButtons: { [string]: TextButton } = {}
-local outcome: AttachmentPicker.Outcome
+local says: TextLabel
+local nameLabel: TextLabel
+local infoLabel: TextLabel
+local badge: TextLabel
+local namePaper: Frame
+type ModeButton = { button: TextButton, setPrice: (text: string, coins: number?, scrap: number?) -> () }
+local modeButtons: { [string]: ModeButton } = {}
+-- The sheet with the last outcome
+local outcomeSheet: Frame
+local outcomeTitle: TextLabel
+local outcomeText: TextLabel
+local thumbs: Frame
 local selectedId: string? = nil
 local busyUntil = 0 -- os.clock(): waiting for the server or the spin
 local rolling = false
@@ -69,16 +80,54 @@ local autoButton: TextButton
 local auto: Auto? = nil
 local frozen = false -- from the request until the outcome has landed: the menu keeps showing the old one
 
-local function renderList(collection: AttachmentUtil.Collection)
-	AttachmentPicker.fillList(list, collection, selectedId, function(attachment: Attachment)
-		return `{AttachmentUtil.describe(attachment)}  ·  {(AttachmentPicker.where(collection, attachment))}`
-	end, function(id: string)
-		if not rolling and not auto then
-			selectedId = id
-			outcome.hide()
-			CrowMarketController.refresh()
+local function pickLine(lines: { string }): string
+	return lines[math.random(1, #lines)]
+end
+
+-- The sheet with the last outcome; `old` and `new`: what it was and what it is now.
+local function showOutcome(title: string, text: string, color: Color3, old: Attachment?, new: Attachment?)
+	outcomeTitle.Text, outcomeTitle.TextColor3 = title, color
+	outcomeText.Text = text
+	PostKit.clear(thumbs)
+	for index, attachment in { old or false, new or false } :: { any } do
+		if attachment then
+			local x = if index == 1 then 0 else 186
+			ModelThumb.attachment(thumbs, attachment, UDim2.fromOffset(x + 20, 0), Vector2.new(96, 72))
+			local word = if index == 1 then "Was" else "Nu"
+			local label = AttachmentPicker.line(thumbs, word, `{word} {AttachmentUtil.tierOf(attachment)}`, 16, colors.ink, UDim2.fromOffset(x, 72), UDim2.fromOffset(136, 20))
+			label.TextXAlignment = Enum.TextXAlignment.Center
+			local rarity = AttachmentPicker.line(thumbs, "Rarity", Attachments.rarities[attachment.rarity].displayName, 14, AttachmentUtil.color(attachment):Lerp(colors.ink, 0.35), UDim2.fromOffset(x, 90), UDim2.fromOffset(136, 18))
+			rarity.TextXAlignment = Enum.TextXAlignment.Center
 		end
-	end)
+	end
+	if old and new then
+		local arrow = PostKit.text(thumbs, "Arrow", "→", 34, colors.brassDark)
+		arrow.TextXAlignment = Enum.TextXAlignment.Center
+		arrow.Position, arrow.Size = UDim2.fromOffset(136, 20), UDim2.fromOffset(50, 36)
+	end
+	UiKit.reveal(outcomeSheet)
+end
+
+local function hideOutcome()
+	showOutcome("De kraai lot", IDLE, colors.red)
+end
+
+local function showName(attachment: Attachment, text: string)
+	nameLabel.Text = AttachmentUtil.title(attachment)
+	infoLabel.Text = text
+	badge.Visible = true
+	badge.Text = AttachmentUtil.tierOf(attachment)
+	badge.BackgroundColor3 = AttachmentUtil.tierColor(attachment)
+end
+
+local function pick(id: string)
+	if not rolling and not auto and id ~= selectedId then
+		selectedId = id
+		says.Text = pickLine(LobbyModels.crow.menuLines)
+		hideOutcome()
+		CrowMarketController.refresh()
+		UiKit.reveal(namePaper)
+	end
 end
 
 local function renderChosen(collection: AttachmentUtil.Collection)
@@ -86,26 +135,29 @@ local function renderChosen(collection: AttachmentUtil.Collection)
 	local scrap = AttachmentPicker.scrap()
 	scrapLabel.Text = UiKit.formatNumber(scrap)
 	photo.show(attachment)
-	if attachment and attachment.bound then
-		fillName(attachment, AttachmentUtil.title(attachment), `{AttachmentUtil.describe(attachment)}\nHoort bij je pakket: de kraai blijft eraf.`)
-	elseif attachment then
-		local place = AttachmentPicker.where(collection, attachment)
-		fillName(attachment, AttachmentUtil.title(attachment), `{AttachmentUtil.describe(attachment)}\n{Attachments.rarities[attachment.rarity].displayName}, tier {AttachmentUtil.tierOf(attachment)}, {place}`)
+	if attachment then
+		showName(attachment, `{AttachmentUtil.describe(attachment)}\n{Attachments.rarities[attachment.rarity].displayName}, {(AttachmentPicker.where(collection, attachment))}`)
+		if attachment.bound then
+			says.Text = "Kraa! Die hoort bij je pakket. Daar blijf ik van af."
+		end
 	else
-		fillName(nil, "Kies links een attachment", "De kraai lot het opnieuw voor Schroot. De uitkomst blijft, ook als hij slechter is.")
+		badge.Visible = false
+		nameLabel.Text = "Kies een attachment"
+		infoLabel.Text = "Ze liggen hier links."
+		says.Text = "Kies maar iets uit. Ik lot het opnieuw, voor Schroot."
 	end
 	local busy = rolling or auto ~= nil or os.clock() < busyUntil
 	for _, mode in Reroll.modes do
-		local button = modeButtons[mode]
+		local entry = modeButtons[mode]
 		local cost = if attachment then AttachmentUtil.rerollCost(attachment, mode) else 0
-		button.Text = if attachment then `{Reroll.modeNames[mode]}  ·  {UiKit.formatNumber(cost)} Schroot` else Reroll.modeNames[mode]
-		PostKit.setEnabled(button, attachment ~= nil and not attachment.bound and scrap >= cost and not busy, colors.red)
+		entry.setPrice(if attachment then "" else "-", 0, cost)
+		PostKit.setEnabled(entry.button, attachment ~= nil and not attachment.bound and scrap >= cost and not busy, colors.green)
 	end
 	if auto then
 		autoButton.Text = if auto.stopping then "Stopt..." else "Stop"
 		PostKit.setEnabled(autoButton, not auto.stopping and not rolling, colors.red)
 	else
-		autoButton.Text = "Automatisch: loten tot je doel gehaald is"
+		autoButton.Text = "Automatisch"
 		PostKit.setEnabled(autoButton, attachment ~= nil and not attachment.bound and not busy, colors.enamel)
 	end
 end
@@ -118,7 +170,9 @@ function CrowMarketController.refresh(force: boolean?)
 	if selectedId and not AttachmentUtil.find(collection, selectedId) then
 		selectedId = nil
 	end
-	renderList(collection)
+	if gui.Enabled then
+		list.update(collection, selectedId)
+	end
 	renderChosen(collection)
 end
 
@@ -149,16 +203,12 @@ local function spin(old: Attachment, new: Attachment, mode: string)
 		if mode ~= "Tier" then
 			fake.rarity = Attachments.rarityOrder[math.random(1, best)]
 		end
-		outcome.show(`{AttachmentUtil.tierOf(fake)}  {AttachmentUtil.title(fake)}`, "De kraai schudt...", AttachmentUtil.color(fake))
+		showName(fake, "De kraai schudt...")
 		photo.show(fake)
 		SoundPlayer.play("RerollTick")
 		task.wait(step)
 		step *= 1.18 -- slows down
 	end
-end
-
-local function short(attachment: Attachment): string
-	return `{AttachmentUtil.tierOf(attachment)} {AttachmentUtil.title(attachment)}`
 end
 
 -- `rolls` and `spent` of automatic rolling, e.g. "7 keer geloot, 420 Schroot."
@@ -177,7 +227,7 @@ local function stopAuto(reason: string)
 	busyUntil = 0
 	local now = if selectedId then AttachmentUtil.find(AttachmentUtil.forPlayer(player), selectedId) else nil
 	if now then
-		outcome.show(short(now), `{reason} {tally(state)}\nWas: {short(state.start)}`, AttachmentUtil.color(now), "GESTOPT")
+		showOutcome("Gestopt", `{reason} {tally(state)}`, colors.red, state.start, now)
 	end
 	CrowMarketController.refresh()
 end
@@ -225,8 +275,9 @@ local function onAutoResult(state: Auto, old: Attachment, new: Attachment)
 		rolling = false
 		auto = nil
 		frozen = false
-		outcome.show(short(new), `{AttachmentUtil.describe(new)}\n{tally(state)}\nWas: {short(state.start)}`, AttachmentUtil.color(new), "GEHAALD", colors.green)
-		UiKit.flash(outcome.sheet, colors.green)
+		showOutcome("Gehaald!", tally(state), colors.green, state.start, new)
+		says.Text = pickLine(LobbyModels.crow.winLines)
+		UiKit.flash(outcomeSheet, colors.green)
 		SoundPlayer.play("RerollBetter")
 		CrowTrader.react(true)
 		CrowMarketController.refresh()
@@ -234,7 +285,7 @@ local function onAutoResult(state: Auto, old: Attachment, new: Attachment)
 	end
 	frozen = false
 	CrowMarketController.refresh()
-	outcome.show(short(new), `{AttachmentUtil.describe(new)}\n{tally(state)}`, AttachmentUtil.color(new))
+	showOutcome("Loten...", tally(state), colors.ink, state.start, new)
 	SoundPlayer.play("RerollTick")
 	task.delay(Reroll.auto.pause, function()
 		if auto == state then
@@ -250,14 +301,15 @@ local function showResult(old: Attachment, new: Attachment, mode: string)
 	local oldValue, newValue = AttachmentUtil.bonusOf(old), AttachmentUtil.bonusOf(new)
 	local better = newValue > oldValue + 1e-6
 	local same = math.abs(newValue - oldValue) <= 1e-6
-	outcome.show(
-		`{AttachmentUtil.tierOf(new)}  {AttachmentUtil.title(new)}`,
-		`{AttachmentUtil.describe(new)}\nWas: {AttachmentUtil.tierOf(old)} {AttachmentUtil.title(old)}`,
-		AttachmentUtil.color(new),
-		if better then "BETER" elseif same then "GELIJK" else "SLECHTER",
-		if better then colors.green else nil
+	showOutcome(
+		if better then "Beter!" elseif same then "Gelijk" else "Slechter...",
+		`{AttachmentUtil.describe(new)}`,
+		if better then colors.green elseif same then colors.ink else colors.red,
+		old,
+		new
 	)
-	UiKit.flash(outcome.sheet, if better then colors.green elseif same then colors.paperDark else colors.red)
+	says.Text = if same then "Kraa? Precies hetzelfde. Nog eens?" else pickLine(if better then LobbyModels.crow.winLines else LobbyModels.crow.loseLines)
+	UiKit.flash(outcomeSheet, if better then colors.green elseif same then colors.paperDark else colors.red)
 	SoundPlayer.play(if better then "RerollBetter" else "RerollWorse")
 	CrowTrader.react(better)
 	rolling = false
@@ -295,32 +347,41 @@ local function build()
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = 5
 	gui.Enabled = false
-	local menu, surface = PostKit.workSurface(gui, Reroll.menuSize, "Kraaienmarkt", 270)
-	scrapLabel = PostKit.purse(menu, "Scrap")
+	local menu = SceneKit.board(gui, UiImages.scenes.Market)
+	SceneKit.sign(menu, "Kraaienmarkt", 590, 22, 340)
+	scrapLabel = PostKit.money(menu, "Purse", UDim2.fromOffset(36, 14), UDim2.fromOffset(160, 40), "Scrap")
 	PostKit.closeButton(menu, function()
 		MenuStack.close(MENU_NAME)
 	end)
-	list = AttachmentPicker.newList(surface, function()
-		CrowMarketController.refresh()
-	end)
-	photo = AttachmentPicker.newPhoto(surface)
-	fillName = AttachmentPicker.newNameSheet(surface)
 
-	-- Three ways to roll, each on its own strip of paper with the price in Schroot on the button.
-	local y = MODE_TOP
-	for _, mode in Reroll.modes do
-		local strip = PostKit.paper(surface, `{mode}Strip`, UDim2.fromOffset(AttachmentPicker.RIGHT, y), UDim2.new(1, -AttachmentPicker.RIGHT - AttachmentPicker.EDGE, 0, MODE_ROW))
-		local button = PostKit.button(strip, mode, "", UDim2.fromOffset(8, 7), UDim2.fromOffset(MODE_BUTTON.X, MODE_BUTTON.Y), colors.red)
-		button.Activated:Connect(function()
-			request(mode)
-		end)
-		modeButtons[mode] = button
-		local hint = PostKit.paragraph(strip, "Hint", 17, colors.ink, UDim2.fromOffset(MODE_BUTTON.X + 22, 4), UDim2.new(1, -MODE_BUTTON.X - 30, 1, -8))
-		hint.TextYAlignment = Enum.TextYAlignment.Center
-		hint.Text = MODE_TEXT[mode]
-		y += MODE_ROW + 8
+	-- Left: the seven kinds and the tiles
+	local title = PostKit.text(menu, "ListTitle", "Jouw attachments", 20, colors.goldText, true)
+	title.Position, title.Size = UDim2.fromOffset(44, 108), UDim2.fromOffset(200, 30)
+	local kinds = {}
+	for index = 1, #Attachments.slotOrder + 1 do
+		table.insert(kinds, { position = UDim2.fromOffset(42 + (index - 1) % 4 * (KIND.X + 6), 146 + (index - 1) // 4 * (KIND.Y + 7)), size = KIND })
 	end
-	autoButton = PostKit.button(surface, "Auto", "", UDim2.fromOffset(AttachmentPicker.RIGHT, y), UDim2.new(1, -AttachmentPicker.RIGHT - AttachmentPicker.EDGE, 0, AUTO_HEIGHT))
+	list = AttachmentPicker.newList(menu, {
+		list = PostKit.list(menu, "Attachments", UDim2.fromOffset(38, 306), UDim2.fromOffset(318, 370), TILE),
+		tile = TILE,
+		sort = { position = UDim2.fromOffset(246, 106), size = UDim2.fromOffset(106, 32) },
+		kinds = kinds,
+		wide = false,
+		pick = pick,
+	})
+
+	-- The middle: the crow behind his table
+	SceneKit.picture(menu, "CrowTrader", UDim2.fromOffset(356, 184), UDim2.fromOffset(330, 330))
+	says = SceneKit.bubble(menu, UDim2.fromOffset(574, 122), UDim2.fromOffset(222, 88), 30)
+	photo = AttachmentPicker.newPhoto(menu, UDim2.fromOffset(566, 236), Vector2.new(220, 184))
+	namePaper = PostKit.paper(menu, "Chosen", UDim2.fromOffset(388, 490), UDim2.fromOffset(404, 96))
+	nameLabel = AttachmentPicker.line(namePaper, "Title", "", 25, colors.red, UDim2.fromOffset(60, 8), UDim2.new(1, -120, 0, 32))
+	nameLabel.FontFace = Theme.post.fonts.typed
+	nameLabel.TextXAlignment = Enum.TextXAlignment.Center
+	badge = PostKit.tierBadge(namePaper, "F", colors.inkMuted, UDim2.fromOffset(12, 12), UDim2.fromOffset(48, 25))
+	infoLabel = PostKit.paragraph(namePaper, "Info", 17, colors.ink, UDim2.fromOffset(12, 42), UDim2.new(1, -24, 0, 48))
+	infoLabel.TextXAlignment = Enum.TextXAlignment.Center
+	autoButton = PostKit.button(menu, "Auto", "", UDim2.fromOffset(390, 606), UDim2.fromOffset(192, 46))
 	local autoPanel = AutoRerollPanel.new(menu, startAuto)
 	autoButton.Activated:Connect(function()
 		local attachment = if selectedId then AttachmentUtil.find(AttachmentUtil.forPlayer(player), selectedId) else nil
@@ -333,22 +394,62 @@ local function build()
 			autoPanel.open(attachment)
 		end
 	end)
-	outcome = AttachmentPicker.newOutcome(surface, y + AUTO_HEIGHT + 12)
 	local panel = OddsPanel.new(menu)
-	OddsPanel.button(surface, UDim2.fromOffset(AttachmentPicker.RIGHT, 22), function()
+	local details = OddsPanel.button(menu, UDim2.fromOffset(598, 606), function()
 		if not rolling and not auto then
 			openOdds(panel)
 		end
 	end)
+	details.Size = UDim2.fromOffset(192, 46)
+	details.TextSize = 20
+
+	-- Right: three ways to roll
+	for index, mode in Reroll.modes do
+		local card = PostKit.paper(menu, `{mode}Card`, UDim2.fromOffset(830, 108 + (index - 1) * 108), UDim2.fromOffset(366, 96))
+		local nook = UiKit.frame(card, "Nook", colors.enamel, UDim2.fromOffset(11, 11), UDim2.fromOffset(78, 74))
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0, 10)
+		corner.Parent = nook
+		if mode ~= "Tier" then
+			local size = if mode == "Both" then 40 else 62
+			local gem = SceneKit.picture(nook, "Gem", UDim2.fromScale(if mode == "Both" then 0.72 else 0.5, if mode == "Both" then 0.68 else 0.5), UDim2.fromOffset(size, size))
+			gem.AnchorPoint = Vector2.new(0.5, 0.5)
+			gem.ZIndex = 3
+		end
+		if mode ~= "Rarity" then
+			local tier = PostKit.tierBadge(nook, "SSS", WeaponTiers.list.SSS.color, UDim2.fromOffset(12, if mode == "Both" then 12 else 24), UDim2.fromOffset(54, 26))
+			tier.Rotation = -8
+		end
+		local name = PostKit.text(card, "ModeName", Reroll.modeNames[mode], 21, colors.ink)
+		name.Position, name.Size = UDim2.fromOffset(102, 16), UDim2.fromOffset(150, 28)
+		local hint = PostKit.paragraph(card, "Hint", 15, colors.inkMuted, UDim2.fromOffset(102, 44), UDim2.fromOffset(150, 40))
+		hint.Text = MODE_TEXT[mode]
+		local button = PostKit.button(card, mode, "", UDim2.new(1, -110, 0.5, -26), UDim2.fromOffset(98, 52), colors.green)
+		button.TextSize = 21
+		button.Activated:Connect(function()
+			if button.Active then
+				request(mode)
+			end
+		end)
+		modeButtons[mode] = { button = button, setPrice = SceneKit.price(button) }
+	end
+	outcomeSheet = PostKit.paper(menu, "Outcome", UDim2.fromOffset(830, 436), UDim2.fromOffset(366, 236))
+	outcomeTitle = PostKit.text(outcomeSheet, "Title", "", 27, colors.green, true)
+	outcomeTitle.Position, outcomeTitle.Size = UDim2.fromOffset(20, 12), UDim2.new(1, -40, 0, 34)
+	outcomeText = PostKit.paragraph(outcomeSheet, "Text", 16, colors.ink, UDim2.fromOffset(20, 48), UDim2.new(1, -40, 0, 56))
+	thumbs = UiKit.frame(outcomeSheet, "Thumbs", colors.paper, UDim2.fromOffset(20, 110), UDim2.fromOffset(326, 112))
+	thumbs.BackgroundTransparency = 1
+	hideOutcome()
 
 	gui.Parent = player:WaitForChild("PlayerGui")
 	MenuStack.register(MENU_NAME, function(visible: boolean)
 		gui.Enabled = visible
 		if visible then
+			CrowMarketController.refresh()
 			UiKit.popIn(menu)
 		else
 			stopAuto("Gestopt.") -- walked away or closed it
-			outcome.hide()
+			hideOutcome()
 		end
 	end)
 end
@@ -363,7 +464,7 @@ function CrowMarketController:Start()
 	build()
 	CrowMarketController.refresh()
 	Remotes.get("OpenCrowMarket").OnClientEvent:Connect(function()
-		outcome.hide()
+		hideOutcome()
 		CrowMarketController.refresh()
 		MenuStack.open(MENU_NAME)
 	end)

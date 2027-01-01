@@ -497,6 +497,11 @@ local LobbyModels = {
 			"Soms beter, soms slechter, wachter. Zo gaat dat op de markt.",
 			"Mijn nest ligt vol schatten. Wil je ook iets laten veranderen?",
 		},
+		menuLines = { -- in his menu, with an attachment chosen
+			"Kraa! Mooi spul. Zal ik er eens flink aan schudden?",
+			"Hm, glimt best aardig. Maar het kan vast beter.",
+			"Schroot erbij en we zien wel. Kraa!",
+		},
 		winLines = { "Kraa! Wat een vangst!", "Die glimt! Goed gedaan." },
 		loseLines = { "Kraa... pech. Nog eens?", "Hm, niet je dag. Mijn Schroot wel." },
 	},
@@ -520,6 +525,11 @@ local LobbyModels = {
 			"Vuur, ijs, bliksem... wat het wordt, weet zelfs ik niet.",
 			"Breng Schroot, dan breng ik de sterren naar je attachments.",
 			"Een volle plek moet eerst leeg. Zo werkt magie nu eenmaal.",
+		},
+		menuLines = { -- in his menu, with an attachment chosen
+			"Spreek de sterren niet tegen. Zij kiezen de betovering.",
+			"Leg hem in de cirkel en houd je hoed vast.",
+			"Ik voel iets... of het was mijn soep.",
 		},
 		castLines = { "Abracadabra... daar gaat ie!", "De sterren hebben gesproken.", "Voel je die tinteling?" },
 		strongLines = { "Ho! Dat is krachtige magie!", "Zelden zo'n sterke betovering gezien." },
