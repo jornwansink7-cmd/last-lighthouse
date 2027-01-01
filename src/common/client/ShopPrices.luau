@@ -30,12 +30,17 @@ local function ask(item: Shop.Item)
 	end)
 end
 
--- "25 Robux"
-function ShopPrices.text(item: Shop.Item): string
+-- "25", for next to the picture of a Robux
+function ShopPrices.amount(item: Shop.Item): string
 	if item.robloxId ~= 0 and not asked[item.id] then
 		ask(item)
 	end
-	return `{known[item.id] or item.price} Robux`
+	return tostring(known[item.id] or item.price)
+end
+
+-- "25 Robux"
+function ShopPrices.text(item: Shop.Item): string
+	return `{ShopPrices.amount(item)} Robux`
 end
 
 return ShopPrices

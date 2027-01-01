@@ -1,7 +1,7 @@
 --!strict
 -- The Robux shop on the island: the button "Winkel" (bottom-left, or key Shop.menuKey) and its menu with
--- everything from Config/Shop, on six pages (Shop.pages): ShopPackPage, ShopStockPage, ShopSkinPage, ShopPetPage, ShopBeamPage and
--- here the list of the other things. Only asks the server ("BuyShopItem"); what you have comes back in
+-- everything from Config/Shop: the stall of Otis with six pages (Shop.pages): ShopPackPage, ShopStockPage,
+-- ShopSkinPage, ShopPetPage, ShopBeamPage and ShopExtraPage. Only asks the server ("BuyShopItem"); what you have comes back in
 -- attributes. Roblox itself shows the payment window.
 
 local Players = game:GetService("Players")
@@ -13,13 +13,16 @@ local Controls = require(ReplicatedStorage.Shared.Controls)
 local ControlsConfig = require(ReplicatedStorage.Shared.Config.Controls)
 local MenuStack = require(ReplicatedStorage.Shared.MenuStack)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
+local SceneKit = require(ReplicatedStorage.Shared.SceneKit)
 local Shop = require(ReplicatedStorage.Shared.Config.Shop)
 local ShopUtil = require(ReplicatedStorage.Shared.ShopUtil)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
+local UiImages = require(ReplicatedStorage.Shared.Config.UiImages)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local ShopPrices = require(script.Parent.Common.ShopPrices)
 local ShopBeamPage = require(script.Parent.ShopBeamPage)
+local ShopExtraPage = require(script.Parent.ShopExtraPage)
 local ShopPackPage = require(script.Parent.ShopPackPage)
 local ShopParts = require(script.Parent.ShopParts)
 local ShopPetPage = require(script.Parent.ShopPetPage)
@@ -30,60 +33,21 @@ local PlayerAttr = GameState.PlayerAttributes
 local colors = Theme.post.colors
 
 local MENU_NAME = "Shop"
-local EDGE = 24 -- pixels kept free on the paper
-local PAGE_TOP = 116
-local TAB = Vector2.new(148, 44)
-local FOOT = 44 -- height of the line at the bottom
-local ROW_HEIGHT = 84
-local CAPTION_HEIGHT = 30
-local BUTTON_SIZE = Vector2.new(160, 48)
+local TABS_TOP, TAB_HEIGHT, TAB_GAP = 604, 56, 10
+local FOOT = 24 -- height of the line at the bottom
 local MARGIN = 24
 local OPEN_LEFT = 292 -- next to "Titels"
 
 local player = Players.LocalPlayer
 
-type Row = { card: Frame, status: TextLabel, buy: TextButton }
-
 local ShopMenuController = {}
 
 local gui: ScreenGui
 local menu: Frame
-local rows: { [string]: Row } = {}
 local pages: { [string]: ShopParts.Page } = {}
 local tabs: { [string]: TextButton } = {}
+local showItem: { [string]: (itemId: string) -> () } = {} -- pages that can show one thing
 local currentPage = Shop.pages[1].id
-
-local function buildRow(list: ScrollingFrame, order: number, item: Shop.Item)
-	local card = PostKit.tile(list, item.id, UDim2.new(), UDim2.new(1, 0, 0, ROW_HEIGHT))
-	card.LayoutOrder = order
-	local textWidth = UDim2.new(1, -(BUTTON_SIZE.X + 56), 0, 28)
-	local name = PostKit.text(card, "Name", item.displayName, 23, colors.ink, true)
-	name.Position = UDim2.fromOffset(18, 8)
-	name.Size = textWidth
-	local status = PostKit.text(card, "Status", "", 16, colors.green)
-	status.TextXAlignment = Enum.TextXAlignment.Right
-	status.Position = name.Position
-	status.Size = textWidth
-	local text = PostKit.paragraph(card, "Info", 17, colors.inkMuted, UDim2.fromOffset(18, 38), UDim2.new(1, -(BUTTON_SIZE.X + 56), 0, 42))
-	text.Text = item.text
-	local buy = PostKit.button(card, "Buy", "", UDim2.new(1, -16, 0.5, 0), UDim2.fromOffset(BUTTON_SIZE.X, BUTTON_SIZE.Y), colors.green)
-	buy.AnchorPoint = Vector2.new(1, 0.5)
-	ShopParts.onBuy(buy, function()
-		return item.id
-	end)
-	rows[item.id] = { card = card, status = status, buy = buy }
-end
-
-local function refreshExtra()
-	for id, row in rows do
-		local item = Shop.byId[id]
-		local owned = if item.kind == "Pass" then ShopUtil.hasPass(player, item.id) else ShopUtil.ownsItem(item, ShopUtil.goods(player))
-		local saved = ShopUtil.credits(player, item.id)
-		row.status.Text = if saved > 0 then `Je hebt er nog {saved}` else ""
-		ShopParts.setBuy(row.buy, item, owned)
-		row.card.BackgroundColor3 = if owned then colors.note else colors.card
-	end
-end
 
 local function refresh()
 	if not gui.Enabled then
@@ -91,29 +55,21 @@ local function refresh()
 	end
 	for id, page in pages do
 		page.root.Visible = id == currentPage
-		tabs[id].BackgroundColor3 = if id == currentPage then colors.red else colors.enamel
+		SceneKit.chooseTab(tabs[id], id == currentPage)
 	end
 	pages[currentPage].refresh()
 end
 
--- Passes and products for in a match, in a list.
-local function buildExtra(paper: Frame): ShopParts.Page
-	local root = ShopParts.page(paper, "ExtraPage", PAGE_TOP, EDGE)
-	local list = PostKit.list(root, "List", UDim2.fromOffset(-4, 0), UDim2.new(1, 8, 1, 0))
-	local order = 0
-	for _, section in Shop.sections do
-		order += 1
-		local caption = PostKit.text(list, `Section{section.id}`, section.displayName, 20, colors.red, true)
-		caption.LayoutOrder = order
-		caption.Size = UDim2.new(1, 0, 0, CAPTION_HEIGHT)
-		for _, item in Shop.list do
-			if item.section == section.id then
-				order += 1
-				buildRow(list, order, item)
-			end
-		end
+-- Something from the shelves of the first page, on its own page.
+local function goTo(item: Shop.Item)
+	local pageId = if item.section == "Coins" or item.section == "Scrap" or item.section == "Potions" then "Stock"
+		elseif pages[item.section] then item.section
+		else "Extra"
+	if showItem[pageId] then
+		showItem[pageId](item.id)
 	end
-	return { root = root, refresh = refreshExtra }
+	currentPage = pageId
+	refresh()
 end
 
 local function build()
@@ -123,26 +79,30 @@ local function build()
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = 5
 	gui.Enabled = false
-	local board, paper = PostKit.clipboard(gui, Shop.menuSize, "Winkel")
+	local board = SceneKit.board(gui, UiImages.scenes.Stall)
 	menu = board
+	local middle = Theme.post.sceneSize.X / 2
+	SceneKit.awning(board)
+	SceneKit.sign(board, "Otis' winkel", middle, 16, 420)
+	local width = (ShopParts.RIGHT - ShopParts.LEFT + TAB_GAP) / #Shop.pages
 	for index, page in Shop.pages do
-		local tab = PostKit.button(paper, `Tab{page.id}`, page.displayName, UDim2.fromOffset(EDGE + (index - 1) * (TAB.X + 8), 62), UDim2.fromOffset(TAB.X, TAB.Y))
-		tab.TextSize = 19
+		local tab = SceneKit.tab(board, `Tab{page.id}`, page.displayName, page.picture, UDim2.fromOffset(ShopParts.LEFT + (index - 1) * width, TABS_TOP), UDim2.fromOffset(width - TAB_GAP, TAB_HEIGHT))
 		tab.Activated:Connect(function()
 			currentPage = page.id
 			refresh()
 		end)
 		tabs[page.id] = tab
 	end
-	pages.Pack = ShopPackPage.new(paper, PAGE_TOP, EDGE)
-	pages.Stock = ShopStockPage.new(board, paper, PAGE_TOP, EDGE)
-	pages.Skins = ShopSkinPage.new(paper, PAGE_TOP, EDGE)
-	pages.Pets = ShopPetPage.new(paper, PAGE_TOP, EDGE)
-	pages.Beam = ShopBeamPage.new(paper, PAGE_TOP, EDGE)
-	pages.Extra = buildExtra(paper)
-	local foot = PostKit.text(paper, "Foot", "Robux kosten echt geld, vraag het eerst aan je ouders. Coins, Schroot en dranken krijg je ook gewoon door te spelen.", 17, colors.ink)
-	foot.Position = UDim2.new(0, EDGE, 1, -FOOT + 6)
-	foot.Size = UDim2.new(1, -EDGE * 2, 0, 24)
+	pages.Pack = ShopPackPage.new(board, goTo)
+	pages.Stock = ShopStockPage.new(board)
+	pages.Skins, showItem.Skins = ShopSkinPage.new(board)
+	pages.Pets, showItem.Pets = ShopPetPage.new(board)
+	pages.Beam = ShopBeamPage.new(board)
+	pages.Extra, showItem.Extra = ShopExtraPage.new(board)
+	local foot = PostKit.text(board, "Foot", "Robux kosten echt geld, vraag het eerst aan je ouders.", 16, colors.goldText)
+	foot.TextXAlignment = Enum.TextXAlignment.Center
+	foot.Position = UDim2.new(0, 0, 1, -FOOT - 11)
+	foot.Size = UDim2.new(1, 0, 0, FOOT)
 	PostKit.closeButton(board, function()
 		MenuStack.close(MENU_NAME)
 	end)

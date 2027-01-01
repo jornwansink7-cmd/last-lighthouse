@@ -7,6 +7,7 @@
 
 export type Sprite = { image: string, slice: Rect?, margin: number }
 export type Map = { image: string, route: Color3 }
+export type Picture = { image: string, offset: Vector2, size: Vector2 }
 export type Places = { image: string, cell: number, columns: number, size: number, chosenSize: number, middle: Vector2 }
 
 local function sprite(id: number, margin: number?, slice: Rect?): Sprite
@@ -69,6 +70,15 @@ UiImages.sprites = {
 	touchIcons = sprite(85744658009362), -- 7 x 64: fire, aim, reload, switch, automatic, light, let go
 	compass = sprite(110500410714219),
 	tower = sprite(72120343605667), -- the lighthouse of the loading screen
+	-- The menus that look like a place (shared/SceneKit)
+	goldRim = sprite(94521757053558, 16, Rect.new(64, 64, 192, 192)),
+	awning = sprite(78990125464745), -- 192 x 124, repeated
+	shelf = sprite(138435332500817, 0, Rect.new(40, 0, 152, 80)), -- 40 high, the board itself 23 from y 4
+	burst = sprite(137239274138859), -- behind the chosen product
+	robux = sprite(77370896996903),
+	dots = sprite(83817013712315), -- 20 x 6, repeated
+	night = sprite(71644853288028), -- 150 x 100, and its beam (white) in the same frame
+	nightBeam = sprite(135989525637723),
 }
 
 -- The sea charts with the colour of the route: one sea for all locations of Defense and one for all stages
@@ -93,5 +103,30 @@ UiImages.places = {
 	Defense = places(135807600688418),
 	Story = places(110574455546769),
 }
+
+-- Backgrounds of whole menus, UiTheme.post.sceneSize large (assets/ui/scenes.html)
+UiImages.scenes = {
+	Stall = "rbxassetid://93853012051735",
+	Forge = "rbxassetid://120217353960669",
+	Workshop = "rbxassetid://92016381135065",
+}
+
+-- Pictures of the game's own models on sheets (assets/ui/scenes.py): name -> where it is.
+UiImages.pictures = {} :: { [string]: Picture }
+
+local function sheet(id: number, cell: number, columns: number, names: string)
+	for index, name in string.split(names, " ") do
+		UiImages.pictures[name] = {
+			image = `rbxassetid://{id}`,
+			offset = Vector2.new((index - 1) % columns * cell, (index - 1) // columns * cell),
+			size = Vector2.new(cell, cell),
+		}
+	end
+end
+
+sheet(102162889439968, 170, 6, "PetCrab PetSeagull PetKraken PetOwl PetDragon ShopOtter SkinNavy SkinForest SkinIce SkinGhost SkinLava SkinGold Vip SkinSailor SkinSkipper SkinHelmsman SkinCaptain SkinKeeper SkinLegend CoinsHandful CoinsBag CoinsChest ScrapTray ScrapCrate ScrapLoad PotionStrength PotionHealth PotionCoins PotionScrap PotionLuck MoreSpace StandUp RepairLighthouse Thanks50 Thanks200 Thanks500")
+sheet(105734267039064, 340, 3, "PackBeach PackFisher PackSailor PackSkipper PackHelmsman PackCaptain PackKeeper PackLegend BeamLamp")
+sheet(101710481273271, 204, 5, "ChestDriftwood ChestNest ChestRoots ChestShip ChestCoffin ChestMinecart ChestIce ChestPirate ChestJellyfish ChestSafe ChestMushroom ChestCopper ChestLava ChestSilver ChestLighthouse")
+sheet(125656380842249, 512, 2, "GhostSmith Anvil")
 
 return UiImages

@@ -31,7 +31,6 @@ export type BeamColor = { id: string, displayName: string, color: Color3 }
 
 local Shop = {
 	menuKey = Enum.KeyCode.B,
-	menuSize = Vector2.new(1040, 680), -- pixels
 	cooldown = 0.5, -- seconds between two requests of one player
 	choiceCooldown = 0.1, -- seconds between two choices of a skin or beam colour
 	testDelay = 1, -- Studio: a test purchase takes this long
@@ -42,13 +41,15 @@ local Shop = {
 	receiptsKept = 100, -- purchases remembered per player, so none is given twice
 
 	pages = { -- buttons at the top of the menu, in this order
-		{ id = "Pack", displayName = "Pakket" },
-		{ id = "Stock", displayName = "Voorraad" },
-		{ id = "Skins", displayName = "Skins" },
-		{ id = "Pets", displayName = "Huisdieren" },
-		{ id = "Beam", displayName = "Lichtbundel" },
-		{ id = "Extra", displayName = "Extra's" },
+		{ id = "Pack", displayName = "Pakketten", picture = "PackLegend" },
+		{ id = "Stock", displayName = "Voorraad", picture = "CoinsBag" },
+		{ id = "Skins", displayName = "Skins", picture = "SkinIce" },
+		{ id = "Pets", displayName = "Huisdieren", picture = "PetKraken" },
+		{ id = "Beam", displayName = "Lichtbundel", picture = "BeamLamp" },
+		{ id = "Extra", displayName = "Extra's", picture = "Thanks50" },
 	},
+	-- On the shelves next to the weapon pack: the first eight this player may buy
+	highlights = { "PetCrab", "PetSeagull", "PetKraken", "SkinLava", "CoinsChest", "ScrapCrate", "Vip", "MoreSpace", "SkinGold", "SkinIce" },
 	sections = { -- of the page "Extra's"
 		{ id = "Passes", displayName = "Voor altijd" },
 		{ id = "Match", displayName = "Hulp in een potje" },

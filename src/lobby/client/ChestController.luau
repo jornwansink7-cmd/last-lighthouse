@@ -1,13 +1,15 @@
 --!strict
 -- The chest menu of the smithy (lobby). Opens when the server sends "OpenSmithy" (prompt on the
--- anvil). A work surface with left the 15 chests and how many you have, right a sheet with the odds of the chosen chest, open it or
--- buy it (only the chest of your highest cleared stage is for sale). The three cards on the sheet choose
--- between the chests earned on Normal, Hard and Nightmare (better odds, never for sale). "Je wapens" opens the weapon menu.
+-- anvil). The forge itself: the ghost smith, the chosen chest above the anvil, all 15 chests on the bench
+-- below, and a panel with the odds, open it or buy it (only the chest of your highest cleared stage is for
+-- sale). Three buttons choose between the chests earned on Normal, Hard and Nightmare (better odds, never
+-- for sale). "Je wapens" opens the weapon menu.
 -- Only asks the server ("BuyChest", "OpenChest"); "ChestOpened" plays the animation (ForgeAnimation).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 
 local ChestModels = require(ReplicatedStorage.Shared.ChestModels)
 local ForgeAnimation = require(script.Parent.ForgeAnimation)
@@ -23,9 +25,11 @@ local OddsUtil = require(ReplicatedStorage.Shared.OddsUtil)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local Relief = require(ReplicatedStorage.Shared.Relief)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local SceneKit = require(ReplicatedStorage.Shared.SceneKit)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local StoryStages = require(ReplicatedStorage.Shared.Config.StoryStages)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
+local UiImages = require(ReplicatedStorage.Shared.Config.UiImages)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local WeaponMenuController = require(script.Parent.WeaponMenuController)
 local WeaponTiers = require(ReplicatedStorage.Shared.Config.WeaponTiers)
@@ -34,21 +38,22 @@ local PlayerAttr = GameState.PlayerAttributes
 local colors = Theme.post.colors
 
 local MENU_NAME = "ChestMenu"
-local EDGE = 20 -- pixels kept free on the work surface and on the sheet
-local COLUMNS = 3
-local CELL = Vector2.new(134, 150) -- a chest in the list
-local LIST_TOP = 74
-local LIST_WIDTH = COLUMNS * (CELL.X + 8) + 14
-local SHEET_X = EDGE + LIST_WIDTH + 14
-local PHOTO_HEIGHT = 178
-local MODE_HEIGHT = 36 -- cards Normaal, Hard, Nightmare under the photo
-local BUTTON_HEIGHT = 62
+local CARD = Vector2.new(126, 118) -- a chest on the bench
+local CARD_GAP = 12
+local STEP = 4 -- chests an arrow moves the row
+local PANEL = { x = 862, y = 88, width = 346, height = 416 }
+local EDGE = 20 -- free left and right in the panel
+local ODDS_TOP, ODDS_HEIGHT = 112, 158
+local ODDS_BAR = 150 -- pixels of the highest chance
+local ANVIL_X = 620 -- middle of the anvil
 local SWAY, SWAY_SPEED = 0.55, 0.8 -- the big chest turns left and right (radians, speed)
 local LOAD_TIMEOUT = 20
+local CLOSED_COLOR = Color3.fromRGB(70, 62, 60) -- over the picture of a chest you cannot get yet
 
 local player = Players.LocalPlayer
 
-type Row = { button: TextButton, name: TextLabel, status: TextLabel, badges: { [string]: TextLabel }, icon: Frame, window: ViewportFrame }
+type Row = { button: TextButton, name: TextLabel, count: TextLabel, badges: { [string]: TextLabel }, picture: ImageLabel, rim: UIStroke }
+type Odds = { frame: Frame, bar: Frame, percent: TextLabel }
 
 local ChestController = {}
 
@@ -56,11 +61,10 @@ local gui: ScreenGui
 local menu: Frame
 local coinsLabel: TextLabel
 local list: ScrollingFrame
-local sheet: Frame
-local photo: Frame
-local countLabel: TextLabel
+local panel: Frame
 local nameLabel: TextLabel
 local placeLabel: TextLabel
+local smithSays: TextLabel
 local noteLabel: TextLabel
 local openButton: TextButton
 local buyButton: TextButton
@@ -69,8 +73,8 @@ local oddsPanel: OddsPanel.Panel
 local preview: ViewportFrame
 local turnPreview: ((angle: number) -> ())? = nil
 local previewStage = 0 -- the chest in the big window
-local loadStarted = false
-local oddsCells: { [string]: { percent: TextLabel, frame: Frame, tier: TextLabel } } = {}
+local still: ImageLabel -- its picture, until the model is there
+local oddsRows: { [string]: Odds } = {}
 local selected = 1
 local selectedMode = Difficulty.default
 local modeCards: { [string]: TextButton } = {}
@@ -87,34 +91,49 @@ local function cleared(): number
 	return getNumber(PlayerAttr.StoryStageCleared)
 end
 
--- The big chest next to the note, as soon as it has loaded.
+-- The big chest above the anvil: its picture at once, the model as soon as it has loaded.
 local function refreshPreview()
 	if previewStage == selected then
 		return
 	end
-	turnPreview = ChestModels.show(preview, selected)
+	local stage = selected
+	turnPreview = ChestModels.show(preview, stage)
+	still.Visible = turnPreview == nil
+	SceneKit.setPicture(still, Chests.list[stage].model)
 	if turnPreview then
-		previewStage = selected
-	else
-		preview:ClearAllChildren()
-		previewStage = 0
-	end
-end
-
--- Loads all chests the first time the menu opens; every row gets its own as soon as it is there.
-local function loadChests()
-	if loadStarted then
+		previewStage = stage
 		return
 	end
-	loadStarted = true
-	for stage, row in rows do
-		task.spawn(function()
-			if ChestModels.load(stage, LOAD_TIMEOUT) then
-				ChestModels.show(row.window, stage)
-				row.icon.Visible = false
-				refreshPreview()
-			end
-		end)
+	preview:ClearAllChildren()
+	previewStage = 0
+	task.spawn(function()
+		if gui.Enabled and ChestModels.load(stage, LOAD_TIMEOUT) and selected == stage then
+			refreshPreview()
+		end
+	end)
+end
+
+-- A bar per tier that can come out.
+local function refreshOdds()
+	local odds = ChestUtil.odds(selected, selectedMode)
+	local shown: { string } = {}
+	local highest = 0
+	for _, tierId in WeaponTiers.order do
+		local percent = odds[tierId]
+		if percent then
+			table.insert(shown, tierId)
+			highest = math.max(highest, percent)
+		end
+		oddsRows[tierId].frame.Visible = percent ~= nil
+	end
+	local height = math.min(30, math.floor(ODDS_HEIGHT / math.max(#shown, 1)))
+	for index, tierId in shown do
+		local row, percent = oddsRows[tierId], odds[tierId]
+		row.frame.Position = UDim2.fromOffset(EDGE, ODDS_TOP + (index - 1) * height)
+		local width = 12 + ODDS_BAR * percent / highest
+		TweenService:Create(row.bar, TweenInfo.new(Theme.barTime), { Size = UDim2.fromOffset(width, 13) }):Play()
+		row.percent.Position = UDim2.fromOffset(62 + width + 10, 0)
+		row.percent.Text = OddsUtil.percent(percent)
 	end
 end
 
@@ -123,41 +142,34 @@ local function refreshDetail(counts: ChestUtil.Counts)
 	local count = ChestUtil.count(counts, selected, selectedMode)
 	local modeName = Difficulty.list[selectedMode].displayName
 	local normal = selectedMode == Difficulty.default
-	local odds = ChestUtil.odds(selected, selectedMode)
 	local forSale = ChestUtil.stageForSale(cleared())
 	refreshPreview()
+	refreshOdds()
 	nameLabel.Text = ChestUtil.displayName(selected, selectedMode)
+	placeLabel.Text = `{StoryStages.list[selected].displayName}  ·  {if count > 0 then `je hebt er {count}` else "je hebt er geen"}`
 	for difficultyId, card in modeCards do
 		local owned = ChestUtil.count(counts, selected, difficultyId)
 		card.Text = `{Difficulty.list[difficultyId].displayName}  ×{owned}`
-		card.TextColor3 = if owned > 0 then Difficulty.story[difficultyId].color else colors.inkMuted
-		PostKit.choose(card, difficultyId == selectedMode)
+		card.TextColor3 = if difficultyId == selectedMode or owned > 0 then colors.cream else colors.creamMuted
+		card.BackgroundColor3 = if difficultyId == selectedMode then Difficulty.story[difficultyId].color:Lerp(colors.shadow, 0.25) else colors.nook
 	end
-	placeLabel.Text = `Haal stage {selected}, {StoryStages.list[selected].displayName}{if normal then "" else `, op {modeName}`}, en je krijgt er {if ChestUtil.clearReward(selected, true) > 1 then "de eerste keer twee, daarna steeds één." else "één. Elke keer opnieuw."}`
-	for tierId, cell in oddsCells do
-		local percent = odds[tierId]
-		cell.percent.Text = if percent then OddsUtil.percent(percent) else "–"
-		cell.percent.TextColor3 = if percent then colors.ink else colors.inkMuted
-		cell.frame.BackgroundColor3 = if percent then colors.card else colors.paperDark
-		Relief.setSunken(cell.frame, percent == nil)
-		cell.tier.BackgroundColor3 = if percent then WeaponTiers.list[tierId].color else colors.inkMuted
-		cell.tier.TextTransparency = if percent then 0 else 0.4
+	if count > 0 then
+		smithSays.Text = if count > 1 then `Je hebt er {count} van. Zal ik er een openbreken?` else "Mooie kist. Zal ik hem voor je openbreken?"
+	else
+		smithSays.Text = `Haal stage {selected}{if normal then "" else ` op {modeName}`} en je krijgt er {if ChestUtil.clearReward(selected, true) > 1 then "de eerste keer twee, daarna steeds één." else "één. Elke keer opnieuw."}`
 	end
-	noteLabel.Text = `In elke kist zit één wapen. Heb je het al in die tier of hoger, dan krijg je {UiKit.formatNumber(ChestUtil.refund(selected))} coins terug.`
-
-	countLabel.Text = if count > 0 then `Je hebt er {count}` else "Je hebt deze kist niet"
-	countLabel.TextColor3 = if count > 0 then colors.green else colors.inkMuted
-	PostKit.setEnabled(openButton, count > 0 and not waiting, colors.red)
+	noteLabel.Text = `In elke kist zit één wapen. Heb je het al zo goed of beter, dan krijg je {UiKit.formatNumber(ChestUtil.refund(selected))} coins terug.`
+	PostKit.setEnabled(openButton, count > 0 and not waiting, colors.gold)
 	if not normal then
-		buyButton.Text = `Niet te koop: alleen te verdienen op {modeName}`
-		PostKit.setEnabled(buyButton, false, colors.enamel)
+		buyButton.Text = `Alleen te verdienen op {modeName}`
+		PostKit.setEnabled(buyButton, false, colors.green)
 	elseif selected == forSale then
-		buyButton.Text = `Kopen  ·  {UiKit.formatNumber(config.price)} coins`
+		buyButton.Text = `Koop er een  ·  {UiKit.formatNumber(config.price)} coins`
 		-- Too expensive: you can press it, the server says you are short.
-		PostKit.setEnabled(buyButton, true, if getNumber(PlayerAttr.Coins) >= config.price then colors.enamel else colors.enamelLight)
+		PostKit.setEnabled(buyButton, true, if getNumber(PlayerAttr.Coins) >= config.price then colors.green else colors.enamelLight)
 	else
 		buyButton.Text = if selected > (forSale or 0) then `Te koop als je stage {selected} hebt gehaald` else `Alleen {ChestUtil.displayName(forSale or 1)} is nu te koop`
-		PostKit.setEnabled(buyButton, false, colors.enamel)
+		PostKit.setEnabled(buyButton, false, colors.green)
 	end
 end
 
@@ -169,12 +181,16 @@ local function refresh()
 		for difficultyId, badge in row.badges do
 			badge.Visible = ChestUtil.count(counts, stage, difficultyId) > 0
 		end
-		local muted = count == 0 and stage ~= forSale
-		row.status.Text = if count > 0 then `×{count}` elseif stage == forSale then "Te koop" elseif stage > cleared() then "Nog dicht" else "×0"
-		row.status.TextColor3 = if count > 0 then colors.green elseif muted then colors.inkMuted else colors.red
-		row.name.TextColor3 = if muted then colors.inkMuted else colors.ink
-		row.window.ImageTransparency = if muted then 0.55 else 0
-		PostKit.choose(row.button, stage == selected)
+		local closed = count == 0 and stage > cleared() and stage ~= forSale
+		row.count.Visible = count > 0
+		row.count.Text = tostring(count)
+		row.name.Text = if closed then "Nog dicht" elseif count == 0 and stage == forSale then "Te koop" else ChestUtil.displayName(stage)
+		row.picture.ImageColor3 = if closed then CLOSED_COLOR else Color3.new(1, 1, 1)
+		row.picture.ImageTransparency = if closed then 0.3 else 0
+		local chosen = stage == selected
+		row.button.BackgroundColor3 = if chosen then colors.nookChosen else colors.nook
+		row.rim.Color = if chosen then colors.goldText else colors.nookRim
+		row.rim.Thickness = if chosen then 4 else 3
 	end
 	coinsLabel.Text = UiKit.formatNumber(getNumber(PlayerAttr.Coins))
 	refreshDetail(counts)
@@ -182,7 +198,7 @@ local function refresh()
 	local total = ChestUtil.total(counts)
 	if knownTotal and total > knownTotal and gui.Enabled then
 		SoundPlayer.play("Buy")
-		UiKit.flash(sheet)
+		UiKit.flash(panel)
 		UiKit.flash(rows[selected].button)
 	end
 	knownTotal = total
@@ -191,7 +207,7 @@ end
 -- Without `mode`: the best one you have of this stage.
 local function select(stage: number, mode: string?)
 	if stage ~= selected then
-		PostKit.sway(photo)
+		PostKit.sway(still)
 	end
 	selected = stage
 	selectedMode = mode or Difficulty.default
@@ -206,30 +222,27 @@ local function select(stage: number, mode: string?)
 	refresh()
 end
 
-local function buildList(surface: Frame)
-	list = PostKit.list(surface, "ChestList", UDim2.fromOffset(EDGE - 4, LIST_TOP), UDim2.new(0, LIST_WIDTH, 1, -LIST_TOP - 12), CELL)
+-- The bench with all chests next to each other.
+local function buildList(board: Frame)
+	list = SceneKit.row(board, "ChestList", UDim2.fromOffset(66, 532), UDim2.fromOffset(1108, 148), CARD_GAP)
 	for stage, config in Chests.list do
-		local button = PostKit.card(list, `Chest{stage}`, UDim2.new(), UDim2.new())
+		local button = Instance.new("TextButton")
+		button.Name = `Chest{stage}`
+		button.Text = ""
+		button.BorderSizePixel = 0
+		button.Size = UDim2.fromOffset(CARD.X, CARD.Y)
 		button.LayoutOrder = stage
-		-- A small chest in the colours of this one, until its model is there.
-		local icon = UiKit.frame(button, "Icon", config.wood, UDim2.new(0.5, 0, 0, 50), UDim2.fromOffset(54, 40))
-		icon.AnchorPoint = Vector2.new(0.5, 0.5)
-		UiKit.border(icon, config.metal, 2)
-		UiKit.frame(icon, "Seam", config.metal, UDim2.fromOffset(0, 14), UDim2.new(1, 0, 0, 3))
-		UiKit.frame(icon, "Lock", config.metal, UDim2.new(0.5, -4, 0, 11), UDim2.fromOffset(8, 10))
-		local window = ModelWindow.new(button, "Model")
-		window.Position = UDim2.fromOffset(6, 4)
-		window.Size = UDim2.fromOffset(CELL.X - 12, 94)
-		local function line(name: string, size: number, y: number, typed: boolean?): TextLabel
-			local label = PostKit.text(button, name, "", size, colors.ink, typed)
-			label.TextXAlignment = Enum.TextXAlignment.Center
-			label.Position = UDim2.fromOffset(0, y)
-			label.Size = UDim2.new(1, 0, 0, 22)
-			return label
-		end
-		local name = line("Name", 16, 100)
-		name.Text = ChestUtil.displayName(stage)
-		local status = line("Status", 19, 122, true)
+		button.Parent = list
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0, 10)
+		corner.Parent = button
+		Relief.pressable(button)
+		local rim = UiKit.border(button, colors.nookRim, 3)
+		local picture = SceneKit.picture(button, config.model, UDim2.new(0.5, -46, 0, 1), UDim2.fromOffset(92, 92))
+		local name = PostKit.text(button, "Name", "", 16, colors.goldText)
+		name.TextXAlignment = Enum.TextXAlignment.Center
+		name.Position = UDim2.new(0, 0, 1, -26)
+		name.Size = UDim2.new(1, 0, 0, 22)
 		button.Activated:Connect(function()
 			select(stage)
 		end)
@@ -241,55 +254,47 @@ local function buildList(surface: Frame)
 					button,
 					Difficulty.list[difficultyId].displayName,
 					Difficulty.story[difficultyId].color,
-					UDim2.fromOffset(5, 5 + (index - 2) * 22),
-					UDim2.fromOffset(if index == 2 then 46 else 80, 19)
+					UDim2.fromOffset(5, 5 + (index - 2) * 21),
+					UDim2.fromOffset(if index == 2 then 44 else 78, 18)
 				)
 				badge.Visible = false
 				badge.ZIndex = 3
 				badges[difficultyId] = badge
 			end
 		end
-		rows[stage] = { button = button, name = name, status = status, badges = badges, icon = icon, window = window }
+		rows[stage] = { button = button, name = name, count = SceneKit.count(button, UDim2.new(1, -6, 0, 5)), badges = badges, picture = picture, rim = rim }
+	end
+	for name, step in { Previous = -1, Next = 1 } :: { [string]: number } do
+		local arrow = PostKit.button(board, name, if step < 0 then "<" else ">", if step < 0 then UDim2.fromOffset(16, 570) else UDim2.new(1, -60, 0, 570), UDim2.fromOffset(44, 60))
+		arrow.TextSize = 26
+		arrow.Activated:Connect(function()
+			local way = step * STEP * (CARD.X + CARD_GAP) * UiKit.menuScale(list)
+			TweenService:Create(list, TweenInfo.new(Theme.barTime), { CanvasPosition = Vector2.new(math.max(0, list.CanvasPosition.X + way), 0) }):Play()
+		end)
 	end
 end
 
-local function buildDetail(surface: Frame)
-	sheet = PostKit.paper(surface, "Sheet", UDim2.fromOffset(SHEET_X, EDGE + 12), UDim2.new(1, -SHEET_X - EDGE, 1, -EDGE * 2 - 12))
-	local window: Frame
-	photo, window = PostKit.photo(sheet, "Photo", UDim2.fromOffset(EDGE, EDGE), UDim2.new(1, -EDGE * 2, 0, PHOTO_HEIGHT))
-	preview = ModelWindow.new(window, "Chest")
-	preview.Size = UDim2.fromScale(1, 1)
+-- The ghost smith, the anvil and the chosen chest above it.
+local function buildForge(board: Frame)
+	SceneKit.picture(board, "GhostSmith", UDim2.fromOffset(16, 142), UDim2.fromOffset(366, 366))
+	smithSays = SceneKit.bubble(board, UDim2.fromOffset(112, 82), UDim2.fromOffset(320, 76), 70)
+	SceneKit.picture(board, "Anvil", UDim2.fromOffset(ANVIL_X - 170, 284), UDim2.fromOffset(340, 340))
+	still = SceneKit.picture(board, Chests.list[1].model, UDim2.fromOffset(ANVIL_X - 125, 96), UDim2.fromOffset(250, 250))
+	preview = ModelWindow.new(board, "Chest")
+	preview.Position = UDim2.fromOffset(ANVIL_X - 165, 92)
+	preview.Size = UDim2.fromOffset(330, 258)
+	preview.ZIndex = 2
+end
 
-	local cardWidth = 1 / #Difficulty.order
-	for index, difficultyId in Difficulty.order do
-		local card = PostKit.card(
-			sheet,
-			difficultyId,
-			UDim2.new(cardWidth * (index - 1), EDGE * (1 - (index - 1) * 2 * cardWidth) + 2, 0, EDGE + PHOTO_HEIGHT + 10),
-			UDim2.new(cardWidth, -EDGE * 2 * cardWidth - 4, 0, MODE_HEIGHT)
-		)
-		card.TextSize = 17
-		card.FontFace = Theme.post.fonts.body
-		card.Activated:Connect(function()
-			select(selected, difficultyId)
-		end)
-		modeCards[difficultyId] = card
-	end
-
-	local y = EDGE + PHOTO_HEIGHT + MODE_HEIGHT + 20
-	nameLabel = PostKit.text(sheet, "Name", "", 32, colors.red, true)
-	nameLabel.Position = UDim2.fromOffset(EDGE, y)
-	nameLabel.Size = UDim2.new(1, -EDGE * 2 - 200, 0, 36)
-	countLabel = PostKit.text(sheet, "Count", "", 18, colors.ink)
-	countLabel.TextXAlignment = Enum.TextXAlignment.Right
-	countLabel.AnchorPoint = Vector2.new(1, 0)
-	countLabel.Position = UDim2.new(1, -EDGE, 0, y)
-	countLabel.Size = UDim2.fromOffset(200, 36)
-	placeLabel = PostKit.paragraph(sheet, "Place", 17, colors.ink, UDim2.fromOffset(EDGE, y + 36), UDim2.new(1, -EDGE * 2, 0, 38))
-	local title = PostKit.text(sheet, "OddsTitle", "Kans op een wapen van tier", 16, colors.inkMuted)
-	title.Position = UDim2.fromOffset(EDGE, y + 84)
-	title.Size = UDim2.new(1, -EDGE * 2 - 130, 0, 20)
-	OddsPanel.button(sheet, UDim2.new(1, -EDGE - 112, 0, y + 74), function()
+local function buildDetail(board: Frame)
+	panel = SceneKit.panel(board, "Panel", UDim2.fromOffset(PANEL.x, PANEL.y), UDim2.fromOffset(PANEL.width, PANEL.height), colors.night)
+	nameLabel = PostKit.text(panel, "Name", "", 27, colors.goldText, true)
+	nameLabel.Position = UDim2.fromOffset(EDGE, 12)
+	nameLabel.Size = UDim2.new(1, -EDGE * 2 - 92, 0, 32)
+	placeLabel = PostKit.text(panel, "Place", "", 15, colors.creamMuted)
+	placeLabel.Position = UDim2.fromOffset(EDGE, 44)
+	placeLabel.Size = UDim2.new(1, -EDGE * 2, 0, 20)
+	local details = OddsPanel.button(panel, UDim2.new(1, -EDGE - 86, 0, 14), function()
 		local names = {}
 		for _, difficultyId in Difficulty.order do
 			table.insert(names, Difficulty.list[difficultyId].displayName)
@@ -304,23 +309,40 @@ local function buildDetail(surface: Frame)
 			end,
 		})
 	end)
+	details.Size = UDim2.fromOffset(86, 28)
+	details.TextSize = 15
 
-	local odds = UiKit.frame(sheet, "Odds", colors.paper, UDim2.fromOffset(EDGE, y + 108), UDim2.new(1, -EDGE * 2, 0, 74))
-	for index, tierId in WeaponTiers.order do
-		local width = 1 / #WeaponTiers.order
-		local frame = PostKit.tile(odds, `Odds{tierId}`, UDim2.new(width * (index - 1), 2, 0, 0), UDim2.new(width, -4, 1, 0))
-		local tier = PostKit.tierBadge(frame, tierId, WeaponTiers.list[tierId].color, UDim2.new(0.5, -22, 0, 10), UDim2.fromOffset(44, 28))
-		local percent = PostKit.text(frame, "Percent", "", 17, colors.ink)
-		percent.TextXAlignment = Enum.TextXAlignment.Center
-		percent.Position = UDim2.fromOffset(0, 44)
-		percent.Size = UDim2.new(1, 0, 0, 24)
-		oddsCells[tierId] = { percent = percent, frame = frame, tier = tier }
+	-- Chests earned on a higher difficulty are different ones.
+	local cardWidth = (PANEL.width - EDGE * 2 + 6) / #Difficulty.order
+	for index, difficultyId in Difficulty.order do
+		local card = PostKit.button(panel, difficultyId, "", UDim2.fromOffset(EDGE + (index - 1) * cardWidth, 72), UDim2.fromOffset(cardWidth - 6, 28), colors.nook)
+		card.TextSize = 14
+		card.Activated:Connect(function()
+			select(selected, difficultyId)
+		end)
+		modeCards[difficultyId] = card
 	end
-	noteLabel = PostKit.paragraph(sheet, "Note", 16, colors.inkMuted, UDim2.fromOffset(EDGE, y + 192), UDim2.new(1, -EDGE * 2, 0, 40))
 
-	openButton = PostKit.button(sheet, "Open", "Openen", UDim2.new(0, EDGE, 1, -EDGE), UDim2.new(0.5, -EDGE - 5, 0, BUTTON_HEIGHT), colors.red)
-	openButton.AnchorPoint = Vector2.new(0, 1)
-	openButton.TextSize = 24
+	for _, tierId in WeaponTiers.order do
+		local color = WeaponTiers.list[tierId].color
+		local frame = Instance.new("Frame")
+		frame.Name = `Odds{tierId}`
+		frame.BackgroundTransparency = 1
+		frame.Size = UDim2.new(1, -EDGE * 2, 0, 22)
+		frame.Parent = panel
+		PostKit.tierBadge(frame, tierId, color, UDim2.fromOffset(0, 1), UDim2.fromOffset(50, 20))
+		local bar = UiKit.frame(frame, "Bar", color, UDim2.fromOffset(62, 5), UDim2.fromOffset(12, 13))
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(1, 0)
+		corner.Parent = bar
+		local percent = PostKit.text(frame, "Percent", "", 17, colors.cream)
+		percent.Size = UDim2.fromOffset(70, 22)
+		oddsRows[tierId] = { frame = frame, bar = bar, percent = percent }
+	end
+	noteLabel = PostKit.paragraph(panel, "Note", 13, colors.creamMuted, UDim2.fromOffset(EDGE, 274), UDim2.new(1, -EDGE * 2, 0, 32))
+
+	openButton = PostKit.button(panel, "Open", "Openen", UDim2.new(0, EDGE, 0, 312), UDim2.new(1, -EDGE * 2, 0, 46), colors.gold)
+	openButton.TextSize = 25
 	openButton.Activated:Connect(function()
 		if openButton.Active and not waiting then
 			waiting = true
@@ -335,10 +357,8 @@ local function buildDetail(surface: Frame)
 			end)
 		end
 	end)
-	buyButton = PostKit.button(sheet, "Buy", "", UDim2.new(1, -EDGE, 1, -EDGE), UDim2.new(0.5, -EDGE - 5, 0, BUTTON_HEIGHT))
-	buyButton.AnchorPoint = Vector2.new(1, 1)
-	buyButton.TextSize = 18
-	buyButton.TextWrapped = true
+	buyButton = PostKit.button(panel, "Buy", "", UDim2.new(0, EDGE, 0, 368), UDim2.new(1, -EDGE * 2, 0, 34), colors.green)
+	buyButton.TextSize = 17
 	buyButton.Activated:Connect(function()
 		if buyButton.Active then
 			Remotes.get("BuyChest"):FireServer()
@@ -352,25 +372,27 @@ local function build()
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = 5
-	local board, surface = PostKit.workSurface(gui, Chests.menuSize, "Smederij", 200)
+	local board = SceneKit.board(gui, UiImages.scenes.Forge)
 	menu = board
-	local weapons = PostKit.button(surface, "Weapons", "Je wapens", UDim2.fromOffset(EDGE + 212, 14), UDim2.fromOffset(160, 46))
+	SceneKit.sign(board, "De Smederij", ANVIL_X, 10, 376)
+	local weapons = PostKit.button(board, "Weapons", "Je wapens", UDim2.new(1, -206, 0, 18), UDim2.fromOffset(150, 40))
 	weapons.Activated:Connect(function()
 		WeaponMenuController.open()
 	end)
-	coinsLabel = PostKit.purse(board, "Coins")
+	coinsLabel = PostKit.money(board, "Purse", UDim2.fromOffset(22, 18), UDim2.fromOffset(176, 40), "Coins")
 	PostKit.closeButton(board, function()
 		MenuStack.close(MENU_NAME)
 	end)
-	buildList(surface)
-	buildDetail(surface)
+	buildForge(board)
+	buildList(board)
+	buildDetail(board)
 	oddsPanel = OddsPanel.new(board)
 	gui.Parent = player:WaitForChild("PlayerGui")
 	MenuStack.register(MENU_NAME, function(visible: boolean)
 		gui.Enabled = visible
 		if visible then
 			UiKit.popIn(menu)
-			loadChests()
+			refresh()
 		else
 			openedAt = nil
 		end
@@ -403,7 +425,7 @@ local function open()
 	MenuStack.open(MENU_NAME)
 	-- The list only knows its length once the menu has popped open.
 	task.delay(Theme.openTime + 0.05, function()
-		list.CanvasPosition = Vector2.new(0, math.max(0, ((selected - 1) // COLUMNS - 1) * (CELL.Y + 8)))
+		list.CanvasPosition = Vector2.new(math.max(0, (selected - STEP) * (CARD.X + CARD_GAP)) * UiKit.menuScale(list), 0)
 	end)
 end
 

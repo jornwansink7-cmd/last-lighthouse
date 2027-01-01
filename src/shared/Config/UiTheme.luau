@@ -46,12 +46,19 @@ local UiTheme = {
 			plank = Color3.fromRGB(142, 98, 58), -- work surface of the smithy and the workbench
 			metal = Color3.fromRGB(176, 182, 194), -- its clip
 			shadow = Color3.fromRGB(8, 10, 18),
+			gold = Color3.fromRGB(246, 190, 74), -- the main button and the chosen thing in a menu that looks like a place
+			goldText = Color3.fromRGB(255, 233, 176), -- letters on a dark wall
+			night = Color3.fromRGB(28, 20, 32), -- dark panel in a gold rim
+			nook = Color3.fromRGB(72, 50, 36), -- a place on a dark shelf, and the chosen one
+			nookChosen = Color3.fromRGB(152, 80, 34),
+			nookRim = Color3.fromRGB(138, 99, 56),
 		},
 		fonts = {
 			typed = Font.new(SPECIAL_ELITE), -- titles and big numbers only
 			body = Font.new(BUILDER_SANS, Enum.FontWeight.Bold), -- everything else
 		},
 		corner = 6,
+		sceneSize = Vector2.new(1240, 700), -- menus that look like a place (shared/SceneKit)
 		listGap = 11, -- pixels between the cards of a list
 		gaugeTicks = 27,
 		gaugeSweep = 270, -- degrees from empty to full

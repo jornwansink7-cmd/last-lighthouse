@@ -523,7 +523,7 @@ end
 function PostKit.setEnabled(button: TextButton, enabled: boolean, color: Color3)
 	button.Active = enabled
 	button.BackgroundColor3 = if enabled then color else colors.inkMuted
-	button.TextColor3 = if enabled then colors.cream else colors.creamMuted
+	button.TextColor3 = if not enabled then colors.creamMuted elseif color == colors.gold then colors.ink else colors.cream
 end
 
 -- What someone in the world says: a note of paper `lift` studs above `anchor`. Returns it (switched

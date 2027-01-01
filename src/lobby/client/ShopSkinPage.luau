@@ -1,6 +1,6 @@
 --!strict
--- Page "Skins" of the Robux shop: all skins for sale, those from passes and the ones you have from a
--- pack. Look at one on every weapon, buy it, and put it on one weapon or on all of them.
+-- Page "Skins" of the Robux shop: on the shelves all skins for sale, those from passes and the ones you
+-- have from a pack. On the panel you see the chosen one on every weapon; put it on one weapon or on all.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -12,61 +12,50 @@ local Shop = require(ReplicatedStorage.Shared.Config.Shop)
 local ShopUtil = require(ReplicatedStorage.Shared.ShopUtil)
 local Skins = require(ReplicatedStorage.Shared.Config.Skins)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
-local UiKit = require(ReplicatedStorage.Shared.UiKit)
-local WeaponUtil = require(ReplicatedStorage.Shared.WeaponUtil)
 local WeaponModels = require(ReplicatedStorage.Shared.WeaponModels)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
-local ShopPrices = require(script.Parent.Common.ShopPrices)
+local WeaponUtil = require(ReplicatedStorage.Shared.WeaponUtil)
 local ShopParts = require(script.Parent.ShopParts)
+local ShopShelves = require(script.Parent.ShopShelves)
 
 local colors = Theme.post.colors
-local LIST_WIDTH = 370
-local RIGHT = LIST_WIDTH + 24
-local ROW_HEIGHT = 62
-local PHOTO_HEIGHT = 270
-local BUTTON_HEIGHT = 54
+local VIEW_HEIGHT = 210
+local WIDTH = ShopParts.RIGHT - ShopParts.SHELVES
+local FEW = 8 -- up to this many on two shelves, more on three
 
 local player = Players.LocalPlayer
 
 local ShopSkinPage = {}
 
-type Row = { card: TextButton, status: TextLabel }
-
-function ShopSkinPage.new(parent: Frame, top: number, edge: number): ShopParts.Page
-	local root = ShopParts.page(parent, "SkinPage", top, edge)
-	local list = PostKit.list(root, "List", UDim2.fromOffset(-4, 4), UDim2.new(0, LIST_WIDTH, 1, -8))
-	local photo = ShopParts.weaponPhoto(root, UDim2.fromOffset(RIGHT, 10), UDim2.new(1, -RIGHT, 0, PHOTO_HEIGHT))
+function ShopSkinPage.new(board: Frame): (ShopParts.Page, (itemId: string) -> ())
+	local root = ShopParts.page(board, "SkinPage")
+	local stage = ShopParts.stage(root, 322, 66)
+	local photo = ShopParts.weaponView(stage.panel, UDim2.fromOffset(16, 56), UDim2.new(1, -32, 0, VIEW_HEIGHT))
 	local weaponIds = WeaponUtil.ordered()
 	local weaponIndex = 1
 	local selected = Skins.list[1]
-	local rows: { [string]: Row } = {}
 	local refresh: () -> ()
 
-	local y = PHOTO_HEIGHT + 22
-	local weaponName = PostKit.text(root, "Weapon", "", 19, colors.ink, true)
+	local y = 56 + VIEW_HEIGHT + 6
+	local weaponName = PostKit.text(stage.panel, "WeaponName", "", 19, colors.cream, true)
 	weaponName.TextXAlignment = Enum.TextXAlignment.Center
-	weaponName.Position = UDim2.fromOffset(RIGHT + 56, y)
-	weaponName.Size = UDim2.new(1, -RIGHT - 112, 0, 40)
+	weaponName.Position = UDim2.fromOffset(84, y)
+	weaponName.Size = UDim2.new(1, -168, 0, 38)
+	PostKit.outline(weaponName)
 	for name, step in { Previous = -1, Next = 1 } :: { [string]: number } do
-		local arrow = PostKit.button(root, name, if step < 0 then "<" else ">", if step < 0 then UDim2.fromOffset(RIGHT, y) else UDim2.new(1, -48, 0, y), UDim2.fromOffset(48, 40))
+		local arrow = PostKit.button(stage.panel, name, if step < 0 then "<" else ">", if step < 0 then UDim2.fromOffset(28, y) else UDim2.new(1, -76, 0, y), UDim2.fromOffset(48, 38))
 		arrow.Activated:Connect(function()
 			weaponIndex = (weaponIndex - 1 + step) % #weaponIds + 1
 			refresh()
 		end)
 	end
-	local title = PostKit.text(root, "Title", "", 28, colors.red, true)
-	title.Position = UDim2.fromOffset(RIGHT, y + 50)
-	title.Size = UDim2.new(1, -RIGHT, 0, 34)
-	local text = PostKit.paragraph(root, "Info", 17, colors.ink, UDim2.fromOffset(RIGHT, y + 86), UDim2.new(1, -RIGHT, 0, 44))
-	local buy = PostKit.button(root, "Buy", "", UDim2.new(1, 0, 1, -8), UDim2.fromOffset(200, BUTTON_HEIGHT), colors.green)
-	buy.AnchorPoint = Vector2.new(1, 1)
-	ShopParts.onBuy(buy, function()
+	ShopParts.onBuy(stage.buy, function()
 		return selected.item or selected.pass
 	end)
-	local half = UDim2.new(0.5, -RIGHT / 2 - 5, 0, BUTTON_HEIGHT)
-	local all = PostKit.button(root, "WearAll", "", UDim2.new(0, RIGHT, 1, -8), half, colors.red)
+	local half = UDim2.new(0.5, -29, 0, 46)
+	local all = PostKit.button(stage.panel, "WearAll", "", UDim2.new(0, 24, 1, -18), half, colors.red)
 	all.AnchorPoint = Vector2.new(0, 1)
-	local one = PostKit.button(root, "WearOne", "", UDim2.new(1, 0, 1, -8), half)
+	local one = PostKit.button(stage.panel, "WearOne", "", UDim2.new(1, -24, 1, -18), half)
 	one.AnchorPoint = Vector2.new(1, 1)
 	all.TextSize, one.TextSize = 18, 18
 
@@ -87,61 +76,70 @@ function ShopSkinPage.new(parent: Frame, top: number, edge: number): ShopParts.P
 		local worn = AttachmentUtil.forPlayer(player).skins[weaponId] == selected.id
 		Remotes.get("SetSkin"):FireServer(weaponId, if worn then "" else selected.id)
 	end)
-
-	for index, skin in Skins.list do
-		local card = PostKit.card(list, skin.id, UDim2.new(), UDim2.new(1, 0, 0, ROW_HEIGHT))
-		card.LayoutOrder = index
-		for swatch, color in skin.swatch do
-			UiKit.frame(card, `Swatch{swatch}`, color, UDim2.fromOffset(12 + (swatch - 1) * 24, 14), UDim2.fromOffset(24, 32))
-		end
-		local name = PostKit.text(card, "Name", skin.displayName, 21, colors.ink, true)
-		name.Position = UDim2.fromOffset(98, 15)
-		name.Size = UDim2.new(1, -230, 0, 30)
-		local status = PostKit.text(card, "Status", "", 16, colors.inkMuted)
-		status.TextXAlignment = Enum.TextXAlignment.Right
-		status.Position = UDim2.new(1, -142, 0, 15)
-		status.Size = UDim2.fromOffset(128, 30)
-		card.Activated:Connect(function()
-			selected = skin
-			refresh()
+	local function has(skin: Skins.Skin): boolean
+		return ShopUtil.canWear(skin.id, ShopUtil.goods(player), function(passId: string)
+			return ShopUtil.hasPass(player, passId)
 		end)
-		rows[skin.id] = { card = card, status = status }
+	end
+
+	local function pick(id: string)
+		selected = Skins.byId[id]
+		refresh()
+	end
+	local shelves = ShopShelves.new(root, ShopParts.SHELVES, WIDTH, pick)
+	for _, skin in Skins.list do
+		local cell = shelves.add(skin.id, skin.displayName, if skin.pass then skin.pass else `Skin{skin.id}`)
+		cell.buy.Activated:Connect(function()
+			if not cell.buy.Active then
+				return
+			elseif has(skin) then
+				pick(skin.id) -- put it on with the buttons on the panel
+			else
+				ShopParts.buy((skin.item or skin.pass) :: string)
+			end
+		end)
 	end
 
 	function refresh()
-		local goods = ShopUtil.goods(player)
 		local collection = AttachmentUtil.forPlayer(player)
-		local function has(skin: Skins.Skin): boolean
-			return ShopUtil.canWear(skin.id, goods, function(passId: string)
-				return ShopUtil.hasPass(player, passId)
-			end)
-		end
+		local shown: { string } = {}
 		for _, skin in Skins.list do
-			local row = rows[skin.id]
+			local item = Shop.byId[skin.item or skin.pass or ""]
+			local mine = has(skin)
+			if item or mine then -- a skin of a pack you do not have is not here
+				table.insert(shown, skin.id)
+			end
 			local worn = false
 			for _, skinId in collection.skins do
 				worn = worn or skinId == skin.id
 			end
-			local item = Shop.byId[skin.item or skin.pass or ""]
-			row.card.Visible = item ~= nil or has(skin) -- a skin of a pack you do not have is not here
-			row.status.Text = if worn then "In gebruik" elseif has(skin) then "Van jou" elseif item then `{if skin.pass then "VIP  ·  " else ""}{ShopPrices.text(item)}` else ""
-			row.status.TextColor3 = if worn then colors.red elseif has(skin) then colors.green else colors.inkMuted
-			PostKit.choose(row.card, skin == selected)
+			local button = shelves.cells[skin.id].buy
+			if mine then
+				ShopParts.setChoice(button, if worn then "In gebruik" else "Van jou", true, worn)
+			elseif item then
+				ShopParts.setBuy(button, item, false)
+			end
 		end
+		if #shown > FEW then
+			shelves.layout(shown, 5, 3)
+		else
+			shelves.layout(shown, 4, 2)
+		end
+		shelves.choose(selected.id)
 		local weaponId = weaponIds[weaponIndex]
 		weaponName.Text = Weapons[weaponId].displayName
 		photo.show(weaponId, collection.tiers[weaponId], AttachmentUtil.onWeapon(collection, weaponId), selected.id)
-		title.Text = selected.displayName
-		text.Text = selected.text .. (if selected.pass then " Hoort bij de VIP-pas." else " Voor al je wapens, ook die je later vindt.")
+		stage.title.Text = `Skin {selected.displayName}`
+		stage.text.Text = selected.text .. (if selected.pass then " Hoort bij de VIP-pas." else " Voor al je wapens, ook die je later vindt.")
 		local mine = has(selected)
-		buy.Visible = not mine
+		stage.buy.Visible = not mine
 		all.Visible = mine
 		one.Visible = mine
 		if mine then
 			all.Text = if wornOnAll(selected.id) then "Overal afhalen" else "Op alle wapens"
-			one.Text = if collection.skins[weaponId] == selected.id then "Hier afhalen" else "Alleen op dit wapen"
+			one.Text = if collection.skins[weaponId] == selected.id then "Hier afhalen" else "Alleen op deze"
 		else
-			ShopParts.setBuy(buy, Shop.byId[(selected.item or selected.pass) :: string], false)
+			ShopParts.setBuy(stage.buy, Shop.byId[(selected.item or selected.pass) :: string], false)
 		end
 	end
 	task.spawn(function() -- so none of them shows up black
@@ -149,7 +147,13 @@ function ShopSkinPage.new(parent: Frame, top: number, edge: number): ShopParts.P
 			WeaponModels.loadSkin(skin.id)
 		end
 	end)
-	return { root = root, refresh = refresh }
+	return { root = root, refresh = refresh }, function(itemId: string)
+		for _, skin in Skins.list do
+			if skin.item == itemId then
+				selected = skin
+			end
+		end
+	end
 end
 
 return ShopSkinPage

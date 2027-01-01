@@ -1,6 +1,6 @@
 --!strict
--- Page "Huisdieren" of the Robux shop: the pets for sale and the ones you got with a pack (Config/Pets).
--- Buy one, and choose who walks along with you.
+-- Page "Huisdieren" of the Robux shop: the pets for sale and the ones you got with a pack (Config/Pets)
+-- on the shelves, the chosen one in 3D on the panel. Buy one, and choose who walks along with you.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -11,71 +11,67 @@ local Pets = require(ReplicatedStorage.Shared.Config.Pets)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Shop = require(ReplicatedStorage.Shared.Config.Shop)
+local SceneKit = require(ReplicatedStorage.Shared.SceneKit)
 local ShopUtil = require(ReplicatedStorage.Shared.ShopUtil)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
-local UiKit = require(ReplicatedStorage.Shared.UiKit)
-local ShopPrices = require(script.Parent.Common.ShopPrices)
 local ShopParts = require(script.Parent.ShopParts)
+local ShopShelves = require(script.Parent.ShopShelves)
 
 local colors = Theme.post.colors
-local LIST_WIDTH = 390
-local RIGHT = LIST_WIDTH + 24
-local ROW_HEIGHT = 74
-local PHOTO_HEIGHT = 290
 local VIEW_ANGLE = math.rad(28)
 local VIEW_HEIGHT = 0.28
+local OTIS_TOP = 356
 
 local player = Players.LocalPlayer
 
 local ShopPetPage = {}
 
-type Row = { card: TextButton, status: TextLabel }
-
-function ShopPetPage.new(parent: Frame, top: number, edge: number): ShopParts.Page
-	local root = ShopParts.page(parent, "PetPage", top, edge)
-	local list = PostKit.list(root, "List", UDim2.fromOffset(-4, 4), UDim2.new(0, LIST_WIDTH, 1, -8))
-	local photo, window = PostKit.photo(root, "Photo", UDim2.fromOffset(RIGHT, 10), UDim2.new(1, -RIGHT, 0, PHOTO_HEIGHT))
-	local view = ModelWindow.new(window, "Pet")
-	view.Size = UDim2.fromScale(1, 1)
+function ShopPetPage.new(board: Frame): (ShopParts.Page, (itemId: string) -> ())
+	local root = ShopParts.page(board, "PetPage")
+	local stage = ShopParts.stage(root, 312, 74)
+	local view = ModelWindow.new(stage.panel, "Pet")
+	view.Position = UDim2.fromOffset(40, 58)
+	view.Size = UDim2.new(1, -80, 0, 246)
+	view.ZIndex = 2
 	local selected: Pets.Pet = Pets.list[1]
 	local shown = ""
-	local rows: { [string]: Row } = {}
 	local refresh: () -> ()
 
-	local title = PostKit.text(root, "Title", "", 30, colors.red, true)
-	title.Position = UDim2.fromOffset(RIGHT, PHOTO_HEIGHT + 20)
-	title.Size = UDim2.new(1, -RIGHT, 0, 36)
-	local text = PostKit.paragraph(root, "Info", 18, colors.ink, UDim2.fromOffset(RIGHT, PHOTO_HEIGHT + 58), UDim2.new(1, -RIGHT, 0, 66))
-	local buy = PostKit.button(root, "Buy", "", UDim2.new(1, 0, 1, -8), UDim2.fromOffset(220, 54), colors.green)
-	buy.AnchorPoint = Vector2.new(1, 1)
-	ShopParts.onBuy(buy, function()
+	ShopParts.onBuy(stage.buy, function()
 		return selected.item
 	end)
-	local take = PostKit.button(root, "Take", "", UDim2.new(1, 0, 1, -8), UDim2.fromOffset(220, 54), colors.red)
-	take.AnchorPoint = Vector2.new(1, 1)
+	local take = PostKit.button(stage.panel, "Take", "", stage.buy.Position, stage.buy.Size, colors.red)
+	take.AnchorPoint = stage.buy.AnchorPoint
+	take.TextSize = 22
+	local function setPet(pet: Pets.Pet)
+		Remotes.get("SetPet"):FireServer(if ShopUtil.goods(player).pet == pet.id then "" else pet.id)
+	end
 	take.Activated:Connect(function()
-		Remotes.get("SetPet"):FireServer(if ShopUtil.goods(player).pet == selected.id then "" else selected.id)
+		setPet(selected)
 	end)
 
-	for index, pet in Pets.list do
-		local card = PostKit.card(list, pet.id, UDim2.new(), UDim2.new(1, 0, 0, ROW_HEIGHT))
-		card.LayoutOrder = index
-		for swatch, color in pet.colors do
-			UiKit.frame(card, `Swatch{swatch}`, color, UDim2.fromOffset(12 + (swatch - 1) * 20, 20), UDim2.fromOffset(20, 32))
-		end
-		local name = PostKit.text(card, "Name", pet.displayName, 21, colors.ink, true)
-		name.Position = UDim2.fromOffset(66, 21)
-		name.Size = UDim2.new(1, -190, 0, 30)
-		local status = PostKit.text(card, "Status", "", 16, colors.inkMuted)
-		status.TextXAlignment = Enum.TextXAlignment.Right
-		status.Position = UDim2.new(1, -122, 0, 21)
-		status.Size = UDim2.fromOffset(108, 30)
-		card.Activated:Connect(function()
-			selected = pet
-			refresh()
-		end)
-		rows[pet.id] = { card = card, status = status }
+	local function pick(id: string)
+		selected = Pets.byId[id]
+		refresh()
 	end
+	local shelves = ShopShelves.new(root, ShopParts.SHELVES, ShopParts.RIGHT - ShopParts.SHELVES, pick)
+	for _, pet in Pets.list do
+		local cell = shelves.add(pet.id, pet.displayName, `Pet{pet.id}`)
+		cell.buy.Activated:Connect(function()
+			if ShopUtil.hasPet(pet.id, ShopUtil.goods(player)) then
+				selected = pet
+				setPet(pet)
+				refresh()
+			elseif cell.buy.Active and pet.item then
+				ShopParts.buy(pet.item)
+			end
+		end)
+	end
+
+	-- Otis himself stands on the lower shelf as long as there is room.
+	local otis = SceneKit.picture(root, "ShopOtter", UDim2.fromOffset(ShopParts.SHELVES + 60, OTIS_TOP), UDim2.fromOffset(142, 142))
+	local says = SceneKit.bubble(root, UDim2.fromOffset(ShopParts.SHELVES + 196, OTIS_TOP + 18), UDim2.fromOffset(330, 66), 24)
+	says.Text = "Ze eten niets en blijven altijd bij je. Zeggen ze."
 
 	local function show(pet: Pets.Pet)
 		if shown == pet.id then
@@ -87,7 +83,7 @@ function ShopPetPage.new(parent: Frame, top: number, edge: number): ShopParts.Pa
 			local figure = PetFigure.build(pet)
 			if shown == pet.id then
 				ModelWindow.show(view, figure.model, VIEW_ANGLE, VIEW_HEIGHT)
-				PostKit.sway(photo)
+				PostKit.sway(view)
 			else
 				figure.model:Destroy()
 			end
@@ -96,28 +92,44 @@ function ShopPetPage.new(parent: Frame, top: number, edge: number): ShopParts.Pa
 
 	function refresh()
 		local goods = ShopUtil.goods(player)
+		local here: { string } = {}
 		for _, pet in Pets.list do
-			local row = rows[pet.id]
 			local mine = ShopUtil.hasPet(pet.id, goods)
 			local item = Shop.byId[pet.item or ""]
-			row.card.Visible = item ~= nil or mine -- one from a pack you do not have is not here
-			row.status.Text = if goods.pet == pet.id then "Gaat mee" elseif mine then "Van jou" elseif item then ShopPrices.text(item) else ""
-			row.status.TextColor3 = if goods.pet == pet.id then colors.red elseif mine then colors.green else colors.inkMuted
-			PostKit.choose(row.card, pet == selected)
+			if item or mine then -- one from a pack you do not have is not here
+				table.insert(here, pet.id)
+			end
+			local button = shelves.cells[pet.id].buy
+			if mine then
+				ShopParts.setChoice(button, if goods.pet == pet.id then "Thuis laten" else "Meenemen", true, goods.pet == pet.id)
+			elseif item then
+				ShopParts.setBuy(button, item, false)
+			end
 		end
+		shelves.layout(here, 3, 2)
+		otis.Visible = #here <= 3
+		local bubble = says.Parent :: Frame
+		bubble.Visible = otis.Visible
+		shelves.choose(selected.id)
 		show(selected)
-		title.Text = selected.displayName
-		text.Text = selected.text .. " Gaat overal met je mee, ook in een potje. Alleen voor de sier."
+		stage.title.Text = selected.displayName
+		stage.text.Text = selected.text .. " Gaat overal met je mee, ook in een potje. Alleen voor de sier."
 		local mine = ShopUtil.hasPet(selected.id, goods)
-		buy.Visible = not mine
+		stage.buy.Visible = not mine
 		take.Visible = mine
 		if mine then
 			take.Text = if goods.pet == selected.id then "Thuis laten" else "Meenemen"
 		elseif selected.item then
-			ShopParts.setBuy(buy, Shop.byId[selected.item], false)
+			ShopParts.setBuy(stage.buy, Shop.byId[selected.item], false)
 		end
 	end
-	return { root = root, refresh = refresh }
+	return { root = root, refresh = refresh }, function(itemId: string)
+		for _, pet in Pets.list do
+			if pet.item == itemId then
+				selected = pet
+			end
+		end
+	end
 end
 
 return ShopPetPage

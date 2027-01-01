@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf8"><style>*{box-sizing:border-box;margin:0}html,body{background:transparent;overflow:hidden}body>div{position:absolute;left:0;top:0;width:1240px;height:700px;overflow:hidden}.a{position:absolute}
+.wood{background:repeating-linear-gradient(90deg,#8a5a32 0 118px,#70461f 118px 121px,#7f522c 121px 239px,#5e3a19 239px 242px);border:12px solid #4b2c12;border-radius:12px;box-shadow:inset 0 30px 60px #0008}
+.dark{background:repeating-linear-gradient(90deg,#4f3320 0 98px,#3a2414 98px 101px,#473019 101px 199px,#33200f 199px 202px)}
+.peg{background:radial-gradient(circle,#4a321c 2.5px,transparent 3px) 0 0/26px 26px,linear-gradient(#c79a63,#a87a45);border:12px solid #5a3616;border-radius:12px;box-shadow:inset 0 0 50px #0005}</style><body><script>
+// The backgrounds of whole menus (shared/SceneKit), drawn by assets/ui/scenes.py. 1240 x 700 menu pixels.
+const grain = (o) => `<svg class=a style="inset:0;opacity:${o}" width=1240 height=700><filter id=n x=0 y=0 width=100% height=100%><feTurbulence type=fractalNoise baseFrequency=".18 .007" numOctaves=4 seed=4 /><feColorMatrix values="0 0 0 0 .1 0 0 0 0 .05 0 0 0 0 .01 1.9 0 0 0 -.75"/></filter><rect width=1240 height=700 filter=url(#n) /></svg>`;
+const SCENES = {
+  stall: `<div class=wood style="position:absolute;left:0;right:0;top:20px;bottom:0;box-shadow:inset 0 70px 60px #000a,inset 0 0 60px #0006"></div><div class=a style="left:12px;right:12px;top:32px;bottom:12px;overflow:hidden">${grain(.55)}</div>`,
+  forge: `<div class=a style="inset:0;border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 50% 66%,#ff8a2a 0,#a53d12 22%,#3b1913 48%,#120d16 82%)"><div class=a style="left:410px;top:95px;width:420px;height:420px;border-radius:50%;background:repeating-conic-gradient(#ffd97a22 0 10deg,transparent 10deg 20deg)"></div><div class=a style="left:0;right:0;bottom:0;height:186px;background:linear-gradient(#3a271b,#1b110b);border-top:10px solid #6b4526"></div><div class=a style="left:0;right:0;bottom:0;height:176px;overflow:hidden">${grain(.5)}</div><div class=a style="inset:0;border-radius:16px;border:5px solid #6b4526;box-shadow:inset 0 0 0 2px #2a170a"></div></div>`,
+  workshop: `<div class="a peg" style="left:0;width:874px;top:34px;height:546px"></div><div class="a wood" style="left:886px;right:0;top:34px;height:546px"></div><div class="a wood dark" style="left:0;right:0;top:590px;bottom:0;border-width:8px"></div><div class=a style="left:898px;right:12px;top:46px;height:522px;overflow:hidden">${grain(.5)}</div><div class=a style="left:8px;right:8px;top:598px;bottom:8px;overflow:hidden">${grain(.4)}</div>`,
+};
+// Sheets with the renders of the game's own models (docs/ui-voorstellen/bron/cut.py makes them): folder, columns, cell size, names.
+const q = new URLSearchParams(location.hash.slice(1));
+if (q.get('scene')) document.body.innerHTML = `<div>${SCENES[q.get('scene')]}</div>`;
+else { const size = +q.get('size'), columns = +q.get('columns'); document.body.innerHTML = q.get('names').split(',').map((n, i) => `<img src="${q.get('from')}/${n}.png" style="position:absolute;left:${i % columns * size}px;top:${Math.floor(i / columns) * size}px;width:${size}px;height:${size}px;object-fit:contain">`).join(''); }
+</script>

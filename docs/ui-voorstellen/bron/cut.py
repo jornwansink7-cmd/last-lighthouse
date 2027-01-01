@@ -33,6 +33,8 @@ def charm(rows):
     def draw(): g["blocks"]({(i,j,len(rows)-k):INK[c] for k,row in enumerate(rows) for i,c in enumerate(row) if c!="." for j in range(-1,2)})
     return draw
 for n,rows in ENCHANT.items(): add("E_"+n,F,charm(rows))
+for n in "Sailor Skipper Helmsman Captain Keeper Legend".split(): add("Skin"+n,g["SIDE"],g["skin"](n))
+for r in "PetOwl","PetDragon": add(r,g["FRONT"],g["pet"](r))
 g["TIERS"]["F"]="#9AA0A8"
 want=sys.argv[sys.argv.index("--")+2:]
 g["ICONS"]=[i for i in I+g["ICONS"] if not want or i[0] in want]

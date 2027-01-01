@@ -1,8 +1,8 @@
 --!strict
 -- The workbench menu (lobby). Opens when the server sends "OpenWorkbench" (prompt at the bench).
--- A work surface. Left: your weapons. Middle: a photo of the chosen weapon with its attachments, its
---   seven slots and its stats before → after. Right: the inventory (attachments not on a weapon), best
---   rarity first, with "Opzetten" and "Ontmantel" (click twice to confirm).
+-- The pegboard above the bench: the chosen weapon in the middle with its seven slots around it and its
+--   stats before → after. Right: the chest (attachments not on a weapon), best rarity first, with
+--   "Opzetten" and "Ontmantel" (click twice to confirm). Below: your weapons.
 -- Only asks the server ("EquipAttachment", "UnequipAttachment", "ScrapAttachment"); the attachments
 -- come back in the AttachmentData attribute.
 
@@ -20,8 +20,10 @@ local ModelThumb = require(ReplicatedStorage.Shared.ModelThumb)
 local ModelWindow = require(ReplicatedStorage.Shared.ModelWindow)
 local PostKit = require(ReplicatedStorage.Shared.PostKit)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local SceneKit = require(ReplicatedStorage.Shared.SceneKit)
 local SoundPlayer = require(ReplicatedStorage.Shared.SoundPlayer)
 local Theme = require(ReplicatedStorage.Shared.Config.UiTheme)
+local UiImages = require(ReplicatedStorage.Shared.Config.UiImages)
 local UiKit = require(ReplicatedStorage.Shared.UiKit)
 local Viewmodel = require(ReplicatedStorage.Shared.Config.Viewmodel)
 local WeaponModels = require(ReplicatedStorage.Shared.WeaponModels)
@@ -35,22 +37,30 @@ local PlayerAttr = GameState.PlayerAttributes
 local colors = Theme.post.colors
 
 local MENU_NAME = "Workbench"
-local EDGE, GAP = 20, 14 -- pixels at the sides and between the columns
-local TOP = 104 -- where the columns start, under the name plate and the column titles
-local WEAPON_COLUMN = 186
-local MIDDLE_COLUMN = 540
-local WEAPON_ROW = 82
-local PHOTO_HEIGHT = 154
-local SLOT_COLUMNS = 2
-local SLOT_SIZE = Vector2.new(266, 66)
-local SLOT_GAP = 8
-local ITEM_ROW = 98
-local SMALL_BUTTON = Vector2.new(112, 32)
+local WEAPON_CARD = Vector2.new(143, 76)
+local VIEW = { x = 206, y = 176, width = 474, height = 218 } -- the weapon on the pegboard
+local SLOT = Vector2.new(150, 74) -- the hollow for an attachment; its paper hangs below it
+local SLOT_PAPER, SLOT_GAP = 56, 6
+-- Where each slot is, and the place on the weapon its dotted line goes to (pixels of the board). `beside`:
+-- the paper hangs next to a narrow hollow.
+local SLOT_PLACES: { [string]: { x: number, y: number, to: Vector2, beside: boolean? } } = {
+	Stock = { x = 30, y = 80, to = Vector2.new(262, 262) },
+	RearGrip = { x = 30, y = 244, to = Vector2.new(352, 322) },
+	Magazine = { x = 30, y = 408, to = Vector2.new(440, 330) },
+	Foregrip = { x = 330, y = 80, to = Vector2.new(520, 300), beside = true },
+	Sight = { x = 694, y = 80, to = Vector2.new(440, 232) },
+	Barrel = { x = 694, y = 244, to = Vector2.new(640, 262) },
+	Laser = { x = 694, y = 408, to = Vector2.new(560, 290) },
+}
+local CHEST_X = 906 -- the panel on the right, inside its frame
+local CHEST_WIDTH = 314
+local ITEM_ROW = 106
+local SMALL_BUTTON = Vector2.new(112, 30)
 local SIDE = math.rad(90) -- the weapon from the side, muzzle to the right
-local WEAPON_PICTURE, WEAPON_PICTURE_X = Vector2.new(118, 50), 52 -- the weapon on its card in the list
-local SLOT_PICTURE = Vector2.new(58, 36) -- an attachment in a slot
-local ITEM_PICTURE = Vector2.new(62, 48) -- and in the chest
-local TIER_BADGE = 38 -- width of the tier letter in front of an attachment's name
+local WEAPON_PICTURE = Vector2.new(112, 46) -- the weapon on its card
+local SLOT_PICTURE = Vector2.new(84, 66) -- an attachment in a slot
+local ITEM_PICTURE = Vector2.new(66, 56) -- and in the chest
+local TIER_BADGE = 38 -- width of a tier letter
 
 local player = Players.LocalPlayer
 
@@ -81,12 +91,12 @@ local WorkbenchController = {}
 
 local gui: ScreenGui
 local weaponList: ScrollingFrame
-local slotsFrame: Frame
+local slotsFrame: Frame -- as large as the board
 local statsLabel: TextLabel
 local statsLabelRight: TextLabel -- second column of the stats
 local weaponTitle: TextLabel
-local setLabel: TextLabel -- how many slots are filled, next to the last slot
-local photo: Frame
+local weaponTier: TextLabel
+local setLabel: TextLabel -- how many slots are filled
 local preview: ViewportFrame
 local shownWeapon = "" -- what the photo shows
 local inventoryTitle: TextLabel
@@ -107,14 +117,6 @@ local function line(parent: Instance, name: string, text: string, size: number, 
 	return label
 end
 
--- A stripe in the rarity colour at the left of a card, the tier letter and the name; `free` pixels on
--- the right stay free for the picture.
-local function drawTitle(card: Frame, attachment: AttachmentUtil.Attachment, y: number, free: number)
-	PostKit.stripe(card, AttachmentUtil.color(attachment), 7)
-	PostKit.tierBadge(card, AttachmentUtil.tierOf(attachment), AttachmentUtil.tierColor(attachment), UDim2.fromOffset(15, y), UDim2.fromOffset(TIER_BADGE, 20))
-	line(card, "Title", AttachmentUtil.title(attachment), 17, colors.ink, UDim2.fromOffset(21 + TIER_BADGE, y), UDim2.new(1, -28 - TIER_BADGE - free, 0, 20))
-end
-
 local function ownedWeapons(): { string }
 	local owned = WeaponUtil.splitList(player:GetAttribute(PlayerAttr.OwnedWeapons))
 	local ordered: { string } = {}
@@ -129,19 +131,20 @@ end
 local function renderWeapons(collection: AttachmentUtil.Collection)
 	PostKit.clear(weaponList)
 	for index, weaponId in ownedWeapons() do
-		local card = PostKit.card(weaponList, weaponId, UDim2.new(), UDim2.new(1, 0, 0, WEAPON_ROW))
+		local card = PostKit.card(weaponList, weaponId, UDim2.new(), UDim2.fromOffset(WEAPON_CARD.X, WEAPON_CARD.Y))
 		card.LayoutOrder = index
-		PostKit.choose(card, weaponId == selectedWeapon)
-		line(card, "Name", Weapons[weaponId].displayName, 17, colors.ink, UDim2.fromOffset(10, 5), UDim2.new(1, -40, 0, 22))
+		SceneKit.chooseTab(card, weaponId == selectedWeapon)
+		local name = line(card, "Name", Weapons[weaponId].displayName, 14, colors.ink, UDim2.fromOffset(6, 2), UDim2.new(1, -12, 0, 18))
+		name.TextXAlignment = Enum.TextXAlignment.Center
+		ModelThumb.weapon(card, collection, weaponId, UDim2.fromOffset((WEAPON_CARD.X - WEAPON_PICTURE.X) / 2, 20), WEAPON_PICTURE)
 		local tierId = collection.tiers[weaponId]
 		if tierId then
-			PostKit.tierBadge(card, tierId, WeaponTiers.list[tierId].color, UDim2.fromOffset(10, WEAPON_ROW - 26), UDim2.fromOffset(TIER_BADGE, 19))
+			PostKit.tierBadge(card, tierId, WeaponTiers.list[tierId].color, UDim2.new(0, 6, 1, -23), UDim2.fromOffset(TIER_BADGE, 18)).ZIndex = 3
 		end
-		ModelThumb.weapon(card, collection, weaponId, UDim2.fromOffset(WEAPON_PICTURE_X, 26), WEAPON_PICTURE)
 		-- A stone in the colour of the best attachment on it.
 		local best = AttachmentUtil.bestRarity(collection, weaponId)
 		if best then
-			PostKit.gem(card, UDim2.new(1, -16, 0, 16), 20, Attachments.rarities[best].color)
+			PostKit.gem(card, UDim2.new(1, -14, 1, -14), 18, Attachments.rarities[best].color)
 		end
 		card.Activated:Connect(function()
 			selectedWeapon = weaponId
@@ -150,7 +153,7 @@ local function renderWeapons(collection: AttachmentUtil.Collection)
 	end
 end
 
--- The weapon on the photo, with what is on it; loads its model the first time.
+-- The weapon on the pegboard, with what is on it; loads its model the first time.
 local function renderPhoto(collection: AttachmentUtil.Collection)
 	if not gui.Enabled then
 		return
@@ -170,7 +173,7 @@ local function renderPhoto(collection: AttachmentUtil.Collection)
 	end
 	shownWeapon = key
 	ModelWindow.show(preview, ModelWindow.fromPieces(WeaponModels.build(weaponId, tierId, worn, collection.skins[weaponId])), SIDE, 0.25)
-	PostKit.sway(photo)
+	PostKit.sway(preview)
 	if not isLoaded then
 		task.spawn(function()
 			if WeaponModels.load(weaponId, Viewmodel.loadTimeout) and selectedWeapon == weaponId then
@@ -190,48 +193,63 @@ end
 local function renderSlots(collection: AttachmentUtil.Collection)
 	PostKit.clear(slotsFrame)
 	local onWeapon = AttachmentUtil.onWeapon(collection, selectedWeapon)
-	for index, slotId in Attachments.slotOrder do
-		local column, row = (index - 1) % SLOT_COLUMNS, (index - 1) // SLOT_COLUMNS
+	for _, slotId in Attachments.slotOrder do
+		local place = SLOT_PLACES[slotId]
 		local attachment = onWeapon[slotId]
-		-- An empty slot is a hollow in the wood, an attachment lies on it as a card.
-		local place = UDim2.fromOffset(column * (SLOT_SIZE.X + SLOT_GAP), row * (SLOT_SIZE.Y + SLOT_GAP))
-		local area = UDim2.fromOffset(SLOT_SIZE.X, SLOT_SIZE.Y)
-		local card = if attachment then PostKit.tile(slotsFrame, slotId, place, area) else PostKit.hollow(slotsFrame, slotId, place, area)
-		line(card, "Slot", Attachments.slots[slotId].displayName, 14, if attachment then colors.inkMuted else colors.cream, UDim2.fromOffset(15, 3), UDim2.new(1, -110, 0, 18))
+		local width = if place.beside then SLOT.Y else SLOT.X
+		local hollow = PostKit.hollow(slotsFrame, slotId, UDim2.fromOffset(place.x, place.y), UDim2.fromOffset(width, SLOT.Y))
+		hollow.BackgroundTransparency = 0.78
+		local from = if place.beside then Vector2.new(place.x + width / 2, place.y + SLOT.Y)
+			else Vector2.new(if place.x < VIEW.x then place.x + width else place.x, place.y + SLOT.Y / 2)
+		SceneKit.dotted(slotsFrame, from, place.to).ImageTransparency = if attachment then 0 else 0.55
 
 		-- A click on a slot shows what fits in it.
 		local press = Instance.new("TextButton")
 		press.Name = "Choose"
 		press.Text = ""
 		press.BackgroundTransparency = 1
-		press.Size = UDim2.fromScale(1, 1)
+		press.Size = if place.beside then UDim2.new(1, SLOT_GAP + SLOT.X, 1, 0) else UDim2.new(1, 0, 1, SLOT_GAP + SLOT_PAPER)
 		press.ZIndex = 4
-		press.Parent = card
+		press.Parent = hollow
 		press.Activated:Connect(function()
 			chooseKind(slotId)
 		end)
-		if chosenKind == slotId then
-			UiKit.border(press, colors.red, 3)
-		end
 
+		local paper = PostKit.tile(
+			slotsFrame,
+			`{slotId}Paper`,
+			if place.beside then UDim2.fromOffset(place.x + width + SLOT_GAP, place.y + 8) else UDim2.fromOffset(place.x, place.y + SLOT.Y + SLOT_GAP),
+			UDim2.fromOffset(SLOT.X, SLOT_PAPER),
+			if chosenKind == slotId then colors.note else colors.card
+		)
 		local key = `{selectedWeapon}/{slotId}`
 		local id = if attachment then attachment.id else ""
 		if attachment then
-			drawTitle(card, attachment, 26, SLOT_PICTURE.X)
-			ModelThumb.attachment(card, attachment, UDim2.new(1, -SLOT_PICTURE.X - 4, 0, 27), SLOT_PICTURE)
-			line(card, "Bonus", AttachmentUtil.describe(attachment), 14, colors.ink, UDim2.fromOffset(15, 47), UDim2.new(1, -20 - SLOT_PICTURE.X, 0, 16))
-			local off = PostKit.button(card, "Unequip", "Afhalen", UDim2.new(1, -82, 0, 3), UDim2.fromOffset(76, 18))
-			off.TextSize = 13
+			PostKit.stripe(paper, AttachmentUtil.color(attachment), 6)
+			ModelThumb.attachment(hollow, attachment, UDim2.fromOffset((width - SLOT_PICTURE.X) / 2, 4), SLOT_PICTURE)
+			PostKit.tierBadge(hollow, AttachmentUtil.tierOf(attachment), AttachmentUtil.tierColor(attachment), UDim2.fromOffset(4, 4), UDim2.fromOffset(TIER_BADGE - 4, 18)).ZIndex = 3
+			line(paper, "Title", AttachmentUtil.title(attachment), 14, colors.ink, UDim2.fromOffset(12, 2), UDim2.new(1, -16, 0, 19))
+			local bonus = PostKit.paragraph(paper, "Bonus", 13, colors.green, UDim2.fromOffset(12, 21), UDim2.new(1, -16, 0, 32))
+			bonus.Text = AttachmentUtil.describe(attachment)
+			local off = PostKit.button(
+				if place.beside then slotsFrame else hollow,
+				"Unequip",
+				"Afhalen",
+				if place.beside then UDim2.fromOffset(place.x + width + SLOT_GAP, place.y + SLOT_PAPER + 14) else UDim2.new(1, -60, 1, -21),
+				UDim2.fromOffset(58, 19)
+			)
+			off.TextSize = 12
 			off.ZIndex = 5
 			off.Activated:Connect(function()
 				Remotes.get("UnequipAttachment"):FireServer(selectedWeapon, slotId)
 			end)
 			if shownSlots[key] and shownSlots[key] ~= id then
 				SoundPlayer.play("Equip")
-				UiKit.flash(card, AttachmentUtil.color(attachment))
+				UiKit.flash(hollow, AttachmentUtil.color(attachment))
 			end
 		else
-			line(card, "Empty", "Leeg", 17, colors.creamMuted, UDim2.fromOffset(15, 26), UDim2.new(1, -30, 0, 22))
+			line(paper, "Title", Attachments.slots[slotId].displayName, 15, colors.ink, UDim2.fromOffset(12, 6), UDim2.new(1, -16, 0, 20))
+			line(paper, "Empty", "Leeg", 14, colors.inkMuted, UDim2.fromOffset(12, 28), UDim2.new(1, -16, 0, 18))
 		end
 		shownSlots[key] = id
 	end
@@ -251,12 +269,19 @@ local function renderSlots(collection: AttachmentUtil.Collection)
 	end
 	local half = math.ceil(#lines / 2)
 	statsLabel.Text = table.concat(lines, "\n", 1, half)
-	statsLabelRight.Text = table.concat(lines, "\n", half + 1)
+	-- As many lines as on the left, so both columns grow the same on a phone.
+	statsLabelRight.Text = table.concat(lines, "\n", half + 1) .. string.rep("\n ", half * 2 - #lines)
 	weaponTitle.Text = base.displayName
+	local tierId = collection.tiers[selectedWeapon]
+	weaponTier.Visible = tierId ~= nil
+	if tierId then
+		weaponTier.Text = tierId
+		weaponTier.BackgroundColor3 = WeaponTiers.list[tierId].color
+	end
 	local filled, all = AttachmentUtil.setCount(collection, selectedWeapon), #Attachments.slotOrder
 	local bonus = `+{math.round(Attachments.setBonus * 100)}% schade`
 	setLabel.Text = if filled >= all then `Volle set! {bonus}` else `Volle set: {bonus} ({filled}/{all})`
-	setLabel.TextColor3 = if filled >= all then colors.note else colors.creamMuted
+	setLabel.BackgroundColor3 = if filled >= all then colors.gold else colors.paperDark
 end
 
 local function renderInventory(collection: AttachmentUtil.Collection)
@@ -286,9 +311,13 @@ local function renderInventory(collection: AttachmentUtil.Collection)
 	for index, attachment in items do
 		local card = PostKit.tile(inventoryList, `Item{attachment.id}`, UDim2.new(), UDim2.new(1, 0, 0, ITEM_ROW))
 		card.LayoutOrder = index
-		drawTitle(card, attachment, 9, ITEM_PICTURE.X)
-		ModelThumb.attachment(card, attachment, UDim2.new(1, -ITEM_PICTURE.X - 8, 0, 5), ITEM_PICTURE)
-		line(card, "Bonus", AttachmentUtil.describe(attachment), 15, colors.ink, UDim2.fromOffset(15, 34), UDim2.new(1, -24 - ITEM_PICTURE.X, 0, 18))
+		PostKit.stripe(card, AttachmentUtil.color(attachment), 7)
+		ModelThumb.attachment(card, attachment, UDim2.fromOffset(12, 5), ITEM_PICTURE)
+		local textX = 18 + ITEM_PICTURE.X
+		PostKit.tierBadge(card, AttachmentUtil.tierOf(attachment), AttachmentUtil.tierColor(attachment), UDim2.fromOffset(textX, 7), UDim2.fromOffset(TIER_BADGE, 20))
+		line(card, "Title", AttachmentUtil.title(attachment), 16, colors.ink, UDim2.fromOffset(textX + TIER_BADGE + 6, 7), UDim2.new(1, -textX - TIER_BADGE - 12, 0, 20))
+		local bonus = PostKit.paragraph(card, "Bonus", 14, colors.green, UDim2.fromOffset(textX, 30), UDim2.new(1, -textX - 8, 0, 34))
+		bonus.Text = AttachmentUtil.describe(attachment)
 
 		-- "Opzetten" on the chosen weapon; says "Wisselen" when that slot is taken.
 		local buttonY = ITEM_ROW - SMALL_BUTTON.Y - 8
@@ -300,7 +329,7 @@ local function renderInventory(collection: AttachmentUtil.Collection)
 
 		local coins = AttachmentUtil.scrapCoins(attachment)
 		if attachment.bound then
-			line(card, "Bound", "Uit je pakket", 15, colors.inkMuted, UDim2.new(1, -SMALL_BUTTON.X - 4, 0, buttonY + 6), UDim2.fromOffset(SMALL_BUTTON.X, 20))
+			line(card, "Bound", "Uit je pakket", 15, colors.inkMuted, UDim2.new(1, -SMALL_BUTTON.X - 4, 0, buttonY + 5), UDim2.fromOffset(SMALL_BUTTON.X, 20))
 			continue
 		end
 		local confirming = confirmingScrap == attachment.id
@@ -350,8 +379,55 @@ local function build()
 	gui.DisplayOrder = 5
 	gui.Enabled = false
 
-	local menu, surface = PostKit.workSurface(gui, Lobby.workbenchMenuSize, "Werkbank", 200)
-	local catalog = PostKit.button(surface, "Catalog", "Alle attachments", UDim2.fromOffset(EDGE + 212, 14), UDim2.fromOffset(200, 46))
+	local menu = SceneKit.board(gui, UiImages.scenes.Workshop)
+	SceneKit.sign(menu, "Werkbank", 437, 4, 320)
+	PostKit.closeButton(menu, function()
+		MenuStack.close(MENU_NAME)
+	end)
+
+	-- The pegboard
+	slotsFrame = Instance.new("Frame")
+	slotsFrame.Name = "Slots"
+	slotsFrame.BackgroundTransparency = 1
+	slotsFrame.Size = UDim2.fromScale(1, 1)
+	slotsFrame.Parent = menu
+	preview = ModelWindow.new(menu, "Weapon")
+	preview.Position = UDim2.fromOffset(VIEW.x, VIEW.y)
+	preview.Size = UDim2.fromOffset(VIEW.width, VIEW.height)
+	preview.ZIndex = 2
+
+	local stats = PostKit.tile(menu, "Stats", UDim2.fromOffset(VIEW.x - 4, VIEW.y + VIEW.height + 4), UDim2.fromOffset(VIEW.width, 166))
+	weaponTitle = PostKit.text(stats, "WeaponTitle", "", 22, colors.red, true)
+	weaponTitle.Position = UDim2.fromOffset(16, 5)
+	weaponTitle.Size = UDim2.new(1, -84, 0, 28)
+	weaponTier = PostKit.tierBadge(stats, "F", colors.inkMuted, UDim2.new(1, -60, 0, 8), UDim2.fromOffset(48, 22))
+	local function statsColumn(name: string, x: number): TextLabel
+		local label = PostKit.paragraph(stats, name, 16, colors.ink, UDim2.new(x, 16, 0, 34), UDim2.new(0.5, -18, 0, 94))
+		label.RichText = true
+		return label
+	end
+	statsLabel = statsColumn("Left", 0)
+	statsLabelRight = statsColumn("Right", 0.5)
+	setLabel = PostKit.text(stats, "Set", "", 16, colors.ink)
+	setLabel.TextXAlignment = Enum.TextXAlignment.Center
+	setLabel.BackgroundTransparency = 0
+	setLabel.BorderSizePixel = 0
+	setLabel.Position = UDim2.new(0, 14, 1, -36)
+	setLabel.Size = UDim2.new(1, -28, 0, 26)
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, Theme.post.corner)
+	corner.Parent = setLabel
+
+	-- The chest
+	inventoryTitle = PostKit.text(menu, "InventoryTitle", "", 20, colors.goldText, true)
+	inventoryTitle.Position = UDim2.fromOffset(CHEST_X, 62)
+	inventoryTitle.Size = UDim2.fromOffset(CHEST_WIDTH - 116, 32)
+	AttachmentSort.button(menu, UDim2.fromOffset(CHEST_X + CHEST_WIDTH - 110, 62), UDim2.fromOffset(108, 30), function()
+		WorkbenchController.refresh()
+	end)
+	inventoryList = PostKit.list(menu, "Inventory", UDim2.fromOffset(CHEST_X - 4, 100), UDim2.fromOffset(CHEST_WIDTH + 12, 416))
+	local catalog = PostKit.button(menu, "Catalog", "Alle attachments", UDim2.fromOffset(CHEST_X, 524), UDim2.fromOffset(CHEST_WIDTH, 36))
+	catalog.TextSize = 18
 	catalog.Activated:Connect(function()
 		local from = openedAt
 		AttachmentCatalog.open(function()
@@ -361,52 +437,8 @@ local function build()
 			openedAt = from
 		end)
 	end)
-	PostKit.closeButton(menu, function()
-		MenuStack.close(MENU_NAME)
-	end)
 
-	local function heading(name: string, text: string, x: number, width: UDim): TextLabel
-		local label = PostKit.text(surface, name, text, 20, colors.cream, true)
-		label.Position = UDim2.fromOffset(x, TOP - 34)
-		label.Size = UDim2.new(width, UDim.new(0, 30))
-		return label
-	end
-	heading("WeaponsTitle", "Wapens", EDGE, UDim.new(0, WEAPON_COLUMN))
-	weaponList = PostKit.list(surface, "Weapons", UDim2.fromOffset(EDGE - 4, TOP - 4), UDim2.new(0, WEAPON_COLUMN + 8, 1, -TOP - 10))
-
-	local middleX = EDGE + WEAPON_COLUMN + GAP
-	weaponTitle = heading("WeaponTitle", "", middleX, UDim.new(0, MIDDLE_COLUMN))
-	local window: Frame
-	photo, window = PostKit.photo(surface, "Photo", UDim2.fromOffset(middleX, TOP), UDim2.fromOffset(MIDDLE_COLUMN, PHOTO_HEIGHT))
-	preview = ModelWindow.new(window, "Weapon")
-	preview.Size = UDim2.fromScale(1, 1)
-
-	local slotRows = math.ceil(#Attachments.slotOrder / SLOT_COLUMNS)
-	local slotsTop = TOP + PHOTO_HEIGHT + 10
-	local slotsHeight = slotRows * (SLOT_SIZE.Y + SLOT_GAP)
-	slotsFrame = UiKit.frame(surface, "Slots", colors.paper, UDim2.fromOffset(middleX, slotsTop), UDim2.fromOffset(MIDDLE_COLUMN, slotsHeight))
-	slotsFrame.BackgroundTransparency = 1
-	-- The free place after the last slot.
-	local hint = PostKit.paragraph(surface, "Hint", 15, colors.cream, UDim2.fromOffset(middleX + SLOT_SIZE.X + SLOT_GAP + 10, slotsTop + (slotRows - 1) * (SLOT_SIZE.Y + SLOT_GAP) + 26), UDim2.fromOffset(SLOT_SIZE.X - 20, 40))
-	setLabel = line(surface, "Set", "", 17, colors.cream, UDim2.fromOffset(middleX + SLOT_SIZE.X + SLOT_GAP + 10, slotsTop + (slotRows - 1) * (SLOT_SIZE.Y + SLOT_GAP) + 3), UDim2.fromOffset(SLOT_SIZE.X - 20, 22))
-	hint.Text = "Klik op een vak om alleen dat soort in je kist te zien."
-
-	-- Stats in two columns on a sheet under the seven slots.
-	local stats = PostKit.paper(surface, "Stats", UDim2.fromOffset(middleX, slotsTop + slotsHeight), UDim2.new(0, MIDDLE_COLUMN, 1, -(slotsTop + slotsHeight + 12)))
-	local function statsColumn(name: string, x: number): TextLabel
-		local label = PostKit.paragraph(stats, name, 17, colors.ink, UDim2.new(x, 15, 0, 8), UDim2.new(0.5, -20, 1, -12))
-		label.RichText = true
-		return label
-	end
-	statsLabel = statsColumn("Left", 0)
-	statsLabelRight = statsColumn("Right", 0.5)
-
-	local rightX = middleX + MIDDLE_COLUMN + GAP
-	inventoryTitle = heading("InventoryTitle", "", rightX, UDim.new(1, -(rightX + EDGE)))
-	AttachmentSort.button(surface, UDim2.new(1, -EDGE - 112, 0, TOP - 38), UDim2.fromOffset(112, 30), function()
-		WorkbenchController.refresh()
-	end)
-	inventoryList = PostKit.list(surface, "Inventory", UDim2.fromOffset(rightX - 4, TOP - 4), UDim2.new(1, -(rightX + 8), 1, -TOP - 10))
+	weaponList = SceneKit.row(menu, "Weapons", UDim2.fromOffset(12, 594), UDim2.fromOffset(1216, 98), 8)
 
 	gui.Parent = player:WaitForChild("PlayerGui")
 
