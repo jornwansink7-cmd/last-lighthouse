@@ -92,7 +92,7 @@ def stage11():
         deco.append(f.part("InsideLight",(0.6,0.6,0.6),(0,8,0),WARM,NEON,GHOST,glow(18,0.8,WARM)))
         lx,ly,lz=f.at(5.5,0,8); lanterns.append(lantern(f"Hut{i+1}",lx,top_at(lx,lz),lz,WARM))
     for i in range(12):
-        z=-146+i*25; x=mid_x(z)+9*math.sin(z/17)+(5.5 if i%2 else -5.5); lanterns.append(lantern(f"Lantern{i+1}",x,top_at(x,z),z,WARM if i%2 else c(150,240,200)))
+        z=-146+i*25; z+=6*(i==5); x=mid_x(z)+9*math.sin(z/17)+(5.5 if i%2 else -5.5); lanterns.append(lantern(f"Lantern{i+1}",x,top_at(x,z),z,WARM if i%2 else c(150,240,200)))
     def mast_blocks(f):
         m=c(140,146,150); return [f.part("Box",(3,3.4,2),(0,1.7,0),c(90,104,90),METAL),f.part("Mast",(0.6,13,0.6),(0,9,-0.4),m,METAL),f.part("Bar",(4,0.3,0.3),(0,13,-0.4),m,METAL,props=GHOST),
             f.part("Beacon",(0.9,0.9,0.9),(0,15.8,-0.4),RED,NEON,props=GHOST,children=glow(16,1,RED))]
@@ -387,8 +387,9 @@ def stage14():
         for q in tied[:-1]:                                     # ropes from post to post
             for side in (-1,1): span.append(dress("RopeSpan",ax+ux*(q+4)-uz*side*3,TOP+0.4,az+uz*(q+4)+ux*side*3,turn+90,(2,1,1)))
         bridges.append(model("Bridge",span))
-        m=(s+e)/2; n+=1; lanterns.append(lantern(f"Bridge{n}",ax+ux*m+uz*3.3,TOP-0.6,az+uz*m-ux*3.3,WARM))
-    for i,(x,z) in enumerate([(-8,-140),(9,-112),(-12,-60),(13,-46),(-64,-34),(64,-42),(16,26),(-56,66),(60,60),(-6,104),(18,126)]): lanterns.append(lantern(f"Lantern{i+1}",x,top_at(x,z),z,WARM if i%2 else TURQ))
+        m=(s+e)/2; m+=2.5*any(abs(m-q)<1.5 for q in tied); n+=1;   # not in a pile of the bridge
+        lanterns.append(lantern(f"Bridge{n}",ax+ux*m+uz*3.3,TOP-0.6,az+uz*m-ux*3.3,WARM))
+    for i,(x,z) in enumerate([(-8,-140),(9,-112),(-12,-60),(13,-46),(-64,-34),(64,-42),(13,21),(-56,66),(60,60),(-12,109),(18,126)]): lanterns.append(lantern(f"Lantern{i+1}",x,top_at(x,z),z,WARM if i%2 else TURQ))
     props=[]; houses=[]; marks=[]; taken=[]
     def house_blocks(f):
         w=c(196,192,184); r=c(150,70,62); out=[f.part("Floor",(12,0.4,12),(0,0.2,0),STONE,COBBLE),f.part("Back",(12,11,1),(0,5.5,-5.5),w,BRICK)]

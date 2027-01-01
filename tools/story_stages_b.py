@@ -300,7 +300,7 @@ def stage7():
         x,z=ax+ux*(ar-4)-uz*4,az+uz*(ar-4)+ux*4
         if floe(x,z)<-1: props.append(prop("SnowFlag",x,top_at(x,z),z,math.degrees(math.atan2(ux,uz)),flag_blocks))
     def spike_blocks(f): return [f.part("Spike",(2.6,7,2.6),(0,3,0),ICE_C,ICE,props={"Transparency":0.15},tilt=8),f.part("Spike",(1.8,4.4,1.8),(1.8,1.8,0.8),ICE_D,ICE,props={"Transparency":0.15},roll=-18)]
-    for (x,z) in [(-14,-140),(-48,-102),(24,-76),(70,-84),(-24,-2),(-68,-34),(78,34),(56,38),(-62,70),(-20,112),(24,84),(-84,-70),(88,-20),(-88,20),(40,-120),(92,80),(-70,110),(34,-30)]:
+    for (x,z) in [(-14,-140),(-48,-102),(24,-76),(70,-84),(-24,-2),(-74,-36),(78,34),(56,38),(-62,70),(-20,112),(24,84),(-84,-70),(88,-20),(-88,20),(40,-120),(92,80),(-70,110),(34,-30)]:
         props.append(prop("IceSpikes",x,top_at(x,z) if floe(x,z)<0 else BED,z,rng.uniform(0,360),spike_blocks))
     harbour=[pier(20,0.9,-156)]
 
@@ -330,7 +330,7 @@ def stage7():
         part("LanternGlow",(1.1,0.7,1.1),(CX,TOP+0.7,CZ+2),c(255,150,70),NEON,GHOST,[light(18,0.8,c(255,160,80))])]
 
     lanterns=[]
-    for i,(x,z) in enumerate([(-7,-136),(-30,-84),(4,-52),(56,-70),(30,2),(60,16),(16,50),(-48,56),(-10,82),(14,112),(-24,-38)]):
+    for i,(x,z) in enumerate([(-7,-136),(-30,-84),(4,-52),(56,-70),(30,2),(60,16),(16,50),(-48,56),(-10,82),(12,105),(-24,-38)]):
         lanterns.append(lantern(f"Lantern{i+1}",x,top_at(x,z),z,WARM if i%3==0 else c(170,230,255)))
     def spawns(points): return [(x,top_at(x,z)+1,z) for x,z in points]
     zones=[
@@ -409,8 +409,8 @@ def stage8():
     cracked=[]
     for i in range(6):
         cracked.append(part(f"Crack{i+1}",(3.9,2.4,1.6),(fx-2+(i%2)*4,TOP+1.2+(i//2)*2.45,rz-0.3),c(168,148,118) if i%3 else c(150,132,106),ROCK,turn=rng.uniform(-3,3),children=[looks("WallStone")]))
-    chests=[container("chest",f"Chest{i+1}",Frame(fx-6+i*6,TOP,rz+7,180)) for i in range(3)]
-    deco+=[model("Gold",[part("GoldGlow",(3,0.8,3),(fx+dx,TOP+0.4,rz+9),c(255,200,60),NEON,GHOST,[light(16,0.8,c(255,200,90))] if dx==0 else None),dress("GoldPile",fx+dx,TOP,rz+9,dx*40)]) for dx in (-3,0,3)]
+    chests=[container("chest",f"Chest{i+1}",Frame(fx-6+i*6,TOP+0.5,rz+7,180)) for i in range(3)]
+    deco+=[model("Gold",[part("GoldGlow",(3,0.8,3),(fx+dx,TOP+0.4,rz+9),c(255,200,60),NEON,GHOST,[light(16,0.8,c(255,200,90))] if dx==0 else None),dress("GoldPile",fx+dx,TOP+0.5,rz+9,dx*40)]) for dx in (-3,0,3)]
     # the gate itself: Safe with a keypad beside it (Body), a door that swings (Door, Hinge)
     gate=model("Safe",[part("Body",(1.6,2,0.8),(fx-7.4,TOP+4,south-0.6),c(70,72,80),METAL),
         part("Door",(10,9,0.8),(fx,TOP+4.5,south+1),c(96,68,44),PLANKS),part("Hinge",(0.2,9,0.2),(fx+5,TOP+4.5,south+1),c(255,80,80),props=HIDDEN),dress("FortGate",fx,TOP,south+1,180)])
@@ -594,14 +594,14 @@ TOWN_THINGS=[
     ("TownTram",61,-66,3,(13,3.2,10)),
     # wrecks and rubble
     ("TownVan",-86,-36,8,(2.6,5,6)),("TownVan",30.6,50,184,(2.6,5,6)),("TownVan",30,-104,70,(2.6,5,6)),("BurntCar",85.6,-20,172,(2.6,4.5,4)),("BurntCar",-85.8,-9,170,(2.6,4.5,4)),("BurntCar",-76,-108,40,(2.6,4.5,4)),
-    ("TownRubble",-69,-49.4,20,(3,2.4,1.5)),("TownRubble",86,-52,60,(3,2.4,1.5)),("TownRubble",33,58,110,(3,2.4,1.5)),("TownRubble",-86.4,4,200,(3,2.4,1.5)),("TownRubble",72,-112,0,(3,2.4,1.5)),
+    ("TownRubble",-72,-50,20,(3,2.4,1.5)),("TownRubble",86,-52,60,(3,2.4,1.5)),("TownRubble",33,58,110,(3,2.4,1.5)),("TownRubble",-86.4,4,200,(3,2.4,1.5)),("TownRubble",72,-112,0,(3,2.4,1.5)),
     ("TownBarrier",-24,68,180,(3.4,0.8,3.6)),("TownBarrier",24,68,180,(3.4,0.8,3.6)),("TownBarrier",15.5,-51.4,10,(3.4,0.8,3.6)),("TownBarrier",-86,-50,60,(3.4,0.8,3.6)),
     # trees between the houses
-    ("TownTree",-53,-50.4,0,(0.6,0.6,8)),("TownTree",33.6,-50.4,70,(0.6,0.6,8)),("TownTreeDry",53,-50.4,30,(0.6,0.6,8)),("TownTreeDry",-40,-66.8,120,(0.6,0.6,8)),("TownTree",38,-66.6,200,(0.6,0.6,8)),
-    ("TownTreeDry",-86.4,-20,0,(0.6,0.6,8)),("TownTree",86.2,-37,50,(0.6,0.6,8)),("TownTree",-54,-7.6,0,(0.6,0.6,8)),("TownTreeDry",54,7.8,90,(0.6,0.6,8)),("TownTree",-33.6,26,40,(0.6,0.6,8)),
+    ("TownTree",-53,-53,0,(0.6,0.6,8)),("TownTree",33.6,-50.4,70,(0.6,0.6,8)),("TownTreeDry",53,-53,30,(0.6,0.6,8)),("TownTreeDry",-40,-66.8,120,(0.6,0.6,8)),("TownTree",38,-66.6,200,(0.6,0.6,8)),
+    ("TownTreeDry",-86.4,-20,0,(0.6,0.6,8)),("TownTree",86.2,-37,50,(0.6,0.6,8)),("TownTree",-54,-7.6,0,(0.6,0.6,8)),("TownTreeDry",54,5.2,90,(0.6,0.6,8)),("TownTree",-33.6,26,40,(0.6,0.6,8)),
     ("TownTree",-26,-108,10,(0.6,0.6,8)),("TownTreeDry",48,-108,80,(0.6,0.6,8)),
     # the quay
-    ("QuayCrane",-46,-114,180,(3.4,3.4,9)),("FishCrates",-30,-118.4,10,(3,1.5,2.5)),("FishCrates",20,-118.6,-15,(3,1.5,2.5)),("FishCrates",-62,-119,100,(3,1.5,2.5)),("FishCrates",50,-119,170,(3,1.5,2.5)),
+    ("QuayCrane",-46,-114,180,(3.4,3.4,9)),("FishCrates",-30,-118.4,10,(3,1.5,2.5)),("FishCrates",20,-118.6,-15,(3,1.5,2.5)),("FishCrates",-69,-119,100,(3,1.5,2.5)),("FishCrates",50,-119,170,(3,1.5,2.5)),
 ]
 
 def street_things(props,deco,top,road):
@@ -669,14 +669,14 @@ def sewer_things(LOW,ramp_y):
     # the wheel stands in the left channel and turns with the slime
     f=Frame(-18,LOW,88,180); thing("WheelFrame",f,[f.part("Leg",(1,7.5,4),(a*3,3.75,0),WOOD_DARK,WOOD) for a in (-1,1)]+[f.part("Guard",(4,13,13),(0,7,0),c(255,80,80),props={"Transparency":1})])
     flow.append(hidden("Wheel",(4,15,15),(-18,LOW+7,88),180))
-    # the way in: ribs, a pipe along the wall, signs, rats
+    # the way in (below the street the tunnel is 8 wide): ribs, a pipe along the wall, signs, rats
     f=Frame(0,LOW,78,0); thing("HallGate",f,[f.part("Lintel",(16,7,1.5),(0,18.5,0),BR,BRICK)])
     for z in (54,66):
-        f=Frame(0,ramp_y(z)-0.4,z,0); thing("TunnelRib",f,[f.part("Rib",(0.8,9,1.5),(a*4.6,4.5,0),BR,BRICK) for a in (-1,1)]+[f.part("Rib",(10,1.5,1.5),(0,11.2,0),BR,BRICK)])
+        f=Frame(0,ramp_y(z)-0.4,z,0); thing("TunnelRib",f,[f.part("Rib",(0.8,9,1.5),(a*3.7,4.5,0),BR,BRICK) for a in (-1,1)]+[f.part("Rib",(8,1.5,1.5),(0,11.2,0),BR,BRICK)],(0.8,1,1))
     for z in (22,30,38,46,54,62):
-        f=Frame(4.4,ramp_y(z)+3,z,0); thing("SlopePipe",f,[f.part("Pipe",(1,1,8.6),(0,2,0),c(92,104,84),METAL,props=GHOST,tilt=26.57)])
+        f=Frame(4,ramp_y(z)+3,z,0); thing("SlopePipe",f,[f.part("Pipe",(1,1,8.6),(0,2,0),c(92,104,84),METAL,props=GHOST,tilt=26.57)])
     f=Frame(-5,ramp_y(35)+5,35,90); thing("SignSlime",f,[f.part("Board",(8,4,0.4),(0,2,0.2),c(214,204,176),METAL,props=GHOST)])
-    f=Frame(-5,ramp_y(54)+5.6,56.8,90); thing("SignDanger",f,[f.part("Board",(2.6,2.6,0.3),(0,1.4,0.15),c(196,156,60),METAL,props=GHOST)])
+    f=Frame(-4,ramp_y(54)+5.6,56.8,90); thing("SignDanger",f,[f.part("Board",(2.6,2.6,0.3),(0,1.4,0.15),c(196,156,60),METAL,props=GHOST)])
     flow.append(part("Rats",(1,0.2,44),(-3.9,ramp_y(44)+0.1,44),c(255,80,80),props=HIDDEN,tilt=26.57))
     for z in (47,58): flow.append(hidden("Drip",(0.5,8,0.5),(1.5,ramp_y(z)+4,z)))
     return out,flow
@@ -747,7 +747,7 @@ def stage10():
     sewer_deco,flow=sewer_things(LOW,ramp_y); deco+=sewer_deco
     for i,(x,y,z,face) in enumerate([(-10.5,10,78,0),(10.5,10,78,0),(-28,8,121.5,90),(28,8,121.5,270),(-14,8.5,130,180),(14,8.5,130,180),(-34,17,97,90),(34,17,97,270)]):
         lanterns.append(wall_lamp(f"Sewer{i+1}",x,LOW+y,z,face,1.1,26))
-    lanterns+=[wall_lamp(f"Stair{i+1}",-5,ramp_y(z)+6.2,z,90,0.9,20) for i,z in enumerate((26,46,62))]
+    lanterns+=[wall_lamp(f"Stair{i+1}",-5 if z<40 else -4,ramp_y(z)+6.2,z,90,0.9,20) for i,z in enumerate((26,46,62))]
     deco.append(part("Beacon",(1,1,1),(0,LOW+9,129.6),RED,NEON,GHOST,[light(16,0.7,RED)]))
     slime=[part("SlimeWater",(6,1.3,z1-z0),(s*18,LOW-0.75,(z0+z1)/2),c(84,118,44),GLASS,dict(GHOST,Transparency=0.15)) for s in (-1,1)]
 
@@ -807,12 +807,13 @@ def stage10():
         x,z=weeds.uniform(-100,100),weeds.uniform(-118,60)
         if city_h(x,z) is None or abs(road(x,z))>1.6 or in_rect(x,z,SQUARE,1) or any(abs(x-a)<11 and abs(z-b)<11 for a,b in spots): continue
         n+=1; props.append(prop("StreetWeeds",x,city_h(x,z),z,weeds.uniform(0,360),weed_blocks))
-    green=random.Random(21); n=0
+    green=random.Random(21); n=0; bushes=[]
     while n<20:                                                   # bushes along the walls, clear of the street
         x,z=green.uniform(-98,98),green.uniform(-116,60); off=road(x,z)
         if city_h(x,z) is None or not 2.6<off<9 or in_rect(x,z,SQUARE,3) or in_rect(x,z,(-18,18,10,75),2) or any(abs(x-a)<9.5 and abs(z-b)<9.5 for a,b in spots) or any(math.hypot(x-t[1],z-t[2])<max(t[4][:2])+3 for t in TOWN_THINGS): continue
-        n+=1; props.append(prop("TownBush",x,city_h(x,z),z,green.uniform(0,360),lambda f: [f.part("Leaves",(3,2,2.6),(0,1,0),c(90,130,70),GRASS,props=GHOST)]))
-    for i,(x,z) in enumerate([(-8.6,-112),(8.6,-92),(-8.6,-72),(8.6,-50),(-8.6,-34),(-30,-50),(34,-65),(-56,-65),(60,-50),(-30,-20),(30,-20),(-30,10),(30,10),(-50,7),(54,-7),(-84,-30),(84,-30),(-18,34),(18,34)]):
+        if any(math.hypot(x-a,z-b)<4.5 for a,b in bushes): continue
+        bushes.append((x,z)); n+=1; props.append(prop("TownBush",x,city_h(x,z),z,green.uniform(0,360),lambda f: [f.part("Leaves",(3,2,2.6),(0,1,0),c(90,130,70),GRASS,props=GHOST)]))
+    for i,(x,z) in enumerate([(-8.6,-112),(8.6,-92),(-8.6,-72),(8.6,-50),(-8.6,-34),(-32.5,-51.6),(34,-65),(-56,-65),(70.2,-51.6),(-30,-20),(30,-20),(-30,10),(30,10),(-50,7),(54,-7),(-84,-30),(84,-30),(-18,34),(18,34)]):
         
         close=any(math.hypot(x-a,z-b)<14 for _,_,(a,b),_,_ in homes)     # right in front of a house: softer, or the shop signs burn out
         lanterns.append(lantern(f"Lantern{i+1}",x,TOP+0.5,z,WARM,0.45 if close else 1))

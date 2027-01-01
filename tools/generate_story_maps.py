@@ -783,7 +783,7 @@ def stage2():
     def blocky_wreck(f):
         return [f.part("Hull",(6,3,14),(0,1.2,0),WOOD_DARK,PLANKS,roll=14),f.part("Mast",(0.6,7,0.6),(0.6,4,2),WOOD_C,WOOD,roll=30)]
     props.append(prop("BeachWreck",-46,1.5,-124,70,blocky_wreck))
-    NESTS=[(70,-94,200),(-66,-60,160),(68,-24,200),(-58,30,150),(52,62,240),(-36,110,180),(30,118,200)]
+    NESTS=[(66,-94,200),(-66,-60,160),(68,-24,200),(-58,30,150),(52,62,240),(-36,110,180),(30,118,200)]
     for (x,z,face) in NESTS:
         props.append(prop("SeagullNest",x,top_at(x,z),z,face,nest_blocks))
     props.append(prop("RadioHut",HUT[0],LEVELS[4],HUT[1],180,shed_blocks(12,10,8,c(150,140,124),c(70,80,92))))
@@ -950,7 +950,7 @@ def stage3():
     # the stilt house on its platform, stairs up from the boardwalk
     hf=Frame(HOUSE[0],HOUSE_TOP,HOUSE[1],180)
     house_m,house_boxes=house("StiltHouse",hf,14,12,c(120,104,80),c(80,70,52),h=8,
-        containers=[("chest",-4.4,-3.6,0),("cupboard",0.2,-4.2,0),("drawer",4.6,-3.6,0),("barrel",-5.4,2.4,0),("crate",5.0,2.6,0)],prefix="Stilt",lamp=False)
+        containers=[("chest",-4.4,-3.6,0),("cupboard",0.2,-4.2,0),("drawer",4.6,-3.6,0),("barrel",-4.8,2.4,0),("crate",4.6,2.6,0)],prefix="Stilt",lamp=False)
     def stilt_blocks(f):
         out=[f.part("Platform",(22,0.8,20),(0,-0.4,1),c(110,86,58),PLANKS)]
         for sx in (-10,10):
@@ -1051,6 +1051,7 @@ def stage4():
         for gx,gz in GULLIES:
             dg=math.hypot(x-gx,z-gz)
             h=min(h,FLOOR+max(0,dg-8)*0.5)   # gentle enough to walk in and out
+        h=min(h,-4.5+max(0,abs(x-9)-4.5,abs(z+160)-9)*0.5)   # the boat floats beside the pier
         return h
     def look(top,x,z):
         if top<-5: return ("SeaBed",c(150,136,100),SAND)
@@ -1062,7 +1063,7 @@ def stage4():
     def top_at(x,z): return round((height(x,z) or 0)*2)/2
 
     props=[]; boxes=[]; deco=[]
-    inside=[("chest",-8,-3.2,0),("crate",-2,-3.2,0),("barrel",5,-3.0,0),("chest",9,2.0,-90)]
+    inside=[("chest",-8,-2.9,0),("crate",-2,-2.6,0),("barrel",5,-2.8,0),("chest",9,2.0,-90)]
     for name,(wx,wz),l,w in WRECKS:
         nx,nz=min(((x,z) for x,z in PATH),key=lambda p:math.hypot(p[0]-wx,p[1]-wz))
         face=math.degrees(math.atan2(nx-wx,nz-wz))
@@ -1092,7 +1093,7 @@ def stage4():
 
     lanterns=[]
     for i,(x,z,dx,dz) in enumerate(along(PATH,24)):
-        side=-1 if i%2==0 else 1; lx,lz=x-dz*5*side,z+dx*5*side
+        side=-1 if i%2==0 and i>0 else 1; lx,lz=x-dz*5*side,z+dx*5*side
         lanterns.append(lantern(f"Lantern{i+1}",lx,top_at(lx,lz),lz,WARM if i%2==0 else TURQ))
 
     def spawns(points): return [(x,top_at(x,z)+1,z) for x,z in points]
@@ -1211,11 +1212,14 @@ def stage5():
     # graveyard and chapel
     def grave_blocks(f):
         return [f.part("Stone",(2.2,3,0.6),(0,1.5,0),c(110,112,116),SLATE),f.part("Mound",(2.4,0.5,4),(0,0.25,2.2),DIRT,GROUND)]
+    graves=[]
     for i in range(18):
         a=rng.uniform(0,360); r=rng.uniform(6,22)
         x,z=GRAVES[0]+math.cos(math.radians(a))*r,GRAVES[1]+math.sin(math.radians(a))*r
         if path_dist(x,z,PATH)<5: continue
-        props.append(prop("Gravestone",x,top_at(x,z),z,rng.choice([80,90,100,270]),grave_blocks))
+        face=rng.choice([80,90,100,270])
+        if any(math.hypot(x-gx,z-gz)<4.5 for gx,gz in graves): continue      # not in another grave
+        graves.append((x,z)); props.append(prop("Gravestone",x,top_at(x,z),z,face,grave_blocks))
     cf=Frame(CHAPEL[0],3.0,CHAPEL[1],90)
     def chapel_blocks(f):
         return [f.part("Wall",(16,9,1),(0,4.5,-7),STONE_D,SLATE),f.part("Wall",(1,7,14),(-8,3.5,0),STONE_D,SLATE),
@@ -1244,7 +1248,7 @@ def stage5():
     reveal=cf.part("Reveal",(1.2,0.4,0.6),(0,2.2,-5),c(200,180,90),METAL,children=[looks("Key")])
 
     lanterns=[]
-    for i,(x,z) in enumerate([(4,-138),(-16,-96),(-10,-40),(14,4),(18,74),(40,104),(56,132)]):
+    for i,(x,z) in enumerate([(4,-138),(-16,-96),(-10,-40),(14,11),(18,74),(40,104),(56,132)]):
         lanterns.append(lantern(f"Lantern{i+1}",x+4,top_at(x+4,z) if x<40 else QUAY_TOP,z,c(120,255,170)))
 
     def spawns(points): return [(x,top_at(x,z)+1,z) for x,z in points]

@@ -1,7 +1,7 @@
 # Looks for things that stand wrong on the Story maps: floating above the ground, stuck in rock, or in
 # each other. Reads the generated maps and the sizes of the voxel models.
 # Run: python tools/check_story_maps.py [Stage6 ...]     (after generate_story_maps.py)
-# It is a rough check with boxes: look at what it reports, a tree with its leaves over a path is fine.
+# It is a rough check with boxes; assets/blender/check_story_voxels.py does the same with the real voxels.
 import json, math, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -32,7 +32,7 @@ def check(name):
         lo, hi = SIZES[role]
         lo, hi = [v * s for v, s in zip(lo, scale)], [v * s for v, s in zip(hi, scale)]
         cx, cz = (lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2
-        things.append({"role": role, "path": path, "x": px + r[0][0] * cx + r[0][2] * cz, "z": pz + r[2][0] * cx + r[2][2] * cz, "y0": py + lo[1], "y1": py + hi[1],
+        things.append({"pos": (px, py, pz), "r": r, "scale": scale, "role": role, "path": path, "x": px + r[0][0] * cx + r[0][2] * cz, "z": pz + r[2][0] * cx + r[2][2] * cz, "y0": py + lo[1], "y1": py + hi[1],
                        "ux": (r[0][0], r[2][0]), "uz": (r[0][2], r[2][2]), "hx": (hi[0] - lo[0]) / 2, "hz": (hi[2] - lo[2]) / 2})
 
     def walk(item, path, inside):
@@ -71,7 +71,7 @@ def check(name):
 
     def spot(t, u, v):
         return t["x"] + t["ux"][0] * u * t["hx"] + t["uz"][0] * v * t["hz"], t["z"] + t["ux"][1] * u * t["hx"] + t["uz"][1] * v * t["hz"]
-    count = 0
+    count, pairs = 0, []
     things = [t for t in things if t["role"] not in SKIP]
     for t in things:
         where = f"{t['role']:<16} ({t['x']:.0f}, {t['y0']:.1f}, {t['z']:.0f}) {t['path']}"
@@ -99,9 +99,12 @@ def check(name):
                 reach = lambda q: q["hx"] * abs(ax[0] * q["ux"][0] + ax[1] * q["ux"][1]) + q["hz"] * abs(ax[0] * q["uz"][0] + ax[1] * q["uz"][1])
                 deep = min(deep, reach(a) + reach(b) - abs((a["x"] - b["x"]) * ax[0] + (a["z"] - b["z"]) * ax[1]))
             if deep > .8:
+                pairs.append((a, b))
                 print(f"{name}: in each other {deep:.1f}  {a['role']} ({a['x']:.0f}, {a['y0']:.0f}, {a['z']:.0f}) - {b['role']} ({b['x']:.0f}, {b['y0']:.0f}, {b['z']:.0f})"); count += 1
     print(f"{name}: {len(things)} things, {count} to look at")
+    return things, pairs, at
 
 
-for stage in sys.argv[1:] or [f"Stage{n}" for n in range(1, 16)]:
-    check(stage)
+if __name__ == "__main__":
+    for stage in sys.argv[1:] or [f"Stage{n}" for n in range(1, 16)]:
+        check(stage)
